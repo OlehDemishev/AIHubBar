@@ -544,6 +544,7 @@ struct SkillsSectionView: View {
                 .buttonStyle(.borderless)
                 .frame(width: 18, height: 18)
                 .help(String(localized: "Открытые источники: репозитории из открытых списков"))
+                .accessibilityLabel(String(localized: "Открытые источники: репозитории из открытых списков"))
                 Button {
                     showsOrder.toggle()
                     if showsOrder { showsJournal = false; showsIndex = false }
@@ -553,6 +554,7 @@ struct SkillsSectionView: View {
                 .buttonStyle(.borderless)
                 .frame(width: 18, height: 18)
                 .help(String(localized: "Порядок: конфликты, копии, неиспользуемые, наборы"))
+                .accessibilityLabel(String(localized: "Порядок: конфликты, копии, неиспользуемые, наборы"))
                 Button {
                     showsJournal.toggle()
                     if showsJournal { showsOrder = false; showsIndex = false }
@@ -562,6 +564,7 @@ struct SkillsSectionView: View {
                 .buttonStyle(.borderless)
                 .frame(width: 18, height: 18)
                 .help(String(localized: "Журнал изменений"))
+                .accessibilityLabel(String(localized: "Журнал изменений"))
             }
             Button {
                 Task { await skills.refresh() }

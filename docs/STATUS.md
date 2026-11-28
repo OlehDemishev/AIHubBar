@@ -5,13 +5,13 @@
 **Updated:** 2026-11-28
 
 **Now:**
+- in review: what the de/es/ja look at the Skills section found (branch `chore/i18n-skills-look`): 9 texts, labels for icon buttons, `\"` in skills' descriptions
 - merged, not in a build: the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - time per task in «Экономика AI» — waits for Oleh's choice of the speed source
 - sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
-- before 0.16: look at the panel and the Skills section in de/es/ja after the translation fixes (#694)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone app, after 1.0 — first agree what it shows and how the data reaches the phone
 - Windows (paused): signing through SignPath, Telegram there untried
@@ -25,6 +25,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-28 — Skills in de/es/ja, looked at live (branch `chore/i18n-skills-look`)
+
+Done: on Oleh's «Да, проверяй» (the «before 0.16» item of Next). The panel and the whole Skills section — the list, a skill's card, the filter, open sources, «Порядок», the journal — looked at in German, Spanish and Japanese in an isolated copy (own bundle id and home, a copy of Oleh's profile and `~/.claude/skills`, the «Panel debug» window, no click on the menu bar). German needed nothing. Spanish: «Все %lld» `Todos (25)` → `Todas 25` beside the other chips; the review heading «Comprobar porque:» like the badge «Comprobar»; «Qué la haría más segura» and «Instalada en» for the skill (feminine). Japanese: `すべて（25）` → `すべて 25`; «Установить для…» was `インストール先…`, the same as the heading above it → `インストール…`; the reset times read `17 分後 にリセット` → no space before に (three keys, also in `desktop/ui/i18n/ja.json`). In every language: the Skills header's icon buttons (open sources, order, journal), «Открыть на GitHub», «Открыть скилл» and the card's Finder button had only a tooltip, so VoiceOver read the symbols' names (`Globus`, `Weiter`, `Bewegen`); they now say what the tooltip says. A skill's description in double quotes showed YAML's escapes (`even \"change it\"` in google-workspace, `format''s` in docs): the header reader now reads `"…"` and `'…'` as YAML does (SkillScanner and the agents' skill list); the catalog re-reads descriptions at each refresh, so the old ones are replaced.
+Checked: `scripts/check.sh` green (917 tests; new `SkillScannerTests.aQuotedDescriptionReadsAsYAMLReadsIt`). After the change, the same copy again: Spanish `Todas 25`, «Comprobar porque:», «QUÉ LA HARÍA MÁS SEGURA», «INSTALADA EN», the icon buttons read «Fuentes abiertas: …», «Orden: …», «Registro de cambios», «Mostrar en Finder», and google-workspace's description shows `even "change it"`; Japanese `すべて 25`, `12 分後にリセット`, the icon buttons «公開ソース: …», «変更履歴». The Japanese «インストール…» in the card was not opened again.
+Left: Settings → «Скиллы» was not opened in these languages (opening Settings takes the keyboard while Oleh works). The English badge «Check» beside the heading «Review because:» shares its key with every «Проверить» button; not changed.
 
 ## 2026-11-28 — Sessions over SSH: the «Добавить компьютер…» wizard (branch `feat/ssh-setup-wizard`)
 

@@ -72,6 +72,7 @@ struct SkillsSourcesSection: View {
                 Button { NSWorkspace.shared.open(URL(string: source.repo.url)!) } label: { Image(systemName: "arrow.up.right.square") }
                     .buttonStyle(.borderless)
                     .help(String(localized: "Открыть на GitHub"))
+                    .accessibilityLabel(String(localized: "Открыть на GitHub"))
                 Button { Task { await skills.removeSource(source.id) } } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless)
                     .help(String(localized: "Убрать источник: его скиллы уйдут из списка, установленные копии останутся"))
@@ -130,6 +131,7 @@ struct SkillOriginLine: View {
                 Button { NSWorkspace.shared.open(Self.link(row, repo)) } label: { Image(systemName: "arrow.up.right.square") }
                     .buttonStyle(.borderless)
                     .help(String(localized: "Открыть на GitHub"))
+                    .accessibilityLabel(String(localized: "Открыть на GitHub"))
             }
         }
     }
@@ -276,6 +278,7 @@ struct SkillsSourceFinderSheet: View {
             Button { NSWorkspace.shared.open(URL(string: candidate.repo.url)!) } label: { Image(systemName: "arrow.up.right.square") }
                 .buttonStyle(.borderless)
                 .help(String(localized: "Открыть на GitHub"))
+                .accessibilityLabel(String(localized: "Открыть на GitHub"))
             if added.contains(candidate.id) {
                 Label("Добавлен", systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(.secondary).font(.caption)
             } else {
@@ -403,6 +406,7 @@ struct SkillIndexView: View {
                 Button { NSWorkspace.shared.open(URL(string: candidate.repo.url)!) } label: { Image(systemName: "arrow.up.right.square") }
                     .buttonStyle(.borderless)
                     .help(String(localized: "Открыть на GitHub"))
+                    .accessibilityLabel(String(localized: "Открыть на GitHub"))
             }
         }
         .padding(.vertical, 5)

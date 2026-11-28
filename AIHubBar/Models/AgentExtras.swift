@@ -67,7 +67,7 @@ enum AgentExtras {
         return found
     }
 
-    /// `key: value` lines between the first two `---` lines; quotes around a value are dropped.
+    /// `key: value` lines between the first two `---` lines; a quoted value is read as YAML reads it.
     static func frontmatter(_ text: String) -> [String: String] {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
         guard lines.first?.trimmingCharacters(in: .whitespaces) == "---" else { return [:] }
@@ -75,11 +75,7 @@ enum AgentExtras {
         for line in lines.dropFirst() {
             if line.trimmingCharacters(in: .whitespaces) == "---" { break }
             guard let colon = line.firstIndex(of: ":"), !line.hasPrefix(" ") else { continue }
-            var value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            if value.count >= 2, let first = value.first, first == "\"" || first == "'", value.last == first {
-                value = String(value.dropFirst().dropLast())
-            }
-            values[String(line[..<colon])] = value
+            values[String(line[..<colon])] = SkillScanner.unquoted(line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces))
         }
         return values
     }

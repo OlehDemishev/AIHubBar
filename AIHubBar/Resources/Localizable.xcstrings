@@ -5594,7 +5594,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "、%@ にリセット"
+            "value": "、%@にリセット"
           }
         },
         "ko": {
@@ -5670,7 +5670,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "、%@ にリセット"
+            "value": "、%@にリセット"
           }
         },
         "ko": {
@@ -34572,7 +34572,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos (%lld)"
+            "value": "Todas %lld"
           }
         },
         "fr": {
@@ -34596,7 +34596,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべて（%lld）"
+            "value": "すべて %lld"
           }
         },
         "ko": {
@@ -41414,7 +41414,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalado en"
+            "value": "Instalada en"
           }
         },
         "fr": {
@@ -130291,7 +130291,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisar porque:"
+            "value": "Comprobar porque:"
           }
         },
         "fr": {
@@ -170952,7 +170952,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "インストール先…"
+            "value": "インストール…"
           }
         },
         "ko": {
@@ -179540,7 +179540,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qué lo haría más seguro"
+            "value": "Qué la haría más segura"
           }
         },
         "fr": {
@@ -200442,7 +200442,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ にリセット"
+            "value": "%@にリセット"
           }
         },
         "ko": {
