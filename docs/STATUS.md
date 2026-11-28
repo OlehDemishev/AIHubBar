@@ -5,13 +5,13 @@
 **Updated:** 2026-11-28
 
 **Now:**
-- translations: the texts added since 2026-11-12 read against the Russian (branch `chore/translations-review-new`, PR open)
-- merged, not in a build: «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692)
+- merged, not in a build: «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - time per task in «Экономика AI» — waits for Oleh's choice of the speed source
 - sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after part 1 is seen over a real connection
 - from the Herdr comparison, to agree with Oleh before code: one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
+- before 0.16: look at the panel and the Skills section in de/es/ja after the translation fixes (#694)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone app, after 1.0 — first agree what it shows and how the data reaches the phone
 - Windows (paused): signing through SignPath, Telegram there untried
