@@ -58,6 +58,36 @@ struct SkillHousekeepingTests {
         #expect(try catalog.unused(since: .now.addingTimeInterval(-30 * 86400)) == 4, "the panel counts each version (deploy twice, linked, notes), not the account's pdf")
     }
 
+    @Test func whatEachSwitchedOnSkillCostsEverySession() throws {
+        let home = Home()
+        home.write(".claude/skills/long/SKILL.md", "---\nname: long\ndescription: \(String(repeating: "word ", count: 80))\n---\n")
+        home.skill(".claude/skills", "short")
+        home.skill(".claude/skills", "off")
+        home.skill("Projects/app/.claude/skills", "local")
+        home.skill(".claude/skills/synced/acc_1", "pdf")
+        home.skill(".codex/skills", "codex-only")
+        let catalog = try SkillCatalog(path: ":memory:")
+        try catalog.refreshInstalled(home.roots)
+        _ = try catalog.setEnabled(home.url.appending(path: ".claude/skills/off").path, false, home.place)
+        // Claude Code writes fractions of a second.
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let now = formatter.string(from: .now)
+        home.write(".claude/projects/p/a.jsonl", #"{"type":"assistant","timestamp":"\#(now)","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"short"}}]}}"# + "\n")
+        try catalog.readUsage(home.roots, since: .now.addingTimeInterval(-86400))
+
+        let costs = try catalog.contextCosts()
+        #expect(costs.map(\.name) == ["long", "short", "pdf"], "the dearest first («short» has the longer name); switched off, one project's and Codex's own left out")
+        #expect(costs[0].tokens > 90 && costs[0].tokens < 110, "400 letters of English ≈ 100 tokens")
+        #expect(costs[0].lastUsed == nil && costs[1].lastUsed != nil)
+        #expect(costs[2].fromAccount && !costs[0].fromAccount)
+        #expect(try catalog.contextCosts(agent: .codex).map(\.name) == ["codex-only"])
+
+        #expect(SkillCatalog.estimatedTokens("abcd") == 1)
+        #expect(SkillCatalog.estimatedTokens("скилл") == 2)
+        #expect(SkillCatalog.estimatedTokens("スキル") == 3)
+    }
+
     @Test func setsShowAndSwitchTheirSkillsTogether() throws {
         let home = Home()
         home.skill(".claude/skills", "notes")

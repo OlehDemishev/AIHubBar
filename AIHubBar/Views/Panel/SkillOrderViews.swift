@@ -12,6 +12,7 @@ struct SkillOrderView: View {
     var showSet: (String) -> Void
     @State private var order = SkillStore.Order()
     @State private var confirmsAllUnused = false
+    @State private var showsAllContext = false
     @State private var message: String?
 
     var body: some View {
@@ -22,6 +23,7 @@ struct SkillOrderView: View {
             section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates, empty: "Копий нет.") { group in
                 groupView(group, showsVersions: false)
             }
+            contextSection
             unusedSection
             setsSection
             if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary) }
@@ -75,6 +77,71 @@ struct SkillOrderView: View {
                 .help(String(localized: "Открыть скилл"))
                 .accessibilityLabel(String(localized: "Открыть скилл"))
         }
+    }
+
+    private var contextSection: some View {
+        let total = order.context.reduce(0) { $0 + $1.tokens }
+        let shown = showsAllContext ? order.context : Array(order.context.prefix(Self.contextRows))
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 4) {
+                title("Контекст в каждой сессии", count: 0)
+                Spacer(minLength: 4)
+                if total > 0 { Text("токенов: ≈\(total)").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary) }
+            }
+            Text("Claude Code кладёт в начало каждой сессии название и описание каждого включённого скилла, даже когда он не нужен. Длинное описание редко нужного скилла тратит контекст впустую: такой можно выключить или укоротить. Скиллы одного проекта здесь не считаются.")
+                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if order.context.isEmpty { Text("Включённых скиллов нет.").scaledFont(.caption).foregroundStyle(.secondary) }
+            ForEach(shown) { contextRow($0, total: total) }
+            if order.context.count > Self.contextRows {
+                Button(showsAllContext ? String(localized: "Свернуть") : String(localized: "Показать все: \(order.context.count)")) { showsAllContext.toggle() }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.accentColor)
+                    .scaledFont(.caption)
+            }
+        }
+    }
+
+    private static let contextRows = 6
+
+    private func contextRow(_ cost: SkillCatalog.ContextCost, total: Int) -> some View {
+        let own = cost.copies.filter { $0.scope == "user" }
+        return HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: cost.name).scaledFont(.callout, weight: .medium).lineLimit(1)
+                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(.secondary)
+                }
+                Group {
+                    if let used = cost.lastUsed {
+                        Text("запускался \(used, format: .relative(presentation: .named))")
+                    } else {
+                        Text("в журналах не запускался").foregroundStyle(.orange)
+                    }
+                }
+                .scaledFont(.caption2)
+                .foregroundStyle(.secondary)
+                // A bar against the dearest one, so the heavy ones stand out at a glance.
+                GeometryReader { proxy in
+                    let share = Double(cost.tokens) / Double(max(order.context.first?.tokens ?? 1, 1))
+                    Capsule().fill(Color.primary.opacity(0.08))
+                        .overlay(alignment: .leading) { Capsule().fill(Color.accentColor.opacity(0.6)).frame(width: proxy.size.width * share) }
+                }
+                .frame(height: 3)
+            }
+            Spacer(minLength: 4)
+            if cost.fromAccount {
+                Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(.secondary)
+                    .help(String(localized: "Скилл приходит из вашего аккаунта Claude: включается и выключается в настройках claude.ai, отсюда его не выключить."))
+            } else if !own.isEmpty {
+                Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small).scaledFont(.caption)
+            }
+            Button { openSkill(cost.skillID) } label: { Image(systemName: "chevron.right") }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Открыть скилл"))
+                .accessibilityLabel(String(localized: "Открыть скилл"))
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.04)))
     }
 
     private var unusedSection: some View {
