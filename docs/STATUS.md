@@ -5,8 +5,7 @@
 **Updated:** 2026-11-28
 
 **Now:**
-- in review: the «Добавить компьютер…» wizard for sessions over SSH (branch `feat/ssh-setup-wizard`): finds computers in the network, checks each step, the one password typed in Terminal; seen live in an isolated copy up to the Terminal step, not with a real second computer
-- merged, not in a build: «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
+- merged, not in a build: the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - time per task in «Экономика AI» — waits for Oleh's choice of the speed source
@@ -19,7 +18,7 @@
 
 **Needs Oleh:**
 - «Экономика AI»: look at the window; choose the speed source — your OpenRouter key in the app, or a letter to Artificial Analysis (the agent can draft it)
-- SSH wizard (in review): say whether to merge; then, in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
+- SSH wizard (merged #696): in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
