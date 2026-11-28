@@ -2,11 +2,10 @@
 
 <!-- summary:start -->
 **Stage:** Mac 0.15.1 published 2026-11-27 (build 1631; 0.15.0 the same day — Skills from plain words, for a project, open sources, translations, GitHub sign-in; AI economics, Stop All, a task's cost, sessions over SSH (beta), the MCP server). Releases once a week on Tuesday, on Oleh's word. Windows paused at desktop 0.1.14.
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 
 **Now:**
-- in review: what the de/es/ja look at the Skills section found (branch `chore/i18n-skills-look`): 9 texts, labels for icon buttons, `\"` in skills' descriptions
-- merged, not in a build: the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
+- merged, not in a build: Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - time per task in «Экономика AI» — waits for Oleh's choice of the speed source
