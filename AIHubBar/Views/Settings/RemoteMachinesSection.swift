@@ -5,6 +5,13 @@ import SwiftUI
 struct RemoteMachinesSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteMachines.self) private var remote
+    /// The wizard, for a new computer (nil) or to set one up again.
+    @State private var wizard: WizardTarget?
+
+    private struct WizardTarget: Identifiable {
+        let id = UUID()
+        var editing: RemoteMachine?
+    }
 
     var body: some View {
         @Bindable var settings = settings
@@ -37,14 +44,17 @@ struct RemoteMachinesSection: View {
                 }
                 .padding(.vertical, 2)
             }
-            Button("Добавить компьютер") { settings.remoteMachines.append(RemoteMachine(name: "", host: "")) }
+            Button("Добавить компьютер…") { wizard = WizardTarget() }
+                .sheet(item: $wizard) { target in
+                    RemoteSetupSheet(model: RemoteSetupModel(settings: settings, remote: remote, editing: target.editing))
+                }
         } header: {
             HStack(spacing: 6) {
                 Text("Сессии на других компьютерах")
                 BetaBadge()
             }
         } footer: {
-            Footnote(text: String(localized: "Другой Mac, сервер или виртуальная машина на Linux, куда этот Mac входит по SSH по ключу, без пароля: имя из ~/.ssh/config или user@host. «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить»."))
+            Footnote(text: String(localized: "Другой Mac, сервер или виртуальная машина на Linux, куда этот Mac входит по SSH. «Добавить компьютер…» ведёт по шагам: находит компьютеры в сети, проверяет вход и, если нужно, просит один раз ввести пароль в Терминале. Туда кладётся отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить»."))
         }
     }
 
@@ -71,8 +81,13 @@ struct RemoteMachinesSection: View {
                 if link != .connected, machine.isOn {
                     Button("Подключиться снова") { remote.reconnect(machine) }
                 }
-                Button("Установить") { remote.install(machine) }
-                    .disabled(remote.settingUp.contains(machine.id))
+                if machine.usesAppKey {
+                    // AI Hub Bar's key there runs only the helper: setting up again goes through the login in Terminal.
+                    Button("Настроить заново…") { wizard = WizardTarget(editing: machine) }
+                } else {
+                    Button("Установить") { remote.install(machine) }
+                        .disabled(remote.settingUp.contains(machine.id))
+                }
             }
             .controlSize(.small)
             if case let .offline(reason) = link {
