@@ -569,6 +569,50 @@ final class SkillStore {
         return saved
     }
 
+    /// A skill is being written by the person's model.
+    private(set) var creating = false
+    static var draftsFolder: URL { SessionFiles.supportDirectory.appending(path: "skills/drafts", directoryHint: .isDirectory) }
+
+    enum Created: Equatable, Sendable {
+        /// The draft's id in the catalog.
+        case skill(Int)
+        /// The model would not write it; its reason, as shown.
+        case refused(String)
+    }
+
+    /// «Создать скилл»: the person's model writes a SKILL.md for what they described; it lands in the catalog as a
+    /// draft (checked, installed nowhere) and its id comes back for the card. The model's refusal comes back as text.
+    func createSkill(_ request: String) async -> Outcome<Created> {
+        let request = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !request.isEmpty, !creating else { return .failure(.state) }
+        guard let who = await SkillReviewer.who() else { return .failure(.init(code: "no-reviewer")) }
+        creating = true
+        defer { creating = false }
+        let answer = await SkillReviewer.ask(SkillAsk.createPrompt(request: request, nonce: SkillReview.nonce()), who: who, model: SkillAsk.model, scratch: askScratch)
+        guard case .success(let reply) = answer else {
+            if case .failure(let refusal) = answer { AppLog.error("skills: writing a skill failed: \(refusal.code)"); return .failure(refusal) }
+            return .failure(.missing)
+        }
+        spend(reply, who)
+        switch SkillAsk.draft(from: reply.text) {
+        case .none:
+            return .failure(.init(code: "unreadable"))
+        case .refused(let reason)?:
+            AppLog.info("skills: the model would not write a skill")
+            return .success(.refused(reason))
+        case .draft(let draft)?:
+            let drafts = Self.draftsFolder
+            let saved: Outcome<Int> = await act(changes: true) { catalog, place in try catalog.saveDraft(draft, in: drafts, now: place.now) }
+            switch saved {
+            case .success(let id):
+                AppLog.info("skills: wrote the draft «\(draft.name)» via \(who.via)")
+                return .success(.skill(id))
+            case .failure(let refusal):
+                return .failure(refusal)
+            }
+        }
+    }
+
     /// The text to show: its translation when there is one and the person hasn't asked for originals.
     func shown(_ text: String) -> String {
         showsOriginals ? text : translated[text] ?? text

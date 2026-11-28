@@ -8139,16 +8139,10 @@
     },
     "AI Hub Bar: вход на %@. Если ssh спросит про ключ компьютера, ответьте yes. Затем введите пароль от этой учётной записи (при вводе он не виден).": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar: signing in to %@. If ssh asks about the computer’s key, answer yes. Then type the password of that account (it is not shown as you type)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: вхід на %@. Якщо ssh запитає про ключ комп’ютера, відповідайте yes. Потім введіть пароль цього облікового запису (під час введення його не видно)."
+            "value": "AI Hub Bar: تسجيل الدخول إلى %@. إذا سأل ssh عن مفتاح الحاسوب فأجب yes. ثم اكتب كلمة مرور ذلك الحساب (لا تظهر أثناء الكتابة)."
           }
         },
         "de": {
@@ -8157,10 +8151,10 @@
             "value": "AI Hub Bar: Anmeldung bei %@. Fragt ssh nach dem Schlüssel des Computers, antworte mit yes. Gib dann das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar : connexion à %@. Si ssh demande la clé de l’ordinateur, répondez yes. Saisissez ensuite le mot de passe de ce compte (il ne s’affiche pas pendant la saisie)."
+            "value": "AI Hub Bar: signing in to %@. If ssh asks about the computer’s key, answer yes. Then type the password of that account (it is not shown as you type)."
           }
         },
         "es": {
@@ -8169,22 +8163,22 @@
             "value": "AI Hub Bar: entrando en %@. Si ssh pregunta por la clave del ordenador, responde yes. Después escribe la contraseña de esa cuenta (no se ve al escribirla)."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar : connexion à %@. Si ssh demande la clé de l’ordinateur, répondez yes. Saisissez ensuite le mot de passe de ce compte (il ne s’affiche pas pendant la saisie)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: masuk ke %@. Jika ssh bertanya tentang kunci komputer, jawab yes. Lalu ketik kata sandi akun itu (tidak terlihat saat diketik)."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "AI Hub Bar: accesso a %@. Se ssh chiede della chiave del computer, rispondi yes. Poi digita la password di quell’account (mentre la scrivi non si vede)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: entrando em %@. Se o ssh perguntar sobre a chave do computador, responda yes. Depois digite a senha dessa conta (ela não aparece enquanto você digita)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: logowanie do %@. Jeśli ssh zapyta o klucz komputera, odpowiedz yes. Potem wpisz hasło tego konta (podczas wpisywania nie jest widoczne)."
           }
         },
         "ja": {
@@ -8199,16 +8193,22 @@
             "value": "AI Hub Bar: %@에 로그인합니다. ssh가 컴퓨터 키에 대해 물으면 yes라고 답하세요. 그런 다음 그 계정의 암호를 입력하세요(입력하는 동안 보이지 않습니다)."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar: تسجيل الدخول إلى %@. إذا سأل ssh عن مفتاح الحاسوب فأجب yes. ثم اكتب كلمة مرور ذلك الحساب (لا تظهر أثناء الكتابة)."
+            "value": "AI Hub Bar: logowanie do %@. Jeśli ssh zapyta o klucz komputera, odpowiedz yes. Potem wpisz hasło tego konta (podczas wpisywania nie jest widoczne)."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar: masuk ke %@. Jika ssh bertanya tentang kunci komputer, jawab yes. Lalu ketik kata sandi akun itu (tidak terlihat saat diketik)."
+            "value": "AI Hub Bar: entrando em %@. Se o ssh perguntar sobre a chave do computador, responda yes. Depois digite a senha dessa conta (ela não aparece enquanto você digita)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: вхід на %@. Якщо ssh запитає про ключ комп’ютера, відповідайте yes. Потім введіть пароль цього облікового запису (під час введення його не видно)."
           }
         }
       }
@@ -9508,16 +9508,10 @@
     },
     "Claude Code там": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code there"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code там"
+            "value": "Claude Code هناك"
           }
         },
         "de": {
@@ -9526,10 +9520,10 @@
             "value": "Claude Code dort"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code là-bas"
+            "value": "Claude Code there"
           }
         },
         "es": {
@@ -9538,22 +9532,22 @@
             "value": "Claude Code allí"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code là-bas"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code di sana"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code lì"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code lá"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code tam"
           }
         },
         "ja": {
@@ -9568,16 +9562,22 @@
             "value": "그곳의 Claude Code"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code هناك"
+            "value": "Claude Code tam"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code di sana"
+            "value": "Claude Code lá"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code там"
           }
         }
       }
@@ -18411,16 +18411,10 @@
     },
     "«Удалённый вход» включён": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Remote Login” is on"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Віддалений вхід» увімкнено"
+            "value": "«تسجيل الدخول عن بُعد» مُفعّل"
           }
         },
         "de": {
@@ -18429,10 +18423,10 @@
             "value": "„Entfernte Anmeldung“ ist an"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Session à distance » est activée"
+            "value": "“Remote Login” is on"
           }
         },
         "es": {
@@ -18441,22 +18435,22 @@
             "value": "«Sesión remota» está activada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Session à distance » est activée"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Login Jarak Jauh” aktif"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "«Login remoto» è attivo"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Início de Sessão Remoto” está ativado"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Logowanie zdalne” jest włączone"
           }
         },
         "ja": {
@@ -18471,16 +18465,22 @@
             "value": "«원격 로그인»이 켜져 있습니다"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "«تسجيل الدخول عن بُعد» مُفعّل"
+            "value": "„Logowanie zdalne” jest włączone"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Login Jarak Jauh” aktif"
+            "value": "“Início de Sessão Remoto” está ativado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Віддалений вхід» увімкнено"
           }
         }
       }
@@ -28534,16 +28534,10 @@
     },
     "В этой сети": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "In This Network"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "У цій мережі"
+            "value": "في هذه الشبكة"
           }
         },
         "de": {
@@ -28552,10 +28546,10 @@
             "value": "In diesem Netzwerk"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur ce réseau"
+            "value": "In This Network"
           }
         },
         "es": {
@@ -28564,22 +28558,22 @@
             "value": "En esta red"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce réseau"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di jaringan ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "In questa rete"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nesta rede"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W tej sieci"
           }
         },
         "ja": {
@@ -28594,16 +28588,22 @@
             "value": "이 네트워크"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "في هذه الشبكة"
+            "value": "W tej sieci"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di jaringan ini"
+            "value": "Nesta rede"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цій мережі"
           }
         }
       }
@@ -36072,16 +36072,10 @@
     },
     "Вход без пароля": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign-in without a password"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вхід без пароля"
+            "value": "الدخول دون كلمة مرور"
           }
         },
         "de": {
@@ -36090,10 +36084,10 @@
             "value": "Anmeldung ohne Passwort"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion sans mot de passe"
+            "value": "Sign-in without a password"
           }
         },
         "es": {
@@ -36102,22 +36096,22 @@
             "value": "Entrada sin contraseña"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion sans mot de passe"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk tanpa kata sandi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Accesso senza password"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrada sem senha"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logowanie bez hasła"
           }
         },
         "ja": {
@@ -36132,16 +36126,22 @@
             "value": "암호 없는 로그인"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الدخول دون كلمة مرور"
+            "value": "Logowanie bez hasła"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masuk tanpa kata sandi"
+            "value": "Entrada sem senha"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід без пароля"
           }
         }
       }
@@ -36680,16 +36680,10 @@
     },
     "Выберите компьютер, сессии которого показывать в панели: другой Mac, сервер или виртуальную машину на Linux.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the computer whose sessions the panel should show: another Mac, a server or a Linux virtual machine."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Виберіть комп’ютер, сесії якого показувати в панелі: інший Mac, сервер або віртуальну машину на Linux."
+            "value": "اختر الحاسوب الذي ستعرض اللوحة جلساته: Mac آخر أو خادم أو آلة افتراضية بنظام Linux."
           }
         },
         "de": {
@@ -36698,10 +36692,10 @@
             "value": "Wähle den Computer, dessen Sitzungen das Panel zeigen soll: einen anderen Mac, einen Server oder eine virtuelle Linux-Maschine."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l’ordinateur dont le panneau doit afficher les sessions : un autre Mac, un serveur ou une machine virtuelle Linux."
+            "value": "Choose the computer whose sessions the panel should show: another Mac, a server or a Linux virtual machine."
           }
         },
         "es": {
@@ -36710,22 +36704,22 @@
             "value": "Elige el ordenador cuyas sesiones mostrará el panel: otro Mac, un servidor o una máquina virtual Linux."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’ordinateur dont le panneau doit afficher les sessions : un autre Mac, un serveur ou une machine virtuelle Linux."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih komputer yang sesinya ditampilkan di panel: Mac lain, server, atau mesin virtual Linux."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Scegli il computer di cui il pannello deve mostrare le sessioni: un altro Mac, un server o una macchina virtuale Linux."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolha o computador cujas sessões o painel deve mostrar: outro Mac, um servidor ou uma máquina virtual Linux."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wybierz komputer, którego sesje ma pokazywać panel: inny Mac, serwer lub maszynę wirtualną z Linuksem."
           }
         },
         "ja": {
@@ -36740,16 +36734,22 @@
             "value": "패널에 세션을 표시할 컴퓨터를 고르세요: 다른 Mac, 서버 또는 Linux 가상 머신."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر الحاسوب الذي ستعرض اللوحة جلساته: Mac آخر أو خادم أو آلة افتراضية بنظام Linux."
+            "value": "Wybierz komputer, którego sesje ma pokazywać panel: inny Mac, serwer lub maszynę wirtualną z Linuksem."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pilih komputer yang sesinya ditampilkan di panel: Mac lain, server, atau mesin virtual Linux."
+            "value": "Escolha o computador cujas sessões o painel deve mostrar: outro Mac, um servidor ou uma máquina virtual Linux."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть комп’ютер, сесії якого показувати в панелі: інший Mac, сервер або віртуальну машину на Linux."
           }
         }
       }
@@ -42609,16 +42609,10 @@
     },
     "Готово. Это окно можно закрыть и вернуться в AI Hub Bar.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done. You can close this window and go back to AI Hub Bar."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готово. Це вікно можна закрити й повернутися в AI Hub Bar."
+            "value": "تم. يمكنك إغلاق هذه النافذة والعودة إلى AI Hub Bar."
           }
         },
         "de": {
@@ -42627,10 +42621,10 @@
             "value": "Fertig. Du kannst dieses Fenster schließen und zu AI Hub Bar zurückkehren."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminé. Vous pouvez fermer cette fenêtre et revenir à AI Hub Bar."
+            "value": "Done. You can close this window and go back to AI Hub Bar."
           }
         },
         "es": {
@@ -42639,22 +42633,22 @@
             "value": "Listo. Puedes cerrar esta ventana y volver a AI Hub Bar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé. Vous pouvez fermer cette fenêtre et revenir à AI Hub Bar."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai. Jendela ini boleh ditutup, lalu kembali ke AI Hub Bar."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Fatto. Puoi chiudere questa finestra e tornare ad AI Hub Bar."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pronto. Você pode fechar esta janela e voltar ao AI Hub Bar."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gotowe. Możesz zamknąć to okno i wrócić do AI Hub Bar."
           }
         },
         "ja": {
@@ -42669,16 +42663,22 @@
             "value": "완료되었습니다. 이 창을 닫고 AI Hub Bar로 돌아가도 됩니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم. يمكنك إغلاق هذه النافذة والعودة إلى AI Hub Bar."
+            "value": "Gotowe. Możesz zamknąć to okno i wrócić do AI Hub Bar."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selesai. Jendela ini boleh ditutup, lalu kembali ke AI Hub Bar."
+            "value": "Pronto. Você pode fechar esta janela e voltar ao AI Hub Bar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Це вікно можна закрити й повернутися в AI Hub Bar."
           }
         }
       }
@@ -46792,16 +46792,10 @@
     },
     "Добавить компьютер…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add Computer…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Додати комп’ютер…"
+            "value": "إضافة حاسوب…"
           }
         },
         "de": {
@@ -46810,10 +46804,10 @@
             "value": "Computer hinzufügen …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un ordinateur…"
+            "value": "Add Computer…"
           }
         },
         "es": {
@@ -46822,22 +46816,22 @@
             "value": "Añadir ordenador…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un ordinateur…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah komputer…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Aggiungi computer…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar computador…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj komputer…"
           }
         },
         "ja": {
@@ -46852,16 +46846,22 @@
             "value": "컴퓨터 추가…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "إضافة حاسوب…"
+            "value": "Dodaj komputer…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambah komputer…"
+            "value": "Adicionar computador…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати комп’ютер…"
           }
         }
       }
@@ -49302,16 +49302,10 @@
     },
     "Другой Mac, сервер или виртуальная машина на Linux, куда этот Mac входит по SSH. «Добавить компьютер…» ведёт по шагам: находит компьютеры в сети, проверяет вход и, если нужно, просит один раз ввести пароль в Терминале. Туда кладётся отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить».": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another Mac, a server or a Linux virtual machine this Mac signs in to over SSH. “Add Computer…” takes you step by step: it finds computers in the network, checks the sign-in and, if needed, asks you once for the password in Terminal. AI Hub Bar’s tracking goes there (entries in ~/.claude/settings.json, with a backup beside it) and a small script; python3 is needed there. Claude Code sessions from that computer will appear in the panel, with “Allow” and “Deny”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Інший Mac, сервер або віртуальна машина на Linux, куди цей Mac входить по SSH. «Додати комп’ютер…» веде крок за кроком: знаходить комп’ютери в мережі, перевіряє вхід і, якщо потрібно, просить один раз ввести пароль у Терміналі. Туди кладеться відстеження AI Hub Bar (записи в ~/.claude/settings.json, з резервною копією поруч) і маленький скрипт; там потрібен python3. Сесії Claude Code з того комп’ютера з’являться в панелі, з «Дозволити» та «Відхилити»."
+            "value": "Mac آخر أو خادم أو آلة افتراضية بنظام Linux يدخل إليها هذا الـ Mac عبر SSH. «إضافة حاسوب…» يرشدك خطوة بخطوة: يجد الحواسيب في الشبكة ويتحقق من الدخول، ويطلب عند الحاجة كلمة المرور مرة واحدة في الطرفية. يوضع هناك تتبّع AI Hub Bar (إدخالات في ~/.claude/settings.json مع نسخة احتياطية بجانبها) وسكربت صغير؛ ويلزم وجود python3 هناك. ستظهر جلسات Claude Code من ذلك الحاسوب في اللوحة، مع «سماح» و«رفض»."
           }
         },
         "de": {
@@ -49320,10 +49314,10 @@
             "value": "Ein anderer Mac, ein Server oder eine virtuelle Linux-Maschine, bei der sich dieser Mac per SSH anmeldet. „Computer hinzufügen …“ führt Schritt für Schritt: findet Computer im Netzwerk, prüft die Anmeldung und bittet bei Bedarf einmal um das Passwort im Terminal. Dort landen die Erfassung von AI Hub Bar (Einträge in ~/.claude/settings.json, mit einer Sicherungskopie daneben) und ein kleines Skript; dort wird python3 benötigt. Claude-Code-Sitzungen von dem anderen Computer erscheinen im Panel, mit „Erlauben“ und „Ablehnen“."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un autre Mac, un serveur ou une machine virtuelle Linux auquel ce Mac se connecte en SSH. « Ajouter un ordinateur… » guide pas à pas : trouve les ordinateurs du réseau, vérifie la connexion et, si besoin, demande une seule fois le mot de passe dans Terminal. Le suivi d’AI Hub Bar y est placé (entrées dans ~/.claude/settings.json, avec une copie de sauvegarde à côté) ainsi qu’un petit script ; python3 y est nécessaire. Les sessions Claude Code de l’ordinateur distant apparaîtront dans le panneau, avec « Autoriser » et « Refuser »."
+            "value": "Another Mac, a server or a Linux virtual machine this Mac signs in to over SSH. “Add Computer…” takes you step by step: it finds computers in the network, checks the sign-in and, if needed, asks you once for the password in Terminal. AI Hub Bar’s tracking goes there (entries in ~/.claude/settings.json, with a backup beside it) and a small script; python3 is needed there. Claude Code sessions from that computer will appear in the panel, with “Allow” and “Deny”."
           }
         },
         "es": {
@@ -49332,22 +49326,22 @@
             "value": "Otro Mac, un servidor o una máquina virtual Linux en la que este Mac entra por SSH. «Añadir ordenador…» guía paso a paso: encuentra ordenadores en la red, comprueba la entrada y, si hace falta, pide una vez la contraseña en Terminal. Allí se coloca el seguimiento de AI Hub Bar (entradas en ~/.claude/settings.json, con una copia de seguridad al lado) y un pequeño script; allí hace falta python3. Las sesiones de Claude Code de ese ordenador aparecerán en el panel, con «Permitir» y «Rechazar»."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre Mac, un serveur ou une machine virtuelle Linux auquel ce Mac se connecte en SSH. « Ajouter un ordinateur… » guide pas à pas : trouve les ordinateurs du réseau, vérifie la connexion et, si besoin, demande une seule fois le mot de passe dans Terminal. Le suivi d’AI Hub Bar y est placé (entrées dans ~/.claude/settings.json, avec une copie de sauvegarde à côté) ainsi qu’un petit script ; python3 y est nécessaire. Les sessions Claude Code de l’ordinateur distant apparaîtront dans le panneau, avec « Autoriser » et « Refuser »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac lain, server, atau mesin virtual Linux yang dimasuki Mac ini lewat SSH. “Tambah komputer…” memandu langkah demi langkah: menemukan komputer di jaringan, memeriksa proses masuk, dan bila perlu meminta kata sandi sekali di Terminal. Pelacakan AI Hub Bar ditaruh di sana (entri di ~/.claude/settings.json, dengan cadangan di sebelahnya) beserta skrip kecil; python3 diperlukan di sana. Sesi Claude Code dari komputer itu akan muncul di panel, dengan “Izinkan” dan “Tolak”."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Un altro Mac, un server o una macchina virtuale Linux a cui questo Mac accede via SSH. «Aggiungi computer…» guida passo per passo: trova i computer nella rete, verifica l’accesso e, se serve, chiede una sola volta la password nel Terminale. Lì vengono messi il tracciamento di AI Hub Bar (voci in ~/.claude/settings.json, con una copia di backup accanto) e un piccolo script; lì serve python3. Le sessioni di Claude Code di quel computer appariranno nel pannello, con «Consenti» e «Rifiuta»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outro Mac, um servidor ou uma máquina virtual Linux em que este Mac entra por SSH. “Adicionar computador…” guia passo a passo: encontra computadores na rede, verifica a entrada e, se necessário, pede uma vez a senha no Terminal. Lá ficam o rastreamento do AI Hub Bar (entradas em ~/.claude/settings.json, com uma cópia de segurança ao lado) e um pequeno script; lá é preciso ter python3. As sessões do Claude Code daquele computador aparecerão no painel, com “Permitir” e “Recusar”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inny Mac, serwer lub maszyna wirtualna z Linuksem, do której ten Mac loguje się przez SSH. „Dodaj komputer…” prowadzi krok po kroku: znajduje komputery w sieci, sprawdza logowanie i w razie potrzeby raz prosi o hasło w Terminalu. Trafia tam śledzenie AI Hub Bar (wpisy w ~/.claude/settings.json, z kopią zapasową obok) i mały skrypt; potrzebny jest tam python3. Sesje Claude Code z tamtego komputera pojawią się w panelu, z „Zezwól” i „Odrzuć”."
           }
         },
         "ja": {
@@ -49362,16 +49356,22 @@
             "value": "이 Mac이 SSH로 접속하는 다른 Mac, 서버 또는 Linux 가상 머신. «컴퓨터 추가…»가 단계별로 안내합니다: 네트워크에서 컴퓨터를 찾고, 로그인을 확인하고, 필요하면 터미널에서 한 번만 암호를 묻습니다. 그곳에 AI Hub Bar 추적(~/.claude/settings.json 항목, 옆에 백업 저장)과 작은 스크립트가 놓이며 python3가 필요합니다. 그 컴퓨터의 Claude Code 세션이 «허용» 및 «거부»와 함께 패널에 나타납니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac آخر أو خادم أو آلة افتراضية بنظام Linux يدخل إليها هذا الـ Mac عبر SSH. «إضافة حاسوب…» يرشدك خطوة بخطوة: يجد الحواسيب في الشبكة ويتحقق من الدخول، ويطلب عند الحاجة كلمة المرور مرة واحدة في الطرفية. يوضع هناك تتبّع AI Hub Bar (إدخالات في ~/.claude/settings.json مع نسخة احتياطية بجانبها) وسكربت صغير؛ ويلزم وجود python3 هناك. ستظهر جلسات Claude Code من ذلك الحاسوب في اللوحة، مع «سماح» و«رفض»."
+            "value": "Inny Mac, serwer lub maszyna wirtualna z Linuksem, do której ten Mac loguje się przez SSH. „Dodaj komputer…” prowadzi krok po kroku: znajduje komputery w sieci, sprawdza logowanie i w razie potrzeby raz prosi o hasło w Terminalu. Trafia tam śledzenie AI Hub Bar (wpisy w ~/.claude/settings.json, z kopią zapasową obok) i mały skrypt; potrzebny jest tam python3. Sesje Claude Code z tamtego komputera pojawią się w panelu, z „Zezwól” i „Odrzuć”."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac lain, server, atau mesin virtual Linux yang dimasuki Mac ini lewat SSH. “Tambah komputer…” memandu langkah demi langkah: menemukan komputer di jaringan, memeriksa proses masuk, dan bila perlu meminta kata sandi sekali di Terminal. Pelacakan AI Hub Bar ditaruh di sana (entri di ~/.claude/settings.json, dengan cadangan di sebelahnya) beserta skrip kecil; python3 diperlukan di sana. Sesi Claude Code dari komputer itu akan muncul di panel, dengan “Izinkan” dan “Tolak”."
+            "value": "Outro Mac, um servidor ou uma máquina virtual Linux em que este Mac entra por SSH. “Adicionar computador…” guia passo a passo: encontra computadores na rede, verifica a entrada e, se necessário, pede uma vez a senha no Terminal. Lá ficam o rastreamento do AI Hub Bar (entradas em ~/.claude/settings.json, com uma cópia de segurança ao lado) e um pequeno script; lá é preciso ter python3. As sessões do Claude Code daquele computador aparecerão no painel, com “Permitir” e “Recusar”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший Mac, сервер або віртуальна машина на Linux, куди цей Mac входить по SSH. «Додати комп’ютер…» веде крок за кроком: знаходить комп’ютери в мережі, перевіряє вхід і, якщо потрібно, просить один раз ввести пароль у Терміналі. Туди кладеться відстеження AI Hub Bar (записи в ~/.claude/settings.json, з резервною копією поруч) і маленький скрипт; там потрібен python3. Сесії Claude Code з того комп’ютера з’являться в панелі, з «Дозволити» та «Відхилити»."
           }
         }
       }
@@ -49524,6 +49524,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дублювати в Telegram; бот — модуль «Telegram»"
+          }
+        }
+      }
+    },
+    "Если macOS спросит, можно ли AI Hub Bar находить устройства в локальной сети, нажмите «Разрешить»: без этого компьютеры в сети не найти.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا سأل macOS هل يُسمح لـ AI Hub Bar بالعثور على أجهزة في الشبكة المحلية فانقر «سماح»: من دون ذلك لا يمكن العثور على أي حاسوب في الشبكة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt macOS, ob AI Hub Bar Geräte im lokalen Netzwerk finden darf, klicke auf „Erlauben“: Ohne das lassen sich keine Computer im Netzwerk finden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If macOS asks whether AI Hub Bar may find devices on the local network, click “Allow”: without it, no computer in the network can be found."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS pregunta si AI Hub Bar puede encontrar dispositivos en la red local, pulsa «Permitir»: sin eso no se puede encontrar ningún ordenador de la red."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS demande si AI Hub Bar peut trouver des appareils sur le réseau local, cliquez sur « Autoriser » : sans cela, aucun ordinateur du réseau ne peut être trouvé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika macOS bertanya apakah AI Hub Bar boleh menemukan perangkat di jaringan lokal, klik “Izinkan”: tanpa itu, komputer di jaringan tidak bisa ditemukan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se macOS chiede se AI Hub Bar può trovare dispositivi sulla rete locale, fai clic su «Consenti»: senza questo non si trova nessun computer nella rete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar がローカルネットワーク上のデバイスを探してよいか macOS が尋ねたら、「許可」をクリックしてください。許可しないとネットワーク上のコンピュータは見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 AI Hub Bar의 로컬 네트워크 기기 검색을 허용할지 물으면 «허용»을 클릭하세요. 허용하지 않으면 네트워크의 컴퓨터를 찾을 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli macOS zapyta, czy AI Hub Bar może znajdować urządzenia w sieci lokalnej, kliknij „Zezwól”: bez tego nie da się znaleźć komputerów w sieci."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o macOS perguntar se o AI Hub Bar pode encontrar dispositivos na rede local, clique em “Permitir”: sem isso não é possível encontrar computadores na rede."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо macOS запитає, чи можна AI Hub Bar знаходити пристрої в локальній мережі, натисніть «Дозволити»: без цього комп’ютери в мережі не знайти."
           }
         }
       }
@@ -56069,6 +56145,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запит дозволу: дайте відповідь просто звідси"
+          }
+        }
+      }
+    },
+    "Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe in your own words what the agent should know or do. For example: “before a commit, check that CHANGELOG has an entry for every change”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreiben Sie mit eigenen Worten, was der Agent wissen oder tun soll. Zum Beispiel: „Prüfe vor jedem Commit, dass CHANGELOG zu jeder Änderung einen Eintrag hat“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe con tus palabras qué debe saber o hacer el agente. Por ejemplo: «antes de cada commit, comprueba que el CHANGELOG tenga una entrada por cada cambio»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrivez avec vos propres mots ce que l’agent doit savoir ou faire. Par exemple : « avant chaque commit, vérifie que CHANGELOG contient une entrée pour chaque modification »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrivi con parole tue cosa deve sapere o fare l’agente. Per esempio: «prima di ogni commit, controlla che nel CHANGELOG ci sia una voce per ogni modifica»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descreva com suas palavras o que o agente deve saber ou fazer. Por exemplo: “antes de cada commit, verifique se o CHANGELOG tem uma entrada para cada mudança”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opisz własnymi słowami, co agent ma wiedzieć lub robić. Na przykład: „przed każdym commitem sprawdzaj, czy w CHANGELOG jest wpis o każdej zmianie”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опишіть своїми словами, що агент має знати чи робити. Наприклад: «перед комітом перевіряй, що в CHANGELOG є запис про кожну зміну»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントに知っておいてほしいこと、してほしいことを自分の言葉で書いてください。例:「コミットの前に、すべての変更について CHANGELOG に記載があるか確認して」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 알아야 하거나 해야 할 일을 내 말로 적으세요. 예: «커밋 전에 모든 변경 사항이 CHANGELOG에 기록됐는지 확인해»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelaskan dengan kata-kata Anda sendiri apa yang harus diketahui atau dilakukan agen. Contoh: “sebelum commit, periksa bahwa CHANGELOG punya catatan untuk setiap perubahan”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صِف بكلماتك ما يجب أن يعرفه الوكيل أو يفعله. مثلًا: «قبل كل commit، تحقّق من أن CHANGELOG فيه سطر لكل تغيير»."
           }
         }
       }
@@ -63221,16 +63373,10 @@
     },
     "Ищу компьютеры с включённым «Удалённым входом»…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Looking for computers with “Remote Login” on…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шукаю комп’ютери з увімкненим «Віддаленим входом»…"
+            "value": "جارٍ البحث عن حواسيب مُفعّل فيها «تسجيل الدخول عن بُعد»…"
           }
         },
         "de": {
@@ -63239,10 +63385,10 @@
             "value": "Suche Computer mit eingeschalteter „Entfernter Anmeldung“ …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recherche d’ordinateurs avec « Session à distance » activée…"
+            "value": "Looking for computers with “Remote Login” on…"
           }
         },
         "es": {
@@ -63251,22 +63397,22 @@
             "value": "Buscando ordenadores con «Sesión remota» activada…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche d’ordinateurs avec « Session à distance » activée…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mencari komputer dengan “Login Jarak Jauh” aktif…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Cerco computer con «Login remoto» attivo…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procurando computadores com “Início de Sessão Remoto” ativado…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szukam komputerów z włączonym „Logowaniem zdalnym”…"
           }
         },
         "ja": {
@@ -63281,16 +63427,22 @@
             "value": "«원격 로그인»이 켜진 컴퓨터를 찾는 중…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ البحث عن حواسيب مُفعّل فيها «تسجيل الدخول عن بُعد»…"
+            "value": "Szukam komputerów z włączonym „Logowaniem zdalnym”…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mencari komputer dengan “Login Jarak Jauh” aktif…"
+            "value": "Procurando computadores com “Início de Sessão Remoto” ativado…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукаю комп’ютери з увімкненим «Віддаленим входом»…"
           }
         }
       }
@@ -66946,16 +67098,10 @@
     },
     "Ключ того компьютера не тот, что этот Mac видел раньше. Если его переустанавливали или сменили адрес, уберите старую запись командой ниже и проверьте снова. Если нет — не продолжайте: кто-то может подменять компьютер.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "That computer’s key is not the one this Mac saw before. If it was reinstalled or its address changed, remove the old entry with the command below and check again. If not, don’t go on: someone may be posing as that computer."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключ того комп’ютера не той, що цей Mac бачив раніше. Якщо його перевстановлювали або змінили адресу, приберіть старий запис командою нижче й перевірте знову. Якщо ні — не продовжуйте: хтось може підміняти комп’ютер."
+            "value": "مفتاح ذلك الحاسوب ليس الذي رآه هذا الـ Mac من قبل. إن أُعيد تثبيته أو تغيّر عنوانه فاحذف السجل القديم بالأمر أدناه ثم تحقّق مجددًا. وإلا فلا تتابع: قد ينتحل أحدهم صفة ذلك الحاسوب."
           }
         },
         "de": {
@@ -66964,10 +67110,10 @@
             "value": "Der Schlüssel dieses Computers ist nicht der, den dieser Mac zuvor gesehen hat. Wurde er neu installiert oder hat sich seine Adresse geändert, entferne den alten Eintrag mit dem Befehl unten und prüfe erneut. Wenn nicht, mach nicht weiter: Jemand könnte sich als dieser Computer ausgeben."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de cet ordinateur n’est pas celle que ce Mac a vue auparavant. S’il a été réinstallé ou si son adresse a changé, supprimez l’ancienne entrée avec la commande ci-dessous et vérifiez à nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour cet ordinateur."
+            "value": "That computer’s key is not the one this Mac saw before. If it was reinstalled or its address changed, remove the old entry with the command below and check again. If not, don’t go on: someone may be posing as that computer."
           }
         },
         "es": {
@@ -66976,22 +67122,22 @@
             "value": "La clave de ese ordenador no es la que este Mac vio antes. Si se reinstaló o cambió su dirección, quita la entrada antigua con el comando de abajo y vuelve a comprobar. Si no, no sigas: alguien podría estar suplantando el ordenador."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé de cet ordinateur n’est pas celle que ce Mac a vue auparavant. S’il a été réinstallé ou si son adresse a changé, supprimez l’ancienne entrée avec la commande ci-dessous et vérifiez à nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci komputer itu bukan yang pernah dilihat Mac ini. Jika komputernya dipasang ulang atau alamatnya berubah, hapus catatan lama dengan perintah di bawah lalu periksa lagi. Jika tidak, jangan lanjutkan: seseorang mungkin menyamar sebagai komputer itu."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "La chiave di quel computer non è quella che questo Mac ha visto prima. Se è stato reinstallato o ha cambiato indirizzo, rimuovi la vecchia voce con il comando qui sotto e verifica di nuovo. Altrimenti non proseguire: qualcuno potrebbe spacciarsi per quel computer."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A chave daquele computador não é a que este Mac viu antes. Se ele foi reinstalado ou mudou de endereço, remova o registro antigo com o comando abaixo e verifique de novo. Se não, não continue: alguém pode estar se passando pelo computador."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klucz tamtego komputera nie jest tym, który ten Mac widział wcześniej. Jeśli był przeinstalowany lub zmienił adres, usuń stary wpis poleceniem poniżej i sprawdź ponownie. Jeśli nie — nie kontynuuj: ktoś może podszywać się pod ten komputer."
           }
         },
         "ja": {
@@ -67006,16 +67152,22 @@
             "value": "그 컴퓨터의 키가 이 Mac이 전에 본 것과 다릅니다. 다시 설치했거나 주소가 바뀌었다면 아래 명령으로 예전 기록을 지우고 다시 확인하세요. 그렇지 않다면 계속하지 마세요: 누군가 그 컴퓨터로 위장하고 있을 수 있습니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "مفتاح ذلك الحاسوب ليس الذي رآه هذا الـ Mac من قبل. إن أُعيد تثبيته أو تغيّر عنوانه فاحذف السجل القديم بالأمر أدناه ثم تحقّق مجددًا. وإلا فلا تتابع: قد ينتحل أحدهم صفة ذلك الحاسوب."
+            "value": "Klucz tamtego komputera nie jest tym, który ten Mac widział wcześniej. Jeśli był przeinstalowany lub zmienił adres, usuń stary wpis poleceniem poniżej i sprawdź ponownie. Jeśli nie — nie kontynuuj: ktoś może podszywać się pod ten komputer."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci komputer itu bukan yang pernah dilihat Mac ini. Jika komputernya dipasang ulang atau alamatnya berubah, hapus catatan lama dengan perintah di bawah lalu periksa lagi. Jika tidak, jangan lanjutkan: seseorang mungkin menyamar sebagai komputer itu."
+            "value": "A chave daquele computador não é a que este Mac viu antes. Se ele foi reinstalado ou mudou de endereço, remova o registro antigo com o comando abaixo e verifique de novo. Se não, não continue: alguém pode estar se passando pelo computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ того комп’ютера не той, що цей Mac бачив раніше. Якщо його перевстановлювали або змінили адресу, приберіть старий запис командою нижче й перевірте знову. Якщо ні — не продовжуйте: хтось може підміняти комп’ютер."
           }
         }
       }
@@ -67934,16 +68086,10 @@
     },
     "Когда вход в Терминале закончится, мастер продолжит сам.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Once the sign-in in Terminal is over, the wizard goes on by itself."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коли вхід у Терміналі завершиться, майстер продовжить сам."
+            "value": "عندما ينتهي الدخول في الطرفية سيتابع المساعد من تلقاء نفسه."
           }
         },
         "de": {
@@ -67952,10 +68098,10 @@
             "value": "Sobald die Anmeldung im Terminal fertig ist, macht der Assistent von selbst weiter."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fois la connexion terminée dans Terminal, l’assistant continue tout seul."
+            "value": "Once the sign-in in Terminal is over, the wizard goes on by itself."
           }
         },
         "es": {
@@ -67964,22 +68110,22 @@
             "value": "Cuando termine la entrada en Terminal, el asistente seguirá solo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois la connexion terminée dans Terminal, l’assistant continue tout seul."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah proses masuk di Terminal selesai, panduan akan lanjut sendiri."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Quando l’accesso nel Terminale sarà finito, la procedura proseguirà da sola."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando a entrada no Terminal terminar, o assistente continua sozinho."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy logowanie w Terminalu się skończy, kreator sam przejdzie dalej."
           }
         },
         "ja": {
@@ -67994,16 +68140,22 @@
             "value": "터미널에서 로그인이 끝나면 도우미가 알아서 계속합니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "عندما ينتهي الدخول في الطرفية سيتابع المساعد من تلقاء نفسه."
+            "value": "Gdy logowanie w Terminalu się skończy, kreator sam przejdzie dalej."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setelah proses masuk di Terminal selesai, panduan akan lanjut sendiri."
+            "value": "Quando a entrada no Terminal terminar, o assistente continua sozinho."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли вхід у Терміналі завершиться, майстер продовжить сам."
           }
         }
       }
@@ -70750,16 +70902,10 @@
     },
     "Компьютер в сети, но «Удалённый вход» на нём выключен.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer is in the network, but “Remote Login” is off on it."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Комп’ютер у мережі, але «Віддалений вхід» на ньому вимкнено."
+            "value": "الحاسوب في الشبكة، لكن «تسجيل الدخول عن بُعد» مُعطّل فيه."
           }
         },
         "de": {
@@ -70768,10 +70914,10 @@
             "value": "Der Computer ist im Netzwerk, aber „Entfernte Anmeldung“ ist dort aus."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ordinateur est sur le réseau, mais « Session à distance » y est désactivée."
+            "value": "The computer is in the network, but “Remote Login” is off on it."
           }
         },
         "es": {
@@ -70780,22 +70926,22 @@
             "value": "El ordenador está en la red, pero tiene «Sesión remota» desactivada."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur est sur le réseau, mais « Session à distance » y est désactivée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ada di jaringan, tetapi “Login Jarak Jauh” di sana nonaktif."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il computer è in rete, ma il «Login remoto» è disattivato."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O computador está na rede, mas o “Início de Sessão Remoto” está desativado nele."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komputer jest w sieci, ale „Logowanie zdalne” jest na nim wyłączone."
           }
         },
         "ja": {
@@ -70810,32 +70956,32 @@
             "value": "컴퓨터가 네트워크에 있지만 «원격 로그인»이 꺼져 있습니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحاسوب في الشبكة، لكن «تسجيل الدخول عن بُعد» مُعطّل فيه."
+            "value": "Komputer jest w sieci, ale „Logowanie zdalne” jest na nim wyłączone."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer ada di jaringan, tetapi “Login Jarak Jauh” di sana nonaktif."
+            "value": "O computador está na rede, mas o “Início de Sessão Remoto” está desativado nele."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер у мережі, але «Віддалений вхід» на ньому вимкнено."
           }
         }
       }
     },
     "Компьютер должен быть включён, не спать и быть в той же сети — или доступен по адресу из интернета.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer must be on, awake and in the same network, or reachable at an address on the internet."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Комп’ютер має бути ввімкнений, не спати й бути в тій самій мережі — або доступний за адресою з інтернету."
+            "value": "يجب أن يكون الحاسوب قيد التشغيل وغير نائم وفي الشبكة نفسها، أو متاحًا على عنوان في الإنترنت."
           }
         },
         "de": {
@@ -70844,10 +70990,10 @@
             "value": "Der Computer muss eingeschaltet und wach sein und im selben Netzwerk liegen – oder über eine Adresse im Internet erreichbar sein."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ordinateur doit être allumé, ne pas être en veille et être sur le même réseau, ou joignable à une adresse sur Internet."
+            "value": "The computer must be on, awake and in the same network, or reachable at an address on the internet."
           }
         },
         "es": {
@@ -70856,22 +71002,22 @@
             "value": "El ordenador debe estar encendido, sin reposo y en la misma red, o accesible en una dirección de internet."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur doit être allumé, ne pas être en veille et être sur le même réseau, ou joignable à une adresse sur Internet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer harus menyala, tidak tidur, dan berada di jaringan yang sama, atau bisa dijangkau lewat alamat di internet."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il computer deve essere acceso, non in stop e nella stessa rete, oppure raggiungibile a un indirizzo su internet."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O computador precisa estar ligado, sem repouso e na mesma rede, ou acessível em um endereço na internet."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komputer musi być włączony, nieuśpiony i w tej samej sieci — albo dostępny pod adresem z internetu."
           }
         },
         "ja": {
@@ -70886,16 +71032,22 @@
             "value": "컴퓨터가 켜져 있고 잠자기 상태가 아니며 같은 네트워크에 있거나, 인터넷 주소로 접속할 수 있어야 합니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "يجب أن يكون الحاسوب قيد التشغيل وغير نائم وفي الشبكة نفسها، أو متاحًا على عنوان في الإنترنت."
+            "value": "Komputer musi być włączony, nieuśpiony i w tej samej sieci — albo dostępny pod adresem z internetu."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer harus menyala, tidak tidur, dan berada di jaringan yang sama, atau bisa dijangkau lewat alamat di internet."
+            "value": "O computador precisa estar ligado, sem repouso e na mesma rede, ou acessível em um endereço na internet."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер має бути ввімкнений, не спати й бути в тій самій мережі — або доступний за адресою з інтернету."
           }
         }
       }
@@ -71056,16 +71208,10 @@
     },
     "Компьютер не отвечает: проверьте, что он включён, не спит и в той же сети. Если macOS спрашивала, можно ли AI Hub Bar искать устройства в локальной сети, — разрешите: Системные настройки → Конфиденциальность и безопасность → Локальная сеть.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer does not answer: check that it is on, awake and in the same network. If macOS asked whether AI Hub Bar may find devices on the local network, allow it: System Settings → Privacy & Security → Local Network."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Комп’ютер не відповідає: перевірте, що він увімкнений, не спить і в тій самій мережі. Якщо macOS питала, чи можна AI Hub Bar шукати пристрої в локальній мережі, — дозвольте: Системні параметри → Приватність і безпека → Локальна мережа."
+            "value": "الحاسوب لا يستجيب: تحقّق من أنه قيد التشغيل وغير نائم وفي الشبكة نفسها. إذا سأل macOS هل يُسمح لـ AI Hub Bar بالبحث عن أجهزة في الشبكة المحلية فاسمح بذلك: إعدادات النظام ← الخصوصية والأمن ← الشبكة المحلية."
           }
         },
         "de": {
@@ -71074,10 +71220,10 @@
             "value": "Der Computer antwortet nicht: Prüfe, dass er eingeschaltet und wach ist und im selben Netzwerk liegt. Hat macOS gefragt, ob AI Hub Bar Geräte im lokalen Netzwerk finden darf, erlaube es: Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ordinateur ne répond pas : vérifiez qu’il est allumé, pas en veille et sur le même réseau. Si macOS a demandé si AI Hub Bar peut trouver des appareils sur le réseau local, autorisez-le : Réglages Système → Confidentialité et sécurité → Réseau local."
+            "value": "The computer does not answer: check that it is on, awake and in the same network. If macOS asked whether AI Hub Bar may find devices on the local network, allow it: System Settings → Privacy & Security → Local Network."
           }
         },
         "es": {
@@ -71086,22 +71232,22 @@
             "value": "El ordenador no responde: comprueba que está encendido, sin reposo y en la misma red. Si macOS preguntó si AI Hub Bar puede buscar dispositivos en la red local, permítelo: Ajustes del Sistema → Privacidad y seguridad → Red local."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur ne répond pas : vérifiez qu’il est allumé, pas en veille et sur le même réseau. Si macOS a demandé si AI Hub Bar peut trouver des appareils sur le réseau local, autorisez-le : Réglages Système → Confidentialité et sécurité → Réseau local."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menjawab: pastikan komputer menyala, tidak tidur, dan di jaringan yang sama. Jika macOS bertanya apakah AI Hub Bar boleh mencari perangkat di jaringan lokal, izinkan: Pengaturan Sistem → Privasi & Keamanan → Jaringan Lokal."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il computer non risponde: controlla che sia acceso, non in stop e nella stessa rete. Se macOS ha chiesto se AI Hub Bar può trovare dispositivi sulla rete locale, consentilo: Impostazioni di Sistema → Privacy e sicurezza → Rete locale."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O computador não responde: verifique se está ligado, sem repouso e na mesma rede. Se o macOS perguntou se o AI Hub Bar pode encontrar dispositivos na rede local, permita: Ajustes do Sistema → Privacidade e Segurança → Rede Local."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komputer nie odpowiada: sprawdź, czy jest włączony, nieuśpiony i w tej samej sieci. Jeśli macOS pytał, czy AI Hub Bar może szukać urządzeń w sieci lokalnej — zezwól: Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna."
           }
         },
         "ja": {
@@ -71116,32 +71262,32 @@
             "value": "컴퓨터가 응답하지 않습니다: 켜져 있고 잠자기 상태가 아니며 같은 네트워크에 있는지 확인하세요. macOS가 AI Hub Bar의 로컬 네트워크 기기 검색을 허용할지 물었다면 허용하세요: 시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحاسوب لا يستجيب: تحقّق من أنه قيد التشغيل وغير نائم وفي الشبكة نفسها. إذا سأل macOS هل يُسمح لـ AI Hub Bar بالبحث عن أجهزة في الشبكة المحلية فاسمح بذلك: إعدادات النظام ← الخصوصية والأمن ← الشبكة المحلية."
+            "value": "Komputer nie odpowiada: sprawdź, czy jest włączony, nieuśpiony i w tej samej sieci. Jeśli macOS pytał, czy AI Hub Bar może szukać urządzeń w sieci lokalnej — zezwól: Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer tidak menjawab: pastikan komputer menyala, tidak tidur, dan di jaringan yang sama. Jika macOS bertanya apakah AI Hub Bar boleh mencari perangkat di jaringan lokal, izinkan: Pengaturan Sistem → Privasi & Keamanan → Jaringan Lokal."
+            "value": "O computador não responde: verifique se está ligado, sem repouso e na mesma rede. Se o macOS perguntou se o AI Hub Bar pode encontrar dispositivos na rede local, permita: Ajustes do Sistema → Privacidade e Segurança → Rede Local."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не відповідає: перевірте, що він увімкнений, не спить і в тій самій мережі. Якщо macOS питала, чи можна AI Hub Bar шукати пристрої в локальній мережі, — дозвольте: Системні параметри → Приватність і безпека → Локальна мережа."
           }
         }
       }
     },
     "Компьютер отвечает по SSH": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer answers over SSH"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Комп’ютер відповідає по SSH"
+            "value": "الحاسوب يستجيب عبر SSH"
           }
         },
         "de": {
@@ -71150,10 +71296,10 @@
             "value": "Der Computer antwortet per SSH"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ordinateur répond en SSH"
+            "value": "The computer answers over SSH"
           }
         },
         "es": {
@@ -71162,22 +71308,22 @@
             "value": "El ordenador responde por SSH"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur répond en SSH"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer menjawab lewat SSH"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il computer risponde via SSH"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O computador responde por SSH"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komputer odpowiada przez SSH"
           }
         },
         "ja": {
@@ -71192,16 +71338,22 @@
             "value": "컴퓨터가 SSH에 응답"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحاسوب يستجيب عبر SSH"
+            "value": "Komputer odpowiada przez SSH"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer menjawab lewat SSH"
+            "value": "O computador responde por SSH"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер відповідає по SSH"
           }
         }
       }
@@ -77753,6 +77905,82 @@
         }
       }
     },
+    "Модель не стала писать этот скилл: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model wouldn’t write this skill: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell hat diesen Skill nicht geschrieben: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo no quiso escribir esta skill: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle n’a pas voulu écrire ce skill : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello non ha voluto scrivere questa skill: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo não quis escrever esta skill: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model nie napisał tego skilla: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель не стала писати цей скіл: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルはこのスキルを書きませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 이 스킬을 작성하지 않았습니다: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model tidak mau menulis skill ini: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض النموذج كتابة هذه المهارة: %@"
+          }
+        }
+      }
+    },
     "Модель отказалась отвечать на этот запрос.": {
       "localizations": {
         "ar": {
@@ -77901,6 +78129,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Модель відмовилася відповідати про цей скіл. Це саме по собі привід придивитися до нього."
+          }
+        }
+      }
+    },
+    "Модель пишет скилл…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model is writing the skill…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell schreibt den Skill…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo está escribiendo la skill…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle écrit le skill…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello sta scrivendo la skill…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo está escrevendo a skill…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model pisze skill…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель пише скіл…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルがスキルを書いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 스킬을 작성하는 중…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model sedang menulis skill…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج يكتب المهارة…"
           }
         }
       }
@@ -78972,16 +79276,10 @@
     },
     "На Linux:": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "On Linux:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На Linux:"
+            "value": "على Linux:"
           }
         },
         "de": {
@@ -78990,10 +79288,10 @@
             "value": "Unter Linux:"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous Linux :"
+            "value": "On Linux:"
           }
         },
         "es": {
@@ -79002,22 +79300,22 @@
             "value": "En Linux:"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous Linux :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Linux:"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su Linux:"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Linux:"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na Linuksie:"
           }
         },
         "ja": {
@@ -79032,32 +79330,32 @@
             "value": "Linux에서:"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "على Linux:"
+            "value": "Na Linuksie:"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di Linux:"
+            "value": "No Linux:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На Linux:"
           }
         }
       }
     },
     "На Linux: установите и включите SSH-сервер:": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "On Linux, install and turn on the SSH server:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На Linux: встановіть і ввімкніть SSH-сервер:"
+            "value": "على Linux: ثبّت خادم SSH وفعّله:"
           }
         },
         "de": {
@@ -79066,10 +79364,10 @@
             "value": "Unter Linux: Installiere und starte den SSH-Server:"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous Linux : installez et activez le serveur SSH :"
+            "value": "On Linux, install and turn on the SSH server:"
           }
         },
         "es": {
@@ -79078,22 +79376,22 @@
             "value": "En Linux: instala y activa el servidor SSH:"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous Linux : installez et activez le serveur SSH :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Linux: pasang dan aktifkan server SSH:"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su Linux: installa e attiva il server SSH:"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Linux: instale e ative o servidor SSH:"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na Linuksie: zainstaluj i włącz serwer SSH:"
           }
         },
         "ja": {
@@ -79108,16 +79406,22 @@
             "value": "Linux에서: SSH 서버를 설치하고 켜세요:"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "على Linux: ثبّت خادم SSH وفعّله:"
+            "value": "Na Linuksie: zainstaluj i włącz serwer SSH:"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di Linux: pasang dan aktifkan server SSH:"
+            "value": "No Linux: instale e ative o servidor SSH:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На Linux: встановіть і ввімкніть SSH-сервер:"
           }
         }
       }
@@ -79885,16 +80189,10 @@
     },
     "На том Mac выполните в Терминале команду ниже (или нажмите «Установить» в окне, которое могло там появиться), дождитесь конца установки и проверьте снова:": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "On that Mac, run the command below in Terminal (or click “Install” in the window that may have appeared there), wait for the installation to finish and check again:"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На тому Mac виконайте в Терміналі команду нижче (або натисніть «Встановити» у вікні, яке могло там з’явитися), дочекайтеся кінця встановлення й перевірте знову:"
+            "value": "على ذلك الـ Mac نفّذ الأمر أدناه في الطرفية (أو انقر «تثبيت» في النافذة التي ربما ظهرت هناك)، وانتظر انتهاء التثبيت ثم تحقّق مجددًا:"
           }
         },
         "de": {
@@ -79903,10 +80201,10 @@
             "value": "Führe auf diesem Mac den Befehl unten im Terminal aus (oder klicke auf „Installieren“ im Fenster, das dort vielleicht erschienen ist), warte, bis die Installation fertig ist, und prüfe erneut:"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur ce Mac, exécutez la commande ci-dessous dans Terminal (ou cliquez sur « Installer » dans la fenêtre qui a pu s’y ouvrir), attendez la fin de l’installation et vérifiez à nouveau :"
+            "value": "On that Mac, run the command below in Terminal (or click “Install” in the window that may have appeared there), wait for the installation to finish and check again:"
           }
         },
         "es": {
@@ -79915,22 +80213,22 @@
             "value": "En ese Mac, ejecuta el comando de abajo en Terminal (o pulsa «Instalar» en la ventana que puede haber aparecido allí), espera a que termine la instalación y vuelve a comprobar:"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, exécutez la commande ci-dessous dans Terminal (ou cliquez sur « Installer » dans la fenêtre qui a pu s’y ouvrir), attendez la fin de l’installation et vérifiez à nouveau :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Mac itu, jalankan perintah di bawah di Terminal (atau klik “Pasang” di jendela yang mungkin muncul di sana), tunggu pemasangan selesai, lalu periksa lagi:"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su quel Mac esegui nel Terminale il comando qui sotto (o fai clic su «Installa» nella finestra che potrebbe essere comparsa lì), attendi la fine dell’installazione e verifica di nuovo:"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naquele Mac, execute no Terminal o comando abaixo (ou clique em “Instalar” na janela que pode ter aparecido lá), espere a instalação terminar e verifique de novo:"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na tamtym Macu wykonaj w Terminalu polecenie poniżej (albo kliknij „Zainstaluj” w oknie, które mogło się tam pojawić), poczekaj na koniec instalacji i sprawdź ponownie:"
           }
         },
         "ja": {
@@ -79945,32 +80243,32 @@
             "value": "그 Mac의 터미널에서 아래 명령을 실행하고(또는 그곳에 나타났을 수 있는 창에서 «설치»를 클릭하고) 설치가 끝나면 다시 확인하세요:"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "على ذلك الـ Mac نفّذ الأمر أدناه في الطرفية (أو انقر «تثبيت» في النافذة التي ربما ظهرت هناك)، وانتظر انتهاء التثبيت ثم تحقّق مجددًا:"
+            "value": "Na tamtym Macu wykonaj w Terminalu polecenie poniżej (albo kliknij „Zainstaluj” w oknie, które mogło się tam pojawić), poczekaj na koniec instalacji i sprawdź ponownie:"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di Mac itu, jalankan perintah di bawah di Terminal (atau klik “Pasang” di jendela yang mungkin muncul di sana), tunggu pemasangan selesai, lalu periksa lagi:"
+            "value": "Naquele Mac, execute no Terminal o comando abaixo (ou clique em “Instalar” na janela que pode ter aparecido lá), espere a instalação terminar e verifique de novo:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому Mac виконайте в Терміналі команду нижче (або натисніть «Встановити» у вікні, яке могло там з’явитися), дочекайтеся кінця встановлення й перевірте знову:"
           }
         }
       }
     },
     "На том Mac: Системные настройки → Основные → Общий доступ → включите «Удалённый вход». Через несколько секунд он появится в списке.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "On that Mac: System Settings → General → Sharing → turn on “Remote Login”. A few seconds later it appears in the list."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На тому Mac: Системні параметри → Загальні → Спільний доступ → увімкніть «Віддалений вхід». За кілька секунд він з’явиться в списку."
+            "value": "على ذلك الـ Mac: إعدادات النظام ← عام ← المشاركة ← فعّل «تسجيل الدخول عن بُعد». بعد ثوانٍ سيظهر في القائمة."
           }
         },
         "de": {
@@ -79979,10 +80277,10 @@
             "value": "Auf diesem Mac: Systemeinstellungen → Allgemein → Teilen → „Entfernte Anmeldung“ einschalten. Wenige Sekunden später erscheint er in der Liste."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur ce Mac : Réglages Système → Général → Partage → activez « Session à distance ». Quelques secondes plus tard, il apparaît dans la liste."
+            "value": "On that Mac: System Settings → General → Sharing → turn on “Remote Login”. A few seconds later it appears in the list."
           }
         },
         "es": {
@@ -79991,22 +80289,22 @@
             "value": "En ese Mac: Ajustes del Sistema → General → Compartir → activa «Sesión remota». Unos segundos después aparecerá en la lista."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac : Réglages Système → Général → Partage → activez « Session à distance ». Quelques secondes plus tard, il apparaît dans la liste."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Mac itu: Pengaturan Sistem → Umum → Berbagi → aktifkan “Login Jarak Jauh”. Beberapa detik kemudian komputer itu muncul di daftar."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su quel Mac: Impostazioni di Sistema → Generali → Condivisione → attiva «Login remoto». Dopo qualche secondo apparirà nell’elenco."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naquele Mac: Ajustes do Sistema → Geral → Compartilhamento → ative “Início de Sessão Remoto”. Em alguns segundos ele aparece na lista."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na tamtym Macu: Ustawienia systemowe → Ogólne → Udostępnianie → włącz „Logowanie zdalne”. Po kilku sekundach pojawi się na liście."
           }
         },
         "ja": {
@@ -80021,16 +80319,22 @@
             "value": "그 Mac에서: 시스템 설정 → 일반 → 공유 → «원격 로그인»을 켜세요. 몇 초 뒤 목록에 나타납니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "على ذلك الـ Mac: إعدادات النظام ← عام ← المشاركة ← فعّل «تسجيل الدخول عن بُعد». بعد ثوانٍ سيظهر في القائمة."
+            "value": "Na tamtym Macu: Ustawienia systemowe → Ogólne → Udostępnianie → włącz „Logowanie zdalne”. Po kilku sekundach pojawi się na liście."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di Mac itu: Pengaturan Sistem → Umum → Berbagi → aktifkan “Login Jarak Jauh”. Beberapa detik kemudian komputer itu muncul di daftar."
+            "value": "Naquele Mac: Ajustes do Sistema → Geral → Compartilhamento → ative “Início de Sessão Remoto”. Em alguns segundos ele aparece na lista."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому Mac: Системні параметри → Загальні → Спільний доступ → увімкніть «Віддалений вхід». За кілька секунд він з’явиться в списку."
           }
         }
       }
@@ -82321,16 +82625,10 @@
     },
     "Название в панели": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name in the Panel"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назва в панелі"
+            "value": "الاسم في اللوحة"
           }
         },
         "de": {
@@ -82339,10 +82637,10 @@
             "value": "Name im Panel"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nom dans le panneau"
+            "value": "Name in the Panel"
           }
         },
         "es": {
@@ -82351,22 +82649,22 @@
             "value": "Nombre en el panel"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom dans le panneau"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama di panel"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Nome nel pannello"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome no painel"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nazwa w panelu"
           }
         },
         "ja": {
@@ -82381,16 +82679,22 @@
             "value": "패널에 표시할 이름"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاسم في اللوحة"
+            "value": "Nazwa w panelu"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nama di panel"
+            "value": "Nome no painel"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва в панелі"
           }
         }
       }
@@ -83535,6 +83839,82 @@
         }
       }
     },
+    "Написать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill schreiben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir la skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire le skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi la skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever a skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napisz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを書く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 작성"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulis skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب المهارة"
+          }
+        }
+      }
+    },
     "Напишите задачу одним сообщением. /cancel — отмена.": {
       "localizations": {
         "ar": {
@@ -84145,16 +84525,10 @@
     },
     "Настроить заново…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set Up Again…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Налаштувати заново…"
+            "value": "إعادة الإعداد…"
           }
         },
         "de": {
@@ -84163,10 +84537,10 @@
             "value": "Neu einrichten …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconfigurer…"
+            "value": "Set Up Again…"
           }
         },
         "es": {
@@ -84175,22 +84549,22 @@
             "value": "Configurar de nuevo…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconfigurer…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur ulang…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Configura di nuovo…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar de novo…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skonfiguruj ponownie…"
           }
         },
         "ja": {
@@ -84205,16 +84579,22 @@
             "value": "다시 설정…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "إعادة الإعداد…"
+            "value": "Skonfiguruj ponownie…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur ulang…"
+            "value": "Configurar de novo…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштувати заново…"
           }
         }
       }
@@ -87876,16 +88256,10 @@
     },
     "Не найден. Сессии появятся, когда Claude Code будет установлен и запущен там.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not found. Sessions will appear once Claude Code is installed and started there."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не знайдено. Сесії з’являться, коли Claude Code буде встановлено й запущено там."
+            "value": "غير موجود. ستظهر الجلسات عندما يُثبَّت Claude Code هناك ويُشغَّل."
           }
         },
         "de": {
@@ -87894,10 +88268,10 @@
             "value": "Nicht gefunden. Sitzungen erscheinen, sobald Claude Code dort installiert und gestartet ist."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introuvable. Les sessions apparaîtront une fois Claude Code installé et lancé là-bas."
+            "value": "Not found. Sessions will appear once Claude Code is installed and started there."
           }
         },
         "es": {
@@ -87906,22 +88280,22 @@
             "value": "No encontrado. Las sesiones aparecerán cuando Claude Code esté instalado y en marcha allí."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introuvable. Les sessions apparaîtront une fois Claude Code installé et lancé là-bas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ditemukan. Sesi akan muncul setelah Claude Code dipasang dan dijalankan di sana."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Non trovato. Le sessioni appariranno quando Claude Code sarà installato e avviato lì."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não encontrado. As sessões aparecerão quando o Claude Code estiver instalado e em execução lá."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie znaleziono. Sesje pojawią się, gdy Claude Code zostanie tam zainstalowany i uruchomiony."
           }
         },
         "ja": {
@@ -87936,16 +88310,22 @@
             "value": "찾을 수 없습니다. 그곳에 Claude Code가 설치되어 실행되면 세션이 나타납니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "غير موجود. ستظهر الجلسات عندما يُثبَّت Claude Code هناك ويُشغَّل."
+            "value": "Nie znaleziono. Sesje pojawią się, gdy Claude Code zostanie tam zainstalowany i uruchomiony."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ditemukan. Sesi akan muncul setelah Claude Code dipasang dan dijalankan di sana."
+            "value": "Não encontrado. As sessões aparecerão quando o Claude Code estiver instalado e em execução lá."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не знайдено. Сесії з’являться, коли Claude Code буде встановлено й запущено там."
           }
         }
       }
@@ -88636,16 +89016,10 @@
     },
     "Не получилось — подробности в AI Hub Bar. Это окно можно закрыть.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "It didn’t work; the details are in AI Hub Bar. You can close this window."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не вийшло — подробиці в AI Hub Bar. Це вікно можна закрити."
+            "value": "لم ينجح ذلك؛ التفاصيل في AI Hub Bar. يمكنك إغلاق هذه النافذة."
           }
         },
         "de": {
@@ -88654,10 +89028,10 @@
             "value": "Hat nicht geklappt – Details stehen in AI Hub Bar. Du kannst dieses Fenster schließen."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Échec : les détails sont dans AI Hub Bar. Vous pouvez fermer cette fenêtre."
+            "value": "It didn’t work; the details are in AI Hub Bar. You can close this window."
           }
         },
         "es": {
@@ -88666,22 +89040,22 @@
             "value": "No ha funcionado; los detalles están en AI Hub Bar. Puedes cerrar esta ventana."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec : les détails sont dans AI Hub Bar. Vous pouvez fermer cette fenêtre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak berhasil; detailnya ada di AI Hub Bar. Jendela ini boleh ditutup."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Non è riuscito: i dettagli sono in AI Hub Bar. Puoi chiudere questa finestra."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não deu certo; os detalhes estão no AI Hub Bar. Você pode fechar esta janela."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się — szczegóły w AI Hub Bar. Możesz zamknąć to okno."
           }
         },
         "ja": {
@@ -88696,16 +89070,22 @@
             "value": "실패했습니다. 자세한 내용은 AI Hub Bar에 있습니다. 이 창은 닫아도 됩니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم ينجح ذلك؛ التفاصيل في AI Hub Bar. يمكنك إغلاق هذه النافذة."
+            "value": "Nie udało się — szczegóły w AI Hub Bar. Możesz zamknąć to okno."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak berhasil; detailnya ada di AI Hub Bar. Jendela ini boleh ditutup."
+            "value": "Não deu certo; os detalhes estão no AI Hub Bar. Você pode fechar esta janela."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вийшло — подробиці в AI Hub Bar. Це вікно можна закрити."
           }
         }
       }
@@ -90631,16 +91011,10 @@
     },
     "Не удалось узнать: сессии появятся, когда Claude Code там запустят.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t tell: sessions will appear once Claude Code is started there."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не вдалося дізнатися: сесії з’являться, коли Claude Code там запустять."
+            "value": "تعذّر التحقق: ستظهر الجلسات عندما يُشغَّل Claude Code هناك."
           }
         },
         "de": {
@@ -90649,10 +91023,10 @@
             "value": "Ließ sich nicht feststellen: Sitzungen erscheinen, sobald Claude Code dort gestartet wird."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de le savoir : les sessions apparaîtront quand Claude Code y sera lancé."
+            "value": "Couldn’t tell: sessions will appear once Claude Code is started there."
           }
         },
         "es": {
@@ -90661,22 +91035,22 @@
             "value": "No se pudo saber: las sesiones aparecerán cuando se inicie Claude Code allí."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de le savoir : les sessions apparaîtront quand Claude Code y sera lancé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat dipastikan: sesi akan muncul setelah Claude Code dijalankan di sana."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Non è stato possibile saperlo: le sessioni appariranno quando Claude Code verrà avviato lì."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível saber: as sessões aparecerão quando o Claude Code for iniciado lá."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się ustalić: sesje pojawią się, gdy Claude Code zostanie tam uruchomiony."
           }
         },
         "ja": {
@@ -90691,16 +91065,22 @@
             "value": "확인하지 못했습니다. 그곳에서 Claude Code가 실행되면 세션이 나타납니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر التحقق: ستظهر الجلسات عندما يُشغَّل Claude Code هناك."
+            "value": "Nie udało się ustalić: sesje pojawią się, gdy Claude Code zostanie tam uruchomiony."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak dapat dipastikan: sesi akan muncul setelah Claude Code dijalankan di sana."
+            "value": "Não foi possível saber: as sessões aparecerão quando o Claude Code for iniciado lá."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося дізнатися: сесії з’являться, коли Claude Code там запустять."
           }
         }
       }
@@ -93064,16 +93444,10 @@
     },
     "Нет ответа за 30 секунд. Включён ли модуль «Сессии агентов»?": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "No answer within 30 seconds. Is the “Agent sessions” module on?"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Немає відповіді за 30 секунд. Чи ввімкнено модуль «Сесії агентів»?"
+            "value": "لا ردّ خلال 30 ثانية. هل وحدة «جلسات الوكلاء» مُفعّلة؟"
           }
         },
         "de": {
@@ -93082,10 +93456,10 @@
             "value": "Keine Antwort innerhalb von 30 Sekunden. Ist das Modul „Agentensitzungen“ eingeschaltet?"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune réponse en 30 secondes. Le module « Sessions des agents » est-il activé ?"
+            "value": "No answer within 30 seconds. Is the “Agent sessions” module on?"
           }
         },
         "es": {
@@ -93094,22 +93468,22 @@
             "value": "Sin respuesta en 30 segundos. ¿Está activado el módulo «Sesiones de agentes»?"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune réponse en 30 secondes. Le module « Sessions des agents » est-il activé ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada jawaban dalam 30 detik. Apakah modul “Sesi agen” aktif?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Nessuna risposta in 30 secondi. Il modulo «Sessioni degli agenti» è attivo?"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sem resposta em 30 segundos. O módulo “Sessões de agentes” está ativado?"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brak odpowiedzi w ciągu 30 sekund. Czy moduł „Sesje agentów” jest włączony?"
           }
         },
         "ja": {
@@ -93124,16 +93498,22 @@
             "value": "30초 안에 응답이 없습니다. «에이전트 세션» 모듈이 켜져 있나요?"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا ردّ خلال 30 ثانية. هل وحدة «جلسات الوكلاء» مُفعّلة؟"
+            "value": "Brak odpowiedzi w ciągu 30 sekund. Czy moduł „Sesje agentów” jest włączony?"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada jawaban dalam 30 detik. Apakah modul “Sesi agen” aktif?"
+            "value": "Sem resposta em 30 segundos. O módulo “Sessões de agentes” está ativado?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає відповіді за 30 секунд. Чи ввімкнено модуль «Сесії агентів»?"
           }
         }
       }
@@ -97251,16 +97631,10 @@
     },
     "Нужно один раз войти с паролем от учётной записи на том компьютере. AI Hub Bar откроет Терминал — введите пароль там (при вводе он не виден). Пароль не попадает в AI Hub Bar; после входа там останется ключ AI Hub Bar, который может только показывать сессии и передавать ваши ответы.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "You need to sign in once with the password of your account on that computer. AI Hub Bar opens Terminal: type the password there (it is not shown as you type). The password never reaches AI Hub Bar; after the sign-in, AI Hub Bar’s key stays there, and it can only show sessions and pass on your answers."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Потрібно один раз увійти з паролем облікового запису на тому комп’ютері. AI Hub Bar відкриє Термінал — введіть пароль там (під час введення його не видно). Пароль не потрапляє в AI Hub Bar; після входу там залишиться ключ AI Hub Bar, який може лише показувати сесії та передавати ваші відповіді."
+            "value": "يلزم الدخول مرة واحدة بكلمة مرور حسابك على ذلك الحاسوب. سيفتح AI Hub Bar الطرفية، فاكتب كلمة المرور هناك (لا تظهر أثناء الكتابة). لا تصل كلمة المرور إلى AI Hub Bar أبدًا؛ وبعد الدخول يبقى هناك مفتاح AI Hub Bar الذي لا يمكنه إلا عرض الجلسات وتمرير إجاباتك."
           }
         },
         "de": {
@@ -97269,10 +97643,10 @@
             "value": "Du musst dich einmal mit dem Passwort deines Accounts auf diesem Computer anmelden. AI Hub Bar öffnet das Terminal – gib das Passwort dort ein (es wird bei der Eingabe nicht angezeigt). Das Passwort gelangt nie zu AI Hub Bar; nach der Anmeldung bleibt dort der Schlüssel von AI Hub Bar, der nur Sitzungen zeigen und deine Antworten weitergeben kann."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous devez vous connecter une fois avec le mot de passe de votre compte sur cet ordinateur. AI Hub Bar ouvre Terminal : saisissez-y le mot de passe (il ne s’affiche pas pendant la saisie). Le mot de passe n’arrive jamais à AI Hub Bar ; après la connexion, la clé d’AI Hub Bar y reste, et elle ne peut qu’afficher les sessions et transmettre vos réponses."
+            "value": "You need to sign in once with the password of your account on that computer. AI Hub Bar opens Terminal: type the password there (it is not shown as you type). The password never reaches AI Hub Bar; after the sign-in, AI Hub Bar’s key stays there, and it can only show sessions and pass on your answers."
           }
         },
         "es": {
@@ -97281,22 +97655,22 @@
             "value": "Hay que entrar una vez con la contraseña de tu cuenta en ese ordenador. AI Hub Bar abrirá Terminal: escribe allí la contraseña (no se ve al escribirla). La contraseña nunca llega a AI Hub Bar; tras la entrada, allí queda la clave de AI Hub Bar, que solo puede mostrar sesiones y pasar tus respuestas."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous devez vous connecter une fois avec le mot de passe de votre compte sur cet ordinateur. AI Hub Bar ouvre Terminal : saisissez-y le mot de passe (il ne s’affiche pas pendant la saisie). Le mot de passe n’arrive jamais à AI Hub Bar ; après la connexion, la clé d’AI Hub Bar y reste, et elle ne peut qu’afficher les sessions et transmettre vos réponses."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda perlu masuk sekali dengan kata sandi akun Anda di komputer itu. AI Hub Bar akan membuka Terminal: ketik kata sandi di sana (tidak terlihat saat diketik). Kata sandi tidak pernah sampai ke AI Hub Bar; setelah masuk, kunci AI Hub Bar tetap di sana, dan kunci itu hanya bisa menampilkan sesi serta meneruskan jawaban Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Serve accedere una volta con la password del tuo account su quel computer. AI Hub Bar aprirà il Terminale: digita lì la password (mentre la scrivi non si vede). La password non arriva mai ad AI Hub Bar; dopo l’accesso lì resta la chiave di AI Hub Bar, che può solo mostrare le sessioni e trasmettere le tue risposte."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "É preciso entrar uma vez com a senha da sua conta naquele computador. O AI Hub Bar abrirá o Terminal: digite a senha lá (ela não aparece enquanto você digita). A senha nunca chega ao AI Hub Bar; depois da entrada, fica lá a chave do AI Hub Bar, que só pode mostrar sessões e repassar suas respostas."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trzeba raz zalogować się hasłem swojego konta na tamtym komputerze. AI Hub Bar otworzy Terminal — wpisz tam hasło (podczas wpisywania nie jest widoczne). Hasło nie trafia do AI Hub Bar; po zalogowaniu zostaje tam klucz AI Hub Bar, który może tylko pokazywać sesje i przekazywać twoje odpowiedzi."
           }
         },
         "ja": {
@@ -97311,16 +97685,22 @@
             "value": "그 컴퓨터 계정의 암호로 한 번만 로그인해야 합니다. AI Hub Bar가 터미널을 열면 그곳에 암호를 입력하세요(입력하는 동안 보이지 않습니다). 암호는 AI Hub Bar에 전달되지 않습니다. 로그인 후 그곳에는 AI Hub Bar의 키가 남으며, 이 키로는 세션을 보여 주고 응답을 전달하는 일만 할 수 있습니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "يلزم الدخول مرة واحدة بكلمة مرور حسابك على ذلك الحاسوب. سيفتح AI Hub Bar الطرفية، فاكتب كلمة المرور هناك (لا تظهر أثناء الكتابة). لا تصل كلمة المرور إلى AI Hub Bar أبدًا؛ وبعد الدخول يبقى هناك مفتاح AI Hub Bar الذي لا يمكنه إلا عرض الجلسات وتمرير إجاباتك."
+            "value": "Trzeba raz zalogować się hasłem swojego konta na tamtym komputerze. AI Hub Bar otworzy Terminal — wpisz tam hasło (podczas wpisywania nie jest widoczne). Hasło nie trafia do AI Hub Bar; po zalogowaniu zostaje tam klucz AI Hub Bar, który może tylko pokazywać sesje i przekazywać twoje odpowiedzi."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anda perlu masuk sekali dengan kata sandi akun Anda di komputer itu. AI Hub Bar akan membuka Terminal: ketik kata sandi di sana (tidak terlihat saat diketik). Kata sandi tidak pernah sampai ke AI Hub Bar; setelah masuk, kunci AI Hub Bar tetap di sana, dan kunci itu hanya bisa menampilkan sesi serta meneruskan jawaban Anda."
+            "value": "É preciso entrar uma vez com a senha da sua conta naquele computador. O AI Hub Bar abrirá o Terminal: digite a senha lá (ela não aparece enquanto você digita). A senha nunca chega ao AI Hub Bar; depois da entrada, fica lá a chave do AI Hub Bar, que só pode mostrar sessões e repassar suas respostas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно один раз увійти з паролем облікового запису на тому комп’ютері. AI Hub Bar відкриє Термінал — введіть пароль там (під час введення його не видно). Пароль не потрапляє в AI Hub Bar; після входу там залишиться ключ AI Hub Bar, який може лише показувати сесії та передавати ваші відповіді."
           }
         }
       }
@@ -97707,16 +98087,10 @@
     },
     "Нужного компьютера нет в списке?": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer isn’t in the list?"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Потрібного комп’ютера немає в списку?"
+            "value": "الحاسوب غير موجود في القائمة؟"
           }
         },
         "de": {
@@ -97725,10 +98099,10 @@
             "value": "Der Computer fehlt in der Liste?"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ordinateur n’est pas dans la liste ?"
+            "value": "The computer isn’t in the list?"
           }
         },
         "es": {
@@ -97737,22 +98111,22 @@
             "value": "¿El ordenador no está en la lista?"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur n’est pas dans la liste ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputernya tidak ada di daftar?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il computer non è nell’elenco?"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O computador não está na lista?"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brak komputera na liście?"
           }
         },
         "ja": {
@@ -97767,16 +98141,22 @@
             "value": "원하는 컴퓨터가 목록에 없나요?"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحاسوب غير موجود في القائمة؟"
+            "value": "Brak komputera na liście?"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputernya tidak ada di daftar?"
+            "value": "O computador não está na lista?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібного комп’ютера немає в списку?"
           }
         }
       }
@@ -101883,6 +102263,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Опишіть задачу своїми словами: ваша модель дібере скіли з каталогу та відкритих джерел. Запит піде в Claude Code за підпискою або в Anthropic API з вашим ключем."
+          }
+        }
+      }
+    },
+    "Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request goes to your model: Claude Code on your subscription or the Anthropic API with your key. The skill appears in the catalog as a draft, instructions only, no scripts, and gets the same check. Read it in its card and install it from there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage geht an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel. Der Skill erscheint im Katalog als Entwurf, nur mit Anweisungen, ohne Skripte, und wird genauso geprüft. Lesen Sie ihn in seiner Karte und installieren Sie ihn von dort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud va a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave. La skill aparece en el catálogo como borrador, solo con instrucciones, sin scripts, y pasa la misma revisión. Léela en su tarjeta e instálala desde ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande part vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé. Le skill apparaît dans le catalogue comme brouillon, avec des instructions seulement, sans scripts, et passe la même vérification. Lisez-le dans sa fiche et installez-le depuis là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta va al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave. La skill compare nel catalogo come bozza, solo istruzioni, senza script, e passa lo stesso controllo. Leggila nella sua scheda e installala da lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido vai para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave. A skill aparece no catálogo como rascunho, só com instruções, sem scripts, e passa pela mesma verificação. Leia no cartão dela e instale de lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba trafi do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem. Skill pojawi się w katalogu jako szkic, tylko z instrukcjami, bez skryptów, i przejdzie tę samą kontrolę. Przeczytaj go na jego karcie i stamtąd zainstaluj."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запит піде у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем. Скіл з’явиться в каталозі чернеткою, лише з інструкціями, без скриптів, і пройде ту саму перевірку. Прочитайте його в картці й установіть звідти."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストはあなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。スキルは指示だけでスクリプトのない下書きとしてカタログに追加され、同じチェックを受けます。カードで内容を読み、そこからインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청은 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API. 스킬은 스크립트 없이 지침만 담긴 초안으로 카탈로그에 추가되고 같은 검사를 받습니다. 카드에서 읽어 본 뒤 거기서 설치하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda. Skill muncul di katalog sebagai draf, hanya berisi instruksi, tanpa skrip, dan menjalani pemeriksaan yang sama. Baca di kartunya lalu pasang dari sana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يذهب الطلب إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك. تظهر المهارة في الكتالوج كمسودة، تعليمات فقط بلا سكربتات، وتمر بالفحص نفسه. اقرأها في بطاقتها وثبّتها من هناك."
           }
         }
       }
@@ -107597,16 +108053,10 @@
     },
     "Открыть Терминал и войти": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Terminal and Sign In"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відкрити Термінал і увійти"
+            "value": "فتح الطرفية وتسجيل الدخول"
           }
         },
         "de": {
@@ -107615,10 +108065,10 @@
             "value": "Terminal öffnen und anmelden"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir Terminal et se connecter"
+            "value": "Open Terminal and Sign In"
           }
         },
         "es": {
@@ -107627,22 +108077,22 @@
             "value": "Abrir Terminal y entrar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Terminal et se connecter"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Terminal dan masuk"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Apri il Terminale e accedi"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir o Terminal e entrar"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz Terminal i zaloguj się"
           }
         },
         "ja": {
@@ -107657,16 +108107,22 @@
             "value": "터미널 열고 로그인"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "فتح الطرفية وتسجيل الدخول"
+            "value": "Otwórz Terminal i zaloguj się"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buka Terminal dan masuk"
+            "value": "Abrir o Terminal e entrar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити Термінал і увійти"
           }
         }
       }
@@ -110411,16 +110867,10 @@
     },
     "Отслеживание на том компьютере": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tracking on that computer"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відстеження на тому комп’ютері"
+            "value": "التتبّع على ذلك الحاسوب"
           }
         },
         "de": {
@@ -110429,10 +110879,10 @@
             "value": "Erfassung auf diesem Computer"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suivi sur cet ordinateur"
+            "value": "Tracking on that computer"
           }
         },
         "es": {
@@ -110441,22 +110891,22 @@
             "value": "Seguimiento en ese ordenador"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivi sur cet ordinateur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelacakan di komputer itu"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Tracciamento su quel computer"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rastreamento naquele computador"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Śledzenie na tamtym komputerze"
           }
         },
         "ja": {
@@ -110471,16 +110921,22 @@
             "value": "그 컴퓨터의 추적"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "التتبّع على ذلك الحاسوب"
+            "value": "Śledzenie na tamtym komputerze"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pelacakan di komputer itu"
+            "value": "Rastreamento naquele computador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відстеження на тому комп’ютері"
           }
         }
       }
@@ -115593,16 +116049,10 @@
     },
     "Пароль не подошёл или вход отменён. Нужен пароль от учётной записи на том компьютере — попробуйте ещё раз.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The password didn’t work or the sign-in was cancelled. It takes the password of the account on that computer; try again."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль не підійшов або вхід скасовано. Потрібен пароль облікового запису на тому комп’ютері — спробуйте ще раз."
+            "value": "لم تنجح كلمة المرور أو أُلغي الدخول. المطلوب كلمة مرور الحساب على ذلك الحاسوب؛ حاول مرة أخرى."
           }
         },
         "de": {
@@ -115611,10 +116061,10 @@
             "value": "Das Passwort hat nicht gepasst oder die Anmeldung wurde abgebrochen. Nötig ist das Passwort des Accounts auf diesem Computer – versuch es noch einmal."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le mot de passe n’a pas fonctionné ou la connexion a été annulée. Il faut le mot de passe du compte sur cet ordinateur ; réessayez."
+            "value": "The password didn’t work or the sign-in was cancelled. It takes the password of the account on that computer; try again."
           }
         },
         "es": {
@@ -115623,22 +116073,22 @@
             "value": "La contraseña no ha funcionado o se canceló la entrada. Hace falta la contraseña de la cuenta en ese ordenador; inténtalo de nuevo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de passe n’a pas fonctionné ou la connexion a été annulée. Il faut le mot de passe du compte sur cet ordinateur ; réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata sandi tidak cocok atau proses masuk dibatalkan. Diperlukan kata sandi akun di komputer itu; coba lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "La password non era giusta o l’accesso è stato annullato. Serve la password dell’account su quel computer: riprova."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A senha não funcionou ou a entrada foi cancelada. É preciso a senha da conta naquele computador; tente de novo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hasło nie pasowało albo logowanie anulowano. Potrzebne jest hasło konta na tamtym komputerze — spróbuj ponownie."
           }
         },
         "ja": {
@@ -115653,16 +116103,22 @@
             "value": "암호가 맞지 않거나 로그인이 취소되었습니다. 그 컴퓨터 계정의 암호가 필요합니다. 다시 시도하세요."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تنجح كلمة المرور أو أُلغي الدخول. المطلوب كلمة مرور الحساب على ذلك الحاسوب؛ حاول مرة أخرى."
+            "value": "Hasło nie pasowało albo logowanie anulowano. Potrzebne jest hasło konta na tamtym komputerze — spróbuj ponownie."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kata sandi tidak cocok atau proses masuk dibatalkan. Diperlukan kata sandi akun di komputer itu; coba lagi."
+            "value": "A senha não funcionou ou a entrada foi cancelada. É preciso a senha da conta naquele computador; tente de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль не підійшов або вхід скасовано. Потрібен пароль облікового запису на тому комп’ютері — спробуйте ще раз."
           }
         }
       }
@@ -124790,16 +125246,10 @@
     },
     "Пользователь там": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "User There"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Користувач там"
+            "value": "المستخدم هناك"
           }
         },
         "de": {
@@ -124808,10 +125258,10 @@
             "value": "Benutzer dort"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisateur là-bas"
+            "value": "User There"
           }
         },
         "es": {
@@ -124820,22 +125270,22 @@
             "value": "Usuario allí"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisateur là-bas"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengguna di sana"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Utente lì"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usuário lá"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Użytkownik tam"
           }
         },
         "ja": {
@@ -124850,32 +125300,32 @@
             "value": "그곳의 사용자"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "المستخدم هناك"
+            "value": "Użytkownik tam"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pengguna di sana"
+            "value": "Usuário lá"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Користувач там"
           }
         }
       }
     },
     "Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы».": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "User is the account name on that computer; on a Mac it is shown in System Settings → “Users & Groups”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Користувач — ім’я облікового запису на тому комп’ютері; на Mac його видно в Системних параметрах → «Користувачі та групи»."
+            "value": "المستخدم هو اسم الحساب على ذلك الحاسوب؛ وعلى Mac يظهر في إعدادات النظام ← «المستخدمون والمجموعات»."
           }
         },
         "de": {
@@ -124884,10 +125334,10 @@
             "value": "Benutzer ist der Accountname auf diesem Computer; auf einem Mac steht er unter Systemeinstellungen → „Benutzer:innen & Gruppen“."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’utilisateur est le nom du compte sur cet ordinateur ; sur un Mac, il figure dans Réglages Système → « Utilisateurs et groupes »."
+            "value": "User is the account name on that computer; on a Mac it is shown in System Settings → “Users & Groups”."
           }
         },
         "es": {
@@ -124896,22 +125346,22 @@
             "value": "Usuario es el nombre de la cuenta en ese ordenador; en un Mac se ve en Ajustes del Sistema → «Usuarios y grupos»."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’utilisateur est le nom du compte sur cet ordinateur ; sur un Mac, il figure dans Réglages Système → « Utilisateurs et groupes »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengguna adalah nama akun di komputer itu; di Mac namanya terlihat di Pengaturan Sistem → “Pengguna & Grup”."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Utente è il nome dell’account su quel computer; su un Mac si vede in Impostazioni di Sistema → «Utenti e gruppi»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usuário é o nome da conta naquele computador; no Mac ele aparece em Ajustes do Sistema → “Usuários e Grupos”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Użytkownik to nazwa konta na tamtym komputerze; na Macu widać ją w Ustawieniach systemowych → „Użytkownicy i grupy”."
           }
         },
         "ja": {
@@ -124926,16 +125376,22 @@
             "value": "사용자는 그 컴퓨터의 계정 이름입니다. Mac에서는 시스템 설정 → «사용자 및 그룹»에서 볼 수 있습니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "المستخدم هو اسم الحساب على ذلك الحاسوب؛ وعلى Mac يظهر في إعدادات النظام ← «المستخدمون والمجموعات»."
+            "value": "Użytkownik to nazwa konta na tamtym komputerze; na Macu widać ją w Ustawieniach systemowych → „Użytkownicy i grupy”."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pengguna adalah nama akun di komputer itu; di Mac namanya terlihat di Pengaturan Sistem → “Pengguna & Grup”."
+            "value": "Usuário é o nome da conta naquele computador; no Mac ele aparece em Ajustes do Sistema → “Usuários e Grupos”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Користувач — ім’я облікового запису на тому комп’ютері; на Mac його видно в Системних параметрах → «Користувачі та групи»."
           }
         }
       }
@@ -125094,16 +125550,10 @@
     },
     "Помощник AI Hub Bar на том компьютере удалён. Войдите один раз с паролем — он установится снова.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar’s helper was removed from that computer. Sign in once with the password and it will be installed again."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Помічника AI Hub Bar на тому комп’ютері видалено. Увійдіть один раз із паролем — він установиться знову."
+            "value": "أُزيل مساعد AI Hub Bar من ذلك الحاسوب. سجّل الدخول مرة واحدة بكلمة المرور وسيُثبَّت من جديد."
           }
         },
         "de": {
@@ -125112,10 +125562,10 @@
             "value": "Der Helfer von AI Hub Bar wurde auf diesem Computer entfernt. Melde dich einmal mit dem Passwort an, dann wird er neu installiert."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’assistant d’AI Hub Bar a été supprimé de cet ordinateur. Connectez-vous une fois avec le mot de passe et il sera réinstallé."
+            "value": "AI Hub Bar’s helper was removed from that computer. Sign in once with the password and it will be installed again."
           }
         },
         "es": {
@@ -125124,22 +125574,22 @@
             "value": "El ayudante de AI Hub Bar se eliminó de ese ordenador. Entra una vez con la contraseña y se volverá a instalar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant d’AI Hub Bar a été supprimé de cet ordinateur. Connectez-vous une fois avec le mot de passe et il sera réinstallé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembantu AI Hub Bar sudah dihapus dari komputer itu. Masuk sekali dengan kata sandi, dan pembantu akan dipasang lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "L’helper di AI Hub Bar è stato rimosso da quel computer. Accedi una volta con la password e verrà reinstallato."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O auxiliar do AI Hub Bar foi removido daquele computador. Entre uma vez com a senha e ele será instalado de novo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pomocnik AI Hub Bar został usunięty z tamtego komputera. Zaloguj się raz hasłem — zainstaluje się ponownie."
           }
         },
         "ja": {
@@ -125154,32 +125604,32 @@
             "value": "그 컴퓨터에서 AI Hub Bar 도우미가 삭제되었습니다. 암호로 한 번 로그인하면 다시 설치됩니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُزيل مساعد AI Hub Bar من ذلك الحاسوب. سجّل الدخول مرة واحدة بكلمة المرور وسيُثبَّت من جديد."
+            "value": "Pomocnik AI Hub Bar został usunięty z tamtego komputera. Zaloguj się raz hasłem — zainstaluje się ponownie."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembantu AI Hub Bar sudah dihapus dari komputer itu. Masuk sekali dengan kata sandi, dan pembantu akan dipasang lagi."
+            "value": "O auxiliar do AI Hub Bar foi removido daquele computador. Entre uma vez com a senha e ele será instalado de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помічника AI Hub Bar на тому комп’ютері видалено. Увійдіть один раз із паролем — він установиться знову."
           }
         }
       }
     },
     "Помощник AI Hub Bar там не найден. Проверьте снова.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar’s helper was not found there. Check again."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Помічника AI Hub Bar там не знайдено. Перевірте знову."
+            "value": "لم يُعثر على مساعد AI Hub Bar هناك. تحقّق مجددًا."
           }
         },
         "de": {
@@ -125188,10 +125638,10 @@
             "value": "Der Helfer von AI Hub Bar wurde dort nicht gefunden. Prüfe erneut."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’assistant d’AI Hub Bar est introuvable là-bas. Vérifiez à nouveau."
+            "value": "AI Hub Bar’s helper was not found there. Check again."
           }
         },
         "es": {
@@ -125200,22 +125650,22 @@
             "value": "No se encontró allí el ayudante de AI Hub Bar. Vuelve a comprobar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant d’AI Hub Bar est introuvable là-bas. Vérifiez à nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembantu AI Hub Bar tidak ditemukan di sana. Periksa lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "L’helper di AI Hub Bar non è stato trovato lì. Verifica di nuovo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O auxiliar do AI Hub Bar não foi encontrado lá. Verifique de novo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie znaleziono tam pomocnika AI Hub Bar. Sprawdź ponownie."
           }
         },
         "ja": {
@@ -125230,16 +125680,22 @@
             "value": "그곳에서 AI Hub Bar 도우미를 찾을 수 없습니다. 다시 확인하세요."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُعثر على مساعد AI Hub Bar هناك. تحقّق مجددًا."
+            "value": "Nie znaleziono tam pomocnika AI Hub Bar. Sprawdź ponownie."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembantu AI Hub Bar tidak ditemukan di sana. Periksa lagi."
+            "value": "O auxiliar do AI Hub Bar não foi encontrado lá. Verifique de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помічника AI Hub Bar там не знайдено. Перевірте знову."
           }
         }
       }
@@ -145191,16 +145647,10 @@
     },
     "Сессии в панели": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sessions in the panel"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сесії в панелі"
+            "value": "الجلسات في اللوحة"
           }
         },
         "de": {
@@ -145209,10 +145659,10 @@
             "value": "Sitzungen im Panel"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sessions dans le panneau"
+            "value": "Sessions in the panel"
           }
         },
         "es": {
@@ -145221,22 +145671,22 @@
             "value": "Sesiones en el panel"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions dans le panneau"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di panel"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Sessioni nel pannello"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessões no painel"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesje w panelu"
           }
         },
         "ja": {
@@ -145251,16 +145701,22 @@
             "value": "패널의 세션"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "الجلسات في اللوحة"
+            "value": "Sesje w panelu"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sesi di panel"
+            "value": "Sessões no painel"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії в панелі"
           }
         }
       }
@@ -154249,6 +154705,158 @@
         }
       }
     },
+    "Создать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 만들기"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء مهارة"
+          }
+        }
+      }
+    },
+    "Создать скилл своими словами: его напишет ваша модель, а каталог проверит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill in your own words: your model writes it and the catalog checks it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Skill mit eigenen Worten erstellen: Ihr Modell schreibt ihn, der Katalog prüft ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con tus palabras: tu modelo la escribe y el catálogo la revisa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill avec vos propres mots : votre modèle l’écrit et le catalogue le vérifie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con parole tue: la scrive il tuo modello e il catalogo la controlla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie uma skill com suas palavras: seu modelo a escreve e o catálogo a verifica."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill własnymi słowami: napisze go Twój model, a katalog sprawdzi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створіть скіл своїми словами: його напише ваша модель, а каталог перевірить."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の言葉でスキルを作成します。あなたのモデルが書き、カタログがチェックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 말로 스킬을 만듭니다. 모델이 작성하고 카탈로그가 검사합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill dengan kata-kata Anda sendiri: model Anda menulisnya dan katalog memeriksanya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ مهارة بكلماتك: يكتبها نموذجك ويفحصها الكتالوج."
+          }
+        }
+      }
+    },
     "Создать токен…": {
       "localizations": {
         "ar": {
@@ -154321,6 +154929,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Створити токен…"
+          }
+        }
+      }
+    },
+    "Создать…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만들기…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء…"
           }
         }
       }
@@ -159572,16 +160256,10 @@
     },
     "Такого имени в сети нет. Проверьте адрес: у Mac он обычно вида «имя.local», его видно на том Mac в «Общий доступ» → «Удалённый вход».": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no such name in the network. Check the address: a Mac’s usually looks like “name.local”, shown on that Mac under “Sharing” → “Remote Login”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Такого імені в мережі немає. Перевірте адресу: у Mac вона зазвичай має вигляд «ім’я.local», її видно на тому Mac у «Спільний доступ» → «Віддалений вхід»."
+            "value": "لا يوجد اسم كهذا في الشبكة. تحقّق من العنوان: عنوان الـ Mac عادةً بالشكل «name.local» ويظهر على ذلك الـ Mac في «المشاركة» ← «تسجيل الدخول عن بُعد»."
           }
         },
         "de": {
@@ -159590,10 +160268,10 @@
             "value": "Diesen Namen gibt es im Netzwerk nicht. Prüfe die Adresse: Bei einem Mac sieht sie meist wie „name.local“ aus und steht auf diesem Mac unter „Teilen“ → „Entfernte Anmeldung“."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce nom n’existe pas sur le réseau. Vérifiez l’adresse : celle d’un Mac ressemble généralement à « nom.local » et figure sur ce Mac dans « Partage » → « Session à distance »."
+            "value": "There is no such name in the network. Check the address: a Mac’s usually looks like “name.local”, shown on that Mac under “Sharing” → “Remote Login”."
           }
         },
         "es": {
@@ -159602,22 +160280,22 @@
             "value": "Ese nombre no existe en la red. Comprueba la dirección: la de un Mac suele ser «nombre.local» y se ve en ese Mac en «Compartir» → «Sesión remota»."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce nom n’existe pas sur le réseau. Vérifiez l’adresse : celle d’un Mac ressemble généralement à « nom.local » et figure sur ce Mac dans « Partage » → « Session à distance »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama itu tidak ada di jaringan. Periksa alamatnya: alamat Mac biasanya berbentuk “nama.local”, terlihat di Mac itu pada “Berbagi” → “Login Jarak Jauh”."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Questo nome non esiste nella rete. Controlla l’indirizzo: quello di un Mac di solito è «nome.local» e si vede su quel Mac in «Condivisione» → «Login remoto»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esse nome não existe na rede. Verifique o endereço: o de um Mac costuma ser “nome.local” e aparece naquele Mac em “Compartilhamento” → “Início de Sessão Remoto”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Takiej nazwy nie ma w sieci. Sprawdź adres: u Maca ma zwykle postać „nazwa.local”, widać go na tamtym Macu w „Udostępnianie” → „Logowanie zdalne”."
           }
         },
         "ja": {
@@ -159632,16 +160310,22 @@
             "value": "네트워크에 그런 이름이 없습니다. 주소를 확인하세요: Mac은 보통 «이름.local» 형태이며, 그 Mac의 «공유» → «원격 로그인»에서 볼 수 있습니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يوجد اسم كهذا في الشبكة. تحقّق من العنوان: عنوان الـ Mac عادةً بالشكل «name.local» ويظهر على ذلك الـ Mac في «المشاركة» ← «تسجيل الدخول عن بُعد»."
+            "value": "Takiej nazwy nie ma w sieci. Sprawdź adres: u Maca ma zwykle postać „nazwa.local”, widać go na tamtym Macu w „Udostępnianie” → „Logowanie zdalne”."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nama itu tidak ada di jaringan. Periksa alamatnya: alamat Mac biasanya berbentuk “nama.local”, terlihat di Mac itu pada “Berbagi” → “Login Jarak Jauh”."
+            "value": "Esse nome não existe na rede. Verifique o endereço: o de um Mac costuma ser “nome.local” e aparece naquele Mac em “Compartilhamento” → “Início de Sessão Remoto”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Такого імені в мережі немає. Перевірте адресу: у Mac вона зазвичай має вигляд «ім’я.local», її видно на тому Mac у «Спільний доступ» → «Віддалений вхід»."
           }
         }
       }
@@ -159877,16 +160561,10 @@
     },
     "Там стоит прежняя версия помощника AI Hub Bar. Войдите один раз с паролем — она обновится.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "An earlier version of AI Hub Bar’s helper is there. Sign in once with the password and it will be updated."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Там стоїть попередня версія помічника AI Hub Bar. Увійдіть один раз із паролем — вона оновиться."
+            "value": "توجد هناك نسخة سابقة من مساعد AI Hub Bar. سجّل الدخول مرة واحدة بكلمة المرور وستُحدَّث."
           }
         },
         "de": {
@@ -159895,10 +160573,10 @@
             "value": "Dort ist eine ältere Version des Helfers von AI Hub Bar. Melde dich einmal mit dem Passwort an, dann wird sie aktualisiert."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une ancienne version de l’assistant d’AI Hub Bar s’y trouve. Connectez-vous une fois avec le mot de passe et elle sera mise à jour."
+            "value": "An earlier version of AI Hub Bar’s helper is there. Sign in once with the password and it will be updated."
           }
         },
         "es": {
@@ -159907,22 +160585,22 @@
             "value": "Allí hay una versión anterior del ayudante de AI Hub Bar. Entra una vez con la contraseña y se actualizará."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une ancienne version de l’assistant d’AI Hub Bar s’y trouve. Connectez-vous une fois avec le mot de passe et elle sera mise à jour."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di sana ada versi lama pembantu AI Hub Bar. Masuk sekali dengan kata sandi, dan versinya akan diperbarui."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Lì c’è una versione precedente dell’helper di AI Hub Bar. Accedi una volta con la password e verrà aggiornata."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Há lá uma versão anterior do auxiliar do AI Hub Bar. Entre uma vez com a senha e ela será atualizada."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jest tam starsza wersja pomocnika AI Hub Bar. Zaloguj się raz hasłem — zaktualizuje się."
           }
         },
         "ja": {
@@ -159937,16 +160615,22 @@
             "value": "그곳에 이전 버전의 AI Hub Bar 도우미가 있습니다. 암호로 한 번 로그인하면 업데이트됩니다."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "توجد هناك نسخة سابقة من مساعد AI Hub Bar. سجّل الدخول مرة واحدة بكلمة المرور وستُحدَّث."
+            "value": "Jest tam starsza wersja pomocnika AI Hub Bar. Zaloguj się raz hasłem — zaktualizuje się."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di sana ada versi lama pembantu AI Hub Bar. Masuk sekali dengan kata sandi, dan versinya akan diperbarui."
+            "value": "Há lá uma versão anterior do auxiliar do AI Hub Bar. Entre uma vez com a senha e ela será atualizada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Там стоїть попередня версія помічника AI Hub Bar. Увійдіть один раз із паролем — вона оновиться."
           }
         }
       }
@@ -161778,16 +162462,10 @@
     },
     "Терминал так и не ответил. Откройте его снова.": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminal never answered. Open it again."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Термінал так і не відповів. Відкрийте його знову."
+            "value": "لم تستجب الطرفية. افتحها مرة أخرى."
           }
         },
         "de": {
@@ -161796,10 +162474,10 @@
             "value": "Das Terminal hat nie geantwortet. Öffne es erneut."
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminal n’a jamais répondu. Ouvrez-le à nouveau."
+            "value": "Terminal never answered. Open it again."
           }
         },
         "es": {
@@ -161808,22 +162486,22 @@
             "value": "Terminal no llegó a responder. Ábrelo de nuevo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal n’a jamais répondu. Ouvrez-le à nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal tidak menjawab. Buka lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il Terminale non ha mai risposto. Aprilo di nuovo."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Terminal não respondeu. Abra-o de novo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminal nie odpowiedział. Otwórz go ponownie."
           }
         },
         "ja": {
@@ -161838,16 +162516,22 @@
             "value": "터미널이 끝내 응답하지 않았습니다. 다시 여세요."
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تستجب الطرفية. افتحها مرة أخرى."
+            "value": "Terminal nie odpowiedział. Otwórz go ponownie."
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminal tidak menjawab. Buka lagi."
+            "value": "O Terminal não respondeu. Abra-o de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Термінал так і не відповів. Відкрийте його знову."
           }
         }
       }
@@ -188673,16 +189357,10 @@
     },
     "ждём вход в окне Терминала…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "waiting for the sign-in in the Terminal window…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "чекаємо на вхід у вікні Термінала…"
+            "value": "بانتظار الدخول في نافذة الطرفية…"
           }
         },
         "de": {
@@ -188691,10 +189369,10 @@
             "value": "warte auf die Anmeldung im Terminalfenster …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "en attente de la connexion dans la fenêtre de Terminal…"
+            "value": "waiting for the sign-in in the Terminal window…"
           }
         },
         "es": {
@@ -188703,22 +189381,22 @@
             "value": "esperando la entrada en la ventana de Terminal…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en attente de la connexion dans la fenêtre de Terminal…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menunggu proses masuk di jendela Terminal…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "in attesa dell’accesso nella finestra del Terminale…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "aguardando a entrada na janela do Terminal…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "czekam na logowanie w oknie Terminala…"
           }
         },
         "ja": {
@@ -188733,16 +189411,22 @@
             "value": "터미널 창에서 로그인을 기다리는 중…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "بانتظار الدخول في نافذة الطرفية…"
+            "value": "czekam na logowanie w oknie Terminala…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "menunggu proses masuk di jendela Terminal…"
+            "value": "aguardando a entrada na janela do Terminal…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "чекаємо на вхід у вікні Термінала…"
           }
         }
       }
@@ -190421,16 +191105,10 @@
     },
     "из ~/.ssh/config": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "from ~/.ssh/config"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "з ~/.ssh/config"
+            "value": "من ~/.ssh/config"
           }
         },
         "de": {
@@ -190439,10 +191117,10 @@
             "value": "aus ~/.ssh/config"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "de ~/.ssh/config"
+            "value": "from ~/.ssh/config"
           }
         },
         "es": {
@@ -190451,22 +191129,22 @@
             "value": "de ~/.ssh/config"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "da ~/.ssh/config"
-          }
-        },
-        "pt-BR": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "de ~/.ssh/config"
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "z ~/.ssh/config"
+            "value": "dari ~/.ssh/config"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "da ~/.ssh/config"
           }
         },
         "ja": {
@@ -190481,16 +191159,22 @@
             "value": "~/.ssh/config에서"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "من ~/.ssh/config"
+            "value": "z ~/.ssh/config"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "dari ~/.ssh/config"
+            "value": "de ~/.ssh/config"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "з ~/.ssh/config"
           }
         }
       }
@@ -196597,16 +197281,10 @@
     },
     "открываю Терминал…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "opening Terminal…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "відкриваю Термінал…"
+            "value": "جارٍ فتح الطرفية…"
           }
         },
         "de": {
@@ -196615,10 +197293,10 @@
             "value": "öffne Terminal …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ouverture de Terminal…"
+            "value": "opening Terminal…"
           }
         },
         "es": {
@@ -196627,22 +197305,22 @@
             "value": "abriendo Terminal…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ouverture de Terminal…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "membuka Terminal…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "apertura del Terminale…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "abrindo o Terminal…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "otwieram Terminal…"
           }
         },
         "ja": {
@@ -196657,16 +197335,22 @@
             "value": "터미널 여는 중…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ فتح الطرفية…"
+            "value": "otwieram Terminal…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "membuka Terminal…"
+            "value": "abrindo o Terminal…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкриваю Термінал…"
           }
         }
       }
@@ -197433,16 +198117,10 @@
     },
     "пароль подошёл": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "password accepted"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "пароль підійшов"
+            "value": "قُبلت كلمة المرور"
           }
         },
         "de": {
@@ -197451,10 +198129,10 @@
             "value": "Passwort akzeptiert"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "mot de passe accepté"
+            "value": "password accepted"
           }
         },
         "es": {
@@ -197463,22 +198141,22 @@
             "value": "contraseña aceptada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mot de passe accepté"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kata sandi diterima"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "password accettata"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "senha aceita"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hasło przyjęte"
           }
         },
         "ja": {
@@ -197493,16 +198171,22 @@
             "value": "암호가 맞습니다"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "قُبلت كلمة المرور"
+            "value": "hasło przyjęte"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "kata sandi diterima"
+            "value": "senha aceita"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пароль підійшов"
           }
         }
       }
@@ -197813,16 +198497,10 @@
     },
     "по вашему ключу": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "with your key"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "за вашим ключем"
+            "value": "بمفتاحك"
           }
         },
         "de": {
@@ -197831,10 +198509,10 @@
             "value": "mit deinem Schlüssel"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "avec votre clé"
+            "value": "with your key"
           }
         },
         "es": {
@@ -197843,22 +198521,22 @@
             "value": "con tu clave"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avec votre clé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dengan kunci Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "con la tua chiave"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "com a sua chave"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "twoim kluczem"
           }
         },
         "ja": {
@@ -197873,32 +198551,32 @@
             "value": "내 키로"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "بمفتاحك"
+            "value": "twoim kluczem"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "dengan kunci Anda"
+            "value": "com a sua chave"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за вашим ключем"
           }
         }
       }
     },
     "по ключу AI Hub Bar": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "with AI Hub Bar’s key"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "за ключем AI Hub Bar"
+            "value": "بمفتاح AI Hub Bar"
           }
         },
         "de": {
@@ -197907,10 +198585,10 @@
             "value": "mit dem Schlüssel von AI Hub Bar"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "avec la clé d’AI Hub Bar"
+            "value": "with AI Hub Bar’s key"
           }
         },
         "es": {
@@ -197919,22 +198597,22 @@
             "value": "con la clave de AI Hub Bar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avec la clé d’AI Hub Bar"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dengan kunci AI Hub Bar"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "con la chiave di AI Hub Bar"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "com a chave do AI Hub Bar"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kluczem AI Hub Bar"
           }
         },
         "ja": {
@@ -197949,16 +198627,22 @@
             "value": "AI Hub Bar 키로"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "بمفتاح AI Hub Bar"
+            "value": "kluczem AI Hub Bar"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "dengan kunci AI Hub Bar"
+            "value": "com a chave do AI Hub Bar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "за ключем AI Hub Bar"
           }
         }
       }
@@ -198193,16 +198877,10 @@
     },
     "подключено — сессии того компьютера уже в панели": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "connected: that computer’s sessions are in the panel now"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "підключено — сесії того комп’ютера вже в панелі"
+            "value": "متصل: جلسات ذلك الحاسوب في اللوحة الآن"
           }
         },
         "de": {
@@ -198211,10 +198889,10 @@
             "value": "verbunden – die Sitzungen dieses Computers sind jetzt im Panel"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "connecté : les sessions de cet ordinateur sont déjà dans le panneau"
+            "value": "connected: that computer’s sessions are in the panel now"
           }
         },
         "es": {
@@ -198223,22 +198901,22 @@
             "value": "conectado: las sesiones de ese ordenador ya están en el panel"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connecté : les sessions de cet ordinateur sont déjà dans le panneau"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tersambung: sesi komputer itu sudah ada di panel"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "connesso: le sessioni di quel computer sono già nel pannello"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "conectado: as sessões daquele computador já estão no painel"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "połączono — sesje tamtego komputera są już w panelu"
           }
         },
         "ja": {
@@ -198253,16 +198931,22 @@
             "value": "연결됨: 그 컴퓨터의 세션이 이제 패널에 있습니다"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "متصل: جلسات ذلك الحاسوب في اللوحة الآن"
+            "value": "połączono — sesje tamtego komputera są już w panelu"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "tersambung: sesi komputer itu sudah ada di panel"
+            "value": "conectado: as sessões daquele computador já estão no painel"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "підключено — сесії того комп’ютера вже в панелі"
           }
         }
       }
@@ -202525,16 +203209,10 @@
     },
     "уже установлено": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "already installed"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "уже встановлено"
+            "value": "مثبّت بالفعل"
           }
         },
         "de": {
@@ -202543,10 +203221,10 @@
             "value": "bereits installiert"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "déjà installé"
+            "value": "already installed"
           }
         },
         "es": {
@@ -202555,22 +203233,22 @@
             "value": "ya instalado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "déjà installé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sudah terpasang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "già installato"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "já instalado"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "już zainstalowane"
           }
         },
         "ja": {
@@ -202585,16 +203263,22 @@
             "value": "이미 설치됨"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "مثبّت بالفعل"
+            "value": "już zainstalowane"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "sudah terpasang"
+            "value": "já instalado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "уже встановлено"
           }
         }
       }
@@ -202677,16 +203361,10 @@
     },
     "устанавливаю…": {
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "installing…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "встановлюю…"
+            "value": "جارٍ التثبيت…"
           }
         },
         "de": {
@@ -202695,10 +203373,10 @@
             "value": "installiere …"
           }
         },
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "installation…"
+            "value": "installing…"
           }
         },
         "es": {
@@ -202707,22 +203385,22 @@
             "value": "instalando…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installation…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "memasang…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "installazione…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "instalando…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "instaluję…"
           }
         },
         "ja": {
@@ -202737,16 +203415,22 @@
             "value": "설치 중…"
           }
         },
-        "ar": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ التثبيت…"
+            "value": "instaluję…"
           }
         },
-        "id": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "memasang…"
+            "value": "instalando…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "встановлюю…"
           }
         }
       }
@@ -205435,82 +206119,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "❌ CI впав: %@ #%lld"
-          }
-        }
-      }
-    },
-    "Если macOS спросит, можно ли AI Hub Bar находить устройства в локальной сети, нажмите «Разрешить»: без этого компьютеры в сети не найти.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If macOS asks whether AI Hub Bar may find devices on the local network, click “Allow”: without it, no computer in the network can be found."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Якщо macOS запитає, чи можна AI Hub Bar знаходити пристрої в локальній мережі, натисніть «Дозволити»: без цього комп’ютери в мережі не знайти."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fragt macOS, ob AI Hub Bar Geräte im lokalen Netzwerk finden darf, klicke auf „Erlauben“: Ohne das lassen sich keine Computer im Netzwerk finden."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si macOS demande si AI Hub Bar peut trouver des appareils sur le réseau local, cliquez sur « Autoriser » : sans cela, aucun ordinateur du réseau ne peut être trouvé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si macOS pregunta si AI Hub Bar puede encontrar dispositivos en la red local, pulsa «Permitir»: sin eso no se puede encontrar ningún ordenador de la red."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se macOS chiede se AI Hub Bar può trovare dispositivi sulla rete locale, fai clic su «Consenti»: senza questo non si trova nessun computer nella rete."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se o macOS perguntar se o AI Hub Bar pode encontrar dispositivos na rede local, clique em “Permitir”: sem isso não é possível encontrar computadores na rede."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeśli macOS zapyta, czy AI Hub Bar może znajdować urządzenia w sieci lokalnej, kliknij „Zezwól”: bez tego nie da się znaleźć komputerów w sieci."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar がローカルネットワーク上のデバイスを探してよいか macOS が尋ねたら、「許可」をクリックしてください。許可しないとネットワーク上のコンピュータは見つかりません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS가 AI Hub Bar의 로컬 네트워크 기기 검색을 허용할지 물으면 «허용»을 클릭하세요. 허용하지 않으면 네트워크의 컴퓨터를 찾을 수 없습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إذا سأل macOS هل يُسمح لـ AI Hub Bar بالعثور على أجهزة في الشبكة المحلية فانقر «سماح»: من دون ذلك لا يمكن العثور على أي حاسوب في الشبكة."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jika macOS bertanya apakah AI Hub Bar boleh menemukan perangkat di jaringan lokal, klik “Izinkan”: tanpa itu, komputer di jaringan tidak bisa ditemukan."
           }
         }
       }

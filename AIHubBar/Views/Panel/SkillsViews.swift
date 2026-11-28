@@ -367,6 +367,8 @@ struct SkillsSectionView: View {
     @State private var showsFilters = false
     @State private var showsJournal = false
     @State private var showsOrder = false
+    @State private var showsCreate = false
+    @State private var createRequest = ""
     /// «Открытые источники»: the index of repositories the open lists name.
     @State private var showsIndex = false
     @State private var indexQuery = ""
@@ -406,6 +408,11 @@ struct SkillsSectionView: View {
                 } else {
                     ProgressView().frame(maxWidth: .infinity)
                 }
+            } else if showsCreate {
+                SkillCreateView(request: $createRequest, openSkill: { id in
+                    showsCreate = false
+                    section = .skills(id)
+                }, close: { showsCreate = false })
             } else if showsOrder {
                 SkillOrderView(openSkill: { id in
                     showsOrder = false
@@ -537,7 +544,7 @@ struct SkillsSectionView: View {
             if chosen == nil {
                 Button {
                     showsIndex.toggle()
-                    if showsIndex { showsOrder = false; showsJournal = false }
+                    if showsIndex { showsOrder = false; showsJournal = false; showsCreate = false }
                 } label: {
                     Image(systemName: "globe").foregroundStyle(showsIndex ? Color.accentColor : Color.primary)
                 }
@@ -547,7 +554,7 @@ struct SkillsSectionView: View {
                 .accessibilityLabel(String(localized: "Открытые источники: репозитории из открытых списков"))
                 Button {
                     showsOrder.toggle()
-                    if showsOrder { showsJournal = false; showsIndex = false }
+                    if showsOrder { showsJournal = false; showsIndex = false; showsCreate = false }
                 } label: {
                     Image(systemName: "checklist").foregroundStyle(showsOrder ? Color.accentColor : Color.primary)
                 }
@@ -557,7 +564,7 @@ struct SkillsSectionView: View {
                 .accessibilityLabel(String(localized: "Порядок: конфликты, копии, неиспользуемые, наборы"))
                 Button {
                     showsJournal.toggle()
-                    if showsJournal { showsOrder = false; showsIndex = false }
+                    if showsJournal { showsOrder = false; showsIndex = false; showsCreate = false }
                 } label: {
                     Image(systemName: "clock.arrow.circlepath").foregroundStyle(showsJournal ? Color.accentColor : Color.primary)
                 }
@@ -641,7 +648,20 @@ struct SkillsSectionView: View {
                               : String(localized: "Опишите задачу своими словами: ваша модель подберёт скиллы из каталога и открытых источников. Запрос уйдёт в Claude Code по подписке или в Anthropic API с вашим ключом."))
                     }
                     Spacer(minLength: 0)
-                    if askAvailable != nil && askingProject == nil && !skills.asking { projectMenu }
+                    if askAvailable != nil && askingProject == nil && !skills.asking {
+                        Button {
+                            if createRequest.isEmpty { createRequest = filters.query.trimmingCharacters(in: .whitespaces) }
+                            showsCreate = true
+                        } label: {
+                            Label("Создать…", systemImage: "plus.square")
+                        }
+                        .buttonStyle(.borderless)
+                        .controlSize(.small)
+                        .scaledFont(.caption)
+                        .fixedSize()
+                        .help(String(localized: "Создать скилл своими словами: его напишет ваша модель, а каталог проверит."))
+                        projectMenu
+                    }
                 }
                 if let askFailure { Text(verbatim: askFailure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
             }
