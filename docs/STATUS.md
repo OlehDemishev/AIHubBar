@@ -6,7 +6,7 @@
 
 **Now:**
 - in review: Skills «Порядок» shows what each switched-on skill costs every Claude Code session (branch `feat/skills-context-cost`)
-- next in this round (Oleh, 2026-11-29: «все 3 варианта»): a skill written from plain words; skills that overlap, found by the model
+- in review: «Похожие скиллы» in «Порядок» — the model groups skills that cover the same tasks (branch `feat/skills-overlaps`, on top of `feat/skills-context-cost`); «Создать скилл» (`feat/skills-create`)
 - merged, not in a build: Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
@@ -14,7 +14,7 @@
 - sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
-- 1.1: the iPhone app, after 1.0 — first agree what it shows and how the data reaches the phone
+- 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
@@ -26,6 +26,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — Skills: «Похожие скиллы», overlaps found by the model (branch `feat/skills-overlaps`)
+
+Done: the third of Oleh's three. «Порядок» gets «Похожие скиллы» under the context section: «Найти с AI» sends the names and descriptions of the skills switched on for Claude Code (the same list as «Контекст в каждой сессии», at most 80, one numbered line each between markers) to the person's model, which groups the ones that cover the same tasks, with a reason and an advice line in the interface language. Read strictly: groups only by the numbers sent, each skill in one group, 2–6 per group, at most 8, a group without a reason dropped; lines plain, ≤320 characters. The groups are kept while the set of skills stays the same («Найти заново»); each skill shows its tokens, «Выключить» for the person's own and «из аккаунта Claude» otherwise, and «Ответ модели: проверьте сами» under them. Stacked on `feat/skills-context-cost` (uses its list; adds the description to it). SPEC-skills §4d. Also in this entry, Oleh on the 1.1 app (asked mid-work): an iPhone and iPad app with everything the Mac app does, reaching it from any network, mobile included — Next updated. 6 new strings in 13 languages.
+Checked: `scripts/check.sh` green (921 tests; new `SkillOverlapTests`: the numbered lines as data, groups from unknown, repeated and taken numbers, a group of one, without a reason, an empty list, no skills, the set key). Live in an isolated copy with a copy of Oleh's catalog, one request through Claude Code (~20 s): 4 groups among 25 skills — animate / animate-expo / apple-design / emil-design-eng, improve- / review- / find-animation…, docs / google-workspace / docx, built-in-browser / chrome-browser — with sensible advice; the advice was cut at 200 characters, the limit is now 320.
+Left: the groups are kept in memory only (asked again after a restart). Codex's list is not looked at.
 
 ## 2026-11-29 — Skills: the context every session pays for (branch `feat/skills-context-cost`)
 

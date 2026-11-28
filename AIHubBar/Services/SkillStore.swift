@@ -569,6 +569,30 @@ final class SkillStore {
         return saved
     }
 
+    /// «Похожие скиллы»: the last groups the model found, with the set of skills they were found for.
+    private(set) var overlaps: (key: String, groups: [SkillAsk.OverlapGroup])?
+    private(set) var findingOverlaps = false
+
+    /// Asks the person's model which of the switched-on skills cover the same tasks. Only names and descriptions go.
+    func findOverlaps(_ skills: [SkillCatalog.ContextCost]) async -> Outcome<[SkillAsk.OverlapGroup]> {
+        let sent = Array(skills.prefix(SkillAsk.maxOverlapSkills))
+        guard sent.count >= 2, !findingOverlaps else { return .failure(.state) }
+        guard let who = await SkillReviewer.who() else { return .failure(.init(code: "no-reviewer")) }
+        findingOverlaps = true
+        defer { findingOverlaps = false }
+        let prompt = SkillAsk.overlapPrompt(skills: sent.map { ($0.name, $0.description) }, nonce: SkillReview.nonce(), language: SkillReviewer.languageName)
+        let answer = await SkillReviewer.ask(prompt, who: who, model: SkillAsk.model, scratch: askScratch)
+        guard case .success(let reply) = answer else {
+            if case .failure(let refusal) = answer { AppLog.error("skills: overlaps failed: \(refusal.code)"); return .failure(refusal) }
+            return .failure(.missing)
+        }
+        spend(reply, who)
+        guard let groups = SkillAsk.overlaps(from: reply.text, skills: sent) else { return .failure(.init(code: "unreadable")) }
+        AppLog.info("skills: \(groups.count) overlapping groups among \(sent.count) skills via \(who.via)")
+        overlaps = (SkillAsk.overlapKey(skills), groups)
+        return .success(groups)
+    }
+
     /// The text to show: its translation when there is one and the person hasn't asked for originals.
     func shown(_ text: String) -> String {
         showsOriginals ? text : translated[text] ?? text

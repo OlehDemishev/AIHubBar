@@ -154,6 +154,16 @@ Both go the AI review's way (§4): Claude Code with no tools, settings or MCP, o
   smuggle in a paragraph); control, invisible and bidirectional characters are removed and everything is one plain-text
   line. Neither ever touches a verdict, a source or a file.
 
+## 4d. Skills that overlap (Mac, 2026-11-29)
+
+«Похожие скиллы» in «Порядок», only on «Найти с AI», the §4b way (`AIHubBar/Skills/SkillOverlap.swift`). Sent: the
+skills switched on for Claude Code in the person's folders and the account's (the «Контекст в каждой сессии» list), at
+most 80, each one numbered line «n. name — description» (description at most 600 characters) between markers. The model
+answers `{"groups": [{"skills": [n], "why", "advice"}]}`. Read strictly: only numbers that were sent, a skill in one group,
+2–6 per group, at most 8 groups, a group without a reason dropped, the lines plain text up to 320 characters. Kept in
+memory for that set of skills (names and content hashes); a changed set shows nothing until asked again. The lines are
+marked as the model's; nothing is switched off without the person's click.
+
 ## 5. Versions and the shared contract
 
 - `SkillReport.scannerVersion` (2 in Rust, 4 in Swift) rises with every change of rules or scoring; results of an older version are made
