@@ -304,4 +304,19 @@ struct SkillScannerTests {
         #expect(SkillAssessment(weather, llmVerdict: .dangerous).verdict == .dangerous)
         #expect(SkillAssessment(weather, llmVerdict: .safe).verdict == .review)
     }
+
+    @Test func aQuotedDescriptionReadsAsYAMLReadsIt() {
+        let text = #"""
+        ---
+        name: demo
+        description: "Edit a file, even \"change it\" or a C:\\path\tthere"
+        license: 'it''s MIT'
+        ---
+        """#
+        let meta = SkillScanner.frontmatter(text)
+        #expect(meta.first { $0.key == "description" }?.value == "Edit a file, even \"change it\" or a C:\\path\tthere")
+        #expect(meta.first { $0.key == "license" }?.value == "it's MIT")
+        #expect(SkillScanner.unquoted("plain \\\"text") == "plain \\\"text")
+        #expect(SkillCatalog.describe(SkillFiles(files: [.text("SKILL.md", text)]), folder: "demo", listedName: nil).description.contains(#"even "change it""#))
+    }
 }

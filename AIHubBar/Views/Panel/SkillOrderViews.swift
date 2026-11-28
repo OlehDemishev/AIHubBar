@@ -73,6 +73,7 @@ struct SkillOrderView: View {
             Button { openSkill(copy.skillID) } label: { Image(systemName: "chevron.right") }
                 .buttonStyle(.borderless)
                 .help(String(localized: "Открыть скилл"))
+                .accessibilityLabel(String(localized: "Открыть скилл"))
         }
     }
 

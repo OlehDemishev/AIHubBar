@@ -133,6 +133,7 @@ struct SkillManageBox: View {
                 }
                 .buttonStyle(.borderless)
                 .help(String(localized: "Показать в Finder"))
+                .accessibilityLabel(String(localized: "Показать в Finder"))
             }
             if removing == place.installPath, isFirstOfFolder {
                 HStack(spacing: 6) {

@@ -294,13 +294,36 @@ enum SkillScanner {
             if line.trimmingCharacters(in: .whitespaces) == "---" { break }
             if let first = line.first, [" ", "\t", "#", "-"].contains(first) { continue }
             guard let colon = line.firstIndex(of: ":") else { continue }
-            var value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            if value.count >= 2, (value.hasPrefix("\"") && value.hasSuffix("\"")) || (value.hasPrefix("'") && value.hasSuffix("'")) {
-                value = String(value.dropFirst().dropLast())
-            }
+            let value = unquoted(line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces))
             values.append((line[..<colon].trimmingCharacters(in: .whitespaces), value, index + 1))
         }
         return values
+    }
+
+    /// A YAML scalar without its quotes: `"…"` with its escapes (`\"`, `\\`, `\n`, `\t`) read, `'…'` with `''` as one `'`.
+    /// Otherwise the people reading a skill's description see `\"change it\"`.
+    static func unquoted(_ value: String) -> String {
+        guard value.count >= 2, let first = value.first, first == "\"" || first == "'", value.last == first else { return value }
+        let inner = value.dropFirst().dropLast()
+        if first == "'" { return inner.replacingOccurrences(of: "''", with: "'") }
+        var out = ""
+        var escaped = false
+        for character in inner {
+            if escaped {
+                switch character {
+                case "n": out.append("\n")
+                case "t": out.append("\t")
+                default: out.append(character)
+                }
+                escaped = false
+            } else if character == "\\" {
+                escaped = true
+            } else {
+                out.append(character)
+            }
+        }
+        if escaped { out.append("\\") }
+        return out
     }
 
     private static func frontmatterEnd(_ text: String) -> Int {
