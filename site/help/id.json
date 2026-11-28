@@ -270,6 +270,14 @@
               "name" : "Mungkin macet"
             },
             {
+              "detail" : "Dengan dua tugas latar belakang atau lebih, tombol merah muncul di judul blok: klik pertama bertanya, klik kedua menghentikan semua tugas latar belakang dan kumpulan. Peluncuran dalam antrean tetap ada.",
+              "name" : "Hentikan semua"
+            },
+            {
+              "detail" : "Jendela “Log” tugas latar belakang menampilkan berapa token yang dipakai dan berapa biaya jumlah yang sama lewat API: untuk Claude Code perkiraannya sendiri, untuk Codex harga OpenAI Anda dari “Layanan AI”. Dengan langganan tidak ada tagihan per tugas.",
+              "name" : "Pemakaian tugas"
+            },
+            {
               "detail" : "“Izinkan” dan “Tolak” — di pemberitahuan, baris sesi, pulau, dan, jika aktif, di Telegram. Jawaban yang tiba lebih dulu yang berlaku.",
               "name" : "Izin"
             },
@@ -290,7 +298,7 @@
               "name" : "Codex di latar belakang"
             },
             {
-              "detail" : "Seret file dan tangkapan layar ke jendela Permintaan cepat — agen menerima path-nya bersama tugas. Tombol mikrofon memulai Dikte macOS di kolom tugas.",
+              "detail" : "Seret file dan tangkapan layar ke jendela Permintaan cepat — agen menerima jalurnya bersama tugas. Tombol mikrofon memulai Dikte macOS di kolom tugas.",
               "name" : "File dan dikte"
             },
             {
@@ -298,7 +306,7 @@
               "name" : "Claude dan Codex bersama"
             },
             {
-              "detail" : "Saat keduanya mendapat tugas, menu salah satu dari dua tugas itu punya “Bandingkan dengan…”: jawaban berdampingan, file yang diubah masing-masing, dan file yang diubah keduanya ditandai. Klik pada notifikasi pasangan membuka jendela yang sama.",
+              "detail" : "Saat keduanya mendapat tugas, menu salah satu dari dua tugas itu punya “Bandingkan dengan…”: jawaban berdampingan, file yang diubah masing-masing, dan file yang diubah keduanya ditandai. Klik pada pemberitahuan pasangan membuka jendela yang sama.",
               "name" : "Perbandingan"
             },
             {
@@ -357,6 +365,10 @@
               "name" : "Skill dan plugin"
             },
             {
+              "detail" : "Jendela dengan semua model API berdampingan: harga input dan output, berapa biaya satu tugas dengan tiap model, dan berapa biaya sebulan Claude Code Anda dengan harga mereka. Dibuka dari blok batas dan dari menu “Lainnya”. Harga berasal dari daftar terbuka models.dev, yang diunduh saat Anda membuka jendela, paling banyak sekali sehari.",
+              "name" : "Ekonomi AI"
+            },
+            {
               "detail" : "Pengaturan → “Profil” → “Layanan bawaan”: layanan ini menjalankan perintah profil.",
               "name" : "Layanan profil"
             }
@@ -403,7 +415,7 @@
               "name" : "Terminal · Finder · GitHub"
             },
             {
-              "detail" : "Proyek yang dibentangkan menampilkan apa yang mendengarkan port dari foldernya: port dan programnya. Dari sana Anda bisa membuka alamatnya di browser atau menghentikan prosesnya — tombolnya bertanya sekali lagi.",
+              "detail" : "Proyek yang dibuka menampilkan apa yang mendengarkan port dari foldernya: port dan programnya. Dari sana Anda bisa membuka alamatnya di browser atau menghentikan prosesnya — tombolnya bertanya sekali lagi.",
               "name" : "Server lokal"
             }
           ],
@@ -681,11 +693,11 @@
               "name" : "Telegram"
             },
             {
-              "detail" : "Tombol menu bot bersama membuka aplikasi langsung di Telegram: batas, sesi dengan “Izinkan” dan “Tolak”, tugas, laporan, dan pengaturan notifikasi.",
+              "detail" : "Tombol menu bot bersama membuka aplikasi langsung di Telegram: batas, sesi dengan “Izinkan” dan “Tolak”, tugas, laporan, dan pengaturan pemberitahuan.",
               "name" : "Aplikasi di dalam bot"
             },
             {
-              "detail" : "Ubin “Telegram” di Sakelar Cepat mematikan notifikasi Telegram dengan satu klik dan membiarkannya mati sampai Anda menekannya lagi. Permintaan izin dan balasan bot tetap masuk.",
+              "detail" : "Ubin “Telegram” di Sakelar Cepat mematikan pemberitahuan Telegram dengan satu klik dan membiarkannya mati sampai Anda menekannya lagi. Permintaan izin dan balasan bot tetap masuk.",
               "name" : "Jeda Telegram"
             },
             {
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Membuka jendela di app yang sedang berjalan.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Server MCP hanya-baca: agen sendiri menanyakan batas, sesi, dan tugas latar belakang. Hubungkan ke Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (jalurnya adalah lokasi aplikasi).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Simpan semua pengaturan ke berkas.",

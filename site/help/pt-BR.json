@@ -270,6 +270,14 @@
               "name" : "Pode ter travado"
             },
             {
+              "detail" : "Com duas ou mais tarefas em segundo plano, aparece um botão vermelho no cabeçalho do bloco: o primeiro clique pergunta, o segundo para todas as tarefas em segundo plano e os lotes. As execuções na fila permanecem.",
+              "name" : "Parar todas"
+            },
+            {
+              "detail" : "A janela “Registro” de uma tarefa em segundo plano mostra quantos tokens ela usou e quanto custa o mesmo volume pela API: no Claude Code a estimativa dele, no Codex seu preço da OpenAI em “Serviços de IA”. Na assinatura nada é cobrado por tarefa.",
+              "name" : "Consumo de uma tarefa"
+            },
+            {
               "detail" : "“Permitir” e “Recusar” — na notificação, na linha da sessão, na ilha e, se ativado, no Telegram. Vale a primeira resposta que chegar.",
               "name" : "Permissões"
             },
@@ -353,8 +361,12 @@
               "name" : "Modelos por API"
             },
             {
-              "detail" : "Na janela “Claude Code”, aba “Skills e plugins”: os skills do Claude Code e do Codex e os plugins do Claude Code, cada um com um interruptor; os hooks dos dois, só para consulta.",
+              "detail" : "Na janela “Claude Code”, aba “Skills e plugins”: as skills do Claude Code e do Codex e os plugins do Claude Code, cada um com um interruptor; os hooks dos dois, só para consulta.",
               "name" : "Skills e plugins"
+            },
+            {
+              "detail" : "Uma janela com todos os modelos por API lado a lado: preço de entrada e de saída, quanto custaria uma tarefa com cada um e quanto custaria seu mês de Claude Code aos preços deles. Abre pelo bloco de limites e pelo menu “Mais”. Os preços vêm da lista aberta models.dev, baixada quando você abre a janela, no máximo uma vez por dia.",
+              "name" : "Economia da IA"
             },
             {
               "detail" : "Ajustes → “Perfis” → “Serviço padrão”: ele executa os comandos do perfil.",
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Abrir uma janela no app em execução.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Um servidor MCP somente leitura: um agente pergunta por conta própria os limites, as sessões e as tarefas em segundo plano. Conectar ao Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (o caminho é onde o app está).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Salvar todos os ajustes em um arquivo.",

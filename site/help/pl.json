@@ -270,6 +270,14 @@
               "name" : "Mógł utknąć"
             },
             {
+              "detail" : "Gdy zadań w tle jest dwa lub więcej, w nagłówku bloku pojawia się czerwony przycisk: pierwsze kliknięcie pyta, drugie zatrzymuje wszystkie zadania w tle i pakiety. Uruchomienia w kolejce zostają.",
+              "name" : "Zatrzymaj wszystkie"
+            },
+            {
+              "detail" : "Okno „Dziennik” zadania w tle pokazuje, ile tokenów zużyło i ile ta sama ilość kosztuje przez API: dla Claude Code jego własny szacunek, dla Codex Twoja cena OpenAI z „Usług AI”. W subskrypcji za zadanie nic nie jest pobierane.",
+              "name" : "Zużycie zadania"
+            },
+            {
               "detail" : "„Zezwól” i „Odrzuć” — w powiadomieniu, w wierszu sesji, na wyspie i, jeśli włączone, w Telegramie. Liczy się odpowiedź, która przyjdzie pierwsza.",
               "name" : "Uprawnienia"
             },
@@ -355,6 +363,10 @@
             {
               "detail" : "W oknie „Claude Code”, na karcie „Skille i wtyczki”: skille Claude Code i Codex oraz wtyczki Claude Code — każdy z przełącznikiem; hooki obu — do podglądu.",
               "name" : "Skille i wtyczki"
+            },
+            {
+              "detail" : "Okno ze wszystkimi modelami przez API obok siebie: cena wejścia i wyjścia, ile kosztowałoby jedno zadanie z każdym z nich i ile kosztowałby Twój miesiąc w Claude Code po ich cenach. Otwiera się z bloku limitów i z menu „Więcej”. Ceny pochodzą z otwartej listy models.dev, pobieranej przy otwarciu okna, najwyżej raz dziennie.",
+              "name" : "Ekonomia AI"
             },
             {
               "detail" : "Ustawienia → „Profile” → „Usługa domyślna”: to ona wykonuje polecenia profilu.",
@@ -685,7 +697,7 @@
               "name" : "Aplikacja w bocie"
             },
             {
-              "detail" : "Kafelek „Telegram” w szybkich przełącznikach wyłącza powiadomienia w Telegramie jednym kliknięciem i trzyma je wyłączone do ponownego kliknięcia. Prośby o uprawnienia i odpowiedzi bota nadal przychodzą.",
+              "detail" : "Kafelek „Telegram” w szybkich przełącznikach wyłącza powiadomienia w Telegramie jednym kliknięciem i trzyma je wyłączone do ponownego kliknięcia. Prośby o zgodę i odpowiedzi bota nadal przychodzą.",
               "name" : "Wstrzymaj Telegram"
             },
             {
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Otwórz okno w uruchomionej aplikacji.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Serwer MCP tylko do odczytu: agent sam pyta o limity, sesje i zadania w tle. Podłącz do Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (ścieżka to miejsce, w którym jest aplikacja).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Zapisz wszystkie ustawienia w pliku.",

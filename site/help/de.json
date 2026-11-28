@@ -270,6 +270,14 @@
               "name" : "Hängt vielleicht fest"
             },
             {
+              "detail" : "Bei zwei oder mehr Hintergrundaufgaben erscheint in der Kopfzeile des Blocks eine rote Taste: Der erste Klick fragt nach, der zweite stoppt alle Hintergrundaufgaben und Stapel. Starts in der Warteschlange bleiben.",
+              "name" : "Alle stoppen"
+            },
+            {
+              "detail" : "Das Fenster „Protokoll“ einer Hintergrundaufgabe zeigt, wie viele Tokens sie verbraucht hat und was dieselbe Menge über die API kostet: bei Claude Code dessen eigene Schätzung, bei Codex Ihr OpenAI-Preis aus „KI-Dienste“. Im Abo wird pro Aufgabe nichts berechnet.",
+              "name" : "Verbrauch einer Aufgabe"
+            },
+            {
               "detail" : "„Erlauben“ und „Ablehnen“ — in der Mitteilung, in der Sitzungszeile, auf der Insel und, falls aktiviert, in Telegram. Es gilt die Antwort, die zuerst eintrifft.",
               "name" : "Berechtigungen"
             },
@@ -355,6 +363,10 @@
             {
               "detail" : "Im Fenster „Claude Code“ im Tab „Skills und Plug-ins“: die Skills von Claude Code und Codex und die Plug-ins von Claude Code, jeweils mit Schalter; die Hooks beider zur Ansicht.",
               "name" : "Skills und Plug-ins"
+            },
+            {
+              "detail" : "Ein Fenster mit allen API-Modellen nebeneinander: Eingabe- und Ausgabepreis, was eine Aufgabe mit jedem Modell kosten würde und was Ihr Monat in Claude Code zu deren Preisen kosten würde. Es öffnet sich aus dem Limits-Block und aus dem Menü „Mehr“. Die Preise stammen aus der offenen Liste models.dev, die beim Öffnen des Fensters geladen wird, höchstens einmal am Tag.",
+              "name" : "KI-Ökonomie"
             },
             {
               "detail" : "Einstellungen → „Profile“ → „Standarddienst“: er führt die Befehle des Profils aus.",
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Ein Fenster in der laufenden App öffnen.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Ein MCP-Server nur zum Lesen: Ein Agent fragt Limits, Sitzungen und Hintergrundaufgaben selbst ab. Mit Claude Code verbinden: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (der Pfad ist der Ort der App).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Alle Einstellungen in eine Datei sichern.",

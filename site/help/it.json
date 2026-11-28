@@ -110,7 +110,7 @@
               "name" : "Cerca"
             },
             {
-              "detail" : "L’app Comandi Rapidi ha le azioni di AI Hub Bar: limiti di Claude, comando rapido, ricerca, “Resta sveglio”, “Chi attende una risposta” e “Attività di Claude in background”.",
+              "detail" : "L’app Comandi Rapidi ha le azioni di AI Hub Bar: limiti di Claude, comando rapido, ricerca, «Resta sveglio», «Chi attende una risposta» e «Attività di Claude in background».",
               "name" : "Comandi Rapidi e Siri"
             },
             {
@@ -266,8 +266,16 @@
               "name" : "Elenco"
             },
             {
-              "detail" : "Se una sessione è in corso ma non fa nulla da 20 minuti, o continua a eseguire lo stesso comando, arriva una notifica. La frequenza si imposta nella pagina del modulo “Sessioni degli agenti”.",
+              "detail" : "Se una sessione è in corso ma non fa nulla da 20 minuti, o continua a eseguire lo stesso comando, arriva una notifica. La frequenza si imposta nella pagina del modulo «Sessioni degli agenti».",
               "name" : "Forse bloccato"
+            },
+            {
+              "detail" : "Con due o più attività in background, nell’intestazione del blocco compare un pulsante rosso: il primo clic chiede, il secondo ferma tutte le attività in background e i gruppi. Gli avvii in coda restano.",
+              "name" : "Ferma tutte"
+            },
+            {
+              "detail" : "La finestra «Registro» di un’attività in background mostra quanti token ha usato e quanto costa lo stesso volume tramite API: per Claude Code la sua stima, per Codex il tuo prezzo OpenAI in «Servizi IA». Con un abbonamento non viene addebitato nulla per attività.",
+              "name" : "Consumo di un’attività"
             },
             {
               "detail" : "«Consenti» e «Rifiuta» — nella notifica, nella riga della sessione, nell’isola e, se attivo, in Telegram. Vale la prima risposta che arriva.",
@@ -355,6 +363,10 @@
             {
               "detail" : "Nella finestra «Claude Code», scheda «Skill e plugin»: le skill di Claude Code e Codex e i plugin di Claude Code, ciascuno con un interruttore; gli hook di entrambi in sola lettura.",
               "name" : "Skill e plugin"
+            },
+            {
+              "detail" : "Una finestra con tutti i modelli via API affiancati: prezzo di input e di output, quanto costerebbe un’attività con ciascuno e quanto costerebbe il tuo mese di Claude Code ai loro prezzi. Si apre dal blocco dei limiti e dal menu «Altro». I prezzi vengono dall’elenco aperto models.dev, scaricato quando apri la finestra, al massimo una volta al giorno.",
+              "name" : "Economia dell’IA"
             },
             {
               "detail" : "Impostazioni → «Profili» → «Servizio predefinito»: esegue i comandi del profilo.",
@@ -685,7 +697,7 @@
               "name" : "L’app nel bot"
             },
             {
-              "detail" : "Il riquadro «Telegram» negli interruttori rapidi disattiva le notifiche in Telegram con un clic e le tiene disattivate finché non lo premi di nuovo. Le richieste di autorizzazione e le risposte del bot continuano ad arrivare.",
+              "detail" : "Il riquadro «Telegram» negli interruttori rapidi disattiva le notifiche in Telegram con un clic e le tiene disattivate finché non lo premi di nuovo. Le richieste di permesso e le risposte del bot continuano ad arrivare.",
               "name" : "Mettere in pausa Telegram"
             },
             {
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Apri una finestra nell’app in esecuzione.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Un server MCP di sola lettura: un agente chiede da sé limiti, sessioni e attività in background. Collega a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (il percorso è dove si trova l’app).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Salva tutte le impostazioni in un file.",
