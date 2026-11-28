@@ -110,7 +110,7 @@
               "name" : "Search"
             },
             {
-              "detail" : "The Shortcuts app has AI Hub Bar's actions: Claude limits, a quick command, search, “Keep Awake”, “Who is waiting” and “Claude task in the background”.",
+              "detail" : "The Shortcuts app has AI Hub Bar’s actions: Claude limits, a quick command, search, “Keep Awake”, “Who is waiting” and “Claude task in the background”.",
               "name" : "Shortcuts and Siri"
             },
             {
@@ -223,7 +223,7 @@
               "name" : "Usage History"
             },
             {
-              "detail" : "The Usage History window opens with “Today”: spend by project, background tasks and limits. The same comes to Telegram once a day if you turn on “Day summary in Telegram” on the “AI limits” page. The window also compares the plan’s price with the spend at your API price.",
+              "detail" : "The Usage History window opens with “Today”: spend by project, background tasks and limits. The same comes to Telegram once a day if you turn on “Day summary in Telegram” on the “AI limits” page. The window also compares the subscription price with the spend at your API price.",
               "name" : "Day Summary"
             },
             {
@@ -266,8 +266,16 @@
               "name" : "List"
             },
             {
-              "detail" : "If a session is running but has done nothing for 20 minutes, or keeps running the same command over and over, a notification comes. How often is set on the Agent sessions module page.",
+              "detail" : "If a session is running but has done nothing for 20 minutes, or keeps running the same command over and over, a notification comes. How often is set on the “Agent sessions” module page.",
               "name" : "May be stuck"
+            },
+            {
+              "detail" : "With two or more background tasks, a red button appears in the block’s header: the first click asks, the second stops all background tasks and batches. Queued launches stay.",
+              "name" : "Stop All"
+            },
+            {
+              "detail" : "The “Log” window of a background task shows how many tokens it used and what the same amount costs through the API: for Claude Code its own estimate, for Codex your OpenAI price from “AI Services”. On a subscription nothing is charged per task.",
+              "name" : "What a task used"
             },
             {
               "detail" : "“Allow” and “Deny” — in the notification, the session row, the island and, if turned on, Telegram. The first answer to arrive wins.",
@@ -298,7 +306,7 @@
               "name" : "Claude and Codex together"
             },
             {
-              "detail" : "When both got the task, either task's menu has “Compare with…”: the answers side by side, the files each one changed, and those both changed are marked. A click on the pair's notification opens the same window.",
+              "detail" : "When both got the task, either task’s menu has “Compare with…”: the answers side by side, the files each one changed, and those both changed are marked. A click on the pair’s notification opens the same window.",
               "name" : "Comparison"
             },
             {
@@ -355,6 +363,10 @@
             {
               "detail" : "In the Claude Code window, on the “Skills and Plugins” tab: the skills of Claude Code and Codex and Claude Code’s plugins, each with a switch; the hooks of both, to look at.",
               "name" : "Skills and Plugins"
+            },
+            {
+              "detail" : "A window with all the API models side by side: input and output price, what one task would cost with each, and what your month of Claude Code would cost at their prices. It opens from the limits block and from the “More” menu. The prices come from the open models.dev list, which is downloaded when you open the window, at most once a day.",
+              "name" : "AI Economics"
             },
             {
               "detail" : "Settings → “Profiles” → “Default service”: it runs the profile’s command templates.",
@@ -433,7 +445,7 @@
               "name" : "Several projects at once"
             },
             {
-              "detail" : "The Versions module saves the texts and the card of a folder project before every AI run and while you write — in the app’s folder, not in the project. How often and how long to keep: Settings → Modules → Versions.",
+              "detail" : "The Versions module saves the texts and the card of a folder project before every AI run and while you write — in the app’s folder, not in the project. How often and how long to keep: Settings → “Modules” → “Versions”.",
               "name" : "Versions"
             },
             {
@@ -445,7 +457,7 @@
               "name" : "Stages and metrics"
             },
             {
-              "detail" : "In the settings of a folder profile set a goal in words a day: the panel shows how many words were added today to the projects' main files. Deleted text does not count below zero.",
+              "detail" : "In the settings of a folder profile set a goal in words a day: the panel shows how many words were added today to the projects’ main files. Deleted text does not count below zero.",
               "name" : "Word goal"
             }
           ],
@@ -677,11 +689,11 @@
               "name" : "How often"
             },
             {
-              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, reports, cleanup. What to duplicate is set by the “Telegram” chip on a module's page.",
+              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, reports, cleanup. What to duplicate is set by the “Telegram” chip on a module’s page.",
               "name" : "Telegram"
             },
             {
-              "detail" : "The shared bot's menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks, reports and notification settings.",
+              "detail" : "The shared bot’s menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks, reports and notification settings.",
               "name" : "The app inside the bot"
             },
             {
@@ -689,7 +701,7 @@
               "name" : "Pause Telegram"
             },
             {
-              "detail" : "Permission requests come to the same bot with ✅ and ❌ buttons: switch on “Permission requests to this bot” on the Telegram module's page. Over the shared bot you can answer after “Answers to requests over the shared bot” is on there too.",
+              "detail" : "Permission requests come to the same bot with ✅ and ❌ buttons: switch on “Permission requests to this bot” on the Telegram module’s page. Over the shared bot you can answer after “Answers to requests over the shared bot” is on there too.",
               "name" : "Answers from Telegram"
             },
             {
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Open a window in the running app.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "A read-only MCP server: an agent asks for limits, sessions and background tasks itself. Connect to Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (the path is where the app is).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Save all settings to a file.",

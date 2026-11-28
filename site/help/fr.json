@@ -270,6 +270,14 @@
               "name" : "Peut-être bloqué"
             },
             {
+              "detail" : "Avec deux tâches en arrière-plan ou plus, un bouton rouge apparaît dans l’en-tête du bloc : le premier clic demande, le second arrête toutes les tâches en arrière-plan et les lots. Les lancements en file d’attente restent.",
+              "name" : "Tout arrêter"
+            },
+            {
+              "detail" : "La fenêtre « Journal » d’une tâche en arrière-plan montre combien de jetons elle a utilisés et ce que le même volume coûte via l’API : pour Claude Code sa propre estimation, pour Codex votre prix OpenAI dans « Services d’IA ». Avec un abonnement, rien n’est facturé par tâche.",
+              "name" : "Consommation d’une tâche"
+            },
+            {
               "detail" : "« Autoriser » et « Refuser » — dans la notification, la ligne de la session, l’île et, si activé, Telegram. C’est la première réponse arrivée qui compte.",
               "name" : "Autorisations"
             },
@@ -355,6 +363,10 @@
             {
               "detail" : "Dans la fenêtre « Claude Code », onglet « Skills et plugins » : les skills de Claude Code et de Codex et les plugins de Claude Code, chacun avec un interrupteur ; les hooks des deux, en lecture seule.",
               "name" : "Skills et plugins"
+            },
+            {
+              "detail" : "Une fenêtre avec tous les modèles par API côte à côte : prix d’entrée et de sortie, ce que coûterait une tâche avec chacun, et ce que coûterait votre mois de Claude Code à leurs prix. Elle s’ouvre depuis le bloc des limites et depuis le menu « Plus ». Les prix viennent de la liste ouverte models.dev, téléchargée à l’ouverture de la fenêtre, au plus une fois par jour.",
+              "name" : "Économie de l’IA"
             },
             {
               "detail" : "Réglages → «Profils» → «Service par défaut» : il exécute les commandes du profil.",
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Ouvrir une fenêtre dans l’app en cours d’exécution.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Un serveur MCP en lecture seule : un agent demande lui-même les limites, les sessions et les tâches en arrière-plan. Connexion à Claude Code : claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (le chemin est l’emplacement de l’app).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Enregistrer tous les réglages dans un fichier.",

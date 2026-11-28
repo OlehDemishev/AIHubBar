@@ -270,6 +270,14 @@
               "name" : "Puede haberse atascado"
             },
             {
+              "detail" : "Con dos o más tareas en segundo plano, aparece un botón rojo en el encabezado del bloque: el primer clic pregunta, el segundo detiene todas las tareas en segundo plano y los lotes. Los lanzamientos en cola se mantienen.",
+              "name" : "Detener todas"
+            },
+            {
+              "detail" : "La ventana «Registro» de una tarea en segundo plano muestra cuántos tokens usó y cuánto cuesta el mismo volumen a través de la API: en Claude Code su propia estimación, en Codex según tu precio de OpenAI de «Servicios de IA». Con una suscripción no se cobra nada por tarea.",
+              "name" : "Consumo de una tarea"
+            },
+            {
               "detail" : "«Permitir» y «Rechazar» — en la notificación, en la fila de la sesión, en la isla y, si está activado, en Telegram. Cuenta la primera respuesta que llegue.",
               "name" : "Permisos"
             },
@@ -290,7 +298,7 @@
               "name" : "Codex en segundo plano"
             },
             {
-              "detail" : "Arrastra archivos y capturas de pantalla a la ventana de la Petición rápida: el agente recibe sus rutas junto con la tarea. El botón del micrófono inicia el dictado de macOS en el campo de la tarea.",
+              "detail" : "Arrastra archivos y capturas de pantalla a la ventana «Petición rápida»: el agente recibe sus rutas junto con la tarea. El botón del micrófono inicia el dictado de macOS en el campo de la tarea.",
               "name" : "Archivos y dictado"
             },
             {
@@ -353,8 +361,12 @@
               "name" : "Modelos por API"
             },
             {
-              "detail" : "En la ventana «Claude Code», pestaña «Skills y plugins»: los skills de Claude Code y Codex y los plugins de Claude Code, cada uno con su interruptor; los hooks de ambos, solo para consultar.",
+              "detail" : "En la ventana «Claude Code», pestaña «Skills y plugins»: las skills de Claude Code y Codex y los plugins de Claude Code, cada uno con su interruptor; los hooks de ambos, solo para consultar.",
               "name" : "Skills y plugins"
+            },
+            {
+              "detail" : "Una ventana con todos los modelos por API lado a lado: precio de entrada y de salida, lo que costaría una tarea con cada uno y lo que costaría tu mes de Claude Code a sus precios. Se abre desde el bloque de límites y desde el menú «Más». Los precios vienen de la lista abierta models.dev, que se descarga al abrir la ventana, como máximo una vez al día.",
+              "name" : "Economía de la IA"
             },
             {
               "detail" : "Ajustes → «Perfiles» → «Servicio predeterminado»: ejecutará los comandos del perfil.",
@@ -445,7 +457,7 @@
               "name" : "Etapas y métricas"
             },
             {
-              "detail" : "En los ajustes de un perfil de carpetas fije un objetivo en palabras al día: el panel muestra cuántas palabras se han añadido hoy a los archivos principales de los proyectos. El texto eliminado no cuenta en negativo.",
+              "detail" : "En los ajustes de un perfil de carpetas fija un objetivo en palabras al día: el panel muestra cuántas palabras se han añadido hoy a los archivos principales de los proyectos. El texto eliminado no cuenta en negativo.",
               "name" : "Objetivo de palabras"
             }
           ],
@@ -483,7 +495,7 @@
               "name" : "Recordatorios"
             },
             {
-              "detail" : "El botón de la ventana «Calendario» guarda las fechas en un archivo .ics: ábralo en Calendario de macOS o súbalo a Google Calendar. Al exportar de nuevo se actualizan los mismos eventos en lugar de duplicarse.",
+              "detail" : "El botón de la ventana «Calendario» guarda las fechas en un archivo .ics: ábrelo en Calendario de macOS o súbelo a Google Calendar. Al exportar de nuevo se actualizan los mismos eventos en lugar de duplicarse.",
               "name" : "Exportar a .ics"
             }
           ],
@@ -677,7 +689,7 @@
               "name" : "Con qué frecuencia"
             },
             {
-              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, informes, limpieza. Qué duplicar se elige con la etiqueta «Telegram» en la página del módulo.",
+              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, informes, limpieza. Qué duplicar se elige con el chip «Telegram» en la página del módulo.",
               "name" : "Telegram"
             },
             {
@@ -689,7 +701,7 @@
               "name" : "Pausar Telegram"
             },
             {
-              "detail" : "Las solicitudes de permiso llegan al mismo bot con los botones ✅ y ❌: active «Solicitudes de permiso a este bot» en la página del módulo «Telegram». Por el bot compartido se puede responder tras activar allí mismo «Respuestas a solicitudes por el bot compartido».",
+              "detail" : "Las solicitudes de permiso llegan al mismo bot con los botones ✅ y ❌: activa «Solicitudes de permiso a este bot» en la página del módulo «Telegram». Por el bot compartido se puede responder tras activar allí mismo «Respuestas a solicitudes por el bot compartido».",
               "name" : "Respuestas desde Telegram"
             },
             {
@@ -748,7 +760,11 @@
             },
             {
               "detail" : "Abrir una ventana en la app en ejecución.",
-              "name" : "--app-command help|settings|assistant|usage-history|quick-prompt"
+              "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
+            },
+            {
+              "detail" : "Un servidor MCP de solo lectura: un agente pregunta por sí mismo los límites, las sesiones y las tareas en segundo plano. Conectar a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (la ruta es donde está la app).",
+              "name" : "--mcp"
             },
             {
               "detail" : "Guardar todos los ajustes en un archivo.",

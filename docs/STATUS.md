@@ -5,6 +5,7 @@
 **Updated:** 2026-11-28
 
 **Now:**
+- translations: the texts added since 2026-11-12 read against the Russian (branch `chore/translations-review-new`, PR open)
 - merged, not in a build: «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692)
 
 **Next:**
@@ -24,6 +25,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-28 — Translations: the new texts read against the Russian (branch `chore/translations-review-new`)
+
+Done: on Oleh's «давай переводы», towards 1.0. The full reading of 2026-11-11 covered 1763 texts; since then about 820 were added or changed (Skills, scanner findings, open sources, AI economics, SSH, MCP, What's New 0.12–0.15). Twelve reviewers, one per language, read those against the Russian with the already reviewed texts as a glossary: 723 findings, 721 applied (one duplicate, one key that no longer exists). Main groups: quotes and apostrophes off the language's style (Korean had “” and ‘’ next to «», English and French straight apostrophes in about 50 and 86 texts); terms drifting from the glossary (en «журнал» journal → log; de AI → KI, «отслеживание» Erfassung; ja フォルダ → フォルダー, 上限 for limits; id notifikasi → pemberitahuan; uk тека → папка, «Команди» → «Швидкі команди» as macOS names it); es usted → tú as everywhere else; «skill» one gender in es, it, pt-BR (feminine); «находки» one word per language. Then one quote style per language over the whole catalog (the 2026-11-12 rule). `desktop/ui/i18n` and `site/help/*.json` regenerated (the help on the site also gained the 0.15 topics it was missing).
+Checked: every applied fix passed a script — the current text is the one the reviewer saw, placeholders equal the Russian's, no Russian letters outside Ukrainian, product names and line breaks kept; `scripts/check.sh` green (strings, relay, Mac tests, strings against the code).
+Left: not looked at in the windows — a label may be longer now in some language (most fixes keep the length; look at the panel and the Skills section in de/es/ja before 0.16 goes out); still a model's reading — nobody who speaks ja, ko, ar or id has read them.
 
 ## 2026-11-28 — Skills: translating instructions, searching them (branch `feat/skills-translate-body`)
 
