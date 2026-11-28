@@ -9,6 +9,9 @@ struct RemoteMachine: Codable, Equatable, Identifiable, Sendable {
     /// What `ssh` is given: a host from `~/.ssh/config`, or `user@host`.
     var host: String
     var isOn = true
+    /// Reached with AI Hub Bar's own key (`AppSSHKey`), put there by the one login with a password in Terminal
+    /// (`RemoteSetup`): that key runs only the helper's gate there, so the helper is replaced through Terminal too.
+    var usesAppKey = false
 
     var title: String {
         let name = name.trimmingCharacters(in: .whitespaces)
@@ -19,6 +22,25 @@ struct RemoteMachine: Codable, Equatable, Identifiable, Sendable {
     static func isValidHost(_ host: String) -> Bool {
         host.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9_.-]{0,62}(@[A-Za-z0-9][A-Za-z0-9_.:-]{0,252})?/) != nil
             || host.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9_.:-]{0,252}/) != nil
+    }
+
+    /// The `ssh` arguments for this computer: with AI Hub Bar's key when that is how it is reached.
+    func sshArguments(remote: String, keepAlive: Bool = false) -> [String] {
+        SSHCommand.arguments(host: host, remote: remote, keepAlive: keepAlive, identity: usesAppKey ? AppSSHKey.privateKey.path : nil)
+    }
+}
+
+extension RemoteMachine {
+    private enum CodingKeys: String, CodingKey { case id, name, host, isOn, usesAppKey }
+
+    /// Computers saved before a field was added keep working: a missing field takes its default.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(name: try c.decodeIfPresent(String.self, forKey: .name) ?? "",
+                  host: try c.decodeIfPresent(String.self, forKey: .host) ?? "")
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? id
+        isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
+        usesAppKey = try c.decodeIfPresent(Bool.self, forKey: .usesAppKey) ?? false
     }
 }
 
@@ -35,9 +57,10 @@ enum SSHCommand {
     static let executable = "/usr/bin/ssh"
 
     /// `ssh <options> -- <host> <remote command>`; the remote command is one word for the other computer's shell.
-    static func arguments(host: String, remote: String, keepAlive: Bool = false) -> [String] {
+    static func arguments(host: String, remote: String, keepAlive: Bool = false, identity: String? = nil) -> [String] {
         var arguments = ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
         if keepAlive { arguments += ["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2"] }
+        if let identity { arguments += ["-i", identity, "-o", "IdentitiesOnly=yes"] }
         return arguments + ["--", host, remote]
     }
 
@@ -62,6 +85,12 @@ enum SSHCommand {
             .last { !$0.isEmpty && !$0.hasPrefix("Warning: Permanently added") } ?? ""
         let text = line.hasPrefix("ssh: ") ? String(line.dropFirst(5)) : line
         return text.isEmpty ? "ssh: \(exitCode)" : String(text.prefix(200))
+    }
+
+    /// No python3 there: a shell that cannot find it, or a Mac whose python3 waits for the Command Line Tools.
+    static func lacksPython(stderr: String) -> Bool {
+        stderr.contains("python3") && (stderr.contains("not found") || stderr.contains("No such file"))
+            || stderr.contains("xcode-select") || stderr.contains("No developer tools")
     }
 
     /// The helper is not on the other computer (yet, or any more).

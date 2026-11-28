@@ -95,7 +95,7 @@ final class RemoteMachines {
         if links[id] != .connected { links[id] = .connecting }
         started[id] = Self.key(machine, approvals)
         let remote = SSHCommand.helper(approvals ? "watch --approvals" : "watch")
-        let stream = RemoteStream(arguments: SSHCommand.arguments(host: machine.host, remote: remote, keepAlive: true))
+        let stream = RemoteStream(arguments: machine.sshArguments(remote: remote, keepAlive: true))
         streams[id] = stream
         stream.start(
             onLine: { [weak self] line in Task { @MainActor in self?.received(line, from: id, stream: stream) } },
@@ -105,6 +105,12 @@ final class RemoteMachines {
 
     private func received(_ line: Data, from id: String, stream: RemoteStream) {
         guard streams[id] === stream, let snapshot = RemoteSnapshot.parse(line: line) else { return }
+        if snapshot.format != RemoteScript.format, let machine = machine(id), machine.usesAppKey {
+            // AI Hub Bar's key cannot replace the helper (its gate runs only the helper): the one login in Terminal does.
+            stop(id)
+            links[id] = .needsSetup
+            return
+        }
         if snapshot.format != RemoteScript.format, !upgraded.contains(id), let machine = machine(id) {
             // An older helper from before an update of AI Hub Bar: replaced once, then connected again.
             upgraded.insert(id)
@@ -177,7 +183,8 @@ final class RemoteMachines {
     /// in Settings: the hook in `~/.claude/settings.json`, with a backup beside it.
     func install(_ machine: RemoteMachine) {
         let id = machine.id
-        guard RemoteMachine.isValidHost(machine.host), !settingUp.contains(id) else { return }
+        // A computer reached with AI Hub Bar's key is set up again through the wizard's login in Terminal.
+        guard RemoteMachine.isValidHost(machine.host), !machine.usesAppKey, !settingUp.contains(id) else { return }
         settingUp.insert(id)
         setup[id] = nil
         Task {
@@ -197,7 +204,9 @@ final class RemoteMachines {
     func uninstall(_ machine: RemoteMachine) async {
         stop(machine.id)
         guard RemoteMachine.isValidHost(machine.host) else { return }
-        let arguments = SSHCommand.arguments(host: machine.host, remote: SSHCommand.helper("uninstall"))
+        // With AI Hub Bar's key, its line in authorized_keys there goes too.
+        let token = machine.usesAppKey ? AppSSHKey.token() : nil
+        let arguments = machine.sshArguments(remote: SSHCommand.helper(token.map { "uninstall --key \($0)" } ?? "uninstall"))
         let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30))
         AppLog.info("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
     }
@@ -205,7 +214,7 @@ final class RemoteMachines {
     private func decide(machineID: String, requestID: String, allow: Bool) {
         guard let machine = machine(machineID), ApprovalFiles.isValidID(requestID) else { return }
         let remote = SSHCommand.helper("decide \(requestID) \(allow ? "allow" : "deny")")
-        let arguments = SSHCommand.arguments(host: machine.host, remote: remote)
+        let arguments = machine.sshArguments(remote: remote)
         Task {
             let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(20))
             if result?.exitCode != 0 {
@@ -237,7 +246,7 @@ final class RemoteMachines {
         let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
         guard exitCode == 0, let reply = try? JSONDecoder().decode(Reply.self, from: Data(line.utf8)) else {
             let reason = SSHCommand.reason(stderr: stderr, exitCode: exitCode)
-            return SetupResult(isError: true, text: reason.contains("python3")
+            return SetupResult(isError: true, text: SSHCommand.lacksPython(stderr: stderr + reason)
                 ? String(localized: "На том компьютере нет python3: без него AI Hub Bar там не работает.") : reason)
         }
         if let error = reply.error { return SetupResult(isError: true, text: error) }

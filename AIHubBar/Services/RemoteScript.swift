@@ -4,18 +4,21 @@ import Foundation
 /// helper that reads the hook's files and prints them. Nothing else runs there, and nothing listens on a port: the
 /// helper lives only while this Mac's `ssh` holds the connection.
 enum RemoteScript {
-    /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect.
-    static let format = 1
+    /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
+    /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
+    static let format = 2
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
     /// The program sent to `python3 -` on the other computer: writes the hook and the helper, merges the hook into
-    /// `~/.claude/settings.json` (with a backup) and prints what it did as one JSON line.
-    static func bootstrap(hook: String = HookScript.source, events: [String] = HookInstaller.events) -> String {
-        let payload: [String: Any] = [
+    /// `~/.claude/settings.json` (with a backup) and prints what it did as one JSON line. With `key` (AI Hub Bar's own
+    /// public key, `AppSSHKey`) it also lets that key in, for the helper's `gate` only.
+    static func bootstrap(hook: String = HookScript.source, events: [String] = HookInstaller.events, key: String? = nil) -> String {
+        var payload: [String: Any] = [
             "hook": hook, "helper": helper,
             "events": Dictionary(uniqueKeysWithValues: events.map { ($0, HookInstaller.timeout(for: $0)) }),
         ]
+        if let key { payload["key"] = key }
         let data = (try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])) ?? Data()
         return """
         import base64, json
@@ -28,15 +31,20 @@ enum RemoteScript {
 
     static let helper = #"""
     #!/usr/bin/env python3
-    # AI Hub Bar remote helper, format 1. Put here by AI Hub Bar from another Mac over SSH; it only reads and writes
-    # AI Hub Bar's own files (and, on install, merges its hook into ~/.claude/settings.json with a backup).
+    # AI Hub Bar remote helper, format 2. Put here by AI Hub Bar from another Mac over SSH; it only reads and writes
+    # AI Hub Bar's own files (and, on install, merges its hook into ~/.claude/settings.json with a backup, and may
+    # add AI Hub Bar's key to ~/.ssh/authorized_keys for the gate below only).
     #   watch [--approvals]   print the sessions and open permission requests as JSON lines until the pipe closes
     #   decide <id> allow|deny
-    #   uninstall
-    import json, os, platform, re, shutil, subprocess, sys, time
+    #   check                 what this computer has: the system, python3, Claude Code
+    #   uninstall [--key <token>]
+    #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
+    import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 1
+    FORMAT = 2
     MARKER = "claudepult-hook"
+    KEY_MARKER = "aihubbar-key:"
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -54,7 +62,8 @@ enum RemoteScript {
                 "hook": os.path.join(base, "hooks", "claudepult-hook.py"),
                 "ours": os.path.join(base, "remote-installed"),
                 "helper": os.path.expanduser("~/.aihubbar/remote.py"),
-                "settings": os.path.expanduser("~/.claude/settings.json")}
+                "settings": os.path.expanduser("~/.claude/settings.json"),
+                "authorized": os.path.expanduser("~/.ssh/authorized_keys")}
 
 
     def quote(text):
@@ -160,12 +169,67 @@ enum RemoteScript {
         sys.stdout.flush()
 
 
+    def has_claude():
+        return bool(shutil.which("claude") or os.path.exists(os.path.expanduser("~/.claude")))
+
+
+    def key_token(line):
+        """The «aihubbar-key:<name>» word of a key line: which Mac's AI Hub Bar key it is."""
+        for word in line.split():
+            if word.startswith(KEY_MARKER):
+                return word
+        return None
+
+
+    def without_key(lines, token):
+        return [line for line in lines if not (token and key_token(line) == token)]
+
+
+    def read_lines(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return f.read().splitlines()
+        except FileNotFoundError:
+            return []
+
+
+    def add_key(public):
+        """Lets AI Hub Bar's key in for the gate only: no terminal, no tunnels, no other command."""
+        match = re.fullmatch(r"(ssh-ed25519) ([A-Za-z0-9+/]+={0,3}) (aihubbar-key:[A-Za-z0-9._-]{1,80})", public.strip())
+        if not match:
+            raise ValueError("not an AI Hub Bar key")
+        token = match.group(3)
+        python = shutil.which("python3") or sys.executable
+        command = (quote(python) + " " + quote(paths()["helper"]) + " gate").replace("\\", "\\\\").replace('"', '\\"')
+        line = 'restrict,command="%s" %s %s %s' % (command, match.group(1), match.group(2), token)
+        path = paths()["authorized"]
+        lines = read_lines(path)
+        kept = without_key(lines, token)
+        if kept + [line] == lines:
+            return "kept"
+        folder = os.path.dirname(path)
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        os.chmod(folder, 0o700)
+        write_atomic(os.path.realpath(path), "\n".join(kept + [line]) + "\n", 0o600)
+        return "added"
+
+
+    def remove_key(token):
+        path = paths()["authorized"]
+        lines = read_lines(path)
+        kept = without_key(lines, token)
+        if kept != lines:
+            write_atomic(os.path.realpath(path), "".join(line + "\n" for line in kept), 0o600)
+
+
     def install(payload):
         """Called by the bootstrap AI Hub Bar sends. A computer with its own AI Hub Bar keeps its own hook."""
         p = paths()
         result = {"format": FORMAT, "system": platform.system(), "host": platform.node(), "hook": "kept",
-                  "claude": bool(shutil.which("claude") or os.path.exists(os.path.expanduser("~/.claude")))}
+                  "claude": has_claude()}
         try:
+            if payload.get("key"):
+                result["key"] = add_key(payload["key"])
             write_atomic(p["helper"], payload["helper"], 0o755)
             before = read_settings(p["settings"])
             if not (before and has_hook(before) and not os.path.exists(p["ours"])):
@@ -181,10 +245,11 @@ enum RemoteScript {
         reply(result)
 
 
-    def uninstall():
+    def uninstall(token=None):
         p = paths()
         result = {"format": FORMAT}
         try:
+            remove_key(token)
             if os.path.exists(p["ours"]):
                 before = read_settings(p["settings"])
                 if before is not None:
@@ -309,14 +374,42 @@ enum RemoteScript {
         return 0
 
 
+    def check():
+        reply({"format": FORMAT, "system": platform.system(), "host": platform.node(), "claude": has_claude(),
+               "python": platform.python_version()})
+        return 0
+
+
+    def gate():
+        """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
+        try:
+            words = shlex.split(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
+        except ValueError:
+            words = []
+        if words and os.path.basename(words[0]).startswith("python"):
+            words = words[1:]
+        if words and words[0].endswith("remote.py"):
+            words = words[1:]
+        if not words or words[0] not in GATED:
+            sys.stderr.write("AI Hub Bar's key only runs AI Hub Bar's helper here.\n")
+            reply({"error": "not allowed", "format": FORMAT})
+            return 3
+        return main(words)
+
+
     def main(argv):
         command = argv[0] if argv else ""
         if command == "watch":
             watch("--approvals" in argv)
         elif command == "decide" and len(argv) == 3:
             return decide(argv[1], argv[2])
+        elif command == "check":
+            return check()
+        elif command == "gate":
+            return gate()
         elif command == "uninstall":
-            uninstall()
+            token = argv[argv.index("--key") + 1] if "--key" in argv[:-1] else None
+            uninstall(token if token and token.startswith(KEY_MARKER) else None)
         elif command == "snapshot":
             reply(snapshot())
         else:

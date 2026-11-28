@@ -132,13 +132,21 @@ struct RemoteScriptTests {
 
         init() throws { home = try tempHome() }
 
-        func python(_ arguments: [String], input: String? = nil, timeout: Duration = .seconds(20)) async throws -> ProcessResult {
+        func python(_ arguments: [String], input: String? = nil, environment: [String: String] = [:],
+                    timeout: Duration = .seconds(20)) async throws -> ProcessResult {
             try await ProcessRunner.run("/usr/bin/python3", arguments, currentDirectory: home, input: input.map { Data($0.utf8) },
-                                        environment: ["HOME": home.path], timeout: timeout)
+                                        environment: environment.merging(["HOME": home.path]) { $1 }, timeout: timeout)
         }
 
-        func install() async throws -> [String: Any] {
-            let result = try await python(["-"], input: RemoteScript.bootstrap())
+        /// What sshd does with AI Hub Bar's key: the forced command, with what the client asked for beside it.
+        func gate(_ command: String) async throws -> ProcessResult {
+            try await python([RemoteScript.helperPath, "gate"], environment: ["SSH_ORIGINAL_COMMAND": command])
+        }
+
+        var authorizedKeys: URL { home.appending(path: ".ssh/authorized_keys") }
+
+        func install(key: String? = nil) async throws -> [String: Any] {
+            let result = try await python(["-"], input: RemoteScript.bootstrap(key: key))
             #expect(result.exitCode == 0, "\(result.stderrText)")
             return try #require(try JSONSerialization.jsonObject(with: Data(result.stdoutText.utf8)) as? [String: Any])
         }
@@ -279,5 +287,63 @@ struct RemoteScriptTests {
         }
         stream.stop()
         #expect(snapshot == RemoteSnapshot(format: RemoteScript.format))
+    }
+}
+
+/// AI Hub Bar's own key: let in by the bootstrap for the gate only, and taken out again by uninstall.
+extension RemoteScriptTests {
+    private static let key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOdQ8Ys6Xh6Q2v7nK0yq3cXbP5b5Hc0wGq1u9z3mJ4oL aihubbar-key:Mac-mini-ab12cd"
+
+    @Test func theKeyIsLetInForTheGateOnly() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        try FileManager.default.createDirectory(at: h.authorizedKeys.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let mine = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMine me@laptop"
+        try Data((mine + "\n").utf8).write(to: h.authorizedKeys)
+
+        let reply = try await h.install(key: Self.key)
+        #expect(reply["key"] as? String == "added")
+        let lines = try String(contentsOf: h.authorizedKeys, encoding: .utf8).split(separator: "\n").map(String.init)
+        #expect(lines.count == 2)
+        #expect(lines[0] == mine)
+        let ours = try #require(lines.last)
+        #expect(ours.hasPrefix("restrict,command=\""))
+        #expect(ours.contains("remote.py' gate\" ssh-ed25519 "))
+        #expect(ours.hasSuffix(" aihubbar-key:Mac-mini-ab12cd"))
+        let attributes = try FileManager.default.attributesOfItem(atPath: h.authorizedKeys.path)
+        #expect((attributes[.posixPermissions] as? Int) == 0o600)
+
+        // Set up again: the same line, not a second one.
+        #expect(try await h.install(key: Self.key)["key"] as? String == "kept")
+        #expect(try String(contentsOf: h.authorizedKeys, encoding: .utf8).split(separator: "\n").count == 2)
+
+        // Removing the computer takes our line out and leaves the person's own.
+        _ = try await h.helper(["uninstall", "--key", "aihubbar-key:Mac-mini-ab12cd"])
+        #expect(try String(contentsOf: h.authorizedKeys, encoding: .utf8) == mine + "\n")
+    }
+
+    @Test func aKeyThatIsNotOursIsRefused() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        let reply = try await h.install(key: "ssh-ed25519 AAAA x\" ,command=\"sh")
+        #expect(reply["error"] != nil)
+        #expect(!FileManager.default.fileExists(atPath: h.authorizedKeys.path))
+    }
+
+    @Test func theGateRunsOnlyTheHelpersCommands() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install(key: Self.key)
+
+        let check = try await h.gate("python3 .aihubbar/remote.py check")
+        #expect(check.exitCode == 0)
+        #expect(RemoteReply.parse(check.stdoutText)?.format == RemoteScript.format)
+        #expect(try await h.gate("python3 .aihubbar/remote.py decide abc allow").exitCode == 0)
+
+        for refused in ["", "bash -i", "python3 -", "python3 .aihubbar/remote.py gate", "python3 -c 'import os'",
+                        "scp -t /tmp", "internal-sftp", "python3 .aihubbar/remote.py 'unterminated"] {
+            let result = try await h.gate(refused)
+            #expect(result.exitCode == 3, "\(refused)")
+        }
     }
 }

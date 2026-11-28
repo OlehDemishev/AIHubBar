@@ -5,12 +5,13 @@
 **Updated:** 2026-11-28
 
 **Now:**
+- in review: the «Добавить компьютер…» wizard for sessions over SSH (branch `feat/ssh-setup-wizard`): finds computers in the network, checks each step, the one password typed in Terminal; seen live in an isolated copy up to the Terminal step, not with a real second computer
 - merged, not in a build: «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - time per task in «Экономика AI» — waits for Oleh's choice of the speed source
-- sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after part 1 is seen over a real connection
-- from the Herdr comparison, to agree with Oleh before code: one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
+- sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
+- after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - before 0.16: look at the panel and the Skills section in de/es/ja after the translation fixes (#694)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone app, after 1.0 — first agree what it shows and how the data reaches the phone
@@ -18,13 +19,19 @@
 
 **Needs Oleh:**
 - «Экономика AI»: look at the window; choose the speed source — your OpenRouter key in the app, or a letter to Artificial Analysis (the agent can draft it)
-- SSH: on the MacBook Air turn on «Удалённый вход», let the Mac mini in by key (`ssh-copy-id`, then one `ssh <air>` to accept the host key), then Settings → «Сессии агентов» → «Добавить компьютер»
+- SSH wizard (in review): say whether to merge; then, in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-28 — Sessions over SSH: the «Добавить компьютер…» wizard (branch `feat/ssh-setup-wizard`)
+
+Done: on Oleh's «Давай поговорим о SSH, быстрой настройке» and «Wizard провёл за ручку». The step from the earlier comparison with another app is now our own feature; at Oleh's word those other ideas wait until after 1.1 and Next names no other app. «Добавить компьютер…» opens a sheet: (1) which computer — the ones in the network that announce SSH (`_ssh._tcp` over Bonjour, a Mac with «Удалённый вход» on; this Mac left out), the hosts of `~/.ssh/config`, or an address, a user and a name; with how to turn on «Удалённый вход» on a Mac and the SSH server on Linux; (2) the checks, one row each with the one thing to do: the computer answers over SSH (refused → «Удалённый вход» is off; unknown name; asleep or another network, with the local network permission), sign-in without a password, the tracking there, Claude Code there, the sessions in the panel. When no key lets this Mac in, «Открыть Терминал и войти» makes AI Hub Bar's own key (ed25519, in the app's folder, never in `~/.ssh`) and runs one `ssh` in Terminal: the person answers the host key question and types the password there; the bootstrap goes with the key, and the wizard reads the result from files when Terminal's `ssh` ends. The password never reaches the app. The helper (format 2) lets that key in with `restrict,command="… remote.py gate"`: the gate runs only `watch`, `decide`, `snapshot`, `check`, `uninstall` — no shell, no tunnels, no `python3 -`, so the key cannot replace the helper either; a newer helper later asks for the login in Terminal again («Настроить заново…» on the row). Removing the computer takes our line out of `authorized_keys`. Computers reached with the person's own key work as before (the helper there is replaced by itself). A changed host key stops the wizard with `ssh-keygen -R`; no python3 shows `xcode-select --install` / `apt install python3`. `NSLocalNetworkUsageDescription` and `NSBonjourServices` added; 49 new strings in 12 languages.
+Checked: `scripts/check.sh` green (strings, relay, all Mac tests with warnings as errors, strings against the code). New tests: the gate runs only the helper's commands (8 refused forms), the key line in `authorized_keys` (restricted, 0600, the person's own lines kept, set up again without a second line, removed on uninstall), a key that is not ours refused, ssh's words to the wizard's steps, no python3 in its forms, `~/.ssh/config` hosts, the key's name, a real `ssh-keygen` key accepted, a computer saved before the key loads, the Terminal script with a stand-in for ssh (success, a wrong password). Live in an isolated copy (own bundle id and home): the sheet, the search, a `~/.ssh/config` host picked, «Проверить» against this Mac's own `localhost` → «Компьютер отвечает по SSH» passed and «Вход без пароля» with «Открыть Терминал и войти»; the address prompt and a doubled name fixed after that look. While driving the copy, an accessibility press hit the «Проверить» of «Ответы из Telegram» on the page behind the sheet twice: it stopped at «Telegram не принял токен», nothing was sent.
+Left: **not seen with a second computer** — the Terminal login, the key in `authorized_keys` through a real sshd, the connection, a computer found in the network (none announces SSH here: the Air's «Удалённый вход» is off). macOS asks for the local network permission when the wizard opens; until it is answered the list stays empty (the sheet says so). Linux not run. No help topic for SSH yet.
 
 ## 2026-11-28 — Translations: the new texts read against the Russian (branch `chore/translations-review-new`)
 
