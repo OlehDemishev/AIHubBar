@@ -619,13 +619,16 @@ final class SkillStore {
         var duplicates: [SkillCatalog.Group] = []
         var unused: [SkillCatalog.Group] = []
         var sets: [String: Int] = [:]
+        /// Claude Code's switched-on skills by what they cost every session, the dearest first.
+        var context: [SkillCatalog.ContextCost] = []
     }
 
     func order() async -> Order {
         await worker.run { catalog in
             Order(conflicts: (try? catalog.conflicts()) ?? [], duplicates: (try? catalog.duplicates()) ?? [],
                   unused: (try? catalog.unusedSkills(since: .now.addingTimeInterval(-30 * 86400))) ?? [],
-                  sets: Dictionary(((try? catalog.sets()) ?? []).map { ($0.name, $0.members) }, uniquingKeysWith: { first, _ in first }))
+                  sets: Dictionary(((try? catalog.sets()) ?? []).map { ($0.name, $0.members) }, uniquingKeysWith: { first, _ in first }),
+                  context: (try? catalog.contextCosts()) ?? [])
         }
     }
 
