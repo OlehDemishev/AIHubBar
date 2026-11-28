@@ -110,6 +110,7 @@ extension SkillCatalog {
     struct ContextCost: Equatable, Sendable, Identifiable {
         var skillID: Int
         var name: String
+        var description: String
         /// Estimated tokens of «name: description».
         var tokens: Int
         var lastUsed: Date?
@@ -144,7 +145,7 @@ extension SkillCatalog {
             guard let (name, description) = described[copy.skillID] else { continue }
             let key = "\(name)\n\(copy.contentHash)"
             if byContent[key] == nil {
-                byContent[key] = ContextCost(skillID: copy.skillID, name: name, tokens: Self.estimatedTokens("\(name): \(description)"),
+                byContent[key] = ContextCost(skillID: copy.skillID, name: name, description: description, tokens: Self.estimatedTokens("\(name): \(description)"),
                                              lastUsed: lastUses[name].flatMap(ISO8601DateFormatter.flexible), copies: [])
             }
             byContent[key]?.copies.append(copy)
