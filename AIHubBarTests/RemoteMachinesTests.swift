@@ -838,6 +838,46 @@ extension RemoteScriptTests {
         #expect(RemoteRunMessage.expiring(run: run, computer: "Air").title == "Завтра на «Air» уберётся задача: app")
     }
 
+    @Test func aProjectsNeedsAreShownAndOnlyTheTablesStepsRun() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        // Stand-ins: npm makes node_modules, node says it is 22; no pod, no xcodegen.
+        let bin = h.home.appending(path: "tools")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        for (name, body) in [("npm", "mkdir -p node_modules && echo installed"), ("node", "echo v22.1.0")] {
+            try "#!/bin/sh\n\(body)\n".write(to: bin.appending(path: name), atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: name).path)
+        }
+        let env = ["PATH": "/usr/bin:/bin", "AIHUBBAR_TOOL_DIRS": bin.path]
+        let project = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: project.appending(path: "ios"), withIntermediateDirectories: true)
+        for (file, text) in [("package-lock.json", "{}"), ("yarn.lock", ""), ("ios/Podfile", "platform :ios"), ("project.yml", "name: App"), (".nvmrc", "v20.11")] {
+            try text.write(to: project.appending(path: file), atomically: true, encoding: .utf8)
+        }
+        func inspect(_ folder: String) async throws -> ProcessResult {
+            try await h.python([RemoteScript.helperPath, "inspect", folder], environment: env)
+        }
+
+        let needs = try #require(ProjectNeeds.parse(try await inspect(project.path).stdoutText))
+        #expect(needs.steps.map(\.key) == ["npm:", "pod:ios"], "one JavaScript installer per folder, the lock that comes first")
+        #expect(needs.steps[0].command == "npm ci" && needs.steps[0].toolFound && !needs.steps[0].done)
+        #expect(needs.steps[1].command == "pod install" && !needs.steps[1].toolFound && needs.steps[1].install == "brew install cocoapods")
+        #expect(needs.tools.first { $0.name == "xcodegen" }?.found == false)
+        #expect(needs.node == ProjectNeeds.Node(want: "20", have: "22") && needs.nodeMismatch)
+
+        // Only a step of the table, asked for by its key; a missing tool is said in words.
+        let installed = try await h.python([RemoteScript.helperPath, "prepare", project.path, "npm:"], environment: env)
+        #expect(RemoteMachines.prepareFailure(exitCode: installed.exitCode, stdout: installed.stdoutText, stderr: installed.stderrText) == nil)
+        #expect(try #require(ProjectNeeds.parse(try await inspect(project.path).stdoutText)).steps.first?.done == true)
+        let noPod = try await h.python([RemoteScript.helperPath, "prepare", project.path, "pod:ios"], environment: env)
+        #expect(RemoteMachines.prepareFailure(exitCode: noPod.exitCode, stdout: noPod.stdoutText, stderr: noPod.stderrText) == "Там нет pod: brew install cocoapods")
+        #expect(try await h.python([RemoteScript.helperPath, "prepare", project.path, "rm -rf ~"], environment: env).exitCode == 2)
+        #expect(try await inspect("/etc").exitCode == 2, "only a folder inside the home folder")
+        #expect(RemoteMachines.prepareFailure(exitCode: 6, stdout: #"{"error": "failed", "tail": "a\nb\nnpm ERR! code E404\nnpm ERR! 404"}"#, stderr: "")
+            == "Установка не прошла:\nb\nnpm ERR! code E404\nnpm ERR! 404")
+    }
+
     private static func words(_ command: String) -> [String]? {
         // The test's commands have no quotes but «'My App'», which goes through the gate.
         command.contains("'") ? nil : command.split(separator: " ").map(String.init)

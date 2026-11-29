@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 12
+    static let format = 13
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -45,13 +45,15 @@ enum RemoteScript {
     #   receive-bundle <name> [<url>]  a project from a git bundle on stdin into ~/Projects/<name>
     #   send-branch <run>     a finished run's branch as a git bundle on stdout (stdin: {"have": [sha…]})
     #   fetched <run> | tidy-run <run>  the branch arrived / remove the run's worktree and branch now
+    #   inspect <folder>      what a project needs before work: install steps from its files, tools, node's version
+    #   prepare <folder> <key>  run one of those install steps (only commands from the helper's own table)
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 12
+    FORMAT = 13
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -1104,6 +1106,146 @@ enum RemoteScript {
         return 0
 
 
+    # Stage 2 part 3b: what a project here needs before work (Oleh, 2026-11-29: shown, then installed on his word). Only
+    # the commands of this table run, chosen by the project's own files and asked for by their key; nothing the other
+    # Mac sends is run as a command. Tools are only looked for — never installed.
+    # (kind, manifest, command, tool, a folder that says it is done, how to get the tool)
+    STEPS = [
+        ("npm", "package-lock.json", ["npm", "ci"], "npm", "node_modules", "brew install node"),
+        ("pnpm", "pnpm-lock.yaml", ["pnpm", "install", "--frozen-lockfile"], "pnpm", "node_modules", "brew install pnpm"),
+        ("yarn", "yarn.lock", ["yarn", "install", "--frozen-lockfile"], "yarn", "node_modules", "brew install yarn"),
+        ("bun", "bun.lock", ["bun", "install"], "bun", "node_modules", "brew install oven-sh/bun/bun"),
+        ("bun", "bun.lockb", ["bun", "install"], "bun", "node_modules", "brew install oven-sh/bun/bun"),
+        ("pod", "Podfile", ["pod", "install"], "pod", "Pods", "brew install cocoapods"),
+        ("swiftpm", "Package.swift", ["swift", "package", "resolve"], "swift", ".build", "xcode-select --install"),
+        ("pip", "requirements.txt", ["sh", "-c", "python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt"],
+         "python3", ".venv", "brew install python"),
+        ("bundle", "Gemfile", ["bundle", "install"], "bundle", None, "gem install bundler"),
+        ("go", "go.mod", ["go", "mod", "download"], "go", None, "brew install go"),
+        ("cargo", "Cargo.toml", ["cargo", "fetch"], "cargo", None, "brew install rust"),
+    ]
+    JS_KINDS = {"npm", "pnpm", "yarn", "bun"}
+    TOOL_DIRS = os.environ.get("AIHUBBAR_TOOL_DIRS", "/opt/homebrew/bin:/usr/local/bin:~/.local/bin:~/.bun/bin:~/.npm-global/bin:"
+                               "~/.cargo/bin:~/go/bin:~/.volta/bin").split(":")
+    NEEDS_SKIP = {"node_modules", "Pods", "build", "Build", "DerivedData", "dist", "target", "vendor", ".venv", "venv"}
+
+
+    def tool_path():
+        dirs = [os.path.expanduser(d) for d in TOOL_DIRS]
+        # nvm's newest node, when node comes from there.
+        try:
+            base = os.path.expanduser("~/.nvm/versions/node")
+            newest = sorted(os.listdir(base), key=lambda v: [int(x) if x.isdigit() else 0 for x in v.lstrip("v").split(".")])[-1]
+            dirs.append(os.path.join(base, newest, "bin"))
+        except Exception:
+            pass
+        return os.pathsep.join(dirs + [os.environ.get("PATH") or "/usr/bin:/bin"])
+
+
+    def has_tool(name, path):
+        return shutil.which(name, path=path) is not None
+
+
+    def project_folder(folder):
+        """A project folder inside this user's home, or None."""
+        folder = os.path.realpath(os.path.expanduser(folder or ""))
+        home = os.path.realpath(os.path.expanduser("~"))
+        return folder if folder.startswith(home + os.sep) and os.path.isdir(folder) else None
+
+
+    def needs(folder):
+        path = tool_path()
+        dirs = [""]
+        try:
+            dirs += sorted(name for name in os.listdir(folder)
+                           if not name.startswith(".") and name not in NEEDS_SKIP and os.path.isdir(os.path.join(folder, name)))[:40]
+        except Exception:
+            pass
+        steps, tools, seen = [], [], set()
+        for rel in dirs:
+            here = os.path.join(folder, rel) if rel else folder
+            js = False
+            for kind, manifest, command, tool, marker, install in STEPS:
+                if not os.path.isfile(os.path.join(here, manifest)) or (kind in JS_KINDS and js) or (kind, rel) in seen:
+                    continue
+                js = js or kind in JS_KINDS
+                seen.add((kind, rel))
+                steps.append({"key": kind + ":" + rel, "kind": kind, "dir": rel, "why": manifest,
+                              "command": " ".join(command) if command[0] != "sh" else command[2], "tool": tool,
+                              "tool_found": has_tool(tool, path), "install": install,
+                              "done": bool(marker) and os.path.isdir(os.path.join(here, marker))})
+            names = os.listdir(here) if os.path.isdir(here) else []
+            if "project.yml" in names and not any(t["name"] == "xcodegen" for t in tools):
+                tools.append({"name": "xcodegen", "why": os.path.join(rel, "project.yml"), "found": has_tool("xcodegen", path),
+                              "install": "brew install xcodegen"})
+            if any(n.endswith((".xcodeproj", ".xcworkspace")) for n in names) or "project.yml" in names:
+                if not any(t["name"] == "Xcode" for t in tools):
+                    try:
+                        xcode = subprocess.run(["xcodebuild", "-version"], capture_output=True, text=True, timeout=30).returncode == 0
+                    except Exception:
+                        xcode = False
+                    tools.append({"name": "Xcode", "why": rel or ".", "found": xcode, "install": "App Store"})
+        node = None
+        for name in (".nvmrc", ".node-version"):
+            try:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    want = f.read().strip().lstrip("v").split(".")[0]
+            except Exception:
+                continue
+            have = None
+            try:
+                out = subprocess.run(["node", "--version"], capture_output=True, text=True, timeout=15, env=dict(os.environ, PATH=path))
+                have = out.stdout.strip().lstrip("v").split(".")[0] if out.returncode == 0 else None
+            except Exception:
+                pass
+            if want.isdigit():
+                node = {"want": want, "have": have}
+            break
+        return {"steps": steps, "tools": tools, "node": node}
+
+
+    def inspect(folder):
+        here = project_folder(folder)
+        if here is None:
+            reply({"error": "bad arguments"})
+            return 2
+        result = needs(here)
+        result["ok"] = True
+        reply(result)
+        return 0
+
+
+    def prepare(folder, key):
+        here = project_folder(folder)
+        if here is None or not isinstance(key, str):
+            reply({"error": "bad arguments"})
+            return 2
+        step = next((s for s in needs(here)["steps"] if s["key"] == key), None)
+        if step is None:
+            reply({"error": "no such step"})
+            return 2
+        if not step["tool_found"]:
+            reply({"error": "no tool", "tool": step["tool"], "install": step["install"]})
+            return 4
+        command = next(c for k, m, c, t, mk, i in STEPS if k == step["kind"] and m == step["why"])
+        env = dict(os.environ, PATH=tool_path(), CI="1", GIT_TERMINAL_PROMPT="0")
+        try:
+            done = subprocess.run(command, cwd=os.path.join(here, step["dir"]) if step["dir"] else here, env=env,
+                                  stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+        except subprocess.TimeoutExpired:
+            reply({"error": "timed out"})
+            return 6
+        except Exception as error:
+            reply({"error": "failed", "tail": str(error)})
+            return 6
+        tail = ((done.stdout or "") + (done.stderr or "")).strip()[-1500:]
+        if done.returncode != 0:
+            reply({"error": "failed", "tail": tail})
+            return 6
+        reply({"ok": True, "tail": tail})
+        return 0
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
         try:
@@ -1150,6 +1292,10 @@ enum RemoteScript {
             return send_branch(argv[1])
         elif command in ("fetched", "tidy-run") and len(argv) == 2:
             return mark_run(argv[1], command)
+        elif command == "inspect" and len(argv) == 2:
+            return inspect(argv[1])
+        elif command == "prepare" and len(argv) == 3:
+            return prepare(argv[1], argv[2])
         elif command == "save-token":
             return save_token()
         else:

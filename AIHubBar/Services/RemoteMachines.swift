@@ -502,6 +502,47 @@ final class RemoteMachines {
         return (next, text)
     }
 
+    /// What a project there needs before work; nil when the computer can't be asked.
+    func needs(machineID: String, folder: String) async -> ProjectNeeds? {
+        guard let machine = machine(machineID) else { return nil }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("inspect \(SSHCommand.quote(folder))"))
+        guard let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(90)), result.exitCode == 0 else { return nil }
+        return ProjectNeeds.parse(result.stdoutText)
+    }
+
+    /// Runs one install step there (`prepare`: only commands from the helper's own table). Nil when it went through.
+    func prepare(machineID: String, folder: String, step: ProjectNeeds.Step) async -> String? {
+        guard let machine = machine(machineID) else { return String(localized: "Этого компьютера больше нет в списке.") }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("prepare \(SSHCommand.quote(folder)) \(SSHCommand.quote(step.key))"))
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(1900))
+            return Self.prepareFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    nonisolated static func prepareFailure(exitCode: Int32, stdout: String, stderr: String) -> String? {
+        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        if exitCode == 0, object?["ok"] as? Bool == true { return nil }
+        let tail = (object?["tail"] as? String).map { lastLines($0, 3) }
+        switch object?["error"] as? String {
+        case "no tool":
+            return String(localized: "Там нет \(object?["tool"] as? String ?? "нужной программы"): \(object?["install"] as? String ?? "")")
+        case "timed out": return String(localized: "Установка шла дольше 30 минут и остановлена.")
+        case "failed": return String(localized: "Установка не прошла") + (tail.map { ":\n" + $0 } ?? ".")
+        case let error?: return String(localized: "Установка не прошла: \(error)")
+        case nil:
+            if SSHCommand.isMissingHelper(stderr: stderr) { return String(localized: "Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.") }
+            return SSHCommand.reason(stderr: stderr, exitCode: exitCode)
+        }
+    }
+
+    private nonisolated static func lastLines(_ text: String, _ count: Int) -> String {
+        text.split(whereSeparator: \.isNewline).suffix(count).joined(separator: "\n")
+    }
+
     /// «Убрать с …»: the run's worktree and branch there removed now.
     func tidyRun(_ runID: String, machineID: String) async -> String? {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return nil }
