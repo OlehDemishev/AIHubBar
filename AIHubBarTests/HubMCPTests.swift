@@ -70,16 +70,98 @@ struct HubMCPTests {
         #expect(broken.contains("-32700"))
     }
 
-    @Test func everyToolOnlyReadsAndTakesNothing() throws {
+    @Test func onlyRunTaskDoesSomethingAndItSaysSo() throws {
         let bench = try Bench()
         defer { bench.cleanUp() }
         let tools = try #require((try bench.call("tools/list")["result"] as? [String: Any])?["tools"] as? [[String: Any]])
-        #expect(tools.map { $0["name"] as? String } == ["limits", "sessions", "background_tasks"])
+        #expect(tools.map { $0["name"] as? String } == ["limits", "sessions", "background_tasks", "list_computers", "run_task", "task_status"])
         for tool in tools {
-            #expect((tool["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == true)
+            let name = tool["name"] as? String
+            #expect((tool["annotations"] as? [String: Any])?["readOnlyHint"] as? Bool == (name != "run_task"))
             let schema = try #require(tool["inputSchema"] as? [String: Any])
-            #expect(schema["type"] as? String == "object" && (schema["properties"] as? [String: Any])?.isEmpty == true)
+            let properties = try #require(schema["properties"] as? [String: Any])
+            #expect(schema["type"] as? String == "object" && schema["additionalProperties"] as? Bool == false)
+            switch name {
+            case "run_task": #expect(Set(properties.keys) == ["computer", "project", "task"] && (schema["required"] as? [String])?.count == 3)
+            case "task_status": #expect(Set(properties.keys) == ["id"])
+            default: #expect(properties.isEmpty && schema["required"] == nil)
+            }
         }
+    }
+
+    @Test func runInTelegramFindsTheComputerAndTheProjectByTheirNames() {
+        #expect(BotCommand(text: "/run Air ClaudePult прогони тесты") == .remoteRun("Air ClaudePult прогони тесты"))
+        #expect(BotCommand(text: "/run@AIHubBarBot") == .remoteRun(""))
+        let air = RemoteMachine(id: "air", name: "Demishev’s MacBook Air", host: "oleh@air.local")
+        let mini = RemoteMachine(id: "mini", name: "Mac mini", host: "mini")
+        let projects: [String: [RemoteSnapshot.Project]] = [
+            "air": [RemoteSnapshot.Project(path: "/Users/o/Projects/AI Hub", name: "AI Hub"), RemoteSnapshot.Project(path: "/Users/o/Projects/AI", name: "AI")],
+        ]
+        func ask(_ text: String) -> RemoteMachines.RunRequest { RemoteMachines.runRequest(text, machines: [air, mini], projects: projects) }
+
+        #expect(ask("Demishev’s MacBook Air AI Hub run the tests") == .run(machineID: "air", project: projects["air"]![0], task: "run the tests"),
+                "names with spaces, the longest project name first")
+        #expect(ask("air AI fix it") == .run(machineID: "air", project: projects["air"]![1], task: "fix it"), "one word of the name, any case")
+        #expect(ask("oleh@air.local ai hub go") == .run(machineID: "air", project: projects["air"]![0], task: "go"))
+        guard case let .refused(empty) = ask("") else { Issue.record("an empty /run explains itself"); return }
+        #expect(empty.contains("/run Air ClaudePult") && empty.contains("Mac mini"))
+        guard case let .refused(noTask) = ask("Air AI Hub") else { Issue.record("no task"); return }
+        #expect(noTask.hasPrefix("Что сделать?"))
+        guard case let .refused(noComputer) = ask("iPad AI go") else { Issue.record("unknown computer"); return }
+        #expect(noComputer.contains("«iPad»"))
+        guard case let .refused(asleep) = ask("Mac mini AI go") else { Issue.record("not online"); return }
+        #expect(asleep.contains("не на связи"))
+        guard case let .refused(noProject) = ask("Air Cantero go") else { Issue.record("unknown project"); return }
+        #expect(noProject.contains("«Cantero»") && noProject.contains("AI Hub"))
+    }
+
+    @Test func aTaskGoesToAnotherComputerAndItsStateComesBack() throws {
+        let bench = try Bench()
+        defer { bench.cleanUp() }
+        let air = RemoteMachine(id: "air", name: "MacBook Air", host: "oleh@air.local")
+        let asleep = RemoteMachine(id: "srv", name: "Server", host: "srv")
+        let line = #"{"format": 14, "sessions": [], "projects": [{"path": "/Users/o/Projects/ClaudePult", "name": "ClaudePult"}, {"path": "/Users/o", "name": "~"}], "agents": {"claude": true, "codex": false, "background": true}, "runs": [{"id": "7cf3f14d-0b61-4733-8616-49d9ba418379", "folder": "/Users/o/Projects/ClaudePult", "branch": "aihubbar/7cf3f14d", "state": "succeeded", "summary": "Created REMOTE-TEST.md", "task": "Create a file", "cost": 0.0712, "pending": true, "log_size": 9}]}"#
+        let snapshot = try #require(RemoteSnapshot.parse(line: Data(line.utf8)))
+        let sent = SentBox()
+        var context = bench.context
+        context.machines = { [air, asleep] }
+        context.look = { $0.id == "air" ? snapshot : nil }
+        context.send = { machine, folder, task in
+            sent.value = "\(machine.id) \(folder) \(task)"
+            return ("new-run-1", nil)
+        }
+        func call(_ name: String, _ arguments: [String: Any]) throws -> [String: Any] {
+            let request = HubMCP.encode(["jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": ["name": name, "arguments": arguments]])
+            let line = try #require(HubMCP.handle(request, context: context))
+            return try #require((try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])?["result"] as? [String: Any])
+        }
+
+        let listed = try #require(try call("list_computers", [:])["structuredContent"] as? [String: Any])
+        let computers = try #require(listed["computers"] as? [[String: Any]])
+        #expect(computers.map { $0["name"] as? String } == ["MacBook Air", "Server"])
+        #expect(computers[0]["online"] as? Bool == true && computers[0]["projects"] as? [String] == ["ClaudePult", "~"])
+        #expect(computers[1]["online"] as? Bool == false)
+
+        let started = try call("run_task", ["computer": "air", "project": "claudepult", "task": "Run the tests"])
+        #expect(started["isError"] as? Bool == false)
+        #expect((started["structuredContent"] as? [String: Any])?["id"] as? String == "new-run-1")
+        #expect(sent.value == "air /Users/o/Projects/ClaudePult Run the tests", "the project's folder there, the task as asked")
+
+        // Refusals are results with isError, in words an agent can act on.
+        let noProject = try call("run_task", ["computer": "MacBook Air", "project": "Cantero", "task": "x"])
+        #expect(noProject["isError"] as? Bool == true)
+        #expect(((noProject["content"] as? [[String: Any]])?.first?["text"] as? String)?.contains("Перенести с этого Mac") == true)
+        #expect(try call("run_task", ["computer": "Server", "project": "x", "task": "x"])["isError"] as? Bool == true, "it doesn't answer")
+        #expect(try call("run_task", ["computer": "iPad", "project": "x", "task": "x"])["isError"] as? Bool == true)
+        #expect(try call("run_task", ["computer": "MacBook Air", "project": "ClaudePult", "task": String(repeating: "a", count: 4001)])["isError"] as? Bool == true)
+
+        let status = try #require(try call("task_status", ["id": "7cf3f14d"])["structuredContent"] as? [String: Any])
+        #expect(status["state"] as? String == "succeeded" && status["computer"] as? String == "MacBook Air")
+        #expect(status["branch"] as? String == "aihubbar/7cf3f14d")
+        #expect(status["branch_waiting_to_be_fetched"] as? Bool == true)
+        #expect(abs((status["cost_usd"] as? Double ?? 0) - 0.07) < 0.0001, "rounded to cents")
+        #expect(try call("task_status", ["id": "ffffffff"])["isError"] as? Bool == true)
+        #expect(try call("task_status", ["id": "../x"])["isError"] as? Bool == true)
     }
 
     @Test func limitsComeFromWhatTheAppLastWrote() throws {
@@ -142,4 +224,8 @@ struct HubMCPTests {
         defer { bench.cleanUp() }
         #expect((try bench.tool("sessions")["sessions"] as? [Any])?.isEmpty == true)
     }
+}
+
+private final class SentBox: @unchecked Sendable {
+    var value: String?
 }

@@ -202,7 +202,8 @@ struct TelegramBotTests {
         #expect(BotCommand(text: "/HELP") == .help)
         #expect(BotCommand(text: "/rm") == .unknown)
         #expect(BotCommand(text: "/cancel") == .cancel)
-        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "help"])
+        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "help"])
+        #expect(BotCommand(text: "/run Air app go") == .remoteRun("Air app go"))
     }
 
     // MARK: Screens

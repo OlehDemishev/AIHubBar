@@ -162,6 +162,9 @@ extension TelegramBotController {
             }
         case .badHours:
             _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Число часов не понял. Пример: /report 3"))))
+        case let .remoteRun(text):
+            let reply = await remote?.startRun(fromTelegram: text) ?? String(localized: "Другие компьютеры недоступны.")
+            _ = await send(BotMessage(html: RunMessage.escape(reply)))
         case .unknown:
             _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Не знаю такой команды. Все команды: /help"))))
         }
