@@ -289,7 +289,7 @@
           const show = el("button", "link", s("action.showFolder"));
           show.onclick = () => invoke("skills_show_folder", { id: row.id, place: index }).catch(fail);
           line.append(path, show);
-          // The person's own skills can be switched and removed; a project's and a plugin's are left alone. The
+          // The person's own skills can be switched and removed; a project's, a plugin's and the Claude account's are left alone. The
           // same folder is listed once per agent that reads it: the buttons stand on its first line.
           const first = card.places.findIndex((other) => other.installPath === place.installPath) === index;
           if (place.scope === "user" && first) {

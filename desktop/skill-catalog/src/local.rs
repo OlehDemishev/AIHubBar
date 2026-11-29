@@ -2,7 +2,7 @@
 //!
 //! | Agent | For the person | In a project |
 //! |---|---|---|
-//! | Claude Code | `~/.claude/skills`, plugins by `~/.claude/plugins/installed_plugins.json` | `.claude/skills` |
+//! | Claude Code | `~/.claude/skills`, the Claude account's in `~/.claude/skills/synced/<id>`, plugins by `~/.claude/plugins/installed_plugins.json` | `.claude/skills` |
 //! | Codex | `~/.agents/skills`; `~/.codex/skills` (older, still on disk) | `.agents/skills` |
 //! | Cursor | `~/.cursor/skills`, `~/.agents/skills`, and it reads `~/.claude/skills`, `~/.codex/skills` | the same four |
 //! | Gemini CLI | `~/.gemini/skills`, `~/.agents/skills`, extensions in `~/.gemini/extensions` | `.gemini/skills`, `.agents/skills` |
@@ -63,7 +63,7 @@ pub struct Place {
     pub agent: &'static str,
     /// The folder as the agent sees it (it may be a link).
     pub install_path: PathBuf,
-    /// `user`, `project`, `plugin` or `extension`.
+    /// `user`, `project`, `plugin`, `extension` or `synced` (from the Claude account).
     pub scope: &'static str,
     pub project: Option<String>,
     pub enabled: bool,
@@ -196,6 +196,15 @@ pub fn discover(roots: &Roots) -> Vec<Found> {
     for (folder, agents) in user_skill_dirs(roots) {
         all.skills_folder(&folder, &agents, "user", None);
     }
+    // Claude Code keeps the skills of the person's Claude account, synced from claude.ai, two levels down:
+    // `~/.claude/skills/synced/<id>/<skill>/SKILL.md`, with a `manifest.json` beside (the Mac's `SkillDiscovery`,
+    // seen there and on this laptop). Only Claude Code loads them; the next sync brings them back, so they are
+    // never switched off or removed from here.
+    for account in subfolders(&roots.claude_dir.join("skills").join("synced")) {
+        for skill in subfolders(&account).into_iter().filter(|skill| skill.join("SKILL.md").is_file()) {
+            all.add("skill", &skill, None, &[CLAUDE], "synced", None, true);
+        }
+    }
 
     for (name, path) in claude_plugins(&roots.claude_dir) {
         if path.is_dir() {
@@ -280,6 +289,25 @@ pub(crate) mod tests {
         assert_eq!((named("six").places[0].scope, named("six").places[0].project.as_deref()), ("project", Some("app")));
         assert_eq!((named("ext").kind, named("ext").places[0].scope), ("plugin", "extension"));
         assert_eq!((named("1.0.0").kind, named("1.0.0").listed_name.as_deref()), ("plugin", Some("plug@market")));
+    }
+
+    #[test]
+    fn the_claude_accounts_synced_skills_are_found() {
+        let home = Scratch::new("synced");
+        home.skill(".claude/skills", "mine");
+        home.skill(".claude/skills/synced/4a2f_2b14", "pdf");
+        home.skill(".claude/skills/synced/4a2f_2b14", "docx");
+        home.write(".claude/skills/synced/4a2f_2b14/manifest.json", "{}");
+        home.write(".claude/skills/synced/4a2f_2b14/empty/README.md", "no SKILL.md here");
+
+        let found = discover(&Roots::under(&home.0));
+        let named = |name: &str| found.iter().find(|f| f.folder.file_name().unwrap() == name).unwrap_or_else(|| panic!("{name} not found"));
+        assert_eq!(found.len(), 3, "the account's folder is not a skill: {found:?}");
+        for name in ["pdf", "docx"] {
+            let places = &named(name).places;
+            assert_eq!(places.iter().map(|p| (p.agent, p.scope, p.enabled)).collect::<Vec<_>>(), [(CLAUDE, "synced", true)]);
+        }
+        assert_eq!(named("mine").places[0].scope, "user");
     }
 
     #[cfg(unix)]

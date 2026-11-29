@@ -147,6 +147,7 @@
   "scope.extension": "розширення",
   "scope.plugin": "плагін",
   "scope.project": "проєкт %1",
+  "scope.synced": "з акаунта Claude",
   "scope.user": "для вас",
   "search.placeholder": "Пошук за назвою та описом",
   "severity.critical": "Критично",
