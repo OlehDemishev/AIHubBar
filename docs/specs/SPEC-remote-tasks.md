@@ -87,11 +87,14 @@ summary, «Продолжить в Терминале» (`claude --resume` there
 сессия», «Фоновая задача», «Перенести проект»), computer chips in the panel's sessions block, a small window to start
 work, a one-time hint when a Mac shows up in the network, a help topic.
 
-**One list of sessions** (Oleh, 2026-11-29: «в общем списке сессий, но отличаться цветом, ну и сортировкой»): the
-other computers' sessions stay in the panel's one list. Each computer has a colour of its own — a thin strip at the
-row's left edge and its name tag in that colour; this Mac's rows have none. Picked by itself, changeable in the
-«Компьютеры» window. The order floats: by the last sign of life, newest on top, whatever the computer and the state —
-except «ждут ответа», which stay on top (proposed: such a row waits for the person and must not sink).
+**Two sections in the sessions block** (Oleh, 2026-11-29: first «в общем списке… отличаться цветом, ну и сортировкой»,
+then «делились на два: одно на этом компьютере, и ниже или выше раздел с сессиями/задачами на других компьютерах»):
+«На этом Mac» on top, as today; below it «На других компьютерах» with the workers' sessions and background runs —
+with more than one computer, a sub-heading per computer in its colour («MacBook Air · 2»). Each computer has a colour
+of its own (a thin strip at the row's left edge, its name tag; picked by itself, changeable in the «Компьютеры»
+window). The section folds like the panel's blocks; it is not there while no computer is added. Its heading counts
+«ждут ответа» in orange, so a waiting remote row is seen even folded (the notification comes anyway). The order inside
+each section floats: «ждут ответа» on top, then by the last sign of life, newest first.
 
 ## Stage 5 — the iPhone and iPad (1.1)
 
