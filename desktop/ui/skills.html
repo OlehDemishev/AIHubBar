@@ -26,6 +26,10 @@
     <span class="spacer"></span>
     <span class="secondary" id="status"></span>
     <button id="add-folder"></button>
+    <button id="order"></button>
+    <button id="create"></button>
+    <button id="overlaps"></button>
+    <button id="for-project"></button>
     <button id="sources"></button>
     <button id="journal"></button>
   </div>
@@ -85,6 +89,29 @@
     let translating = false;
     let showOriginals = false;
     let showDocTranslation = false;
+    // «Скиллы для проекта»: choosing a project, then its picks.
+    let showProject = false;
+    let projectState = null; // { choosing, projects } | { loading, name } | { answer }
+    // «Создать скилл» and «Похожие скиллы».
+    let showCreate = false;
+    let creating = false;
+    let createText = "";
+    let createRefused = null;
+    let showOverlaps = false;
+    let overlapState = null; // { skills, groups, via, asking }
+    let showOrder = false;
+    let orderState = null;   // the last «Порядок»
+
+    // Leaves every view that stands in the card's place.
+    function clearViews() {
+      showJournal = false;
+      showSources = false;
+      showAsk = false;
+      showProject = false;
+      showCreate = false;
+      showOverlaps = false;
+      showOrder = false;
+    }
     let checkingSources = false;
     // «Where to find sources»: kept across a re-render of the view.
     let indexQuery = "";
@@ -106,6 +133,10 @@
     id("add-folder").textContent = s("action.addFolder");
     id("journal").textContent = s("action.journal");
     id("sources").textContent = s("action.sources");
+    id("for-project").textContent = s("project.button");
+    id("create").textContent = s("create.button");
+    id("order").textContent = s("order.button");
+    id("overlaps").textContent = s("overlap.button");
     document.title = s("window.title");
 
     function options(select, first, values, label) {
@@ -275,7 +306,7 @@
 
     function renderCard() {
       const box = id("card");
-      if (showJournal || showSources || showAsk) return;
+      if (showJournal || showSources || showAsk || showProject || showCreate || showOverlaps || showOrder) return;
       if (!card) {
         box.replaceChildren(el("p", "secondary skills-empty", found.rows.length ? s("card.pick") : ""));
         return;
@@ -487,9 +518,8 @@
     async function ask() {
       askQuestion = id("search").value.trim();
       if (!askQuestion) return;
+      clearViews();
       showAsk = true;
-      showJournal = false;
-      showSources = false;
       asking = true;
       askAnswer = null;
       id("error").hidden = true;
@@ -518,32 +548,301 @@
       if (askAnswer) {
         nodes.push(el("p", "secondary", s("ask.words", askAnswer.words.join(", "))));
         if (askAnswer.picks.length === 0) nodes.push(el("p", "secondary", s("ask.none")));
-        for (const pick of askAnswer.picks) {
-          const item = pick.item;
+        for (const pick of askAnswer.picks) nodes.push(pickNode(pick));
+        nodes.push(el("p", "secondary", s("ask.note")));
+      }
+      box.replaceChildren(...nodes);
+      box.scrollTop = 0;
+    }
+
+    // One of the model's picks: a skill of the catalog with its verdict, or a repository of the index.
+    function pickNode(pick) {
+      const item = pick.item;
+      const line = el("div", "skills-log");
+      const what = el("div", "skills-log-what");
+      if (item.verdict) what.append(verdictBadge(item.verdict));
+      what.append(el("strong", "", item.name));
+      if (item.repo) {
+        what.append(el("span", "badge", s("ask.repo")), el("span", "spacer"));
+        const open = el("button", "link", s("sources.open"));
+        open.onclick = () => invoke("skills_open_repo", { slug: item.repo }).catch(fail);
+        const add = el("button", "small", s("find.add"));
+        add.title = s("find.addHint");
+        add.onclick = () => { showAsk = false; showProject = false; showSources = true; addSource(item.repo); };
+        what.append(open, add);
+      } else {
+        what.append(el("span", "spacer"));
+        const show = el("button", "small", s("ask.show"));
+        show.onclick = () => choose(item.skill);
+        what.append(show);
+      }
+      line.append(what);
+      if (item.description) line.append(el("span", "secondary", shown(item.description)));
+      if (pick.why) line.append(el("span", "skills-why", s("ask.why", pick.why)));
+      return line;
+    }
+
+    // MARK: Skills for a project
+
+    async function chooseProject() {
+      clearViews();
+      showProject = true;
+      let projects = [];
+      try {
+        projects = await invoke("skills_projects");
+      } catch (error) {
+        fail(error);
+      }
+      projectState = { choosing: true, projects };
+      renderProject();
+    }
+
+    async function runProject(path, fresh) {
+      clearViews();
+      showProject = true;
+      projectState = { loading: true, name: path.split(/[\\/]/).filter(Boolean).pop() };
+      id("error").hidden = true;
+      renderProject();
+      try {
+        const answer = await invoke("skills_for_project", { path, fresh: Boolean(fresh) });
+        const texts = answer.picks.map((pick) => pick.item.description).filter(Boolean);
+        if (texts.length) Object.assign(translated, (await invoke("skills_translations", { texts })).translated);
+        projectState = { answer };
+      } catch (error) {
+        projectState = { choosing: false, failed: true, name: projectState.name };
+        fail(error);
+      }
+      renderProject();
+    }
+
+    // MARK: «Создать скилл»
+
+    function renderCreate() {
+      if (!showCreate) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showCreate = false; renderCard(); };
+      head.append(el("h1", "", s("create.title")), back);
+      const field = el("textarea", "skills-create-field");
+      field.rows = 6;
+      field.maxLength = 1000;
+      field.placeholder = s("create.placeholder");
+      field.value = createText;
+      field.oninput = () => { createText = field.value; };
+      const go = el("button", "", creating ? s("create.working") : s("create.go"));
+      go.disabled = creating;
+      go.onclick = createSkill;
+      const nodes = [head, el("p", "secondary", s("create.about")), field, go];
+      if (createRefused) nodes.push(el("p", "error", s("create.refused", createRefused)));
+      box.replaceChildren(...nodes);
+      if (!creating) field.focus();
+    }
+
+    async function createSkill() {
+      if (!createText.trim()) return;
+      creating = true;
+      createRefused = null;
+      id("error").hidden = true;
+      renderCreate();
+      let made = null;
+      try {
+        made = await invoke("skills_create", { request: createText });
+      } catch (error) {
+        fail(error);
+      }
+      creating = false;
+      if (made?.refused) {
+        createRefused = made.refused;
+        renderCreate();
+        return;
+      }
+      if (made?.id != null) {
+        createText = "";
+        showCreate = false;
+        await search();
+        await choose(made.id);
+        return;
+      }
+      renderCreate();
+    }
+
+    // MARK: «Порядок»
+
+    async function loadOrder() {
+      if (!orderState) id("card").replaceChildren(el("p", "secondary skills-empty", s("order.reading")));
+      try {
+        orderState = await invoke("skills_order");
+      } catch (error) {
+        fail(error);
+      }
+      renderOrder();
+    }
+
+    // A place a copy is installed at, with «Выключить» when it is the person's own and switched on.
+    function copyLine(copy, offer) {
+      const line = el("div", "skills-log-what");
+      line.append(verdictBadge(copy.verdict));
+      for (const agent of copy.agents) line.append(el("span", "badge", s("agent." + agent)));
+      if (!copy.enabled) line.append(el("span", "badge dirty", s("row.off")));
+      const path = el("span", "skills-path", short(copy.installPath));
+      path.title = copy.installPath;
+      line.append(path, el("span", "spacer"));
+      if (offer && copy.enabled && copy.scope === "user") {
+        const off = el("button", "link", s("action.switchOff"));
+        off.onclick = () => act(async () => { await invoke("skills_set_enabled", { installPath: copy.installPath, on: false }); showOrder = true; });
+        line.append(off);
+      }
+      const open = el("button", "link", s("ask.show"));
+      open.onclick = () => choose(copy.skillId);
+      line.append(open);
+      return line;
+    }
+
+    function groupNodes(groups, title, about, empty, offer) {
+      const nodes = [el("h2", "", title), el("p", "secondary", about)];
+      if (groups.length === 0) nodes.push(el("p", "secondary", empty));
+      for (const group of groups) {
+        const box = el("div", "skills-log");
+        box.append(el("strong", "", group.versions > 1 ? s("order.versions", group.name, group.versions) : group.name));
+        for (const copy of group.copies) box.append(copyLine(copy, offer));
+        nodes.push(box);
+      }
+      return nodes;
+    }
+
+    function renderOrder() {
+      if (!showOrder || !orderState) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showOrder = false; renderCard(); };
+      head.append(el("h1", "", s("order.title")), back);
+      const nodes = [head];
+      const state = orderState;
+
+      nodes.push(el("h2", "", s("order.context")), el("p", "secondary", s("order.contextAbout", state.context.length, new Intl.NumberFormat(lang).format(state.contextTokens))));
+      const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" });
+      for (const cost of state.context) {
+        const line = el("div", "skills-log");
+        const what = el("div", "skills-log-what");
+        what.append(el("strong", "", cost.name), el("span", "secondary", s("order.tokens", cost.tokens)));
+        if (cost.fromAccount) what.append(el("span", "badge", s("scope.synced")));
+        what.append(el("span", "secondary", cost.lastUsed ? s("order.lastUsed", date.format(new Date(cost.lastUsed))) : s("order.neverUsed")));
+        what.append(el("span", "spacer"));
+        const own = cost.copies.filter((copy) => copy.enabled && copy.scope === "user");
+        if (own.length) {
+          const off = el("button", "link", s("action.switchOff"));
+          off.onclick = () => act(async () => { for (const copy of own) await invoke("skills_set_enabled", { installPath: copy.installPath, on: false }); showOrder = true; });
+          what.append(off);
+        }
+        const open = el("button", "link", s("ask.show"));
+        open.onclick = () => choose(cost.skillId);
+        what.append(open);
+        line.append(what);
+        if (cost.description) line.append(el("span", "secondary skills-description", shown(cost.description)));
+        nodes.push(line);
+      }
+      nodes.push(...groupNodes(state.conflicts, s("order.conflicts"), s("order.conflictsAbout"), s("order.noConflicts"), true));
+      nodes.push(...groupNodes(state.duplicates, s("order.copies"), s("order.copiesAbout"), s("order.noCopies"), false));
+      nodes.push(...groupNodes(state.unused, s("order.unused"), s("order.unusedAbout"), s("order.noUnused"), true));
+      const keptScroll = box.scrollTop;
+      box.replaceChildren(...nodes);
+      box.scrollTop = keptScroll;
+    }
+
+    // MARK: «Похожие скиллы»
+
+    async function loadOverlaps(ask) {
+      overlapState = { ...(overlapState ?? {}), asking: ask };
+      renderOverlaps();
+      try {
+        overlapState = { ...(await invoke("skills_overlaps", { ask })), asking: false };
+      } catch (error) {
+        overlapState = { ...(overlapState ?? {}), asking: false };
+        fail(error);
+      }
+      renderOverlaps();
+    }
+
+    function renderOverlaps() {
+      if (!showOverlaps || !overlapState) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showOverlaps = false; renderCard(); };
+      head.append(el("h1", "", s("overlap.title")), back);
+      const nodes = [head];
+      const state = overlapState;
+      if (state.skills != null) nodes.push(el("p", "secondary", s("overlap.about", state.skills)));
+      if (state.skills != null && state.skills < 2) {
+        nodes.push(el("p", "secondary", s("overlap.few")));
+      } else {
+        const go = el("button", "small", state.asking ? s("ask.asking") : state.groups ? s("overlap.again") : s("overlap.go"));
+        go.disabled = state.asking || !state.via;
+        go.onclick = () => loadOverlaps(true);
+        nodes.push(go);
+      }
+      if (state.groups) {
+        if (state.groups.length === 0) nodes.push(el("p", "secondary", s("overlap.none")));
+        for (const group of state.groups) {
           const line = el("div", "skills-log");
           const what = el("div", "skills-log-what");
-          if (item.verdict) what.append(verdictBadge(item.verdict));
-          what.append(el("strong", "", item.name));
-          if (item.repo) {
-            what.append(el("span", "badge", s("ask.repo")), el("span", "spacer"));
-            const open = el("button", "link", s("sources.open"));
-            open.onclick = () => invoke("skills_open_repo", { slug: item.repo }).catch(fail);
-            const add = el("button", "small", s("find.add"));
-            add.title = s("find.addHint");
-            add.onclick = () => { showAsk = false; showSources = true; addSource(item.repo); };
-            what.append(open, add);
-          } else {
-            what.append(el("span", "spacer"));
-            const show = el("button", "small", s("ask.show"));
-            show.onclick = () => choose(item.skill);
-            what.append(show);
+          for (const skill of group.skills) {
+            const button = el("button", "small", skill.name);
+            button.title = shown(skill.description);
+            button.onclick = () => choose(skill.skillId);
+            what.append(button);
           }
-          line.append(what);
-          if (item.description) line.append(el("span", "secondary", shown(item.description)));
-          if (pick.why) line.append(el("span", "skills-why", s("ask.why", pick.why)));
+          line.append(what, el("span", "skills-why", s("ask.why", group.why)));
+          if (group.advice) line.append(el("span", "secondary", group.advice));
           nodes.push(line);
         }
+        nodes.push(el("p", "secondary", s("overlap.note")));
+      }
+      box.replaceChildren(...nodes);
+    }
+
+    function stackLine(stack) {
+      return [...stack.languages, ...stack.tools, ...stack.packages.slice(0, 8)].join(", ") + (stack.packages.length > 8 ? " …" : "");
+    }
+
+    function renderProject() {
+      if (!showProject || !projectState) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const nodes = [head];
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showProject = false; renderCard(); };
+      if (projectState.choosing) {
+        head.append(el("h1", "", s("project.chooseTitle")), back);
+        nodes.push(el("p", "secondary", s("project.choose")));
+        if (projectState.projects.length === 0) nodes.push(el("p", "secondary", s("project.none")));
+        for (const project of projectState.projects) {
+          const button = el("button", "skills-row");
+          button.append(el("strong", "", project.name), el("span", "secondary skills-description", short(project.path)));
+          button.onclick = () => runProject(project.path, false);
+          nodes.push(button);
+        }
+      } else if (projectState.loading) {
+        head.append(el("h1", "", s("project.title", projectState.name)), back);
+        nodes.push(el("p", "secondary", s("project.reading")));
+      } else if (projectState.answer) {
+        const answer = projectState.answer;
+        head.append(el("h1", "", s("project.title", answer.name)), back);
+        nodes.push(el("p", "secondary", s("project.stack", stackLine(answer.stack))));
+        const when = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(answer.pickedAt));
+        const line = el("div", "skills-log-what");
+        line.append(el("span", "secondary", answer.remembered ? s("project.remembered", when) : s("project.picked", when)));
+        const redo = el("button", "link", s("project.redo"));
+        redo.onclick = () => runProject(answer.path, true);
+        line.append(redo);
+        nodes.push(line);
+        if (answer.picks.length === 0) nodes.push(el("p", "secondary", s("ask.none")));
+        for (const pick of answer.picks) nodes.push(pickNode(pick));
         nodes.push(el("p", "secondary", s("ask.note")));
+      } else {
+        head.append(el("h1", "", s("project.title", projectState.name ?? "")), back);
       }
       box.replaceChildren(...nodes);
       box.scrollTop = 0;
@@ -655,8 +954,7 @@
 
     async function choose(skill) {
       showJournal = false;
-      showSources = false;
-      showAsk = false;
+      clearViews();
       if (skill !== chosen) showDocTranslation = false;
       chosen = skill;
       card = null;
@@ -1177,16 +1475,24 @@
       const kept = chosen;
       const journal = showJournal;
       const sources = showSources;
+      const order = showOrder;
       chosen = null;
       await search();
       if (kept != null && found.rows.some((row) => row.id === kept)) await choose(kept);
       if (journal) { showJournal = true; await renderJournal(); }
       if (sources) { showSources = true; await renderSources(); }
+      if (order) { showOrder = true; await loadOrder(); }
     }
 
-    id("journal").onclick = () => { showSources = false; showAsk = false; showJournal = true; renderJournal(); };
-    id("sources").onclick = () => { showJournal = false; showAsk = false; showSources = true; renderSources(); };
+    id("journal").onclick = () => { clearViews(); showJournal = true; renderJournal(); };
+    id("sources").onclick = () => { clearViews(); showSources = true; renderSources(); };
+    id("create").onclick = () => { clearViews(); showCreate = true; createRefused = null; if (!createText) createText = id("search").value.trim(); renderCreate(); };
+    id("overlaps").onclick = () => { clearViews(); showOverlaps = true; loadOverlaps(false); };
+    id("order").onclick = () => { clearViews(); showOrder = true; loadOrder(); };
     id("ask").onclick = ask;
+    id("for-project").onclick = chooseProject;
+    // «Скиллы» in a project's card on the panel: the window opens, or is open, on that project.
+    window.__TAURI__.event.listen("skills-for-project", (event) => runProject(String(event.payload), false));
     id("translate").onclick = translateList;
     id("originals").onclick = () => { showOriginals = !showOriginals; renderTranslateBar(); renderList(); renderCard(); renderAsk(); };
     id("add-folder").onclick = async () => {
@@ -1217,6 +1523,8 @@
     for (const name of ["agent", "finding", "source", "no-scripts", "official", "installed"]) id(name).onchange = search;
     id("rescan").onclick = refresh;
     await refresh();
+    const pendingProject = await invoke("skills_take_pending_project").catch(() => null);
+    if (pendingProject) runProject(pendingProject, false);
   </script>
 </body>
 </html>

@@ -17,10 +17,9 @@ if command -v node >/dev/null; then (cd relay/telegram && node --test); else ech
 
 echo "==> Mac tests"
 xcodegen generate --quiet
-# Swift warnings fail, here and in CI: both use the Xcode releases are built with.
+# Swift warnings fail, here and in CI (project.yml, Debug): both use the Xcode releases are built with.
 xcodebuild test -project AIHubBar.xcodeproj -scheme AIHubBar \
-  -destination 'platform=macOS,arch=arm64' -derivedDataPath build/DerivedData -testLanguage ru -testRegion RU -quiet \
-  SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+  -destination 'platform=macOS,arch=arm64' -derivedDataPath build/DerivedData -testLanguage ru -testRegion RU -quiet
 
 echo "==> Strings against the code"
 # A copy synced with what this build compiled: a new text with no translations, or a text the code no longer uses.

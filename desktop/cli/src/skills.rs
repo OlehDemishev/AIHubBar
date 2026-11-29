@@ -168,6 +168,60 @@ fn call(command: &str, args: &serde_json::Value) -> skill_catalog::Result<serde_
             };
             serde_json::json!({ "words": words, "candidates": items.len(), "picks": picks })
         }
+        // «Скиллы для проекта» for a folder, through Claude Code only here, in Russian; `fresh` asks again.
+        "skills_for_project" => {
+            use skill_catalog::{ask, project};
+            let folder = std::path::PathBuf::from(text("path"));
+            let stack = project::Stack::read(&folder);
+            if stack.is_empty() {
+                return Err("empty-project".into());
+            }
+            let summary = stack.summary(440);
+            if !flag("fresh") {
+                if let Some((picks, at)) = project::remembered(&db, &text("path"), &summary)? {
+                    return Ok(serde_json::json!({ "stack": stack, "summary": summary, "picks": picks, "pickedAt": at, "remembered": true }));
+                }
+            }
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let scratch = database.with_file_name("ask-scratch");
+            let answer = skill_catalog::reviewer::ask_claude(&ask::project_words_prompt(&summary, &skill_catalog::review::nonce()), &program, &scratch, ask::MODEL)?;
+            let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
+            for word in stack.search_words() {
+                if !words.iter().any(|known| known.eq_ignore_ascii_case(&word)) {
+                    words.push(word);
+                }
+            }
+            let items = ask::candidates(&mut db, &words, ask::MAX_CANDIDATES)?;
+            let picks = if items.is_empty() {
+                Vec::new()
+            } else {
+                let answer = skill_catalog::reviewer::ask_claude(&ask::rank_prompt(&ask::project_question(&summary), &items, &skill_catalog::review::nonce(), "Russian"), &program, &scratch, ask::MODEL)?;
+                ask::picks_from(&answer.text, &items).ok_or("unreadable")?
+            };
+            project::save_picks(&db, &picks, &text("path"), &summary, &now)?;
+            serde_json::json!({ "stack": stack, "summary": summary, "words": words, "picks": picks, "remembered": false })
+        }
+        // «Создать скилл» and «Похожие скиллы», through Claude Code only here, in Russian.
+        "skills_create" => {
+            use skill_catalog::create;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let answer = skill_catalog::reviewer::ask_claude(&create::create_prompt(&text("request"), &skill_catalog::review::nonce()), &program, &database.with_file_name("ask-scratch"), skill_catalog::ask::MODEL)?;
+            match create::draft_from(&answer.text).ok_or("unreadable")? {
+                create::DraftAnswer::Refused(reason) => serde_json::json!({ "refused": reason }),
+                create::DraftAnswer::Draft(draft) => {
+                    let id = create::save_draft(&mut db, &draft, &database.with_file_name("drafts"), &now)?;
+                    serde_json::json!({ "id": id, "name": draft.name, "description": draft.description, "body": draft.body })
+                }
+            }
+        }
+        "skills_overlaps" => {
+            use skill_catalog::create;
+            skill_catalog::refresh_installed(&mut db, &roots, &now)?;
+            let skills = create::switched_on(&db)?;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let answer = skill_catalog::reviewer::ask_claude(&create::overlap_prompt(&skills, &skill_catalog::review::nonce(), "Russian"), &program, &database.with_file_name("ask-scratch"), skill_catalog::ask::MODEL)?;
+            serde_json::json!({ "skills": skills.len(), "groups": create::overlaps_from(&answer.text, &skills).ok_or("unreadable")? })
+        }
         "skills_translate" => {
             use skill_catalog::ask;
             let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
@@ -204,6 +258,30 @@ pub fn run(args: &[String]) -> ExitCode {
                     "updates" => serde_json::to_value(skill_catalog::manage::updates(&db)?)?,
                     _ => serde_json::to_value(skill_catalog::preview(&db, id()?, rest.get(1).map(|file| file.as_str()).unwrap_or_default())?)?,
                 })
+            })();
+            match answer {
+                Ok(value) => {
+                    println!("{}", serde_json::to_string_pretty(&value).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        // «Порядок» as the window shows it: the agents' logs read since the last time, then conflicts, copies, unused
+        // skills and the context every Claude Code session carries. Nothing is changed.
+        [command] if command.as_str() == "order" => {
+            let answer = (|| -> skill_catalog::Result<serde_json::Value> {
+                use skill_catalog::order;
+                let roots = roots();
+                let mut db = skill_catalog::open(&Roots::database(paths::skills_db()))?;
+                skill_catalog::refresh_installed(&mut db, &roots, &skill_catalog::now())?;
+                let read = order::read_usage(&mut db, &roots, std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 24 * 3600))?;
+                let context = order::context_costs(&db, "claude")?;
+                let since = order::month_ago();
+                Ok(serde_json::json!({ "callsRead": read, "contextTokens": context.iter().map(|c| c.tokens).sum::<usize>(), "context": context, "conflicts": order::conflicts(&db)?, "duplicates": order::duplicates(&db)?, "unused": order::unused(&db, &since)? }))
             })();
             match answer {
                 Ok(value) => {

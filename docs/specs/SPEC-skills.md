@@ -168,8 +168,10 @@ Both go the AI review's way (§4): Claude Code with no tools, settings or MCP, o
 **Windows and Linux (2026-11-29):** `desktop/skill-catalog/src/ask.rs` has the same prompts, limits, strict readings and
 tables (`llm_translations`, `skill_texts`), `reviewer::Prompt` carrying effort, schema and token limit. Two differences:
 «reads as another language» is `whatlang`'s (the Mac's `NLLanguageRecognizer` doesn't exist there), and a close neighbour
-it isn't sure of (Russian and Ukrainian, Spanish and Portuguese) counts as the same language; «Скиллы для проекта» and
-«Переводить описания сразу» are not there yet.
+it isn't sure of (Russian and Ukrainian, Spanish and Portuguese) counts as the same language; «Скиллы для проекта» follows
+the same day (`desktop/skill-catalog/src/project.rs`: the same reading, limits and remembered picks; PowerShell, .NET and
+Tauri added to what is seen), from a project's card on the panel and «Для проекта…» in the window; «Переводить описания
+сразу» is not there yet.
 
 ## 4c. A skill written from plain words (Mac, 2026-11-29)
 
@@ -196,6 +198,10 @@ answers `{"groups": [{"skills": [n], "why", "advice"}]}`. Read strictly: only nu
 2–6 per group, at most 8 groups, a group without a reason dropped, the lines plain text up to 320 characters. Kept in
 memory for that set of skills (names and content hashes); a changed set shows nothing until asked again. The lines are
 marked as the model's; nothing is switched off without the person's click.
+
+**Windows and Linux (2026-11-29):** `desktop/skill-catalog/src/create.rs` has §4c and §4d with the same prompts, limits
+and strict readings. «Создать…» and «Похожие…» are buttons of the window (it has no «Порядок» yet); the list «Похожие»
+sends is built from the catalog — skills switched on for Claude Code with the scope `user` or `synced`, one per name.
 
 ## 5. Versions and the shared contract
 

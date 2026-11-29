@@ -581,24 +581,124 @@ pub async fn skills_ask(app: AppHandle, question: String) -> Result<AskAnswer, S
         return Err("empty".into());
     }
     with_catalog(move |db| {
-        let answer = ask_model(&reviewer, &ask::words_prompt(&question, &skill_catalog::review::nonce()))?;
-        let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
-        // The person's own words count too.
-        for word in question.split(|c: char| !c.is_alphanumeric()).filter(|word| word.chars().count() >= 3).take(6) {
-            if !words.iter().any(|known| known.eq_ignore_ascii_case(word)) {
-                words.push(word.to_owned());
-            }
-        }
-        let items = ask::candidates(db, &words, ask::MAX_CANDIDATES)?;
-        if items.is_empty() {
-            return Ok(AskAnswer { words, picks: Vec::new(), via: reviewer.via() });
-        }
-        let answer = ask_model(&reviewer, &ask::rank_prompt(&question, &items, &skill_catalog::review::nonce(), language))?;
-        let picks = ask::picks_from(&answer.text, &items).ok_or("unreadable")?;
-        eprintln!("skills: asked in plain words: {} words, {} candidates, {} picks", words.len(), items.len(), picks.len());
+        // The person's own words count too: a skill named as they wrote it is found without the model.
+        let typed: Vec<String> = question.split(|c: char| !c.is_alphanumeric()).filter(|word| word.chars().count() >= 3).take(6).map(str::to_owned).collect();
+        let (words, picks) = pick(db, &reviewer, &question, &ask::words_prompt(&question, &skill_catalog::review::nonce()), &typed, language)?;
         Ok(AskAnswer { words, picks, via: reviewer.via() })
     })
     .await
+}
+
+/// The two requests of a search: words from the model, a search here, the model's picks by number.
+fn pick(db: &mut Connection, reviewer: &Reviewer, question: &str, words_prompt: &skill_catalog::reviewer::Prompt, extra: &[String], language: &str) -> skill_catalog::Result<(Vec<String>, Vec<skill_catalog::ask::Pick>)> {
+    use skill_catalog::ask;
+    let answer = ask_model(reviewer, words_prompt)?;
+    let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
+    for word in extra {
+        if !words.iter().any(|known| known.eq_ignore_ascii_case(word)) {
+            words.push(word.clone());
+        }
+    }
+    let items = ask::candidates(db, &words, ask::MAX_CANDIDATES)?;
+    if items.is_empty() {
+        return Ok((words, Vec::new()));
+    }
+    let answer = ask_model(reviewer, &ask::rank_prompt(question, &items, &skill_catalog::review::nonce(), language))?;
+    let picks = ask::picks_from(&answer.text, &items).ok_or("unreadable")?;
+    eprintln!("skills: picked by the model: {} words, {} candidates, {} picks", words.len(), items.len(), picks.len());
+    Ok((words, picks))
+}
+
+// MARK: - Skills for a project
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectEntry {
+    name: String,
+    path: String,
+}
+
+/// The folders of the projects folder, for «Для проекта…».
+#[tauri::command]
+pub fn skills_projects(app: AppHandle) -> Vec<ProjectEntry> {
+    let Some(folder) = roots(&app).projects_dir else { return Vec::new() };
+    let mut found: Vec<ProjectEntry> = std::fs::read_dir(&folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            (!name.starts_with('.') && !name.starts_with('_')).then(|| ProjectEntry { name, path: entry.path().to_string_lossy().into_owned() })
+        })
+        .collect();
+    found.sort_by_key(|entry| entry.name.to_lowercase());
+    found
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectPicks {
+    name: String,
+    path: String,
+    stack: skill_catalog::project::Stack,
+    picks: Vec<skill_catalog::ask::Pick>,
+    picked_at: String,
+    /// Shown again without asking: the project's stack is the same as when they were made.
+    remembered: bool,
+}
+
+/// «Скиллы для проекта»: what the project is made of is read here (names only), and the model picks from the catalog
+/// and the index what would help an agent work on it. The same stack shows the remembered picks unless `fresh`.
+#[tauri::command]
+pub async fn skills_for_project(app: AppHandle, path: String, fresh: bool) -> Result<ProjectPicks, String> {
+    use skill_catalog::{ask, project};
+    let language = language_name(crate::language(&app));
+    let folder = std::path::PathBuf::from(&path);
+    if !folder.is_dir() {
+        return Err("missing".into());
+    }
+    let reviewer = Reviewer::find();
+    with_catalog(move |db| {
+        let stack = project::Stack::read(&folder);
+        if stack.is_empty() {
+            return Err("empty-project".into());
+        }
+        let summary = stack.summary(440);
+        let name = folder.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_else(|| path.clone());
+        if !fresh {
+            if let Some((picks, picked_at)) = project::remembered(db, &path, &summary)? {
+                return Ok(ProjectPicks { name, path, stack, picks, picked_at, remembered: true });
+            }
+        }
+        let reviewer = reviewer.ok_or("no-reviewer")?;
+        let (_, picks) = pick(db, &reviewer, &ask::project_question(&summary), &ask::project_words_prompt(&summary, &skill_catalog::review::nonce()), &stack.search_words(), language)?;
+        let now = skill_catalog::now();
+        project::save_picks(db, &picks, &path, &summary, &now)?;
+        Ok(ProjectPicks { name, path, stack, picks, picked_at: now, remembered: false })
+    })
+    .await
+}
+
+/// The project the panel asked about, for the window to pick up when it opens.
+static PENDING_PROJECT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+/// «Скиллы» in a project's card on the panel: the window opens on that project's picks.
+#[tauri::command]
+pub fn open_skills_for_project(app: AppHandle, path: String) {
+    use tauri::Emitter;
+    let open = app.get_webview_window("skills").is_some();
+    if open {
+        let _ = app.emit_to("skills", "skills-for-project", path);
+    } else {
+        *PENDING_PROJECT.lock().unwrap() = Some(path);
+    }
+    show(&app);
+}
+
+#[tauri::command]
+pub fn skills_take_pending_project() -> Option<String> {
+    PENDING_PROJECT.lock().unwrap().take()
 }
 
 #[derive(Serialize)]
@@ -695,6 +795,111 @@ pub async fn skills_translate_document(app: AppHandle, id: i64, ask: bool) -> Re
         made.insert(original, text.clone());
         helper::save_translations(db, &made, &code, &answer.model, &skill_catalog::now())?;
         Ok(DocumentTranslation { text: Some(text), needed, cut })
+    })
+    .await
+}
+
+// MARK: - «Создать скилл» and «Похожие скиллы» (SPEC-skills §4c, §4d)
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Created {
+    /// The draft's id in the catalog, when the model wrote one.
+    id: Option<i64>,
+    /// Why the model would not write it, as it said.
+    refused: Option<String>,
+}
+
+/// «Создать скилл»: the person's model writes a SKILL.md from what they described; it is written into the catalog's
+/// drafts folder and checked like an added folder. Nothing is installed: the person reads the card first.
+#[tauri::command]
+pub async fn skills_create(request: String) -> Result<Created, String> {
+    use skill_catalog::create;
+    let request: String = request.trim().chars().take(1000).collect();
+    if request.is_empty() {
+        return Err("empty".into());
+    }
+    let reviewer = Reviewer::find().ok_or("no-reviewer")?;
+    let drafts = Roots::database(paths::skills_db()).with_file_name("drafts");
+    with_catalog(move |db| {
+        let answer = ask_model(&reviewer, &create::create_prompt(&request, &skill_catalog::review::nonce()))?;
+        match create::draft_from(&answer.text).ok_or("unreadable")? {
+            create::DraftAnswer::Refused(reason) => Ok(Created { id: None, refused: Some(reason) }),
+            create::DraftAnswer::Draft(draft) => {
+                let id = create::save_draft(db, &draft, &drafts, &skill_catalog::now())?;
+                eprintln!("skills: a draft written: {}", draft.name);
+                Ok(Created { id: Some(id), refused: None })
+            }
+        }
+    })
+    .await
+}
+
+/// The groups found last time, with the set of skills they were found for.
+static OVERLAPS: std::sync::Mutex<Option<(String, Vec<skill_catalog::create::OverlapGroup>)>> = std::sync::Mutex::new(None);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overlaps {
+    /// How many skills are switched on for Claude Code: what would be sent.
+    skills: usize,
+    /// The groups for this same set of skills, when they were asked for; none until then.
+    groups: Option<Vec<skill_catalog::create::OverlapGroup>>,
+    via: Option<&'static str>,
+}
+
+/// «Похожие скиллы»: the remembered groups for the skills switched on now, or — with `ask` — the model's new ones.
+#[tauri::command]
+pub async fn skills_overlaps(app: AppHandle, ask: bool) -> Result<Overlaps, String> {
+    use skill_catalog::create;
+    let language = language_name(crate::language(&app));
+    let reviewer = Reviewer::find();
+    let via = reviewer.as_ref().map(|reviewer| reviewer.via());
+    with_catalog(move |db| {
+        let skills = create::switched_on(db)?;
+        let key = create::overlap_key(&skills);
+        let known = OVERLAPS.lock().unwrap().as_ref().filter(|(found_for, _)| *found_for == key).map(|(_, groups)| groups.clone());
+        if !ask || skills.len() < 2 {
+            return Ok(Overlaps { skills: skills.len(), groups: known, via });
+        }
+        let reviewer = reviewer.ok_or("no-reviewer")?;
+        let answer = ask_model(&reviewer, &create::overlap_prompt(&skills, &skill_catalog::review::nonce(), language))?;
+        let groups = create::overlaps_from(&answer.text, &skills).ok_or("unreadable")?;
+        *OVERLAPS.lock().unwrap() = Some((key, groups.clone()));
+        Ok(Overlaps { skills: skills.len(), groups: Some(groups), via })
+    })
+    .await
+}
+
+// MARK: - «Порядок»: usage, conflicts, copies, unused skills, the context every session carries
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Order {
+    context: Vec<skill_catalog::order::ContextCost>,
+    /// About how many tokens every Claude Code session starts with for the skills' names and descriptions.
+    context_tokens: usize,
+    conflicts: Vec<skill_catalog::order::Group>,
+    duplicates: Vec<skill_catalog::order::Group>,
+    /// Switched on, not used for 30 days, not the Claude account's.
+    unused: Vec<skill_catalog::order::Group>,
+}
+
+/// Reads what the agents' logs added since the last time, then puts the catalog in order. Nothing is changed.
+#[tauri::command]
+pub async fn skills_order(app: AppHandle) -> Result<Order, String> {
+    use skill_catalog::order;
+    let roots = roots(&app);
+    with_catalog(move |db| {
+        let month = std::time::Duration::from_secs(30 * 24 * 3600);
+        let since = std::time::SystemTime::now() - month;
+        let read = order::read_usage(db, &roots, since)?;
+        if read > 0 {
+            eprintln!("skills: {read} skill calls read from the agents' logs");
+        }
+        let context = order::context_costs(db, "claude")?;
+        let since_text = order::month_ago();
+        Ok(Order { context_tokens: context.iter().map(|cost| cost.tokens).sum(), context, conflicts: order::conflicts(db)?, duplicates: order::duplicates(db)?, unused: order::unused(db, &since_text)? })
     })
     .await
 }

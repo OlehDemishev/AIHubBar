@@ -5,13 +5,16 @@ use crate::i18n::Strings;
 
 /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
 /// The Windows and Linux version has its own line of versions, so its own value and lines.
-pub const VERSION: &str = "0.1.15";
+pub const VERSION: &str = "0.1.16";
 
 pub fn items(s: &Strings) -> Vec<String> {
     [
-        s.t("«Каталог скиллов…» в меню значка показывает скиллы и плагины Claude Code, Codex, Cursor и Gemini CLI с оценкой безопасности."),
-        s.t("Из карточки скилла его можно установить другому агенту, выключить, удалить и вернуть из журнала."),
-        s.t("«Попросить Claude проверить…» в карточке отдаёт скилл модели на проверку: её оценка может быть только строже."),
+        s.t("«Каталог скиллов» берёт скиллы из репозиториев GitHub: «Источники» скачивают и проверяют их, «Где искать источники» подсказывает, что добавить."),
+        s.t("Вход в GitHub в «Источниках» поднимает лимит с 60 до 5000 запросов в час."),
+        s.t("«Найти по смыслу с AI» ищет скиллы по вашим словам, а описания и инструкции переводит ваша модель."),
+        s.t("Кнопка «Скиллы» в карточке проекта подбирает скиллы под то, из чего он сделан."),
+        s.t("«Создать…» пишет скилл по вашему описанию, «Похожие…» находит скиллы, которые берутся за одни задачи."),
+        s.t("«Порядок» показывает, сколько контекста скиллы занимают в каждой сессии и какие не вызывались 30 дней."),
     ]
     .map(str::to_owned)
     .to_vec()
@@ -29,7 +32,7 @@ mod tests {
 
     #[test]
     fn who_sees_the_card() {
-        assert!(should_show(None, true) && should_show(Some("0.1.14"), true));
+        assert!(should_show(None, true) && should_show(Some("0.1.15"), true));
         assert!(!should_show(Some(VERSION), true), "closed once");
         assert!(!should_show(None, false), "a new person has nothing to compare with");
         let items = items(&Strings::default());
