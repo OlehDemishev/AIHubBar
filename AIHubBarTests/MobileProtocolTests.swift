@@ -369,36 +369,47 @@ struct MobileProtocolTests {
         #expect(spread.fresh(299) && !spread.fresh(255) && !spread.fresh(44))
     }
 
-    // MARK: The replay window on disk
+    // MARK: The pairing on disk
 
-    @Test func replayStoreKeepsTheWindow() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-replay-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let store = Mobile.ReplayStore(folder: folder, machine: "MAC-A")
-        let pairing = at("pairing", "pairing_id").string ?? ""
-        #expect(try store.load(pairing: pairing, direction: .phoneToHub) == nil)
-        var window = Mobile.ReplayWindow()
-        for counter: Int64 in [0, 1, 5, 63, 64, 200, 255] { try window.accept(counter) }
-        try store.save(window, pairing: pairing, direction: .phoneToHub)
-        #expect(try store.load(pairing: pairing, direction: .phoneToHub) == window)
-        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
-        let attributes = try FileManager.default.attributesOfItem(
-            atPath: folder.appending(path: "\(pairing)-1.json").path)
-        #expect((attributes[.posixPermissions] as? Int) == 0o600)
-
-        // A copy on another Mac is a lost window: the pairing is dropped.
-        let elsewhere = Mobile.ReplayStore(folder: folder, machine: "MAC-B")
-        #expect(throws: Mobile.ReplayStore.Failure.lost) { try elsewhere.load(pairing: pairing, direction: .phoneToHub) }
-        #expect(throws: Mobile.ReplayStore.Failure.lost) { try store.load(pairing: "../x", direction: .phoneToHub) }
-        store.remove(pairing: pairing)
-        #expect(try store.load(pairing: pairing, direction: .phoneToHub) == nil)
+    private func vectorRecord() throws -> Mobile.PairingRecord {
+        let keys = try hubKeys()
+        return Mobile.PairingRecord(
+            pairing: keys.pairing,
+            phone: .init(device: "fedcba9876543210", name: "iPhone Олега", platform: "ios", model: "iPhone18,2", app: "1.0.0"),
+            phoneKey: Libsodium.base64URL(phone.publicKey), tx: Libsodium.base64URL(keys.tx), rx: Libsodium.base64URL(keys.rx),
+            paired: 1_764_420_110, next: 0, window: Mobile.ReplayWindow())
     }
 
-    @Test func receiverWritesTheWindowBeforeHandingOn() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-replay-\(UUID().uuidString)")
+    @Test func pairingStoreKeepsTheRecord() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-store-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = Mobile.ReplayStore(folder: folder, machine: "MAC-A")
-        let keys = try hubKeys()
+        let store = Mobile.PairingStore(folder: folder, machine: "MAC-A")
+        #expect(store.loadAll().records.isEmpty)
+        var record = try vectorRecord()
+        for counter: Int64 in [0, 1, 5, 63, 64, 200, 255] { try record.window.accept(counter) }
+        record.next = 9_007_199_254_740_990
+        try store.save(record)
+        #expect(store.loadAll().records == [record])
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        let attributes = try FileManager.default.attributesOfItem(atPath: folder.appending(path: "\(record.pairing).json").path)
+        #expect((attributes[.posixPermissions] as? Int) == 0o600)
+        #expect(throws: Mobile.PairingStore.Failure.self) {
+            var bad = record
+            bad.pairing = "../x"
+            try store.save(bad)
+        }
+
+        // A copy on another Mac is lost: dropped, so the phone pairs again.
+        let elsewhere = Mobile.PairingStore(folder: folder, machine: "MAC-B")
+        let read = elsewhere.loadAll()
+        #expect(read.records.isEmpty && read.lost == [record.pairing])
+        #expect(store.loadAll().records.isEmpty)
+    }
+
+    @Test func sessionWritesTheWindowBeforeHandingOn() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-store-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Mobile.PairingStore(folder: folder, machine: "MAC-A")
         let frames = try #require(at("frames").array)
         let fromPhone = try #require(frames.compactMap { $0.object }.first { $0["from"]?.string == "phone" && $0["q"]?.safeInteger == 7 })
         let json = try #require(fromPhone["frame"]?.object)
@@ -406,12 +417,20 @@ struct MobileProtocolTests {
             ("p", .string(json["p"]?.string ?? "")), ("d", .integer(1)), ("q", .integer(7)),
             ("n", .string(json["n"]?.string ?? "")), ("c", .string(json["c"]?.string ?? "")),
         ]).text
-        var receiver = Mobile.FrameReceiver(keys: keys, window: Mobile.ReplayWindow()) {
-            try store.save($0, pairing: keys.pairing, direction: .phoneToHub)
+        var session = try #require(Mobile.PairingSession(record: try vectorRecord(), store: store))
+        guard case .known(let message) = try session.open(Mobile.utf8(text)) else {
+            Issue.record("not opened")
+            return
         }
-        _ = try receiver.receive(Mobile.utf8(text))
-        let saved = try #require(try store.load(pairing: keys.pairing, direction: .phoneToHub))
-        #expect(saved == receiver.window && saved.highest == 7)
+        #expect(message.t == .approvalAnswer)
+        let saved = try #require(store.loadAll().records.first)
+        #expect(saved.window == session.record.window && saved.window.highest == 7)
+        #expect(throws: Mobile.Refusal.replay) { try session.open(Mobile.utf8(text)) }
+
+        // Sealing: the next counter is on disk before the frame exists.
+        let frame = try session.seal(Mobile.utf8("{}"))
+        #expect(frame.contains(#""q":0"#))
+        #expect(store.loadAll().records.first?.next == 1)
     }
 
     // MARK: Messages

@@ -2,6 +2,26 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-30 — Mobile protocol: the hub on the local network
+
+The transport is the one in AIHubBar-mobile's PR #5 («Same network», written on the Air with a stand-in hub):
+`ws://<host:port>/v1`, the pairing request and the frames on one socket, close codes 4000–4004.
+
+- **One file per pairing** (`Mobile.PairingStore`, replacing the replay-window-only store): the phone, the session keys,
+  the next counter to send and the replay window are written together, so they can never disagree. Same folder rules
+  as before (`Application Support/ClaudePult/Mobile/Pairings`, out of Time Machine, 0600, full flush, this Mac's
+  hardware UUID); a file that can't be trusted is deleted at start and the phone pairs again.
+- **The counter is on disk before the frame exists**, and each connection gets its own frame, so no counter goes out
+  twice.
+- **Checked before the handler**: the body's shape (`reply invalid`), the command's time (`reply expired`), 30
+  commands a minute per pairing (`reply rate_limited`); a refused frame is dropped without an answer.
+- **Network.framework** (`NWListener` with WebSocket): it doesn't hand over the request's path, so every path is
+  served. Port 47321 (the stand-in's), so the address the phone kept from the QR code stays right after a restart.
+  The QR's `l` gets this Mac's IPv4 addresses on `en*`/`bridge*` and its `.local` name, at most 4; IPv6 link-local
+  needs a zone the protocol's address pattern doesn't allow. At most 32 open sockets.
+- **The hub's relay device id is made here** (16 random hex) until the relay exists; the relay's registration has to
+  accept it, or the hub re-announces itself in `hello`.
+
 ## 2026-11-29 — Mobile protocol on the Mac
 
 The hub's side of mobile protocol v1 (the wire is in the private repository AIHubBar-mobile, `protocol/README.md`) is
