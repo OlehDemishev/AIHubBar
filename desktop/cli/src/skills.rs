@@ -270,6 +270,30 @@ pub fn run(args: &[String]) -> ExitCode {
                 }
             }
         }
+        // «Порядок» as the window shows it: the agents' logs read since the last time, then conflicts, copies, unused
+        // skills and the context every Claude Code session carries. Nothing is changed.
+        [command] if command.as_str() == "order" => {
+            let answer = (|| -> skill_catalog::Result<serde_json::Value> {
+                use skill_catalog::order;
+                let roots = roots();
+                let mut db = skill_catalog::open(&Roots::database(paths::skills_db()))?;
+                skill_catalog::refresh_installed(&mut db, &roots, &skill_catalog::now())?;
+                let read = order::read_usage(&mut db, &roots, std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 24 * 3600))?;
+                let context = order::context_costs(&db, "claude")?;
+                let since = order::month_ago();
+                Ok(serde_json::json!({ "callsRead": read, "contextTokens": context.iter().map(|c| c.tokens).sum::<usize>(), "context": context, "conflicts": order::conflicts(&db)?, "duplicates": order::duplicates(&db)?, "unused": order::unused(&db, &since)? }))
+            })();
+            match answer {
+                Ok(value) => {
+                    println!("{}", serde_json::to_string_pretty(&value).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         // GitHub repositories as sources, as the window has them: the list, `add owner/repo`, `check [id]`,
         // `remove id`. Adding and checking download a commit's skills into the catalog's cache and check them.
         [command, rest @ ..] if command.as_str() == "sources" => {

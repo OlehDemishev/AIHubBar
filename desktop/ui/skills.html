@@ -26,6 +26,7 @@
     <span class="spacer"></span>
     <span class="secondary" id="status"></span>
     <button id="add-folder"></button>
+    <button id="order"></button>
     <button id="create"></button>
     <button id="overlaps"></button>
     <button id="for-project"></button>
@@ -98,6 +99,8 @@
     let createRefused = null;
     let showOverlaps = false;
     let overlapState = null; // { skills, groups, via, asking }
+    let showOrder = false;
+    let orderState = null;   // the last «Порядок»
 
     // Leaves every view that stands in the card's place.
     function clearViews() {
@@ -107,6 +110,7 @@
       showProject = false;
       showCreate = false;
       showOverlaps = false;
+      showOrder = false;
     }
     let checkingSources = false;
     // «Where to find sources»: kept across a re-render of the view.
@@ -131,6 +135,7 @@
     id("sources").textContent = s("action.sources");
     id("for-project").textContent = s("project.button");
     id("create").textContent = s("create.button");
+    id("order").textContent = s("order.button");
     id("overlaps").textContent = s("overlap.button");
     document.title = s("window.title");
 
@@ -301,7 +306,7 @@
 
     function renderCard() {
       const box = id("card");
-      if (showJournal || showSources || showAsk || showProject || showCreate || showOverlaps) return;
+      if (showJournal || showSources || showAsk || showProject || showCreate || showOverlaps || showOrder) return;
       if (!card) {
         box.replaceChildren(el("p", "secondary skills-empty", found.rows.length ? s("card.pick") : ""));
         return;
@@ -660,6 +665,90 @@
         return;
       }
       renderCreate();
+    }
+
+    // MARK: «Порядок»
+
+    async function loadOrder() {
+      if (!orderState) id("card").replaceChildren(el("p", "secondary skills-empty", s("order.reading")));
+      try {
+        orderState = await invoke("skills_order");
+      } catch (error) {
+        fail(error);
+      }
+      renderOrder();
+    }
+
+    // A place a copy is installed at, with «Выключить» when it is the person's own and switched on.
+    function copyLine(copy, offer) {
+      const line = el("div", "skills-log-what");
+      line.append(verdictBadge(copy.verdict));
+      for (const agent of copy.agents) line.append(el("span", "badge", s("agent." + agent)));
+      if (!copy.enabled) line.append(el("span", "badge dirty", s("row.off")));
+      const path = el("span", "skills-path", short(copy.installPath));
+      path.title = copy.installPath;
+      line.append(path, el("span", "spacer"));
+      if (offer && copy.enabled && copy.scope === "user") {
+        const off = el("button", "link", s("action.switchOff"));
+        off.onclick = () => act(async () => { await invoke("skills_set_enabled", { installPath: copy.installPath, on: false }); showOrder = true; });
+        line.append(off);
+      }
+      const open = el("button", "link", s("ask.show"));
+      open.onclick = () => choose(copy.skillId);
+      line.append(open);
+      return line;
+    }
+
+    function groupNodes(groups, title, about, empty, offer) {
+      const nodes = [el("h2", "", title), el("p", "secondary", about)];
+      if (groups.length === 0) nodes.push(el("p", "secondary", empty));
+      for (const group of groups) {
+        const box = el("div", "skills-log");
+        box.append(el("strong", "", group.versions > 1 ? s("order.versions", group.name, group.versions) : group.name));
+        for (const copy of group.copies) box.append(copyLine(copy, offer));
+        nodes.push(box);
+      }
+      return nodes;
+    }
+
+    function renderOrder() {
+      if (!showOrder || !orderState) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showOrder = false; renderCard(); };
+      head.append(el("h1", "", s("order.title")), back);
+      const nodes = [head];
+      const state = orderState;
+
+      nodes.push(el("h2", "", s("order.context")), el("p", "secondary", s("order.contextAbout", state.context.length, new Intl.NumberFormat(lang).format(state.contextTokens))));
+      const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" });
+      for (const cost of state.context) {
+        const line = el("div", "skills-log");
+        const what = el("div", "skills-log-what");
+        what.append(el("strong", "", cost.name), el("span", "secondary", s("order.tokens", cost.tokens)));
+        if (cost.fromAccount) what.append(el("span", "badge", s("scope.synced")));
+        what.append(el("span", "secondary", cost.lastUsed ? s("order.lastUsed", date.format(new Date(cost.lastUsed))) : s("order.neverUsed")));
+        what.append(el("span", "spacer"));
+        const own = cost.copies.filter((copy) => copy.enabled && copy.scope === "user");
+        if (own.length) {
+          const off = el("button", "link", s("action.switchOff"));
+          off.onclick = () => act(async () => { for (const copy of own) await invoke("skills_set_enabled", { installPath: copy.installPath, on: false }); showOrder = true; });
+          what.append(off);
+        }
+        const open = el("button", "link", s("ask.show"));
+        open.onclick = () => choose(cost.skillId);
+        what.append(open);
+        line.append(what);
+        if (cost.description) line.append(el("span", "secondary skills-description", shown(cost.description)));
+        nodes.push(line);
+      }
+      nodes.push(...groupNodes(state.conflicts, s("order.conflicts"), s("order.conflictsAbout"), s("order.noConflicts"), true));
+      nodes.push(...groupNodes(state.duplicates, s("order.copies"), s("order.copiesAbout"), s("order.noCopies"), false));
+      nodes.push(...groupNodes(state.unused, s("order.unused"), s("order.unusedAbout"), s("order.noUnused"), true));
+      const keptScroll = box.scrollTop;
+      box.replaceChildren(...nodes);
+      box.scrollTop = keptScroll;
     }
 
     // MARK: «Похожие скиллы»
@@ -1386,17 +1475,20 @@
       const kept = chosen;
       const journal = showJournal;
       const sources = showSources;
+      const order = showOrder;
       chosen = null;
       await search();
       if (kept != null && found.rows.some((row) => row.id === kept)) await choose(kept);
       if (journal) { showJournal = true; await renderJournal(); }
       if (sources) { showSources = true; await renderSources(); }
+      if (order) { showOrder = true; await loadOrder(); }
     }
 
     id("journal").onclick = () => { clearViews(); showJournal = true; renderJournal(); };
     id("sources").onclick = () => { clearViews(); showSources = true; renderSources(); };
     id("create").onclick = () => { clearViews(); showCreate = true; createRefused = null; if (!createText) createText = id("search").value.trim(); renderCreate(); };
     id("overlaps").onclick = () => { clearViews(); showOverlaps = true; loadOverlaps(false); };
+    id("order").onclick = () => { clearViews(); showOrder = true; loadOrder(); };
     id("ask").onclick = ask;
     id("for-project").onclick = chooseProject;
     // «Скиллы» in a project's card on the panel: the window opens, or is open, on that project.
