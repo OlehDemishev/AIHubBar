@@ -17268,88 +17268,6 @@
         }
       }
     },
-    "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "new",
-            "value": "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %1$lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %2$@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Task time” is how long the model takes to answer all the requests of this task (requests: %lld): by the median speed and latency of its own API on OpenRouter over the last 30 minutes, loaded %@. The tools’ work and your pauses are not included. * — no own API on OpenRouter, the median of other hosts."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Aufgabenzeit“ ist, wie lange das Modell für alle Anfragen dieser Aufgabe braucht (Anfragen: %lld): nach der mittleren Geschwindigkeit und Latenz seiner eigenen API bei OpenRouter in den letzten 30 Minuten, geladen %@. Die Arbeit der Werkzeuge und Ihre Pausen sind nicht enthalten. * – keine eigene API bei OpenRouter, Median anderer Hoster."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Tiempo de la tarea» es lo que tarda el modelo en responder a todas las solicitudes de esta tarea (solicitudes: %lld): según la velocidad y la latencia medianas de su propia API en OpenRouter en los últimos 30 minutos, cargado %@. No incluye el trabajo de las herramientas ni tus pausas. * — sin API propia en OpenRouter, mediana de otros proveedores."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Durée de la tâche » : le temps que met le modèle à répondre à toutes les requêtes de cette tâche (requêtes : %lld), d’après la vitesse et la latence médianes de sa propre API sur OpenRouter au cours des 30 dernières minutes, chargé %@. Le travail des outils et vos pauses ne sont pas comptés. * — pas d’API propre sur OpenRouter, médiane des autres hébergeurs."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Tempo del compito» è quanto impiega il modello a rispondere a tutte le richieste di questo compito (richieste: %lld): secondo la velocità e la latenza mediane della sua API su OpenRouter negli ultimi 30 minuti, caricato %@. Il lavoro degli strumenti e le tue pause non sono inclusi. * — nessuna API propria su OpenRouter, mediana degli altri provider."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Tempo da tarefa” é quanto o modelo leva para responder a todas as requisições desta tarefa (requisições: %lld): pela velocidade e latência medianas da própria API no OpenRouter nos últimos 30 minutos, carregado %@. O trabalho das ferramentas e suas pausas não entram. * — sem API própria no OpenRouter, mediana de outros provedores."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Czas zadania” to czas, w jakim model odpowiada na wszystkie zapytania tego zadania (zapytań: %lld): według mediany szybkości i opóźnienia jego własnego API w OpenRouter z ostatnich 30 minut, pobrane %@. Praca narzędzi i Twoje przerwy nie są wliczone. * — brak własnego API w OpenRouter, mediana innych hostingów."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Час завдання» — скільки модель відповідає на всі запити цього завдання (запитів: %lld): за медіанною швидкістю й затримкою її власного API в OpenRouter за останні 30 хвилин, завантажено %@. Робота інструментів і ваші паузи не враховані. * — власного API в OpenRouter немає, медіана інших хостингів."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「タスクの時間」は、このタスクのすべてのリクエスト（リクエスト数：%lld）にモデルが答えるのにかかる時間です。OpenRouter での自社 API の直近 30 分の中央値の速度と遅延に基づき、%@ に読み込みました。ツールの処理とあなたの待ち時間は含みません。* — OpenRouter に自社 API がなく、ほかのホストの中央値。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«작업 시간»은 이 작업의 모든 요청(요청: %lld)에 모델이 답하는 데 걸리는 시간입니다. OpenRouter에서 자체 API의 최근 30분 중앙값 속도와 지연 시간 기준이며 %@에 불러왔습니다. 도구 작업과 사용자의 대기 시간은 포함되지 않습니다. * — OpenRouter에 자체 API가 없어 다른 호스트의 중앙값."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Waktu tugas” adalah lama model menjawab semua permintaan tugas ini (permintaan: %lld): menurut median kecepatan dan latensi API miliknya sendiri di OpenRouter selama 30 menit terakhir, dimuat %@. Kerja alat dan jeda Anda tidak dihitung. * — tidak ada API sendiri di OpenRouter, median penyedia lain."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«وقت المهمة» هو الوقت الذي يستغرقه النموذج للرد على كل طلبات هذه المهمة (الطلبات: %lld): وفق الوسيط لسرعة واجهته البرمجية الخاصة وزمن استجابتها على OpenRouter خلال آخر 30 دقيقة، حُمِّل %@. لا يشمل عمل الأدوات ولا فترات توقفك. * — لا واجهة خاصة على OpenRouter، الوسيط لدى المزوّدين الآخرين."
-          }
-        }
-      }
-    },
     "«Выбрать» под списком проектов: отметьте проекты, команду профиля и когда запустить — «Сейчас», «На ночь» или «После сброса лимита». Проекты идут по очереди в фоне (Claude Code или модель по API), у лимита пакет ждёт сброса, в конце приходит одна сводка.": {
       "localizations": {
         "ar": {
@@ -34631,82 +34549,6 @@
         }
       }
     },
-    "Время задачи": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Task time"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabenzeit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiempo de la tarea"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durée de la tâche"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo del compito"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo da tarefa"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czas zadania"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Час завдання"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タスクの時間"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "작업 시간"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waktu tugas"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وقت المهمة"
-          }
-        }
-      }
-    },
     "Время чтения": {
       "localizations": {
         "ar": {
@@ -46948,82 +46790,6 @@
         }
       }
     },
-    "Добавить ключ…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a key…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlüssel hinzufügen…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir una clave…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter une clé…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi una chiave…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar uma chave…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj klucz…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Додати ключ…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーを追加…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "키 추가…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tambah kunci…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إضافة مفتاح…"
-          }
-        }
-      }
-    },
     "Добавить команду": {
       "localizations": {
         "ar": {
@@ -56531,82 +56297,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запит дозволу: дайте відповідь просто звідси"
-          }
-        }
-      }
-    },
-    "Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صِف بكلماتك ما يجب أن يعرفه الوكيل أو يفعله. مثلًا: «قبل كل commit، تحقّق من أن CHANGELOG فيه سطر لكل تغيير»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschreiben Sie mit eigenen Worten, was der Agent wissen oder tun soll. Zum Beispiel: „Prüfe vor jedem Commit, dass CHANGELOG zu jeder Änderung einen Eintrag hat“."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Describe in your own words what the agent should know or do. For example: “before a commit, check that CHANGELOG has an entry for every change”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Describe con tus palabras qué debe saber o hacer el agente. Por ejemplo: «antes de cada commit, comprueba que el CHANGELOG tenga una entrada por cada cambio»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Décrivez avec vos propres mots ce que l’agent doit savoir ou faire. Par exemple : « avant chaque commit, vérifie que CHANGELOG contient une entrée pour chaque modification »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jelaskan dengan kata-kata Anda sendiri apa yang harus diketahui atau dilakukan agen. Contoh: “sebelum commit, periksa bahwa CHANGELOG punya catatan untuk setiap perubahan”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descrivi con parole tue cosa deve sapere o fare l’agente. Per esempio: «prima di ogni commit, controlla che nel CHANGELOG ci sia una voce per ogni modifica»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "エージェントに知っておいてほしいこと、してほしいことを自分の言葉で書いてください。例:「コミットの前に、すべての変更について CHANGELOG に記載があるか確認して」。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "에이전트가 알아야 하거나 해야 할 일을 내 말로 적으세요. 예: «커밋 전에 모든 변경 사항이 CHANGELOG에 기록됐는지 확인해»."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opisz własnymi słowami, co agent ma wiedzieć lub robić. Na przykład: „przed każdym commitem sprawdzaj, czy w CHANGELOG jest wpis o każdej zmianie”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descreva com suas palavras o que o agente deve saber ou fazer. Por exemplo: “antes de cada commit, verifique se o CHANGELOG tem uma entrada para cada mudança”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Опишіть своїми словами, що агент має знати чи робити. Наприклад: «перед комітом перевіряй, що в CHANGELOG є запис про кожну зміну»."
           }
         }
       }
@@ -78367,82 +78057,6 @@
         }
       }
     },
-    "Модель не стала писать этот скилл: %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "رفض النموذج كتابة هذه المهارة: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell hat diesen Skill nicht geschrieben: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model wouldn’t write this skill: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo no quiso escribir esta skill: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle n’a pas voulu écrire ce skill : %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model tidak mau menulis skill ini: %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il modello non ha voluto scrivere questa skill: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モデルはこのスキルを書きませんでした: %@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모델이 이 스킬을 작성하지 않았습니다: %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model nie napisał tego skilla: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O modelo não quis escrever esta skill: %@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель не стала писати цей скіл: %@"
-          }
-        }
-      }
-    },
     "Модель отказалась отвечать на этот запрос.": {
       "localizations": {
         "ar": {
@@ -78591,82 +78205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Модель відмовилася відповідати про цей скіл. Це саме по собі привід придивитися до нього."
-          }
-        }
-      }
-    },
-    "Модель пишет скилл…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النموذج يكتب المهارة…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell schreibt den Skill…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model is writing the skill…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo está escribiendo la skill…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle écrit le skill…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model sedang menulis skill…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il modello sta scrivendo la skill…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モデルがスキルを書いています…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모델이 스킬을 작성하는 중…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model pisze skill…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O modelo está escrevendo a skill…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель пише скіл…"
           }
         }
       }
@@ -83771,22 +83309,16 @@
     },
     "Названия и описания включённых скиллов уйдут в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом.": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "تذهب أسماء المهارات المفعّلة وأوصافها إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك."
+            "value": "The names and descriptions of the switched-on skills go to your model: Claude Code on your subscription or the Anthropic API with your key."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Namen und Beschreibungen der eingeschalteten Skills gehen an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The names and descriptions of the switched-on skills go to your model: Claude Code on your subscription or the Anthropic API with your key."
           }
         },
         "es": {
@@ -83801,16 +83333,28 @@
             "value": "Les noms et descriptions des skills activés partent vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nama dan deskripsi skill yang aktif dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda."
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Nomi e descrizioni delle skill attivate vanno al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os nomes e as descrições das skills ativadas vão para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwy i opisy włączonych skilli trafią do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назви й описи увімкнених скілів підуть у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем."
           }
         },
         "ja": {
@@ -83825,22 +83369,16 @@
             "value": "켜진 스킬의 이름과 설명이 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API."
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nazwy i opisy włączonych skilli trafią do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem."
+            "value": "Nama dan deskripsi skill yang aktif dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda."
           }
         },
-        "pt-BR": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os nomes e as descrições das skills ativadas vão para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назви й описи увімкнених скілів підуть у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем."
+            "value": "تذهب أسماء المهارات المفعّلة وأوصافها إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك."
           }
         }
       }
@@ -84379,22 +83917,16 @@
     },
     "Найти с AI": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "البحث بالذكاء الاصطناعي"
+            "value": "Find with AI"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mit KI finden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find with AI"
           }
         },
         "es": {
@@ -84409,16 +83941,28 @@
             "value": "Trouver avec l’IA"
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cari dengan AI"
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Trova con l’IA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrar com IA"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znajdź z AI"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти з AI"
           }
         },
         "ja": {
@@ -84433,98 +83977,16 @@
             "value": "AI로 찾기"
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Znajdź z AI"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encontrar com IA"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Знайти з AI"
-          }
-        }
-      }
-    },
-    "Написать скилл": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اكتب المهارة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill schreiben"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Write the skill"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribir la skill"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écrire le skill"
-          }
-        },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tulis skill"
+            "value": "Cari dengan AI"
           }
         },
-        "it": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrivi la skill"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルを書く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬 작성"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Napisz skill"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escrever a skill"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Написати скіл"
+            "value": "البحث بالذكاء الاصطناعي"
           }
         }
       }
@@ -102881,82 +102343,6 @@
         }
       }
     },
-    "Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يذهب الطلب إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك. تظهر المهارة في الكتالوج كمسودة، تعليمات فقط بلا سكربتات، وتمر بالفحص نفسه. اقرأها في بطاقتها وثبّتها من هناك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Anfrage geht an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel. Der Skill erscheint im Katalog als Entwurf, nur mit Anweisungen, ohne Skripte, und wird genauso geprüft. Lesen Sie ihn in seiner Karte und installieren Sie ihn von dort."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The request goes to your model: Claude Code on your subscription or the Anthropic API with your key. The skill appears in the catalog as a draft, instructions only, no scripts, and gets the same check. Read it in its card and install it from there."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud va a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave. La skill aparece en el catálogo como borrador, solo con instrucciones, sin scripts, y pasa la misma revisión. Léela en su tarjeta e instálala desde ahí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande part vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé. Le skill apparaît dans le catalogue comme brouillon, avec des instructions seulement, sans scripts, et passe la même vérification. Lisez-le dans sa fiche et installez-le depuis là."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permintaan dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda. Skill muncul di katalog sebagai draf, hanya berisi instruksi, tanpa skrip, dan menjalani pemeriksaan yang sama. Baca di kartunya lalu pasang dari sana."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta va al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave. La skill compare nel catalogo come bozza, solo istruzioni, senza script, e passa lo stesso controllo. Leggila nella sua scheda e installala da lì."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リクエストはあなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。スキルは指示だけでスクリプトのない下書きとしてカタログに追加され、同じチェックを受けます。カードで内容を読み、そこからインストールしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "요청은 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API. 스킬은 스크립트 없이 지침만 담긴 초안으로 카탈로그에 추가되고 같은 검사를 받습니다. 카드에서 읽어 본 뒤 거기서 설치하세요."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prośba trafi do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem. Skill pojawi się w katalogu jako szkic, tylko z instrukcjami, bez skryptów, i przejdzie tę samą kontrolę. Przeczytaj go na jego karcie i stamtąd zainstaluj."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O pedido vai para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave. A skill aparece no catálogo como rascunho, só com instruções, sem scripts, e passa pela mesma verificação. Leia no cartão dela e instale de lá."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запит піде у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем. Скіл з’явиться в каталозі чернеткою, лише з інструкціями, без скриптів, і пройде ту саму перевірку. Прочитайте його в картці й установіть звідти."
-          }
-        }
-      }
-    },
     "Оригиналы": {
       "localizations": {
         "ar": {
@@ -105011,22 +104397,16 @@
     },
     "Ответ модели: проверьте сами, прежде чем выключать.": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "إجابة النموذج: تحقّق بنفسك قبل إيقاف أي شيء."
+            "value": "The model’s answer: check for yourself before switching anything off."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Antwort des Modells: Prüfen Sie selbst, bevor Sie etwas ausschalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model’s answer: check for yourself before switching anything off."
           }
         },
         "es": {
@@ -105041,16 +104421,28 @@
             "value": "Réponse du modèle : vérifiez vous-même avant de désactiver quoi que ce soit."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jawaban model: periksa sendiri sebelum mematikan apa pun."
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Risposta del modello: controlla tu prima di disattivare qualcosa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta do modelo: confira você mesmo antes de desativar algo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedź modelu: sprawdź sam, zanim coś wyłączysz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь моделі: перевірте самі, перш ніж вимикати."
           }
         },
         "ja": {
@@ -105065,22 +104457,16 @@
             "value": "모델의 답변입니다. 끄기 전에 직접 확인하세요."
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpowiedź modelu: sprawdź sam, zanim coś wyłączysz."
+            "value": "Jawaban model: periksa sendiri sebelum mematikan apa pun."
           }
         },
-        "pt-BR": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resposta do modelo: confira você mesmo antes de desativar algo."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відповідь моделі: перевірте самі, перш ніж вимикати."
+            "value": "إجابة النموذج: تحقّق بنفسك قبل إيقاف أي شيء."
           }
         }
       }
@@ -118487,22 +117873,16 @@
     },
     "Пересечений не нашлось.": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُعثر على تداخل."
+            "value": "No overlaps found."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Keine Überschneidungen gefunden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No overlaps found."
           }
         },
         "es": {
@@ -118517,16 +117897,28 @@
             "value": "Aucun chevauchement trouvé."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak ada yang tumpang tindih."
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Nessuna sovrapposizione trovata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sobreposição encontrada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono pokrywających się skilli."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетинів не знайшлося."
           }
         },
         "ja": {
@@ -118541,22 +117933,16 @@
             "value": "겹치는 스킬이 없습니다."
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie znaleziono pokrywających się skilli."
+            "value": "Tidak ada yang tumpang tindih."
           }
         },
-        "pt-BR": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhuma sobreposição encontrada."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетинів не знайшлося."
+            "value": "لم يُعثر على تداخل."
           }
         }
       }
@@ -128597,22 +127983,16 @@
     },
     "Похожие скиллы": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "مهارات متشابهة"
+            "value": "Similar skills"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ähnliche Skills"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Similar skills"
           }
         },
         "es": {
@@ -128627,16 +128007,28 @@
             "value": "Skills similaires"
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill serupa"
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Skill simili"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills parecidas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podobne skille"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожі скіли"
           }
         },
         "ja": {
@@ -128651,22 +128043,16 @@
             "value": "비슷한 스킬"
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podobne skille"
+            "value": "Skill serupa"
           }
         },
-        "pt-BR": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skills parecidas"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Схожі скіли"
+            "value": "مهارات متشابهة"
           }
         }
       }
@@ -150374,22 +149760,16 @@
     },
     "Скиллы, описания которых обещают одно и то же: агент может взять не тот или загрузить оба для одной задачи. Ищет ваша модель по названиям и описаниям.": {
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "مهارات تَعِد أوصافها بالشيء نفسه: قد يأخذ الوكيل المهارة الخطأ أو يحمّل الاثنتين لمهمة واحدة. يبحث عنها نموذجك من الأسماء والأوصاف."
+            "value": "Skills whose descriptions promise the same thing: the agent may pick the wrong one or load both for one task. Your model looks for them by names and descriptions."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Skills, deren Beschreibungen dasselbe versprechen: Der Agent nimmt vielleicht den falschen oder lädt beide für eine Aufgabe. Ihr Modell sucht sie anhand von Namen und Beschreibungen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills whose descriptions promise the same thing: the agent may pick the wrong one or load both for one task. Your model looks for them by names and descriptions."
           }
         },
         "es": {
@@ -150404,16 +149784,28 @@
             "value": "Des skills dont les descriptions promettent la même chose : l’agent peut prendre le mauvais ou charger les deux pour une tâche. Votre modèle les cherche d’après les noms et descriptions."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill yang deskripsinya menjanjikan hal yang sama: agen bisa mengambil yang salah atau memuat keduanya untuk satu tugas. Model Anda mencarinya dari nama dan deskripsi."
-          }
-        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Skill le cui descrizioni promettono la stessa cosa: l’agente può prendere quella sbagliata o caricarle entrambe per un compito. Le cerca il tuo modello da nomi e descrizioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills cujas descrições prometem a mesma coisa: o agente pode pegar a errada ou carregar as duas para uma tarefa. Seu modelo as procura pelos nomes e descrições."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skille, których opisy obiecują to samo: agent może wziąć niewłaściwy albo załadować oba do jednego zadania. Szuka ich Twój model po nazwach i opisach."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скіли, описи яких обіцяють те саме: агент може взяти не той або завантажити обидва для одного завдання. Шукає ваша модель за назвами й описами."
           }
         },
         "ja": {
@@ -150428,22 +149820,16 @@
             "value": "설명이 같은 일을 약속하는 스킬입니다. 에이전트가 잘못된 스킬을 고르거나 한 작업에 둘 다 불러올 수 있습니다. 내 모델이 이름과 설명으로 찾습니다."
           }
         },
-        "pl": {
+        "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skille, których opisy obiecują to samo: agent może wziąć niewłaściwy albo załadować oba do jednego zadania. Szuka ich Twój model po nazwach i opisach."
+            "value": "Skill yang deskripsinya menjanjikan hal yang sama: agen bisa mengambil yang salah atau memuat keduanya untuk satu tugas. Model Anda mencarinya dari nama dan deskripsi."
           }
         },
-        "pt-BR": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skills cujas descrições prometem a mesma coisa: o agente pode pegar a errada ou carregar as duas para uma tarefa. Seu modelo as procura pelos nomes e descrições."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скіли, описи яких обіцяють те саме: агент може взяти не той або завантажити обидва для одного завдання. Шукає ваша модель за назвами й описами."
+            "value": "مهارات تَعِد أوصافها بالشيء نفسه: قد يأخذ الوكيل المهارة الخطأ أو يحمّل الاثنتين لمهمة واحدة. يبحث عنها نموذجك من الأسماء والأوصاف."
           }
         }
       }
@@ -155775,158 +155161,6 @@
         }
       }
     },
-    "Создать скилл": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إنشاء مهارة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill erstellen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a skill"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear una skill"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer un skill"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat skill"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルを作成"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬 만들기"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz skill"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar uma skill"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити скіл"
-          }
-        }
-      }
-    },
-    "Создать скилл своими словами: его напишет ваша модель, а каталог проверит.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أنشئ مهارة بكلماتك: يكتبها نموذجك ويفحصها الكتالوج."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Skill mit eigenen Worten erstellen: Ihr Modell schreibt ihn, der Katalog prüft ihn."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a skill in your own words: your model writes it and the catalog checks it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill con tus palabras: tu modelo la escribe y el catálogo la revisa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer un skill avec vos propres mots : votre modèle l’écrit et le catalogue le vérifie."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat skill dengan kata-kata Anda sendiri: model Anda menulisnya dan katalog memeriksanya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill con parole tue: la scrive il tuo modello e il catalogo la controlla."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自分の言葉でスキルを作成します。あなたのモデルが書き、カタログがチェックします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내 말로 스킬을 만듭니다. 모델이 작성하고 카탈로그가 검사합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz skill własnymi słowami: napisze go Twój model, a katalog sprawdzi."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crie uma skill com suas palavras: seu modelo a escreve e o catálogo a verifica."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створіть скіл своїми словами: його напише ваша модель, а каталог перевірить."
-          }
-        }
-      }
-    },
     "Создать токен…": {
       "localizations": {
         "ar": {
@@ -155999,82 +155233,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Створити токен…"
-          }
-        }
-      }
-    },
-    "Создать…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إنشاء…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erstellen…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作成…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "만들기…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити…"
           }
         }
       }
@@ -164438,88 +163596,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Токен бота, чат і який Mac відповідає — на сторінці модуля «Telegram»"
-          }
-        }
-      }
-    },
-    "Токенов в секунду: %lld, первый токен через %@ с": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Токенов в секунду: %1$lld, первый токен через %2$@ с"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens per second: %lld, first token after %@ s"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens pro Sekunde: %lld, erstes Token nach %@ s"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens por segundo: %lld, primer token a los %@ s"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens par seconde : %lld, premier token après %@ s"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token al secondo: %lld, primo token dopo %@ s"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokens por segundo: %lld, primeiro token após %@ s"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tokenów na sekundę: %lld, pierwszy token po %@ s"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Токенів за секунду: %lld, перший токен через %@ с"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毎秒のトークン数：%lld、最初のトークンまで %@ 秒"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "초당 토큰: %lld, 첫 토큰까지 %@초"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token per detik: %lld, token pertama setelah %@ dtk"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرموز في الثانية: %lld، أول رمز بعد %@ ث"
           }
         }
       }
@@ -181881,82 +180957,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Щоб бачити ліміти підписки, увійдіть у Claude Code."
-          }
-        }
-      }
-    },
-    "Чтобы увидеть «Время задачи», добавьте свой ключ OpenRouter: он нужен только для чтения статистики скорости и денег не тратит.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To see “Task time”, add your own OpenRouter key: it is only used to read speed statistics and costs nothing."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um „Aufgabenzeit“ zu sehen, fügen Sie Ihren eigenen OpenRouter-Schlüssel hinzu: Er dient nur zum Lesen der Geschwindigkeitsstatistik und kostet nichts."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para ver «Tiempo de la tarea», añade tu propia clave de OpenRouter: solo sirve para leer las estadísticas de velocidad y no cuesta nada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour voir « Durée de la tâche », ajoutez votre propre clé OpenRouter : elle sert seulement à lire les statistiques de vitesse et ne coûte rien."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per vedere «Tempo del compito», aggiungi la tua chiave OpenRouter: serve solo a leggere le statistiche di velocità e non costa nulla."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para ver “Tempo da tarefa”, adicione sua própria chave do OpenRouter: ela só serve para ler as estatísticas de velocidade e não custa nada."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aby zobaczyć „Czas zadania”, dodaj własny klucz OpenRouter: służy tylko do odczytu statystyk szybkości i nic nie kosztuje."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щоб побачити «Час завдання», додайте свій ключ OpenRouter: він потрібен лише для читання статистики швидкості й не витрачає грошей."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「タスクの時間」を見るには、自分の OpenRouter キーを追加してください。速度の統計を読むためだけに使われ、料金はかかりません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«작업 시간»을 보려면 내 OpenRouter 키를 추가하세요. 속도 통계를 읽는 데만 쓰이며 비용이 들지 않습니다."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Untuk melihat “Waktu tugas”, tambahkan kunci OpenRouter Anda sendiri: hanya dipakai untuk membaca statistik kecepatan dan tidak memakan biaya."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لعرض «وقت المهمة»، أضف مفتاح OpenRouter الخاص بك: يُستخدم فقط لقراءة إحصاءات السرعة ولا يكلّف شيئًا."
           }
         }
       }
@@ -207575,6 +206575,1006 @@
           "stringUnit": {
             "state": "translated",
             "value": "❌ CI впав: %@ #%lld"
+          }
+        }
+      }
+    },
+    "Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe in your own words what the agent should know or do. For example: “before a commit, check that CHANGELOG has an entry for every change”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreiben Sie mit eigenen Worten, was der Agent wissen oder tun soll. Zum Beispiel: „Prüfe vor jedem Commit, dass CHANGELOG zu jeder Änderung einen Eintrag hat“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe con tus palabras qué debe saber o hacer el agente. Por ejemplo: «antes de cada commit, comprueba que el CHANGELOG tenga una entrada por cada cambio»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrivez avec vos propres mots ce que l’agent doit savoir ou faire. Par exemple : « avant chaque commit, vérifie que CHANGELOG contient une entrée pour chaque modification »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrivi con parole tue cosa deve sapere o fare l’agente. Per esempio: «prima di ogni commit, controlla che nel CHANGELOG ci sia una voce per ogni modifica»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descreva com suas palavras o que o agente deve saber ou fazer. Por exemplo: “antes de cada commit, verifique se o CHANGELOG tem uma entrada para cada mudança”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opisz własnymi słowami, co agent ma wiedzieć lub robić. Na przykład: „przed każdym commitem sprawdzaj, czy w CHANGELOG jest wpis o każdej zmianie”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опишіть своїми словами, що агент має знати чи робити. Наприклад: «перед комітом перевіряй, що в CHANGELOG є запис про кожну зміну»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントに知っておいてほしいこと、してほしいことを自分の言葉で書いてください。例:「コミットの前に、すべての変更について CHANGELOG に記載があるか確認して」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 알아야 하거나 해야 할 일을 내 말로 적으세요. 예: «커밋 전에 모든 변경 사항이 CHANGELOG에 기록됐는지 확인해»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelaskan dengan kata-kata Anda sendiri apa yang harus diketahui atau dilakukan agen. Contoh: “sebelum commit, periksa bahwa CHANGELOG punya catatan untuk setiap perubahan”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صِف بكلماتك ما يجب أن يعرفه الوكيل أو يفعله. مثلًا: «قبل كل commit، تحقّق من أن CHANGELOG فيه سطر لكل تغيير»."
+          }
+        }
+      }
+    },
+    "Модель не стала писать этот скилл: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model wouldn’t write this skill: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell hat diesen Skill nicht geschrieben: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo no quiso escribir esta skill: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle n’a pas voulu écrire ce skill : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello non ha voluto scrivere questa skill: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo não quis escrever esta skill: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model nie napisał tego skilla: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель не стала писати цей скіл: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルはこのスキルを書きませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 이 스킬을 작성하지 않았습니다: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model tidak mau menulis skill ini: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض النموذج كتابة هذه المهارة: %@"
+          }
+        }
+      }
+    },
+    "Модель пишет скилл…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model is writing the skill…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell schreibt den Skill…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo está escribiendo la skill…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle écrit le skill…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello sta scrivendo la skill…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo está escrevendo a skill…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model pisze skill…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель пише скіл…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルがスキルを書いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 스킬을 작성하는 중…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model sedang menulis skill…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج يكتب المهارة…"
+          }
+        }
+      }
+    },
+    "Написать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill schreiben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir la skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire le skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi la skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever a skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napisz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを書く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 작성"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulis skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب المهارة"
+          }
+        }
+      }
+    },
+    "Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request goes to your model: Claude Code on your subscription or the Anthropic API with your key. The skill appears in the catalog as a draft, instructions only, no scripts, and gets the same check. Read it in its card and install it from there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage geht an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel. Der Skill erscheint im Katalog als Entwurf, nur mit Anweisungen, ohne Skripte, und wird genauso geprüft. Lesen Sie ihn in seiner Karte und installieren Sie ihn von dort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud va a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave. La skill aparece en el catálogo como borrador, solo con instrucciones, sin scripts, y pasa la misma revisión. Léela en su tarjeta e instálala desde ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande part vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé. Le skill apparaît dans le catalogue comme brouillon, avec des instructions seulement, sans scripts, et passe la même vérification. Lisez-le dans sa fiche et installez-le depuis là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta va al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave. La skill compare nel catalogo come bozza, solo istruzioni, senza script, e passa lo stesso controllo. Leggila nella sua scheda e installala da lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido vai para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave. A skill aparece no catálogo como rascunho, só com instruções, sem scripts, e passa pela mesma verificação. Leia no cartão dela e instale de lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba trafi do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem. Skill pojawi się w katalogu jako szkic, tylko z instrukcjami, bez skryptów, i przejdzie tę samą kontrolę. Przeczytaj go na jego karcie i stamtąd zainstaluj."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запит піде у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем. Скіл з’явиться в каталозі чернеткою, лише з інструкціями, без скриптів, і пройде ту саму перевірку. Прочитайте його в картці й установіть звідти."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストはあなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。スキルは指示だけでスクリプトのない下書きとしてカタログに追加され、同じチェックを受けます。カードで内容を読み、そこからインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청은 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API. 스킬은 스크립트 없이 지침만 담긴 초안으로 카탈로그에 추가되고 같은 검사를 받습니다. 카드에서 읽어 본 뒤 거기서 설치하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda. Skill muncul di katalog sebagai draf, hanya berisi instruksi, tanpa skrip, dan menjalani pemeriksaan yang sama. Baca di kartunya lalu pasang dari sana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يذهب الطلب إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك. تظهر المهارة في الكتالوج كمسودة، تعليمات فقط بلا سكربتات، وتمر بالفحص نفسه. اقرأها في بطاقتها وثبّتها من هناك."
+          }
+        }
+      }
+    },
+    "Создать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 만들기"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء مهارة"
+          }
+        }
+      }
+    },
+    "Создать скилл своими словами: его напишет ваша модель, а каталог проверит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill in your own words: your model writes it and the catalog checks it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Skill mit eigenen Worten erstellen: Ihr Modell schreibt ihn, der Katalog prüft ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con tus palabras: tu modelo la escribe y el catálogo la revisa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill avec vos propres mots : votre modèle l’écrit et le catalogue le vérifie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con parole tue: la scrive il tuo modello e il catalogo la controlla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie uma skill com suas palavras: seu modelo a escreve e o catálogo a verifica."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill własnymi słowami: napisze go Twój model, a katalog sprawdzi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створіть скіл своїми словами: його напише ваша модель, а каталог перевірить."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の言葉でスキルを作成します。あなたのモデルが書き、カタログがチェックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 말로 스킬을 만듭니다. 모델이 작성하고 카탈로그가 검사합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill dengan kata-kata Anda sendiri: model Anda menulisnya dan katalog memeriksanya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ مهارة بكلماتك: يكتبها نموذجك ويفحصها الكتالوج."
+          }
+        }
+      }
+    },
+    "Создать…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만들기…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء…"
+          }
+        }
+      }
+    },
+    "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %1$lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %2$@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Task time” is how long the model takes to answer all the requests of this task (requests: %lld): by the median speed and latency of its own API on OpenRouter over the last 30 minutes, loaded %@. The tools’ work and your pauses are not included. * — no own API on OpenRouter, the median of other hosts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Aufgabenzeit“ ist, wie lange das Modell für alle Anfragen dieser Aufgabe braucht (Anfragen: %lld): nach der mittleren Geschwindigkeit und Latenz seiner eigenen API bei OpenRouter in den letzten 30 Minuten, geladen %@. Die Arbeit der Werkzeuge und Ihre Pausen sind nicht enthalten. * – keine eigene API bei OpenRouter, Median anderer Hoster."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tiempo de la tarea» es lo que tarda el modelo en responder a todas las solicitudes de esta tarea (solicitudes: %lld): según la velocidad y la latencia medianas de su propia API en OpenRouter en los últimos 30 minutos, cargado %@. No incluye el trabajo de las herramientas ni tus pausas. * — sin API propia en OpenRouter, mediana de otros proveedores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Durée de la tâche » : le temps que met le modèle à répondre à toutes les requêtes de cette tâche (requêtes : %lld), d’après la vitesse et la latence médianes de sa propre API sur OpenRouter au cours des 30 dernières minutes, chargé %@. Le travail des outils et vos pauses ne sont pas comptés. * — pas d’API propre sur OpenRouter, médiane des autres hébergeurs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tempo del compito» è quanto impiega il modello a rispondere a tutte le richieste di questo compito (richieste: %lld): secondo la velocità e la latenza mediane della sua API su OpenRouter negli ultimi 30 minuti, caricato %@. Il lavoro degli strumenti e le tue pause non sono inclusi. * — nessuna API propria su OpenRouter, mediana degli altri provider."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tempo da tarefa” é quanto o modelo leva para responder a todas as requisições desta tarefa (requisições: %lld): pela velocidade e latência medianas da própria API no OpenRouter nos últimos 30 minutos, carregado %@. O trabalho das ferramentas e suas pausas não entram. * — sem API própria no OpenRouter, mediana de outros provedores."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Czas zadania” to czas, w jakim model odpowiada na wszystkie zapytania tego zadania (zapytań: %lld): według mediany szybkości i opóźnienia jego własnego API w OpenRouter z ostatnich 30 minut, pobrane %@. Praca narzędzi i Twoje przerwy nie są wliczone. * — brak własnego API w OpenRouter, mediana innych hostingów."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Час завдання» — скільки модель відповідає на всі запити цього завдання (запитів: %lld): за медіанною швидкістю й затримкою її власного API в OpenRouter за останні 30 хвилин, завантажено %@. Робота інструментів і ваші паузи не враховані. * — власного API в OpenRouter немає, медіана інших хостингів."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「タスクの時間」は、このタスクのすべてのリクエスト（リクエスト数：%lld）にモデルが答えるのにかかる時間です。OpenRouter での自社 API の直近 30 分の中央値の速度と遅延に基づき、%@ に読み込みました。ツールの処理とあなたの待ち時間は含みません。* — OpenRouter に自社 API がなく、ほかのホストの中央値。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«작업 시간»은 이 작업의 모든 요청(요청: %lld)에 모델이 답하는 데 걸리는 시간입니다. OpenRouter에서 자체 API의 최근 30분 중앙값 속도와 지연 시간 기준이며 %@에 불러왔습니다. 도구 작업과 사용자의 대기 시간은 포함되지 않습니다. * — OpenRouter에 자체 API가 없어 다른 호스트의 중앙값."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Waktu tugas” adalah lama model menjawab semua permintaan tugas ini (permintaan: %lld): menurut median kecepatan dan latensi API miliknya sendiri di OpenRouter selama 30 menit terakhir, dimuat %@. Kerja alat dan jeda Anda tidak dihitung. * — tidak ada API sendiri di OpenRouter, median penyedia lain."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«وقت المهمة» هو الوقت الذي يستغرقه النموذج للرد على كل طلبات هذه المهمة (الطلبات: %lld): وفق الوسيط لسرعة واجهته البرمجية الخاصة وزمن استجابتها على OpenRouter خلال آخر 30 دقيقة، حُمِّل %@. لا يشمل عمل الأدوات ولا فترات توقفك. * — لا واجهة خاصة على OpenRouter، الوسيط لدى المزوّدين الآخرين."
+          }
+        }
+      }
+    },
+    "Время задачи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task time"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabenzeit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo de la tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée de la tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo del compito"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo da tarefa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czas zadania"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Час завдання"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 시간"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waktu tugas"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت المهمة"
+          }
+        }
+      }
+    },
+    "Добавить ключ…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a key…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel hinzufügen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir una clave…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une clé…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una chiave…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar uma chave…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj klucz…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати ключ…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを追加…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 추가…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah kunci…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مفتاح…"
+          }
+        }
+      }
+    },
+    "Токенов в секунду: %lld, первый токен через %@ с": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Токенов в секунду: %1$lld, первый токен через %2$@ с"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens per second: %lld, first token after %@ s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens pro Sekunde: %lld, erstes Token nach %@ s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens por segundo: %lld, primer token a los %@ s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens par seconde : %lld, premier token après %@ s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token al secondo: %lld, primo token dopo %@ s"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens por segundo: %lld, primeiro token após %@ s"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenów na sekundę: %lld, pierwszy token po %@ s"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токенів за секунду: %lld, перший токен через %@ с"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎秒のトークン数：%lld、最初のトークンまで %@ 秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초당 토큰: %lld, 첫 토큰까지 %@초"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token per detik: %lld, token pertama setelah %@ dtk"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز في الثانية: %lld، أول رمز بعد %@ ث"
+          }
+        }
+      }
+    },
+    "Чтобы увидеть «Время задачи», добавьте свой ключ OpenRouter: он нужен только для чтения статистики скорости и денег не тратит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To see “Task time”, add your own OpenRouter key: it is only used to read speed statistics and costs nothing."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um „Aufgabenzeit“ zu sehen, fügen Sie Ihren eigenen OpenRouter-Schlüssel hinzu: Er dient nur zum Lesen der Geschwindigkeitsstatistik und kostet nichts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver «Tiempo de la tarea», añade tu propia clave de OpenRouter: solo sirve para leer las estadísticas de velocidad y no cuesta nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour voir « Durée de la tâche », ajoutez votre propre clé OpenRouter : elle sert seulement à lire les statistiques de vitesse et ne coûte rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per vedere «Tempo del compito», aggiungi la tua chiave OpenRouter: serve solo a leggere le statistiche di velocità e non costa nulla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver “Tempo da tarefa”, adicione sua própria chave do OpenRouter: ela só serve para ler as estatísticas de velocidade e não custa nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby zobaczyć „Czas zadania”, dodaj własny klucz OpenRouter: służy tylko do odczytu statystyk szybkości i nic nie kosztuje."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб побачити «Час завдання», додайте свій ключ OpenRouter: він потрібен лише для читання статистики швидкості й не витрачає грошей."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「タスクの時間」を見るには、自分の OpenRouter キーを追加してください。速度の統計を読むためだけに使われ、料金はかかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«작업 시간»을 보려면 내 OpenRouter 키를 추가하세요. 속도 통계를 읽는 데만 쓰이며 비용이 들지 않습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk melihat “Waktu tugas”, tambahkan kunci OpenRouter Anda sendiri: hanya dipakai untuk membaca statistik kecepatan dan tidak memakan biaya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لعرض «وقت المهمة»، أضف مفتاح OpenRouter الخاص بك: يُستخدم فقط لقراءة إحصاءات السرعة ولا يكلّف شيئًا."
           }
         }
       }
