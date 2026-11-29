@@ -26,6 +26,8 @@
     <span class="spacer"></span>
     <span class="secondary" id="status"></span>
     <button id="add-folder"></button>
+    <button id="create"></button>
+    <button id="overlaps"></button>
     <button id="for-project"></button>
     <button id="sources"></button>
     <button id="journal"></button>
@@ -89,6 +91,23 @@
     // «Скиллы для проекта»: choosing a project, then its picks.
     let showProject = false;
     let projectState = null; // { choosing, projects } | { loading, name } | { answer }
+    // «Создать скилл» and «Похожие скиллы».
+    let showCreate = false;
+    let creating = false;
+    let createText = "";
+    let createRefused = null;
+    let showOverlaps = false;
+    let overlapState = null; // { skills, groups, via, asking }
+
+    // Leaves every view that stands in the card's place.
+    function clearViews() {
+      showJournal = false;
+      showSources = false;
+      showAsk = false;
+      showProject = false;
+      showCreate = false;
+      showOverlaps = false;
+    }
     let checkingSources = false;
     // «Where to find sources»: kept across a re-render of the view.
     let indexQuery = "";
@@ -111,6 +130,8 @@
     id("journal").textContent = s("action.journal");
     id("sources").textContent = s("action.sources");
     id("for-project").textContent = s("project.button");
+    id("create").textContent = s("create.button");
+    id("overlaps").textContent = s("overlap.button");
     document.title = s("window.title");
 
     function options(select, first, values, label) {
@@ -280,7 +301,7 @@
 
     function renderCard() {
       const box = id("card");
-      if (showJournal || showSources || showAsk || showProject) return;
+      if (showJournal || showSources || showAsk || showProject || showCreate || showOverlaps) return;
       if (!card) {
         box.replaceChildren(el("p", "secondary skills-empty", found.rows.length ? s("card.pick") : ""));
         return;
@@ -492,10 +513,8 @@
     async function ask() {
       askQuestion = id("search").value.trim();
       if (!askQuestion) return;
+      clearViews();
       showAsk = true;
-      showJournal = false;
-      showSources = false;
-      showProject = false;
       asking = true;
       askAnswer = null;
       id("error").hidden = true;
@@ -561,10 +580,8 @@
     // MARK: Skills for a project
 
     async function chooseProject() {
+      clearViews();
       showProject = true;
-      showAsk = false;
-      showJournal = false;
-      showSources = false;
       let projects = [];
       try {
         projects = await invoke("skills_projects");
@@ -576,10 +593,8 @@
     }
 
     async function runProject(path, fresh) {
+      clearViews();
       showProject = true;
-      showAsk = false;
-      showJournal = false;
-      showSources = false;
       projectState = { loading: true, name: path.split(/[\\/]/).filter(Boolean).pop() };
       id("error").hidden = true;
       renderProject();
@@ -593,6 +608,110 @@
         fail(error);
       }
       renderProject();
+    }
+
+    // MARK: «Создать скилл»
+
+    function renderCreate() {
+      if (!showCreate) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showCreate = false; renderCard(); };
+      head.append(el("h1", "", s("create.title")), back);
+      const field = el("textarea", "skills-create-field");
+      field.rows = 6;
+      field.maxLength = 1000;
+      field.placeholder = s("create.placeholder");
+      field.value = createText;
+      field.oninput = () => { createText = field.value; };
+      const go = el("button", "", creating ? s("create.working") : s("create.go"));
+      go.disabled = creating;
+      go.onclick = createSkill;
+      const nodes = [head, el("p", "secondary", s("create.about")), field, go];
+      if (createRefused) nodes.push(el("p", "error", s("create.refused", createRefused)));
+      box.replaceChildren(...nodes);
+      if (!creating) field.focus();
+    }
+
+    async function createSkill() {
+      if (!createText.trim()) return;
+      creating = true;
+      createRefused = null;
+      id("error").hidden = true;
+      renderCreate();
+      let made = null;
+      try {
+        made = await invoke("skills_create", { request: createText });
+      } catch (error) {
+        fail(error);
+      }
+      creating = false;
+      if (made?.refused) {
+        createRefused = made.refused;
+        renderCreate();
+        return;
+      }
+      if (made?.id != null) {
+        createText = "";
+        showCreate = false;
+        await search();
+        await choose(made.id);
+        return;
+      }
+      renderCreate();
+    }
+
+    // MARK: «Похожие скиллы»
+
+    async function loadOverlaps(ask) {
+      overlapState = { ...(overlapState ?? {}), asking: ask };
+      renderOverlaps();
+      try {
+        overlapState = { ...(await invoke("skills_overlaps", { ask })), asking: false };
+      } catch (error) {
+        overlapState = { ...(overlapState ?? {}), asking: false };
+        fail(error);
+      }
+      renderOverlaps();
+    }
+
+    function renderOverlaps() {
+      if (!showOverlaps || !overlapState) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showOverlaps = false; renderCard(); };
+      head.append(el("h1", "", s("overlap.title")), back);
+      const nodes = [head];
+      const state = overlapState;
+      if (state.skills != null) nodes.push(el("p", "secondary", s("overlap.about", state.skills)));
+      if (state.skills != null && state.skills < 2) {
+        nodes.push(el("p", "secondary", s("overlap.few")));
+      } else {
+        const go = el("button", "small", state.asking ? s("ask.asking") : state.groups ? s("overlap.again") : s("overlap.go"));
+        go.disabled = state.asking || !state.via;
+        go.onclick = () => loadOverlaps(true);
+        nodes.push(go);
+      }
+      if (state.groups) {
+        if (state.groups.length === 0) nodes.push(el("p", "secondary", s("overlap.none")));
+        for (const group of state.groups) {
+          const line = el("div", "skills-log");
+          const what = el("div", "skills-log-what");
+          for (const skill of group.skills) {
+            const button = el("button", "small", skill.name);
+            button.title = shown(skill.description);
+            button.onclick = () => choose(skill.skillId);
+            what.append(button);
+          }
+          line.append(what, el("span", "skills-why", s("ask.why", group.why)));
+          if (group.advice) line.append(el("span", "secondary", group.advice));
+          nodes.push(line);
+        }
+        nodes.push(el("p", "secondary", s("overlap.note")));
+      }
+      box.replaceChildren(...nodes);
     }
 
     function stackLine(stack) {
@@ -746,9 +865,7 @@
 
     async function choose(skill) {
       showJournal = false;
-      showSources = false;
-      showAsk = false;
-      showProject = false;
+      clearViews();
       if (skill !== chosen) showDocTranslation = false;
       chosen = skill;
       card = null;
@@ -1276,8 +1393,10 @@
       if (sources) { showSources = true; await renderSources(); }
     }
 
-    id("journal").onclick = () => { showSources = false; showAsk = false; showProject = false; showJournal = true; renderJournal(); };
-    id("sources").onclick = () => { showJournal = false; showAsk = false; showProject = false; showSources = true; renderSources(); };
+    id("journal").onclick = () => { clearViews(); showJournal = true; renderJournal(); };
+    id("sources").onclick = () => { clearViews(); showSources = true; renderSources(); };
+    id("create").onclick = () => { clearViews(); showCreate = true; createRefused = null; if (!createText) createText = id("search").value.trim(); renderCreate(); };
+    id("overlaps").onclick = () => { clearViews(); showOverlaps = true; loadOverlaps(false); };
     id("ask").onclick = ask;
     id("for-project").onclick = chooseProject;
     // «Скиллы» in a project's card on the panel: the window opens, or is open, on that project.

@@ -201,6 +201,27 @@ fn call(command: &str, args: &serde_json::Value) -> skill_catalog::Result<serde_
             project::save_picks(&db, &picks, &text("path"), &summary, &now)?;
             serde_json::json!({ "stack": stack, "summary": summary, "words": words, "picks": picks, "remembered": false })
         }
+        // «Создать скилл» and «Похожие скиллы», through Claude Code only here, in Russian.
+        "skills_create" => {
+            use skill_catalog::create;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let answer = skill_catalog::reviewer::ask_claude(&create::create_prompt(&text("request"), &skill_catalog::review::nonce()), &program, &database.with_file_name("ask-scratch"), skill_catalog::ask::MODEL)?;
+            match create::draft_from(&answer.text).ok_or("unreadable")? {
+                create::DraftAnswer::Refused(reason) => serde_json::json!({ "refused": reason }),
+                create::DraftAnswer::Draft(draft) => {
+                    let id = create::save_draft(&mut db, &draft, &database.with_file_name("drafts"), &now)?;
+                    serde_json::json!({ "id": id, "name": draft.name, "description": draft.description, "body": draft.body })
+                }
+            }
+        }
+        "skills_overlaps" => {
+            use skill_catalog::create;
+            skill_catalog::refresh_installed(&mut db, &roots, &now)?;
+            let skills = create::switched_on(&db)?;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let answer = skill_catalog::reviewer::ask_claude(&create::overlap_prompt(&skills, &skill_catalog::review::nonce(), "Russian"), &program, &database.with_file_name("ask-scratch"), skill_catalog::ask::MODEL)?;
+            serde_json::json!({ "skills": skills.len(), "groups": create::overlaps_from(&answer.text, &skills).ok_or("unreadable")? })
+        }
         "skills_translate" => {
             use skill_catalog::ask;
             let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
