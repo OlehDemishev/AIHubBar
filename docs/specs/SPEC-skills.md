@@ -199,6 +199,10 @@ answers `{"groups": [{"skills": [n], "why", "advice"}]}`. Read strictly: only nu
 memory for that set of skills (names and content hashes); a changed set shows nothing until asked again. The lines are
 marked as the model's; nothing is switched off without the person's click.
 
+**Windows and Linux (2026-11-29):** `desktop/skill-catalog/src/create.rs` has §4c and §4d with the same prompts, limits
+and strict readings. «Создать…» and «Похожие…» are buttons of the window (it has no «Порядок» yet); the list «Похожие»
+sends is built from the catalog — skills switched on for Claude Code with the scope `user` or `synced`, one per name.
+
 ## 5. Versions and the shared contract
 
 - `SkillReport.scannerVersion` (4 in both, since 2026-11-29) rises with every change of rules or scoring; results of an older version are made

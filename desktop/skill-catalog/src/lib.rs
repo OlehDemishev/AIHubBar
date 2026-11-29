@@ -6,6 +6,7 @@
 
 pub mod ask;
 pub mod browse;
+pub mod create;
 pub mod finder;
 pub mod local;
 pub mod manage;

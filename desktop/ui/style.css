@@ -772,6 +772,7 @@ button.skills-file:hover { background: var(--line); border: none; }
 .skills-source-form input { flex: 1; min-width: 0; }
 .skills-card > button { align-self: flex-start; }
 .skills-why { font-style: italic; }
+.skills-create-field { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; margin: 8px 0; }
 .skills-translation { white-space: pre-wrap; font: inherit; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
 .skills-llm { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .skills-llm-result { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; }
