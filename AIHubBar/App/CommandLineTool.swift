@@ -331,7 +331,7 @@ enum CommandLineTool {
                 print(BackgroundPermissions.settingsJSON(profile))
                 return 0
             },
-            CLICommand(["--mcp"], needs: 0, usage: "--mcp  a read-only MCP server over stdio: limits, sessions, background tasks (for an agent to ask)") { _, _ in
+            CLICommand(["--mcp"], needs: 0, usage: "--mcp  an MCP server over stdio: limits, sessions, background tasks; other computers — list, run a task, its status") { _, _ in
                 HubMCP.serve()
                 return 0
             },

@@ -82,6 +82,11 @@ and to the Claude app, so «run this on the Air» works in the chat; the client 
 for any MCP tool. The same order from Quick Prompt («Где выполнить»: this Mac or a computer), the panel's «+» and
 Telegram (`/run <computer> <project> <task>`).
 
+**Done (2026-11-29):** `AIHubBar --mcp` has `list_computers`, `run_task` (the one tool not marked read-only; a project
+only on this Mac is brought from Quick Prompt, not from MCP) and `task_status`, reaching the computers over ssh itself
+with the app's settings; Telegram has `/run <computer> <project> <task>` (a computer by its name, its address or one
+word of its name). Quick Prompt («Где выполнить») came with stage 1; the panel's «+» starts an interactive agent there.
+
 ### Where a worker's answers go
 
 To the hub that sent the work (Oleh asked, 2026-11-29): a macOS notification («Задача на MacBook Air готова» with the

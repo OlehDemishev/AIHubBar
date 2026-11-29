@@ -259,6 +259,9 @@ enum BotCommand: Equatable, Sendable {
     /// Drops a 🚀 task being typed.
     case cancel
     case badHours
+    /// `/run <computer> <project> <task>` (SPEC-remote-tasks stage 3): everything after the command, read against the
+    /// computers and their projects by the controller.
+    case remoteRun(String)
     case unknown
 
     /// The commands in the bot's Menu button, for `setMyCommands`.
@@ -268,6 +271,7 @@ enum BotCommand: Equatable, Sendable {
             ("report", String(localized: "Отчёт с AI с утра до сейчас (или /report 3)")),
             ("status", String(localized: "Быстрая сводка без AI")),
             ("clean", String(localized: "Очистка сборок (/clean check — только показать)")),
+            ("run", String(localized: "Задача на другом компьютере: /run Air проект что сделать")),
             ("help", String(localized: "Команды бота")),
         ]
     }
@@ -294,6 +298,9 @@ enum BotCommand: Equatable, Sendable {
             }
         case "clean": self = .clean(check: argument.map { ["check", "dry", "проверка", "?"].contains($0.lowercased()) } ?? false)
         case "cancel", "отмена": self = .cancel
+        case "run":
+            let rest = text.drop { !$0.isWhitespace }.trimmingCharacters(in: .whitespacesAndNewlines)
+            self = .remoteRun(rest)
         default: self = .unknown
         }
     }

@@ -266,17 +266,105 @@ final class RemoteMachines {
     /// Nil once it is on its way, else why not, in the person's words.
     func startRun(machineID: String, folder: String, task: String) async -> String? {
         guard let machine = machine(machineID) else { return String(localized: "Этого компьютера больше нет в списке.") }
+        let sent = await Self.sendRun(on: machine, folder: folder, task: task)
+        if let failure = sent.failure { AppLog.error("Background task on \(machine.host) did not start: \(failure)") } else { AppLog.info("Background task \(sent.id) sent to \(machine.host)") }
+        return sent.failure
+    }
+
+    /// What `/run …` in Telegram asks for (stage 3): a computer by its name, its address or one word of its name
+    /// («Air»), then one of its projects by name, then the task. Names may have spaces; the longest match wins.
+    enum RunRequest: Equatable, Sendable {
+        case run(machineID: String, project: RemoteSnapshot.Project, task: String)
+        case refused(String)
+    }
+
+    /// A computer by what a person or an agent calls it: its name, its address or its id, any case; else one word of its
+    /// name («Air» for «Demishev’s MacBook Air») when only one computer has that word.
+    nonisolated static func machine(named query: String, in machines: [RemoteMachine]) -> RemoteMachine? {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let exact = machines.first(where: { [$0.name, $0.host, $0.id].contains { $0.caseInsensitiveCompare(query) == .orderedSame } }) { return exact }
+        let owners = machines.filter { $0.name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == query.lowercased()[...] } }
+        return owners.count == 1 ? owners.first : nil
+    }
+
+    nonisolated static func runRequest(_ text: String, machines: [RemoteMachine], projects: [String: [RemoteSnapshot.Project]]) -> RunRequest {
+        let names = machines.map { $0.name.isEmpty ? $0.host : $0.name }.joined(separator: ", ")
+        let example = String(localized: "Пример: /run Air ClaudePult прогони тесты")
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return .refused(example + (names.isEmpty ? "" : ". " + String(localized: "Компьютеры: \(names)."))) }
+        /// The longest of `candidates` that `text` starts with as whole words, and what is left after it.
+        func prefix(_ text: String, _ candidates: [String]) -> (match: String, rest: String)? {
+            for candidate in candidates.filter({ !$0.isEmpty }).sorted(by: { $0.count > $1.count }) {
+                guard text.lowercased().hasPrefix(candidate.lowercased()) else { continue }
+                let rest = text.dropFirst(candidate.count)
+                if rest.isEmpty || rest.first?.isWhitespace == true { return (candidate, rest.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            }
+            return nil
+        }
+        var found: (machine: RemoteMachine, rest: String)?
+        for machine in machines {
+            if let hit = prefix(text, [machine.name, machine.host]), hit.match.count > (found.map { text.count - $0.rest.count } ?? 0) {
+                found = (machine, hit.rest)
+            }
+        }
+        if found == nil {
+            // One word of a computer's name: «Air» for «Demishev’s MacBook Air», when only one computer has it.
+            let word = String(text.prefix { !$0.isWhitespace })
+            if let owner = machine(named: word, in: machines) {
+                found = (owner, text.dropFirst(word.count).trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+        }
+        guard let (machine, rest) = found else {
+            let word = String(text.prefix { !$0.isWhitespace })
+            return .refused(String(localized: "Не нашёл компьютер «\(word)». Есть: \(names)."))
+        }
+        let computer = machine.name.isEmpty ? machine.host : machine.name
+        guard let list = projects[machine.id] else { return .refused(String(localized: "«\(computer)» сейчас не на связи.")) }
+        guard let hit = prefix(rest, list.map(\.name)), let project = list.first(where: { $0.name == hit.match }) else {
+            let word = String(rest.prefix { !$0.isWhitespace })
+            return .refused(String(localized: "На «\(computer)» нет проекта «\(word)». Есть: \(list.map(\.name).joined(separator: ", ")). Проект с этого Mac переносится из «Быстрого запроса» на Mac."))
+        }
+        guard !hit.rest.isEmpty else { return .refused(String(localized: "Что сделать? \(example)")) }
+        return .run(machineID: machine.id, project: project, task: hit.rest)
+    }
+
+    /// `/run …` from Telegram: the reply, in words.
+    func startRun(fromTelegram text: String) async -> String {
+        let machines = settings.remoteMachines.filter(\.isOn)
+        let request = Self.runRequest(text, machines: machines, projects: places.mapValues(\.projects))
+        guard case let .run(machineID, project, task) = request else {
+            if case let .refused(reason) = request { return reason }
+            return ""
+        }
+        let computer = machine(machineID).map { $0.name.isEmpty ? $0.host : $0.name } ?? ""
+        guard places[machineID]?.agents.background == true else {
+            return String(localized: "На «\(computer)» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках на Mac.")
+        }
+        if let failure = await startRun(machineID: machineID, folder: project.path, task: task) {
+            return String(localized: "Не запустилась на «\(computer)»: \(failure)")
+        }
+        return "🚀 " + String(localized: "Задача ушла на «\(computer)», проект \(project.name). Итог придёт, когда она закончится.")
+    }
+
+    /// The same, without the app's state — for `AIHubBar --mcp` (stage 3) too: the run's id, and why it didn't start.
+    nonisolated static func sendRun(on machine: RemoteMachine, folder: String, task: String) async -> (id: String, failure: String?) {
         let id = UUID().uuidString.lowercased()
         let payload = (try? JSONSerialization.data(withJSONObject: ["args": BackgroundPermissions.arguments(prompt: task, sessionID: id)])) ?? Data()
         let arguments = machine.sshArguments(remote: SSHCommand.helper("run \(id) \(SSHCommand.quote(folder)) claude"))
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(60))
-            let failure = Self.runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
-            if let failure { AppLog.error("Background task on \(machine.host) did not start: \(failure)") } else { AppLog.info("Background task \(id) sent to \(machine.host)") }
-            return failure
+            return (id, runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText))
         } catch {
-            return error.localizedDescription
+            return (id, error.localizedDescription)
         }
+    }
+
+    /// One look at a computer (`snapshot`): its sessions, projects, agents and runs; nil when it doesn't answer.
+    nonisolated static func snapshot(of machine: RemoteMachine) async -> RemoteSnapshot? {
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("snapshot"))
+        guard let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(20)), result.exitCode == 0,
+              let line = result.stdoutText.split(whereSeparator: \.isNewline).last else { return nil }
+        return RemoteSnapshot.parse(line: Data(line.utf8))
     }
 
     /// The helper's answer to `run`: nil when it started.

@@ -71,6 +71,9 @@ final class TelegramBotController {
     var greetWhenPaired = false
     let macName = Host.current().localizedName ?? "Mac"
 
+    /// The other computers, for `/run` (set by the app after both exist).
+    var remote: RemoteMachines?
+
     init(settings: AppSettings, sessions: SessionStore, runs: RunStore, usage: UsageStore, approvals: TelegramApprovals) {
         self.settings = settings
         self.sessions = sessions
