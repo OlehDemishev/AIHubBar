@@ -12,6 +12,8 @@ struct RemoteMachine: Codable, Equatable, Identifiable, Sendable {
     /// Reached with AI Hub Bar's own key (`AppSSHKey`), put there by the one login with a password in Terminal
     /// (`RemoteSetup`): that key runs only the helper's gate there, so the helper is replaced through Terminal too.
     var usesAppKey = false
+    /// Its colour in the panel, an index into `MachineColor.palette`; nil — picked by its place in the list.
+    var color: Int?
 
     var title: String {
         let name = name.trimmingCharacters(in: .whitespaces)
@@ -31,7 +33,7 @@ struct RemoteMachine: Codable, Equatable, Identifiable, Sendable {
 }
 
 extension RemoteMachine {
-    private enum CodingKeys: String, CodingKey { case id, name, host, isOn, usesAppKey }
+    private enum CodingKeys: String, CodingKey { case id, name, host, isOn, usesAppKey, color }
 
     /// Computers saved before a field was added keep working: a missing field takes its default.
     init(from decoder: Decoder) throws {
@@ -41,6 +43,7 @@ extension RemoteMachine {
         id = try c.decodeIfPresent(String.self, forKey: .id) ?? id
         isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
         usesAppKey = try c.decodeIfPresent(Bool.self, forKey: .usesAppKey) ?? false
+        color = try c.decodeIfPresent(Int.self, forKey: .color)
     }
 }
 

@@ -19,6 +19,8 @@ final class QuickPromptController {
     private(set) var opened = 0
     /// The answer of a request that went to another agent; Claude Code's answer is the launcher's.
     private(set) var note: LaunchController.Message?
+    /// A computer to start on, from «Компьютеры» → «Фоновая задача…»; nil keeps the window's last choice.
+    private(set) var presetComputer: String?
 
     private let settings: AppSettings
     private let launcher: LaunchController
@@ -50,7 +52,8 @@ final class QuickPromptController {
 
     /// The hot key and `--app-command quick-prompt`: reads what is in front, then brings the window up. With the
     /// module off it opens its Settings page instead.
-    func show() {
+    func show(computer: String? = nil) {
+        presetComputer = computer
         guard isActive() else {
             AppLog.info("Quick prompt asked for while its module is off: opening its page")
             openSettings?()

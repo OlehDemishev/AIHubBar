@@ -5,6 +5,7 @@ import SwiftUI
 struct RemoteMachinesSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteMachines.self) private var remote
+    @Environment(\.openWindow) private var openWindow
     /// The wizard, for a new computer (nil) or to set one up again.
     @State private var wizard: WizardTarget?
 
@@ -44,7 +45,12 @@ struct RemoteMachinesSection: View {
                 }
                 .padding(.vertical, 2)
             }
-            Button("Добавить компьютер…") { wizard = WizardTarget() }
+            HStack {
+                Button("Добавить компьютер…") { wizard = WizardTarget() }
+                if !settings.remoteMachines.isEmpty {
+                    Button("Окно «Компьютеры»…") { openWindow(.computers) }
+                }
+            }
                 .sheet(item: $wizard) { target in
                     RemoteSetupSheet(model: RemoteSetupModel(settings: settings, remote: remote, editing: target.editing))
                 }
