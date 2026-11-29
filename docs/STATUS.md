@@ -5,19 +5,19 @@
 **Updated:** 2026-11-29
 
 **Now:**
-- in review: «Создать скилл» — a skill written by the person's model from plain words, a checked draft installed from its card (branch `feat/skills-create`)
-- merged, not in a build: what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
+- merged, not in a build: «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
-- time per task in «Экономика AI» — waits for Oleh's choice of the speed source
+- release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
+- time per task in «Экономика AI» — speed from OpenRouter with Oleh's own key (he made one on 2026-11-29); check that a key with no credits gets the endpoints' speed
 - sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
-- 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships
+- 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- «Экономика AI»: look at the window; choose the speed source — your OpenRouter key in the app, or a letter to Artificial Analysis (the agent can draft it)
+- «Экономика AI»: paste one OpenRouter key into Settings → «Сервисы AI» → «Другие» → OpenRouter (two «Default key» were made; keep one, $1 limit is enough)
 - SSH wizard (merged #696): in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
