@@ -207186,6 +207186,398 @@
           }
         }
       }
+    },
+    "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %1$lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %2$@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Task time” is how long the model takes to answer all the requests of this task (requests: %lld): by the median speed and latency of its own API on OpenRouter over the last 30 minutes, loaded %@. The tools’ work and your pauses are not included. * — no own API on OpenRouter, the median of other hosts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Aufgabenzeit“ ist, wie lange das Modell für alle Anfragen dieser Aufgabe braucht (Anfragen: %lld): nach der mittleren Geschwindigkeit und Latenz seiner eigenen API bei OpenRouter in den letzten 30 Minuten, geladen %@. Die Arbeit der Werkzeuge und Ihre Pausen sind nicht enthalten. * – keine eigene API bei OpenRouter, Median anderer Hoster."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tiempo de la tarea» es lo que tarda el modelo en responder a todas las solicitudes de esta tarea (solicitudes: %lld): según la velocidad y la latencia medianas de su propia API en OpenRouter en los últimos 30 minutos, cargado %@. No incluye el trabajo de las herramientas ni tus pausas. * — sin API propia en OpenRouter, mediana de otros proveedores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Durée de la tâche » : le temps que met le modèle à répondre à toutes les requêtes de cette tâche (requêtes : %lld), d’après la vitesse et la latence médianes de sa propre API sur OpenRouter au cours des 30 dernières minutes, chargé %@. Le travail des outils et vos pauses ne sont pas comptés. * — pas d’API propre sur OpenRouter, médiane des autres hébergeurs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tempo del compito» è quanto impiega il modello a rispondere a tutte le richieste di questo compito (richieste: %lld): secondo la velocità e la latenza mediane della sua API su OpenRouter negli ultimi 30 minuti, caricato %@. Il lavoro degli strumenti e le tue pause non sono inclusi. * — nessuna API propria su OpenRouter, mediana degli altri provider."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tempo da tarefa” é quanto o modelo leva para responder a todas as requisições desta tarefa (requisições: %lld): pela velocidade e latência medianas da própria API no OpenRouter nos últimos 30 minutos, carregado %@. O trabalho das ferramentas e suas pausas não entram. * — sem API própria no OpenRouter, mediana de outros provedores."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Czas zadania” to czas, w jakim model odpowiada na wszystkie zapytania tego zadania (zapytań: %lld): według mediany szybkości i opóźnienia jego własnego API w OpenRouter z ostatnich 30 minut, pobrane %@. Praca narzędzi i Twoje przerwy nie są wliczone. * — brak własnego API w OpenRouter, mediana innych hostingów."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Час завдання» — скільки модель відповідає на всі запити цього завдання (запитів: %lld): за медіанною швидкістю й затримкою її власного API в OpenRouter за останні 30 хвилин, завантажено %@. Робота інструментів і ваші паузи не враховані. * — власного API в OpenRouter немає, медіана інших хостингів."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「タスクの時間」は、このタスクのすべてのリクエスト（リクエスト数：%lld）にモデルが答えるのにかかる時間です。OpenRouter での自社 API の直近 30 分の中央値の速度と遅延に基づき、%@ に読み込みました。ツールの処理とあなたの待ち時間は含みません。* — OpenRouter に自社 API がなく、ほかのホストの中央値。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«작업 시간»은 이 작업의 모든 요청(요청: %lld)에 모델이 답하는 데 걸리는 시간입니다. OpenRouter에서 자체 API의 최근 30분 중앙값 속도와 지연 시간 기준이며 %@에 불러왔습니다. 도구 작업과 사용자의 대기 시간은 포함되지 않습니다. * — OpenRouter에 자체 API가 없어 다른 호스트의 중앙값."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Waktu tugas” adalah lama model menjawab semua permintaan tugas ini (permintaan: %lld): menurut median kecepatan dan latensi API miliknya sendiri di OpenRouter selama 30 menit terakhir, dimuat %@. Kerja alat dan jeda Anda tidak dihitung. * — tidak ada API sendiri di OpenRouter, median penyedia lain."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«وقت المهمة» هو الوقت الذي يستغرقه النموذج للرد على كل طلبات هذه المهمة (الطلبات: %lld): وفق الوسيط لسرعة واجهته البرمجية الخاصة وزمن استجابتها على OpenRouter خلال آخر 30 دقيقة، حُمِّل %@. لا يشمل عمل الأدوات ولا فترات توقفك. * — لا واجهة خاصة على OpenRouter، الوسيط لدى المزوّدين الآخرين."
+          }
+        }
+      }
+    },
+    "Время задачи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task time"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabenzeit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo de la tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée de la tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo del compito"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo da tarefa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czas zadania"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Час завдання"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 시간"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waktu tugas"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت المهمة"
+          }
+        }
+      }
+    },
+    "Добавить ключ…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a key…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel hinzufügen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir una clave…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une clé…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una chiave…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar uma chave…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj klucz…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати ключ…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを追加…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 추가…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah kunci…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مفتاح…"
+          }
+        }
+      }
+    },
+    "Токенов в секунду: %lld, первый токен через %@ с": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Токенов в секунду: %1$lld, первый токен через %2$@ с"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens per second: %lld, first token after %@ s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens pro Sekunde: %lld, erstes Token nach %@ s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens por segundo: %lld, primer token a los %@ s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens par seconde : %lld, premier token après %@ s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token al secondo: %lld, primo token dopo %@ s"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens por segundo: %lld, primeiro token após %@ s"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenów na sekundę: %lld, pierwszy token po %@ s"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токенів за секунду: %lld, перший токен через %@ с"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎秒のトークン数：%lld、最初のトークンまで %@ 秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초당 토큰: %lld, 첫 토큰까지 %@초"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token per detik: %lld, token pertama setelah %@ dtk"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز في الثانية: %lld، أول رمز بعد %@ ث"
+          }
+        }
+      }
+    },
+    "Чтобы увидеть «Время задачи», добавьте свой ключ OpenRouter: он нужен только для чтения статистики скорости и денег не тратит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To see “Task time”, add your own OpenRouter key: it is only used to read speed statistics and costs nothing."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um „Aufgabenzeit“ zu sehen, fügen Sie Ihren eigenen OpenRouter-Schlüssel hinzu: Er dient nur zum Lesen der Geschwindigkeitsstatistik und kostet nichts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver «Tiempo de la tarea», añade tu propia clave de OpenRouter: solo sirve para leer las estadísticas de velocidad y no cuesta nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour voir « Durée de la tâche », ajoutez votre propre clé OpenRouter : elle sert seulement à lire les statistiques de vitesse et ne coûte rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per vedere «Tempo del compito», aggiungi la tua chiave OpenRouter: serve solo a leggere le statistiche di velocità e non costa nulla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver “Tempo da tarefa”, adicione sua própria chave do OpenRouter: ela só serve para ler as estatísticas de velocidade e não custa nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby zobaczyć „Czas zadania”, dodaj własny klucz OpenRouter: służy tylko do odczytu statystyk szybkości i nic nie kosztuje."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб побачити «Час завдання», додайте свій ключ OpenRouter: він потрібен лише для читання статистики швидкості й не витрачає грошей."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「タスクの時間」を見るには、自分の OpenRouter キーを追加してください。速度の統計を読むためだけに使われ、料金はかかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«작업 시간»을 보려면 내 OpenRouter 키를 추가하세요. 속도 통계를 읽는 데만 쓰이며 비용이 들지 않습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk melihat “Waktu tugas”, tambahkan kunci OpenRouter Anda sendiri: hanya dipakai untuk membaca statistik kecepatan dan tidak memakan biaya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لعرض «وقت المهمة»، أضف مفتاح OpenRouter الخاص بك: يُستخدم فقط لقراءة إحصاءات السرعة ولا يكلّف شيئًا."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -6,6 +6,7 @@ import SwiftUI
 struct EconomicsWindow: View {
     @Environment(ModelPriceStore.self) private var prices
     @Environment(UsageStore.self) private var usage
+    @Environment(\.openSettingsPage) private var openSettings
     @State private var size = TaskSize.task
     @State private var provider = ""
     @State private var search = ""
@@ -18,7 +19,8 @@ struct EconomicsWindow: View {
     private var rows: [ModelPriceRow] {
         ModelPriceRow.rows(prices.list?.models ?? [], task: size.tokens, month: month,
                            provider: provider.isEmpty ? nil : provider, search: search,
-                           since: recentOnly ? ModelPriceRow.yearAgo(from: .now) : nil)
+                           since: recentOnly ? ModelPriceRow.yearAgo(from: .now) : nil,
+                           speeds: prices.speeds?.speeds ?? [:], steps: size.steps)
             .sorted(using: sortOrder)
     }
 
@@ -39,7 +41,7 @@ struct EconomicsWindow: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 880, minHeight: 420)
+        .frame(minWidth: 990, minHeight: 420)
         .task { await prices.refreshIfStale() }
     }
 
@@ -62,9 +64,9 @@ struct EconomicsWindow: View {
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 200)
             Spacer(minLength: 0)
-            if prices.isLoading { ProgressView().controlSize(.small) }
-            Button("Обновить цены") { Task { await prices.refresh() } }
-                .disabled(prices.isLoading)
+            if prices.isLoading || prices.isLoadingSpeeds { ProgressView().controlSize(.small) }
+            Button("Обновить цены") { Task { await prices.refresh(); await prices.refreshSpeeds() } }
+                .disabled(prices.isLoading || prices.isLoadingSpeeds)
                 .fixedSize()
         }
     }
@@ -126,6 +128,16 @@ struct EconomicsWindow: View {
                 Text(verbatim: ModelPriceRow.money(row.taskCost)).monospacedDigit().fontWeight(.semibold)
             }
             .width(min: 96, ideal: 96, max: 124)
+            TableColumn("Время задачи", value: \.taskSeconds) { row in
+                HStack(spacing: 2) {
+                    Text(verbatim: ModelPriceRow.durationText(row.taskSeconds)).monospacedDigit()
+                    if let speed = row.speed, !speed.ownProvider { Text(verbatim: "*").foregroundStyle(.secondary) }
+                }
+                .help(row.speed.map { speed in
+                    String(localized: "Токенов в секунду: \(Int(speed.tokensPerSecond.rounded())), первый токен через \(speed.latency.formatted(.number.precision(.fractionLength(1)))) с")
+                } ?? "")
+            }
+            .width(min: 96, ideal: 96, max: 124)
             TableColumn("Ваши 30 дней", value: \.monthCost) { row in
                 Text(verbatim: row.monthCost > 0 ? ModelPriceRow.money(row.monthCost) : "—").monospacedDigit()
             }
@@ -133,6 +145,20 @@ struct EconomicsWindow: View {
         }
         .overlay {
             if rows.isEmpty { ContentUnavailableView("Ничего не найдено", systemImage: "magnifyingglass") }
+        }
+    }
+
+    /// Where «Время задачи» comes from, or how to get it.
+    @ViewBuilder private var speedNote: some View {
+        if let speeds = prices.speeds {
+            let date = speeds.fetchedAt.formatted(date: .abbreviated, time: .shortened)
+            Text("«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: \(size.steps)): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено \(date). Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов.")
+        } else if prices.hasSpeedKey == false {
+            HStack(spacing: 6) {
+                Text("Чтобы увидеть «Время задачи», добавьте свой ключ OpenRouter: он нужен только для чтения статистики скорости и денег не тратит.")
+                Button("Добавить ключ…") { openSettings(.service(.other)) }
+                    .buttonStyle(.link)
+            }
         }
     }
 
@@ -146,6 +172,7 @@ struct EconomicsWindow: View {
                 Text("Цены — из открытого списка models.dev, загружены \(date). Это прейскурант прямого доступа к API провайдера: скидки, пакетный режим и наценка за длинный контекст не учтены.")
             }
             Text("«Ваши 30 дней» — ваши токены Claude Code за последние 30 дней по ценам каждой модели: сколько стоил бы тот же объём работы.")
+            speedNote
             Link(destination: ModelPriceParser.sourcePage) { Text(verbatim: "models.dev") }
         }
         .font(.caption)

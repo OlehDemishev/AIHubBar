@@ -76,6 +76,15 @@ enum TaskSize: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Requests to the model the work takes: each waits for the first token (`ModelSpeed.seconds`).
+    var steps: Int {
+        switch self {
+        case .question: 1
+        case .task: 20
+        case .large: 120
+        }
+    }
+
     var tokens: TaskTokens {
         switch self {
         case .question: TaskTokens(input: 3_000, output: 1_000)
@@ -160,6 +169,10 @@ struct ModelPriceRow: Identifiable, Equatable, Sendable {
     var taskCost: Double
     /// The person's own tokens of the last 30 days at this model's prices; zero when there are none.
     var monthCost: Double
+    /// How fast the model answers, when OpenRouter had figures for it.
+    var speed: ModelSpeed?
+    /// Seconds the model spends answering the chosen task; infinity without a speed, so unknown ones sort last.
+    var taskSeconds: Double = .infinity
 
     var id: String { price.id }
     // Plain values for the table's sorting.
@@ -171,14 +184,17 @@ struct ModelPriceRow: Identifiable, Equatable, Sendable {
     var released: String { price.released ?? "" }
 
     /// `since` (`yyyy-MM-dd`): only models released on that day or later; a model without a date is then left out.
-    static func rows(_ models: [ModelPrice], task: TaskTokens, month: TaskTokens, provider: String?, search: String, since: String? = nil) -> [ModelPriceRow] {
+    static func rows(_ models: [ModelPrice], task: TaskTokens, month: TaskTokens, provider: String?, search: String, since: String? = nil,
+                     speeds: [String: ModelSpeed] = [:], steps: Int = 1) -> [ModelPriceRow] {
         let words = search.lowercased().split(separator: " ")
         return models.compactMap { model in
             if let provider, model.provider != provider { return nil }
             if let since, (model.released ?? "") < since { return nil }
             let text = (model.name + " " + model.model + " " + model.providerTitle).lowercased()
             guard words.allSatisfy({ text.contains($0) }) else { return nil }
-            return ModelPriceRow(price: model, taskCost: model.cost(task), monthCost: model.cost(month))
+            let speed = speeds[model.id]
+            return ModelPriceRow(price: model, taskCost: model.cost(task), monthCost: model.cost(month), speed: speed,
+                                 taskSeconds: speed?.seconds(output: task.output, steps: steps) ?? .infinity)
         }
     }
 
@@ -195,6 +211,13 @@ struct ModelPriceRow: Identifiable, Equatable, Sendable {
 
     static func perMillion(_ dollars: Double) -> String {
         dollars.formatted(.currency(code: "USD").precision(.fractionLength(dollars < 1 ? 2...3 : 0...2)))
+    }
+
+    /// «≈ 5 мин», «≈ 21 с», «≈ 1 ч 5 мин» in the person's language; «—» when unknown.
+    static func durationText(_ seconds: Double) -> String {
+        guard seconds.isFinite else { return "—" }
+        let rounded = seconds < 60 ? seconds.rounded() : (seconds / 60).rounded() * 60
+        return "≈ " + Duration.seconds(max(rounded, 1)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))
     }
 
     static func contextText(_ tokens: Int) -> String {
