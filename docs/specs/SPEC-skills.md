@@ -165,6 +165,12 @@ Both go the AI review's way (§4): Claude Code with no tools, settings or MCP, o
   smuggle in a paragraph); control, invisible and bidirectional characters are removed and everything is one plain-text
   line. Neither ever touches a verdict, a source or a file.
 
+**Windows and Linux (2026-11-29):** `desktop/skill-catalog/src/ask.rs` has the same prompts, limits, strict readings and
+tables (`llm_translations`, `skill_texts`), `reviewer::Prompt` carrying effort, schema and token limit. Two differences:
+«reads as another language» is `whatlang`'s (the Mac's `NLLanguageRecognizer` doesn't exist there), and a close neighbour
+it isn't sure of (Russian and Ukrainian, Spanish and Portuguese) counts as the same language; «Скиллы для проекта» and
+«Переводить описания сразу» are not there yet.
+
 ## 4c. A skill written from plain words (Mac, 2026-11-29)
 
 «Создать…» beside «Для проекта…» (when a model is available) opens «Создать скилл»: the person writes what an agent

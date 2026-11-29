@@ -16,3 +16,7 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 ureq = "3"
 # The finder reads awesome lists' Markdown; already built for skill-scanner.
 regex = "1"
+# Translations are remembered by the text's SHA-256; already built for skill-scanner.
+sha2 = "0.10"
+# Whether a description reads as another language than the interface's (the Mac uses NLLanguageRecognizer).
+whatlang = "0.16"
