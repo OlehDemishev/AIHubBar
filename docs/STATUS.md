@@ -5,12 +5,11 @@
 **Updated:** 2026-11-29
 
 **Now:**
-- in review: the SSH wizard tells a broken Claude Code from a missing one (branch `fix/ssh-claude-check`); the wizard itself passed with the real MacBook Air on 2026-11-29
-- merged, not in a build: «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
+- merged, not in a build: the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
+- sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — the wizard and part 1 are seen with the Air; waits for Claude Code's sign-in there
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
@@ -18,7 +17,7 @@
 
 **Needs Oleh:**
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
-- SSH wizard (merged #696): in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
+- SSH: sign in to Claude Code on the MacBook Air (Terminal → `claude` → `/login`); the agent reinstalled it there on 2026-11-29 (the broken npm leftover is in the Air's Trash) — then SSH part 2 can be tried there
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
