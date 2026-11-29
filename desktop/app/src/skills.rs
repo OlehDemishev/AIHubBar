@@ -870,3 +870,36 @@ pub async fn skills_overlaps(app: AppHandle, ask: bool) -> Result<Overlaps, Stri
     })
     .await
 }
+
+// MARK: - «Порядок»: usage, conflicts, copies, unused skills, the context every session carries
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Order {
+    context: Vec<skill_catalog::order::ContextCost>,
+    /// About how many tokens every Claude Code session starts with for the skills' names and descriptions.
+    context_tokens: usize,
+    conflicts: Vec<skill_catalog::order::Group>,
+    duplicates: Vec<skill_catalog::order::Group>,
+    /// Switched on, not used for 30 days, not the Claude account's.
+    unused: Vec<skill_catalog::order::Group>,
+}
+
+/// Reads what the agents' logs added since the last time, then puts the catalog in order. Nothing is changed.
+#[tauri::command]
+pub async fn skills_order(app: AppHandle) -> Result<Order, String> {
+    use skill_catalog::order;
+    let roots = roots(&app);
+    with_catalog(move |db| {
+        let month = std::time::Duration::from_secs(30 * 24 * 3600);
+        let since = std::time::SystemTime::now() - month;
+        let read = order::read_usage(db, &roots, since)?;
+        if read > 0 {
+            eprintln!("skills: {read} skill calls read from the agents' logs");
+        }
+        let context = order::context_costs(db, "claude")?;
+        let since_text = order::month_ago();
+        Ok(Order { context_tokens: context.iter().map(|cost| cost.tokens).sum(), context, conflicts: order::conflicts(db)?, duplicates: order::duplicates(db)?, unused: order::unused(db, &since_text)? })
+    })
+    .await
+}
