@@ -15,6 +15,8 @@ struct SessionRow: Identifiable, Equatable {
     var run: BackgroundRun?
     /// The other computer a session runs on (`Session.machine`); nil on this Mac.
     var machine: String?
+    /// A remote session's changed files, read there by its helper.
+    var remoteChanges: SessionChanges?
 
     /// Sessions from hooks, joined with background runs by id; runs without a session file (hooks off) are added.
     static func rows(sessions: [SessionStore.Item], runs: [BackgroundRun], now: Date = .now) -> [SessionRow] {
@@ -31,7 +33,7 @@ struct SessionRow: Identifiable, Equatable {
                 state: run.map { $0.state == .running ? item.state : $0.state.sessionState } ?? item.state,
                 context: item.context,
                 message: item.state == .waiting ? s.message : run?.summary,
-                session: s, run: run, machine: s.machine?.name
+                session: s, run: run, machine: s.machine?.name, remoteChanges: item.remoteChanges
             )
         }
         let shown = Set(rows.map(\.id) + rows.compactMap { $0.run?.id })
@@ -337,7 +339,8 @@ private struct SessionRowView: View {
     /// A folder on this Mac: a remote session has none here, so no changed files are read for it.
     private var folder: String? { row.session?.machine != nil ? nil : row.session?.cwd ?? row.run?.folder }
     private var changes: SessionChanges? {
-        folder.flatMap { changesStore.changes(folder: $0, since: row.startedAt) }.flatMap { $0.isEmpty ? nil : $0 }
+        (row.machine != nil ? row.remoteChanges : folder.flatMap { changesStore.changes(folder: $0, since: row.startedAt) })
+            .flatMap { $0.isEmpty ? nil : $0 }
     }
 
     private var inBackground: Bool { row.run != nil && row.state == .running }
@@ -484,7 +487,7 @@ private struct SessionRowView: View {
             if let changes { Button(String(localized: "Изменения: \(changes.summary)")) { showsChanges = true } }
         }
         .popover(isPresented: $showsChanges, arrowEdge: .bottom) {
-            if let changes, let folder { SessionChangesView(changes: changes, folder: folder) }
+            if let changes { SessionChangesView(changes: changes, folder: folder, machine: row.machine) }
         }
         .accessibilityAction(named: Text("Показать"), open)
         .task(id: refreshKey) {
@@ -614,10 +617,12 @@ private struct SessionRowView: View {
     }
 }
 
-/// The files a session changed: click one to open it.
+/// The files a session changed: click one to open it (on this Mac; a remote session's list is to read).
 private struct SessionChangesView: View {
     let changes: SessionChanges
-    let folder: String
+    let folder: String?
+    /// The other computer's name for a remote session: its files are not here to open.
+    var machine: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -648,23 +653,29 @@ private struct SessionChangesView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("Открыть \(file.path)")
+                        .disabled(folder == nil)
+                        .help(folder == nil ? "" : String(localized: "Открыть \(file.path)"))
                     }
                 }
             }
             .frame(maxHeight: 260)
-            HStack {
-                Button("Показать папку") { NSWorkspace.shared.open(URL(fileURLWithPath: folder)) }
-                Spacer()
-                Text(folder).font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+            if let folder {
+                HStack {
+                    Button("Показать папку") { NSWorkspace.shared.open(URL(fileURLWithPath: folder)) }
+                    Spacer()
+                    Text(folder).font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                }
+                .controlSize(.small)
+            } else if let machine {
+                Text("На компьютере «\(machine)»: файлы там, отсюда их не открыть.").font(.caption2).foregroundStyle(.secondary)
             }
-            .controlSize(.small)
         }
         .padding(12)
         .frame(width: 380)
     }
 
     private func open(_ file: SessionChanges.File) {
+        guard let folder else { return }
         let url = URL(fileURLWithPath: folder).appending(path: file.path)
         if FileManager.default.fileExists(atPath: url.path) {
             NSWorkspace.shared.open(url)

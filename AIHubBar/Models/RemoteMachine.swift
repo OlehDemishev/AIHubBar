@@ -107,13 +107,26 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         var alive: Bool?
         /// How full the session's context is (0…1), read from its journal there (format 4); nil when unknown.
         var context: Double?
+        /// The agent waits for a command of its own there (format 6): not «stuck», however quiet.
+        var busy: Bool?
+        /// What the session changed in its folder there (format 6, git).
+        var changes: SessionChanges?
 
-        private enum CodingKeys: String, CodingKey { case alive, context }
+        private enum CodingKeys: String, CodingKey { case alive, context, busy, changes }
 
-        init(session: Session, alive: Bool?, context: Double? = nil) {
+        private struct ChangedFile: Decodable {
+            var path: String
+            var added: Int?
+            var removed: Int?
+            var new: Bool?
+        }
+
+        init(session: Session, alive: Bool?, context: Double? = nil, busy: Bool? = nil, changes: SessionChanges? = nil) {
             self.session = session
             self.alive = alive
             self.context = context
+            self.busy = busy
+            self.changes = changes
         }
 
         init(from decoder: Decoder) throws {
@@ -122,6 +135,16 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             alive = try? c?.decodeIfPresent(Bool.self, forKey: .alive)
             // A share, so anything outside 0…1.5 is not one.
             context = (try? c?.decodeIfPresent(Double.self, forKey: .context)).flatMap { $0 }.flatMap { (0...1.5).contains($0) ? $0 : nil }
+            busy = (try? c?.decodeIfPresent(Bool.self, forKey: .busy)).flatMap { $0 }
+            // Shown as text only: one line each, a sane length, no absolute paths (git gives them relative).
+            changes = (try? c?.decodeIfPresent([ChangedFile].self, forKey: .changes)).flatMap { $0 }.map { files in
+                SessionChanges(files: files.prefix(300).compactMap { file in
+                    guard !file.path.isEmpty, file.path.count <= 500, !file.path.hasPrefix("/"),
+                          !file.path.contains(where: \.isNewline) else { return nil }
+                    return SessionChanges.File(path: file.path, added: file.added.map { max(0, $0) }, removed: file.removed.map { max(0, $0) },
+                                               isNew: file.new == true)
+                })
+            }
         }
     }
 

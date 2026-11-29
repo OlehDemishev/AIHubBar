@@ -5,11 +5,12 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: SSH part 2, the last piece — a remote session's changed files and «stuck» (branch `feat/ssh-changes-stuck`)
 - merged, not in a build: Codex and Copilot on another computer through the same hook (#712); how full a remote session's context is (#710); start Claude Code or Codex on another computer from the panel (#708); the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- sessions over SSH, part 2, the rest: changed files and «stuck» for remote sessions (Codex and Copilot hooks: merged #712) (starting agents: merged #708; context fill: merged #710)
+- sessions over SSH: part 2 is complete once `feat/ssh-changes-stuck` is merged; next for SSH only what living with it shows (Linux not run yet)
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
@@ -23,6 +24,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH part 2: a remote session's changed files and «stuck» (branch `feat/ssh-changes-stuck`)
+
+Done: the last SSH part 2 item, on Oleh's «Да, делай». The helper is format 6. For each session not ended: `changes` — the Mac's own `SessionChanges` rule run there (`git diff --numstat` from the last commit before `started_at`, or the empty tree, plus `git ls-files --others --exclude-standard`), at most every 30 s per folder and session start, 300 files, none outside a repository; for a live agent, `busy` — a child of `claude_pid` started after its last sign of life (the latest of `last_tool_at`, `prompt_at`, `updated_at`), from `ps -A -o pid=,ppid=,etime=` at most every 5 s (its servers from the start don't count). On the Mac: `RemoteSnapshot.Entry.busy` / `.changes` (relative one-line paths only) → `SessionStore.Item.busy` / `.remoteChanges`; the row's changes button shows them, the list is to read (no opening, «На компьютере «…»: файлы там, отсюда их не открыть.»); `announceStuck` now takes remote sessions too, with `busy` in place of this Mac's child-process check. 1 new string in 13 languages.
+Checked: `scripts/check.sh` green (937 tests; new `busyAndChangedFilesAreReadThere`: `etime` parsing, a real child process against a last activity before and after it, a temporary repository with a changed and a new file, a folder outside git; `remoteChangesAndBusyReachTheRow`: the decoding, an absolute and a two-line path dropped, the row's item). Live with the Air (Debug build): FORMAT = 6 there; on real data MeisterHub has 0 changed files and the live session is not busy with 0 changes.
+Left: the row's list with files and a remote «stuck» notification were not seen live (no remote session in a changed repository was running). Linux not run. With this, SSH part 2 is complete.
 
 ## 2026-11-29 — SSH part 2: Codex and Copilot on another computer (branch `feat/ssh-codex-copilot`)
 

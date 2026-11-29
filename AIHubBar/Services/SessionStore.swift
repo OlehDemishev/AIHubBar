@@ -12,6 +12,10 @@ final class SessionStore {
         var state: Session.State
         /// How full the context is (0…1), for sessions that aren't over.
         var context: Double?
+        /// A session on another computer: whether its agent waits for a command of its own, as its helper saw.
+        var busy: Bool?
+        /// A session on another computer: what it changed in its folder there.
+        var remoteChanges: SessionChanges?
         var id: String { session.id }
     }
 
@@ -103,7 +107,8 @@ final class SessionStore {
         let added = remote.filter { !known.contains($0.session.id) && SessionRules.isVisible($0.session, isAlive: $0.alive, now: now) }
             .map { entry in
                 let state = SessionRules.effectiveState(entry.session, isAlive: entry.alive)
-                return Item(session: entry.session, state: state, context: state == .ended ? nil : entry.context)
+                return Item(session: entry.session, state: state, context: state == .ended ? nil : entry.context,
+                            busy: entry.busy, remoteChanges: state == .ended ? nil : entry.changes)
             }
         guard !added.isEmpty else { return local }
         let all = Dictionary((local + added).map { ($0.id, $0) }) { first, _ in first }
@@ -293,9 +298,11 @@ final class SessionStore {
 
     /// Once per quiet stretch and once per repeated command.
     private func announceStuck(_ items: [Item]) {
-        // Only this Mac's sessions: whether a remote agent waits for its own command cannot be seen from here.
-        let alerts = stuck.evaluate(items.filter { $0.session.machine == nil }.map { ($0.session, $0.state) }) { session, last in
-            session.claudePID.map { Self.hasChildProcess(of: $0, startedAfter: last) } ?? false
+        // A remote agent's own command is checked there by its helper (`busy`); this Mac's by its child processes.
+        let busy = Dictionary(items.map { ($0.id, $0.busy) }, uniquingKeysWith: { first, _ in first })
+        let alerts = stuck.evaluate(items.map { ($0.session, $0.state) }) { session, last in
+            if session.machine != nil { return busy[session.id].flatMap { $0 } ?? false }
+            return session.claudePID.map { Self.hasChildProcess(of: $0, startedAfter: last) } ?? false
         }
         for alert in alerts {
             guard let session = items.first(where: { $0.id == alert.sessionID })?.session else { continue }

@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 5
+    static let format = 6
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -44,7 +44,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 5
+    FORMAT = 6
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
@@ -386,8 +386,121 @@ enum RemoteScript {
                 fill = context_fill(record.get("transcript_path"))
                 if fill is not None:
                     record["context"] = fill
+                files = changes(record.get("cwd"), record.get("started_at"), now)
+                if files is not None:
+                    record["changes"] = files
+                if alive is True:
+                    working = busy(record.get("claude_pid"), last_activity(record), now)
+                    if working is not None:
+                        record["busy"] = working
             found.append(record)
         return found
+
+
+    def epoch(text):
+        if not isinstance(text, str):
+            return None
+        try:
+            from datetime import datetime
+            return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            return None
+
+
+    def last_activity(record):
+        times = [epoch(record.get(key)) for key in ("last_tool_at", "prompt_at", "updated_at")]
+        times = [t for t in times if t is not None]
+        return max(times) if times else None
+
+
+    def etime_seconds(text):
+        """ps's elapsed time, [[dd-]hh:]mm:ss, in seconds."""
+        days = 0
+        if "-" in text:
+            head, text = text.split("-", 1)
+            days = int(head)
+        parts = [int(x) for x in text.split(":")]
+        while len(parts) < 3:
+            parts.insert(0, 0)
+        hours, minutes, seconds = parts[-3:]
+        return days * 86400 + hours * 3600 + minutes * 60 + seconds
+
+
+    _children = {"at": 0.0, "rows": []}
+
+
+    def child_rows(now):
+        """(parent, start time) of every process, read by ps at most every 5 seconds."""
+        if now - _children["at"] < 5:
+            return _children["rows"]
+        rows = []
+        try:
+            out = subprocess.run(["ps", "-A", "-o", "pid=,ppid=,etime="], capture_output=True, text=True, timeout=5).stdout
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) == 3:
+                    rows.append((int(parts[1]), now - etime_seconds(parts[2])))
+        except Exception:
+            rows = []
+        _children["at"], _children["rows"] = now, rows
+        return rows
+
+
+    def busy(pid, since, now):
+        """The agent waits for a command of its own: a child process started after its last sign of life (not the
+        servers it started with). The Mac's «stuck» check asks the same about its own sessions."""
+        if not isinstance(pid, int) or pid <= 0 or since is None:
+            return None
+        return any(parent == pid and start >= int(since) - 1 for parent, start in child_rows(now))
+
+
+    # What a session changed in its folder, as the Mac reads its own (git): from the last commit before the session
+    # started, committed or not, plus new files. At most every 30 seconds per folder, 300 files.
+    EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    _changes = {}
+
+
+    def git(arguments, cwd, timeout):
+        result = subprocess.run(["git"] + arguments, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return result.stdout if result.returncode == 0 else None
+
+
+    def changes(cwd, started_at, now):
+        if not isinstance(cwd, str) or not cwd.startswith("/") or not os.path.isdir(cwd):
+            return None
+        key = (cwd, started_at)
+        hit = _changes.get(key)
+        if hit and now - hit[0] < 30:
+            return hit[1]
+        value = None
+        try:
+            if git(["rev-parse", "--is-inside-work-tree"], cwd, 10) is not None:
+                start = epoch(started_at)
+                if start is None:
+                    base = "HEAD"
+                else:
+                    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start))
+                    base = (git(["rev-list", "-1", "--before=" + stamp, "HEAD"], cwd, 10) or "").strip() or EMPTY_TREE
+                numstat = git(["diff", "--numstat", base], cwd, 20)
+                if numstat is not None:
+                    untracked = git(["ls-files", "--others", "--exclude-standard"], cwd, 20) or ""
+                    files, known = [], set()
+                    for line in numstat.splitlines():
+                        parts = line.split("\t", 2)
+                        if len(parts) == 3:
+                            files.append({"path": parts[2], "added": int(parts[0]) if parts[0].isdigit() else None,
+                                          "removed": int(parts[1]) if parts[1].isdigit() else None})
+                            known.add(parts[2])
+                    for path in untracked.splitlines():
+                        if path and path not in known:
+                            files.append({"path": path, "new": True})
+                    value = files[:300]
+        except Exception:
+            value = None
+        if len(_changes) > 100:
+            _changes.clear()
+        _changes[key] = (now, value)
+        return value
 
 
     # How full a session's context is: the last main-thread answer's input tokens (fresh, cache written, cache read)
