@@ -20,11 +20,18 @@ struct RemoteMachinesSection: View {
             ForEach($settings.remoteMachines) { $machine in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
+                        // No labels: in the grouped form they took the row's width — the name above a cut field, the
+                        // address pushed right. The prompts and the help say what each field is.
                         TextField("Название", text: $machine.name)
                             .textFieldStyle(.roundedBorder)
-                            .frame(width: 120)
+                            .labelsHidden()
+                            .help("Название")
+                            .frame(minWidth: 150, idealWidth: 190, maxWidth: 220)
                         TextField("Адрес для ssh", text: $machine.host, prompt: Text(verbatim: "user@host"))
                             .textFieldStyle(.roundedBorder)
+                            .labelsHidden()
+                            .multilineTextAlignment(.leading)
+                            .help("Адрес для ssh")
                             .autocorrectionDisabled()
                         Toggle("Показывать сессии", isOn: $machine.isOn)
                             .labelsHidden()
