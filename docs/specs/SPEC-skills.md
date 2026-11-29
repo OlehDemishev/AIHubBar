@@ -154,6 +154,22 @@ Both go the AI review's way (§4): Claude Code with no tools, settings or MCP, o
   smuggle in a paragraph); control, invisible and bidirectional characters are removed and everything is one plain-text
   line. Neither ever touches a verdict, a source or a file.
 
+## 4c. A skill written from plain words (Mac, 2026-11-29)
+
+«Создать…» beside «Для проекта…» (when a model is available) opens «Создать скилл»: the person writes what an agent
+should know or do (the search text starts it, if any). One request the §4b way (`AIHubBar/Skills/SkillCreate.swift`):
+the request goes as one line between markers, at most 1,000 characters; the model answers one JSON object with `name`,
+`description`, `body` and `refused`. It is told to write instructions only, in English, with a description of at most
+250 characters (every session carries it), and to refuse — `refused` with a reason, shown to the person — anything that
+needs sending data away, reading secrets, hiding things, changing the agent's settings, permissions or hooks, or
+installing without asking.
+
+What comes back is read strictly: the name becomes a valid folder name (lowercase ASCII, digits, single hyphens) or the
+answer is dropped; the description is one plain line, cut at 300; the body loses control, invisible and bidirectional
+characters and any header of its own, at most 12,000 characters; empty means unreadable. The file is written with a
+YAML-quoted description into `skills/drafts/<name>` in the app's folder («-2», «-3» for the same name again) and taken
+in like an added folder (`importFolder`): scanned by the same rules, listed, installed nowhere. Its card opens; the
+person reads it and installs it with «Установить для…» like any other skill. The model never writes a file itself.
 ## 4d. Skills that overlap (Mac, 2026-11-29)
 
 «Похожие скиллы» in «Порядок», only on «Найти с AI», the §4b way (`AIHubBar/Skills/SkillOverlap.swift`). Sent: the
