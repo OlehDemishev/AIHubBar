@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 6
+    static let format = 7
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -44,7 +44,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 6
+    FORMAT = 7
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
@@ -595,7 +595,8 @@ enum RemoteScript {
                     candidates[path] = name
         for record in records:
             cwd = record.get("cwd")
-            if isinstance(cwd, str) and cwd.startswith("/") and os.path.isdir(cwd):
+            # Home is offered once, as «~», at the end.
+            if isinstance(cwd, str) and cwd.startswith("/") and os.path.isdir(cwd) and os.path.realpath(cwd) != os.path.realpath(home):
                 candidates.setdefault(cwd, os.path.basename(cwd.rstrip("/")) or cwd)
 
         def changed(path):

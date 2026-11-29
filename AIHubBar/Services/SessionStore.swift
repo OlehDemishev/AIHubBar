@@ -339,7 +339,7 @@ enum SessionActions {
     /// A finished Claude Code session goes on in Terminal, in its own folder.
     static func resume(_ session: Session, claudePath: String) {
         if let machine = session.machine {
-            openRemotely(session, on: machine, run: "claude --resume \(SSHCommand.quote(session.id))")
+            openRemotely(session, on: machine, run: SSHCommand.withKeychain("claude --resume \(SSHCommand.quote(session.id))"))
             return
         }
         let commandLine = ShellQuote.claudeResumeCommandLine(folder: session.cwd, claude: ClaudeLocator.resolve(configured: claudePath), sessionID: session.id)
@@ -384,7 +384,7 @@ enum SessionActions {
     /// shell there, so it is found on the PATH their own Terminal has.
     static func startRemotely(on machine: RemoteMachine, folder: String, agent: String) {
         guard ["claude", "codex"].contains(agent) else { return }
-        let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder, run: agent)
+        let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder, run: SSHCommand.withKeychain(agent))
         AppLog.info("Start \(agent) on \(machine.name)")
         Task {
             do {
