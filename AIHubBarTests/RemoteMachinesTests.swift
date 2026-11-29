@@ -291,7 +291,7 @@ struct RemoteScriptTests {
             break
         }
         stream.stop()
-        #expect(snapshot == RemoteSnapshot(format: RemoteScript.format))
+        #expect(snapshot?.format == RemoteScript.format && snapshot?.sessions.isEmpty == true && snapshot?.requests.isEmpty == true)
     }
 }
 
@@ -375,5 +375,35 @@ extension RemoteScriptTests {
         reply = try await h.check(environment: env)
         #expect(reply["claude"] as? Bool == true && reply["claude_broken"] is NSNull)
         #expect(RemoteReply.parse(#"{"format": 2, "claude": false, "claude_broken": "/opt/homebrew/bin/claude"}"#)?.claudeBroken == "/opt/homebrew/bin/claude")
+    }
+
+    @Test func theStreamSaysWhereAnAgentCanBeStarted() async throws {
+        let h = try Harness()
+        _ = try await h.install()
+        for name in ["older", "newer", ".hidden"] {
+            try FileManager.default.createDirectory(at: h.home.appending(path: "Projects/\(name)"), withIntermediateDirectories: true)
+        }
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -86400)], ofItemAtPath: h.home.appending(path: "Projects/older").path)
+        try "x".write(to: h.home.appending(path: "Projects/plain-file"), atomically: true, encoding: .utf8)
+        let bin = h.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        try Data(repeating: 65, count: 8192).write(to: bin.appending(path: "codex"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "codex").path)
+        let result = try await h.python([RemoteScript.helperPath, "snapshot"], environment: ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"])
+        let snapshot = try #require(RemoteSnapshot.parse(line: Data(result.stdoutText.utf8)), "\(result.stdoutText) \(result.stderrText)")
+        #expect(snapshot.format == 3)
+        #expect(snapshot.projects.map(\.name) == ["newer", "older", "~"], "folders only, no hidden ones, the newest first, home last")
+        #expect(snapshot.projects.first?.path.hasSuffix("/Projects/newer") == true)
+        #expect(snapshot.agents == RemoteSnapshot.Agents(claude: true, codex: true), "Claude Code by its settings folder, which the install made; Codex by its command")
+    }
+
+    @Test func onlyPlainFoldersAreOffered() throws {
+        let line = #"{"format": 3, "sessions": [], "requests": [], "projects": [{"path": "/Users/o/app", "name": "app"}, {"path": "-oProxyCommand=x", "name": "evil"}, {"path": "/a\nb", "name": "two lines"}, {"path": "/x", "name": ""}, {"name": "no path"}], "agents": {"claude": true}}"#
+        let snapshot = try #require(RemoteSnapshot.parse(line: Data(line.utf8)))
+        #expect(snapshot.projects == [RemoteSnapshot.Project(path: "/Users/o/app", name: "app")])
+        #expect(snapshot.agents.claude && !snapshot.agents.codex)
+        #expect(RemoteSnapshot.parse(line: Data(#"{"format": 2, "sessions": []}"#.utf8))?.projects == [], "an older helper sends none")
+        let command = SSHCommand.terminalCommandLine(host: "air", folder: "/Users/o/my app", run: "claude")
+        #expect(command.hasPrefix("ssh -t -- ") && command.contains("air") && command.contains("my app") && command.contains("claude"))
     }
 }

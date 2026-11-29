@@ -370,6 +370,21 @@ enum SessionActions {
         }
     }
 
+    /// A new agent on another computer: Terminal opens `ssh -t` in the folder and starts it in the person's login
+    /// shell there, so it is found on the PATH their own Terminal has.
+    static func startRemotely(on machine: RemoteMachine, folder: String, agent: String) {
+        guard ["claude", "codex"].contains(agent) else { return }
+        let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder, run: agent)
+        AppLog.info("Start \(agent) on \(machine.name)")
+        Task {
+            do {
+                try await TerminalLauncher.run(commandLine)
+            } catch {
+                AppLog.error("Start \(agent) on \(machine.name): \(error.localizedDescription)")
+            }
+        }
+    }
+
     /// A session on another computer has no window here: Terminal opens `ssh` in its folder — with `claude --resume`
     /// for a finished one. A running one keeps its own terminal there; this is a second shell beside it.
     private static func openRemotely(_ session: Session, on machine: SessionMachine, run command: String?) {

@@ -207730,6 +207730,158 @@
           }
         }
       }
+    },
+    "Новая сессия на другом компьютере": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New session on another computer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Sitzung auf einem anderen Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva sesión en otro ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle session sur un autre ordinateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova sessione su un altro computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova sessão em outro computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowa sesja na innym komputerze"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова сесія на іншому комп’ютері"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータで新しいセッション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터에서 새 세션"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi baru di komputer lain"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة جديدة على حاسوب آخر"
+          }
+        }
+      }
+    },
+    "Новая сессия на другом компьютере: Терминал откроет ssh в выбранной папке и запустит агента там": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New session on another computer: Terminal opens ssh in the chosen folder and starts the agent there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Sitzung auf einem anderen Computer: Das Terminal öffnet ssh im gewählten Ordner und startet dort den Agenten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva sesión en otro ordenador: Terminal abre ssh en la carpeta elegida y arranca allí el agente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle session sur un autre ordinateur : le Terminal ouvre ssh dans le dossier choisi et y lance l’agent"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova sessione su un altro computer: il Terminale apre ssh nella cartella scelta e avvia lì l’agente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova sessão em outro computador: o Terminal abre o ssh na pasta escolhida e inicia o agente lá"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowa sesja na innym komputerze: Terminal otworzy ssh w wybranym folderze i uruchomi tam agenta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова сесія на іншому комп’ютері: Термінал відкриє ssh у вибраній папці й запустить там агента"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータで新しいセッション: ターミナルが選んだフォルダーで ssh を開き、そこでエージェントを起動します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터에서 새 세션: 터미널이 선택한 폴더에서 ssh를 열고 그곳에서 에이전트를 실행합니다"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi baru di komputer lain: Terminal membuka ssh di folder yang dipilih dan menjalankan agen di sana"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة جديدة على حاسوب آخر: تفتح الطرفية ssh في المجلد المختار وتشغّل الوكيل هناك"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

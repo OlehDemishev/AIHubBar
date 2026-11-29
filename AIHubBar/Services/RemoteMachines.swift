@@ -32,6 +32,8 @@ final class RemoteMachines {
     }
 
     private(set) var links: [String: Link] = [:]
+    /// Where an agent can be started on each connected computer, and which agents, from its helper's last line.
+    private(set) var places: [String: (projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)] = [:]
     private(set) var setup: [String: SetupResult] = [:]
     private(set) var settingUp: Set<String> = []
 
@@ -120,6 +122,9 @@ final class RemoteMachines {
         }
         failures[id] = 0
         links[id] = .connected
+        if places[id]?.projects != snapshot.projects || places[id]?.agents != snapshot.agents {
+            places[id] = (snapshot.projects, snapshot.agents)
+        }
         guard snapshots[id] != snapshot else { return }
         snapshots[id] = snapshot
         publish()
@@ -154,7 +159,17 @@ final class RemoteMachines {
         streams.removeValue(forKey: id)?.stop()
         retries.removeValue(forKey: id)?.cancel()
         snapshots[id] = nil
+        places[id] = nil
         started[id] = nil
+    }
+
+    /// The connected computers with somewhere to start an agent, in the order of Settings.
+    var startable: [(machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)] {
+        settings.remoteMachines.compactMap { machine in
+            guard machine.isOn, links[machine.id] == .connected, let place = places[machine.id], !place.projects.isEmpty,
+                  place.agents.claude || place.agents.codex else { return nil }
+            return (machine, place.projects, place.agents)
+        }
     }
 
     private func machine(_ id: String) -> RemoteMachine? { settings.remoteMachines.first { $0.id == id } }

@@ -5,11 +5,12 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: SSH part 2, piece 1 — start Claude Code or Codex on another computer from the panel (branch `feat/ssh-start-agents`)
 - merged, not in a build: the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — the wizard and part 1 are seen with the Air; waits for Claude Code's sign-in there
+- sessions over SSH, part 2, the rest: Codex and Copilot hooks there, context fill, changed files and «stuck» for remote sessions (starting agents: in review)
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
@@ -17,13 +18,18 @@
 
 **Needs Oleh:**
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
-- SSH: sign in to Claude Code on the MacBook Air (Terminal → `claude` → `/login`); the agent reinstalled it there on 2026-11-29 (the broken npm leftover is in the Air's Trash) — then SSH part 2 can be tried there
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH part 2: start an agent on another computer (branch `feat/ssh-start-agents`)
+
+Done: on Oleh's «давай доделаем SSH» once Claude Code ran on the Air (he signed in). The helper is format 3: every line of `watch`/`snapshot` also has `projects` — the folders of `~/Projects`, `~/Developer`, `~/Code`, `~/src`, `~/dev` and of recent sessions, newest first, 30 at most, then home, read at most once a minute — and `agents` (`claude`, `codex` runnable there, by the same search as the wizard's check). The Mac takes only absolute one-line paths with a name. `RemoteMachines.startable`: the connected computers with somewhere to start; the sessions block's title gets a `+` («Новая сессия на другом компьютере»): computer → folder (→ Claude Code / Codex when both are there); the choice opens Terminal with `ssh -t` in the folder and `exec "$SHELL" -lic claude|codex`. A computer reached with the person's own key gets the new helper by itself on the next connection (the Air did: 2 → 3); one set up with AI Hub Bar's key asks for the Terminal login again. 2 new strings in 13 languages.
+Checked: `scripts/check.sh` green (932 tests; new `theStreamSaysWhereAnAgentCanBeStarted`: folders only, no hidden, newest first, home last, Codex by its command and Claude Code by its settings folder; `onlyPlainFoldersAreOffered`: an option-like path, two lines, no name, an older helper). Live with the MacBook Air and a Debug build: the helper replaced itself (FORMAT = 3 there), the `+` appeared in «Сессии агентов», and the command the menu runs opened Terminal, started Claude Code in `~/Projects/MeisterHub` on the Air and its session came into the panel («MeisterHub · Demishev’s MacBook Air»).
+Left: the menu itself was not opened live (SwiftUI menus in the panel don't open through Accessibility). Codex is not on the Air. The test session the agent started is open in a Terminal window on the Mac mini (stopping it remotely was refused): Oleh's to close (`/exit`). The other part 2 items are not started.
 
 ## 2026-11-29 — SSH wizard: first run with the MacBook Air; a broken Claude Code told apart (branch `fix/ssh-claude-check`)
 
