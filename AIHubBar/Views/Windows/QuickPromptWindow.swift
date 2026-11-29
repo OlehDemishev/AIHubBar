@@ -264,7 +264,7 @@ struct QuickPromptWindow: View {
                 if let place {
                     Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»")).font(.callout).foregroundStyle(.secondary)
                 } else {
-                Picker("Где запустить", selection: $mode) {
+                Picker("Как запустить", selection: $mode) {
                     ForEach(QuickPrompt.modes(for: agent), id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)

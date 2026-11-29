@@ -63,6 +63,10 @@ enum DemoMode {
         app.modelPrices.showDemo(ModelPriceList(fetchedAt: .now, models: DemoData.modelPrices))
         app.sessions.showDemo(items: data.sessions, approvals: data.approvals)
         app.runs.runs = data.runs
+        // 0.16: another computer, shown without connecting to it.
+        if app.settings.remoteMachines.isEmpty { app.settings.remoteMachines = [DemoData.remoteMachine] }
+        app.remoteMachines.showDemo(machineID: DemoData.remoteMachine.id, projects: DemoData.remoteProjects,
+                                    agents: RemoteSnapshot.Agents(claude: true, codex: true, background: true), runs: data.remoteRuns)
         if let report = data.report { app.store.showDemo(report) }
         writeFiles(data)
         // The catalog reads the sample skills the copy's home now holds; the agents' logs there are empty.

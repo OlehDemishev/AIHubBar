@@ -57,7 +57,8 @@ struct SessionMachine: Equatable, Sendable {
 /// The `ssh` command lines AI Hub Bar uses. Never a password prompt (`BatchMode`): a computer that needs one, or
 /// whose key this Mac has not seen, fails with ssh's own words and the person connects once in Terminal.
 enum SSHCommand {
-    static let executable = "/usr/bin/ssh"
+    /// The demo copy (`DemoMode`) shows a sample computer and must not reach any: there every ssh call fails at once.
+    static var executable: String { DemoMode.isActive ? "/usr/bin/false" : "/usr/bin/ssh" }
 
     /// `ssh <options> -- <host> <remote command>`; the remote command is one word for the other computer's shell.
     static func arguments(host: String, remote: String, keepAlive: Bool = false, identity: String? = nil) -> [String] {
@@ -90,6 +91,8 @@ enum SSHCommand {
     static func terminalCommandLine(host: String, folder: String, run command: String? = nil) -> String {
         let shell = command.map { "exec \"$SHELL\" -lic \(quote($0))" } ?? "exec \"$SHELL\" -l"
         let remote = folder.isEmpty ? shell : "cd \(quote(folder)) && \(shell)"
+        // The demo copy: Terminal says so instead of reaching the sample computer.
+        if DemoMode.isActive { return "echo 'AI Hub Bar demo: no connection to other computers'" }
         return "ssh -t -- \(ShellQuote.quote(host)) \(ShellQuote.quote(remote))"
     }
 

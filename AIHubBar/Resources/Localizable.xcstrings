@@ -17952,158 +17952,6 @@
         }
       }
     },
-    "«Остановить все» для фоновых задач и сессии на других компьютерах по SSH (бета, Настройки → «Сессии агентов»).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«إيقاف الكل» للمهام في الخلفية، وجلسات على حواسيب أخرى عبر SSH (تجريبي، الإعدادات ← «جلسات الوكلاء»)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Alle stoppen“ für Hintergrundaufgaben und Sitzungen auf anderen Computern per SSH (Beta, Einstellungen → „Agentensitzungen“)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Stop All” for background tasks, and sessions on other computers over SSH (beta, Settings → “Agent sessions”)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Detener todas» para tareas en segundo plano, y sesiones en otros ordenadores por SSH (beta, Ajustes → «Sesiones de agentes»)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Tout arrêter » pour les tâches en arrière-plan, et les sessions sur d’autres ordinateurs par SSH (bêta, Réglages → Sessions des agents)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Hentikan semua” untuk tugas latar belakang, dan sesi di komputer lain lewat SSH (beta, Pengaturan → “Sesi agen”)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Ferma tutte» per le attività in background, e sessioni su altri computer via SSH (beta, Impostazioni → Sessioni degli agenti)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バックグラウンドタスクの「すべて停止」と、SSH 経由のほかのコンピュータのセッション(ベータ、設定 → 「エージェントのセッション」)。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백그라운드 작업 «모두 중지», SSH로 다른 컴퓨터의 세션 보기 (베타, 설정 → «에이전트 세션»)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Zatrzymaj wszystkie” dla zadań w tle i sesje na innych komputerach przez SSH (beta, Ustawienia → „Sesje agentów”)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Parar todas” para tarefas em segundo plano e sessões em outros computadores por SSH (beta, Ajustes → “Sessões de agentes”)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Зупинити всі» для фонових завдань і сесії на інших комп’ютерах через SSH (бета, Налаштування → «Сесії агентів»)."
-          }
-        }
-      }
-    },
-    "«Открытые источники» (глобус в разделе «Скиллы»): около 900 репозиториев со скиллами, поиск без скачивания.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«المصادر المفتوحة» (الكرة الأرضية في قسم «المهارات»): نحو 900 مستودع للمهارات، والبحث دون تنزيل."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Offene Quellen“ (Globus im Bereich „Skills“): rund 900 Repositorys mit Skills, durchsuchbar ohne Download."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Open sources” (the globe in the Skills section): about 900 repositories with skills, searchable without downloading."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Fuentes abiertas» (el globo en la sección «Skills»): unos 900 repositorios con skills, con búsqueda sin descargar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Sources ouvertes » (le globe dans la section Skills) : environ 900 dépôts de skills, à chercher sans rien télécharger."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Sumber terbuka” (globe di bagian Skill): sekitar 900 repositori skill, bisa dicari tanpa mengunduh."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Fonti aperte» (il globo nella sezione Skill): circa 900 repository di skill, cercabili senza scaricare."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「公開ソース」(「スキル」セクションの地球儀): スキルのリポジトリ約 900 件を、ダウンロードせずに検索できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«공개 소스» («스킬» 섹션의 지구본): 스킬 저장소 약 900개를 다운로드 없이 검색합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Otwarte źródła” (globus w sekcji „Skille”): około 900 repozytoriów ze skillami, wyszukiwanie bez pobierania."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Fontes abertas” (o globo na seção “Skills”): cerca de 900 repositórios de skills, com busca sem baixar."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Відкриті джерела» (глобус у розділі «Скіли»): близько 900 репозиторіїв зі скілами, пошук без завантаження."
-          }
-        }
-      }
-    },
     "«Разрешить» и «Отклонить» — в строке сессии и, если включено, в Telegram. Работает ответ, который пришёл первым.": {
       "extractionState": "stale",
       "localizations": {
@@ -18633,82 +18481,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Хід роботи Claude у вушку сесій» на сторінці модуля: вушко показує, що Claude робить зараз, а не лише кількість сесій."
-          }
-        }
-      }
-    },
-    "«Экономика AI»: цены моделей рядом и сколько стоили бы ваши 30 дней — в меню «Ещё» и под лимитами.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«اقتصاديات الذكاء الاصطناعي»: أسعار النماذج جنبًا إلى جنب وكم كانت ستكلّف أيامك الثلاثون — في قائمة «المزيد» وتحت الحدود."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„KI-Ökonomie“: Modellpreise nebeneinander und was Ihre letzten 30 Tage gekostet hätten — im Menü „Mehr“ und unter den Limits."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“AI Economics”: model prices side by side and what your 30 days would have cost — in the “More” menu and under the limits."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Economía de la IA»: precios de modelos lado a lado y cuánto habrían costado tus 30 días, en el menú «Más» y bajo los límites."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Économie de l’IA » : les prix des modèles côte à côte et ce qu’auraient coûté vos 30 jours — dans le menu « Plus » et sous les limites."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Ekonomi AI”: harga model berdampingan dan berapa biaya 30 hari Anda — di menu “Lainnya” dan di bawah batas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Economia dell’IA»: prezzi dei modelli a confronto e quanto sarebbero costati i tuoi 30 giorni, nel menu «Altro» e sotto i limiti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「AIエコノミクス」: モデルの価格の比較と、直近 30 日がいくらになったか。「その他」メニューと上限の下にあります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«AI 경제성»: 모델 가격 비교와 최근 30일이 얼마였을지 — «더 보기» 메뉴와 한도 아래에 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Ekonomia AI”: ceny modeli obok siebie i ile kosztowałoby Twoje 30 dni — w menu „Więcej” i pod limitami."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Economia da IA”: preços dos modelos lado a lado e quanto custariam seus 30 dias — no menu “Mais” e sob os limites."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Економіка AI»: ціни моделей поруч і скільки коштували б ваші 30 днів — у меню «Ще» та під лімітами."
           }
         }
       }
@@ -40930,82 +40702,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Де запускати: вікно Термінала (можна відповідати Claude) або claude -p без вікна (лише дозволені дії, ліміт часу, підсумок — сповіщенням і в Telegram). «Запам’ятати вибір» або профіль за замовчуванням — у Налаштуваннях."
-          }
-        }
-      }
-    },
-    "Где запустить": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مكان التشغيل"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wo ausführen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where to run"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dónde ejecutar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Où lancer"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempat menjalankan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dove avviare"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "実行場所"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실행 위치"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdzie uruchomić"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Onde executar"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Де запустити"
           }
         }
       }
@@ -101962,82 +101658,6 @@
         }
       }
     },
-    "Описания скиллов переводятся на ваш язык вашей моделью — по кнопке или сразу (Настройки → «Скиллы»).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يترجم نموذجك أوصاف المهارات إلى لغتك — بزر أو فورًا (الإعدادات ← «المهارات»)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ihr Modell übersetzt die Beschreibungen der Skills in Ihre Sprache — per Taste oder sofort (Einstellungen → „Skills“)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your model translates skill descriptions into your language — with a button or right away (Settings → “Skills”)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu modelo traduce las descripciones de las skills a tu idioma, con un botón o al instante (Ajustes → «Skills»)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre modèle traduit les descriptions des skills dans votre langue — par un bouton ou tout de suite (Réglages → Skills)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model Anda menerjemahkan deskripsi skill ke bahasa Anda — lewat tombol atau langsung (Pengaturan → “Skill”)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo modello traduce le descrizioni delle skill nella tua lingua, con un pulsante o subito (Impostazioni → Skill)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルの説明をあなたのモデルが母語に翻訳します。ボタンで、またはすぐに(設定 → 「スキル」)。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내 모델이 스킬 설명을 내 언어로 번역합니다 — 버튼으로 또는 바로 (설정 → «스킬»)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twój model tłumaczy opisy skilli na Twój język — przyciskiem albo od razu (Ustawienia → „Skille”)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu modelo traduz as descrições das skills para o seu idioma — por botão ou na hora (Ajustes → “Skills”)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Описи скілів перекладає ваша модель вашою мовою — кнопкою або одразу (Налаштування → «Скіли»)."
-          }
-        }
-      }
-    },
     "Описания уйдут в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом": {
       "localizations": {
         "ar": {
@@ -149295,82 +148915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скіли шукаються в папках Claude Code, Codex, Cursor і Gemini CLI та у ваших проєктах, раз на пів години і під час відкриття панелі. Файли скіла лише читаються — нічого з них не запускається. Якими скілами ви користуєтеся, видно з журналів сесій агентів на цьому Mac. Перевірка знижує ризик, але не гарантує безпеку."
-          }
-        }
-      }
-    },
-    "Скиллы можно искать своими словами: «Найти по смыслу с AI» под поиском, а кнопка «Скиллы» в карточке проекта подбирает их под проект.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يمكن البحث عن المهارات بكلماتك: «البحث بالمعنى مع الذكاء الاصطناعي» تحت البحث، وزر «المهارات» في بطاقة المشروع يختارها له."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills lassen sich mit eigenen Worten finden: „Mit KI nach Bedeutung suchen“ unter der Suche, und „Skills“ in der Karte eines Projekts wählt passende aus."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find skills in your own words: “Find by meaning with AI” under the search, and “Skills” in a project’s card picks them for that project."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Busca skills con tus palabras: «Buscar por significado con IA» bajo la búsqueda, y «Skills» en la tarjeta de un proyecto las elige para él."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cherchez des skills avec vos mots : « Chercher par le sens avec l’IA » sous la recherche, et « Skills » dans la fiche d’un projet les choisit pour lui."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cari skill dengan kata-kata sendiri: “Cari berdasarkan makna dengan AI” di bawah pencarian, dan “Skill” di kartu proyek memilihkannya untuk proyek itu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerca le skill con parole tue: «Cerca per significato con l’IA» sotto la ricerca, e «Skill» nella scheda di un progetto le sceglie per quel progetto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルを自分の言葉で探せます。検索の下の「AI で意味から探す」、プロジェクトのカードの「スキル」はそのプロジェクト向けに選びます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬을 내 말로 찾을 수 있습니다: 검색 아래 «AI로 의미 검색», 프로젝트 카드의 «스킬»은 그 프로젝트에 맞게 고릅니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szukaj skilli własnymi słowami: „Szukaj po znaczeniu z AI” pod wyszukiwaniem, a „Skille” w karcie projektu dobiera je do projektu."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encontre skills com suas palavras: “Buscar pelo sentido com IA” sob a busca, e o botão “Skills” no cartão de um projeto as escolhe para ele."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скіли можна шукати своїми словами: «Знайти за змістом з AI» під пошуком, а кнопка «Скіли» в картці проєкту добирає їх під проєкт."
           }
         }
       }
@@ -219688,6 +219232,462 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Порядок» показує, скільки контексту скіли займають у кожній сесії і які не викликалися 30 днів."
+          }
+        }
+      }
+    },
+    "«Где выполнить» в «Быстром запросе»: задача уходит в фон на другой Mac или сервер — проект переносится туда сам, итог приходит уведомлением, ветку можно забрать сюда.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«التشغيل على» في الطلب السريع: تذهب المهمة إلى جهاز Mac أو خادم آخر في الخلفية — يُنقل المشروع إلى هناك تلقائيًا، وتصل النتيجة كإشعار، ويمكن جلب الفرع إلى هنا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ausführen auf“ im Schnellauftrag: Eine Aufgabe läuft im Hintergrund auf einem anderen Mac oder Server — das Projekt kommt von selbst dorthin, das Ergebnis meldet eine Mitteilung, und der Branch lässt sich hierher holen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Run on” in Quick Prompt: a task goes to another Mac or server in the background — the project is brought there by itself, the result comes as a notification, and the branch can be fetched here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ejecutar en» en Petición rápida: una tarea va en segundo plano a otro Mac o servidor — el proyecto se lleva allí solo, el resultado llega como notificación y la rama se puede traer aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Exécuter sur » dans Requête rapide : une tâche part en arrière-plan sur un autre Mac ou serveur — le projet y est apporté tout seul, le résultat arrive en notification, et la branche peut être récupérée ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Jalankan di” di Permintaan cepat: tugas berjalan di latar belakang di Mac atau server lain — proyek dibawa ke sana dengan sendirinya, hasilnya datang sebagai notifikasi, dan branch bisa diambil ke sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Esegui su» in Richiesta rapida: un’attività va in background su un altro Mac o server — il progetto ci arriva da solo, il risultato arriva come notifica e il branch si può recuperare qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クイックプロンプトの「実行先」：タスクを別の Mac やサーバーでバックグラウンド実行。プロジェクトは自動で運ばれ、結果は通知で届き、ブランチはこちらに取得できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빠른 요청의 「실행 위치」: 작업이 다른 Mac이나 서버에서 백그라운드로 실행됩니다 — 프로젝트는 알아서 그쪽으로 옮겨지고, 결과는 알림으로 오며, 브랜치는 여기로 가져올 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Uruchom na” w Szybkim zapytaniu: zadanie idzie w tle na inny Mac lub serwer — projekt trafia tam sam, wynik przychodzi jako powiadomienie, a gałąź można pobrać tutaj."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Executar em” no Pedido rápido: uma tarefa vai em segundo plano para outro Mac ou servidor — o projeto é levado para lá sozinho, o resultado chega como notificação e o branch pode ser trazido para cá."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Де виконати» у «Швидкому запиті»: задача йде у фон на інший Mac або сервер — проєкт переноситься туди сам, підсумок приходить сповіщенням, гілку можна забрати сюди."
+          }
+        }
+      }
+    },
+    "Окно «Компьютеры» (значок справа в «На других компьютерах»): проекты и фоновые задачи каждого компьютера, новая сессия там и его цвет в панели.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافذة «أجهزة الكمبيوتر» (الأيقونة على يمين «على حواسيب أخرى»): مشاريع كل كمبيوتر ومهامه في الخلفية، وجلسة جديدة هناك، ولونه في اللوحة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Fenster „Computer“ (das Symbol rechts bei „Auf anderen Computern“): Projekte und Hintergrundaufgaben jedes Computers, eine neue Sitzung dort und seine Farbe im Panel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Computers” window (the icon on the right of “On other computers”): each computer’s projects and background tasks, a new session there, and its colour in the panel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ventana «Ordenadores» (el icono a la derecha de «En otros ordenadores»): los proyectos y tareas en segundo plano de cada ordenador, una sesión nueva allí y su color en el panel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fenêtre « Ordinateurs » (l’icône à droite de « Sur d’autres ordinateurs ») : projets et tâches en arrière-plan de chaque ordinateur, une nouvelle session là-bas et sa couleur dans le panneau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela “Komputer” (ikon di kanan “Di komputer lain”): proyek dan tugas latar belakang tiap komputer, sesi baru di sana, dan warnanya di panel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La finestra «Computer» (l’icona a destra di «Su altri computer»): progetti e attività in background di ogni computer, una nuova sessione lì e il suo colore nel pannello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「コンピュータ」ウインドウ（「ほかのコンピュータ」の右のアイコン）：各コンピュータのプロジェクトとバックグラウンドタスク、そこでの新しいセッション、パネルでの色。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「컴퓨터」 창(「다른 컴퓨터」 오른쪽 아이콘): 각 컴퓨터의 프로젝트와 백그라운드 작업, 그곳의 새 세션, 패널에서의 색."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okno „Komputery” (ikona po prawej przy „Na innych komputerach”): projekty i zadania w tle każdego komputera, nowa sesja tam i jego kolor w panelu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A janela “Computadores” (o ícone à direita de “Em outros computadores”): projetos e tarefas em segundo plano de cada computador, uma nova sessão lá e a cor dele no painel."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікно «Комп’ютери» (значок праворуч у «На інших комп’ютерах»): проєкти й фонові задачі кожного комп’ютера, нова сесія там і його колір на панелі."
+          }
+        }
+      }
+    },
+    "Сессии и задачи других компьютеров — своим разделом под сессиями этого Mac; сверху те, что ждут ответа, дальше — по вашему последнему запросу.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات الحواسيب الأخرى ومهامها في قسم خاص تحت جلسات هذا الـ Mac؛ في الأعلى ما ينتظر ردك، ثم حسب آخر طلب لك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen und Aufgaben anderer Computer in einem eigenen Abschnitt unter denen dieses Mac; oben die, die auf Sie warten, dann nach Ihrem letzten Auftrag."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other computers’ sessions and tasks in a section of their own below this Mac’s; the ones waiting for you on top, then by your last prompt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones y tareas de otros ordenadores, en una sección propia bajo las de este Mac; arriba las que esperan tu respuesta, luego por tu última petición."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions et tâches des autres ordinateurs dans une section à part, sous celles de ce Mac ; en haut celles qui attendent votre réponse, puis selon votre dernière requête."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi dan tugas komputer lain di bagian tersendiri di bawah sesi Mac ini; di atas yang menunggu jawaban Anda, lalu menurut permintaan terakhir Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni e attività degli altri computer in una sezione a parte sotto quelle di questo Mac; in alto quelle che aspettano la tua risposta, poi per la tua ultima richiesta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのコンピュータのセッションとタスクは、この Mac のセッションの下に専用のセクションで表示。返答待ちが上、その後は最後のプロンプト順。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터의 세션과 작업은 이 Mac 세션 아래 별도 섹션에 표시됩니다. 응답을 기다리는 것이 위에, 그다음은 마지막 요청 순."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje i zadania innych komputerów w osobnej sekcji pod sesjami tego Maca; na górze te, które czekają na odpowiedź, dalej według Twojego ostatniego zapytania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões e tarefas de outros computadores numa seção própria, abaixo das deste Mac; no topo as que esperam sua resposta, depois pelo seu último pedido."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії й задачі інших комп’ютерів — окремим розділом під сесіями цього Mac; угорі ті, що чекають на відповідь, далі — за вашим останнім запитом."
+          }
+        }
+      }
+    },
+    "Задачу на другой компьютер можно дать из чата Claude (MCP-сервер AI Hub Bar) и командой /run в Telegram.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن إعطاء مهمة لكمبيوتر آخر من محادثة Claude (خادم MCP الخاص بـ AI Hub Bar) وبالأمر /run في Telegram."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Aufgabe für einen anderen Computer lässt sich aus einem Claude-Chat (MCP-Server von AI Hub Bar) und mit /run in Telegram geben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A task for another computer can come from a Claude chat (AI Hub Bar’s MCP server) and from /run in Telegram."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarea para otro ordenador puede darse desde un chat de Claude (el servidor MCP de AI Hub Bar) y con /run en Telegram."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche pour un autre ordinateur peut venir d’un chat Claude (le serveur MCP d’AI Hub Bar) et de /run dans Telegram."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas untuk komputer lain bisa diberikan dari chat Claude (server MCP AI Hub Bar) dan dengan /run di Telegram."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’attività per un altro computer si può dare da una chat di Claude (il server MCP di AI Hub Bar) e con /run in Telegram."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータへのタスクは、Claude のチャット（AI Hub Bar の MCP サーバー）や Telegram の /run からも出せます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터에 줄 작업은 Claude 채팅(AI Hub Bar의 MCP 서버)과 Telegram의 /run으로도 보낼 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie dla innego komputera można dać z czatu Claude (serwer MCP AI Hub Bar) i poleceniem /run w Telegramie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma tarefa para outro computador pode vir de um chat do Claude (o servidor MCP do AI Hub Bar) e do /run no Telegram."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задачу на інший комп’ютер можна дати з чату Claude (MCP-сервер AI Hub Bar) і командою /run у Telegram."
+          }
+        }
+      }
+    },
+    "Скиллы: «Создать скилл» своими словами, «Похожие скиллы» и сколько каждый скилл добавляет к каждой сессии («Порядок»).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهارات: «إنشاء مهارة» بكلماتك، و«مهارات متشابهة»، وكم تضيف كل مهارة إلى كل جلسة («الترتيب»)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills: „Skill erstellen“ in eigenen Worten, „Ähnliche Skills“ und was jeder Skill jeder Sitzung hinzufügt („Reihenfolge“)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills: “Create a skill” in your own words, “Similar skills”, and what each skill adds to every session (“Order”)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills: «Crear una skill» con tus palabras, «Skills parecidas» y cuánto añade cada skill a cada sesión («Orden»)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills : « Créer un skill » avec vos mots, « Skills similaires » et ce que chaque skill ajoute à chaque session (« Ordre »)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill: “Buat skill” dengan kata-kata Anda sendiri, “Skill serupa”, dan berapa yang ditambahkan tiap skill ke setiap sesi (“Urutan”)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill: «Crea una skill» con parole tue, «Skill simili» e quanto ogni skill aggiunge a ogni sessione («Ordine»)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキル：「スキルを作成」を自分の言葉で、「似ているスキル」、各スキルが毎セッションに加える量（「順序」）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬: 직접 쓴 말로 「스킬 만들기」, 「비슷한 스킬」, 각 스킬이 매 세션에 더하는 양(「순서」)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skille: „Utwórz skill” własnymi słowami, „Podobne skille” i ile każdy skill dodaje do każdej sesji („Kolejność”)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills: “Criar uma skill” com suas palavras, “Skills parecidas” e quanto cada skill acrescenta a cada sessão (“Ordem”)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скіли: «Створити скіл» своїми словами, «Схожі скіли» і скільки кожен скіл додає до кожної сесії («Порядок»)."
+          }
+        }
+      }
+    },
+    "Как запустить": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة التشغيل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie ausführen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to run"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo ejecutar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment lancer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara menjalankan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come avviare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 방식"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak uruchomić"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como executar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як запустити"
           }
         }
       }

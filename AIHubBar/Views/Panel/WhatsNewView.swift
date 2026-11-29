@@ -6,14 +6,14 @@ import SwiftUI
 /// `docs/release-notes/` and goes to the release page and Sparkle's window (scripts/release.sh).
 enum WhatsNew {
     /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
-    static let version = "0.15"
+    static let version = "0.16"
 
     static var items: [String] {
-        [String(localized: "Скиллы можно искать своими словами: «Найти по смыслу с AI» под поиском, а кнопка «Скиллы» в карточке проекта подбирает их под проект."),
-         String(localized: "«Открытые источники» (глобус в разделе «Скиллы»): около 900 репозиториев со скиллами, поиск без скачивания."),
-         String(localized: "Описания скиллов переводятся на ваш язык вашей моделью — по кнопке или сразу (Настройки → «Скиллы»)."),
-         String(localized: "«Экономика AI»: цены моделей рядом и сколько стоили бы ваши 30 дней — в меню «Ещё» и под лимитами."),
-         String(localized: "«Остановить все» для фоновых задач и сессии на других компьютерах по SSH (бета, Настройки → «Сессии агентов»).")]
+        [String(localized: "«Где выполнить» в «Быстром запросе»: задача уходит в фон на другой Mac или сервер — проект переносится туда сам, итог приходит уведомлением, ветку можно забрать сюда."),
+         String(localized: "Окно «Компьютеры» (значок справа в «На других компьютерах»): проекты и фоновые задачи каждого компьютера, новая сессия там и его цвет в панели."),
+         String(localized: "Сессии и задачи других компьютеров — своим разделом под сессиями этого Mac; сверху те, что ждут ответа, дальше — по вашему последнему запросу."),
+         String(localized: "Задачу на другой компьютер можно дать из чата Claude (MCP-сервер AI Hub Bar) и командой /run в Telegram."),
+         String(localized: "Скиллы: «Создать скилл» своими словами, «Похожие скиллы» и сколько каждый скилл добавляет к каждой сессии («Порядок»).")]
     }
 
     /// Shown to whoever already had a profile and has not seen this version's card. A new person has nothing to compare
