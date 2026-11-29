@@ -13,6 +13,11 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
+  # The mobile protocol (AIHubBar/Mobile): libsodium itself, for byte-exact parity with the phone and the vectors.
+  # CryptoKit has no BLAKE2b, XSalsa20 or crypto_box_seal (DECISIONS.md «Mobile protocol on the Mac»).
+  Sodium:
+    url: https://github.com/jedisct1/swift-sodium
+    exactVersion: 0.11.0
 
 settings:
   base:
@@ -26,6 +31,11 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+  configs:
+    # Swift warnings fail the builds tests run (scripts/check.sh, CI). Set here, not on the xcodebuild line: there it
+    # would reach the packages' targets too, which Xcode builds with -suppress-warnings, and the two options conflict.
+    Debug:
+      SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
 
 targets:
   AIHubBar:
@@ -97,6 +107,8 @@ targets:
     dependencies:
       - target: AIHubBarWidget
       - package: Sparkle
+      - package: Sodium
+        product: Clibsodium
 
   # Desktop / Notification Center widget: subscription limits from usage.json.
   AIHubBarWidget:
