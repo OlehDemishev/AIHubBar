@@ -24,3 +24,4 @@ are in each spec and in the journal: `docs/STATUS.md`, older months in `docs/sta
 | [SPEC-linux.md](SPEC-linux.md) | Linux version (same code as Windows) | resumed with Windows |
 
 A new spec goes here as `SPEC-<topic>.md` with a row in this table; update the row when its state changes.
+- [SPEC-remote-tasks.md](SPEC-remote-tasks.md) — tasks on other computers: background runs over SSH, the project brought there, the order given in Claude (agreed 2026-11-29)

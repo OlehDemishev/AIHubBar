@@ -1,0 +1,87 @@
+# SPEC: tasks on other computers
+
+Agreed with Oleh on 2026-11-29: «в одном окне, возможно прямо в клоде сказать, чтобы эту задачу мы выполняли на другом
+компьютере, а тут мы продолжим другую задачу». It builds on sessions over SSH (parts 1 and 2, the «Добавить компьютер…»
+wizard) and leads to the 1.1 iPhone and iPad app.
+
+## The example
+
+Oleh works with Claude on the Mac mini on task A and says in the chat: «run task B (the layout fix in MeisterHub) on the
+Air». Claude sends it there and goes on with task A. B runs on the Air in the background; the Mac mini's panel shows
+it; when it ends a notification says how it went, and it can be continued in Terminal.
+
+## Roles
+
+- **The hub**: the Mac running AI Hub Bar that sends the work (the Mac mini here). It keeps the projects, the GitHub
+  sign-in and the results.
+- **A worker**: a computer added with «Добавить компьютер…» (the Air here; later a Linux server). It runs the agent.
+- **A controller**: where the person gives the order: the hub's own panel, a Claude chat through AI Hub Bar's MCP
+  server, Quick Prompt, Telegram — and in 1.1 the iPhone or iPad app, which reaches the hub through the relay.
+  A controller never needs the project: the hub sends it.
+
+## Stage 1 — background tasks on a worker
+
+AI Hub Bar already runs background tasks on its own Mac (`RunStore`: the log, the cost, «Остановить», the result). The
+same on a worker: `claude -p` in the project's folder there, over SSH, with no Terminal window.
+
+- **Claude's sign-in.** On a Mac, Claude Code keeps it in the login keychain, which an ssh session finds locked, and a
+  background run has no one to type the password (see #716 for the interactive case). Oleh agreed (2026-11-29):
+  `claude setup-token` is run once on the worker (a step of the wizard: «Разрешить фоновые задачи на этом компьютере»,
+  in Terminal there, the sign-in in that Mac's browser). The long-lived token is kept by the helper on the worker
+  only, in `~/.aihubbar/claude-token` (mode 0600), passed to `claude -p` as `CLAUDE_CODE_OAUTH_TOKEN`, never sent to
+  the hub, removed when the computer is removed. Linux keeps Claude's sign-in in a file: no token needed there.
+- **Running.** A helper command `run` takes the folder, the agent and the task (the task on stdin, never on a command
+  line); output is the agent's stream, read by the hub like a local run's. `stop` ends it. A run always works in a
+  branch of its own (`aihubbar/<short task>`), in a worktree when the project is a git repository.
+- **The gate.** For a computer set up with AI Hub Bar's restricted key, `run`, `stop` and the stage 2 commands are added
+  to the gate with strict arguments. Running a prompt is what the agent can do there anyway; nothing else opens.
+
+## Stage 2 — the project on the worker
+
+When the project is not there, «Перенести проект на <компьютер>» (also offered when a task is sent to a missing
+project). Oleh's choice (2026-11-29): **from GitHub; when that fails, from the hub itself.**
+
+1. **From GitHub.** The worker checks `git ls-remote <origin>`; if it can read, `git clone` into `~/Projects/<name>`.
+2. **From the hub.** When the worker can't read the repository (private, no GitHub sign-in there, or a controller such
+   as the iPad that has no copy): the hub makes a `git bundle` of the repository with its history and streams it over
+   ssh to the helper (`receive-bundle`), which clones from it. Through the gate too; no GitHub sign-in on the worker.
+   Uncommitted changes are not sent: the worker gets the last commit, and the hub says so when there are any.
+3. **Dependencies.** From the project's files (`SkillProjectStack` already reads them): `npm install` / `pnpm install`,
+   `pod install`, `swift package resolve`, `pip install -r requirements.txt`, `bundle install`… run there.
+4. **Tools** (Xcode, xcodegen, node or python of the right version) are checked, never installed silently: what is
+   missing is listed with its command (`brew install xcodegen`); Xcode is the person's to install.
+5. **Secrets** (`.env`, keys, anything ignored that looks like configuration) are never copied by themselves: the hub
+   lists them and asks per file. Nothing is the default.
+
+**The results come back through the hub.** The run's branch is fetched by the hub straight from the worker over ssh
+(`git fetch`), into the project here, where it can be read, merged or pushed to GitHub with the hub's own sign-in.
+
+## Stage 3 — saying it in Claude
+
+AI Hub Bar's MCP server (read-only today: limits, sessions, background tasks) gets actions:
+`run_task(computer, project, task)` → the run's id; `task_status(id)` → state, the summary, the branch;
+`list_computers()` → the computers with their projects and agents. Added to Claude Code (`claude mcp add aihubbar …`)
+and to the Claude app, so «run this on the Air» works in the chat; the client asks the person before each call, as
+for any MCP tool. The same order from Quick Prompt («Где выполнить»: this Mac or a computer), the panel's «+» and
+Telegram (`/run <computer> <project> <task>`).
+
+## Stage 4 — seeing and steering
+
+A worker's run is a row like a local background run: its log, «Остановить», the cost, «завис», «готово» with the
+summary, «Продолжить в Терминале» (`claude --resume` there, #716's keychain step), «Забрать ветку». The UI proposed on
+2026-11-29 comes with it: a «Компьютеры» Settings page with a card per computer (state, agents, projects, «Новая
+сессия», «Фоновая задача», «Перенести проект»), computer chips in the panel's sessions block, a small window to start
+work, a one-time hint when a Mac shows up in the network, a help topic.
+
+## Stage 5 — the iPhone and iPad (1.1)
+
+The app is a controller for the hub through the relay, end-to-end encrypted: it lists the hub's and the workers'
+sessions, answers permission requests and sends tasks — «run B on the Air» from the phone goes the stage 1–3 way. The
+app never holds a project or a key of the workers. Monetisation idea (Oleh, 2026-11-29): free on the same network,
+paid for access from any network.
+
+## Order and checks
+
+Stage 1, then 2, then 3 (what Oleh asked for: «say it in Claude»), then 4; 5 is 1.1. Each stage is checked live with
+the MacBook Air, as SSH was on 2026-11-29. SECURITY-CHECKLIST before 1.1 ships, and again for the token on the worker
+and the new gate commands.
