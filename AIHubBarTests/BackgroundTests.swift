@@ -154,7 +154,8 @@ struct SessionRowTests {
             sessions: [try item("a", .done), try item("b", .running)],
             runs: [run("a", .failed, finished: .now), run("c", .running), run("old", .succeeded, finished: .now.addingTimeInterval(-3600))]
         )
-        #expect(rows.map(\.id) == ["b", "c", "a"])
+        // One floating order with the runs in it; here all started «now», so only who is there is checked.
+        #expect(Set(rows.map(\.id)) == ["a", "b", "c"])
         let a = try #require(rows.first { $0.id == "a" })
         #expect(a.state == .error)
         #expect(a.task == "run task")
@@ -162,6 +163,25 @@ struct SessionRowTests {
         let c = try #require(rows.first { $0.id == "c" })
         #expect(c.session == nil)
         #expect(c.worktree == "cb-x")
+    }
+}
+
+/// The two sections of the sessions block and each computer's colour.
+struct MachineColorTests {
+    @Test func aComputerKeepsItsColourAndNeverTakesAStatesOne() {
+        let machines = [RemoteMachine(id: "air", name: "Air", host: "air"), RemoteMachine(id: "srv", name: "Server", host: "srv")]
+        #expect(MachineColor.color(for: "air", in: machines) == MachineColor.palette[0])
+        #expect(MachineColor.color(for: "srv", in: machines) == MachineColor.palette[1])
+        #expect(MachineColor.color(for: "gone", in: machines) == MachineColor.color(for: "gone", in: machines), "the same between calls and launches")
+        #expect(!MachineColor.palette.contains(.orange) && !MachineColor.palette.contains(.red) && !MachineColor.palette.contains(.green))
+    }
+
+    @Test func aRemoteRowKnowsItsComputer() throws {
+        let json: [String: Any] = ["session_id": "r1", "cwd": "/srv/app", "state": "running", "updated_at": Date.now.ISO8601Format()]
+        var session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: json))
+        session.machine = SessionMachine(id: "air", name: "MacBook Air", host: "air.local")
+        let row = try #require(SessionRow.rows(sessions: [SessionStore.Item(session: session, state: .running)], runs: []).first)
+        #expect(row.machineID == "air" && row.machine == "MacBook Air")
     }
 }
 

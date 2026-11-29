@@ -5,6 +5,7 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: other computers' sessions in a section of their own, a colour per computer, newest first (branch `feat/sessions-two-sections`); the plan for tasks on other computers (#718)
 - merged, not in a build: an agent started over SSH gets the login keychain unlocked first (#716; the live SSH check with the Air passed); a remote session's changed files and «stuck» (#714) — SSH part 2 complete; Codex and Copilot on another computer through the same hook (#712); how full a remote session's context is (#710); start Claude Code or Codex on another computer from the panel (#708); the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
@@ -23,6 +24,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — Sessions: the other computers in a section of their own, newest first (branch `feat/sessions-two-sections`)
+
+Done: on Oleh's «в общем списке… отличаться цветом, ну и сортировкой. Сортировка плавающая, последние сессии сверху», then «делились на два, одно на этом компьютере, и ниже… раздел с сессиями/задачами на других компьютерах», «Да, сделай сейчас». The sessions block shows this Mac's rows as before and, while a computer is added, a folding «На других компьютерах» below (`remoteSessionsCollapsed`): its own `+` (moved from the block's title), «ждут ответа: N» in orange even folded, a sub-heading per computer with its colour when there are several, «Сессий на других компьютерах сейчас нет.» when empty. `MachineColor`: teal, purple, pink, indigo, cyan, brown by the computer's place in Settings (never the states' orange, red, green), stable for one no longer listed; a 3-point strip at the row's left edge and the name tag in it. `SessionRow.machineID`. The order (`SessionRules.sorted` and `SessionRow.rows`, background runs included): waiting first (the oldest first), then by the last turn (`SessionRules.lastTurn`: the last prompt, else the start), newest on top — the agent's own steps don't move a row, so a button isn't swapped under the pointer (said to Oleh; a change to «any activity» is one line). 2 new strings in 13 languages.
+Checked: `scripts/check.sh` green (941 tests; new `aNewPromptFloatsUpTheAgentsStepsDont`, `MachineColorTests`; `waitingFirst` and `joinsRunsWithSessions` updated to the floating order). Live in a Debug build with the Air: this Mac's five rows newest first, «Недавно завершённые», then «На других компьютерах» with `+` and «ssh-test · Demi…ok Air» with a teal strip and name.
+Left: the colour is not changeable yet (the «Компьютеры» window of the plan). A long computer name is cut in the row («Demi…ok Air»).
 
 ## 2026-11-29 — SSH checked live with the MacBook Air; the keychain over SSH (branch `fix/ssh-keychain-unlock`)
 

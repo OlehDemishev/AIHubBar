@@ -17,6 +17,11 @@ struct SessionRow: Identifiable, Equatable {
     var machine: String?
     /// A remote session's changed files, read there by its helper.
     var remoteChanges: SessionChanges?
+    /// The other computer's id (`RemoteMachine.id`): its colour and its group in «На других компьютерах».
+    var machineID: String?
+
+    /// When the person last gave this row work: the session's last turn, or a background run's start.
+    var lastTurn: Date { session.map(SessionRules.lastTurn) ?? startedAt ?? .distantPast }
 
     /// Sessions from hooks, joined with background runs by id; runs without a session file (hooks off) are added.
     static func rows(sessions: [SessionStore.Item], runs: [BackgroundRun], now: Date = .now) -> [SessionRow] {
@@ -33,7 +38,7 @@ struct SessionRow: Identifiable, Equatable {
                 state: run.map { $0.state == .running ? item.state : $0.state.sessionState } ?? item.state,
                 context: item.context,
                 message: item.state == .waiting ? s.message : run?.summary,
-                session: s, run: run, machine: s.machine?.name, remoteChanges: item.remoteChanges
+                session: s, run: run, machine: s.machine?.name, remoteChanges: item.remoteChanges, machineID: s.machine?.id
             )
         }
         let shown = Set(rows.map(\.id) + rows.compactMap { $0.run?.id })
@@ -47,10 +52,12 @@ struct SessionRow: Identifiable, Equatable {
                 state: run.state.sessionState, context: nil, message: run.summary, session: nil, run: run
             ))
         }
-        let order: [Session.State: Int] = [.waiting: 0, .running: 1, .error: 2, .done: 3, .unknown: 4, .ended: 5]
+        // The same floating order as the sessions (`SessionRules.sorted`), with the background runs in it.
         return rows.enumerated().sorted {
-            let (a, b) = (order[$0.element.state] ?? 9, order[$1.element.state] ?? 9)
-            return a != b ? a < b : $0.offset < $1.offset
+            let (a, b) = ($0.element, $1.element)
+            if (a.state == .waiting) != (b.state == .waiting) { return a.state == .waiting }
+            if a.state == .waiting { return $0.offset < $1.offset }
+            return a.lastTurn != b.lastTurn ? a.lastTurn > b.lastTurn : $0.offset < $1.offset
         }.map(\.element)
     }
 }
@@ -68,6 +75,8 @@ struct SessionsView: View {
     @Environment(RunStore.self) private var runs
     @Environment(BatchRunner.self) private var batches
     @Environment(RemoteMachines.self) private var remote
+    @Environment(AppSettings.self) private var settings
+    @AppStorage("remoteSessionsCollapsed") private var remoteCollapsed = false
     /// «Остановить все» was pressed once and waits for the second click, as a row's own stop does.
     @State private var confirmingStopAll = false
 
@@ -124,14 +133,13 @@ struct SessionsView: View {
                 Spacer(minLength: 0)
                 // One task has its own stop button in its row; this is for stopping several at once.
                 if runs.running.count >= 2 { stopAll }
-                if !remote.startable.isEmpty { startRemote }
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
 
             if !PanelBlock.collapsed(in: collapsedRaw).contains(.sessions) {
-                ForEach(rows) { row in
-                    SessionRowView(row: row, waitingRows: rows.filter { $0.state == .waiting }.map(\.id))
+                ForEach(localRows) { row in
+                    SessionRowView(row: row, waitingRows: waitingIDs)
                 }
                 // Waiting launches live here, with what is running: the menu bar counts them whatever else is shown.
                 ForEach(launcher.queued) { item in
@@ -165,9 +173,100 @@ struct SessionsView: View {
                         }
                     }
                 }
+                if showsRemoteSection { remoteSection }
             }
         }
         .padding(4)
+    }
+
+    // MARK: - On the other computers
+
+    private var localRows: [SessionRow] { rows.filter { $0.machineID == nil } }
+    private var remoteRows: [SessionRow] { rows.filter { $0.machineID != nil } }
+    private var waitingIDs: [String] { rows.filter { $0.state == .waiting }.map(\.id) }
+
+    /// There while a computer is added (or one still shows a session): nothing changes for one Mac alone.
+    private var showsRemoteSection: Bool { settings.remoteMachines.contains(where: \.isOn) || !remoteRows.isEmpty }
+
+    /// The computers with sessions, in Settings' order, each with its rows.
+    private var remoteGroups: [(machine: RemoteMachine?, id: String, rows: [SessionRow])] {
+        let byID = Dictionary(grouping: remoteRows) { $0.machineID ?? "" }
+        let known = settings.remoteMachines.compactMap { machine in byID[machine.id].map { (Optional(machine), machine.id, $0) } }
+        let others = byID.keys.filter { id in !settings.remoteMachines.contains { $0.id == id } }.sorted().map { (RemoteMachine?.none, $0, byID[$0] ?? []) }
+        return known + others
+    }
+
+    private var remoteSection: some View {
+        let waitingThere = remoteRows.filter { $0.state == .waiting }.count
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Button {
+                    withAnimation(panelCalm ? nil : .snappy(duration: 0.2)) { remoteCollapsed.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.right")
+                            .rotationEffect(.degrees(remoteCollapsed ? 0 : 90))
+                            .flipsForRightToLeftLayoutDirection(true)
+                        Text("На других компьютерах")
+                        if remoteCollapsed, !remoteRows.isEmpty {
+                            Text(verbatim: "\(remoteRows.count)").monospacedDigit()
+                        }
+                    }
+                    .scaledFont(.caption, weight: .medium)
+                    .foregroundStyle(.secondary)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if waitingThere > 0 {
+                    Text("ждут ответа: \(waitingThere)")
+                        .scaledFont(.caption, weight: .medium)
+                        .foregroundStyle(.orange)
+                }
+                Spacer(minLength: 0)
+                if !remote.startable.isEmpty { startRemote }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 2)
+            if !remoteCollapsed {
+                if remoteRows.isEmpty {
+                    Text("Сессий на других компьютерах сейчас нет.")
+                        .scaledFont(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                }
+                let groups = remoteGroups
+                ForEach(groups, id: \.id) { group in
+                    if groups.count > 1 {
+                        HStack(spacing: 5) {
+                            Circle().fill(MachineColor.color(for: group.id, in: settings.remoteMachines)).frame(width: 7, height: 7)
+                            Text(verbatim: group.machine.map { $0.name.isEmpty ? $0.host : $0.name } ?? group.rows.first?.machine ?? "")
+                            Text(verbatim: "· \(group.rows.count)").monospacedDigit()
+                        }
+                        .scaledFont(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.top, 2)
+                    }
+                    ForEach(group.rows) { row in
+                        SessionRowView(row: row, waitingRows: waitingIDs,
+                                       machineColor: MachineColor.color(for: group.id, in: settings.remoteMachines))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Each other computer's colour in the panel: picked by its place in Settings, never orange, red or green (the
+/// states' colours), the same for a computer while the list doesn't change.
+enum MachineColor {
+    static let palette: [Color] = [.teal, .purple, .pink, .indigo, .cyan, .brown]
+
+    static func color(for id: String, in machines: [RemoteMachine]) -> Color {
+        // A computer no longer in Settings: a colour from its id that stays the same between launches.
+        let index = machines.firstIndex { $0.id == id } ?? id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
+        return palette[index % palette.count]
     }
 }
 
@@ -322,6 +421,8 @@ private struct SessionRowView: View {
     let row: SessionRow
     /// The rows that may show buttons, in order: when this changes, this row may have moved.
     var waitingRows: [String] = []
+    /// The other computer's colour: a strip at the row's left edge and its name tag.
+    var machineColor: Color?
 
     @Environment(RunStore.self) private var runs
     @Environment(SessionStore.self) private var sessions
@@ -380,7 +481,7 @@ private struct SessionRowView: View {
                 if let machine = row.machine {
                     Label(machine, systemImage: "network")
                         .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(machineColor ?? .secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .frame(maxWidth: 96, alignment: .leading)
@@ -477,6 +578,11 @@ private struct SessionRowView: View {
             RoundedRectangle(cornerRadius: 7)
                 .fill(row.state == .waiting ? Color.orange.opacity(0.14) : Color.primary.opacity(isHovered ? 0.06 : 0))
         )
+        .overlay(alignment: .leading) {
+            if let machineColor {
+                Capsule().fill(machineColor).frame(width: 3).padding(.vertical, 3)
+            }
+        }
         // The whole row opens the session (or a background run's log), not only the icon on hover.
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
