@@ -219230,233 +219230,464 @@
         }
       }
     },
-    "«Каталог скиллов…» в меню значка показывает скиллы и плагины Claude Code, Codex, Cursor и Gemini CLI с оценкой безопасности.": {
+    "«Каталог скиллов» берёт скиллы из репозиториев GitHub: «Источники» скачивают и проверяют их, «Где искать источники» подсказывает, что добавить.": {
       "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعرض «Skills Catalog…» في قائمة الأيقونة مهارات Claude Code وCodex وCursor وGemini CLI وإضافاتها مع تقييم لأمانها."
+            "value": "يأخذ «Skills Catalog» المهارات من مستودعات GitHub: تنزّلها «Sources» وتفحصها، وتقترح «Where to find sources» ما يمكن إضافته."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Skill-Katalog…“ im Menü des Symbols zeigt die Skills und Plugins von Claude Code, Codex, Cursor und Gemini CLI mit einer Sicherheitsbewertung."
+            "value": "Der „Skill-Katalog“ holt Skills aus GitHub-Repositorys: „Quellen“ lädt und prüft sie, „Wo man Quellen findet“ schlägt vor, was sich lohnt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Skills Catalog…” in the icon’s menu shows the skills and plugins of Claude Code, Codex, Cursor and Gemini CLI with a safety verdict."
+            "value": "The Skills Catalog takes skills from GitHub repositories: “Sources” downloads and checks them, “Where to find sources” suggests what to add."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Skills Catalog…» en el menú del icono muestra las habilidades y los plugins de Claude Code, Codex, Cursor y Gemini CLI con una valoración de seguridad."
+            "value": "El «Skills Catalog» toma habilidades de repositorios de GitHub: «Sources» las descarga y revisa, y «Where to find sources» sugiere qué añadir."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Skills Catalog… » dans le menu de l’icône montre les skills et plugins de Claude Code, Codex, Cursor et Gemini CLI avec un avis de sécurité."
+            "value": "Le « Skills Catalog » prend des skills dans des dépôts GitHub : « Sources » les télécharge et les vérifie, « Where to find sources » suggère quoi ajouter."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Skills Catalog…” di menu ikon menampilkan skill dan plugin Claude Code, Codex, Cursor, dan Gemini CLI beserta penilaian keamanannya."
+            "value": "“Skills Catalog” mengambil skill dari repositori GitHub: “Sources” mengunduh dan memeriksanya, “Where to find sources” menyarankan apa yang bisa ditambahkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Skills Catalog…» nel menu dell’icona mostra skill e plugin di Claude Code, Codex, Cursor e Gemini CLI con una valutazione di sicurezza."
+            "value": "Lo «Skills Catalog» prende le skill dai repository GitHub: «Sources» le scarica e le controlla, «Where to find sources» suggerisce cosa aggiungere."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アイコンのメニューの「Skills Catalog…」で、Claude Code、Codex、Cursor、Gemini CLI のスキルとプラグインを安全性の判定付きで確認できます。"
+            "value": "「Skills Catalog」は GitHub のリポジトリからスキルを取り込みます。「Sources」がダウンロードして確認し、「Where to find sources」が追加候補を示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아이콘 메뉴의 “Skills Catalog…”에서 Claude Code, Codex, Cursor, Gemini CLI의 스킬과 플러그인을 안전성 판정과 함께 볼 수 있습니다."
+            "value": "“Skills Catalog”가 GitHub 저장소에서 스킬을 가져옵니다. “Sources”가 내려받아 검사하고, “Where to find sources”가 추가할 만한 곳을 알려 줍니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Skills Catalog…” w menu ikony pokazuje skille i wtyczki Claude Code, Codex, Cursor i Gemini CLI z oceną bezpieczeństwa."
+            "value": "„Skills Catalog” bierze skille z repozytoriów GitHub: „Sources” pobiera je i sprawdza, a „Where to find sources” podpowiada, co dodać."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Skills Catalog…” no menu do ícone mostra as skills e os plugins do Claude Code, Codex, Cursor e Gemini CLI com uma avaliação de segurança."
+            "value": "O “Skills Catalog” pega skills de repositórios do GitHub: “Sources” baixa e verifica, e “Where to find sources” sugere o que adicionar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Каталог скілів…» у меню значка показує скіли й плагіни Claude Code, Codex, Cursor і Gemini CLI з оцінкою безпеки."
+            "value": "«Каталог скілів» бере скіли з репозиторіїв GitHub: «Джерела» завантажують і перевіряють їх, «Де шукати джерела» підказує, що додати."
           }
         }
       }
     },
-    "Из карточки скилла его можно установить другому агенту, выключить, удалить и вернуть из журнала.": {
+    "Вход в GitHub в «Источниках» поднимает лимит с 60 до 5000 запросов в час.": {
       "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من بطاقة المهارة يمكن تثبيتها لوكيل آخر أو إيقافها أو حذفها أو استعادتها من السجل."
+            "value": "تسجيل الدخول إلى GitHub في «Sources» يرفع الحد من 60 إلى 5000 طلب في الساعة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf der Karte eines Skills lässt er sich für einen anderen Agenten installieren, ausschalten, löschen und aus dem Protokoll zurückholen."
+            "value": "Die Anmeldung bei GitHub in „Quellen“ hebt das Limit von 60 auf 5000 Anfragen pro Stunde."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From a skill’s card it can be installed for another agent, switched off, removed and put back from the journal."
+            "value": "Signing in to GitHub in “Sources” raises the limit from 60 to 5,000 requests an hour."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desde la ficha de una habilidad puedes instalarla para otro agente, desactivarla, eliminarla y recuperarla desde el registro."
+            "value": "Iniciar sesión en GitHub desde «Sources» sube el límite de 60 a 5000 solicitudes por hora."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Depuis la fiche d’un skill, on peut l’installer pour un autre agent, le désactiver, le supprimer et le rétablir depuis le journal."
+            "value": "Se connecter à GitHub dans « Sources » fait passer la limite de 60 à 5 000 requêtes par heure."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dari kartu skill, skill bisa dipasang untuk agen lain, dimatikan, dihapus, dan dikembalikan dari jurnal."
+            "value": "Masuk ke GitHub di “Sources” menaikkan batas dari 60 menjadi 5.000 permintaan per jam."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dalla scheda di una skill puoi installarla per un altro agente, disattivarla, rimuoverla e ripristinarla dal registro."
+            "value": "L’accesso a GitHub in «Sources» alza il limite da 60 a 5000 richieste all’ora."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキルのカードから、別のエージェントへのインストール、オフ、削除、履歴からの復元ができます。"
+            "value": "「Sources」で GitHub にサインインすると、上限が 1 時間 60 件から 5000 件に上がります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스킬 카드에서 다른 에이전트에 설치하고, 끄고, 삭제하고, 기록에서 되돌릴 수 있습니다."
+            "value": "“Sources”에서 GitHub에 로그인하면 한도가 시간당 60건에서 5,000건으로 늘어납니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z karty skilla można go zainstalować dla innego agenta, wyłączyć, usunąć i przywrócić z dziennika."
+            "value": "Logowanie do GitHub w „Sources” podnosi limit z 60 do 5000 zapytań na godzinę."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No cartão de uma skill dá para instalá-la para outro agente, desligá-la, removê-la e restaurá-la pelo histórico."
+            "value": "Entrar no GitHub em “Sources” aumenta o limite de 60 para 5.000 requisições por hora."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "З картки скіла його можна встановити іншому агенту, вимкнути, видалити й повернути з журналу."
+            "value": "Вхід у GitHub у «Джерелах» піднімає ліміт із 60 до 5000 запитів на годину."
           }
         }
       }
     },
-    "«Попросить Claude проверить…» в карточке отдаёт скилл модели на проверку: её оценка может быть только строже.": {
+    "«Найти по смыслу с AI» ищет скиллы по вашим словам, а описания и инструкции переводит ваша модель.": {
       "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يرسل «Ask Claude to review…» في البطاقة المهارة إلى النموذج لمراجعتها، ولا يمكن لتقييمه إلا أن يكون أشد."
+            "value": "يبحث «Find by meaning with AI» عن المهارات بكلماتك، ويترجم نموذجك الأوصاف والتعليمات."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Claude prüfen lassen…“ auf der Karte gibt den Skill einem Modell zur Prüfung; sein Urteil kann die Bewertung nur strenger machen."
+            "value": "„Mit KI nach Bedeutung suchen“ findet Skills nach Ihren Worten, Beschreibungen und Anweisungen übersetzt Ihr Modell."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Ask Claude to review…” on the card has a model check the skill; its verdict can only make the rating stricter."
+            "value": "“Find by meaning with AI” looks for skills in your own words, and your model translates descriptions and instructions."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Ask Claude to review…» en la ficha hace que un modelo revise la habilidad; su valoración solo puede ser más estricta."
+            "value": "«Find by meaning with AI» busca habilidades con tus propias palabras, y tu modelo traduce descripciones e instrucciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Ask Claude to review… » sur la fiche fait vérifier le skill par un modèle ; son avis ne peut que durcir la note."
+            "value": "« Find by meaning with AI » cherche des skills avec vos propres mots, et votre modèle traduit descriptions et instructions."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Ask Claude to review…” di kartu meminta model memeriksa skill; penilaiannya hanya bisa membuat hasil lebih ketat."
+            "value": "“Find by meaning with AI” mencari skill dengan kata-kata Anda sendiri, dan model Anda menerjemahkan deskripsi serta instruksi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Ask Claude to review…» sulla scheda fa controllare la skill a un modello; il suo giudizio può solo rendere la valutazione più severa."
+            "value": "«Find by meaning with AI» cerca le skill con le tue parole, e il tuo modello traduce descrizioni e istruzioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カードの「Ask Claude to review…」でスキルをモデルに確認させます。モデルの判定は評価を厳しくする方向にしか働きません。"
+            "value": "「Find by meaning with AI」で自分の言葉でスキルを探せます。説明と指示はあなたのモデルが翻訳します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카드의 “Ask Claude to review…”는 스킬을 모델에게 검토하게 합니다. 모델의 판정은 평가를 더 엄격하게만 바꿀 수 있습니다."
+            "value": "“Find by meaning with AI”로 내 말로 스킬을 찾을 수 있고, 설명과 지침은 내 모델이 번역합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Ask Claude to review…” na karcie daje skill do sprawdzenia modelowi; jego ocena może tylko zaostrzyć werdykt."
+            "value": "„Find by meaning with AI” szuka skilli Twoimi słowami, a opisy i instrukcje tłumaczy Twój model."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Ask Claude to review…” no cartão pede a um modelo que revise a skill; a avaliação dele só pode deixar o resultado mais rigoroso."
+            "value": "“Find by meaning with AI” procura skills com suas próprias palavras, e seu modelo traduz descrições e instruções."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Попросити Claude перевірити…» у картці віддає скіл моделі на перевірку: її оцінка може бути лише суворішою."
+            "value": "«Знайти за змістом з AI» шукає скіли за вашими словами, а описи й інструкції перекладає ваша модель."
+          }
+        }
+      }
+    },
+    "Кнопка «Скиллы» в карточке проекта подбирает скиллы под то, из чего он сделан.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زر «المهارات» في بطاقة المشروع يختار مهارات تناسب ما صُنع منه المشروع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Schaltfläche „Skills“ in der Projektkarte wählt Skills passend zum Aufbau des Projekts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Skills” button in a project's card picks skills for what the project is made of."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El botón «Skills» de la tarjeta del proyecto elige habilidades según de qué está hecho el proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bouton « Skills » de la fiche d’un projet choisit des skills selon ce dont le projet est fait."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tombol “Skill” di kartu proyek memilih skill sesuai bahan penyusun proyek."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pulsante «Skill» nella scheda di un progetto sceglie skill adatte a ciò di cui è fatto il progetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトのカードの「スキル」ボタンが、プロジェクトの構成に合うスキルを選びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 카드의 “스킬” 버튼이 프로젝트 구성에 맞는 스킬을 골라 줍니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przycisk „Skille” w karcie projektu dobiera skille do tego, z czego projekt jest zrobiony."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O botão “Skills” no cartão do projeto escolhe skills de acordo com o que o projeto usa."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка «Скіли» в картці проєкту підбирає скіли під те, з чого він зроблений."
+          }
+        }
+      }
+    },
+    "«Создать…» пишет скилл по вашему описанию, «Похожие…» находит скиллы, которые берутся за одни задачи.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكتب «Create…» مهارة من وصفك، ويجد «Similar…» المهارات التي تتولى المهام نفسها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Erstellen…“ schreibt einen Skill nach Ihrer Beschreibung, „Ähnliche…“ findet Skills, die dieselben Aufgaben übernehmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Create…” writes a skill from your description, “Similar…” finds skills that take on the same tasks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Create…» escribe una habilidad a partir de tu descripción, y «Similar…» encuentra habilidades que se ocupan de las mismas tareas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Create… » écrit un skill d’après votre description, « Similar… » trouve les skills qui prennent en charge les mêmes tâches."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Create…” menulis skill dari deskripsi Anda, “Similar…” menemukan skill yang mengerjakan tugas yang sama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Create…» scrive una skill dalla tua descrizione, «Similar…» trova le skill che si occupano degli stessi compiti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Create…」が説明からスキルを書き、「Similar…」が同じ仕事を引き受けるスキルを見つけます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Create…”는 설명대로 스킬을 쓰고, “Similar…”는 같은 일을 맡는 스킬을 찾습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Create…” pisze skill według Twojego opisu, a „Similar…” znajduje skille, które biorą się za te same zadania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Create…” escreve uma skill a partir da sua descrição, e “Similar…” encontra skills que cuidam das mesmas tarefas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Створити…» пише скіл за вашим описом, «Схожі…» знаходить скіли, що беруться за ті самі завдання."
+          }
+        }
+      }
+    },
+    "«Порядок» показывает, сколько контекста скиллы занимают в каждой сессии и какие не вызывались 30 дней.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض «Order» مقدار السياق الذي تشغله المهارات في كل جلسة وأيها لم يُستخدم منذ 30 يومًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ordnung“ zeigt, wie viel Kontext Skills in jeder Sitzung belegen und welche 30 Tage nicht genutzt wurden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Order” shows how much context skills take in every session and which ones weren't used for 30 days."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Order» muestra cuánto contexto ocupan las habilidades en cada sesión y cuáles no se usaron en 30 días."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Order » montre combien de contexte les skills occupent dans chaque session et lesquels n’ont pas servi depuis 30 jours."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Order” menunjukkan berapa banyak konteks yang dipakai skill di setiap sesi dan mana yang tidak dipakai 30 hari."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Order» mostra quanto contesto occupano le skill in ogni sessione e quali non sono state usate da 30 giorni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Order」は、各セッションでスキルが占めるコンテキストの量と、30 日間使われていないスキルを示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Order”는 세션마다 스킬이 차지하는 컨텍스트와 30일 동안 쓰이지 않은 스킬을 보여 줍니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Order” pokazuje, ile kontekstu skille zajmują w każdej sesji i których nie użyto przez 30 dni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Order” mostra quanto contexto as skills ocupam em cada sessão e quais não foram usadas em 30 dias."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Порядок» показує, скільки контексту скіли займають у кожній сесії і які не викликалися 30 днів."
           }
         }
       }
