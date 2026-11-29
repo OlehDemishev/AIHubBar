@@ -9,6 +9,17 @@ private func tempHome() throws -> URL {
 }
 
 struct RemoteMachineTests {
+    @Test func aComputerInTheNetworkIsNewUntilItIsAdded() {
+        let added = [RemoteMachine(id: "a", name: "Demishev’s MacBook Air", host: "oleh@Demishevs-MacBook-Air.local")]
+        let found = [SSHDiscovery.Found(name: "Demishev’s MacBook Air", host: "Demishevs-MacBook-Air.local"),
+                     SSHDiscovery.Found(name: "Studio", host: "Studio.local."),
+                     SSHDiscovery.Found(name: "Not resolved yet", host: nil),
+                     SSHDiscovery.Found(name: "Renamed Air", host: "demishevs-macbook-air.local")]
+        #expect(NewComputerHint.unknown(found, machines: added).map(\.name) == ["Studio"],
+                "added ones by address (any case, user@ or not) or name; unresolved ones wait")
+        #expect(NewComputerHint.unknown(found, machines: []).count == 3)
+    }
+
     @Test func aComputersColourIsItsPlaceUntilOneIsPicked() throws {
         var machines = [RemoteMachine(id: "a", name: "Air", host: "air"), RemoteMachine(id: "b", name: "Mini", host: "mini")]
         #expect(MachineColor.index(for: "a", in: machines) == 0 && MachineColor.index(for: "b", in: machines) == 1)
@@ -638,6 +649,7 @@ extension RemoteScriptTests {
         let done = try #require(finished)
         #expect(done.state == .succeeded && done.summary == "done: fix it" && done.cost == 0.12 && done.branch == "aihubbar/run1abcd")
         #expect(done.task == "fix it" && done.project == "app")
+        #expect(done.workdir?.hasSuffix(".claude/worktrees/aihubbar-run1abcd") == true, "where its session resumes")
         let log = try await h.python([RemoteScript.helperPath, "run-log", "run1abcd", "0"], environment: env)
         #expect(log.stdoutText.contains("token seen") && log.stdoutText.contains("done: fix it"), "the token reaches the run, the log comes back")
 

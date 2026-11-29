@@ -302,6 +302,7 @@ struct RemoteRunRow: View {
     var inCard = false
     @Environment(RemoteMachines.self) private var remote
     @Environment(ProjectStore.self) private var store
+    @Environment(AppSettings.self) private var settings
     @Environment(\.openWindow) private var openWindow
     @State private var isHovered = false
     @State private var confirmingStop = false
@@ -449,6 +450,9 @@ struct RemoteRunRow: View {
                 Button("Забрать ветку в «\(local.name)»", action: fetch)
             }
             Button("Открыть журнал", action: openLog)
+            if run.state != .running, !run.tidied, let folder = run.workdir, let machine = settings.remoteMachines.first(where: { $0.id == machineID }) {
+                Button("Продолжить в Терминале") { SessionActions.continueRun(run.id, on: machine, folder: folder) }
+            }
             if canTidy {
                 // Taken (or nothing to take): removed at once; untaken changes: asked in the row first.
                 let untaken = run.pending && remote.fetched[run.id].map { if case .done = $0 { false } else { true } } ?? true

@@ -212,9 +212,11 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         /// Format 12: it changed something that was never fetched; the worktree there goes at `expires`.
         var pending = false
         var expires: Date?
+        /// Format 15: the folder the run worked in (its worktree), while it is there — its session resumes there.
+        var workdir: String?
         var project: String { (folder as NSString).lastPathComponent }
 
-        private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, task, tidied, pending, expires, logSize = "log_size" }
+        private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, task, tidied, pending, expires, workdir, logSize = "log_size" }
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -235,6 +237,7 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             tidied = (try? c.decodeIfPresent(Bool.self, forKey: .tidied)).flatMap { $0 } ?? false
             pending = (try? c.decodeIfPresent(Bool.self, forKey: .pending)).flatMap { $0 } ?? false
             expires = (try? c.decodeIfPresent(Double.self, forKey: .expires)).flatMap { $0 }.map(Date.init(timeIntervalSince1970:))
+            workdir = (try? c.decodeIfPresent(String.self, forKey: .workdir)).flatMap { $0 }.flatMap { $0.hasPrefix("/") ? $0 : nil }
         }
     }
 

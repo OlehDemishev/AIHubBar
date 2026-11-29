@@ -346,6 +346,63 @@
       "title" : "Agentensitzungen"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Die Sitzungen jenes Computers stehen im Block „Agent-Sitzungen“ unter „Auf anderen Computern“, jeder Computer in eigener Farbe. „Erlauben“ und „Ablehnen“ gelten auch für sie; „+“ startet dort eine neue Sitzung im Terminal per ssh.",
+              "name" : "Sitzungen dort"
+            },
+            {
+              "detail" : "Claude Code ohne Fenster, mit denselben Rechten wie Hintergrundaufgaben hier: Git, Builds, Tests, kein Push nach main. Jede in eigenem Branch und eigener Arbeitskopie; das Ergebnis kommt als Mitteilung hierher und, falls aktiviert, in Telegram.",
+              "name" : "Hintergrundaufgaben dort"
+            },
+            {
+              "detail" : "Wenn das Projekt dort fehlt: „Von diesem Mac übertragen“ – jener Computer lädt es von GitHub, ohne Zugriff kommt es von hier mit allen Branches. Nicht Committetes bleibt hier.",
+              "name" : "Das Projekt dorthin"
+            },
+            {
+              "detail" : "Was das Projekt dort braucht (npm ci, pod install …) – als Liste mit der Taste „Installieren“; fehlende Programme – mit ihrem Installationsbefehl. Konfigurationsdateien (.env und ähnliche) werden einzeln markiert und gemerkt.",
+              "name" : "Vor der Arbeit"
+            },
+            {
+              "detail" : "„Branch holen“ in der Zeile der Aufgabe bringt ihren Branch ins selbe Projekt hier; „Protokoll öffnen“ – die Schritte der Aufgabe; „Im Terminal fortsetzen“ – dasselbe Gespräch mit Claude dort.",
+              "name" : "Das Ergebnis"
+            },
+            {
+              "detail" : "Die Arbeitskopie einer Aufgabe dort wird von selbst aufgeräumt: sobald ihr Branch geholt ist, nach 10 Minuten, wenn die Aufgabe nichts geändert hat, und nach 7 Tagen, wenn die Änderungen nicht geholt wurden – mit einer Warnung einen Tag vorher.",
+              "name" : "Aufräumen"
+            },
+            {
+              "detail" : "Eine Karte pro Computer: Verbindung, Agenten, Projekte, Aufgaben, „Neue Sitzung“, „Hintergrundaufgabe …“, „Projekt übertragen“, Farbe. Öffnet sich über das Menü „Mehr“ im Panel und über die Einstellungen.",
+              "name" : "Fenster „Computer“"
+            },
+            {
+              "detail" : "Der MCP-Server von AI Hub Bar gibt Claude list_computers, run_task und task_status: „mach das auf dem Air“ – und Claude fragt Sie vor dem Start. In Telegram – /run Air Projekt was zu tun ist.",
+              "name" : "Aus Claude und Telegram"
+            },
+            {
+              "detail" : "Nur ssh mit Ihren Schlüsseln; AI Hub Bar speichert kein Passwort. Der Schlüssel von AI Hub Bar dort, falls gewählt, startet nur den Helfer von AI Hub Bar. Das Claude-Token für Hintergrundaufgaben liegt nur auf jenem Computer.",
+              "name" : "Sicherheit"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Was es kann"
+        }
+      ],
+      "steps" : [
+        "Aktivieren Sie auf jenem Mac „Entfernte Anmeldung“: Systemeinstellungen → „Allgemein“ → „Teilen“.",
+        "Hier: Einstellungen → „Agent-Sitzungen“ → „Computer hinzufügen …“ – der Assistent findet ihn im Netzwerk und verbindet ihn.",
+        "Für Hintergrundaufgaben dort klicken Sie auf „Hintergrundaufgaben erlauben …“ und fügen das Token ein, das Claude anzeigt.",
+        "Eine Aufgabe dorthin – aus „Schnellanfrage“ („Ausführen auf“), dem Fenster „Computer“ oder einem Claude-Chat über MCP."
+      ],
+      "summary" : "Ein anderer Mac oder Server per SSH: seine Sitzungen neben Ihren, und Aufgaben können dorthin gehen – er arbeitet, dieser Mac bleibt frei.",
+      "title" : "Andere Computer"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Ein MCP-Server nur zum Lesen: Ein Agent fragt Limits, Sitzungen und Hintergrundaufgaben selbst ab. Mit Claude Code verbinden: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (der Pfad ist der Ort der App).",
+              "detail" : "Ein MCP-Server: Ein Agent fragt selbst Limits, Sitzungen und Hintergrundaufgaben ab und kann auf anderen Computern eine Aufgabe starten (run_task – mit Ihrer Zustimmung). Zu Claude Code hinzufügen: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (der Pfad ist, wo die App liegt).",
               "name" : "--mcp"
             },
             {

@@ -4,7 +4,7 @@ import SwiftUI
 /// Texts that were already in the old help and are still true keep their wording, so their translations stay.
 enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     case start, menuBar, panel, modules
-    case limits, sessions, services
+    case limits, sessions, computers, services
     case projects, calendar, reports
     case notch, layout, utilities
     case alerts, commandLine
@@ -14,7 +14,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     /// The sidebar sections, in order.
     static let groups: [(title: String, topics: [HelpTopic])] = [
         (String(localized: "Основы"), [.start, .menuBar, .panel, .modules]),
-        ("AI", [.limits, .sessions, .services]),
+        ("AI", [.limits, .sessions, .computers, .services]),
         (String(localized: "Работа"), [.projects, .calendar, .reports]),
         ("Mac", [.notch, .layout, .utilities]),
         (String(localized: "Ещё"), [.alerts, .commandLine]),
@@ -28,6 +28,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .modules: String(localized: "Модули и профили")
         case .limits: ModuleKind.limits.title
         case .sessions: ModuleKind.sessions.title
+        case .computers: String(localized: "Другие компьютеры")
         case .services: String(localized: "Сервисы AI")
         case .projects: String(localized: "Проекты")
         case .calendar: String(localized: "Ближайшее и календарь")
@@ -48,6 +49,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .modules: "square.grid.2x2"
         case .limits: ModuleKind.limits.symbol
         case .sessions: ModuleKind.sessions.symbol
+        case .computers: "desktopcomputer"
         case .services: "cpu"
         case .projects: "folder"
         case .calendar: "calendar"
@@ -63,14 +65,14 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     var tint: Color {
         switch self {
         case .start, .menuBar, .panel, .modules: .blue
-        case .limits, .sessions, .services: ModuleGroup.ai.tint
+        case .limits, .sessions, .computers, .services: ModuleGroup.ai.tint
         case .projects, .calendar, .reports: ModuleGroup.work.tint
         case .notch, .layout, .utilities: ModuleGroup.mac.tint
         case .alerts, .commandLine: .gray
         }
     }
 
-    var isBeta: Bool { false }
+    var isBeta: Bool { self == .computers }
 
     /// One or two sentences under the title.
     var summary: String {
@@ -81,6 +83,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .modules: String(localized: "Модуль — одна возможность AI Hub Bar. Профиль решает, какие модули видны в панели и в каком порядке.")
         case .limits: String(localized: "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.")
         case .sessions: String(localized: "Все сессии Claude Code на этом Mac: что делают, кто ждёт ответа, фоновые задачи и очередь.")
+        case .computers: String(localized: "Другой Mac или сервер по SSH: его сессии рядом с вашими, а задачи можно отправить туда — он работает, этот Mac свободен.")
         case .services: String(localized: "Агенты и модели, которые AI Hub Bar находит и запускает: Claude Code, Codex, Gemini, Copilot, Cursor и модели по API.")
         case .projects: String(localized: "Проекты профиля: git-репозитории или папки с работой — состояние, PR, этапы и команды для AI.")
         case .calendar: String(localized: "Дедлайны и публикации из карточек проектов и контент-плана — на неделю вперёд и в окне «Календарь».")
@@ -118,6 +121,11 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .sessions:
             [String(localized: "Включите отслеживание на странице «Сессии агентов»."),
              String(localized: "Отвечайте на запросы разрешений прямо из уведомления или строки сессии.")]
+        case .computers:
+            [String(localized: "На том Mac включите «Удалённый вход»: Системные настройки → «Основные» → «Общий доступ»."),
+             String(localized: "Здесь: Настройки → «Сессии агентов» → «Добавить компьютер…» — мастер найдёт его в сети и подключит."),
+             String(localized: "Для фоновых задач там нажмите «Разрешить фоновые задачи…» и вставьте токен, который покажет Claude."),
+             String(localized: "Задачу туда — из «Быстрого запроса» («Где выполнить»), окна «Компьютеры» или из чата Claude через MCP.")]
         case .services:
             [String(localized: "Настройки → «Сервисы AI»: зелёная точка — сервис найден или настроен.")]
         case .projects:
@@ -209,6 +217,18 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact(String(localized: "Codex и Copilot"), String(localized: "Их сессии тоже показывают «работает / ждёт / готово», если на их странице в «Сервисах AI» установлен hook AI Hub Bar. Codex запускает новый hook только после проверки: в codex введите /hooks и доверьте его. Без hook — только недавние беседы, без состояния."), symbol: "person.2"),
                 HelpFact(String(localized: "Недавно завершённые"), String(localized: "Сессии, которые недавно закончились, сложены под этой строкой — их можно продолжить."), symbol: "clock.arrow.circlepath"),
             ])]
+        case .computers:
+            [HelpSection(facts: [
+                HelpFact(String(localized: "Сессии там"), String(localized: "Сессии того компьютера — в блоке «Сессии агентов», в разделе «На других компьютерах», каждый компьютер своим цветом. «Разрешить» и «Отклонить» работают и для них; «+» начинает там новую сессию в Терминале по ssh."), symbol: "list.bullet"),
+                HelpFact(String(localized: "Фоновые задачи там"), String(localized: "Claude Code без окна, с теми же правами, что фоновые задачи здесь: git, сборки, тесты, без push в main. Каждая — в своей ветке и рабочей копии; итог приходит уведомлением сюда и, если включено, в Telegram."), symbol: "moon.zzz"),
+                HelpFact(String(localized: "Проект туда"), String(localized: "Если проекта там нет, «Перенести с этого Mac»: тот компьютер скачает его с GitHub, а без доступа проект придёт отсюда со всеми ветками. Незакоммиченное остаётся здесь."), symbol: "shippingbox"),
+                HelpFact(String(localized: "Перед работой"), String(localized: "Что проекту нужно там (npm ci, pod install…) — списком с кнопкой «Установить»; недостающие программы — с командой установки. Файлы с настройками (.env и подобные) отмечаются по одному и запоминаются."), symbol: "wrench.and.screwdriver"),
+                HelpFact(String(localized: "Результат"), String(localized: "«Забрать ветку» в строке задачи приносит её ветку в тот же проект здесь; «Открыть журнал» — шаги задачи; «Продолжить в Терминале» — тот же разговор с Claude там."), symbol: "arrow.down.circle"),
+                HelpFact(String(localized: "Уборка"), String(localized: "Рабочая копия задачи там убирается сама: когда ветку забрали, через 10 минут, если задача ничего не изменила, и через 7 дней, если изменения не забрали — с предупреждением за день."), symbol: "trash"),
+                HelpFact(String(localized: "Окно «Компьютеры»"), String(localized: "Карточка на каждый компьютер: связь, агенты, проекты, задачи, «Новая сессия», «Фоновая задача…», «Перенести проект», цвет. Открывается из меню «Ещё» в панели и из Настроек."), symbol: "desktopcomputer"),
+                HelpFact(String(localized: "Из Claude и Telegram"), String(localized: "MCP-сервер AI Hub Bar даёт Claude list_computers, run_task и task_status: «сделай это на Air» — и Claude спросит вас перед запуском. В Telegram — /run Air проект что сделать."), symbol: "bubble.left.and.text.bubble.right"),
+                HelpFact(String(localized: "Безопасность"), String(localized: "Только ssh с вашими ключами; пароль AI Hub Bar не хранит. Ключ AI Hub Bar там, если вы его выбрали, запускает только помощник AI Hub Bar. Токен Claude для фоновых задач лежит только на том компьютере."), symbol: "lock"),
+            ])]
         case .services:
             [HelpSection(facts: [
                 HelpFact(String(localized: "Агенты"), String(localized: "Codex CLI, Gemini CLI, Antigravity, Copilot CLI, Cursor CLI — AI Hub Bar находит установленные (Настройки → «Сервисы AI») и открывает их в Терминале в папке проекта: «Открыть в…» в блоке Claude у проекта. Вход у каждого свой."), symbol: "terminal"),
@@ -297,7 +317,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact("--usage · --token-usage", String(localized: "Лимиты подписки; расход по проектам.")),
                 HelpFact("--services · --services limits", String(localized: "Найденные агенты и ключи; лимиты других AI.")),
                 HelpFact("--app-command help|settings|assistant|usage-history|economics|quick-prompt", String(localized: "Открыть окно в запущенном приложении.")),
-                HelpFact("--mcp", String(localized: "MCP-сервер только для чтения: агент сам спрашивает лимиты, сессии и фоновые задачи. Подключить к Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (путь — где лежит приложение).")),
+                HelpFact("--mcp", String(localized: "MCP-сервер: агент сам спрашивает лимиты, сессии и фоновые задачи, а на других компьютерах может запустить задачу (run_task — с вашего согласия). Подключить к Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (путь — где лежит приложение).")),
                 HelpFact(String(localized: "--export-settings <файл.claudepult>"), String(localized: "Сохранить все настройки в файл.")),
             ], monospaced: true)]
         }
@@ -312,6 +332,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .modules: .show
         case .limits: .module(.limits)
         case .sessions: .module(.sessions)
+        case .computers: .module(.sessions)
         case .services: .service(.claude)
         case .projects: .modes
         case .calendar: .module(.upcoming)

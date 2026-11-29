@@ -346,6 +346,63 @@
       "title" : "Sesiones de agentes"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Las sesiones de ese ordenador están en el bloque «Sesiones de agentes», en «En otros ordenadores», cada ordenador con su color. «Permitir» y «Rechazar» también funcionan para ellas; «+» inicia allí una nueva sesión en Terminal por ssh.",
+              "name" : "Sesiones allí"
+            },
+            {
+              "detail" : "Claude Code sin ventana, con los mismos permisos que las tareas en segundo plano aquí: git, compilaciones, pruebas, sin push a main. Cada una en su propia rama y copia de trabajo; el resultado llega aquí como notificación y, si está activado, a Telegram.",
+              "name" : "Tareas en segundo plano allí"
+            },
+            {
+              "detail" : "Si el proyecto no está allí, «Llevar desde este Mac»: ese ordenador lo descarga de GitHub y, sin acceso, el proyecto llega desde aquí con todas sus ramas. Lo que no tiene commit se queda aquí.",
+              "name" : "El proyecto allí"
+            },
+            {
+              "detail" : "Lo que el proyecto necesita allí (npm ci, pod install…), en una lista con el botón «Instalar»; los programas que faltan, con su comando de instalación. Los archivos de configuración (.env y similares) se marcan uno a uno y se recuerdan.",
+              "name" : "Antes de trabajar"
+            },
+            {
+              "detail" : "«Traer la rama» en la fila de la tarea trae su rama al mismo proyecto aquí; «Abrir el registro», los pasos de la tarea; «Continuar en Terminal», la misma conversación con Claude allí.",
+              "name" : "El resultado"
+            },
+            {
+              "detail" : "La copia de trabajo de una tarea allí se retira sola: cuando se trae su rama, a los 10 minutos si la tarea no cambió nada y a los 7 días si no se trajeron los cambios, con aviso un día antes.",
+              "name" : "Limpieza"
+            },
+            {
+              "detail" : "Una tarjeta por ordenador: conexión, agentes, proyectos, tareas, «Nueva sesión», «Tarea en segundo plano…», «Llevar un proyecto», color. Se abre desde el menú «Más» del panel y desde Ajustes.",
+              "name" : "Ventana «Ordenadores»"
+            },
+            {
+              "detail" : "El servidor MCP de AI Hub Bar da a Claude list_computers, run_task y task_status: «haz esto en el Air», y Claude te pregunta antes de empezar. En Telegram: /run Air proyecto qué hacer.",
+              "name" : "Desde Claude y Telegram"
+            },
+            {
+              "detail" : "Solo ssh con tus claves; AI Hub Bar no guarda contraseñas. La clave de AI Hub Bar allí, si la elegiste, solo ejecuta el asistente de AI Hub Bar. El token de Claude para tareas en segundo plano está solo en ese ordenador.",
+              "name" : "Seguridad"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Qué hace"
+        }
+      ],
+      "steps" : [
+        "En ese Mac, activa «Sesión remota»: Ajustes del Sistema → «General» → «Compartir».",
+        "Aquí: Ajustes → «Sesiones de agentes» → «Añadir ordenador…»: el asistente lo encuentra en la red y lo conecta.",
+        "Para tareas en segundo plano allí, pulsa «Permitir tareas en segundo plano…» y pega el token que muestre Claude.",
+        "Envía una tarea allí desde «Petición rápida» («Ejecutar en»), la ventana «Ordenadores» o un chat de Claude mediante MCP."
+      ],
+      "summary" : "Otro Mac o servidor por SSH: sus sesiones junto a las tuyas, y puedes enviarle tareas: él trabaja y este Mac queda libre.",
+      "title" : "Otros ordenadores"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Un servidor MCP de solo lectura: un agente pregunta por sí mismo los límites, las sesiones y las tareas en segundo plano. Conectar a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (la ruta es donde está la app).",
+              "detail" : "Un servidor MCP: el agente consulta por sí mismo límites, sesiones y tareas en segundo plano, y puede iniciar una tarea en otros ordenadores (run_task, con tu permiso). Añadirlo a Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (la ruta es donde está la app).",
               "name" : "--mcp"
             },
             {
