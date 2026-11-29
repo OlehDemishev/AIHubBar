@@ -207578,6 +207578,158 @@
           }
         }
       }
+    },
+    "Выполните на том компьютере в Терминале одну из команд — установщиком Claude Code или через npm, как он был установлен, — и проверьте снова:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On that computer, run one of these commands in Terminal — with Claude Code’s installer or with npm, the way it was installed — and check again:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führen Sie auf jenem Computer im Terminal einen dieser Befehle aus — mit dem Installer von Claude Code oder mit npm, je nachdem, wie es installiert wurde — und prüfen Sie erneut:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ese ordenador, ejecuta en Terminal uno de estos comandos —con el instalador de Claude Code o con npm, según cómo se instaló— y vuelve a comprobar:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur cet ordinateur, lancez dans le Terminal l’une de ces commandes — avec l’installateur de Claude Code ou avec npm, selon la façon dont il a été installé — puis vérifiez à nouveau :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel computer esegui nel Terminale uno di questi comandi — con l’installer di Claude Code o con npm, a seconda di come è stato installato — e controlla di nuovo:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naquele computador, execute no Terminal um destes comandos — com o instalador do Claude Code ou com o npm, conforme foi instalado — e verifique de novo:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze uruchom w Terminalu jedno z tych poleceń — instalatorem Claude Code albo przez npm, zależnie od tego, jak był zainstalowany — i sprawdź ponownie:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері виконайте в Терміналі одну з команд — інсталятором Claude Code або через npm, як його встановлювали, — і перевірте знову:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータのターミナルで、次のどちらかのコマンドを実行してから(Claude Code のインストーラか npm、インストールした方法に合わせて)、もう一度チェックしてください:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 터미널에서 다음 명령 중 하나를 실행한 뒤(설치했던 방식에 맞게 Claude Code 설치 프로그램 또는 npm) 다시 확인하세요:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer itu, jalankan salah satu perintah ini di Terminal — dengan installer Claude Code atau npm, sesuai cara memasangnya — lalu periksa lagi:"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على ذلك الحاسوب، شغّل في الطرفية أحد هذين الأمرين — بمثبّت Claude Code أو عبر npm، بحسب طريقة تثبيته — ثم تحقّق مجددًا:"
+          }
+        }
+      }
+    },
+    "Установлен не полностью: %@ есть, но не запускается. Установите Claude Code там заново и проверьте снова.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not fully installed: %@ is there but doesn’t run. Install Claude Code there again and check again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht vollständig installiert: %@ ist vorhanden, startet aber nicht. Installieren Sie Claude Code dort neu und prüfen Sie erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalación incompleta: %@ está, pero no se ejecuta. Vuelve a instalar Claude Code allí y comprueba de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation incomplète : %@ est là mais ne se lance pas. Réinstallez Claude Code là-bas et vérifiez à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installazione incompleta: %@ c’è ma non si avvia. Reinstalla Claude Code lì e controlla di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalação incompleta: %@ existe, mas não executa. Instale o Claude Code de novo lá e verifique outra vez."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niepełna instalacja: %@ jest, ale się nie uruchamia. Zainstaluj tam Claude Code ponownie i sprawdź jeszcze raz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлено не повністю: %@ є, але не запускається. Установіть Claude Code там знову й перевірте ще раз."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールが不完全です: %@ はありますが起動しません。そこで Claude Code を入れ直して、もう一度チェックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치가 완전하지 않습니다: %@ 파일은 있지만 실행되지 않습니다. 그곳에 Claude Code를 다시 설치하고 다시 확인하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum terpasang penuh: %@ ada, tetapi tidak bisa dijalankan. Pasang ulang Claude Code di sana lalu periksa lagi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التثبيت غير مكتمل: %@ موجود لكنه لا يعمل. أعد تثبيت Claude Code هناك ثم تحقّق مجددًا."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

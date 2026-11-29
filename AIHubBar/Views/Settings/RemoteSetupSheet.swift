@@ -179,6 +179,17 @@ struct RemoteSetupSheet: View {
             }
         case let .hostKey(command):
             GroupBox { CopyableCommand(text: command).frame(maxWidth: .infinity, alignment: .leading) }
+        case .reinstallClaude:
+            GroupBox {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Выполните на том компьютере в Терминале одну из команд — установщиком Claude Code или через npm, как он был установлен, — и проверьте снова:")
+                        .fixedSize(horizontal: false, vertical: true)
+                    CopyableCommand(text: "curl -fsSL https://claude.ai/install.sh | bash")
+                    CopyableCommand(text: "npm install -g @anthropic-ai/claude-code")
+                }
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

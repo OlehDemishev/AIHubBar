@@ -5,6 +5,7 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: the SSH wizard tells a broken Claude Code from a missing one (branch `fix/ssh-claude-check`); the wizard itself passed with the real MacBook Air on 2026-11-29
 - merged, not in a build: «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
@@ -24,6 +25,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH wizard: first run with the MacBook Air; a broken Claude Code told apart (branch `fix/ssh-claude-check`)
+
+Done: on Oleh's «давай доделаем SSH» and «Я даю тебе контроль сделай все сам». The Air already announced `_ssh._tcp` («Demishev’s MacBook Air»). A Debug build from main, Settings → «Сессии агентов» → «Добавить компьютер…» driven through Accessibility: the Air found in the network, «Проверить» → all five steps green with no password (the Mac mini's own key is already in the Air's `authorized_keys`): SSH answers, sign-in by key, the tracking already there, «Claude Code там: найден», connected. But `claude -p` over ssh failed: `/opt/homebrew/bin/claude` → a 500-byte `claude.exe` without the right to run, left by a broken npm install of 2026-10-14. The helper's `has_claude()` used ssh's short PATH and counted `~/.claude` as found. Now `find_claude()` looks in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.claude/local`, `~/.npm-global/bin`, `~/.bun/bin` (`AIHUBBAR_CLAUDE_DIRS` replaces it in tests) and needs a runnable file over 4 KB; a command that is there but can't run comes back as `claude_broken`, and the wizard's row says «Установлен не полностью: … не запускается» with the installer's and npm's commands to copy. `~/.claude` alone still counts when no command is found at all (an install not looked at). No format bump: the field is optional. 2 new strings in 13 languages.
+Checked: `scripts/check.sh` green (930 tests; new `RemoteScriptTests.aClaudeThatCannotRunIsNotFound`: a broken file, a runnable one, none with the settings folder, the reply decoded). Live with the Air again: the row shows the broken `/opt/homebrew/bin/claude` and both commands.
+Left: Claude Code on the Air itself is still broken (Oleh's to reinstall, or the agent's on his word); so no session from the Air was seen in the panel yet. The «Название» field under the wizard cuts «Demishev’s MacB…». SSH part 2 not started.
 
 ## 2026-11-29 — «Экономика AI»: «Время задачи» from OpenRouter (branch `feat/economics-task-time`)
 

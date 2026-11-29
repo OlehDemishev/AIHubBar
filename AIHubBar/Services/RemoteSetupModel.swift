@@ -41,6 +41,8 @@ final class RemoteSetupModel {
         case remoteLogin
         case python
         case hostKey(String)
+        /// Claude Code's command is there but doesn't run: install it again.
+        case reinstallClaude
     }
 
     var phase: Phase = .choose
@@ -170,7 +172,7 @@ final class RemoteSetupModel {
                 if reply?.format == RemoteScript.format {
                     states[.login] = .ok(String(localized: "по ключу AI Hub Bar"))
                     states[.install] = .ok(String(localized: "уже установлено"))
-                    claude(reply?.claude)
+                    claude(reply)
                     await connect(host, usesAppKey: true)
                 } else {
                     needsLogin(String(localized: "Там стоит прежняя версия помощника AI Hub Bar. Войдите один раз с паролем — она обновится."))
@@ -247,12 +249,18 @@ final class RemoteSetupModel {
             return false
         }
         states[.install] = .ok(setup.text)
-        claude(RemoteReply.parse(stdout)?.claude)
+        claude(RemoteReply.parse(stdout))
         return true
     }
 
-    private func claude(_ found: Bool?) {
-        switch found {
+    private func claude(_ reply: RemoteReply?) {
+        // A runnable command anywhere wins: the helper reports a broken one only when it found none that runs.
+        if let broken = reply?.claudeBroken, !broken.isEmpty {
+            states[.claude] = .action(String(localized: "Установлен не полностью: \(broken) есть, но не запускается. Установите Claude Code там заново и проверьте снова."))
+            help = .reinstallClaude
+            return
+        }
+        switch reply?.claude {
         case true?: states[.claude] = .ok(String(localized: "найден"))
         case false?: states[.claude] = .notice(String(localized: "Не найден. Сессии появятся, когда Claude Code будет установлен и запущен там."))
         case nil: states[.claude] = .notice(String(localized: "Не удалось узнать: сессии появятся, когда Claude Code там запустят."))
