@@ -2,7 +2,7 @@
 
 Agreed with Oleh on 2026-11-29: «в одном окне, возможно прямо в клоде сказать, чтобы эту задачу мы выполняли на другом
 компьютере, а тут мы продолжим другую задачу». It builds on sessions over SSH (parts 1 and 2, the «Добавить компьютер…»
-wizard) and leads to the 1.1 iPhone and iPad app.
+wizard) and leads to the iPhone and iPad app, part of 1.0 since 2026-11-29 (SPEC-1.0.md).
 
 ## The example
 
@@ -16,7 +16,7 @@ it; when it ends a notification says how it went, and it can be continued in Ter
   sign-in and the results.
 - **A worker**: a computer added with «Добавить компьютер…» (the Air here; later a Linux server). It runs the agent.
 - **A controller**: where the person gives the order: the hub's own panel, a Claude chat through AI Hub Bar's MCP
-  server, Quick Prompt, Telegram — and in 1.1 the iPhone or iPad app, which reaches the hub through the relay.
+  server, Quick Prompt, Telegram — and in 1.0 the iPhone or iPad app, which reaches the hub through the relay.
   A controller never needs the project: the hub sends it.
 
 **Roles are not fixed** (Oleh, 2026-11-29: «Роли мы же сможем менять?»). The hub is whichever Mac the work is sent
@@ -93,7 +93,7 @@ To the hub that sent the work (Oleh asked, 2026-11-29): a macOS notification («
 summary; «завершилась с ошибкой», «ждёт разрешения»); the run's row in the panel (state, summary, cost, log, «Забрать
 ветку», «Продолжить в Терминале»); Telegram when it is on, as for local background runs today; the changes as a branch
 in the project on the hub. A Claude chat that sent it learns the result by asking (`task_status`): MCP can't write
-into a chat by itself, so «wait for the Air's task, then we go on» has Claude check. In 1.1 the phone gets a push.
+into a chat by itself, so «wait for the Air's task, then we go on» has Claude check. In 1.0 the phone gets a push.
 
 ## Stage 4 — seeing and steering
 
@@ -113,7 +113,7 @@ window). The section folds like the panel's blocks; it is not there while no com
 «ждут ответа» in orange, so a waiting remote row is seen even folded (the notification comes anyway). The order inside
 each section floats: «ждут ответа» on top, then by the last sign of life, newest first.
 
-## Stage 5 — the iPhone and iPad (1.1)
+## Stage 5 — the iPhone and iPad (1.0, see SPEC-1.0.md)
 
 The app is a controller for the hub through the relay, end-to-end encrypted: it lists the hub's and the workers'
 sessions, answers permission requests and sends tasks — «run B on the Air» from the phone goes the stage 1–3 way. The
@@ -122,6 +122,6 @@ paid for access from any network.
 
 ## Order and checks
 
-Stage 1, then 2, then 3 (what Oleh asked for: «say it in Claude»), then 4; 5 is 1.1. Each stage is checked live with
-the MacBook Air, as SSH was on 2026-11-29. SECURITY-CHECKLIST before 1.1 ships, and again for the token on the worker
+Stage 1, then 2, then 3 (what Oleh asked for: «say it in Claude»), then 4; 5 is part of 1.0 (SPEC-1.0.md), made on the Air. Each stage is checked live with
+the MacBook Air, as SSH was on 2026-11-29. SECURITY-CHECKLIST before 1.0 ships, and again for the token on the worker
 and the new gate commands.
