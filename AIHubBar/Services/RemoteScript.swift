@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 10
+    static let format = 11
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -43,13 +43,14 @@ enum RemoteScript {
     #   uninstall [--key <token>]
     #   clone <name>          a project from its remote (stdin: {"url": …}) into ~/Projects/<name>
     #   receive-bundle <name> [<url>]  a project from a git bundle on stdin into ~/Projects/<name>
+    #   send-branch <run>     a finished run's branch as a git bundle on stdout (stdin: {"have": [sha…]})
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 10
+    FORMAT = 11
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -959,6 +960,68 @@ enum RemoteScript {
         return 0
 
 
+    # «Забрать ветку»: a finished run's branch goes back to the other Mac as a git bundle on stdout — what the run left
+    # uncommitted is committed first, and only the commits the other Mac lacks are packed (stdin: {"have": [sha…]}).
+    # On success stdout is the bundle alone; a refusal is the usual JSON line with a non-zero exit code.
+    SHA = re.compile(r"[0-9a-f]{40}")
+
+
+    def send_branch(run_id):
+        if not RUN_ID.fullmatch(run_id or ""):
+            reply({"error": "bad arguments"})
+            return 2
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except Exception:
+            payload = {}
+        have = [sha for sha in (payload.get("have") or [] if isinstance(payload, dict) else []) if isinstance(sha, str) and SHA.fullmatch(sha)][:200]
+        run_states(time.time())
+        try:
+            with open(os.path.join(runs_dir(), run_id + ".json"), encoding="utf-8") as f:
+                record = json.load(f)
+        except Exception:
+            reply({"error": "no run"})
+            return 2
+        branch, worktree = record.get("branch"), record.get("worktree")
+        if not branch or not worktree or not os.path.isdir(worktree):
+            reply({"error": "no branch"})
+            return 5
+        if record.get("state") == "running":
+            reply({"error": "running"})
+            return 5
+        if (git(["status", "--porcelain"], worktree, 60) or "").strip():
+            task = " ".join(str(record.get("task") or "").split())
+            message = "AI Hub Bar: " + (task[:60] + "…" if len(task) > 60 else task or run_id[:8])
+            identity = [] if (git(["config", "user.email"], worktree, 10) or "").strip() else ["-c", "user.name=AI Hub Bar", "-c", "user.email=aihubbar@localhost"]
+            added, detail = git_step(["add", "-A"], cwd=worktree, timeout=120)
+            committed, detail = git_step(identity + ["commit", "-q", "-m", message], cwd=worktree, timeout=120) if added else (False, detail)
+            if not committed:
+                reply({"error": "commit failed", "detail": detail})
+                return 6
+        known = [sha for sha in have if git(["cat-file", "-e", sha + "^{commit}"], worktree, 10) is not None]
+        folder = os.path.join(root(), "bundles")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, "out-%d-%d.bundle" % (os.getpid(), int(time.time())))
+        try:
+            done, detail = git_step(["bundle", "create", "-q", path, branch] + ["^" + sha for sha in known], cwd=worktree, timeout=600)
+            if not done:
+                reply({"error": "nothing new" if "empty bundle" in detail else "bundle failed", "detail": detail})
+                return 7 if "empty bundle" in detail else 6
+            with open(path, "rb") as f:
+                while True:
+                    chunk = f.read(1 << 20)
+                    if not chunk:
+                        break
+                    sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+        finally:
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+        return 0
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
         try:
@@ -1001,6 +1064,8 @@ enum RemoteScript {
             return clone(argv[1])
         elif command == "receive-bundle" and len(argv) in (2, 3):
             return receive_bundle(argv[1], argv[2] if len(argv) == 3 else None)
+        elif command == "send-branch" and len(argv) == 2:
+            return send_branch(argv[1])
         elif command == "save-token":
             return save_token()
         else:
