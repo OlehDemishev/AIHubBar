@@ -26321,83 +26321,6 @@
         }
       }
     },
-    "В окне «Версии» можно оставить только файлы с отличиями.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في نافذة «النسخ» يمكن إبقاء الملفات المختلفة فقط."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Fenster „Versionen“ lassen sich nur die Dateien mit Unterschieden zeigen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The “Versions” window can show only the files that differ."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En la ventana «Versiones» puedes dejar solo los archivos con diferencias."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La fenêtre « Versions » peut n’afficher que les fichiers qui diffèrent."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jendela “Versi” bisa menampilkan hanya file yang berbeda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nella finestra «Versioni» si possono lasciare solo i file con differenze."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「バージョン」ウインドウでは、違いのあるファイルだけを表示できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«버전» 창에서 차이가 있는 파일만 볼 수 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W oknie „Wersje” można zostawić tylko pliki z różnicami."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na janela “Versões” dá para mostrar só os arquivos com diferenças."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "У вікні «Версії» можна залишити лише файли з відмінностями."
-          }
-        }
-      }
-    },
     "В окне «Журнал» у фоновой задачи видно, сколько токенов на неё ушло и что тот же объём стоит через API: у Claude Code — его собственная оценка, у Codex — по вашей цене OpenAI из «Сервисов AI». По подписке за задачу ничего не списывается.": {
       "localizations": {
         "ar": {
@@ -120379,83 +120302,6 @@
         }
       }
     },
-    "Под проектами в папках больше нет лишней строки про git-репозитории.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يعد يظهر سطر زائد عن مستودعات git تحت مشاريع المجلدات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter Ordnerprojekten steht keine überflüssige Zeile mehr zu git-Repositorys."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folder projects no longer show a stray line about git repositories."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bajo los proyectos de carpeta ya no aparece una línea de más sobre repositorios git."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sous les projets-dossiers, plus de ligne superflue sur les dépôts git."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di bawah proyek folder tidak ada lagi baris berlebih tentang repositori git."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sotto i progetti in cartella non c’è più una riga superflua sui repository git."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダープロジェクトの下に git リポジトリについての不要な行が出なくなりました。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 프로젝트 아래에 git 저장소에 관한 불필요한 줄이 더 이상 나오지 않습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pod projektami w folderach nie ma już zbędnej linii o repozytoriach git."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os projetos de pasta não mostram mais uma linha sobrando sobre repositórios git."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Під проєктами в папках більше немає зайвого рядка про git-репозиторії."
-          }
-        }
-      }
-    },
     "Подбираю скиллы для «%@»…": {
       "localizations": {
         "ar": {
@@ -126912,83 +126758,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Порядок: конфлікти, копії, невикористані, набори"
-          }
-        }
-      }
-    },
-    "После команды над проектом в папке кнопка «Что изменилось» открывает «Версии» на варианте до неё.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بعد تنفيذ أمر على مشروع مجلد، يفتح زر «ما الذي تغيّر» نافذة «النسخ» على النسخة السابقة له."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach einem Befehl auf einem Ordnerprojekt öffnet die Taste „Was sich geändert hat“ die „Versionen“ auf der Fassung davor."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After a command on a folder project, the “What Changed” button opens “Versions” at the version before it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tras un comando sobre un proyecto de carpeta, el botón «Qué ha cambiado» abre «Versiones» en la versión anterior."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Après une commande sur un projet-dossier, le bouton « Ce qui a changé » ouvre « Versions » sur la variante d’avant."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setelah perintah pada proyek folder, tombol “Apa yang berubah” membuka “Versi” pada varian sebelumnya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dopo un comando su un progetto in cartella, il pulsante «Cosa è cambiato» apre «Versioni» sulla variante precedente."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダープロジェクトでコマンドを実行したあと、「変更点」ボタンで実行前の「バージョン」を開けます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 프로젝트에서 명령을 실행한 뒤 «바뀐 내용» 버튼을 누르면 실행 전 버전으로 «버전»이 열립니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Po poleceniu na projekcie w folderze przycisk „Co się zmieniło” otwiera „Wersje” na wariancie sprzed niego."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depois de um comando num projeto de pasta, o botão “O que mudou” abre “Versões” na versão de antes dele."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Після команди над проєктом у папці кнопка «Що змінилося» відкриває «Версії» на варіанті до неї."
           }
         }
       }
@@ -217405,6 +217174,237 @@
           "stringUnit": {
             "state": "translated",
             "value": "фонові завдання дозволено"
+          }
+        }
+      }
+    },
+    "«Каталог скиллов…» в меню значка показывает скиллы и плагины Claude Code, Codex, Cursor и Gemini CLI с оценкой безопасности.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض «Skills Catalog…» في قائمة الأيقونة مهارات Claude Code وCodex وCursor وGemini CLI وإضافاتها مع تقييم لأمانها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Skill-Katalog…“ im Menü des Symbols zeigt die Skills und Plugins von Claude Code, Codex, Cursor und Gemini CLI mit einer Sicherheitsbewertung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Skills Catalog…” in the icon’s menu shows the skills and plugins of Claude Code, Codex, Cursor and Gemini CLI with a safety verdict."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Skills Catalog…» en el menú del icono muestra las habilidades y los plugins de Claude Code, Codex, Cursor y Gemini CLI con una valoración de seguridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Skills Catalog… » dans le menu de l’icône montre les skills et plugins de Claude Code, Codex, Cursor et Gemini CLI avec un avis de sécurité."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Skills Catalog…” di menu ikon menampilkan skill dan plugin Claude Code, Codex, Cursor, dan Gemini CLI beserta penilaian keamanannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Skills Catalog…» nel menu dell’icona mostra skill e plugin di Claude Code, Codex, Cursor e Gemini CLI con una valutazione di sicurezza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンのメニューの「Skills Catalog…」で、Claude Code、Codex、Cursor、Gemini CLI のスキルとプラグインを安全性の判定付きで確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 메뉴의 “Skills Catalog…”에서 Claude Code, Codex, Cursor, Gemini CLI의 스킬과 플러그인을 안전성 판정과 함께 볼 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Skills Catalog…” w menu ikony pokazuje skille i wtyczki Claude Code, Codex, Cursor i Gemini CLI z oceną bezpieczeństwa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Skills Catalog…” no menu do ícone mostra as skills e os plugins do Claude Code, Codex, Cursor e Gemini CLI com uma avaliação de segurança."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Каталог скілів…» у меню значка показує скіли й плагіни Claude Code, Codex, Cursor і Gemini CLI з оцінкою безпеки."
+          }
+        }
+      }
+    },
+    "Из карточки скилла его можно установить другому агенту, выключить, удалить и вернуть из журнала.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من بطاقة المهارة يمكن تثبيتها لوكيل آخر أو إيقافها أو حذفها أو استعادتها من السجل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Karte eines Skills lässt er sich für einen anderen Agenten installieren, ausschalten, löschen und aus dem Protokoll zurückholen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From a skill’s card it can be installed for another agent, switched off, removed and put back from the journal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde la ficha de una habilidad puedes instalarla para otro agente, desactivarla, eliminarla y recuperarla desde el registro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis la fiche d’un skill, on peut l’installer pour un autre agent, le désactiver, le supprimer et le rétablir depuis le journal."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari kartu skill, skill bisa dipasang untuk agen lain, dimatikan, dihapus, dan dikembalikan dari jurnal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalla scheda di una skill puoi installarla per un altro agente, disattivarla, rimuoverla e ripristinarla dal registro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルのカードから、別のエージェントへのインストール、オフ、削除、履歴からの復元ができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 카드에서 다른 에이전트에 설치하고, 끄고, 삭제하고, 기록에서 되돌릴 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z karty skilla można go zainstalować dla innego agenta, wyłączyć, usunąć i przywrócić z dziennika."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cartão de uma skill dá para instalá-la para outro agente, desligá-la, removê-la e restaurá-la pelo histórico."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З картки скіла його можна встановити іншому агенту, вимкнути, видалити й повернути з журналу."
+          }
+        }
+      }
+    },
+    "«Попросить Claude проверить…» в карточке отдаёт скилл модели на проверку: её оценка может быть только строже.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل «Ask Claude to review…» في البطاقة المهارة إلى النموذج لمراجعتها، ولا يمكن لتقييمه إلا أن يكون أشد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Claude prüfen lassen…“ auf der Karte gibt den Skill einem Modell zur Prüfung; sein Urteil kann die Bewertung nur strenger machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ask Claude to review…” on the card has a model check the skill; its verdict can only make the rating stricter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ask Claude to review…» en la ficha hace que un modelo revise la habilidad; su valoración solo puede ser más estricta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Ask Claude to review… » sur la fiche fait vérifier le skill par un modèle ; son avis ne peut que durcir la note."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ask Claude to review…” di kartu meminta model memeriksa skill; penilaiannya hanya bisa membuat hasil lebih ketat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ask Claude to review…» sulla scheda fa controllare la skill a un modello; il suo giudizio può solo rendere la valutazione più severa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードの「Ask Claude to review…」でスキルをモデルに確認させます。モデルの判定は評価を厳しくする方向にしか働きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드의 “Ask Claude to review…”는 스킬을 모델에게 검토하게 합니다. 모델의 판정은 평가를 더 엄격하게만 바꿀 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ask Claude to review…” na karcie daje skill do sprawdzenia modelowi; jego ocena może tylko zaostrzyć werdykt."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ask Claude to review…” no cartão pede a um modelo que revise a skill; a avaliação dele só pode deixar o resultado mais rigoroso."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Попросити Claude перевірити…» у картці віддає скіл моделі на перевірку: її оцінка може бути лише суворішою."
           }
         }
       }

@@ -5,13 +5,13 @@ use crate::i18n::Strings;
 
 /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
 /// The Windows and Linux version has its own line of versions, so its own value and lines.
-pub const VERSION: &str = "0.1.13";
+pub const VERSION: &str = "0.1.15";
 
 pub fn items(s: &Strings) -> Vec<String> {
     [
-        s.t("После команды над проектом в папке кнопка «Что изменилось» открывает «Версии» на варианте до неё."),
-        s.t("В окне «Версии» можно оставить только файлы с отличиями."),
-        s.t("Под проектами в папках больше нет лишней строки про git-репозитории."),
+        s.t("«Каталог скиллов…» в меню значка показывает скиллы и плагины Claude Code, Codex, Cursor и Gemini CLI с оценкой безопасности."),
+        s.t("Из карточки скилла его можно установить другому агенту, выключить, удалить и вернуть из журнала."),
+        s.t("«Попросить Claude проверить…» в карточке отдаёт скилл модели на проверку: её оценка может быть только строже."),
     ]
     .map(str::to_owned)
     .to_vec()
@@ -29,7 +29,7 @@ mod tests {
 
     #[test]
     fn who_sees_the_card() {
-        assert!(should_show(None, true) && should_show(Some("0.1.12"), true));
+        assert!(should_show(None, true) && should_show(Some("0.1.14"), true));
         assert!(!should_show(Some(VERSION), true), "closed once");
         assert!(!should_show(None, false), "a new person has nothing to compare with");
         let items = items(&Strings::default());
