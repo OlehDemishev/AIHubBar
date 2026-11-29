@@ -197,12 +197,12 @@ pub fn run(args: &[String]) -> ExitCode {
                         let repo = rest.get(1).and_then(|text| remote::GitHubRepo::parse(text)).ok_or("owner/repo is needed")?;
                         let added = remote::add_source(&db, &repo, &now)?;
                         let source = remote::sources(&db)?.into_iter().find(|source| source.id == added).ok_or("missing")?;
-                        remote::check(&mut db, &remote::GitHub::new(None), &source, &cache, &now)?;
+                        remote::check(&mut db, &remote::GitHub::new(claudepult_core::keys::read("github-skills")), &source, &cache, &now)?;
                     }
                     Some("check") => {
                         let only = rest.get(1).and_then(|id| id.parse::<i64>().ok());
                         for source in remote::sources(&db)?.into_iter().filter(|source| only.is_none_or(|id| source.id == id)) {
-                            remote::check(&mut db, &remote::GitHub::new(None), &source, &cache, &now)?;
+                            remote::check(&mut db, &remote::GitHub::new(claudepult_core::keys::read("github-skills")), &source, &cache, &now)?;
                         }
                     }
                     Some("remove") => {
@@ -212,11 +212,13 @@ pub fn run(args: &[String]) -> ExitCode {
                     // The open lists' index: `index [words]` searches it, `refresh-index` reads the lists again,
                     // `search <topic> [words]` asks GitHub's repository search.
                     Some("index") => return Ok(serde_json::to_value(skill_catalog::finder::index(&db, &rest[1..].iter().map(|w| w.as_str()).collect::<Vec<_>>().join(" "), 100)?)?),
-                    Some("refresh-index") => return Ok(serde_json::to_value(skill_catalog::finder::refresh_index(&mut db, &remote::GitHub::new(None), &now)?)?),
+                    // What GitHub allows an hour now: with the token from «Вход в GitHub», else without one.
+                    Some("limit") => return Ok(serde_json::json!({ "limit": remote::limit(&remote::GitHub::new(claudepult_core::keys::read("github-skills")))?, "signedIn": claudepult_core::keys::read("github-skills").is_some() })),
+                    Some("refresh-index") => return Ok(serde_json::to_value(skill_catalog::finder::refresh_index(&mut db, &remote::GitHub::new(claudepult_core::keys::read("github-skills")), &now)?)?),
                     Some("search") => {
                         let topic = rest.get(1).map(|t| t.as_str()).unwrap_or("agent-skills");
                         let words = rest.get(2..).unwrap_or_default().iter().map(|w| w.as_str()).collect::<Vec<_>>().join(" ");
-                        return Ok(serde_json::to_value(skill_catalog::finder::search(&remote::GitHub::new(None), topic, &words)?)?);
+                        return Ok(serde_json::to_value(skill_catalog::finder::search(&remote::GitHub::new(claudepult_core::keys::read("github-skills")), topic, &words)?)?);
                     }
                     Some(other) => return Err(format!("no such command: sources {other}").into()),
                 }

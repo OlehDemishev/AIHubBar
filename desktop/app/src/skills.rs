@@ -211,6 +211,64 @@ pub async fn skills_update(app: AppHandle, install_path: String, content_hash: S
 
 // MARK: - Sources: GitHub repositories (stage 3)
 
+/// GitHub as the person reaches it: with their token when they signed in («Вход в GitHub»), else without one.
+fn github() -> remote::GitHub {
+    remote::GitHub::new(claudepult_core::keys::read(GITHUB_KEY))
+}
+
+/// The token's name in Credential Manager: «ClaudePult API key/github-skills», as the Mac's Keychain account.
+const GITHUB_KEY: &str = "github-skills";
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitHubState {
+    /// This system has somewhere to keep a token (Windows: Credential Manager).
+    available: bool,
+    signed_in: bool,
+    /// What GitHub allows the token an hour; none while unknown.
+    limit: Option<u64>,
+}
+
+/// Signed in or not, and what GitHub allows the token now (`/rate_limit` is not counted against it).
+#[tauri::command]
+pub async fn skills_github_state() -> Result<GitHubState, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let token = claudepult_core::keys::read(GITHUB_KEY);
+        let limit = token.as_ref().and_then(|token| remote::limit(&remote::GitHub::new(Some(token.clone()))).ok());
+        GitHubState { available: claudepult_core::keys::available(), signed_in: token.is_some(), limit }
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+/// Checks a token with GitHub and keeps it in Credential Manager. It is never logged or written to a file.
+#[tauri::command]
+pub async fn skills_github_sign_in(token: String) -> Result<u64, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let token = token.trim().to_owned();
+        if !remote::token_looks_valid(&token) {
+            return Err("bad-token".to_owned());
+        }
+        let limit = remote::limit(&remote::GitHub::new(Some(token.clone()))).map_err(|error| remote::reason(&error.to_string()))?;
+        claudepult_core::keys::save(GITHUB_KEY, &token).map_err(|_| "keychain".to_owned())?;
+        eprintln!("skills: signed in to GitHub, {limit} requests an hour");
+        Ok(limit)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn skills_github_sign_out() -> Result<(), String> {
+    claudepult_core::keys::delete(GITHUB_KEY).map_err(|error| error.to_string())
+}
+
+/// GitHub's page for a new fine-grained token: public repositories only, no permissions.
+#[tauri::command]
+pub fn skills_github_new_token() -> Result<(), String> {
+    crate::projects::open_with_system("https://github.com/settings/personal-access-tokens/new".as_ref())
+}
+
 /// Where downloaded skills are kept: one folder per repository and commit.
 fn remote_cache() -> std::path::PathBuf {
     Roots::database(paths::skills_db()).with_file_name("remote")
@@ -236,7 +294,7 @@ pub async fn skills_sources() -> Result<SourcesView, String> {
 
 /// Checks one source now: its newest commit downloaded and checked. The reason of a failure stays with the source.
 fn check_source(db: &mut Connection, source: &RemoteSource) -> skill_catalog::Result<usize> {
-    let count = remote::check(db, &remote::GitHub::new(None), source, &remote_cache(), &skill_catalog::now());
+    let count = remote::check(db, &github(), source, &remote_cache(), &skill_catalog::now());
     match &count {
         Ok(count) => eprintln!("skills: {} at {}: {count} skills", source.repo().slug(), remote::sources(db)?.iter().find(|s| s.id == source.id).and_then(|s| s.commit_sha.as_deref()).map(|sha| &sha[..7]).unwrap_or("?")),
         Err(error) => eprintln!("skills: checking {} failed: {error}", source.repo().slug()),
@@ -306,7 +364,7 @@ pub async fn skills_refresh_index() -> Result<Gathered, String> {
 }
 
 fn refresh_index(db: &mut Connection) -> skill_catalog::Result<Gathered> {
-    let gathered = finder::refresh_index(db, &remote::GitHub::new(None), &skill_catalog::now())?;
+    let gathered = finder::refresh_index(db, &github(), &skill_catalog::now())?;
     eprintln!("skills: {} candidate sources, {} lists unread", gathered.candidates, gathered.unread.len());
     Ok(gathered)
 }
@@ -314,7 +372,7 @@ fn refresh_index(db: &mut Connection) -> skill_catalog::Result<Gathered> {
 /// GitHub's repository search for a topic, only on a click: 10 searches a minute without a token.
 #[tauri::command]
 pub async fn skills_search_github(topic: String, words: String) -> Result<Vec<Candidate>, String> {
-    tauri::async_runtime::spawn_blocking(move || finder::search(&remote::GitHub::new(None), &topic, &words).map_err(|error| remote::reason(&error.to_string())))
+    tauri::async_runtime::spawn_blocking(move || finder::search(&github(), &topic, &words).map_err(|error| remote::reason(&error.to_string())))
         .await
         .map_err(|error| error.to_string())?
 }
