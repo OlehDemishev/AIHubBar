@@ -105,17 +105,23 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         var session: Session
         /// Whether the agent's process is still there, as the helper saw it; nil when the hook recorded none.
         var alive: Bool?
+        /// How full the session's context is (0…1), read from its journal there (format 4); nil when unknown.
+        var context: Double?
 
-        private enum CodingKeys: String, CodingKey { case alive }
+        private enum CodingKeys: String, CodingKey { case alive, context }
 
-        init(session: Session, alive: Bool?) {
+        init(session: Session, alive: Bool?, context: Double? = nil) {
             self.session = session
             self.alive = alive
+            self.context = context
         }
 
         init(from decoder: Decoder) throws {
             session = try Session(from: decoder)
-            alive = try? decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(Bool.self, forKey: .alive)
+            let c = try? decoder.container(keyedBy: CodingKeys.self)
+            alive = try? c?.decodeIfPresent(Bool.self, forKey: .alive)
+            // A share, so anything outside 0…1.5 is not one.
+            context = (try? c?.decodeIfPresent(Double.self, forKey: .context)).flatMap { $0 }.flatMap { (0...1.5).contains($0) ? $0 : nil }
         }
     }
 

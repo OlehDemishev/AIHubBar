@@ -5,11 +5,12 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: SSH part 2, piece 2 — how full a remote session's context is (branch `feat/ssh-context-fill`)
 - merged, not in a build: start Claude Code or Codex on another computer from the panel (#708); the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- sessions over SSH, part 2, the rest: Codex and Copilot hooks there, context fill, changed files and «stuck» for remote sessions (starting agents: merged #708)
+- sessions over SSH, part 2, the rest: Codex and Copilot hooks there, changed files and «stuck» for remote sessions (starting agents: merged #708; context fill: in review)
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
@@ -23,6 +24,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH part 2: how full a remote session's context is (branch `feat/ssh-context-fill`)
+
+Done: on Oleh's «Да, делай» for the next SSH piece. The helper is format 4: for each session not ended it reads the journal (`transcript_path`, absolute only) there — the last 512 KB, again only when its size or time changed (up to 200 kept) — takes the last main-thread assistant answer with usage (a subagent's skipped by the parsed `isSidechain`), input + cache written + cache read over the window (a million for «[1m]» or past 200 000, else 200 000; the Mac's `ContextUsage` rule) and sends `context` with the session. On the Mac `RemoteSnapshot.Entry.context` (0…1.5 or nothing) goes into the row unless it reads as ended; «контекст N %» from 70 % and the 90 % notification follow as for this Mac's sessions. The Air's helper updated itself to 4 on the next connection.
+Checked: `scripts/check.sh` green (933 tests; new `theContextIsReadFromTheJournalThere`: 140 000 of 200 000 = 0.7 with a subagent's bigger answer after it and a broken line, 300 000 of a million = 0.3, an ended session and a relative path unread, the row on the Mac and an ended one, a value that isn't a share). Live with the Air (Debug build): FORMAT = 4 there; the helper's function on the Air's three newest real journals gave 0.6016, 0.2415 and none (no model answer in that one); the live session there has no journal yet (nothing asked), so none, as it should.
+Left: no remote session at 70 % or more was there to see the row's text live. Codex and Copilot hooks, changed files and «stuck» for remote sessions are still to do.
 
 ## 2026-11-29 — SSH part 2: start an agent on another computer (branch `feat/ssh-start-agents`)
 
