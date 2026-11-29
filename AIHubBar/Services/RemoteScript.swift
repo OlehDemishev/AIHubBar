@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 4
+    static let format = 5
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -17,6 +17,9 @@ enum RemoteScript {
         var payload: [String: Any] = [
             "hook": hook, "helper": helper,
             "events": Dictionary(uniqueKeysWithValues: events.map { ($0, HookInstaller.timeout(for: $0)) }),
+            // Codex and Copilot there get the same hook, as on this Mac (`CodexHooks`, `CopilotHooks`), when installed.
+            "codex_events": Dictionary(uniqueKeysWithValues: CodexHooks.events.map { ($0, CodexHooks.timeout(for: $0)) }),
+            "copilot_events": CopilotHooks.events, "copilot_timeout": HookInstaller.timeoutSeconds,
         ]
         if let key { payload["key"] = key }
         let data = (try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])) ?? Data()
@@ -41,7 +44,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 4
+    FORMAT = 5
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
@@ -63,6 +66,8 @@ enum RemoteScript {
                 "ours": os.path.join(base, "remote-installed"),
                 "helper": os.path.expanduser("~/.aihubbar/remote.py"),
                 "settings": os.path.expanduser("~/.claude/settings.json"),
+                "codex_hooks": os.path.expanduser("~/.codex/hooks.json"),
+                "copilot_hooks": os.path.expanduser("~/.copilot/hooks/aihubbar.json"),
                 "authorized": os.path.expanduser("~/.ssh/authorized_keys")}
 
 
@@ -271,10 +276,45 @@ enum RemoteScript {
                 result["backup"] = write_settings(p["settings"], before, after)
                 write_atomic(p["ours"], str(FORMAT))
                 result["hook"] = "installed"
+                install_agents(p, payload, result)
             os.makedirs(p["sessions"], exist_ok=True)
         except Exception as error:
             result["error"] = str(error)
         reply(result)
+
+
+    def uses(name, folder):
+        """The agent is installed here: its command runs, or its settings folder is there."""
+        return find_command(name)[0] is not None or os.path.isdir(os.path.expanduser(folder))
+
+
+    def install_agents(p, payload, result):
+        """Codex reads ~/.codex/hooks.json (Claude's shape, shared with the person's own hooks: ours merged in with a
+        backup); Copilot reads every file in ~/.copilot/hooks/ (ours is a file of its own). Only where they are used."""
+        if payload.get("codex_events") and uses("codex", "~/.codex"):
+            before = read_settings(p["codex_hooks"])
+            command = quote(p["hook"]) + " --agent codex --sessions-dir " + quote(p["sessions"])
+            after = merged(json.loads(json.dumps(before or {})), command, payload["codex_events"])
+            os.makedirs(os.path.dirname(p["codex_hooks"]), exist_ok=True)
+            backup = write_settings(p["codex_hooks"], before, after)
+            result["codex_hook"] = "installed"
+            if backup:
+                result["codex_backup"] = backup
+        if payload.get("copilot_events") and uses("copilot", "~/.copilot"):
+            command = quote(p["hook"]) + " --agent copilot --sessions-dir " + quote(p["sessions"])
+            entry = {"type": "command", "bash": command, "timeoutSec": payload.get("copilot_timeout", 5)}
+            os.makedirs(os.path.dirname(p["copilot_hooks"]), exist_ok=True)
+            write_atomic(p["copilot_hooks"], json.dumps({"version": 1, "hooks": {e: [entry] for e in payload["copilot_events"]}},
+                                                        indent=2, sort_keys=True) + "\n")
+            result["copilot_hook"] = "installed"
+
+
+    def uninstall_agents(p):
+        before = read_settings(p["codex_hooks"]) if os.path.exists(p["codex_hooks"]) else None
+        if before is not None and has_hook(before):
+            write_settings(p["codex_hooks"], before, removed(json.loads(json.dumps(before))))
+        if os.path.exists(p["copilot_hooks"]):
+            os.remove(p["copilot_hooks"])
 
 
     def uninstall(token=None):
@@ -286,6 +326,7 @@ enum RemoteScript {
                 before = read_settings(p["settings"])
                 if before is not None:
                     result["backup"] = write_settings(p["settings"], before, removed(json.loads(json.dumps(before))))
+                uninstall_agents(p)
                 for key in ("hook", "ours"):
                     if os.path.exists(p[key]):
                         os.remove(p[key])

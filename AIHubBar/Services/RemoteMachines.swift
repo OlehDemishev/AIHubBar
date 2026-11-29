@@ -257,6 +257,13 @@ final class RemoteMachines {
             var backup: String?
             var error: String?
             var claude: Bool?
+            var codexHook: String?
+            var copilotHook: String?
+
+            enum CodingKeys: String, CodingKey {
+                case hook, backup, error, claude
+                case codexHook = "codex_hook", copilotHook = "copilot_hook"
+            }
         }
         let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
         guard exitCode == 0, let reply = try? JSONDecoder().decode(Reply.self, from: Data(line.utf8)) else {
@@ -270,6 +277,10 @@ final class RemoteMachines {
             : String(localized: "Отслеживание установлено на том компьютере (записи в ~/.claude/settings.json).")]
         if let backup = reply.backup { parts.append(String(localized: "Резервная копия: ~/.claude/\(backup)")) }
         if reply.claude == false { parts.append(String(localized: "Claude Code там не найден: сессии появятся, когда он будет установлен.")) }
+        if reply.codexHook == "installed" {
+            parts.append(String(localized: "Codex там тоже отслеживается (~/.codex/hooks.json): один раз доверьте хук в Codex командой /hooks."))
+        }
+        if reply.copilotHook == "installed" { parts.append(String(localized: "Copilot CLI там тоже отслеживается (~/.copilot/hooks).")) }
         return SetupResult(isError: false, text: parts.joined(separator: " "))
     }
 }
