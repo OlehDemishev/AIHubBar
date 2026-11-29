@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 14
+    static let format = 15
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -51,7 +51,7 @@ enum RemoteScript {
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 14
+    FORMAT = 15
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets"}
@@ -895,6 +895,9 @@ enum RemoteScript {
                 continue
             entry = {key: record.get(key) for key in ("id", "folder", "branch", "started", "finished", "state", "summary", "cost", "agent", "task")}
             entry["tidied"] = bool(record.get("tidied"))
+            # Where its session lives, for «Продолжить в Терминале» (claude --resume there).
+            if not record.get("tidied") and record.get("workdir") and os.path.isdir(record["workdir"]):
+                entry["workdir"] = record["workdir"]
             entry["pending"] = pending and record.get("state") != "running"
             if entry["pending"]:
                 entry["expires"] = float(record.get("finished") or now) + KEEP_UNTAKEN

@@ -13167,82 +13167,6 @@
         }
       }
     },
-    "MCP-сервер только для чтения: агент сам спрашивает лимиты, сессии и фоновые задачи. Подключить к Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (путь — где лежит приложение).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "خادم MCP للقراءة فقط: يسأل الوكيل بنفسه عن الحدود والجلسات والمهام في الخلفية. الربط مع Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (المسار هو مكان التطبيق)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein MCP-Server nur zum Lesen: Ein Agent fragt Limits, Sitzungen und Hintergrundaufgaben selbst ab. Mit Claude Code verbinden: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (der Pfad ist der Ort der App)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A read-only MCP server: an agent asks for limits, sessions and background tasks itself. Connect to Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (the path is where the app is)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un servidor MCP de solo lectura: un agente pregunta por sí mismo los límites, las sesiones y las tareas en segundo plano. Conectar a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (la ruta es donde está la app)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un serveur MCP en lecture seule : un agent demande lui-même les limites, les sessions et les tâches en arrière-plan. Connexion à Claude Code : claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (le chemin est l’emplacement de l’app)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server MCP hanya-baca: agen sendiri menanyakan batas, sesi, dan tugas latar belakang. Hubungkan ke Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (jalurnya adalah lokasi aplikasi)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un server MCP di sola lettura: un agente chiede da sé limiti, sessioni e attività in background. Collega a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (il percorso è dove si trova l’app)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み取り専用のMCPサーバーです。エージェントが自分で上限、セッション、バックグラウンドタスクを問い合わせます。Claude Codeへの接続: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp（パスはアプリのある場所）。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "읽기 전용 MCP 서버입니다. 에이전트가 한도, 세션, 백그라운드 작업을 직접 조회합니다. Claude Code에 연결: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (경로는 앱이 있는 위치)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serwer MCP tylko do odczytu: agent sam pyta o limity, sesje i zadania w tle. Podłącz do Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (ścieżka to miejsce, w którym jest aplikacja)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um servidor MCP somente leitura: um agente pergunta por conta própria os limites, as sessões e as tarefas em segundo plano. Conectar ao Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (o caminho é onde o app está)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MCP-сервер лише для читання: агент сам питає ліміти, сесії та фонові завдання. Підключити до Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (шлях — де лежить застосунок)."
-          }
-        }
-      }
-    },
     "MCP-сервер — программа или внешний сервис, который даёт агенту новые инструменты и видит всё, что в них передаётся.": {
       "localizations": {
         "ar": {
@@ -217174,6 +217098,2134 @@
           "stringUnit": {
             "state": "translated",
             "value": "фонові завдання дозволено"
+          }
+        }
+      }
+    },
+    "Claude Code без окна, с теми же правами, что фоновые задачи здесь: git, сборки, тесты, без push в main. Каждая — в своей ветке и рабочей копии; итог приходит уведомлением сюда и, если включено, в Telegram.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code without a window, with the same rights as background tasks here: git, builds, tests, no push to main. Each in a branch and working copy of its own; the result comes here as a notification and, if on, in Telegram."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code ohne Fenster, mit denselben Rechten wie Hintergrundaufgaben hier: Git, Builds, Tests, kein Push nach main. Jede in eigenem Branch und eigener Arbeitskopie; das Ergebnis kommt als Mitteilung hierher und, falls aktiviert, in Telegram."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code sin ventana, con los mismos permisos que las tareas en segundo plano aquí: git, compilaciones, pruebas, sin push a main. Cada una en su propia rama y copia de trabajo; el resultado llega aquí como notificación y, si está activado, a Telegram."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code sans fenêtre, avec les mêmes droits que les tâches en arrière-plan ici : git, builds, tests, pas de push sur main. Chacune dans sa branche et sa copie de travail ; le résultat arrive ici en notification et, si activé, dans Telegram."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code senza finestra, con gli stessi permessi delle attività in background qui: git, build, test, nessun push su main. Ognuna nel proprio branch e copia di lavoro; il risultato arriva qui come notifica e, se attivo, su Telegram."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code sem janela, com as mesmas permissões das tarefas em segundo plano aqui: git, builds, testes, sem push para main. Cada uma em seu próprio branch e cópia de trabalho; o resultado chega aqui como notificação e, se ativado, no Telegram."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code bez okna, z tymi samymi uprawnieniami co zadania w tle tutaj: git, kompilacje, testy, bez push do main. Każde we własnej gałęzi i kopii roboczej; wynik przychodzi tutaj jako powiadomienie i, jeśli włączone, na Telegram."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code без вікна, з тими самими правами, що фонові завдання тут: git, збирання, тести, без push у main. Кожне — у своїй гілці й робочій копії; підсумок приходить сповіщенням сюди і, якщо ввімкнено, у Telegram."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウなしの Claude Code。権限はここでのバックグラウンドタスクと同じ: git、ビルド、テスト、main への push なし。それぞれ専用のブランチと作業コピーで動き、結果は通知でここに、オンなら Telegram にも届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창 없는 Claude Code, 여기 백그라운드 작업과 같은 권한: git, 빌드, 테스트, main으로 push 없음. 각각 자기 브랜치와 작업 사본에서 실행되며, 결과는 알림으로 이곳에, 켜 두었다면 Telegram에도 옵니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code tanpa jendela, dengan hak yang sama seperti tugas latar belakang di sini: git, build, tes, tanpa push ke main. Masing-masing di branch dan salinan kerjanya sendiri; hasilnya datang ke sini sebagai notifikasi dan, jika aktif, ke Telegram."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code بلا نافذة، بالأذونات نفسها للمهام في الخلفية هنا: git والبناء والاختبارات، دون push إلى main. كلٌّ في فرعه ونسخة عمله؛ وتصل النتيجة هنا كإشعار، وإلى Telegram إن كان مفعّلًا."
+          }
+        }
+      }
+    },
+    "MCP-сервер AI Hub Bar даёт Claude list_computers, run_task и task_status: «сделай это на Air» — и Claude спросит вас перед запуском. В Telegram — /run Air проект что сделать.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar’s MCP server gives Claude list_computers, run_task and task_status: “do this on the Air” — and Claude asks you before starting. In Telegram — /run Air project what to do."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der MCP-Server von AI Hub Bar gibt Claude list_computers, run_task und task_status: „mach das auf dem Air“ – und Claude fragt Sie vor dem Start. In Telegram – /run Air Projekt was zu tun ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor MCP de AI Hub Bar da a Claude list_computers, run_task y task_status: «haz esto en el Air», y Claude te pregunta antes de empezar. En Telegram: /run Air proyecto qué hacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur MCP d’AI Hub Bar donne à Claude list_computers, run_task et task_status : « fais ça sur l’Air » — et Claude vous demande avant de lancer. Dans Telegram : /run Air projet quoi faire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server MCP di AI Hub Bar dà a Claude list_computers, run_task e task_status: «fallo sull’Air» — e Claude ti chiede prima di avviare. Su Telegram: /run Air progetto cosa fare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor MCP do AI Hub Bar dá ao Claude list_computers, run_task e task_status: “faça isso no Air” — e o Claude pergunta antes de iniciar. No Telegram: /run Air projeto o que fazer."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer MCP AI Hub Bar daje Claude list_computers, run_task i task_status: „zrób to na Airze” — a Claude zapyta przed uruchomieniem. Na Telegramie: /run Air projekt co zrobić."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP-сервер AI Hub Bar дає Claude list_computers, run_task і task_status: «зроби це на Air» — і Claude спитає вас перед запуском. У Telegram — /run Air проєкт що зробити."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar の MCP サーバーは Claude に list_computers、run_task、task_status を提供します。「これを Air でやって」と頼めば、Claude は開始前にあなたに確認します。Telegram では /run Air プロジェクト やること。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar의 MCP 서버는 Claude에게 list_computers, run_task, task_status를 줍니다. “이걸 Air에서 해 줘”라고 하면 Claude가 시작 전에 묻습니다. Telegram에서는 /run Air 프로젝트 할 일."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server MCP AI Hub Bar memberi Claude list_computers, run_task, dan task_status: “kerjakan ini di Air” — dan Claude bertanya dulu sebelum mulai. Di Telegram: /run Air proyek apa yang dikerjakan."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمنح خادم MCP في AI Hub Bar ‏Claude الأدوات list_computers وrun_task وtask_status: «نفّذ هذا على Air» — وسيسألك Claude قبل البدء. وفي Telegram: ‏/run Air المشروع ما المطلوب."
+          }
+        }
+      }
+    },
+    "MCP-сервер: агент сам спрашивает лимиты, сессии и фоновые задачи, а на других компьютерах может запустить задачу (run_task — с вашего согласия). Подключить к Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (путь — где лежит приложение).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An MCP server: an agent asks for limits, sessions and background tasks itself, and can start a task on other computers (run_task — with your consent). Add it to Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (the path is where the app is)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein MCP-Server: Ein Agent fragt selbst Limits, Sitzungen und Hintergrundaufgaben ab und kann auf anderen Computern eine Aufgabe starten (run_task – mit Ihrer Zustimmung). Zu Claude Code hinzufügen: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (der Pfad ist, wo die App liegt)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un servidor MCP: el agente consulta por sí mismo límites, sesiones y tareas en segundo plano, y puede iniciar una tarea en otros ordenadores (run_task, con tu permiso). Añadirlo a Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (la ruta es donde está la app)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un serveur MCP : un agent demande lui-même les limites, les sessions et les tâches en arrière-plan, et peut lancer une tâche sur d’autres ordinateurs (run_task — avec votre accord). L’ajouter à Claude Code : claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (le chemin est celui de l’app)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un server MCP: l’agente chiede da sé limiti, sessioni e attività in background, e può avviare un’attività su altri computer (run_task — con il tuo consenso). Aggiungerlo a Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (il percorso è dove si trova l’app)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um servidor MCP: o agente consulta sozinho limites, sessões e tarefas em segundo plano, e pode iniciar uma tarefa em outros computadores (run_task — com seu consentimento). Adicionar ao Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (o caminho é onde o app está)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer MCP: agent sam pyta o limity, sesje i zadania w tle, a na innych komputerach może uruchomić zadanie (run_task — za twoją zgodą). Dodanie do Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (ścieżka — tam, gdzie leży aplikacja)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP-сервер: агент сам питає ліміти, сесії та фонові завдання, а на інших комп’ютерах може запустити завдання (run_task — з вашої згоди). Підключити до Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (шлях — де лежить застосунок)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP サーバー: エージェントが自分で上限、セッション、バックグラウンドタスクを確認し、ほかのコンピュータでタスクを開始することもできます（run_task — あなたの同意のもとで）。Claude Code に追加: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp（パスはアプリの場所）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 서버: 에이전트가 한도, 세션, 백그라운드 작업을 스스로 확인하고 다른 컴퓨터에서 작업을 시작할 수 있습니다(run_task — 동의를 받아). Claude Code에 추가: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (경로는 앱이 있는 곳)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server MCP: agen menanyakan sendiri batas, sesi, dan tugas latar belakang, dan bisa memulai tugas di komputer lain (run_task — dengan persetujuan Anda). Tambahkan ke Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (jalurnya tempat aplikasi berada)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادم MCP: يسأل الوكيل بنفسه عن الحدود والجلسات والمهام في الخلفية، ويمكنه بدء مهمة على أجهزة أخرى (run_task — بموافقتك). أضِفه إلى Claude Code: ‏claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (المسار حيث يوجد التطبيق)."
+          }
+        }
+      }
+    },
+    "«Забрать ветку» в строке задачи приносит её ветку в тот же проект здесь; «Открыть журнал» — шаги задачи; «Продолжить в Терминале» — тот же разговор с Claude там.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Fetch the branch” in the task’s row brings its branch into the same project here; “Open the log” — the task’s steps; “Continue in Terminal” — the same conversation with Claude there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Branch holen“ in der Zeile der Aufgabe bringt ihren Branch ins selbe Projekt hier; „Protokoll öffnen“ – die Schritte der Aufgabe; „Im Terminal fortsetzen“ – dasselbe Gespräch mit Claude dort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Traer la rama» en la fila de la tarea trae su rama al mismo proyecto aquí; «Abrir el registro», los pasos de la tarea; «Continuar en Terminal», la misma conversación con Claude allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Récupérer la branche » dans la ligne de la tâche ramène sa branche dans le même projet ici ; « Ouvrir le journal » — les étapes de la tâche ; « Continuer dans Terminal » — la même conversation avec Claude là-bas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Recupera il branch» nella riga dell’attività porta il suo branch nello stesso progetto qui; «Apri il registro» — i passaggi dell’attività; «Continua nel Terminale» — la stessa conversazione con Claude lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Trazer o branch” na linha da tarefa traz o branch dela para o mesmo projeto aqui; “Abrir o registro” — os passos da tarefa; “Continuar no Terminal” — a mesma conversa com o Claude lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Pobierz gałąź” w wierszu zadania przynosi jego gałąź do tego samego projektu tutaj; „Otwórz dziennik” — kroki zadania; „Kontynuuj w Terminalu” — ta sama rozmowa z Claude tam."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Забрати гілку» в рядку завдання приносить його гілку в той самий проєкт тут; «Відкрити журнал» — кроки завдання; «Продовжити в Терміналі» — та сама розмова з Claude там."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの行の「ブランチを取得」はそのブランチをここの同じプロジェクトに取り込み、「ログを開く」はタスクの手順、「ターミナルで続ける」は向こうで Claude との同じ会話を続けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 줄의 “브랜치 가져오기”는 그 브랜치를 여기 같은 프로젝트로 가져오고, “로그 열기”는 작업 단계를, “터미널에서 계속”은 그곳에서 Claude와의 같은 대화를 이어 줍니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ambil branch” di baris tugas membawa branch-nya ke proyek yang sama di sini; “Buka log” — langkah tugas; “Lanjutkan di Terminal” — percakapan yang sama dengan Claude di sana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«جلب الفرع» في سطر المهمة يجلب فرعها إلى المشروع نفسه هنا؛ «فتح السجل» — خطوات المهمة؛ «المتابعة في Terminal» — المحادثة نفسها مع Claude هناك."
+          }
+        }
+      }
+    },
+    "В сети есть «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is on the network"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist im Netzwerk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» está en la red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » est sur le réseau"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» è nella rete"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” está na rede"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” jest w sieci"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У мережі є «%@»"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワークに「%@」があります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크에 «%@»가 있습니다"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ada di jaringan"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» موجود على الشبكة"
+          }
+        }
+      }
+    },
+    "Для фоновых задач там нажмите «Разрешить фоновые задачи…» и вставьте токен, который покажет Claude.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For background tasks there, click “Allow background tasks…” and paste the token Claude shows."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Hintergrundaufgaben dort klicken Sie auf „Hintergrundaufgaben erlauben …“ und fügen das Token ein, das Claude anzeigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para tareas en segundo plano allí, pulsa «Permitir tareas en segundo plano…» y pega el token que muestre Claude."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les tâches en arrière-plan là-bas, cliquez sur « Autoriser les tâches en arrière-plan… » et collez le jeton affiché par Claude."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per le attività in background lì, fai clic su «Consenti attività in background…» e incolla il token mostrato da Claude."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para tarefas em segundo plano lá, clique em “Permitir tarefas em segundo plano…” e cole o token que o Claude mostrar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dla zadań w tle tam kliknij „Zezwól na zadania w tle…” i wklej token pokazany przez Claude."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для фонових завдань там натисніть «Дозволити фонові завдання…» і вставте токен, який покаже Claude."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向こうでバックグラウンドタスクを使うには「バックグラウンドタスクを許可…」をクリックし、Claude が表示するトークンを貼り付けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 백그라운드 작업에는 “백그라운드 작업 허용…”을 누르고 Claude가 보여 주는 토큰을 붙여 넣으세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk tugas latar belakang di sana, klik “Izinkan tugas latar belakang…” dan tempel token yang ditampilkan Claude."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للمهام في الخلفية هناك، انقر «السماح بالمهام في الخلفية…» والصق الرمز الذي يعرضه Claude."
+          }
+        }
+      }
+    },
+    "Другие компьютеры": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other computers"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros ordenadores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres ordinateurs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros computadores"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne komputery"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інші комп’ютери"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのコンピュータ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer lain"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزة كمبيوتر أخرى"
+          }
+        }
+      }
+    },
+    "Другой Mac или сервер по SSH: его сессии рядом с вашими, а задачи можно отправить туда — он работает, этот Mac свободен.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Mac or server over SSH: its sessions next to yours, and tasks can go there — it works, this Mac stays free."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein anderer Mac oder Server per SSH: seine Sitzungen neben Ihren, und Aufgaben können dorthin gehen – er arbeitet, dieser Mac bleibt frei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro Mac o servidor por SSH: sus sesiones junto a las tuyas, y puedes enviarle tareas: él trabaja y este Mac queda libre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre Mac ou serveur en SSH : ses sessions à côté des vôtres, et des tâches peuvent y partir — il travaille, ce Mac reste libre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro Mac o server via SSH: le sue sessioni accanto alle tue, e puoi mandargli attività — lui lavora, questo Mac resta libero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro Mac ou servidor por SSH: as sessões dele ao lado das suas, e as tarefas podem ir para lá — ele trabalha, este Mac fica livre."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inny Mac lub serwer przez SSH: jego sesje obok twoich, a zadania mogą trafić tam — on pracuje, ten Mac jest wolny."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший Mac або сервер через SSH: його сесії поруч із вашими, а завдання можна відправити туди — він працює, цей Mac вільний."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH でつながる別の Mac やサーバー: そのセッションをあなたのものと並べて表示し、タスクを送れます。向こうが働き、この Mac は空いたままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH로 연결된 다른 Mac이나 서버: 그 세션을 내 세션 옆에 보여 주고 작업을 보낼 수 있습니다. 그곳이 일하고 이 Mac은 여유롭습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac atau server lain lewat SSH: sesinya di samping sesi Anda, dan tugas bisa dikirim ke sana — ia bekerja, Mac ini tetap bebas."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز Mac آخر أو خادم عبر SSH: جلساته بجوار جلساتك، ويمكن إرسال المهام إليه — هو يعمل وهذا الـMac يبقى متفرغًا."
+          }
+        }
+      }
+    },
+    "Его можно добавить в AI Hub Bar: сессии того компьютера появятся в панели, туда можно отправлять задачи.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can add it to AI Hub Bar: that computer’s sessions show up in the panel, and tasks can be sent there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können ihn zu AI Hub Bar hinzufügen: Die Sitzungen dieses Computers erscheinen im Panel, und Aufgaben lassen sich dorthin senden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes añadirlo a AI Hub Bar: las sesiones de ese ordenador aparecerán en el panel y podrás enviarle tareas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez l’ajouter à AI Hub Bar : les sessions de cet ordinateur apparaîtront dans le panneau, et des tâches pourront y être envoyées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi aggiungerlo ad AI Hub Bar: le sessioni di quel computer compariranno nel pannello e potrai mandargli attività."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode adicioná-lo ao AI Hub Bar: as sessões desse computador aparecem no painel, e dá para enviar tarefas para lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz dodać go do AI Hub Bar: sesje tamtego komputera pojawią się w panelu, a zadania można tam wysyłać."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Його можна додати в AI Hub Bar: сесії того комп’ютера з’являться в панелі, туди можна надсилати завдання."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar に追加できます。そのコンピュータのセッションがパネルに表示され、タスクを送れるようになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar에 추가할 수 있습니다. 그 컴퓨터의 세션이 패널에 나타나고 작업을 보낼 수 있습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda bisa menambahkannya ke AI Hub Bar: sesi komputer itu muncul di panel, dan tugas bisa dikirim ke sana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك إضافته إلى AI Hub Bar: ستظهر جلسات ذلك الكمبيوتر في اللوحة، ويمكن إرسال المهام إليه."
+          }
+        }
+      }
+    },
+    "Если проекта там нет, «Перенести с этого Mac»: тот компьютер скачает его с GitHub, а без доступа проект придёт отсюда со всеми ветками. Незакоммиченное остаётся здесь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the project isn’t there, “Bring from this Mac”: that computer downloads it from GitHub, or without access the project comes from here with all its branches. Uncommitted work stays here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn das Projekt dort fehlt: „Von diesem Mac übertragen“ – jener Computer lädt es von GitHub, ohne Zugriff kommt es von hier mit allen Branches. Nicht Committetes bleibt hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el proyecto no está allí, «Llevar desde este Mac»: ese ordenador lo descarga de GitHub y, sin acceso, el proyecto llega desde aquí con todas sus ramas. Lo que no tiene commit se queda aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si le projet n’y est pas, « Transférer depuis ce Mac » : cet ordinateur le télécharge depuis GitHub, ou sans accès le projet part d’ici avec toutes ses branches. Le non commité reste ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il progetto lì non c’è, «Porta da questo Mac»: quel computer lo scarica da GitHub, oppure senza accesso il progetto arriva da qui con tutti i branch. Ciò che non ha commit resta qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o projeto não estiver lá, “Levar deste Mac”: aquele computador baixa do GitHub, ou sem acesso o projeto vai daqui com todos os branches. O que não tem commit fica aqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli projektu tam nie ma, „Przenieś z tego Maca”: tamten komputer pobierze go z GitHuba, a bez dostępu projekt przyjdzie stąd ze wszystkimi gałęziami. Niezacommitowane zostaje tutaj."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо проєкту там немає, «Перенести з цього Mac»: той комп’ютер завантажить його з GitHub, а без доступу проєкт прийде звідси з усіма гілками. Незакомічене залишається тут."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトが向こうになければ「この Mac から転送」。向こうが GitHub からダウンロードし、アクセスできなければすべてのブランチごとここから送ります。コミットしていない変更はここに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트가 그곳에 없으면 “이 Mac에서 옮기기”: 그 컴퓨터가 GitHub에서 내려받고, 접근할 수 없으면 모든 브랜치와 함께 여기서 옮깁니다. 커밋하지 않은 것은 여기 남습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika proyek tidak ada di sana, “Pindahkan dari Mac ini”: komputer itu mengunduhnya dari GitHub, atau tanpa akses proyek datang dari sini beserta semua branch. Yang belum di-commit tetap di sini."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن لم يكن المشروع هناك، «النقل من جهاز Mac هذا»: ينزّله ذلك الكمبيوتر من GitHub، أو دون وصول يأتي المشروع من هنا بكل فروعه. ما لم يُودَع يبقى هنا."
+          }
+        }
+      }
+    },
+    "Задачу туда — из «Быстрого запроса» («Где выполнить»), окна «Компьютеры» или из чата Claude через MCP.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a task there from Quick Prompt (“Run on”), the “Computers” window or a Claude chat through MCP."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Aufgabe dorthin – aus „Schnellanfrage“ („Ausführen auf“), dem Fenster „Computer“ oder einem Claude-Chat über MCP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía una tarea allí desde «Petición rápida» («Ejecutar en»), la ventana «Ordenadores» o un chat de Claude mediante MCP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche là-bas : depuis « Requête rapide » (« Exécuter sur »), la fenêtre « Ordinateurs » ou un chat Claude via MCP."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’attività lì: da «Richiesta rapida» («Esegui su»), dalla finestra «Computer» o da una chat di Claude tramite MCP."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma tarefa para lá: pela “Solicitação rápida” (“Executar em”), pela janela “Computadores” ou por um chat do Claude via MCP."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie tam — z „Szybkiego zapytania” („Uruchom na”), okna „Komputery” lub z czatu Claude przez MCP."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання туди — зі «Швидкого запиту» («Де виконати»), вікна «Комп’ютери» або з чату Claude через MCP."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクは「クイック依頼」（「実行先」）、「コンピュータ」ウインドウ、または MCP 経由の Claude チャットから送ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업은 “빠른 요청”(“실행 위치”), “컴퓨터” 창, 또는 MCP를 통한 Claude 채팅에서 보냅니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ke sana — dari “Permintaan cepat” (“Jalankan di”), jendela “Komputer”, atau obrolan Claude lewat MCP."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسل مهمة إلى هناك من «الطلب السريع» («التشغيل على»)، أو نافذة «أجهزة الكمبيوتر»، أو من محادثة Claude عبر MCP."
+          }
+        }
+      }
+    },
+    "Здесь: Настройки → «Сессии агентов» → «Добавить компьютер…» — мастер найдёт его в сети и подключит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here: Settings → “Agent sessions” → “Add a computer…” — the wizard finds it on the network and connects it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier: Einstellungen → „Agent-Sitzungen“ → „Computer hinzufügen …“ – der Assistent findet ihn im Netzwerk und verbindet ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí: Ajustes → «Sesiones de agentes» → «Añadir ordenador…»: el asistente lo encuentra en la red y lo conecta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici : Réglages → « Sessions d’agents » → « Ajouter un ordinateur… » — l’assistant le trouve sur le réseau et le connecte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui: Impostazioni → «Sessioni degli agenti» → «Aggiungi computer…» — la procedura guidata lo trova in rete e lo collega."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui: Ajustes → “Sessões de agentes” → “Adicionar computador…” — o assistente o encontra na rede e o conecta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutaj: Ustawienia → „Sesje agentów” → „Dodaj komputer…” — kreator znajdzie go w sieci i połączy."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут: Налаштування → «Сесії агентів» → «Додати комп’ютер…» — майстер знайде його в мережі й підключить."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで: 設定 →「エージェントのセッション」→「コンピュータを追加…」。アシスタントがネットワークで見つけて接続します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서: 설정 → “에이전트 세션” → “컴퓨터 추가…” — 마법사가 네트워크에서 찾아 연결합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di sini: Pengaturan → “Sesi agen” → “Tambah komputer…” — wizard menemukannya di jaringan dan menghubungkannya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنا: الإعدادات ← «جلسات الوكلاء» ← «إضافة كمبيوتر…» — يجده المعالج على الشبكة ويوصله."
+          }
+        }
+      }
+    },
+    "Из Claude и Telegram": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Claude and Telegram"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Claude und Telegram"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde Claude y Telegram"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis Claude et Telegram"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da Claude e Telegram"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelo Claude e pelo Telegram"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z Claude i Telegrama"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З Claude і Telegram"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude と Telegram から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude와 Telegram에서"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari Claude dan Telegram"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من Claude وTelegram"
+          }
+        }
+      }
+    },
+    "Карточка на каждый компьютер: связь, агенты, проекты, задачи, «Новая сессия», «Фоновая задача…», «Перенести проект», цвет. Открывается из меню «Ещё» в панели и из Настроек.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A card per computer: connection, agents, projects, tasks, “New session”, “Background task…”, “Bring a project”, colour. Opens from the panel’s “More” menu and from Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Karte pro Computer: Verbindung, Agenten, Projekte, Aufgaben, „Neue Sitzung“, „Hintergrundaufgabe …“, „Projekt übertragen“, Farbe. Öffnet sich über das Menü „Mehr“ im Panel und über die Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarjeta por ordenador: conexión, agentes, proyectos, tareas, «Nueva sesión», «Tarea en segundo plano…», «Llevar un proyecto», color. Se abre desde el menú «Más» del panel y desde Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une carte par ordinateur : connexion, agents, projets, tâches, « Nouvelle session », « Tâche en arrière-plan… », « Transférer un projet », couleur. S’ouvre depuis le menu « Plus » du panneau et les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una scheda per computer: connessione, agenti, progetti, attività, «Nuova sessione», «Attività in background…», «Porta un progetto», colore. Si apre dal menu «Altro» del pannello e dalle Impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão por computador: conexão, agentes, projetos, tarefas, “Nova sessão”, “Tarefa em segundo plano…”, “Levar um projeto”, cor. Abre pelo menu “Mais” do painel e pelos Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta na każdy komputer: połączenie, agenci, projekty, zadania, „Nowa sesja”, „Zadanie w tle…”, „Przenieś projekt”, kolor. Otwiera się z menu „Więcej” w panelu i z Ustawień."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картка на кожен комп’ютер: зв’язок, агенти, проєкти, завдання, «Нова сесія», «Фонове завдання…», «Перенести проєкт», колір. Відкривається з меню «Ще» в панелі та з Налаштувань."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータごとのカード: 接続、エージェント、プロジェクト、タスク、「新しいセッション」「バックグラウンドタスク…」「プロジェクトを転送」、色。パネルの「その他」メニューと設定から開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터마다 카드: 연결, 에이전트, 프로젝트, 작업, “새 세션”, “백그라운드 작업…”, “프로젝트 옮기기”, 색. 패널의 “더 보기” 메뉴와 설정에서 엽니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu kartu per komputer: koneksi, agen, proyek, tugas, “Sesi baru”, “Tugas latar belakang…”, “Pindahkan proyek”, warna. Dibuka dari menu “Lainnya” di panel dan dari Pengaturan."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة لكل كمبيوتر: الاتصال والوكلاء والمشاريع والمهام و«جلسة جديدة» و«مهمة في الخلفية…» و«نقل مشروع» واللون. تُفتح من قائمة «المزيد» في اللوحة ومن الإعدادات."
+          }
+        }
+      }
+    },
+    "На том Mac включите «Удалённый вход»: Системные настройки → «Основные» → «Общий доступ».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On that Mac, turn on “Remote Login”: System Settings → “General” → “Sharing”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivieren Sie auf jenem Mac „Entfernte Anmeldung“: Systemeinstellungen → „Allgemein“ → „Teilen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ese Mac, activa «Sesión remota»: Ajustes del Sistema → «General» → «Compartir»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, activez « Session à distance » : Réglages Système → « Général » → « Partage »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel Mac attiva «Login remoto»: Impostazioni di Sistema → «Generali» → «Condivisione»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naquele Mac, ative “Início de Sessão Remoto”: Ajustes do Sistema → “Geral” → “Compartilhamento”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym Macu włącz „Logowanie zdalne”: Ustawienia systemowe → „Ogólne” → „Udostępnianie”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому Mac увімкніть «Віддалений вхід»: Системні параметри → «Загальні» → «Спільний доступ»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その Mac で「リモートログイン」をオンにします: システム設定 →「一般」→「共有」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 Mac에서 “원격 로그인”을 켜세요: 시스템 설정 → “일반” → “공유”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Mac itu, nyalakan “Login Jarak Jauh”: Pengaturan Sistem → “Umum” → “Berbagi”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على ذلك الـMac فعّل «تسجيل الدخول عن بُعد»: إعدادات النظام ← «عام» ← «المشاركة»."
+          }
+        }
+      }
+    },
+    "Окно «Компьютеры»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Computers” window"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster „Computer“"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana «Ordenadores»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre « Ordinateurs »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finestra «Computer»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janela “Computadores”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okno „Komputery”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікно «Комп’ютери»"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「コンピュータ」ウインドウ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“컴퓨터” 창"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela “Komputer”"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافذة «أجهزة الكمبيوتر»"
+          }
+        }
+      }
+    },
+    "Перед работой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before work"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Arbeit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de trabajar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant le travail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima di lavorare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes do trabalho"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przed pracą"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перед роботою"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作業の前に"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 전에"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebelum bekerja"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل العمل"
+          }
+        }
+      }
+    },
+    "Проект туда": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Projekt dorthin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proyecto allí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le projet là-bas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il progetto lì"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O projeto para lá"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt tam"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт туди"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトを向こうへ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트를 그곳으로"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyek ke sana"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع إلى هناك"
+          }
+        }
+      }
+    },
+    "Рабочая копия задачи там убирается сама: когда ветку забрали, через 10 минут, если задача ничего не изменила, и через 7 дней, если изменения не забрали — с предупреждением за день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A task’s working copy there is tidied away by itself: once its branch is fetched, after 10 minutes if the task changed nothing, and after 7 days if the changes weren’t fetched — with a warning a day before."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Arbeitskopie einer Aufgabe dort wird von selbst aufgeräumt: sobald ihr Branch geholt ist, nach 10 Minuten, wenn die Aufgabe nichts geändert hat, und nach 7 Tagen, wenn die Änderungen nicht geholt wurden – mit einer Warnung einen Tag vorher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia de trabajo de una tarea allí se retira sola: cuando se trae su rama, a los 10 minutos si la tarea no cambió nada y a los 7 días si no se trajeron los cambios, con aviso un día antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie de travail d’une tâche là-bas est retirée d’elle-même : une fois sa branche récupérée, après 10 minutes si la tâche n’a rien changé, et après 7 jours si les modifications n’ont pas été récupérées — avec un avertissement la veille."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia di lavoro di un’attività lì si rimuove da sola: quando il branch è stato recuperato, dopo 10 minuti se l’attività non ha cambiato nulla, e dopo 7 giorni se le modifiche non sono state recuperate — con un avviso il giorno prima."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cópia de trabalho de uma tarefa lá é removida sozinha: quando o branch é trazido, após 10 minutos se a tarefa não mudou nada, e após 7 dias se as alterações não foram trazidas — com aviso um dia antes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopia robocza zadania tam usuwa się sama: gdy gałąź zostanie pobrana, po 10 minutach, jeśli zadanie niczego nie zmieniło, i po 7 dniach, jeśli zmian nie pobrano — z ostrzeżeniem dzień wcześniej."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робоча копія завдання там прибирається сама: коли гілку забрали, через 10 хвилин, якщо завдання нічого не змінило, і через 7 днів, якщо зміни не забрали — з попередженням за день."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向こうのタスクの作業コピーは自動で片付きます。ブランチを取得したとき、タスクが何も変えなかった場合は 10 分後、変更が取得されなかった場合は 7 日後（前日に通知）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 작업 사본은 저절로 정리됩니다. 브랜치를 가져오면 바로, 작업이 아무것도 바꾸지 않았으면 10분 뒤, 변경을 가져오지 않았으면 7일 뒤(하루 전에 알림)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salinan kerja tugas di sana dibereskan sendiri: setelah branch-nya diambil, setelah 10 menit jika tugas tidak mengubah apa pun, dan setelah 7 hari jika perubahan tidak diambil — dengan peringatan sehari sebelumnya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُزال نسخة عمل المهمة هناك تلقائيًا: عند جلب فرعها، وبعد 10 دقائق إن لم تغيّر المهمة شيئًا، وبعد 7 أيام إن لم تُجلب التغييرات — مع تنبيه قبل يوم."
+          }
+        }
+      }
+    },
+    "Результат": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ergebnis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resultado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le résultat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il risultato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O resultado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wynik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결과"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasilnya"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النتيجة"
+          }
+        }
+      }
+    },
+    "Сессии там": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen dort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones allí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions là-bas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni lì"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões lá"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje tam"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії там"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向こうのセッション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 세션"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di sana"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسات هناك"
+          }
+        }
+      }
+    },
+    "Сессии того компьютера — в блоке «Сессии агентов», в разделе «На других компьютерах», каждый компьютер своим цветом. «Разрешить» и «Отклонить» работают и для них; «+» начинает там новую сессию в Терминале по ssh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That computer’s sessions are in the “Agent sessions” block, under “On other computers”, each computer in its own colour. “Allow” and “Deny” work for them too; “+” starts a new session there in Terminal over ssh."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzungen jenes Computers stehen im Block „Agent-Sitzungen“ unter „Auf anderen Computern“, jeder Computer in eigener Farbe. „Erlauben“ und „Ablehnen“ gelten auch für sie; „+“ startet dort eine neue Sitzung im Terminal per ssh."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones de ese ordenador están en el bloque «Sesiones de agentes», en «En otros ordenadores», cada ordenador con su color. «Permitir» y «Rechazar» también funcionan para ellas; «+» inicia allí una nueva sesión en Terminal por ssh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions de cet ordinateur sont dans le bloc « Sessions d’agents », sous « Sur d’autres ordinateurs », chaque ordinateur dans sa couleur. « Autoriser » et « Refuser » marchent aussi pour elles ; « + » lance là-bas une nouvelle session dans Terminal via ssh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sessioni di quel computer sono nel blocco «Sessioni degli agenti», sotto «Su altri computer», ogni computer con il suo colore. «Consenti» e «Rifiuta» funzionano anche per loro; «+» avvia lì una nuova sessione nel Terminale via ssh."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sessões desse computador ficam no bloco “Sessões de agentes”, em “Em outros computadores”, cada computador com sua cor. “Permitir” e “Recusar” funcionam para elas também; “+” inicia lá uma nova sessão no Terminal por ssh."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje tamtego komputera są w bloku „Sesje agentów”, w sekcji „Na innych komputerach”, każdy komputer w swoim kolorze. „Zezwól” i „Odrzuć” działają także dla nich; „+” rozpoczyna tam nową sesję w Terminalu przez ssh."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії того комп’ютера — у блоці «Сесії агентів», у розділі «На інших комп’ютерах», кожен комп’ютер своїм кольором. «Дозволити» й «Відхилити» працюють і для них; «+» починає там нову сесію в Терміналі через ssh."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータのセッションは「エージェントのセッション」ブロックの「ほかのコンピュータ」にあり、コンピュータごとに色分けされます。「許可」「拒否」もそのまま使え、「+」で向こうに ssh 経由でターミナルの新しいセッションを始めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 세션은 “에이전트 세션” 블록의 “다른 컴퓨터에서”에 컴퓨터마다 다른 색으로 표시됩니다. “허용”과 “거부”도 그대로 작동하고, “+”는 그곳에서 ssh로 터미널 새 세션을 시작합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi komputer itu ada di blok “Sesi agen”, bagian “Di komputer lain”, tiap komputer dengan warnanya sendiri. “Izinkan” dan “Tolak” juga berlaku; “+” memulai sesi baru di sana di Terminal lewat ssh."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات ذلك الكمبيوتر في كتلة «جلسات الوكلاء» تحت «على أجهزة أخرى»، لكل كمبيوتر لونه. «السماح» و«الرفض» يعملان لها أيضًا؛ و«+» يبدأ هناك جلسة جديدة في Terminal عبر ssh."
+          }
+        }
+      }
+    },
+    "Только ssh с вашими ключами; пароль AI Hub Bar не хранит. Ключ AI Hub Bar там, если вы его выбрали, запускает только помощник AI Hub Bar. Токен Claude для фоновых задач лежит только на том компьютере.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only ssh with your keys; AI Hub Bar keeps no password. AI Hub Bar’s key there, if you chose it, runs only AI Hub Bar’s helper. The Claude token for background tasks stays on that computer only."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ssh mit Ihren Schlüsseln; AI Hub Bar speichert kein Passwort. Der Schlüssel von AI Hub Bar dort, falls gewählt, startet nur den Helfer von AI Hub Bar. Das Claude-Token für Hintergrundaufgaben liegt nur auf jenem Computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo ssh con tus claves; AI Hub Bar no guarda contraseñas. La clave de AI Hub Bar allí, si la elegiste, solo ejecuta el asistente de AI Hub Bar. El token de Claude para tareas en segundo plano está solo en ese ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement ssh avec vos clés ; AI Hub Bar ne garde aucun mot de passe. La clé d’AI Hub Bar là-bas, si vous l’avez choisie, ne lance que l’assistant d’AI Hub Bar. Le jeton Claude des tâches en arrière-plan reste sur cet ordinateur uniquement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo ssh con le tue chiavi; AI Hub Bar non conserva password. La chiave di AI Hub Bar lì, se l’hai scelta, avvia solo l’helper di AI Hub Bar. Il token di Claude per le attività in background resta solo su quel computer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só ssh com suas chaves; o AI Hub Bar não guarda senha. A chave do AI Hub Bar lá, se você a escolheu, executa só o auxiliar do AI Hub Bar. O token do Claude para tarefas em segundo plano fica só naquele computador."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko ssh z twoimi kluczami; AI Hub Bar nie przechowuje hasła. Klucz AI Hub Bar tam, jeśli go wybrałeś, uruchamia tylko pomocnika AI Hub Bar. Token Claude do zadań w tle jest tylko na tamtym komputerze."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише ssh з вашими ключами; пароль AI Hub Bar не зберігає. Ключ AI Hub Bar там, якщо ви його обрали, запускає лише помічника AI Hub Bar. Токен Claude для фонових завдань лежить лише на тому комп’ютері."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh とあなたの鍵だけを使い、AI Hub Bar はパスワードを保存しません。向こうの AI Hub Bar の鍵（選んだ場合）は AI Hub Bar のヘルパーしか実行できません。バックグラウンドタスク用の Claude トークンはそのコンピュータにだけ置かれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 키로 ssh만 사용하며 AI Hub Bar는 암호를 저장하지 않습니다. 그곳의 AI Hub Bar 키(선택한 경우)는 AI Hub Bar 도우미만 실행합니다. 백그라운드 작업용 Claude 토큰은 그 컴퓨터에만 있습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya ssh dengan kunci Anda; AI Hub Bar tidak menyimpan kata sandi. Kunci AI Hub Bar di sana, jika Anda memilihnya, hanya menjalankan pembantu AI Hub Bar. Token Claude untuk tugas latar belakang hanya ada di komputer itu."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh فقط بمفاتيحك؛ لا يحفظ AI Hub Bar أي كلمة مرور. مفتاح AI Hub Bar هناك، إن اخترته، لا يشغّل إلا مساعد AI Hub Bar. ورمز Claude للمهام في الخلفية موجود على ذلك الكمبيوتر فقط."
+          }
+        }
+      }
+    },
+    "Уборка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidying up"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufräumen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpieza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rangement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulizia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpeza"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprzątanie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибирання"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片付け"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bersih-bersih"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنظيف"
+          }
+        }
+      }
+    },
+    "Фоновые задачи там": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background tasks there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintergrundaufgaben dort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas en segundo plano allí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches en arrière-plan là-bas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività in background lì"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarefas em segundo plano lá"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania w tle tam"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фонові завдання там"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向こうのバックグラウンドタスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 백그라운드 작업"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang di sana"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهام في الخلفية هناك"
+          }
+        }
+      }
+    },
+    "Что проекту нужно там (npm ci, pod install…) — списком с кнопкой «Установить»; недостающие программы — с командой установки. Файлы с настройками (.env и подобные) отмечаются по одному и запоминаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the project needs there (npm ci, pod install…) — as a list with an “Install” button; missing programs — with their install command. Configuration files (.env and the like) are ticked one by one and remembered."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was das Projekt dort braucht (npm ci, pod install …) – als Liste mit der Taste „Installieren“; fehlende Programme – mit ihrem Installationsbefehl. Konfigurationsdateien (.env und ähnliche) werden einzeln markiert und gemerkt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que el proyecto necesita allí (npm ci, pod install…), en una lista con el botón «Instalar»; los programas que faltan, con su comando de instalación. Los archivos de configuración (.env y similares) se marcan uno a uno y se recuerdan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce dont le projet a besoin là-bas (npm ci, pod install…) — en liste avec un bouton « Installer » ; les programmes manquants — avec leur commande d’installation. Les fichiers de configuration (.env et autres) se cochent un par un et sont mémorisés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che serve al progetto lì (npm ci, pod install…) — in un elenco con il pulsante «Installa»; i programmi mancanti — con il comando di installazione. I file di configurazione (.env e simili) si spuntano uno per uno e vengono ricordati."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que o projeto precisa lá (npm ci, pod install…) — em lista com o botão “Instalar”; programas que faltam — com o comando de instalação. Arquivos de configuração (.env e afins) são marcados um a um e lembrados."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czego projekt tam potrzebuje (npm ci, pod install…) — listą z przyciskiem „Zainstaluj”; brakujące programy — z poleceniem instalacji. Pliki konfiguracyjne (.env i podobne) zaznacza się pojedynczo i są zapamiętywane."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що проєкту потрібно там (npm ci, pod install…) — списком із кнопкою «Встановити»; відсутні програми — з командою встановлення. Файли з налаштуваннями (.env та подібні) позначаються поодинці й запам’ятовуються."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向こうでプロジェクトに必要なもの（npm ci、pod install…）は「インストール」ボタン付きの一覧で、足りないプログラムはインストールコマンド付きで表示されます。設定ファイル（.env など）は 1 つずつチェックでき、記憶されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳에서 프로젝트에 필요한 것(npm ci, pod install…)은 “설치” 버튼이 있는 목록으로, 없는 프로그램은 설치 명령과 함께 표시됩니다. 설정 파일(.env 등)은 하나씩 체크하며 기억됩니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang dibutuhkan proyek di sana (npm ci, pod install…) — dalam daftar dengan tombol “Pasang”; program yang kurang — dengan perintah pemasangannya. File konfigurasi (.env dan sejenisnya) dicentang satu per satu dan diingat."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يحتاجه المشروع هناك (npm ci، ‏pod install…) — في قائمة مع زر «تثبيت»؛ والبرامج الناقصة — مع أمر تثبيتها. ملفات الإعدادات (‎.env وما شابه) تُحدَّد واحدًا تلو الآخر وتُحفظ."
+          }
+        }
+      }
+    },
+    "задача": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "task"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "attività"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tarefa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zadanie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "завдання"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tugas"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهمة"
+          }
+        }
+      }
+    },
+    "итог": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "result"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "resultado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "résultat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "risultato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "resultado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wynik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "підсумок"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결과"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hasil"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النتيجة"
           }
         }
       }

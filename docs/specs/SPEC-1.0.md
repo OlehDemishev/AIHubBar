@@ -140,6 +140,6 @@ the stores' and RevenueCat's own numbers.
 - the main window and the new design: mock-ups before code;
 - whether `mobile/` and `protocol/` are open (MIT like the Mac app), with the hosted relay as the paid service and a
   self-hosted relay allowed;
-- the store side only Oleh can do: Apple — the Paid Apps agreement, bank and tax in App Store Connect, the App Small
-  Business Program, the App ID and the APNs key; Google — a Play Console developer account, its payments profile and
+- the store side only Oleh can do (both accounts are paid, 2026-11-29): Apple — the Paid Apps agreement, bank and tax
+  in App Store Connect, the App Small Business Program, the App ID and the APNs key; Google — the payments profile and
   a Firebase project for FCM; Paddle and RevenueCat accounts.

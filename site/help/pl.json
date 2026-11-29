@@ -346,6 +346,63 @@
       "title" : "Sesje agentów"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Sesje tamtego komputera są w bloku „Sesje agentów”, w sekcji „Na innych komputerach”, każdy komputer w swoim kolorze. „Zezwól” i „Odrzuć” działają także dla nich; „+” rozpoczyna tam nową sesję w Terminalu przez ssh.",
+              "name" : "Sesje tam"
+            },
+            {
+              "detail" : "Claude Code bez okna, z tymi samymi uprawnieniami co zadania w tle tutaj: git, kompilacje, testy, bez push do main. Każde we własnej gałęzi i kopii roboczej; wynik przychodzi tutaj jako powiadomienie i, jeśli włączone, na Telegram.",
+              "name" : "Zadania w tle tam"
+            },
+            {
+              "detail" : "Jeśli projektu tam nie ma, „Przenieś z tego Maca”: tamten komputer pobierze go z GitHuba, a bez dostępu projekt przyjdzie stąd ze wszystkimi gałęziami. Niezacommitowane zostaje tutaj.",
+              "name" : "Projekt tam"
+            },
+            {
+              "detail" : "Czego projekt tam potrzebuje (npm ci, pod install…) — listą z przyciskiem „Zainstaluj”; brakujące programy — z poleceniem instalacji. Pliki konfiguracyjne (.env i podobne) zaznacza się pojedynczo i są zapamiętywane.",
+              "name" : "Przed pracą"
+            },
+            {
+              "detail" : "„Pobierz gałąź” w wierszu zadania przynosi jego gałąź do tego samego projektu tutaj; „Otwórz dziennik” — kroki zadania; „Kontynuuj w Terminalu” — ta sama rozmowa z Claude tam.",
+              "name" : "Wynik"
+            },
+            {
+              "detail" : "Kopia robocza zadania tam usuwa się sama: gdy gałąź zostanie pobrana, po 10 minutach, jeśli zadanie niczego nie zmieniło, i po 7 dniach, jeśli zmian nie pobrano — z ostrzeżeniem dzień wcześniej.",
+              "name" : "Sprzątanie"
+            },
+            {
+              "detail" : "Karta na każdy komputer: połączenie, agenci, projekty, zadania, „Nowa sesja”, „Zadanie w tle…”, „Przenieś projekt”, kolor. Otwiera się z menu „Więcej” w panelu i z Ustawień.",
+              "name" : "Okno „Komputery”"
+            },
+            {
+              "detail" : "Serwer MCP AI Hub Bar daje Claude list_computers, run_task i task_status: „zrób to na Airze” — a Claude zapyta przed uruchomieniem. Na Telegramie: /run Air projekt co zrobić.",
+              "name" : "Z Claude i Telegrama"
+            },
+            {
+              "detail" : "Tylko ssh z twoimi kluczami; AI Hub Bar nie przechowuje hasła. Klucz AI Hub Bar tam, jeśli go wybrałeś, uruchamia tylko pomocnika AI Hub Bar. Token Claude do zadań w tle jest tylko na tamtym komputerze.",
+              "name" : "Bezpieczeństwo"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Co potrafi"
+        }
+      ],
+      "steps" : [
+        "Na tamtym Macu włącz „Logowanie zdalne”: Ustawienia systemowe → „Ogólne” → „Udostępnianie”.",
+        "Tutaj: Ustawienia → „Sesje agentów” → „Dodaj komputer…” — kreator znajdzie go w sieci i połączy.",
+        "Dla zadań w tle tam kliknij „Zezwól na zadania w tle…” i wklej token pokazany przez Claude.",
+        "Zadanie tam — z „Szybkiego zapytania” („Uruchom na”), okna „Komputery” lub z czatu Claude przez MCP."
+      ],
+      "summary" : "Inny Mac lub serwer przez SSH: jego sesje obok twoich, a zadania mogą trafić tam — on pracuje, ten Mac jest wolny.",
+      "title" : "Inne komputery"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Serwer MCP tylko do odczytu: agent sam pyta o limity, sesje i zadania w tle. Podłącz do Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (ścieżka to miejsce, w którym jest aplikacja).",
+              "detail" : "Serwer MCP: agent sam pyta o limity, sesje i zadania w tle, a na innych komputerach może uruchomić zadanie (run_task — za twoją zgodą). Dodanie do Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (ścieżka — tam, gdzie leży aplikacja).",
               "name" : "--mcp"
             },
             {

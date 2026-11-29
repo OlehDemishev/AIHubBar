@@ -346,6 +346,63 @@
       "title" : "Agent sessions"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "That computer’s sessions are in the “Agent sessions” block, under “On other computers”, each computer in its own colour. “Allow” and “Deny” work for them too; “+” starts a new session there in Terminal over ssh.",
+              "name" : "Sessions there"
+            },
+            {
+              "detail" : "Claude Code without a window, with the same rights as background tasks here: git, builds, tests, no push to main. Each in a branch and working copy of its own; the result comes here as a notification and, if on, in Telegram.",
+              "name" : "Background tasks there"
+            },
+            {
+              "detail" : "If the project isn’t there, “Bring from this Mac”: that computer downloads it from GitHub, or without access the project comes from here with all its branches. Uncommitted work stays here.",
+              "name" : "The project there"
+            },
+            {
+              "detail" : "What the project needs there (npm ci, pod install…) — as a list with an “Install” button; missing programs — with their install command. Configuration files (.env and the like) are ticked one by one and remembered.",
+              "name" : "Before work"
+            },
+            {
+              "detail" : "“Fetch the branch” in the task’s row brings its branch into the same project here; “Open the log” — the task’s steps; “Continue in Terminal” — the same conversation with Claude there.",
+              "name" : "The result"
+            },
+            {
+              "detail" : "A task’s working copy there is tidied away by itself: once its branch is fetched, after 10 minutes if the task changed nothing, and after 7 days if the changes weren’t fetched — with a warning a day before.",
+              "name" : "Tidying up"
+            },
+            {
+              "detail" : "A card per computer: connection, agents, projects, tasks, “New session”, “Background task…”, “Bring a project”, colour. Opens from the panel’s “More” menu and from Settings.",
+              "name" : "The “Computers” window"
+            },
+            {
+              "detail" : "AI Hub Bar’s MCP server gives Claude list_computers, run_task and task_status: “do this on the Air” — and Claude asks you before starting. In Telegram — /run Air project what to do.",
+              "name" : "From Claude and Telegram"
+            },
+            {
+              "detail" : "Only ssh with your keys; AI Hub Bar keeps no password. AI Hub Bar’s key there, if you chose it, runs only AI Hub Bar’s helper. The Claude token for background tasks stays on that computer only.",
+              "name" : "Security"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "What it does"
+        }
+      ],
+      "steps" : [
+        "On that Mac, turn on “Remote Login”: System Settings → “General” → “Sharing”.",
+        "Here: Settings → “Agent sessions” → “Add a computer…” — the wizard finds it on the network and connects it.",
+        "For background tasks there, click “Allow background tasks…” and paste the token Claude shows.",
+        "Send a task there from Quick Prompt (“Run on”), the “Computers” window or a Claude chat through MCP."
+      ],
+      "summary" : "Another Mac or server over SSH: its sessions next to yours, and tasks can go there — it works, this Mac stays free.",
+      "title" : "Other computers"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "A read-only MCP server: an agent asks for limits, sessions and background tasks itself. Connect to Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (the path is where the app is).",
+              "detail" : "An MCP server: an agent asks for limits, sessions and background tasks itself, and can start a task on other computers (run_task — with your consent). Add it to Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (the path is where the app is).",
               "name" : "--mcp"
             },
             {
