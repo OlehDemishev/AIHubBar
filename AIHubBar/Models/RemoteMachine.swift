@@ -169,10 +169,13 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
     struct Agents: Decodable, Equatable, Sendable {
         var claude = false
         var codex = false
+        /// Claude Code can run there unattended (format 8): a Mac with the `claude setup-token` token, or Linux.
+        var background = false
 
-        init(claude: Bool = false, codex: Bool = false) {
+        init(claude: Bool = false, codex: Bool = false, background: Bool = false) {
             self.claude = claude
             self.codex = codex
+            self.background = background
         }
 
         /// A helper of a later version may name more agents or leave one out: what is missing is «not there».
@@ -180,9 +183,43 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             claude = (try? c.decodeIfPresent(Bool.self, forKey: .claude)) ?? false
             codex = (try? c.decodeIfPresent(Bool.self, forKey: .codex)) ?? false
+            background = (try? c.decodeIfPresent(Bool.self, forKey: .background)) ?? false
         }
 
-        private enum CodingKeys: String, CodingKey { case claude, codex }
+        private enum CodingKeys: String, CodingKey { case claude, codex, background }
+    }
+
+    /// A background task the other Mac sent there (format 8, SPEC-remote-tasks stage 1).
+    struct Run: Decodable, Equatable, Identifiable, Sendable {
+        enum State: String, Decodable, Sendable { case running, succeeded, failed, stopped }
+        var id: String
+        var folder: String
+        var branch: String?
+        var started: Date?
+        var finished: Date?
+        var state: State
+        /// The agent's last answer (at most 400 characters there). Untrusted text: shown, never run.
+        var summary: String?
+        var cost: Double?
+        var logSize: Int
+
+        private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, logSize = "log_size" }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            guard id.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else {
+                throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "not a run id")
+            }
+            folder = try c.decode(String.self, forKey: .folder)
+            branch = try? c.decodeIfPresent(String.self, forKey: .branch)
+            started = (try? c.decodeIfPresent(Double.self, forKey: .started)).flatMap { $0 }.map(Date.init(timeIntervalSince1970:))
+            finished = (try? c.decodeIfPresent(Double.self, forKey: .finished)).flatMap { $0 }.map(Date.init(timeIntervalSince1970:))
+            state = (try? c.decode(State.self, forKey: .state)) ?? .failed
+            summary = (try? c.decodeIfPresent(String.self, forKey: .summary)).flatMap { $0 }.map { String($0.prefix(400)) }
+            cost = (try? c.decodeIfPresent(Double.self, forKey: .cost)).flatMap { $0 }
+            logSize = max(0, (try? c.decodeIfPresent(Int.self, forKey: .logSize)).flatMap { $0 } ?? 0)
+        }
     }
 
     var format: Int
@@ -190,8 +227,9 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
     var requests: [ApprovalRequest]
     var projects: [Project] = []
     var agents = Agents()
+    var runs: [Run] = []
 
-    private enum CodingKeys: String, CodingKey { case format, sessions, requests, projects, agents }
+    private enum CodingKeys: String, CodingKey { case format, sessions, requests, projects, agents, runs }
 
     init(format: Int = RemoteScript.format, sessions: [Entry] = [], requests: [ApprovalRequest] = [], projects: [Project] = [], agents: Agents = Agents()) {
         self.format = format
@@ -212,6 +250,7 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             .filter { $0.path.hasPrefix("/") && !$0.path.contains("\n") && !$0.name.isEmpty }
             .prefix(40).map { $0 }
         agents = (try? c.decodeIfPresent(Agents.self, forKey: .agents)) ?? Agents()
+        runs = ((try? c.decodeIfPresent([Lossy<Run>].self, forKey: .runs)) ?? []).compactMap(\.value)
     }
 
     private struct Lossy<Value: Decodable>: Decodable {
