@@ -6,6 +6,7 @@
 use claudepult_core::paths;
 use serde::Serialize;
 use skill_catalog::manage::{self, Done, FileDiff, LogRow, Plan, UpdateRow};
+use skill_catalog::finder::{self, Candidate, Gathered, IndexPage};
 use skill_catalog::remote::{self, GitHubRepo, RemoteSource};
 use skill_catalog::{Card, Connection, Env, Filters, Preview, Refreshed, Roots, SearchResult};
 use tauri_plugin_dialog::DialogExt;
@@ -290,6 +291,51 @@ pub async fn skills_open_source(id: i64) -> Result<(), String> {
     crate::projects::open_with_system(url.as_ref())
 }
 
+// MARK: - Finding sources: the open lists' index and GitHub's search
+
+/// The index of what the open lists name, searched without the network.
+#[tauri::command]
+pub async fn skills_index(query: String) -> Result<IndexPage, String> {
+    with_catalog(move |db| finder::index(db, &query, 100)).await
+}
+
+/// Reads the open lists again (six files from raw.githubusercontent.com, not counted by GitHub's API limit).
+#[tauri::command]
+pub async fn skills_refresh_index() -> Result<Gathered, String> {
+    with_catalog(|db| refresh_index(db)).await
+}
+
+fn refresh_index(db: &mut Connection) -> skill_catalog::Result<Gathered> {
+    let gathered = finder::refresh_index(db, &remote::GitHub::new(None), &skill_catalog::now())?;
+    eprintln!("skills: {} candidate sources, {} lists unread", gathered.candidates, gathered.unread.len());
+    Ok(gathered)
+}
+
+/// GitHub's repository search for a topic, only on a click: 10 searches a minute without a token.
+#[tauri::command]
+pub async fn skills_search_github(topic: String, words: String) -> Result<Vec<Candidate>, String> {
+    tauri::async_runtime::spawn_blocking(move || finder::search(&remote::GitHub::new(None), &topic, &words).map_err(|error| remote::reason(&error.to_string())))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+/// Opens a repository's page: only `https://github.com/<owner>/<repo>`, built from a name GitHub would accept.
+#[tauri::command]
+pub fn skills_open_repo(slug: String) -> Result<(), String> {
+    let repo = GitHubRepo::parse(&slug).ok_or("repo")?;
+    crate::projects::open_with_system(repo.url().as_ref())
+}
+
+/// The index is read from the lists twice a day by itself; nothing of the repositories themselves is downloaded.
+fn refresh_stale_index() {
+    let Ok(mut db) = skill_catalog::open(&Roots::database(paths::skills_db())) else { return };
+    let stale = chrono::Utc::now() - chrono::Duration::hours(12);
+    let fetched = finder::index_fetched_at(&db).ok().flatten().and_then(|at| chrono::DateTime::parse_from_rfc3339(&at).ok());
+    if fetched.is_none_or(|at| at < stale) {
+        let _ = refresh_index(&mut db);
+    }
+}
+
 /// Sources not checked for 12 hours are checked: each check costs three of the 60 API requests GitHub allows an
 /// hour without a token, so twice a day is the most it does by itself.
 fn check_stale_sources() {
@@ -304,7 +350,8 @@ fn check_stale_sources() {
     }
 }
 
-/// A minute after the start and then every six hours: the sources not checked for 12 hours are checked, then a
+/// A minute after the start and then every six hours: the sources not checked for 12 hours are checked and the open
+/// lists' index read again when it is 12 hours old, then a
 /// notification for each installed skill whose source has a newer version the person was not told about yet.
 /// Nothing is updated by itself.
 pub fn start_update_watch(app: AppHandle) {
@@ -312,6 +359,7 @@ pub fn start_update_watch(app: AppHandle) {
         std::thread::sleep(std::time::Duration::from_secs(60));
         loop {
             check_stale_sources();
+            refresh_stale_index();
             let fresh = skill_catalog::open(&Roots::database(paths::skills_db())).and_then(|db| manage::updates_to_announce(&db));
             match fresh {
                 Ok(fresh) => {

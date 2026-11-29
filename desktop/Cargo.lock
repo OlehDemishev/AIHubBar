@@ -3889,6 +3889,7 @@ name = "skill-catalog"
 version = "0.1.15"
 dependencies = [
  "chrono",
+ "regex",
  "rusqlite",
  "serde",
  "serde_json",

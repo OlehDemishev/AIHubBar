@@ -51,7 +51,7 @@ const NOT_WALKED: [&str; 7] = ["node_modules", ".git", "__pycache__", ".venv", "
 /// Of those, the ones named in what was left out (bundled dependencies).
 const NAMED_SKIPS: [&str; 4] = ["node_modules", ".venv", "venv", "site-packages"];
 
-fn is_official(owner: &str) -> bool {
+pub(crate) fn is_official(owner: &str) -> bool {
     OFFICIAL_OWNERS.contains(&owner.to_ascii_lowercase().as_str())
 }
 
@@ -501,12 +501,16 @@ pub fn check(db: &mut Connection, fetch: &dyn Fetch, source: &RemoteSource, cach
             Ok(count)
         }
         Err(error) => {
-            let reason = error.to_string();
-            let reason = if ["not-found", "rate-limit", "unreadable", "path", "too-large", "host"].contains(&reason.as_str()) || reason.starts_with("HTTP ") { reason } else { "network".to_owned() };
+            let reason = reason(&error.to_string());
             note_failed(db, source.id, &reason, now)?;
             Err(reason.into())
         }
     }
+}
+
+/// A failure as one of the codes the window explains; anything else (a file or a socket error) is `network`.
+pub fn reason(error: &str) -> String {
+    if ["not-found", "rate-limit", "unreadable", "path", "too-large", "host", "topic"].contains(&error) || error.starts_with("HTTP ") { error.to_owned() } else { "network".to_owned() }
 }
 
 /// The cache folders the catalog still points at: everything else in the cache can go.
