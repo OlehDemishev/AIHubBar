@@ -97,11 +97,14 @@ final class SessionStore {
     }
 
     /// This Mac's sessions with the other computers' ones, in the panel's order. A remote session is shown by the
-    /// same rules, with its process checked there; how full its context is stays unknown (its journal is not here).
+    /// same rules, with its process checked there and how full its context is read from its journal there.
     nonisolated static func merged(local: [Item], remote: [RemoteSnapshot.Entry], now: Date) -> [Item] {
         let known = Set(local.map(\.id))
         let added = remote.filter { !known.contains($0.session.id) && SessionRules.isVisible($0.session, isAlive: $0.alive, now: now) }
-            .map { Item(session: $0.session, state: SessionRules.effectiveState($0.session, isAlive: $0.alive), context: nil) }
+            .map { entry in
+                let state = SessionRules.effectiveState(entry.session, isAlive: entry.alive)
+                return Item(session: entry.session, state: state, context: state == .ended ? nil : entry.context)
+            }
         guard !added.isEmpty else { return local }
         let all = Dictionary((local + added).map { ($0.id, $0) }) { first, _ in first }
         return SessionRules.sorted((local + added).map { ($0.session, $0.state) }).compactMap { all[$0.session.id] }

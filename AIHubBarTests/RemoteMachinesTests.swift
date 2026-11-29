@@ -391,7 +391,7 @@ extension RemoteScriptTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "codex").path)
         let result = try await h.python([RemoteScript.helperPath, "snapshot"], environment: ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"])
         let snapshot = try #require(RemoteSnapshot.parse(line: Data(result.stdoutText.utf8)), "\(result.stdoutText) \(result.stderrText)")
-        #expect(snapshot.format == 3)
+        #expect(snapshot.format == RemoteScript.format)
         #expect(snapshot.projects.map(\.name) == ["newer", "older", "~"], "folders only, no hidden ones, the newest first, home last")
         #expect(snapshot.projects.first?.path.hasSuffix("/Projects/newer") == true)
         #expect(snapshot.agents == RemoteSnapshot.Agents(claude: true, codex: true), "Claude Code by its settings folder, which the install made; Codex by its command")
@@ -405,5 +405,42 @@ extension RemoteScriptTests {
         #expect(RemoteSnapshot.parse(line: Data(#"{"format": 2, "sessions": []}"#.utf8))?.projects == [], "an older helper sends none")
         let command = SSHCommand.terminalCommandLine(host: "air", folder: "/Users/o/my app", run: "claude")
         #expect(command.hasPrefix("ssh -t -- ") && command.contains("air") && command.contains("my app") && command.contains("claude"))
+    }
+
+    @Test func theContextIsReadFromTheJournalThere() async throws {
+        let h = try Harness()
+        _ = try await h.install()
+        let sessions = h.root.appending(path: "sessions")
+        try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+        let now = Date.now.ISO8601Format()
+        func answer(_ input: Int, read: Int, model: String = "claude-fable-5-2", sidechain: Bool = false) -> String {
+            #"{"type": "assistant", "isSidechain": \#(sidechain), "timestamp": "\#(now)", "message": {"model": "\#(model)", "usage": {"input_tokens": \#(input), "cache_creation_input_tokens": 1000, "cache_read_input_tokens": \#(read), "output_tokens": 50}}}"#
+        }
+        // The last main answer counts: a subagent's after it and a line that isn't JSON are skipped.
+        let journal = h.home.appending(path: "a.jsonl")
+        try [answer(1000, read: 10_000), answer(9000, read: 130_000), "not json", answer(5, read: 190_000, sidechain: true), ""].joined(separator: "\n")
+            .write(to: journal, atomically: true, encoding: .utf8)
+        let wide = h.home.appending(path: "b.jsonl")
+        try answer(1000, read: 298_000, model: "claude-fable-5-2[1m]").write(to: wide, atomically: true, encoding: .utf8)
+        for (id, path, state) in [("a", journal.path, "running"), ("b", wide.path, "waiting"), ("c", journal.path, "ended"), ("d", "relative.jsonl", "running")] {
+            try Data(#"{"session_id": "\#(id)", "cwd": "/srv/\#(id)", "state": "\#(state)", "updated_at": "\#(now)", "transcript_path": "\#(path)"}"#.utf8)
+                .write(to: sessions.appending(path: "\(id).json"))
+        }
+        let result = try await h.python([RemoteScript.helperPath, "snapshot"])
+        let snapshot = try #require(RemoteSnapshot.parse(line: Data(result.stdoutText.utf8)), "\(result.stderrText)")
+        let fills = Dictionary(uniqueKeysWithValues: snapshot.sessions.map { ($0.session.id, $0.context) })
+        #expect(fills["a"] == 0.7, "140 000 of 200 000")
+        #expect(fills["b"] == 0.3, "300 000 of a million")
+        #expect(fills["c"] == .some(nil), "an ended session: not read")
+        #expect(fills["d"] == .some(nil), "not an absolute path: not read")
+
+        // On this Mac the row shows it, and an ended one doesn't.
+        let running = try #require(snapshot.sessions.first { $0.session.id == "a" })
+        var ended = running
+        ended.alive = false
+        let rows = SessionStore.merged(local: [], remote: [running], now: .now)
+        #expect(rows.first?.context == 0.7)
+        #expect(SessionStore.merged(local: [], remote: [ended], now: .now).first.map { $0.context == nil } ?? true)
+        #expect(RemoteSnapshot.parse(line: Data(#"{"format": 4, "sessions": [{"session_id": "x", "cwd": "/a", "state": "running", "updated_at": "\#(now)", "context": 7}]}"#.utf8))?.sessions.first?.context == nil, "not a share")
     }
 }

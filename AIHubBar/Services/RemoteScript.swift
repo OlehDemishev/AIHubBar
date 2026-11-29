@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 3
+    static let format = 4
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -41,7 +41,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 3
+    FORMAT = 4
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
@@ -341,8 +341,59 @@ enum RemoteScript {
             if alive is not True and age > KEEP:
                 continue
             record["alive"] = alive
+            if record.get("state") != "ended":
+                fill = context_fill(record.get("transcript_path"))
+                if fill is not None:
+                    record["context"] = fill
             found.append(record)
         return found
+
+
+    # How full a session's context is: the last main-thread answer's input tokens (fresh, cache written, cache read)
+    # over the window — a million for a «[1m]» model or past 200 000, else 200 000. The same rule as on the Mac.
+    # The journal's last 512 KB are read again only when the file changed.
+    _fills = {}
+
+
+    def context_fill(transcript):
+        if not isinstance(transcript, str) or not transcript.startswith("/"):
+            return None
+        try:
+            info = os.stat(transcript)
+        except Exception:
+            return None
+        key = (info.st_mtime, info.st_size)
+        cached = _fills.get(transcript)
+        if cached and cached[0] == key:
+            return cached[1]
+        fill = None
+        try:
+            with open(transcript, "rb") as f:
+                f.seek(max(0, info.st_size - 512 * 1024))
+                lines = f.read().split(b"\n")
+            for raw in reversed(lines):
+                if b'"usage"' not in raw or b'"assistant"' not in raw:
+                    continue
+                try:
+                    entry = json.loads(raw)
+                    usage = entry["message"]["usage"]
+                except Exception:
+                    continue
+                if entry.get("type") != "assistant" or entry.get("isSidechain") is True or not isinstance(usage, dict):
+                    continue
+                used = sum(int(usage.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                if used <= 0 and not int(usage.get("output_tokens") or 0):
+                    continue
+                model = entry["message"].get("model") or ""
+                window = 1000000 if ("[1m]" in model or used > 200000) else 200000
+                fill = round(used / window, 4)
+                break
+        except Exception:
+            fill = None
+        if len(_fills) > 200:
+            _fills.clear()
+        _fills[transcript] = (key, fill)
+        return fill
 
 
     def requests(directory, now):
