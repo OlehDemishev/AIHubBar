@@ -5,6 +5,7 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: an agent started over SSH gets the login keychain unlocked first (branch `fix/ssh-keychain-unlock`) — found in the live SSH check with the Air, which passed
 - merged, not in a build: a remote session's changed files and «stuck» (#714) — SSH part 2 complete; Codex and Copilot on another computer through the same hook (#712); how full a remote session's context is (#710); start Claude Code or Codex on another computer from the panel (#708); the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
@@ -23,6 +24,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH checked live with the MacBook Air; the keychain over SSH (branch `fix/ssh-keychain-unlock`)
+
+Done: on Oleh's «как мы проверим работу SSH?» → «Давай начинай». A scratch repository `~/Projects/ssh-test` on the Air (one commit with a README), a Debug build from main with the Air already added, its panel as the «Panel debug» window. Oleh pressed `+` → the Air → ssh-test: Terminal opened Claude Code there, but it said «Not logged in · security unlock-keychain» — Claude Code keeps its sign-in in the login keychain, which an ssh session on a Mac finds locked (`security show-keychain-info` exits 36). Fix: `SSHCommand.withKeychain` before the agent (a start from `+` and `claude --resume`): when locked, a translatable note and `security unlock-keychain login.keychain-db` (the person types that Mac's password in Terminal, once per login session there); skipped when unlocked or without `security` (Linux). Also home is listed once (it came as «demishevoleh» and «~»): helper format 7. 1 new string in 13 languages.
+Checked: `scripts/check.sh` green (938 tests; new `aRemoteAgentGetsTheKeychainUnlockedFirst` with a stand-in `security`: locked → unlocked then the agent; no `security` → the agent only). Live, every step with Oleh: (1) `+` → Claude Code on the Air with «Claude Max», its row «ssh-test · Demishev’s MacBook Air» in the panel; (2) states: «Кратко перескажи мне содержание Readme.md» → «запускает ls -a; cat README…» → «готово» (`Stop`); (3) a write in manual mode: the row showed «Write: …/test2.txt» with «Отклонить / Разрешить», Oleh pressed «Разрешить» in the Mac mini's panel, the Terminal question closed by itself and Claude created `test2.txt` on the Air (the agent may not press it: a Claude permission is Oleh's); (4) the helper sent the two new files and the row's context menu has «Изменения: файлов: 2» (not a button in the row — it gave its room to the task earlier); (5) a click on the row opened an ssh shell in the session's folder; (6) Wi-Fi off on the Air at 03:52:51 → the Air's rows gone, back by themselves at 03:53:06. The agent's old MeisterHub test window was closed (Oleh confirmed Terminal's question).
+Left: «stuck», context from 70 % and Codex over SSH not seen live. `~/Projects/ssh-test` (with `test.txt`, `test2.txt`) is still on the Air — to remove on Oleh's word. Linux not run.
 
 ## 2026-11-29 — SSH part 2: a remote session's changed files and «stuck» (branch `feat/ssh-changes-stuck`)
 

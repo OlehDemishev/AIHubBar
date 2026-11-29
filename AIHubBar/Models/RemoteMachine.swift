@@ -73,6 +73,17 @@ enum SSHCommand {
 
     /// The line typed into Terminal here: an interactive `ssh` into the session's folder, optionally running a
     /// command there through the person's login shell (so `claude` is on its PATH).
+    /// An agent started over ssh on a Mac: Claude Code keeps its sign-in in the login keychain, which an ssh session
+    /// finds locked («Not logged in»). It is unlocked first — the person types that Mac's password in Terminal, once
+    /// per login session there — and the step is skipped where it is unlocked already or there is no `security` (Linux).
+    static func withKeychain(_ command: String) -> String {
+        // In single quotes for the shell there: a straight quote in a translation would end them.
+        let note = String(localized: "AI Hub Bar: агенту нужна Связка ключей этого Mac — введите его пароль, чтобы открыть её.")
+            .replacingOccurrences(of: "'", with: "’")
+        return "if command -v security >/dev/null 2>&1 && ! security show-keychain-info login.keychain-db >/dev/null 2>&1; "
+            + "then echo; echo '\(note)'; security unlock-keychain login.keychain-db; fi; \(command)"
+    }
+
     static func terminalCommandLine(host: String, folder: String, run command: String? = nil) -> String {
         let shell = command.map { "exec \"$SHELL\" -lic \(quote($0))" } ?? "exec \"$SHELL\" -l"
         let remote = folder.isEmpty ? shell : "cd \(quote(folder)) && \(shell)"

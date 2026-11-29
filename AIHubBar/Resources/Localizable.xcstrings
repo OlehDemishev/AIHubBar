@@ -208110,6 +208110,82 @@
           }
         }
       }
+    },
+    "AI Hub Bar: агенту нужна Связка ключей этого Mac — введите его пароль, чтобы открыть её.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: the agent needs this Mac’s keychain — type its password to unlock it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Der Agent braucht den Schlüsselbund dieses Macs – geben Sie sein Passwort ein, um ihn zu entsperren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: el agente necesita el llavero de este Mac; escribe su contraseña para desbloquearlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar : l’agent a besoin du trousseau de ce Mac — saisissez son mot de passe pour le déverrouiller."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: l’agente ha bisogno del portachiavi di questo Mac: inserisci la sua password per sbloccarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: o agente precisa das Chaves deste Mac — digite a senha dele para desbloqueá-las."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: agent potrzebuje pęku kluczy tego Maca — wpisz jego hasło, aby go odblokować."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: агентові потрібна В’язка ключів цього Mac — введіть його пароль, щоб відкрити її."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: エージェントにはこの Mac のキーチェーンが必要です。ロックを解除するにはパスワードを入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: 에이전트에 이 Mac의 키체인이 필요합니다. 잠금을 해제하려면 암호를 입력하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: agen memerlukan Rantai Kunci Mac ini — ketik kata sandinya untuk membukanya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: يحتاج الوكيل إلى سلسلة مفاتيح هذا الـ Mac — اكتب كلمة سره لفتحها."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

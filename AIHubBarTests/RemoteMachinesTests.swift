@@ -545,4 +545,23 @@ extension RemoteScriptTests {
         let item = try #require(SessionStore.merged(local: [], remote: [entry], now: .now).first)
         #expect(item.busy == true && item.remoteChanges?.files.count == 2)
     }
+
+    @Test func aRemoteAgentGetsTheKeychainUnlockedFirst() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "keychain-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        // A stand-in for macOS's security: locked, as an ssh session finds the login keychain.
+        try Data(#"""
+        #!/bin/sh
+        case "$1" in show-keychain-info) exit 36 ;; unlock-keychain) echo "unlocked $2" ;; esac
+        """#.utf8).write(to: dir.appending(path: "security"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.appending(path: "security").path)
+        let command = SSHCommand.withKeychain("echo agent")
+        let locked = try await ProcessRunner.run("/bin/sh", ["-c", command], environment: ["PATH": "\(dir.path):/usr/bin:/bin"], timeout: .seconds(10))
+        #expect(locked.stdoutText.contains("unlocked login.keychain-db"))
+        #expect(locked.stdoutText.hasSuffix("agent\n"), "the agent starts after the unlock")
+        // Linux: no security at all — straight to the agent.
+        let linux = try await ProcessRunner.run("/bin/sh", ["-c", command], environment: ["PATH": "/nonexistent"], timeout: .seconds(10))
+        #expect(linux.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines) == "agent")
+    }
 }
