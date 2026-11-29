@@ -208736,6 +208736,1222 @@
           }
         }
       }
+    },
+    "AI Hub Bar: скопируйте токен, который показал Claude, вставьте его сюда и нажмите Enter. Он останется только на этом компьютере.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: انسخ الرمز الذي عرضه Claude والصقه هنا ثم اضغط Enter. سيبقى على هذا الكمبيوتر فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Kopieren Sie das Token, das Claude angezeigt hat, fügen Sie es hier ein und drücken Sie die Eingabetaste. Es bleibt nur auf diesem Computer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: copy the token Claude showed, paste it here and press Enter. It stays on this computer only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: copia el token que mostró Claude, pégalo aquí y pulsa Intro. Se queda solo en este ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar : copiez le jeton affiché par Claude, collez-le ici et appuyez sur Entrée. Il reste uniquement sur cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: salin token yang ditampilkan Claude, tempel di sini, lalu tekan Enter. Token hanya tersimpan di komputer ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: copia il token mostrato da Claude, incollalo qui e premi Invio. Resta solo su questo computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Claude が表示したトークンをコピーしてここに貼り付け、Enter を押してください。トークンはこのコンピュータにのみ保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Claude가 보여준 토큰을 복사해 여기에 붙여 넣고 Enter를 누르세요. 토큰은 이 컴퓨터에만 남습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: skopiuj token pokazany przez Claude, wklej go tutaj i naciśnij Enter. Zostanie tylko na tym komputerze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: copie o token que o Claude mostrou, cole aqui e pressione Enter. Ele fica só neste computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: скопіюйте токен, який показав Claude, вставте його сюди й натисніть Enter. Він залишиться лише на цьому комп’ютері."
+          }
+        }
+      }
+    },
+    "Claude Code в фоне на «%@»": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code في الخلفية على «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code im Hintergrund auf „%@“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code in the background on “%@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code en segundo plano en «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code en arrière-plan sur « %@ »"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code di latar belakang di “%@”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code in background su «%@»"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のバックグラウンドで Claude Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에서 백그라운드로 Claude Code"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code w tle na „%@”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code em segundo plano em “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code у фоні на «%@»"
+          }
+        }
+      }
+    },
+    "Claude Code на том компьютере не найден.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعثر على Claude Code على ذلك الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code wurde auf diesem Computer nicht gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code isn’t found on that computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró Claude Code en ese ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code est introuvable sur cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code tidak ditemukan di komputer itu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code non trovato su quel computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータに Claude Code が見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터에서 Claude Code를 찾을 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono Claude Code na tamtym komputerze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code não foi encontrado naquele computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code на тому комп’ютері не знайдено."
+          }
+        }
+      }
+    },
+    "Claude Code на том компьютере установлен не полностью: «Проверить снова» в Настройках покажет, как поправить.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code غير مثبّت بالكامل على ذلك الكمبيوتر: «تحقق مجددًا» في الإعدادات يوضح طريقة الإصلاح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code ist auf diesem Computer nicht vollständig installiert: „Erneut prüfen“ in den Einstellungen zeigt, wie es sich beheben lässt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code isn’t fully installed on that computer: “Check again” in Settings shows how to fix it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code no está instalado del todo en ese ordenador: «Comprobar de nuevo» en Ajustes muestra cómo arreglarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code n’est pas entièrement installé sur cet ordinateur : « Vérifier à nouveau » dans les Réglages indique comment corriger."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code belum terpasang sepenuhnya di komputer itu: “Periksa lagi” di Pengaturan menunjukkan cara memperbaikinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code non è installato del tutto su quel computer: «Controlla di nuovo» nelle Impostazioni mostra come rimediare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータの Claude Code はインストールが不完全です。設定の「もう一度確認」で直し方を確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 Claude Code가 완전히 설치되지 않았습니다. 설정의 “다시 확인”에서 해결 방법을 볼 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code nie jest w pełni zainstalowany na tamtym komputerze: „Sprawdź ponownie” w Ustawieniach pokaże, jak to naprawić."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Claude Code não está totalmente instalado naquele computador: “Verificar de novo” nos Ajustes mostra como corrigir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code на тому комп’ютері встановлено не повністю: «Перевірити знову» в Налаштуваннях покаже, як виправити."
+          }
+        }
+      }
+    },
+    "Где выполнить": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشغيل على"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausführen auf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecutar en"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécuter sur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jalankan di"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegui su"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行先"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 위치"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom na"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar em"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Де виконати"
+          }
+        }
+      }
+    },
+    "Готово: фоновые задачи на этом компьютере разрешены. Окно можно закрыть.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم: المهام في الخلفية مسموحة على هذا الكمبيوتر. يمكنك إغلاق النافذة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig: Hintergrundaufgaben sind auf diesem Computer erlaubt. Sie können das Fenster schließen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: background tasks are allowed on this computer. You can close this window."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo: las tareas en segundo plano están permitidas en este ordenador. Puedes cerrar la ventana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé : les tâches en arrière-plan sont autorisées sur cet ordinateur. Vous pouvez fermer la fenêtre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai: tugas latar belakang diizinkan di komputer ini. Jendela ini boleh ditutup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatto: le attività in background sono consentite su questo computer. Puoi chiudere la finestra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了: このコンピュータでバックグラウンドタスクが許可されました。ウインドウを閉じてかまいません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료: 이 컴퓨터에서 백그라운드 작업이 허용되었습니다. 창을 닫아도 됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe: zadania w tle są dozwolone na tym komputerze. Możesz zamknąć okno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto: as tarefas em segundo plano estão permitidas neste computador. Pode fechar a janela."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово: фонові завдання на цьому комп’ютері дозволено. Вікно можна закрити."
+          }
+        }
+      }
+    },
+    "Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كمبيوتر آخر: تذهب المهمة إليه في الخلفية — Claude Code بأذونات المهام في الخلفية؛ وتصل النتيجة هنا كإشعار"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderer Computer: Die Aufgabe läuft dort im Hintergrund – Claude Code mit den Rechten für Hintergrundaufgaben; das Ergebnis kommt als Mitteilung hierher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another computer: the task goes there in the background — Claude Code with the background task permissions; the result comes back here as a notification"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro ordenador: la tarea se ejecuta allí en segundo plano — Claude Code con los permisos de tareas en segundo plano; el resultado llega aquí como notificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre ordinateur : la tâche y part en arrière-plan — Claude Code avec les autorisations des tâches en arrière-plan ; le résultat revient ici en notification"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer lain: tugas dijalankan di sana di latar belakang — Claude Code dengan izin tugas latar belakang; hasilnya datang ke sini sebagai notifikasi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altro computer: l’attività va lì in background — Claude Code con i permessi delle attività in background; il risultato arriva qui come notifica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータ: タスクはそこでバックグラウンド実行されます（バックグラウンドタスクの権限の Claude Code）。結果は通知でここに届きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터: 작업이 그곳에서 백그라운드로 실행됩니다 — 백그라운드 작업 권한의 Claude Code. 결과는 알림으로 이곳에 옵니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inny komputer: zadanie trafi tam w tle — Claude Code z uprawnieniami zadań w tle; wynik przyjdzie tutaj jako powiadomienie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro computador: a tarefa vai para lá em segundo plano — Claude Code com as permissões de tarefas em segundo plano; o resultado chega aqui como notificação"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший комп’ютер: завдання піде туди у фон — Claude Code з правами фонових завдань; підсумок прийде сюди сповіщенням"
+          }
+        }
+      }
+    },
+    "Задача не запустилась: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تبدأ المهمة: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe wurde nicht gestartet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task didn’t start: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea no se inició: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tâche n’a pas démarré : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas tidak dimulai: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attività non è partita: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクが開始されませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업이 시작되지 않았습니다: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie się nie uruchomiło: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa não iniciou: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання не запустилося: %@"
+          }
+        }
+      }
+    },
+    "На «%@» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُسمح بالمهام في الخلفية على «%@» بعد: يحتاج Claude إلى تسجيل دخول يعمل دون نافذة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ sind Hintergrundaufgaben noch nicht erlaubt: Claude braucht eine Anmeldung, die ohne Fenster funktioniert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background tasks aren’t allowed on “%@” yet: Claude needs a sign-in that works without a window."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» aún no se permiten tareas en segundo plano: Claude necesita un inicio de sesión que funcione sin ventana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tâches en arrière-plan ne sont pas encore autorisées sur « %@ » : Claude a besoin d’une connexion qui fonctionne sans fenêtre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang belum diizinkan di “%@”: Claude perlu login yang berfungsi tanpa jendela."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» le attività in background non sono ancora consentite: serve un accesso a Claude che funzioni senza finestra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」ではまだバックグラウンドタスクが許可されていません。ウインドウなしで使える Claude のサインインが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에서는 아직 백그라운드 작업이 허용되지 않았습니다. 창 없이 작동하는 Claude 로그인이 필요합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” zadania w tle nie są jeszcze dozwolone: Claude potrzebuje logowania działającego bez okna."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%@” as tarefas em segundo plano ainda não estão permitidas: o Claude precisa de um login que funcione sem janela."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» фонові завдання ще не дозволено: потрібен вхід Claude для роботи без вікна."
+          }
+        }
+      }
+    },
+    "Откроет Терминал на том компьютере: claude setup-token и вход в браузере там, затем вставьте показанный токен. Он хранится только на том компьютере.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح Terminal على ذلك الكمبيوتر: claude setup-token وتسجيل الدخول في المتصفح هناك، ثم الصق الرمز المعروض. يُحفظ على ذلك الكمبيوتر فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet das Terminal auf diesem Computer: claude setup-token und eine Anmeldung im Browser dort, dann das angezeigte Token einfügen. Es wird nur auf diesem Computer gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Terminal on that computer: claude setup-token and a sign-in in the browser there, then paste the token it shows. It is kept on that computer only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Terminal en ese ordenador: claude setup-token y el inicio de sesión en el navegador de allí; luego pega el token que muestra. Solo se guarda en ese ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Terminal sur cet ordinateur : claude setup-token et une connexion dans le navigateur là-bas, puis collez le jeton affiché. Il n’est conservé que sur cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka Terminal di komputer itu: claude setup-token dan login di browser di sana, lalu tempel token yang ditampilkan. Token hanya disimpan di komputer itu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre il Terminale su quel computer: claude setup-token e l’accesso nel browser lì, poi incolla il token mostrato. Resta solo su quel computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータでターミナルを開きます: claude setup-token とそこのブラウザでのサインインの後、表示されたトークンを貼り付けます。トークンはそのコンピュータにのみ保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터에서 터미널을 엽니다: claude setup-token과 그곳 브라우저에서 로그인한 뒤 표시된 토큰을 붙여 넣으세요. 토큰은 그 컴퓨터에만 저장됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera Terminal na tamtym komputerze: claude setup-token i logowanie w tamtejszej przeglądarce, potem wklej pokazany token. Jest przechowywany tylko na tamtym komputerze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre o Terminal naquele computador: claude setup-token e o login no navegador de lá; depois cole o token exibido. Ele fica guardado só naquele computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриє Термінал на тому комп’ютері: claude setup-token і вхід у браузері там, потім вставте показаний токен. Він зберігається лише на тому комп’ютері."
+          }
+        }
+      }
+    },
+    "Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مساعد AI Hub Bar غير موجود على ذلك الكمبيوتر: «تثبيت» في الإعدادات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Helfer von AI Hub Bar fehlt auf diesem Computer: „Installieren“ in den Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar’s helper isn’t on that computer: “Install” in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El asistente de AI Hub Bar no está en ese ordenador: «Instalar» en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant d’AI Hub Bar n’est pas sur cet ordinateur : « Installer » dans les Réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembantu AI Hub Bar tidak ada di komputer itu: “Pasang” di Pengaturan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’helper di AI Hub Bar non è su quel computer: «Installa» nelle Impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータに AI Hub Bar のヘルパーがありません: 設定の「インストール」から。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터에 AI Hub Bar 도우미가 없습니다: 설정에서 “설치”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze nie ma pomocnika AI Hub Bar: „Zainstaluj” w Ustawieniach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O auxiliar do AI Hub Bar não está naquele computador: “Instalar” nos Ajustes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помічника AI Hub Bar на тому комп’ютері немає: «Встановити» в Налаштуваннях."
+          }
+        }
+      }
+    },
+    "Разрешить фоновые задачи…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالمهام في الخلفية…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintergrundaufgaben erlauben …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow background tasks…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir tareas en segundo plano…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser les tâches en arrière-plan…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan tugas latar belakang…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti attività in background…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドタスクを許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 작업 허용…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na zadania w tle…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir tarefas em segundo plano…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити фонові завдання…"
+          }
+        }
+      }
+    },
+    "Этого компьютера больше нет в списке.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا الكمبيوتر في القائمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer ist nicht mehr in der Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer is no longer on the list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador ya no está en la lista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur n’est plus dans la liste."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini sudah tidak ada di daftar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non è più nell’elenco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータはもう一覧にありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터는 더 이상 목록에 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego komputera nie ma już na liście."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não está mais na lista."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього комп’ютера більше немає в списку."
+          }
+        }
+      }
+    },
+    "Токен не подошёл: нажмите «Разрешить фоновые задачи…» ещё раз.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعمل الرمز: انقر «السماح بالمهام في الخلفية…» مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Token hat nicht funktioniert: Klicken Sie erneut auf „Hintergrundaufgaben erlauben …“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The token didn’t work: click “Allow background tasks…” again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El token no sirvió: pulsa «Permitir tareas en segundo plano…» otra vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeton n’a pas fonctionné : cliquez à nouveau sur « Autoriser les tâches en arrière-plan… »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token tidak berhasil: klik “Izinkan tugas latar belakang…” lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il token non è valido: fai di nuovo clic su «Consenti attività in background…»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンが使えませんでした。「バックグラウンドタスクを許可…」をもう一度クリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토큰이 맞지 않습니다. “백그라운드 작업 허용…”을 다시 클릭하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token nie zadziałał: kliknij ponownie „Zezwól na zadania w tle…”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O token não funcionou: clique em “Permitir tarefas em segundo plano…” de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токен не підійшов: натисніть «Дозволити фонові завдання…» ще раз."
+          }
+        }
+      }
+    },
+    "Обновить вход для фоновых задач…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renew the sign-in for background tasks…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung für Hintergrundaufgaben erneuern …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar el inicio de sesión de las tareas en segundo plano…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renouveler la connexion des tâches en arrière-plan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinnova l’accesso per le attività in background…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar o login das tarefas em segundo plano…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odnów logowanie dla zadań w tle…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновити вхід для фонових завдань…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドタスクのサインインを更新…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 작업 로그인 갱신…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perbarui login untuk tugas latar belakang…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجديد تسجيل الدخول للمهام في الخلفية…"
+          }
+        }
+      }
+    },
+    "Этот Mac": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز Mac هذا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей Mac"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -626,6 +626,12 @@ extension RemoteScriptTests {
         let log = try await h.python([RemoteScript.helperPath, "run-log", "run1abcd", "0"], environment: env)
         #expect(log.stdoutText.contains("token seen") && log.stdoutText.contains("done: fix it"), "the token reaches the run, the log comes back")
 
+        // What «Быстрый запрос» sends: this Mac's background rules, the run's id as the session id — all accepted there.
+        let sent = UUID().uuidString.lowercased()
+        let full = try await run(sent, BackgroundPermissions.arguments(prompt: "all of the rules", sessionID: sent))
+        #expect(full.exitCode == 0, "\(full.stdoutText) \(full.stderrText)")
+        #expect(RemoteMachines.runFailure(exitCode: full.exitCode, stdout: full.stdoutText, stderr: full.stderrText) == nil)
+
         // A long one is stopped.
         #expect(try await run("run2slow", ["-p", "slow work"] + base).exitCode == 0)
         try await Task.sleep(for: .milliseconds(500))
@@ -643,6 +649,52 @@ extension RemoteScriptTests {
         _ = try await h.helper(["uninstall"])
         #expect(!FileManager.default.fileExists(atPath: token.path))
         #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "remote-runs").path))
+    }
+
+    @Test func theTokenStepAsksForThePasteEvenAfterSetupTokenFailsAndJoinsAWrappedToken() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        // `claude setup-token` as it behaves: shows the token, then exits with an error.
+        let bin = h.home.appending(path: "bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        try "#!/bin/sh\necho 'Your token: …'\nexit 1\n".write(to: bin.appending(path: "claude"), atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        let token = h.home.appending(path: ".aihubbar/claude-token")
+        let script = SessionActions.allowBackgroundScript()
+        func step(_ paste: String) async throws -> String {
+            let result = try await ProcessRunner.run("/bin/zsh", ["-c", script], currentDirectory: h.home, input: Data(paste.utf8),
+                                                     environment: ["HOME": h.home.path, "PATH": "\(bin.path):/usr/bin:/bin"], timeout: .seconds(20))
+            return result.stdoutText
+        }
+
+        let junk = try await step("not a token!\n")
+        #expect(junk.contains("Токен не подошёл"))
+        #expect(!FileManager.default.fileExists(atPath: token.path))
+
+        // Pasted over two lines, with a stray space and a carriage return.
+        let saved = try await step("sk-ant-oat01-abcdefghij \r\nklmnopqrstuvwxyz\n")
+        #expect(saved.contains("Your token") && saved.contains("Готово: фоновые задачи"))
+        #expect(try String(contentsOf: token, encoding: .utf8) == "sk-ant-oat01-abcdefghijklmnopqrstuvwxyz\n")
+
+        // A paste in bracketed paste mode, as Terminal sends it after Claude's screen.
+        let bracketed = try await step("\u{1B}[200~sk-ant-oat01-zyxwvutsrqponmlkjihgfedcba\u{1B}[201~\n")
+        #expect(bracketed.contains("Готово: фоновые задачи"))
+        #expect(try String(contentsOf: token, encoding: .utf8) == "sk-ant-oat01-zyxwvutsrqponmlkjihgfedcba\n")
+
+        // Pasted three times over: the first copy is the token.
+        let thrice = String(repeating: "sk-ant-oat01-aaaabbbbccccddddeeee", count: 3)
+        #expect(try await step(thrice + "\n").contains("Готово: фоновые задачи"))
+        #expect(try String(contentsOf: token, encoding: .utf8) == "sk-ant-oat01-aaaabbbbccccddddeeee\n")
+    }
+
+    @Test func aTaskThatDidNotStartSaysWhyInWords() {
+        #expect(RemoteMachines.runFailure(exitCode: 0, stdout: #"{"ok": true, "branch": "aihubbar/abc"}"#, stderr: "") == nil)
+        #expect(RemoteMachines.runFailure(exitCode: 2, stdout: #"{"error": "claude not found"}"#, stderr: "") == "Claude Code на том компьютере не найден.")
+        #expect(RemoteMachines.runFailure(exitCode: 2, stdout: #"{"error": "claude broken: no cli.js"}"#, stderr: "")?.hasPrefix("Claude Code на том компьютере установлен не полностью") == true)
+        #expect(RemoteMachines.runFailure(exitCode: 2, stdout: #"{"error": "bad arguments"}"#, stderr: "") == "Задача не запустилась: bad arguments")
+        #expect(RemoteMachines.runFailure(exitCode: 2, stdout: "", stderr: "python3: can't open file '/Users/o/.aihubbar/remote.py': [Errno 2] No such file or directory")?.contains("Установить") == true)
+        #expect(RemoteMachines.runFailure(exitCode: 255, stdout: "", stderr: "ssh: connect to host air port 22: Operation timed out") != nil)
     }
 
     @Test func aFinishedRemoteTaskIsToldOnceInWords() throws {
