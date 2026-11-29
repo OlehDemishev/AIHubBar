@@ -16,7 +16,7 @@
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); decide whether `mobile/` and `protocol/` are open; Paddle and RevenueCat accounts for Pro; Apple: Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google: a Play Console account, its payments profile, a Firebase project for FCM
+- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); decide whether `mobile/` and `protocol/` are open; Paddle and RevenueCat accounts for Pro; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
 - Telegram: the bot answers 401 (log 2026-11-27, 2026-11-29 05:20) — its token in AI Hub Bar's Settings needs a look; then `/run` can be tried
 - claude.ai/settings/claude-code: revoke the Air's tokens from the failed tries on 2026-11-29, keep the newest
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
@@ -26,6 +26,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — both store accounts paid (branch `chore/stores-paid`)
+
+Done: Oleh: «Apple Developer и Google Play уже оплачены». Needs Oleh and SPEC-1.0's «To agree» no longer list the accounts themselves; left there: Apple's Paid Apps agreement, bank and tax, the App Small Business Program, the App ID and the APNs key; Google's payments profile and a Firebase project for FCM.
+Checked: docs only.
+Left: nothing new.
 
 ## 2026-11-29 — how 1.0 pays for itself (branch `docs/monetization`)
 
