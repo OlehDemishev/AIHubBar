@@ -207882,6 +207882,158 @@
           }
         }
       }
+    },
+    "Codex там тоже отслеживается (~/.codex/hooks.json): один раз доверьте хук в Codex командой /hooks.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex is tracked there too (~/.codex/hooks.json): trust the hook once in Codex with /hooks."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex wird dort ebenfalls erfasst (~/.codex/hooks.json): Vertrauen Sie dem Hook einmal in Codex mit /hooks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex también se sigue allí (~/.codex/hooks.json): confía en el hook una vez en Codex con /hooks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex y est aussi suivi (~/.codex/hooks.json) : faites confiance au hook une fois dans Codex avec /hooks."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche Codex lì è seguito (~/.codex/hooks.json): approva l’hook una volta in Codex con /hooks."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex também é acompanhado lá (~/.codex/hooks.json): confie no hook uma vez no Codex com /hooks."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex też jest tam śledzony (~/.codex/hooks.json): raz zaufaj hookowi w Codex poleceniem /hooks."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex там теж відстежується (~/.codex/hooks.json): один раз довірте хук у Codex командою /hooks."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そこでは Codex も追跡されます(~/.codex/hooks.json)。Codex で /hooks を使い、フックを一度信頼してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 Codex도 추적됩니다(~/.codex/hooks.json). Codex에서 /hooks로 훅을 한 번 신뢰하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex di sana juga dipantau (~/.codex/hooks.json): percayai hook sekali di Codex dengan /hooks."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُتابَع Codex هناك أيضًا (~/.codex/hooks.json): اعتمد الخطّاف مرة واحدة في Codex بالأمر /hooks."
+          }
+        }
+      }
+    },
+    "Copilot CLI там тоже отслеживается (~/.copilot/hooks).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI is tracked there too (~/.copilot/hooks)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI wird dort ebenfalls erfasst (~/.copilot/hooks)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI también se sigue allí (~/.copilot/hooks)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI y est aussi suivi (~/.copilot/hooks)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche Copilot CLI lì è seguito (~/.copilot/hooks)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Copilot CLI também é acompanhado lá (~/.copilot/hooks)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI też jest tam śledzony (~/.copilot/hooks)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI там теж відстежується (~/.copilot/hooks)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そこでは Copilot CLI も追跡されます(~/.copilot/hooks)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그곳의 Copilot CLI도 추적됩니다(~/.copilot/hooks)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot CLI di sana juga dipantau (~/.copilot/hooks)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُتابَع Copilot CLI هناك أيضًا (~/.copilot/hooks)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

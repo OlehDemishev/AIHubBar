@@ -5,11 +5,12 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: SSH part 2, piece 3 — Codex and Copilot on another computer through the same hook (branch `feat/ssh-codex-copilot`)
 - merged, not in a build: how full a remote session's context is (#710); start Claude Code or Codex on another computer from the panel (#708); the SSH wizard passed with the real MacBook Air (2026-11-29) and tells a broken Claude Code from a missing one (#706); «Время задачи» in «Экономика AI» from OpenRouter's speed (#704); «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- sessions over SSH, part 2, the rest: Codex and Copilot hooks there, changed files and «stuck» for remote sessions (starting agents: merged #708; context fill: merged #710)
+- sessions over SSH, part 2, the rest: changed files and «stuck» for remote sessions (Codex and Copilot hooks: in review) (starting agents: merged #708; context fill: merged #710)
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
 - 1.1: the iPhone and iPad app, after 1.0 (Oleh, 2026-11-29: «управляет и имеет все те же функции что и нативное приложение на мак… не только в локалке но и через другие сети, включая мобильные») — first agree how it reaches the Mac from any network (the relay, end-to-end encrypted) and run SECURITY-CHECKLIST before it ships; idea (2026-11-29): the Mac app stays free, the mobile app free on the same network, paid for access from any network (Oleh has the Apple Developer Program)
@@ -23,6 +24,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — SSH part 2: Codex and Copilot on another computer (branch `feat/ssh-codex-copilot`)
+
+Done: on Oleh's «Да, делай» for the next SSH piece. On this Mac Codex and Copilot sessions come through the same hook with `--agent codex|copilot` (`CodexHooks` in `~/.codex/hooks.json`, `CopilotHooks` in `~/.copilot/hooks/aihubbar.json`). The helper (format 5) now does the same there: the bootstrap carries the Mac's Codex events and timeouts and Copilot's events; `install_agents` merges our hook into `~/.codex/hooks.json` (with a backup; the person's own entries kept) and writes our own Copilot file (`bash`, `timeoutSec`), only where the agent is used (its command runs or its settings folder is there) and only where AI Hub Bar's own hook went in (a computer with its own AI Hub Bar keeps everything its app set). `uninstall` takes ours out of both. The sessions come in with `agent`; the setup text says Codex wants the hook trusted once in `/hooks`. 2 new strings in 13 languages.
+Checked: `scripts/check.sh` green (935 tests; new `codexAndCopilotThereGetTheSameHook`: the person's Codex hook kept and backed up, all Codex events, Copilot's file and command, a Codex session written by the hook and carried with `agent: codex`, uninstall; `noCodexNoCodexHook`: nothing made where they aren't). Live with the Air: the helper updated itself to 5 and nothing else changed — the Air runs its own AI Hub Bar (its Claude hook is its app's, `remote-installed` absent), so by design its Codex and Copilot hooks are its app's to set; its `~/.codex` (the Codex app's) was left untouched.
+Left: no computer with Codex or Copilot CLI and without its own AI Hub Bar was there to see a remote Codex/Copilot session live. Changed files and «stuck» for remote sessions are the last part 2 item.
 
 ## 2026-11-29 — SSH part 2: how full a remote session's context is (branch `feat/ssh-context-fill`)
 

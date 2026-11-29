@@ -145,8 +145,8 @@ struct RemoteScriptTests {
 
         var authorizedKeys: URL { home.appending(path: ".ssh/authorized_keys") }
 
-        func install(key: String? = nil) async throws -> [String: Any] {
-            let result = try await python(["-"], input: RemoteScript.bootstrap(key: key))
+        func install(key: String? = nil, environment: [String: String] = [:]) async throws -> [String: Any] {
+            let result = try await python(["-"], input: RemoteScript.bootstrap(key: key), environment: environment)
             #expect(result.exitCode == 0, "\(result.stderrText)")
             return try #require(try JSONSerialization.jsonObject(with: Data(result.stdoutText.utf8)) as? [String: Any])
         }
@@ -442,5 +442,52 @@ extension RemoteScriptTests {
         #expect(rows.first?.context == 0.7)
         #expect(SessionStore.merged(local: [], remote: [ended], now: .now).first.map { $0.context == nil } ?? true)
         #expect(RemoteSnapshot.parse(line: Data(#"{"format": 4, "sessions": [{"session_id": "x", "cwd": "/a", "state": "running", "updated_at": "\#(now)", "context": 7}]}"#.utf8))?.sessions.first?.context == nil, "not a share")
+    }
+
+    @Test func codexAndCopilotThereGetTheSameHook() async throws {
+        let h = try Harness()
+        // Codex with the person's own hook; Copilot's settings folder; no Codex command needed.
+        let codex = h.home.appending(path: ".codex/hooks.json")
+        try FileManager.default.createDirectory(at: codex.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "say done"}]}]}}"#.utf8).write(to: codex)
+        try FileManager.default.createDirectory(at: h.home.appending(path: ".copilot"), withIntermediateDirectories: true)
+
+        let reply = try await h.install()
+        #expect(reply["codex_hook"] as? String == "installed")
+        #expect(reply["copilot_hook"] as? String == "installed")
+        #expect(reply["codex_backup"] != nil, "the person's file is backed up first")
+        let hooks = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: codex)) as? [String: Any])["hooks"] as? [String: Any]
+        let stop = try #require(hooks?["Stop"] as? [[String: Any]]).flatMap { ($0["hooks"] as? [[String: Any]]) ?? [] }.compactMap { $0["command"] as? String }
+        #expect(stop.contains("say done"), "their hook stays")
+        #expect(stop.contains { $0.contains("--agent codex") && $0.contains("claudepult-hook.py") })
+        #expect(Set((hooks ?? [:]).keys).isSuperset(of: CodexHooks.events))
+        let copilotFile = h.home.appending(path: ".copilot/hooks/aihubbar.json")
+        let copilot = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: copilotFile)) as? [String: Any])
+        let copilotHooks = try #require(copilot["hooks"] as? [String: [[String: Any]]])
+        #expect(Set(copilotHooks.keys) == Set(CopilotHooks.events))
+        #expect((copilotHooks["Stop"]?.first?["bash"] as? String)?.contains("--agent copilot") == true)
+
+        // The same hook writes a Codex session the stream then carries, with whose it is.
+        let hook = h.root.appending(path: "hooks/claudepult-hook.py")
+        let payload = #"{"session_id": "cx1", "cwd": "/srv/app", "hook_event_name": "UserPromptSubmit", "prompt": "fix it"}"#
+        _ = try await h.python([hook.path, "--agent", "codex", "--sessions-dir", h.root.appending(path: "sessions").path], input: payload)
+        let snapshot = try #require(RemoteSnapshot.parse(line: Data(try await h.python([RemoteScript.helperPath, "snapshot"]).stdoutText.utf8)))
+        #expect(snapshot.sessions.first { $0.session.id == "cx1" }?.session.agent == .codex)
+
+        // Removing the computer takes ours out of both and leaves theirs.
+        _ = try await h.helper(["uninstall"])
+        let after = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: codex)) as? [String: Any])
+        #expect(String(data: try JSONSerialization.data(withJSONObject: after), encoding: .utf8)?.contains("claudepult-hook") == false)
+        #expect(String(data: try JSONSerialization.data(withJSONObject: after), encoding: .utf8)?.contains("say done") == true)
+        #expect(!FileManager.default.fileExists(atPath: copilotFile.path))
+    }
+
+    @Test func noCodexNoCodexHook() async throws {
+        let h = try Harness()
+        // Only this home's folders are looked in: not this Mac's own Codex or Copilot.
+        let reply = try await h.install(environment: ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"])
+        #expect(reply["codex_hook"] == nil && reply["copilot_hook"] == nil)
+        #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: ".codex").path))
+        #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: ".copilot").path))
     }
 }
