@@ -168,8 +168,10 @@ Both go the AI review's way (§4): Claude Code with no tools, settings or MCP, o
 **Windows and Linux (2026-11-29):** `desktop/skill-catalog/src/ask.rs` has the same prompts, limits, strict readings and
 tables (`llm_translations`, `skill_texts`), `reviewer::Prompt` carrying effort, schema and token limit. Two differences:
 «reads as another language» is `whatlang`'s (the Mac's `NLLanguageRecognizer` doesn't exist there), and a close neighbour
-it isn't sure of (Russian and Ukrainian, Spanish and Portuguese) counts as the same language; «Скиллы для проекта» and
-«Переводить описания сразу» are not there yet.
+it isn't sure of (Russian and Ukrainian, Spanish and Portuguese) counts as the same language; «Скиллы для проекта» follows
+the same day (`desktop/skill-catalog/src/project.rs`: the same reading, limits and remembered picks; PowerShell, .NET and
+Tauri added to what is seen), from a project's card on the panel and «Для проекта…» in the window; «Переводить описания
+сразу» is not there yet.
 
 ## 4c. A skill written from plain words (Mac, 2026-11-29)
 
