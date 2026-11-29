@@ -1,7 +1,7 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Mac 0.15.1 published 2026-11-27 (build 1631; 0.15.0 the same day — Skills from plain words, for a project, open sources, translations, GitHub sign-in; AI economics, Stop All, a task's cost, sessions over SSH (beta), the MCP server). Releases once a week on Tuesday, on Oleh's word. Windows resumed 2026-11-29 (Oleh: «Догонять Mac на Windows») — desktop 0.1.15 published the same day as an unsigned pre-release; 0.1.16 prepared 2026-11-30 (Skills sources, GitHub sign-in, search in plain words and translations, skills for a project, «Создать», «Похожие», «Порядок» part 1); catching up with the Mac in `desktop/`.
+**Stage:** Mac 0.15.1 published 2026-11-27 (build 1631; 0.15.0 the same day — Skills from plain words, for a project, open sources, translations, GitHub sign-in; AI economics, Stop All, a task's cost, sessions over SSH (beta), the MCP server). Releases once a week on Tuesday, on Oleh's word. Windows resumed 2026-11-29 (Oleh: «Догонять Mac на Windows») — desktop 0.1.15 published the same day as an unsigned pre-release; 0.1.16 published 2026-11-30 (Skills sources, GitHub sign-in, search in plain words and translations, skills for a project, «Создать», «Похожие», «Порядок» part 1); catching up with the Mac in `desktop/`.
 **Updated:** 2026-11-29
 
 **Now:**
@@ -52,6 +52,12 @@ Left: the main window and the mobile app are now planned for 1.0 together (docs/
 Done: Oleh: «Apple Developer и Google Play уже оплачены». Needs Oleh and SPEC-1.0's «To agree» no longer list the accounts themselves; left there: Apple's Paid Apps agreement, bank and tax, the App Small Business Program, the App ID and the APNs key; Google's payments profile and a Firebase project for FCM.
 Checked: docs only.
 Left: nothing new.
+
+## 2026-11-30 — Windows 0.1.16 released (branch `chore/desktop-0.1.16-published`)
+
+Done: on Oleh's «Выпусти 0.1.16». PR #756 merged with CI green (7 of 7, the Mac's tests too); the tag `desktop-v0.1.16` on its merge commit; `desktop-release.yml` built and checked the installer; the release published as a pre-release, not «latest» (that stays the Mac's v0.15.1): https://github.com/OlehDemishev/AIHubBar/releases/tag/desktop-v0.1.16, notes in English like 0.1.15's with every new part of the catalog and what is not there yet. The laptop's copy updated by the agent: the release's installer run silently over 0.1.15.
+Checked: `desktop-release.yml` and `desktop-update-manifest.yml` green; `latest.json` at `desktop-updates` says 0.1.16. On the laptop the installer exited 0, `AIHubBar.exe` and `claudepult --version` say 0.1.16; `claudepult --app-command skills` opened «AI Hub Bar — Каталог скиллов»; the installed `claudepult skills sources limit` (60, not signed in) and `skills order` answer.
+Left: the catalog's window not looked through by the agent (screen access declined earlier). Next on the list: «Порядок» part 2 (sets, the export with hashes), «Переводить описания сразу»; then «Экономика AI», «Остановить все», a task's cost, the MCP server, SSH and tasks on other computers.
 
 ## 2026-11-30 — Windows 0.1.16 prepared (branch `chore/desktop-0.1.16`)
 
