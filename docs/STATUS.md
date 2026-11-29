@@ -5,11 +5,11 @@
 **Updated:** 2026-11-29
 
 **Now:**
+- in review: «Время задачи» in «Экономика AI» from OpenRouter's speed with Oleh's key (branch `feat/economics-task-time`)
 - merged, not in a build: «Создать скилл» from plain words (#701); what each switched-on skill costs every session in «Порядок» (#700); «Похожие скиллы», overlaps found by the model (#702); Skills in de/es/ja looked at live — 9 texts, labels for icon buttons, `\"` in skills' descriptions (#698); the «Добавить компьютер…» wizard for sessions over SSH (#696; not yet seen with a real second computer); «Передать Codex» on the limit pause notification (#688); Skills gaps — account skills out of «unused», built-in Claude Code skills labelled, «Для проекта…» in the Skills section (#690); Skills — «Перевести инструкции» in a skill's card and the AI search over the instructions (#692); translations of the ~820 texts added since 2026-11-12 read against the Russian, 721 fixes (#694)
 
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
-- time per task in «Экономика AI» — speed from OpenRouter with Oleh's own key (he made one on 2026-11-29); check that a key with no credits gets the endpoints' speed
 - sessions over SSH, part 2 (starting agents there, Codex and Copilot hooks, context fill) — after the wizard and part 1 are seen with the MacBook Air
 - after 1.1, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - towards 1.0: translations read by people, feedback from strangers; promotion (docs/LAUNCH.md): awesome-claude-code, r/macapps, Show HN, Product Hunt
@@ -17,7 +17,7 @@
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- «Экономика AI»: paste one OpenRouter key into Settings → «Сервисы AI» → «Другие» → OpenRouter (two «Default key» were made; keep one, $1 limit is enough)
+- OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
 - SSH wizard (merged #696): in a Debug build or the next release, Settings → «Сессии агентов» → «Добавить компьютер…» and follow it with the MacBook Air (it shows how to turn on «Удалённый вход» there; you type the Air's password once in Terminal). Also: a macOS question «Разрешить приложению «AIHubBar» находить устройства в локальных сетях?» may still be on screen — it belongs to the agent's deleted test copy, answer «Не разрешать»
 - MCP: `claude mcp add aihubbar -- "$HOME/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar" --mcp`, then ask an agent for limits and sessions
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
@@ -25,6 +25,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — «Экономика AI»: «Время задачи» from OpenRouter (branch `feat/economics-task-time`)
+
+Done: the plan's next item after Oleh made an OpenRouter key (no credits) and pasted it into Settings. First checked that such a key gets the figures: Oleh ran one `curl` in his Terminal with the key from the Keychain (the agent never saw it) — `anthropic/claude-sonnet-4.5` came back with each host's `throughput_last_30m` / `latency_last_30m` (Anthropic: p50 39 tok/s, 837 ms); without a key both are null. Then: `ModelSpeeds.swift` — OpenRouter's public `/api/v1/models` (no key) matched to the models.dev list (lowercase, dots as hyphens, no `:variant`, no date; another author's model a provider resells is found when its name has one author), each matched model's `/endpoints` with the key, six at a time; the speed is the median p50 of the model's own API (Anthropic, OpenAI, Google AI Studio, xAI, DeepSeek, Mistral, Alibaba, Moonshot AI, Z.AI, MiniMax), else the median of the other hosts (marked `*`); «(latest)» aliases take their dated model's figures. `TaskSize.steps` 1 / 20 / 120; time = steps × latency + output ÷ speed. A column «Время задачи» (sortable, a tooltip with tok/s and the first-token wait), a note under the table on where it comes from, or «Добавить ключ…» (Settings → «Другие») without a key. Kept in `model-speeds.json` for a day, asked only when the window opens; the key is sent only to openrouter.ai. The window is 990 wide so «Ваши 30 дней» fits again. REFERENCE updated. 5 new strings in 13 languages.
+Checked: `scripts/check.sh` green (929 tests; new `ModelSpeedTests`: matching across the lists, resold models and aliases, own host vs the others' median, no figures, the time, the store — nothing asked without a key, the public list without the key and the endpoints with it, kept on disk). Live in an isolated copy reading Oleh's key from the Keychain (no prompt appeared): 84 of the 116 models of the last year got a time — «Задача агента» ≈2 min for Claude Haiku 5.5, ≈3 min for GPT-6 Luna, ≈1 min for Ministral 3 3B and its «(latest)»; the first run had 75 and a clipped last column, both fixed and seen again. The STATUS entry is a second commit (the first went without it).
+Left: models OpenRouter doesn't list (healthcare and Deep Research versions, previews, some aliases) show «—». The figures are of the last 30 minutes at OpenRouter's hosts; an agent's tools and waits are not in the time. The two unused OpenRouter keys are Oleh's to delete.
 
 ## 2026-11-29 — Skills: «Создать скилл» from plain words (branch `feat/skills-create`)
 
