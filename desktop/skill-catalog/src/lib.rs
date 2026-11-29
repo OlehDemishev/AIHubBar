@@ -5,6 +5,7 @@
 //! Reading a skill never runs it (`skill_scanner`), and only `manage` writes into an agent's folders.
 
 pub mod browse;
+pub mod finder;
 pub mod local;
 pub mod manage;
 pub mod remote;
@@ -25,9 +26,9 @@ use std::path::Path;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// The file's layout; raised with every change, each step in `MIGRATIONS`.
-const SCHEMA_VERSION: i64 = 5;
+const SCHEMA_VERSION: i64 = 6;
 
-const MIGRATIONS: [&str; 5] = ["
+const MIGRATIONS: [&str; 6] = ["
 CREATE TABLE skills (
     id            INTEGER PRIMARY KEY,
     kind          TEXT NOT NULL DEFAULT 'skill',   -- skill | plugin
@@ -131,7 +132,7 @@ CREATE TABLE llm_reviews (
 -- The verdict the list shows: the static one, or the model's when that is stricter.
 ALTER TABLE scan_results ADD COLUMN effective TEXT NOT NULL DEFAULT 'review';
 UPDATE scan_results SET effective = verdict;
-", remote::MIGRATION];
+", remote::MIGRATION, finder::MIGRATION];
 
 fn migrate(db: &mut Connection) -> Result<()> {
     db.pragma_update(None, "foreign_keys", true)?;

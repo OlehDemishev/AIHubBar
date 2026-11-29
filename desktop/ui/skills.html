@@ -72,6 +72,14 @@
     let showJournal = false;
     let showSources = false; // the «Sources» view in the card's place
     let checkingSources = false;
+    // «Where to find sources»: kept across a re-render of the view.
+    let indexQuery = "";
+    let readingIndex = false;
+    let unreadLists = [];
+    let githubTopic = "agent-skills";
+    let githubWords = "";
+    let githubFound = null;   // the last search's candidates
+    let searchingGithub = false;
 
     id("search").placeholder = s("search.placeholder");
     id("rescan").textContent = s("action.rescan");
@@ -738,8 +746,144 @@
         if (source.error) line.append(el("span", "error", sourceError(source.error)));
         nodes.push(line);
       }
+      nodes.push(...findSection(view.sources));
+      const keptScroll = box.scrollTop;
       box.replaceChildren(...nodes);
-      if (!checkingSources) field.focus();
+      box.scrollTop = keptScroll;
+      if (!checkingSources && !indexQuery && githubFound == null) field.focus();
+      showIndex();
+    }
+
+    // A suggested repository: its name, who named it, and «Download and check» or what it already gave.
+    function candidateNode(candidate, sources, skills) {
+      const slug = `${candidate.owner}/${candidate.repo}`;
+      const line = el("div", "skills-log");
+      const what = el("div", "skills-log-what");
+      what.append(el("strong", "", slug));
+      if (candidate.official) {
+        const badge = el("span", "badge ci-ok", s("card.official"));
+        badge.title = s("sources.officialHint");
+        what.append(badge);
+      }
+      if (candidate.title) what.append(el("span", "secondary", candidate.title));
+      if (candidate.stars != null) what.append(el("span", "secondary", s("sources.stars", new Intl.NumberFormat(lang).format(candidate.stars))));
+      what.append(el("span", "spacer"));
+      const open = el("button", "link", s("sources.open"));
+      open.onclick = () => invoke("skills_open_repo", { slug }).catch(fail);
+      what.append(open);
+      const known = sources.find((source) => `${source.owner}/${source.repo}`.toLowerCase() === slug.toLowerCase());
+      if (known || skills != null) {
+        what.append(el("span", "badge", s("find.added", known?.skills ?? skills ?? 0)));
+      } else {
+        const add = el("button", "small", s("find.add"));
+        add.title = s("find.addHint");
+        add.disabled = checkingSources;
+        add.onclick = () => addSource(slug);
+        what.append(add);
+      }
+      line.append(what);
+      if (candidate.summary) line.append(el("span", "secondary", candidate.summary));
+      const about = [];
+      if (candidate.lists.length) about.push(s("find.lists", candidate.lists.length));
+      if (candidate.paths.length) about.push(candidate.paths.slice(0, 4).join(", ") + (candidate.paths.length > 4 ? " …" : ""));
+      if (about.length) line.append(el("span", "secondary", about.join(" · ")));
+      return line;
+    }
+
+    function findSection(sources) {
+      const nodes = [el("h2", "", s("find.title")), el("p", "secondary", s("find.about"))];
+
+      nodes.push(el("h2", "", s("find.index")));
+      const status = el("p", "secondary");
+      status.id = "index-status";
+      const field = el("input");
+      field.type = "search";
+      field.placeholder = s("find.indexSearch");
+      field.value = indexQuery;
+      field.id = "index-search";
+      let typing = 0;
+      field.oninput = () => { clearTimeout(typing); typing = setTimeout(() => { indexQuery = field.value; showIndex(); }, 150); };
+      const results = el("div", "skills-find-results");
+      results.id = "index-results";
+      results.sources = sources;
+      nodes.push(status, field, results);
+
+      nodes.push(el("h2", "", s("find.github")), el("p", "secondary", s("find.githubAbout")));
+      const form = el("form", "skills-source-form");
+      const topic = el("select");
+      for (const name of ["agent-skills", "claude-skills"]) {
+        const option = el("option", "", `topic:${name}`);
+        option.value = name;
+        topic.append(option);
+      }
+      topic.value = githubTopic;
+      const words = el("input");
+      words.type = "text";
+      words.placeholder = s("find.words");
+      words.value = githubWords;
+      const go = el("button", "", searchingGithub ? s("sources.checking") : s("find.search"));
+      go.type = "submit";
+      go.disabled = searchingGithub;
+      form.append(topic, words, go);
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        githubTopic = topic.value;
+        githubWords = words.value;
+        searchingGithub = true;
+        id("error").hidden = true;
+        await renderSources();
+        try {
+          githubFound = await invoke("skills_search_github", { topic: githubTopic, words: githubWords });
+        } catch (error) {
+          githubFound = null;
+          id("error").hidden = false;
+          id("error").textContent = sourceError(error);
+        }
+        searchingGithub = false;
+        await renderSources();
+      };
+      nodes.push(form);
+      if (githubFound != null) {
+        if (githubFound.length === 0) nodes.push(el("p", "secondary", s("find.nothing")));
+        for (const candidate of githubFound) nodes.push(candidateNode(candidate, sources, null));
+      }
+      return nodes;
+    }
+
+    // The index part, filled in place: typing doesn't redraw the rest of the view.
+    async function showIndex() {
+      const results = id("index-results");
+      const status = id("index-status");
+      if (!results || !status) return;
+      let page = { entries: [], matches: 0, total: 0, fetchedAt: null };
+      try {
+        page = await invoke("skills_index", { query: indexQuery });
+      } catch (error) {
+        fail(error);
+      }
+      const gather = el("button", "small", page.total ? s("find.refresh") : s("find.collect"));
+      gather.disabled = readingIndex;
+      gather.onclick = async () => {
+        readingIndex = true;
+        showIndex();
+        try {
+          const gathered = await invoke("skills_refresh_index");
+          unreadLists = gathered.unread.map(([list]) => list);
+        } catch (error) {
+          fail(error);
+        }
+        readingIndex = false;
+        showIndex();
+      };
+      const time = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" });
+      const words = readingIndex ? s("find.reading") : page.total ? s("find.indexAbout", page.total, page.fetchedAt ? time.format(new Date(page.fetchedAt)) : "") : s("find.indexEmpty");
+      status.replaceChildren(document.createTextNode(words + " "), gather);
+      if (unreadLists.length) status.append(el("span", "error", " " + s("find.unread", unreadLists.join(", "))));
+      id("index-search").hidden = page.total === 0;
+      const nodes = page.entries.map((entry) => candidateNode(entry.candidate, results.sources ?? [], entry.sourceId != null ? entry.skills : null));
+      if (page.total && page.matches === 0) nodes.push(el("p", "secondary", s("find.nothing")));
+      if (page.matches > page.entries.length) nodes.push(el("p", "secondary", s("find.more", page.entries.length, page.matches)));
+      results.replaceChildren(...nodes);
     }
 
     // Adding or checking downloads and checks: the list and the view follow when it is done.

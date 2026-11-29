@@ -209,6 +209,15 @@ pub fn run(args: &[String]) -> ExitCode {
                         remote::remove_source(&mut db, id()?)?;
                         remote::prune_cache(&db, &cache)?;
                     }
+                    // The open lists' index: `index [words]` searches it, `refresh-index` reads the lists again,
+                    // `search <topic> [words]` asks GitHub's repository search.
+                    Some("index") => return Ok(serde_json::to_value(skill_catalog::finder::index(&db, &rest[1..].iter().map(|w| w.as_str()).collect::<Vec<_>>().join(" "), 100)?)?),
+                    Some("refresh-index") => return Ok(serde_json::to_value(skill_catalog::finder::refresh_index(&mut db, &remote::GitHub::new(None), &now)?)?),
+                    Some("search") => {
+                        let topic = rest.get(1).map(|t| t.as_str()).unwrap_or("agent-skills");
+                        let words = rest.get(2..).unwrap_or_default().iter().map(|w| w.as_str()).collect::<Vec<_>>().join(" ");
+                        return Ok(serde_json::to_value(skill_catalog::finder::search(&remote::GitHub::new(None), topic, &words)?)?);
+                    }
                     Some(other) => return Err(format!("no such command: sources {other}").into()),
                 }
                 Ok(serde_json::to_value(remote::sources(&db)?)?)

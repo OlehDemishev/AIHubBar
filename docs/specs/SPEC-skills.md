@@ -94,7 +94,7 @@ environments, no links, one of two folders differing in case, 300 skills and 256
 (`<owner>/<repo>/<sha>/files/<folder>`, `root`, `done/`), the same `github` origin of an installed copy. Two additions:
 a file whose path Windows can't hold (`:`, `*`, `?`, `"`, `<`, `>`, `|`, `\`, a trailing dot or space, `CON`, `NUL`…)
 is left out and the check says it is partial, on every system; `ureq`'s own redirects are off and each one is checked
-against the GitHub hosts here. No token yet: «Вход в GitHub» and «Найти источники…» come next.
+against the GitHub hosts here. «Где искать источники» follows §4a the same day (`desktop/skill-catalog/src/finder.rs`: the same lists, rules of reading and index table). No token yet: «Вход в GitHub» comes next.
 
 ## 4a. Where to find sources (Mac, 2026-11-27)
 

@@ -14,3 +14,5 @@ chrono.workspace = true
 rusqlite = { version = "0.37", features = ["bundled"] }
 # The Anthropic API for the optional LLM review; already built for claudepult-core.
 ureq = "3"
+# The finder reads awesome lists' Markdown; already built for skill-scanner.
+regex = "1"
