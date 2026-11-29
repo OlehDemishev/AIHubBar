@@ -9,6 +9,7 @@ pub mod browse;
 pub mod finder;
 pub mod local;
 pub mod manage;
+pub mod project;
 pub mod remote;
 pub mod review;
 pub mod reviewer;
@@ -27,9 +28,9 @@ use std::path::Path;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// The file's layout; raised with every change, each step in `MIGRATIONS`.
-const SCHEMA_VERSION: i64 = 7;
+const SCHEMA_VERSION: i64 = 8;
 
-const MIGRATIONS: [&str; 7] = ["
+const MIGRATIONS: [&str; 8] = ["
 CREATE TABLE skills (
     id            INTEGER PRIMARY KEY,
     kind          TEXT NOT NULL DEFAULT 'skill',   -- skill | plugin
@@ -133,7 +134,7 @@ CREATE TABLE llm_reviews (
 -- The verdict the list shows: the static one, or the model's when that is stricter.
 ALTER TABLE scan_results ADD COLUMN effective TEXT NOT NULL DEFAULT 'review';
 UPDATE scan_results SET effective = verdict;
-", remote::MIGRATION, finder::MIGRATION, ask::MIGRATION];
+", remote::MIGRATION, finder::MIGRATION, ask::MIGRATION, project::MIGRATION];
 
 fn migrate(db: &mut Connection) -> Result<()> {
     db.pragma_update(None, "foreign_keys", true)?;

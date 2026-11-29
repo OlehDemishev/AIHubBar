@@ -1403,6 +1403,8 @@ ${command.hotKey}` : command.value;
       actions.append(action(t("Папка"), () => invoke("open_project", { path: row.path, target: "folder" })));
       if (view.versions) actions.append(action(t("Версии"), () => invoke("open_versions", { path: row.path })));
       if (row.github) actions.append(action("GitHub", () => invoke("open_link", { url: row.github })));
+      // «Скиллы для проекта»: the Skills Catalog picks what would help an agent here (only names leave this computer).
+      actions.append(action(t("Скиллы"), () => invoke("open_skills_for_project", { path: row.path })));
       box.append(actions);
       // A long «Stage» line would push the lists below out of sight: four lines, the whole text in the hint.
       if (row.stage) box.append(Object.assign(inline(row.stage), { className: "stage", title: row.stage }));

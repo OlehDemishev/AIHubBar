@@ -168,6 +168,39 @@ fn call(command: &str, args: &serde_json::Value) -> skill_catalog::Result<serde_
             };
             serde_json::json!({ "words": words, "candidates": items.len(), "picks": picks })
         }
+        // «Скиллы для проекта» for a folder, through Claude Code only here, in Russian; `fresh` asks again.
+        "skills_for_project" => {
+            use skill_catalog::{ask, project};
+            let folder = std::path::PathBuf::from(text("path"));
+            let stack = project::Stack::read(&folder);
+            if stack.is_empty() {
+                return Err("empty-project".into());
+            }
+            let summary = stack.summary(440);
+            if !flag("fresh") {
+                if let Some((picks, at)) = project::remembered(&db, &text("path"), &summary)? {
+                    return Ok(serde_json::json!({ "stack": stack, "summary": summary, "picks": picks, "pickedAt": at, "remembered": true }));
+                }
+            }
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let scratch = database.with_file_name("ask-scratch");
+            let answer = skill_catalog::reviewer::ask_claude(&ask::project_words_prompt(&summary, &skill_catalog::review::nonce()), &program, &scratch, ask::MODEL)?;
+            let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
+            for word in stack.search_words() {
+                if !words.iter().any(|known| known.eq_ignore_ascii_case(&word)) {
+                    words.push(word);
+                }
+            }
+            let items = ask::candidates(&mut db, &words, ask::MAX_CANDIDATES)?;
+            let picks = if items.is_empty() {
+                Vec::new()
+            } else {
+                let answer = skill_catalog::reviewer::ask_claude(&ask::rank_prompt(&ask::project_question(&summary), &items, &skill_catalog::review::nonce(), "Russian"), &program, &scratch, ask::MODEL)?;
+                ask::picks_from(&answer.text, &items).ok_or("unreadable")?
+            };
+            project::save_picks(&db, &picks, &text("path"), &summary, &now)?;
+            serde_json::json!({ "stack": stack, "summary": summary, "words": words, "picks": picks, "remembered": false })
+        }
         "skills_translate" => {
             use skill_catalog::ask;
             let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
