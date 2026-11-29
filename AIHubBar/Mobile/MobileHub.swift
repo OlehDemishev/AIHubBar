@@ -1,0 +1,379 @@
+import Foundation
+
+/// One connection the hub talks over: a LAN WebSocket now, the relay's later. Text messages only.
+protocol MobileConnection: AnyObject, Sendable {
+    func send(_ text: String)
+    func close(code: UInt16, reason: String)
+}
+
+extension Mobile {
+    /// Close codes from the hub (README «Same network»).
+    enum CloseCode: UInt16, Sendable {
+        case unpaired = 4000
+        case otherPairing = 4001
+        case notText = 4002
+        case pairingRefused = 4003
+        case unknownPairing = 4004
+    }
+
+    /// Who this hub is: its relay device id (16 hex), the computer's id, its long-term key pair.
+    struct HubIdentity: Sendable {
+        let device: String
+        let computer: String
+        let keys: KeyPair
+    }
+
+    /// What can change while the app runs.
+    struct HubInfo: Sendable {
+        var name: String
+        var relay: String
+        var app: String
+    }
+
+    /// A phone's request waiting for «Привязать» on the Mac.
+    struct PendingPairing: Sendable, Equatable {
+        let name: String
+        let platform: Platform
+        let model: String
+        /// Six digits.
+        let digits: String
+    }
+
+    enum HubEvent: Sendable, Equatable {
+        /// A request to show with its six digits, or none any more.
+        case pending(PendingPairing?)
+        /// A second request for one code: «Кто-то ещё пытается привязаться — сделайте новый код».
+        case conflict
+        case paired(PairingRecord)
+        case unpaired(String)
+        /// Pairings dropped because their file could not be trusted.
+        case lost([String])
+    }
+
+    /// What the rest of the app answers: the state and the commands.
+    protocol HubHandler: Sendable {
+        /// The body of `state`: `{rev, c}`.
+        func state(for pairing: PairingRecord) async -> JSONOut
+        /// The answer to a command (`reply`, `run.log`, `economics`); nil when there is none.
+        func answer(_ command: HubCommand, to message: Message, from pairing: PairingRecord) async
+            -> (MessageType, JSONOut)?
+    }
+
+    /// Commands a pairing may send in a minute (SPEC-mobile «Phone → hub»).
+    static let commandsPerMinute = 30
+}
+
+/// The hub's side of every pairing over whatever carries the frames (README «Pairing», «Same network»): pairing
+/// requests and the press, frames opened through each pairing's window, `hello`, `sync`, commands checked for time,
+/// rate and shape before the handler sees them, `unpair`.
+actor MobileHub {
+    private let identity: Mobile.HubIdentity
+    private let store: Mobile.PairingStore
+    private let handler: any Mobile.HubHandler
+    private var info: Mobile.HubInfo
+    private let now: @Sendable () -> Int64
+    private let events: @Sendable (Mobile.HubEvent) -> Void
+
+    private var sessions: [String: Mobile.PairingSession] = [:]
+    private var bound: [ObjectIdentifier: (connection: any MobileConnection, pairing: String)] = [:]
+    private var code: Mobile.OpenCode?
+    private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
+    private var commandTimes: [String: [Int64]] = [:]
+
+    init(
+        identity: Mobile.HubIdentity, store: Mobile.PairingStore, handler: any Mobile.HubHandler, info: Mobile.HubInfo,
+        now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
+        events: @escaping @Sendable (Mobile.HubEvent) -> Void = { _ in }
+    ) {
+        self.identity = identity
+        self.store = store
+        self.handler = handler
+        self.info = info
+        self.now = now
+        self.events = events
+        let loaded = store.loadAll()
+        for record in loaded.records {
+            if let session = Mobile.PairingSession(record: record, store: store) { sessions[record.pairing] = session }
+        }
+        if !loaded.lost.isEmpty {
+            AppLog.info("Mobile: \(loaded.lost.count) pairing(s) dropped, their files could not be trusted")
+            events(.lost(loaded.lost))
+        }
+    }
+
+    var pairings: [Mobile.PairingRecord] {
+        sessions.values.map(\.record).sorted { $0.paired < $1.paired }
+    }
+
+    /// Whether anything needs the server: an open code or a pairing.
+    var isNeeded: Bool {
+        code != nil || !sessions.isEmpty
+    }
+
+    func update(_ info: Mobile.HubInfo) {
+        self.info = info
+    }
+
+    // MARK: Pairing
+
+    /// A new code (any earlier one and its waiting request are dropped); returns what the QR code says.
+    func newCode(lan: [String]) throws(Mobile.Refusal) -> String {
+        dropPending()
+        let made = try Mobile.OpenCode.make(
+            hubID: identity.device, hub: identity.keys, name: info.name, relay: info.relay, lan: lan, now: now())
+        code = made.code
+        return made.url
+    }
+
+    func cancelCode() {
+        dropPending()
+        code = nil
+    }
+
+    /// The person's answer to the waiting request: «Привязать» or not.
+    func decide(_ accept: Bool) {
+        guard let waiting = pending, let open = code else { return }
+        pending = nil
+        events(.pending(nil))
+        guard accept else {
+            reject(waiting.request, .declined, secret: open.secret, on: waiting.connection)
+            return
+        }
+        guard let keys = try? open.sessionKeys(for: waiting.request) else { return }
+        let request = waiting.request
+        let record = Mobile.PairingRecord(
+            pairing: keys.pairing,
+            phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
+                         model: request.model, app: request.app),
+            phoneKey: Libsodium.base64URL(request.phoneKey), tx: Libsodium.base64URL(keys.tx),
+            rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow())
+        do {
+            try store.save(record)
+        } catch {
+            AppLog.error("Mobile: the pairing with \(request.name) could not be written: \(error)")
+            reject(request, .busy, secret: open.secret, on: waiting.connection)
+            return
+        }
+        guard let session = Mobile.PairingSession(record: record, store: store) else { return }
+        sessions[record.pairing] = session
+        code = nil
+        bound[ObjectIdentifier(waiting.connection)] = (waiting.connection, record.pairing)
+        let accept = Mobile.pairAccept(
+            hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
+            request: request.hash, at: now())
+        send(accept, to: record.pairing, on: [waiting.connection])
+        AppLog.info("Mobile: paired with \(request.name)")
+        events(.paired(record))
+    }
+
+    private func dropPending() {
+        if let waiting = pending, let open = code {
+            reject(waiting.request, .expired, secret: open.secret, on: waiting.connection)
+            pending = nil
+            events(.pending(nil))
+        }
+    }
+
+    private func pairRequest(_ sealed: String, from connection: any MobileConnection) {
+        guard var open = code else {
+            connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: "no open code")
+            return
+        }
+        let request: Mobile.PairRequest
+        do {
+            request = try open.offer(sealed, now: now())
+            code = open
+        } catch .conflict {
+            code = open
+            // Both are answered and dropped; the person makes a new code (README «The six digits»).
+            if let second = try? Mobile.openPairRequest(
+                sealed: sealed, hub: identity.keys, secret: open.secret, expires: open.expires, now: now()) {
+                reject(second, .conflict, secret: open.secret, on: connection)
+            }
+            if let waiting = pending {
+                reject(waiting.request, .conflict, secret: open.secret, on: waiting.connection)
+                pending = nil
+                events(.pending(nil))
+            }
+            connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.conflict.rawValue)
+            events(.conflict)
+            return
+        } catch {
+            connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: error.rawValue)
+            return
+        }
+        let isNew = pending?.request != request
+        pending = (request, connection)
+        if isNew {
+            events(.pending(Mobile.PendingPairing(
+                name: request.name, platform: request.platform, model: request.model, digits: open.sas(for: request))))
+        }
+    }
+
+    /// `pair.reject` sealed with the keys of a pairing that is not kept.
+    private func reject(
+        _ request: Mobile.PairRequest, _ reason: Mobile.RejectReason, secret: [UInt8], on connection: any MobileConnection
+    ) {
+        guard let keys = try? Mobile.hubSessionKeys(hub: identity.keys, phoneKey: request.phoneKey, secret: secret),
+              var session = Mobile.PairingSession(record: Mobile.PairingRecord(
+                  pairing: keys.pairing, phone: .init(device: "", name: "", platform: "", model: "", app: ""),
+                  phoneKey: "", tx: Libsodium.base64URL(keys.tx), rx: Libsodium.base64URL(keys.rx), paired: 0, next: 0,
+                  window: Mobile.ReplayWindow()), store: nil) else { return }
+        if let frame = try? session.seal(Mobile.pairReject(reason, at: now())) { connection.send(frame) }
+    }
+
+    // MARK: Unpairing
+
+    /// Removes a pairing here: the phone is told and its sockets closed.
+    func unpair(_ pairing: String) {
+        send(Mobile.message(Mobile.MessageType.unpair.rawValue, body: .object([]), at: now()), to: pairing)
+        forget(pairing)
+    }
+
+    private func forget(_ pairing: String) {
+        for (key, entry) in bound where entry.pairing == pairing {
+            entry.connection.close(code: Mobile.CloseCode.unpaired.rawValue, reason: "unpaired")
+            bound[key] = nil
+        }
+        sessions[pairing] = nil
+        commandTimes[pairing] = nil
+        store.remove(pairing)
+        AppLog.info("Mobile: unpaired \(pairing.prefix(8))")
+        events(.unpaired(pairing))
+    }
+
+    // MARK: Connections
+
+    func closed(_ connection: any MobileConnection) {
+        bound[ObjectIdentifier(connection)] = nil
+        if let waiting = pending, waiting.connection === connection {
+            pending = nil
+            events(.pending(nil))
+        }
+    }
+
+    /// One text message from a connection.
+    func received(_ text: [UInt8], from connection: any MobileConnection) async {
+        guard let value = try? Mobile.parseJSON(text), let object = value.object else {
+            connection.close(code: Mobile.CloseCode.notText.rawValue, reason: "not JSON")
+            return
+        }
+        let key = ObjectIdentifier(connection)
+        if bound[key] == nil, object["p"] == nil, object["rv"]?.string != nil, let sealed = object["sealed"]?.string {
+            pairRequest(sealed, from: connection)
+            return
+        }
+        let pairing = object["p"]?.string ?? ""
+        if let entry = bound[key], entry.pairing != pairing {
+            connection.close(code: Mobile.CloseCode.otherPairing.rawValue, reason: "another pairing")
+            return
+        }
+        guard var session = sessions[pairing] else {
+            connection.close(code: Mobile.CloseCode.unknownPairing.rawValue, reason: "unknown pairing")
+            return
+        }
+        let envelope: Mobile.Envelope
+        do {
+            envelope = try session.open(text)
+            sessions[pairing] = session
+        } catch {
+            // A refused frame is dropped without an answer; one whose window could not be written is not acted on.
+            if !(error is Mobile.Refusal) { AppLog.error("Mobile: a frame's window could not be written: \(error)") }
+            return
+        }
+        bound[key] = (connection, pairing)
+        switch envelope {
+        case .unknown(_, let id):
+            send(Mobile.unknownReply(to: id, at: now()), to: pairing, on: [connection])
+        case .known(let message):
+            await handle(message, pairing: pairing, connection: connection)
+        }
+    }
+
+    private func handle(_ message: Mobile.Message, pairing: String, connection: any MobileConnection) async {
+        let command: Mobile.HubCommand
+        do {
+            command = try Mobile.hubCommand(message)
+        } catch {
+            reply(error: "invalid", to: message, pairing: pairing, on: connection)
+            return
+        }
+        if case .notForHub = command { return }
+        do {
+            try Mobile.checkCommandTime(message, now: now())
+        } catch {
+            send(Mobile.expiredReply(to: message.id, at: now()), to: pairing, on: [connection])
+            return
+        }
+        if message.t.isCommand, !allowCommand(pairing) {
+            reply(error: "rate_limited", to: message, pairing: pairing, on: connection)
+            return
+        }
+        switch command {
+        case .hello:
+            send(Mobile.message(Mobile.MessageType.hello.rawValue, body: helloBody, re: message.id, at: now()),
+                 to: pairing, on: [connection])
+        case .sync:
+            guard let record = sessions[pairing]?.record else { return }
+            let state = await handler.state(for: record)
+            send(Mobile.message(Mobile.MessageType.state.rawValue, body: state, re: message.id, at: now()),
+                 to: pairing, on: [connection])
+        case .unpair:
+            forget(pairing)
+        default:
+            guard let record = sessions[pairing]?.record,
+                  let answer = await handler.answer(command, to: message, from: record) else { return }
+            send(Mobile.message(answer.0.rawValue, body: answer.1, re: message.id, at: now()),
+                 to: pairing, on: [connection])
+        }
+    }
+
+    private func allowCommand(_ pairing: String) -> Bool {
+        let at = now()
+        var times = (commandTimes[pairing] ?? []).filter { at - $0 < 60 }
+        guard times.count < Mobile.commandsPerMinute else {
+            commandTimes[pairing] = times
+            return false
+        }
+        times.append(at)
+        commandTimes[pairing] = times
+        return true
+    }
+
+    private var helloBody: Mobile.JSONOut {
+        .object([
+            ("device", .string(identity.device)), ("name", .string(info.name)), ("role", .string("hub")),
+            ("platform", .string("macos")), ("app", .string(info.app)), ("protocols", .array([.integer(1)])),
+            ("computer", .string(identity.computer)), ("pro", .bool(false)), ("main_capable", .bool(true)),
+        ])
+    }
+
+    private func reply(error code: String, to message: Mobile.Message, pairing: String, on connection: any MobileConnection) {
+        let body = Mobile.JSONOut.object([("ok", .bool(false)), ("error", .object([("code", .string(code))]))])
+        send(Mobile.message(Mobile.MessageType.reply.rawValue, body: body, re: message.id, at: now()),
+             to: pairing, on: [connection])
+    }
+
+    // MARK: Sending
+
+    /// A message to the pairing's live connections (`patch`, a push of state), or to the given ones.
+    func send(_ t: Mobile.MessageType, body: Mobile.JSONOut, to pairing: String) {
+        send(Mobile.message(t.rawValue, body: body, at: now()), to: pairing)
+    }
+
+    private func send(_ message: [UInt8], to pairing: String, on connections: [any MobileConnection]? = nil) {
+        let targets = connections ?? bound.values.filter { $0.pairing == pairing }.map(\.connection)
+        guard !targets.isEmpty, var session = sessions[pairing] else { return }
+        // One frame per connection: a counter is never sent twice.
+        for connection in targets {
+            do {
+                let frame = try session.seal(message)
+                sessions[pairing] = session
+                connection.send(frame)
+            } catch {
+                AppLog.error("Mobile: a frame's counter could not be written: \(error)")
+                return
+            }
+        }
+    }
+}

@@ -1,0 +1,172 @@
+import Foundation
+import IOKit
+
+extension Mobile {
+    /// What the hub keeps of one pairing: the phone, the session keys, the next counter to send and the replay window
+    /// of what the phone sent. One file, so the keys, the counter and the window are always written together.
+    struct PairingRecord: Codable, Sendable, Equatable {
+        struct Phone: Codable, Sendable, Equatable {
+            var device: String
+            var name: String
+            var platform: String
+            var model: String
+            var app: String
+        }
+
+        var pairing: String
+        var phone: Phone
+        /// base64url, as on the wire.
+        var phoneKey: String
+        var tx: String
+        var rx: String
+        /// Seconds since 1970.
+        var paired: Int64
+        /// The next `q` the hub sends; on disk before a frame with it goes out (README «Frames»).
+        var next: Int64
+        var window: ReplayWindow
+
+        var keys: SessionKeys? {
+            guard let tx = Libsodium.fromBase64URL(tx), let rx = Libsodium.fromBase64URL(rx),
+                  tx.count == Libsodium.keyBytes, rx.count == Libsodium.keyBytes else { return nil }
+            return SessionKeys(pairing: pairing, tx: tx, rx: rx, sends: .hubToPhone)
+        }
+    }
+
+    /// Where the hub's pairings live (README «Replay»): out of backups and off other Macs. The app is signed ad hoc, so
+    /// Keychain items with `…ThisDeviceOnly` (the data protection keychain) are not available to it. Instead each
+    /// pairing is a file in a folder excluded from Time Machine, 0600, written with a full flush before anything acts
+    /// on it, holding this Mac's hardware UUID, so a copy on another Mac (Migration Assistant) reads as lost
+    /// (DECISIONS.md «Mobile protocol on the Mac»). A lost pairing is dropped: the phone pairs again.
+    struct PairingStore: Sendable {
+        enum Failure: Error, Equatable {
+            case write(Int32)
+        }
+
+        let folder: URL
+        let machine: String
+
+        static var standard: PairingStore {
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            return PairingStore(
+                folder: base.appending(path: "ClaudePult/Mobile/Pairings", directoryHint: .isDirectory),
+                machine: hardwareUUID ?? "unknown")
+        }
+
+        private struct File: Codable {
+            var machine: String
+            var record: PairingRecord
+        }
+
+        private func file(_ pairing: String) -> URL? {
+            guard isLowerHex(pairing, count: 32) else { return nil }
+            return folder.appending(path: "\(pairing).json", directoryHint: .notDirectory)
+        }
+
+        /// Every pairing kept here. Files that can't be trusted — unreadable, from another Mac, misnamed — are
+        /// removed and their ids returned as `lost`.
+        func loadAll() -> (records: [PairingRecord], lost: [String]) {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            var records: [PairingRecord] = [], lost: [String] = []
+            for name in names.sorted() where name.hasSuffix(".json") && !name.hasPrefix(".") {
+                let pairing = String(name.dropLast(5))
+                let url = folder.appending(path: name, directoryHint: .notDirectory)
+                if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(File.self, from: data),
+                   saved.machine == machine, saved.record.pairing == pairing, saved.record.keys != nil {
+                    records.append(saved.record)
+                } else {
+                    try? FileManager.default.removeItem(at: url)
+                    lost.append(pairing)
+                }
+            }
+            return (records, lost)
+        }
+
+        /// Writes the record and flushes it to the disk before returning.
+        func save(_ record: PairingRecord) throws(Failure) {
+            guard let url = file(record.pairing),
+                  let data = try? JSONEncoder().encode(File(machine: machine, record: record)) else { throw .write(0) }
+            try prepareFolder()
+            let temporary = folder.appending(path: ".\(url.lastPathComponent).tmp", directoryHint: .notDirectory)
+            let fd = open(temporary.path, O_WRONLY | O_CREAT | O_TRUNC, 0o600)
+            guard fd >= 0 else { throw .write(errno) }
+            let written = data.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+            let flushed = fcntl(fd, F_FULLFSYNC) != -1 || fsync(fd) == 0
+            close(fd)
+            guard written == data.count, flushed else {
+                unlink(temporary.path)
+                throw .write(errno)
+            }
+            guard rename(temporary.path, url.path) == 0 else { throw .write(errno) }
+            let folderFD = open(folder.path, O_RDONLY)
+            if folderFD >= 0 {
+                _ = fsync(folderFD)
+                close(folderFD)
+            }
+        }
+
+        func remove(_ pairing: String) {
+            if let url = file(pairing) { try? FileManager.default.removeItem(at: url) }
+        }
+
+        private func prepareFolder() throws(Failure) {
+            var url = folder
+            do {
+                try FileManager.default.createDirectory(
+                    at: url, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                try url.setResourceValues(values)
+            } catch {
+                throw .write(0)
+            }
+        }
+
+        /// IOPlatformUUID: the same for every user of this Mac, different on another one.
+        static var hardwareUUID: String? {
+            let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
+            guard service != 0 else { return nil }
+            defer { IOObjectRelease(service) }
+            return IORegistryEntryCreateCFProperty(service, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?
+                .takeRetainedValue() as? String
+        }
+    }
+
+    /// One pairing after the handshake: seals with the counter on disk first, opens through the replay window on disk
+    /// first. The transport only moves the frames' text.
+    struct PairingSession: Sendable {
+        private(set) var record: PairingRecord
+        let keys: SessionKeys
+        let store: PairingStore?
+
+        /// `store` nil: nothing kept (a `pair.reject` sealed for a phone that is not paired).
+        init?(record: PairingRecord, store: PairingStore?) {
+            guard let keys = record.keys else { return nil }
+            self.record = record
+            self.keys = keys
+            self.store = store
+        }
+
+        /// The frame's JSON text for one message's bytes; the next counter is on disk before the frame exists.
+        mutating func seal(_ message: [UInt8]) throws -> String {
+            var next = record
+            next.next += 1
+            try store?.save(next)
+            let frame = try Mobile.sealFrame(keys: keys, counter: record.next, message: message)
+            record = next
+            return frame.json
+        }
+
+        /// Opens a frame (throws `Refusal`, or the store's failure: then nothing is handed on).
+        mutating func open(_ json: [UInt8]) throws -> Envelope {
+            let current = record, store = store
+            var receiver = FrameReceiver(keys: keys, window: record.window) { window in
+                var next = current
+                next.window = window
+                try store?.save(next)
+            }
+            let message = try receiver.receive(json)
+            record.window = receiver.window
+            return try Mobile.parseMessage(message)
+        }
+    }
+}

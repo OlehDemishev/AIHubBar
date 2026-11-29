@@ -60,7 +60,8 @@ targets:
         NSAppleEventsUsageDescription: "AI Hub Bar открывает окна Терминала и запускает в них Claude Code для ваших проектов."
         # «Сессии на других компьютерах»: the wizard finds computers with «Удалённый вход» on, and ssh reaches them.
         NSLocalNetworkUsageDescription: "AI Hub Bar находит в вашей сети компьютеры, сессии агентов которых вы добавляете в панель, и подключается к ним по SSH."
-        NSBonjourServices: [_ssh._tcp]
+        # _aihubbar._tcp: the mobile protocol's server on the local network (AIHubBar/Mobile/MobileLAN.swift).
+        NSBonjourServices: [_ssh._tcp, _aihubbar._tcp]
         # Updates (scripts/release.sh): the latest release's appcast, signed with this public key.
         SUFeedURL: https://github.com/OlehDemishev/AIHubBar/releases/latest/download/appcast.xml
         SUPublicEDKey: 8ahufHSAtzNg3nCxBQh1jlSoWriuxFfxkLH0AD7dNmY=
