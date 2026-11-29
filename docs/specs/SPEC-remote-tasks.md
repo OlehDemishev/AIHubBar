@@ -19,6 +19,11 @@ it; when it ends a notification says how it went, and it can be continued in Ter
   server, Quick Prompt, Telegram — and in 1.1 the iPhone or iPad app, which reaches the hub through the relay.
   A controller never needs the project: the hub sends it.
 
+**Roles are not fixed** (Oleh, 2026-11-29: «Роли мы же сможем менять?»). The hub is whichever Mac the work is sent
+from, a worker whichever computer it is sent to: today the Mac mini sends and the Air works, tomorrow the Air can send
+to the Mac mini, or both at once — each Mac running AI Hub Bar with the other added through «Добавить компьютер…» sees
+the other's sessions and can send work there. Nothing to switch.
+
 ## Stage 1 — background tasks on a worker
 
 AI Hub Bar already runs background tasks on its own Mac (`RunStore`: the log, the cost, «Остановить», the result). The
@@ -65,11 +70,20 @@ and to the Claude app, so «run this on the Air» works in the chat; the client 
 for any MCP tool. The same order from Quick Prompt («Где выполнить»: this Mac or a computer), the panel's «+» and
 Telegram (`/run <computer> <project> <task>`).
 
+### Where a worker's answers go
+
+To the hub that sent the work (Oleh asked, 2026-11-29): a macOS notification («Задача на MacBook Air готова» with the
+summary; «завершилась с ошибкой», «ждёт разрешения»); the run's row in the panel (state, summary, cost, log, «Забрать
+ветку», «Продолжить в Терминале»); Telegram when it is on, as for local background runs today; the changes as a branch
+in the project on the hub. A Claude chat that sent it learns the result by asking (`task_status`): MCP can't write
+into a chat by itself, so «wait for the Air's task, then we go on» has Claude check. In 1.1 the phone gets a push.
+
 ## Stage 4 — seeing and steering
 
 A worker's run is a row like a local background run: its log, «Остановить», the cost, «завис», «готово» with the
 summary, «Продолжить в Терминале» (`claude --resume` there, #716's keychain step), «Забрать ветку». The UI proposed on
-2026-11-29 comes with it: a «Компьютеры» Settings page with a card per computer (state, agents, projects, «Новая
+2026-11-29 comes with it, as **a window of its own** (Oleh: «Мне нравится отдельное окно»), opened from the panel (the
+«Ещё» menu and the computer chips) and from Settings like «Экономика AI»: «Компьютеры» with a card per computer (state, agents, projects, «Новая
 сессия», «Фоновая задача», «Перенести проект»), computer chips in the panel's sessions block, a small window to start
 work, a one-time hint when a Mac shows up in the network, a help topic.
 
