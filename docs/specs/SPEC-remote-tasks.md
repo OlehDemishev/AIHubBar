@@ -87,6 +87,12 @@ summary, «Продолжить в Терминале» (`claude --resume` there
 сессия», «Фоновая задача», «Перенести проект»), computer chips in the panel's sessions block, a small window to start
 work, a one-time hint when a Mac shows up in the network, a help topic.
 
+**One list of sessions** (Oleh, 2026-11-29: «в общем списке сессий, но отличаться цветом, ну и сортировкой»): the
+other computers' sessions stay in the panel's one list. Each computer has a colour of its own — a thin strip at the
+row's left edge and its name tag in that colour; this Mac's rows have none. Picked by itself, changeable in the
+«Компьютеры» window. The order floats: by the last sign of life, newest on top, whatever the computer and the state —
+except «ждут ответа», which stay on top (proposed: such a row waits for the person and must not sink).
+
 ## Stage 5 — the iPhone and iPad (1.1)
 
 The app is a controller for the hub through the relay, end-to-end encrypted: it lists the hub's and the workers'
