@@ -47,17 +47,45 @@ pub fn schema() -> serde_json::Value {
     })
 }
 
-/// The Messages API request body. Thinking stays as the model has it (adaptive); effort is high, since a missed
-/// attack costs more than the tokens. On a refusal the API tries the fallback model in the same call.
-pub fn api_body(request: &Request, model: &str) -> serde_json::Value {
-    serde_json::json!({
+/// One request to the person's model: the standing instructions, the data, the answer's shape and how hard to think.
+/// The review is one; the catalog's other helpers (`ask`: search in plain words, translations) are others.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Prompt {
+    pub system: String,
+    pub user: String,
+    pub schema: serde_json::Value,
+    /// `low` for small requests a person waits for, `high` for a review.
+    pub effort: &'static str,
+    pub max_tokens: u32,
+    /// On a refusal the API tries the fallback model in the same call.
+    pub fallbacks: bool,
+}
+
+impl Prompt {
+    /// The safety review: high effort, since a missed attack costs more than the tokens, with the fallback model.
+    pub fn review(request: &Request) -> Prompt {
+        Prompt { system: request.system.clone(), user: request.user.clone(), schema: schema(), effort: "high", max_tokens: 16000, fallbacks: true }
+    }
+}
+
+/// The Messages API request body. Thinking stays as the model has it (adaptive).
+pub fn prompt_body(prompt: &Prompt, model: &str) -> serde_json::Value {
+    let mut body = serde_json::json!({
         "model": model,
-        "max_tokens": 16000,
-        "system": request.system,
-        "messages": [{"role": "user", "content": request.user}],
-        "output_config": {"effort": "high", "format": {"type": "json_schema", "schema": schema()}},
-        "fallbacks": "default",
-    })
+        "max_tokens": prompt.max_tokens,
+        "system": prompt.system,
+        "messages": [{"role": "user", "content": prompt.user}],
+        "output_config": {"effort": prompt.effort, "format": {"type": "json_schema", "schema": prompt.schema}},
+    });
+    if prompt.fallbacks {
+        body["fallbacks"] = "default".into();
+    }
+    body
+}
+
+/// The review's request body.
+pub fn api_body(request: &Request, model: &str) -> serde_json::Value {
+    prompt_body(&Prompt::review(request), model)
 }
 
 /// The text of an API answer, or a short reason. A refusal or an answer cut at the token limit is no answer.
@@ -73,8 +101,13 @@ pub fn api_answer(body: &str, model: &str) -> Result<Answer, String> {
     Ok(Answer { text, model: value["model"].as_str().unwrap_or(model).to_owned(), input_tokens: usage("input_tokens") + usage("cache_creation_input_tokens") + usage("cache_read_input_tokens"), output_tokens: usage("output_tokens") })
 }
 
-/// Asks the Anthropic API. The key is sent in its header and nowhere else, never logged.
+/// Asks the Anthropic API for a review. The key is sent in its header and nowhere else, never logged.
 pub fn via_api(request: &Request, key: &str, model: &str) -> Result<Answer, String> {
+    ask_api(&Prompt::review(request), key, model)
+}
+
+/// Asks the Anthropic API. The key is sent in its header and nowhere else, never logged.
+pub fn ask_api(prompt: &Prompt, key: &str, model: &str) -> Result<Answer, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(TIMEOUT)).build().into();
     let mut response = agent
         .post(API)
@@ -83,7 +116,7 @@ pub fn via_api(request: &Request, key: &str, model: &str) -> Result<Answer, Stri
         .header("x-api-key", key)
         .header("anthropic-version", "2026-10-21")
         .header("anthropic-beta", "server-side-fallback-2026-07-01")
-        .send(api_body(request, model).to_string())
+        .send(prompt_body(prompt, model).to_string())
         .map_err(|error| format!("network: {error}"))?;
     let status = response.status().as_u16();
     let body = response.body_mut().read_to_string().unwrap_or_default();
@@ -129,9 +162,15 @@ fn hide_window(command: &mut Command) {
     let _ = command;
 }
 
-/// Asks Claude Code. `program` is `claude` as found on `PATH` (on Windows `claude.cmd` is started through `cmd /c`);
-/// `scratch` is a folder of the app's own, emptied for each review.
+/// Asks Claude Code for a review. `program` is `claude` as found on `PATH` (on Windows `claude.cmd` is started through
+/// `cmd /c`); `scratch` is a folder of the app's own, emptied for each request.
 pub fn via_claude(request: &Request, program: &Path, scratch: &Path, model: &str) -> Result<Answer, String> {
+    ask_claude(&Prompt::review(request), program, scratch, model)
+}
+
+/// Asks Claude Code: the instructions in a file, the data on stdin, no tools, settings or MCP.
+pub fn ask_claude(prompt: &Prompt, program: &Path, scratch: &Path, model: &str) -> Result<Answer, String> {
+    let request = prompt;
     let _ = std::fs::remove_dir_all(scratch);
     let folder = scratch.join("work");
     std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;

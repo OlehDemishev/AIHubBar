@@ -539,3 +539,162 @@ pub async fn skills_review(app: AppHandle, id: i64, again: bool) -> Result<skill
     })
     .await
 }
+
+// MARK: - The person's model helping: search in plain words and translations (SPEC-skills §4b)
+
+/// Asks the person's model one of the catalog's small requests (`skill_catalog::ask`), counting what the API costs
+/// where the app counts API spend.
+fn ask_model(reviewer: &Reviewer, prompt: &skill_catalog::reviewer::Prompt) -> Result<skill_catalog::reviewer::Answer, String> {
+    let model = skill_catalog::ask::MODEL;
+    let answer = match reviewer {
+        Reviewer::ClaudeCode(program) => skill_catalog::reviewer::ask_claude(prompt, program, &Roots::database(paths::skills_db()).with_file_name("ask-scratch"), model),
+        Reviewer::Api(key) => skill_catalog::reviewer::ask_api(prompt, key, model),
+    }?;
+    if let Reviewer::Api(_) = reviewer {
+        let record = claudepult_core::ai::SpendRecord { date: chrono::Utc::now(), provider: "anthropic".into(), model: answer.model.clone(), input_tokens: answer.input_tokens, output_tokens: answer.output_tokens };
+        if let Err(error) = claudepult_core::ai::record_spend(&crate::services::spend_path(), record) {
+            eprintln!("API spend not saved: {error}");
+        }
+    }
+    Ok(answer)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AskAnswer {
+    /// The words the catalog was searched with.
+    words: Vec<String>,
+    picks: Vec<skill_catalog::ask::Pick>,
+    /// `claude-code` or `api`.
+    via: &'static str,
+}
+
+/// «Найти по смыслу с AI»: two short requests. The model turns the question into search words, the catalog and the
+/// index are searched here, and the model picks the best of what was found by number. Nothing else leaves here.
+#[tauri::command]
+pub async fn skills_ask(app: AppHandle, question: String) -> Result<AskAnswer, String> {
+    use skill_catalog::ask;
+    let language = language_name(crate::language(&app));
+    let reviewer = Reviewer::find().ok_or("no-reviewer")?;
+    let question: String = question.trim().chars().take(500).collect();
+    if question.is_empty() {
+        return Err("empty".into());
+    }
+    with_catalog(move |db| {
+        let answer = ask_model(&reviewer, &ask::words_prompt(&question, &skill_catalog::review::nonce()))?;
+        let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
+        // The person's own words count too.
+        for word in question.split(|c: char| !c.is_alphanumeric()).filter(|word| word.chars().count() >= 3).take(6) {
+            if !words.iter().any(|known| known.eq_ignore_ascii_case(word)) {
+                words.push(word.to_owned());
+            }
+        }
+        let items = ask::candidates(db, &words, ask::MAX_CANDIDATES)?;
+        if items.is_empty() {
+            return Ok(AskAnswer { words, picks: Vec::new(), via: reviewer.via() });
+        }
+        let answer = ask_model(&reviewer, &ask::rank_prompt(&question, &items, &skill_catalog::review::nonce(), language))?;
+        let picks = ask::picks_from(&answer.text, &items).ok_or("unreadable")?;
+        eprintln!("skills: asked in plain words: {} words, {} candidates, {} picks", words.len(), items.len(), picks.len());
+        Ok(AskAnswer { words, picks, via: reviewer.via() })
+    })
+    .await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Translations {
+    /// Remembered translations, keyed by the original text.
+    translated: std::collections::HashMap<String, String>,
+    /// Texts that read as another language and have no translation yet.
+    waiting: Vec<String>,
+    /// Who would translate them: `claude-code`, `api`, or none.
+    via: Option<&'static str>,
+}
+
+/// What of these texts is translated already and what would be asked. Nothing is sent.
+#[tauri::command]
+pub async fn skills_translations(app: AppHandle, texts: Vec<String>) -> Result<Translations, String> {
+    let language = crate::language(&app).to_owned();
+    let via = Reviewer::find().map(|reviewer| reviewer.via());
+    with_catalog(move |db| {
+        let translated = skill_catalog::ask::translations(db, &texts, &language)?;
+        let mut waiting: Vec<String> = texts.into_iter().filter(|text| !translated.contains_key(text) && skill_catalog::ask::needs_translation(text, &language)).collect();
+        waiting.sort();
+        waiting.dedup();
+        Ok(Translations { translated, waiting, via })
+    })
+    .await
+}
+
+/// «Перевести описания»: the texts that read as another language go to the person's model, 40 at a time, and are
+/// remembered by the text. Returns every translation of these texts there is now.
+#[tauri::command]
+pub async fn skills_translate(app: AppHandle, texts: Vec<String>) -> Result<std::collections::HashMap<String, String>, String> {
+    use skill_catalog::ask;
+    let code = crate::language(&app).to_owned();
+    let reviewer = Reviewer::find().ok_or("no-reviewer")?;
+    with_catalog(move |db| {
+        let known = ask::translations(db, &texts, &code)?;
+        let mut waiting: Vec<String> = texts.iter().filter(|text| !known.contains_key(*text) && ask::needs_translation(text, &code)).cloned().collect();
+        waiting.sort();
+        waiting.dedup();
+        for batch in waiting.chunks(ask::MAX_TEXTS) {
+            let answer = ask_model(&reviewer, &ask::translate_prompt(batch, &skill_catalog::review::nonce(), language_name(&code)))?;
+            let made = ask::translations_from(&answer.text, batch).ok_or("unreadable")?;
+            ask::save_translations(db, &made, &code, &answer.model, &skill_catalog::now())?;
+        }
+        Ok(ask::translations(db, &texts, &code)?)
+    })
+    .await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DocumentTranslation {
+    text: Option<String>,
+    /// The file reads as another language: the card offers «Перевести инструкции».
+    needed: bool,
+    /// Only the first 12,000 characters are translated.
+    cut: bool,
+}
+
+/// A skill's SKILL.md as the catalog reads it, for the translation: a file of the catalog's readable folders, a link
+/// never followed, at most 512 KB.
+fn skill_md(db: &Connection, id: i64) -> skill_catalog::Result<Option<String>> {
+    let Some(card) = skill_catalog::card(db, id)? else { return Ok(None) };
+    if !["local", "folder", "github"].contains(&card.row.source.as_str()) {
+        return Ok(None);
+    }
+    let file = std::path::Path::new(&card.row.path).join("SKILL.md");
+    Ok(match std::fs::symlink_metadata(&file) {
+        Ok(meta) if meta.is_file() && meta.len() <= 512 * 1024 => std::fs::read_to_string(&file).ok(),
+        _ => None,
+    })
+}
+
+/// Whether a skill's SKILL.md wants a translation, and the remembered one if there is. With `ask`, the model is asked
+/// (on a click only, never by itself).
+#[tauri::command]
+pub async fn skills_translate_document(app: AppHandle, id: i64, ask: bool) -> Result<DocumentTranslation, String> {
+    use skill_catalog::ask as helper;
+    let code = crate::language(&app).to_owned();
+    let reviewer = if ask { Some(Reviewer::find().ok_or("no-reviewer")?) } else { None };
+    with_catalog(move |db| {
+        let Some(original) = skill_md(db, id)? else { return Ok(DocumentTranslation { text: None, needed: false, cut: false }) };
+        let needed = helper::needs_translation(&helper::instructions(&original, 4000), &code);
+        let cut = original.chars().count() > helper::DOCUMENT_CHARS;
+        let key = vec![original.clone()];
+        if let Some(known) = helper::translations(db, &key, &code)?.remove(&original) {
+            return Ok(DocumentTranslation { text: Some(known), needed, cut });
+        }
+        let Some(reviewer) = reviewer else { return Ok(DocumentTranslation { text: None, needed, cut }) };
+        let answer = ask_model(&reviewer, &helper::document_prompt(&original, &skill_catalog::review::nonce(), language_name(&code)))?;
+        let text = helper::document_from(&answer.text, &original).ok_or("unreadable")?;
+        let mut made = std::collections::HashMap::new();
+        made.insert(original, text.clone());
+        helper::save_translations(db, &made, &code, &answer.model, &skill_catalog::now())?;
+        Ok(DocumentTranslation { text: Some(text), needed, cut })
+    })
+    .await
+}

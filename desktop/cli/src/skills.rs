@@ -146,6 +146,41 @@ fn call(command: &str, args: &serde_json::Value) -> skill_catalog::Result<serde_
             review::save(&db, &hash, &result)?;
             serde_json::to_value(result)?
         }
+        // The search in plain words and translations, through Claude Code only here, in Russian.
+        "skills_ask" => {
+            use skill_catalog::ask;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let scratch = database.with_file_name("ask-scratch");
+            let question = text("question");
+            let answer = skill_catalog::reviewer::ask_claude(&ask::words_prompt(&question, &skill_catalog::review::nonce()), &program, &scratch, ask::MODEL)?;
+            let mut words = ask::words_from(&answer.text).ok_or("unreadable")?;
+            for word in question.split(|c: char| !c.is_alphanumeric()).filter(|word| word.chars().count() >= 3).take(6) {
+                if !words.iter().any(|known| known.eq_ignore_ascii_case(word)) {
+                    words.push(word.to_owned());
+                }
+            }
+            let items = ask::candidates(&mut db, &words, ask::MAX_CANDIDATES)?;
+            let picks = if items.is_empty() {
+                Vec::new()
+            } else {
+                let answer = skill_catalog::reviewer::ask_claude(&ask::rank_prompt(&question, &items, &skill_catalog::review::nonce(), "Russian"), &program, &scratch, ask::MODEL)?;
+                ask::picks_from(&answer.text, &items).ok_or("unreadable")?
+            };
+            serde_json::json!({ "words": words, "candidates": items.len(), "picks": picks })
+        }
+        "skills_translate" => {
+            use skill_catalog::ask;
+            let program = claudepult_core::command::find("claude").ok_or("no-reviewer")?;
+            let texts: Vec<String> = args.get("texts").and_then(|texts| serde_json::from_value(texts.clone()).ok()).unwrap_or_default();
+            let known = ask::translations(&db, &texts, "ru")?;
+            let waiting: Vec<String> = texts.iter().filter(|text| !known.contains_key(*text) && ask::needs_translation(text, "ru")).cloned().collect();
+            for batch in waiting.chunks(ask::MAX_TEXTS) {
+                let answer = skill_catalog::reviewer::ask_claude(&ask::translate_prompt(batch, &skill_catalog::review::nonce(), "Russian"), &program, &database.with_file_name("ask-scratch"), ask::MODEL)?;
+                let made = ask::translations_from(&answer.text, batch).ok_or("unreadable")?;
+                ask::save_translations(&db, &made, "ru", &answer.model, &now)?;
+            }
+            serde_json::to_value(ask::translations(&db, &texts, "ru")?)?
+        }
         _ => return Err(format!("no such command: {command}").into()),
     })
 }

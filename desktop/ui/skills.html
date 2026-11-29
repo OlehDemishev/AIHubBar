@@ -8,8 +8,11 @@
 <body class="skills-window">
   <header class="skills-toolbar">
     <input type="search" id="search" autocomplete="off" spellcheck="false">
+    <button class="link" id="ask" disabled></button>
     <span class="segmented" id="verdicts" role="group"></span>
     <span class="spacer"></span>
+    <button class="link" id="translate" hidden></button>
+    <button class="link" id="originals" hidden></button>
     <button class="link" id="updates" hidden></button>
     <button id="rescan"></button>
   </header>
@@ -71,6 +74,17 @@
     let updates = [];       // installed copies whose source has a newer version
     let showJournal = false;
     let showSources = false; // the «Sources» view in the card's place
+    // The person's model (SPEC-skills §4b): the search in plain words and translations.
+    let showAsk = false;     // the picks in the card's place
+    let asking = false;
+    let askAnswer = null;    // { words, picks }
+    let askQuestion = "";
+    let translated = {};     // original text → the model's translation
+    let waitingTexts = [];   // descriptions of the list that read as another language, not translated yet
+    let translator = null;   // `claude-code`, `api`, or none
+    let translating = false;
+    let showOriginals = false;
+    let showDocTranslation = false;
     let checkingSources = false;
     // «Where to find sources»: kept across a re-render of the view.
     let indexQuery = "";
@@ -82,6 +96,8 @@
     let searchingGithub = false;
 
     id("search").placeholder = s("search.placeholder");
+    id("ask").textContent = s("ask.button");
+    id("originals").textContent = s("translate.originals");
     id("rescan").textContent = s("action.rescan");
     id("disclaimer").textContent = s("disclaimer");
     id("no-scripts-label").textContent = s("filter.noScripts");
@@ -169,7 +185,9 @@
       if (row.off) title.append(el("span", "badge dirty", s("row.off")));
       if (!row.installed) title.append(el("span", "badge", s("row.notInstalled")));
       title.append(counts(row));
-      node.append(title, el("span", "secondary skills-description", row.description));
+      const description = el("span", "secondary skills-description", shown(row.description));
+      if (isTranslated(row.description)) description.title = s("translate.mark");
+      node.append(title, description);
       node.onclick = () => choose(row.id);
       return node;
     }
@@ -199,6 +217,7 @@
         if (mine !== asked) return;
         found = answer;
         renderList();
+        loadTranslations().then(renderList);
         // The card follows the list: the chosen skill while it is there, else the first one.
         if (!found.rows.some((row) => row.id === chosen)) await choose(found.rows[0]?.id ?? null);
       } catch (error) {
@@ -256,7 +275,7 @@
 
     function renderCard() {
       const box = id("card");
-      if (showJournal || showSources) return;
+      if (showJournal || showSources || showAsk) return;
       if (!card) {
         box.replaceChildren(el("p", "secondary skills-empty", found.rows.length ? s("card.pick") : ""));
         return;
@@ -271,7 +290,10 @@
       nodes.push(head, el("p", "secondary", s(`verdict.${row.verdict}.hint`)));
       // A language model made it stricter: the static check's own word stays visible.
       if (row.staticVerdict !== row.verdict) nodes.push(el("p", "secondary", `${s("llm.said", s("verdict." + row.llmVerdict))} · ${s("llm.static", s("verdict." + row.staticVerdict))}`));
-      if (row.description) nodes.push(el("p", "skills-about", row.description));
+      if (row.description) {
+        nodes.push(el("p", "skills-about", shown(row.description)));
+        if (isTranslated(row.description)) nodes.push(el("p", "secondary", s("translate.mark")));
+      }
       if (card.missing) nodes.push(el("p", "error", s("card.missing")));
       else if (card.changed) nodes.push(el("p", "error", s("card.changed")));
 
@@ -370,9 +392,161 @@
         }
         nodes.push(list);
       }
+      if (shownFile?.path === "SKILL.md") {
+        const translation = el("div", "skills-llm");
+        translation.id = "doc-translation";
+        nodes.push(translation);
+      }
       if (shownFile) nodes.push(previewNode());
       box.replaceChildren(...nodes);
       fillReview(row.id);
+      if (shownFile?.path === "SKILL.md") fillDocTranslation(row.id, false);
+    }
+
+    // MARK: Translations by the person's model
+
+    const shown = (text) => (!showOriginals && translated[text]) || text;
+    const isTranslated = (text) => !showOriginals && Boolean(translated[text]);
+
+    function renderTranslateBar() {
+      const visible = found.rows.map((row) => row.description);
+      id("translate").hidden = !translator || waitingTexts.length === 0;
+      id("translate").disabled = translating;
+      id("translate").textContent = translating ? s("translate.working") : s("translate.button", waitingTexts.length);
+      id("originals").hidden = !visible.some((text) => translated[text]);
+      id("originals").textContent = showOriginals ? s("translate.translations") : s("translate.originals");
+    }
+
+    // What of the list's descriptions is translated already, and what would be asked; nothing is sent here.
+    async function loadTranslations() {
+      const texts = [...new Set(found.rows.map((row) => row.description).filter(Boolean))];
+      if (texts.length === 0) { waitingTexts = []; renderTranslateBar(); return; }
+      try {
+        const answer = await invoke("skills_translations", { texts });
+        Object.assign(translated, answer.translated);
+        waitingTexts = answer.waiting;
+        translator = answer.via;
+      } catch (error) {
+        fail(error);
+      }
+      renderTranslateBar();
+    }
+
+    async function translateList() {
+      translating = true;
+      renderTranslateBar();
+      id("error").hidden = true;
+      try {
+        Object.assign(translated, await invoke("skills_translate", { texts: waitingTexts }));
+        showOriginals = false;
+      } catch (error) {
+        fail(error);
+      }
+      translating = false;
+      await loadTranslations();
+      renderList();
+      renderCard();
+    }
+
+    // «Перевести инструкции»: only on a click, never by itself. The translation replaces the preview's text.
+    async function fillDocTranslation(skill, ask) {
+      const box = id("doc-translation");
+      if (!box) return;
+      if (ask) box.replaceChildren(el("p", "secondary", s("translate.working")));
+      let state;
+      try {
+        state = await invoke("skills_translate_document", { id: skill, ask });
+      } catch (error) {
+        box.replaceChildren(el("p", "error", reason(error)));
+        return;
+      }
+      if (card?.row.id !== skill || !id("doc-translation")) return;
+      const nodes = [];
+      if (state.text) {
+        const toggle = el("button", "small", showDocTranslation ? s("translate.showOriginal") : s("translate.showTranslation"));
+        toggle.onclick = () => { showDocTranslation = !showDocTranslation; renderCard(); };
+        const line = el("div", "skills-log-what");
+        line.append(toggle, el("span", "secondary", s("translate.mark")));
+        if (state.cut) line.append(el("span", "secondary", s("translate.cut")));
+        nodes.push(line);
+        if (showDocTranslation) {
+          nodes.push(el("pre", "skills-translation", state.text));
+          const preview = id("preview");
+          if (preview) preview.hidden = true;
+        }
+      } else if (state.needed && translator) {
+        const button = el("button", "small", s("translate.document"));
+        button.onclick = () => { showDocTranslation = true; fillDocTranslation(skill, true); };
+        nodes.push(button);
+      }
+      box.replaceChildren(...nodes);
+    }
+
+    // MARK: The search in plain words
+
+    async function ask() {
+      askQuestion = id("search").value.trim();
+      if (!askQuestion) return;
+      showAsk = true;
+      showJournal = false;
+      showSources = false;
+      asking = true;
+      askAnswer = null;
+      id("error").hidden = true;
+      renderAsk();
+      try {
+        askAnswer = await invoke("skills_ask", { question: askQuestion });
+        const texts = askAnswer.picks.map((pick) => pick.item.description).filter(Boolean);
+        if (texts.length) Object.assign(translated, (await invoke("skills_translations", { texts })).translated);
+      } catch (error) {
+        fail(error);
+      }
+      asking = false;
+      renderAsk();
+    }
+
+    function renderAsk() {
+      if (!showAsk) return;
+      const box = id("card");
+      const head = el("div", "skills-card-head");
+      head.append(el("h1", "", s("ask.title")));
+      const back = el("button", "link", s("action.back"));
+      back.onclick = () => { showAsk = false; renderCard(); };
+      head.append(back);
+      const nodes = [head, el("p", "secondary", s("ask.question", askQuestion))];
+      if (asking) nodes.push(el("p", "secondary", s("ask.asking")));
+      if (askAnswer) {
+        nodes.push(el("p", "secondary", s("ask.words", askAnswer.words.join(", "))));
+        if (askAnswer.picks.length === 0) nodes.push(el("p", "secondary", s("ask.none")));
+        for (const pick of askAnswer.picks) {
+          const item = pick.item;
+          const line = el("div", "skills-log");
+          const what = el("div", "skills-log-what");
+          if (item.verdict) what.append(verdictBadge(item.verdict));
+          what.append(el("strong", "", item.name));
+          if (item.repo) {
+            what.append(el("span", "badge", s("ask.repo")), el("span", "spacer"));
+            const open = el("button", "link", s("sources.open"));
+            open.onclick = () => invoke("skills_open_repo", { slug: item.repo }).catch(fail);
+            const add = el("button", "small", s("find.add"));
+            add.title = s("find.addHint");
+            add.onclick = () => { showAsk = false; showSources = true; addSource(item.repo); };
+            what.append(open, add);
+          } else {
+            what.append(el("span", "spacer"));
+            const show = el("button", "small", s("ask.show"));
+            show.onclick = () => choose(item.skill);
+            what.append(show);
+          }
+          line.append(what);
+          if (item.description) line.append(el("span", "secondary", shown(item.description)));
+          if (pick.why) line.append(el("span", "skills-why", s("ask.why", pick.why)));
+          nodes.push(line);
+        }
+        nodes.push(el("p", "secondary", s("ask.note")));
+      }
+      box.replaceChildren(...nodes);
+      box.scrollTop = 0;
     }
 
     // MARK: The AI review
@@ -482,6 +656,8 @@
     async function choose(skill) {
       showJournal = false;
       showSources = false;
+      showAsk = false;
+      if (skill !== chosen) showDocTranslation = false;
       chosen = skill;
       card = null;
       shownFile = null;
@@ -1008,8 +1184,11 @@
       if (sources) { showSources = true; await renderSources(); }
     }
 
-    id("journal").onclick = () => { showSources = false; showJournal = true; renderJournal(); };
-    id("sources").onclick = () => { showJournal = false; showSources = true; renderSources(); };
+    id("journal").onclick = () => { showSources = false; showAsk = false; showJournal = true; renderJournal(); };
+    id("sources").onclick = () => { showJournal = false; showAsk = false; showSources = true; renderSources(); };
+    id("ask").onclick = ask;
+    id("translate").onclick = translateList;
+    id("originals").onclick = () => { showOriginals = !showOriginals; renderTranslateBar(); renderList(); renderCard(); renderAsk(); };
     id("add-folder").onclick = async () => {
       id("error").hidden = true;
       try {
@@ -1033,7 +1212,8 @@
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !id("dialog").hidden) closeDialog(); });
 
     let typing = 0;
-    id("search").oninput = () => { clearTimeout(typing); typing = setTimeout(search, 150); };
+    id("search").oninput = () => { id("ask").disabled = !id("search").value.trim(); clearTimeout(typing); typing = setTimeout(search, 150); };
+    id("search").onkeydown = (event) => { if (event.key === "Enter" && event.ctrlKey) ask(); };
     for (const name of ["agent", "finding", "source", "no-scripts", "official", "installed"]) id(name).onchange = search;
     id("rescan").onclick = refresh;
     await refresh();
