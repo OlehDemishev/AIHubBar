@@ -346,6 +346,63 @@
       "title" : "Sesi agen"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Sesi komputer itu ada di blok “Sesi agen”, bagian “Di komputer lain”, tiap komputer dengan warnanya sendiri. “Izinkan” dan “Tolak” juga berlaku; “+” memulai sesi baru di sana di Terminal lewat ssh.",
+              "name" : "Sesi di sana"
+            },
+            {
+              "detail" : "Claude Code tanpa jendela, dengan hak yang sama seperti tugas latar belakang di sini: git, build, tes, tanpa push ke main. Masing-masing di branch dan salinan kerjanya sendiri; hasilnya datang ke sini sebagai notifikasi dan, jika aktif, ke Telegram.",
+              "name" : "Tugas latar belakang di sana"
+            },
+            {
+              "detail" : "Jika proyek tidak ada di sana, “Pindahkan dari Mac ini”: komputer itu mengunduhnya dari GitHub, atau tanpa akses proyek datang dari sini beserta semua branch. Yang belum di-commit tetap di sini.",
+              "name" : "Proyek ke sana"
+            },
+            {
+              "detail" : "Yang dibutuhkan proyek di sana (npm ci, pod install…) — dalam daftar dengan tombol “Pasang”; program yang kurang — dengan perintah pemasangannya. File konfigurasi (.env dan sejenisnya) dicentang satu per satu dan diingat.",
+              "name" : "Sebelum bekerja"
+            },
+            {
+              "detail" : "“Ambil branch” di baris tugas membawa branch-nya ke proyek yang sama di sini; “Buka log” — langkah tugas; “Lanjutkan di Terminal” — percakapan yang sama dengan Claude di sana.",
+              "name" : "Hasilnya"
+            },
+            {
+              "detail" : "Salinan kerja tugas di sana dibereskan sendiri: setelah branch-nya diambil, setelah 10 menit jika tugas tidak mengubah apa pun, dan setelah 7 hari jika perubahan tidak diambil — dengan peringatan sehari sebelumnya.",
+              "name" : "Bersih-bersih"
+            },
+            {
+              "detail" : "Satu kartu per komputer: koneksi, agen, proyek, tugas, “Sesi baru”, “Tugas latar belakang…”, “Pindahkan proyek”, warna. Dibuka dari menu “Lainnya” di panel dan dari Pengaturan.",
+              "name" : "Jendela “Komputer”"
+            },
+            {
+              "detail" : "Server MCP AI Hub Bar memberi Claude list_computers, run_task, dan task_status: “kerjakan ini di Air” — dan Claude bertanya dulu sebelum mulai. Di Telegram: /run Air proyek apa yang dikerjakan.",
+              "name" : "Dari Claude dan Telegram"
+            },
+            {
+              "detail" : "Hanya ssh dengan kunci Anda; AI Hub Bar tidak menyimpan kata sandi. Kunci AI Hub Bar di sana, jika Anda memilihnya, hanya menjalankan pembantu AI Hub Bar. Token Claude untuk tugas latar belakang hanya ada di komputer itu.",
+              "name" : "Keamanan"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Yang bisa dilakukan"
+        }
+      ],
+      "steps" : [
+        "Di Mac itu, nyalakan “Login Jarak Jauh”: Pengaturan Sistem → “Umum” → “Berbagi”.",
+        "Di sini: Pengaturan → “Sesi agen” → “Tambah komputer…” — wizard menemukannya di jaringan dan menghubungkannya.",
+        "Untuk tugas latar belakang di sana, klik “Izinkan tugas latar belakang…” dan tempel token yang ditampilkan Claude.",
+        "Tugas ke sana — dari “Permintaan cepat” (“Jalankan di”), jendela “Komputer”, atau obrolan Claude lewat MCP."
+      ],
+      "summary" : "Mac atau server lain lewat SSH: sesinya di samping sesi Anda, dan tugas bisa dikirim ke sana — ia bekerja, Mac ini tetap bebas.",
+      "title" : "Komputer lain"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Server MCP hanya-baca: agen sendiri menanyakan batas, sesi, dan tugas latar belakang. Hubungkan ke Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (jalurnya adalah lokasi aplikasi).",
+              "detail" : "Server MCP: agen menanyakan sendiri batas, sesi, dan tugas latar belakang, dan bisa memulai tugas di komputer lain (run_task — dengan persetujuan Anda). Tambahkan ke Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (jalurnya tempat aplikasi berada).",
               "name" : "--mcp"
             },
             {

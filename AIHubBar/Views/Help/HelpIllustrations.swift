@@ -43,6 +43,7 @@ struct HelpIllustration: View {
         case .modules: ModulesScene()
         case .limits: LimitsScene()
         case .sessions: SessionsScene()
+        case .computers: ComputersScene()
         case .services: ServicesScene()
         case .projects: ProjectsScene()
         case .calendar: CalendarScene()
@@ -316,6 +317,46 @@ private struct LimitsScene: View {
 }
 
 /// Sessions working, one asking for permission, «Разрешить» — back to work.
+/// A task goes from this Mac to the other one, runs there, and its result comes back.
+private struct ComputersScene: View {
+    var body: some View {
+        HelpLoop(count: 4, interval: 1.3) { phase in
+            HStack(spacing: 18) {
+                computer(String(localized: "Этот Mac"), symbol: "macmini", busy: false)
+                ZStack {
+                    Capsule().fill(Color.secondary.opacity(0.18)).frame(width: 110, height: 3)
+                    Label(phase == 3 ? String(localized: "итог") : String(localized: "задача"), systemImage: phase == 3 ? "checkmark.circle.fill" : "paperplane.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(phase == 3 ? Color.green : Color.accentColor)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Capsule().fill(.regularMaterial))
+                        .offset(x: phase == 0 ? -40 : phase == 1 || phase == 2 ? 40 : -40)
+                        .opacity(phase == 2 ? 0 : 1)
+                }
+                .frame(width: 120)
+                computer("MacBook Air", symbol: "laptopcomputer", busy: phase == 2)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func computer(_ name: String, symbol: String, busy: Bool) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(.secondary)
+                .overlay(alignment: .topTrailing) {
+                    if busy {
+                        Image(systemName: "moon.zzz.fill").font(.system(size: 12)).foregroundStyle(.teal).offset(x: 8, y: -6)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+            Text(verbatim: name).font(.system(size: 11, weight: .medium))
+        }
+        .frame(width: 84)
+    }
+}
+
 private struct SessionsScene: View {
     private enum State { case running, waiting, done }
 

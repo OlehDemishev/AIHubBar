@@ -346,6 +346,63 @@
       "title" : "Sessioni degli agenti"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Le sessioni di quel computer sono nel blocco «Sessioni degli agenti», sotto «Su altri computer», ogni computer con il suo colore. «Consenti» e «Rifiuta» funzionano anche per loro; «+» avvia lì una nuova sessione nel Terminale via ssh.",
+              "name" : "Sessioni lì"
+            },
+            {
+              "detail" : "Claude Code senza finestra, con gli stessi permessi delle attività in background qui: git, build, test, nessun push su main. Ognuna nel proprio branch e copia di lavoro; il risultato arriva qui come notifica e, se attivo, su Telegram.",
+              "name" : "Attività in background lì"
+            },
+            {
+              "detail" : "Se il progetto lì non c’è, «Porta da questo Mac»: quel computer lo scarica da GitHub, oppure senza accesso il progetto arriva da qui con tutti i branch. Ciò che non ha commit resta qui.",
+              "name" : "Il progetto lì"
+            },
+            {
+              "detail" : "Ciò che serve al progetto lì (npm ci, pod install…) — in un elenco con il pulsante «Installa»; i programmi mancanti — con il comando di installazione. I file di configurazione (.env e simili) si spuntano uno per uno e vengono ricordati.",
+              "name" : "Prima di lavorare"
+            },
+            {
+              "detail" : "«Recupera il branch» nella riga dell’attività porta il suo branch nello stesso progetto qui; «Apri il registro» — i passaggi dell’attività; «Continua nel Terminale» — la stessa conversazione con Claude lì.",
+              "name" : "Il risultato"
+            },
+            {
+              "detail" : "La copia di lavoro di un’attività lì si rimuove da sola: quando il branch è stato recuperato, dopo 10 minuti se l’attività non ha cambiato nulla, e dopo 7 giorni se le modifiche non sono state recuperate — con un avviso il giorno prima.",
+              "name" : "Pulizia"
+            },
+            {
+              "detail" : "Una scheda per computer: connessione, agenti, progetti, attività, «Nuova sessione», «Attività in background…», «Porta un progetto», colore. Si apre dal menu «Altro» del pannello e dalle Impostazioni.",
+              "name" : "Finestra «Computer»"
+            },
+            {
+              "detail" : "Il server MCP di AI Hub Bar dà a Claude list_computers, run_task e task_status: «fallo sull’Air» — e Claude ti chiede prima di avviare. Su Telegram: /run Air progetto cosa fare.",
+              "name" : "Da Claude e Telegram"
+            },
+            {
+              "detail" : "Solo ssh con le tue chiavi; AI Hub Bar non conserva password. La chiave di AI Hub Bar lì, se l’hai scelta, avvia solo l’helper di AI Hub Bar. Il token di Claude per le attività in background resta solo su quel computer.",
+              "name" : "Sicurezza"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Cosa fa"
+        }
+      ],
+      "steps" : [
+        "Su quel Mac attiva «Login remoto»: Impostazioni di Sistema → «Generali» → «Condivisione».",
+        "Qui: Impostazioni → «Sessioni degli agenti» → «Aggiungi computer…» — la procedura guidata lo trova in rete e lo collega.",
+        "Per le attività in background lì, fai clic su «Consenti attività in background…» e incolla il token mostrato da Claude.",
+        "Un’attività lì: da «Richiesta rapida» («Esegui su»), dalla finestra «Computer» o da una chat di Claude tramite MCP."
+      ],
+      "summary" : "Un altro Mac o server via SSH: le sue sessioni accanto alle tue, e puoi mandargli attività — lui lavora, questo Mac resta libero.",
+      "title" : "Altri computer"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Un server MCP di sola lettura: un agente chiede da sé limiti, sessioni e attività in background. Collega a Claude Code: claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (il percorso è dove si trova l’app).",
+              "detail" : "Un server MCP: l’agente chiede da sé limiti, sessioni e attività in background, e può avviare un’attività su altri computer (run_task — con il tuo consenso). Aggiungerlo a Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (il percorso è dove si trova l’app).",
               "name" : "--mcp"
             },
             {

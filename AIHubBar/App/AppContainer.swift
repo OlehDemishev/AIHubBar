@@ -45,6 +45,7 @@ final class AppContainer {
     let antigravityWaits: AntigravityWaitWatcher
     let telegramApprovals: TelegramApprovals
     let remoteMachines: RemoteMachines
+    let newComputerHint: NewComputerHint
     let telegramBot: TelegramBotController
     let widgetStatus: WidgetStatusWriter
     let hooks: HookController
@@ -112,6 +113,9 @@ final class AppContainer {
         let remoteMachines = RemoteMachines(settings: settings, sessions: sessions)
         remoteMachines.isActive = { [modes] in modes.isOn(.sessions) }
         self.remoteMachines = remoteMachines
+        let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
+        self.newComputerHint = newComputerHint
+        newComputerHint.schedule()
         let telegramApprovals = TelegramApprovals(settings: settings, sessions: sessions)
         self.telegramApprovals = telegramApprovals
         let usage = UsageStore(settings: settings, sessions: sessions)

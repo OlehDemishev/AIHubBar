@@ -430,6 +430,21 @@ enum SessionActions {
 
     /// A session on another computer has no window here: Terminal opens `ssh` in its folder — with `claude --resume`
     /// for a finished one. A running one keeps its own terminal there; this is a second shell beside it.
+    /// «Продолжить в Терминале» on a finished background task of another computer: its session (the run's id) resumed
+    /// in Terminal over ssh, in the folder it worked in, after the keychain step a Mac needs over ssh.
+    static func continueRun(_ runID: String, on machine: RemoteMachine, folder: String) {
+        guard runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }
+        let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder,
+                                                         run: SSHCommand.withKeychain("claude --resume \(SSHCommand.quote(runID))"))
+        Task {
+            do {
+                try await TerminalLauncher.run(commandLine)
+            } catch {
+                AppLog.error("Continue run \(runID): \(error.localizedDescription)")
+            }
+        }
+    }
+
     private static func openRemotely(_ session: Session, on machine: SessionMachine, run command: String?) {
         let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: session.cwd, run: command)
         Task {

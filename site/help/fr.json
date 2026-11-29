@@ -346,6 +346,63 @@
       "title" : "Sessions des agents"
     },
     {
+      "beta" : true,
+      "group" : "AI",
+      "id" : "computers",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Les sessions de cet ordinateur sont dans le bloc « Sessions d’agents », sous « Sur d’autres ordinateurs », chaque ordinateur dans sa couleur. « Autoriser » et « Refuser » marchent aussi pour elles ; « + » lance là-bas une nouvelle session dans Terminal via ssh.",
+              "name" : "Sessions là-bas"
+            },
+            {
+              "detail" : "Claude Code sans fenêtre, avec les mêmes droits que les tâches en arrière-plan ici : git, builds, tests, pas de push sur main. Chacune dans sa branche et sa copie de travail ; le résultat arrive ici en notification et, si activé, dans Telegram.",
+              "name" : "Tâches en arrière-plan là-bas"
+            },
+            {
+              "detail" : "Si le projet n’y est pas, « Transférer depuis ce Mac » : cet ordinateur le télécharge depuis GitHub, ou sans accès le projet part d’ici avec toutes ses branches. Le non commité reste ici.",
+              "name" : "Le projet là-bas"
+            },
+            {
+              "detail" : "Ce dont le projet a besoin là-bas (npm ci, pod install…) — en liste avec un bouton « Installer » ; les programmes manquants — avec leur commande d’installation. Les fichiers de configuration (.env et autres) se cochent un par un et sont mémorisés.",
+              "name" : "Avant le travail"
+            },
+            {
+              "detail" : "« Récupérer la branche » dans la ligne de la tâche ramène sa branche dans le même projet ici ; « Ouvrir le journal » — les étapes de la tâche ; « Continuer dans Terminal » — la même conversation avec Claude là-bas.",
+              "name" : "Le résultat"
+            },
+            {
+              "detail" : "La copie de travail d’une tâche là-bas est retirée d’elle-même : une fois sa branche récupérée, après 10 minutes si la tâche n’a rien changé, et après 7 jours si les modifications n’ont pas été récupérées — avec un avertissement la veille.",
+              "name" : "Rangement"
+            },
+            {
+              "detail" : "Une carte par ordinateur : connexion, agents, projets, tâches, « Nouvelle session », « Tâche en arrière-plan… », « Transférer un projet », couleur. S’ouvre depuis le menu « Plus » du panneau et les Réglages.",
+              "name" : "Fenêtre « Ordinateurs »"
+            },
+            {
+              "detail" : "Le serveur MCP d’AI Hub Bar donne à Claude list_computers, run_task et task_status : « fais ça sur l’Air » — et Claude vous demande avant de lancer. Dans Telegram : /run Air projet quoi faire.",
+              "name" : "Depuis Claude et Telegram"
+            },
+            {
+              "detail" : "Uniquement ssh avec vos clés ; AI Hub Bar ne garde aucun mot de passe. La clé d’AI Hub Bar là-bas, si vous l’avez choisie, ne lance que l’assistant d’AI Hub Bar. Le jeton Claude des tâches en arrière-plan reste sur cet ordinateur uniquement.",
+              "name" : "Sécurité"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Ce qu’il fait"
+        }
+      ],
+      "steps" : [
+        "Sur ce Mac, activez « Session à distance » : Réglages Système → « Général » → « Partage ».",
+        "Ici : Réglages → « Sessions d’agents » → « Ajouter un ordinateur… » — l’assistant le trouve sur le réseau et le connecte.",
+        "Pour les tâches en arrière-plan là-bas, cliquez sur « Autoriser les tâches en arrière-plan… » et collez le jeton affiché par Claude.",
+        "Une tâche là-bas : depuis « Requête rapide » (« Exécuter sur »), la fenêtre « Ordinateurs » ou un chat Claude via MCP."
+      ],
+      "summary" : "Un autre Mac ou serveur en SSH : ses sessions à côté des vôtres, et des tâches peuvent y partir — il travaille, ce Mac reste libre.",
+      "title" : "Autres ordinateurs"
+    },
+    {
       "beta" : false,
       "group" : "AI",
       "id" : "services",
@@ -763,7 +820,7 @@
               "name" : "--app-command help|settings|assistant|usage-history|economics|quick-prompt"
             },
             {
-              "detail" : "Un serveur MCP en lecture seule : un agent demande lui-même les limites, les sessions et les tâches en arrière-plan. Connexion à Claude Code : claude mcp add aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (le chemin est l’emplacement de l’app).",
+              "detail" : "Un serveur MCP : un agent demande lui-même les limites, les sessions et les tâches en arrière-plan, et peut lancer une tâche sur d’autres ordinateurs (run_task — avec votre accord). L’ajouter à Claude Code : claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (le chemin est celui de l’app).",
               "name" : "--mcp"
             },
             {
