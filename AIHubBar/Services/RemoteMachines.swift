@@ -398,6 +398,99 @@ final class RemoteMachines {
         }
     }
 
+    // MARK: Stage 2 — the result back here
+
+    /// What «Забрать ветку» did, per run id: shown under the run's row.
+    enum FetchState: Equatable, Sendable {
+        case fetching
+        case done(branch: String, project: String)
+        case failed(String)
+    }
+
+    private(set) var fetched: [String: FetchState] = [:]
+
+    /// The helper's refusal to `send-branch`, in words.
+    nonisolated static func sendBranchFailure(exitCode: Int32, stdout: String, stderr: String) -> String {
+        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        switch object?["error"] as? String {
+        case "running": return String(localized: "Задача ещё идёт: ветку можно забрать, когда она закончится.")
+        case "nothing new": return String(localized: "Задача ничего не изменила — забирать нечего.")
+        case "no branch", "no run": return String(localized: "У этой задачи нет ветки там: она шла не в репозитории git, или ветку уже убрали.")
+        case "commit failed":
+            let detail = (object?["detail"] as? String).map { ": \($0)" } ?? ""
+            return String(localized: "Не удалось закоммитить то, что задача оставила там\(detail)")
+        case let error?: return String(localized: "Ветка не забрана: \(error)")
+        case nil:
+            if SSHCommand.isMissingHelper(stderr: stderr) { return String(localized: "Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.") }
+            return SSHCommand.reason(stderr: stderr, exitCode: exitCode)
+        }
+    }
+
+    /// The commits the project here has, newest first: the helper packs only what is beyond them.
+    nonisolated static func knownCommits(in folder: String) async -> [String] {
+        let result = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "for-each-ref", "--sort=-committerdate", "--count=150",
+                                                                   "--format=%(objectname)", "refs/heads", "refs/remotes", "refs/tags"], timeout: .seconds(15))
+        let head = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "rev-parse", "HEAD"], timeout: .seconds(10))
+        let lines = ((head?.exitCode == 0 ? head?.stdoutText : nil) ?? "") + "\n" + ((result?.exitCode == 0 ? result?.stdoutText : nil) ?? "")
+        var seen = Set<String>()
+        return lines.split(whereSeparator: \.isNewline).map(String.init)
+            .filter { $0.range(of: "^[0-9a-f]{40}$", options: .regularExpression) != nil && seen.insert($0).inserted }
+    }
+
+    /// «Забрать ветку»: the run's branch, with what it left uncommitted there, fetched into the project here as a branch
+    /// of the same name — read, merged or pushed with this Mac's own sign-in.
+    func fetchBranch(machineID: String, run: RemoteSnapshot.Run, into folder: String) async {
+        guard let machine = machine(machineID), let branch = run.branch, fetched[run.id] != .fetching else { return }
+        fetched[run.id] = .fetching
+        let project = URL(fileURLWithPath: folder).lastPathComponent
+        let payload = (try? JSONSerialization.data(withJSONObject: ["have": await Self.knownCommits(in: folder)])) ?? Data()
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("send-branch \(run.id)"))
+        let file = FileManager.default.temporaryDirectory.appending(path: "aihubbar-\(UUID().uuidString).bundle")
+        defer { try? FileManager.default.removeItem(at: file) }
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(900))
+            guard result.exitCode == 0, !result.stdout.isEmpty else {
+                fetched[run.id] = .failed(Self.sendBranchFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText))
+                return
+            }
+            try result.stdout.write(to: file)
+            let fetch = try await ProcessRunner.run("/usr/bin/git", ["-C", folder, "fetch", "-q", file.path, "+refs/heads/\(branch):refs/heads/\(branch)"],
+                                                    timeout: .seconds(300))
+            if fetch.exitCode == 0 {
+                fetched[run.id] = .done(branch: branch, project: project)
+                AppLog.info("Branch \(branch) fetched from \(machine.host) into \(project)")
+            } else {
+                fetched[run.id] = .failed(String(localized: "git fetch здесь не прошёл: \(fetch.stderrText.trimmingCharacters(in: .whitespacesAndNewlines))"))
+            }
+        } catch {
+            fetched[run.id] = .failed(error.localizedDescription)
+        }
+    }
+
+    /// The run whose log the «Журнал задачи» window shows.
+    struct LogTarget: Equatable, Sendable {
+        let machineID: String
+        let runID: String
+    }
+
+    var logTarget: LogTarget?
+
+    func run(_ runID: String, on machineID: String) -> RemoteSnapshot.Run? {
+        runs[machineID]?.first { $0.id == runID }
+    }
+
+    /// The run's log from `offset` on: the new offset and the text, nil when it can't be read.
+    func readLog(_ target: LogTarget, from offset: Int) async -> (offset: Int, text: String)? {
+        guard let machine = machine(target.machineID) else { return nil }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("run-log \(target.runID) \(offset)"))
+        guard let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30)), result.exitCode == 0,
+              let line = result.stdoutText.split(whereSeparator: \.isNewline).last,
+              let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
+              let next = object["offset"] as? Int, let text = object["text"] as? String else { return nil }
+        return (next, text)
+    }
+
     /// «Остановить» on a computer's background task.
     func stopRun(_ runID: String, machineID: String) {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }

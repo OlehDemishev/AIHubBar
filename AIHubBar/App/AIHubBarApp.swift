@@ -88,6 +88,14 @@ struct AIHubBarApp: App {
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 640, height: 520)
 
+        Window("Журнал задачи на другом компьютере", id: WindowID.remoteRunLog.rawValue) {
+            RemoteRunLogView()
+                .appEnvironment(app)
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+        }
+        .handlesExternalEvents(matching: [])
+        .defaultSize(width: 640, height: 520)
+
         Window("Claude и Codex: сравнение", id: WindowID.pairCompare.rawValue) {
             PairCompareWindow()
                 .appEnvironment(app)

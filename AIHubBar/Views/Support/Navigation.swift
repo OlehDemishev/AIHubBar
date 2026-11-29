@@ -9,6 +9,7 @@ enum WindowID: String, CaseIterable, Sendable {
     case search, limits, assistant, calendar, compare, help
     case claudeConfig = "claude-config"
     case runLog = "run-log"
+    case remoteRunLog = "remote-run-log"
     case cleanupOutput = "cleanup-output"
     case notchSetup = "notch-setup"
     case quickPrompt = "quick-prompt"

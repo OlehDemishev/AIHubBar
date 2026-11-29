@@ -9,7 +9,6 @@ struct RunLogView: View {
     /// There is a version of the project taken before this run: «Что изменилось» has something to show.
     @State private var hasVersion = false
     @State private var entries: [StreamJSON.Entry] = []
-    @State private var followsEnd = true
     @Environment(AppSettings.self) private var settings
     /// Read from the log for a run finished before the app kept its usage.
     @State private var logUsage: RunUsage?
@@ -21,7 +20,7 @@ struct RunLogView: View {
             if let run {
                 header(run)
                 Divider()
-                log
+                StreamLogList(entries: entries)
             } else {
                 Text("Нет выбранной фоновой задачи")
                     .foregroundStyle(.secondary)
@@ -95,6 +94,14 @@ struct RunLogView: View {
         }
         .padding(12)
     }
+}
+
+/// A background run's stream-json log as readable rows; the view follows the end while it is scrolled there.
+struct StreamLogList: View {
+    let entries: [StreamJSON.Entry]
+    @State private var followsEnd = true
+
+    var body: some View { log }
 
     private var log: some View {
         ScrollViewReader { proxy in

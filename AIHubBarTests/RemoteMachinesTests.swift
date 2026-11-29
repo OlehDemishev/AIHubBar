@@ -701,6 +701,70 @@ extension RemoteScriptTests {
         #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: "Projects/app3").path))
     }
 
+    @Test func aFinishedRunsBranchComesBackWithWhatItLeftUncommitted() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        let env = ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"]
+        // A stand-in for claude that writes a file when the task says so, and never commits.
+        let bin = h.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let fake = """
+        #!/bin/sh
+        case "$2" in *write*) echo made > made.txt ;; esac
+        echo '{"type":"result","is_error":false,"result":"done","total_cost_usd":0.01}'
+        """ + String(repeating: "\n# padding so it reads as a real command", count: 120) + "\n"
+        try fake.write(to: bin.appending(path: "claude"), atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        let git = ["GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        func gitRun(_ arguments: [String], in folder: URL) async throws -> ProcessResult {
+            try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: folder, environment: git, timeout: .seconds(30))
+        }
+        // The project on the worker, and the hub's copy of it.
+        let repo = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
+        try "x".write(to: repo.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] { _ = try await gitRun(arguments, in: repo) }
+        let hub = h.home.appending(path: "hub-app")
+        _ = try await ProcessRunner.run("/usr/bin/git", ["clone", "-q", repo.path, hub.path], timeout: .seconds(30))
+
+        func runTask(_ id: String, _ prompt: String) async throws {
+            let payload = String(decoding: try JSONSerialization.data(withJSONObject: ["args": ["-p", prompt, "--output-format", "stream-json", "--verbose"]]), as: UTF8.self)
+            let started = try await h.python([RemoteScript.helperPath, "run", id, repo.path, "claude"], input: payload, environment: env)
+            #expect(started.exitCode == 0, "\(started.stdoutText) \(started.stderrText)")
+            for _ in 0..<40 {
+                let out = try await h.python([RemoteScript.helperPath, "snapshot"], environment: env)
+                if let run = RemoteSnapshot.parse(line: Data(out.stdoutText.utf8))?.runs.first(where: { $0.id == id }), run.state != .running { return }
+                try await Task.sleep(for: .milliseconds(250))
+            }
+            Issue.record("the run \(id) did not finish")
+        }
+        func sendBranch(_ id: String) async throws -> ProcessResult {
+            let have = String(decoding: try JSONSerialization.data(withJSONObject: ["have": await RemoteMachines.knownCommits(in: hub.path)]), as: UTF8.self)
+            return try await h.python([RemoteScript.helperPath, "send-branch", id], input: have, environment: env)
+        }
+
+        try await runTask("wrote123", "write the file")
+        let sent = try await sendBranch("wrote123")
+        #expect(sent.exitCode == 0, "\(sent.stderrText)")
+        let bundle = h.home.appending(path: "back.bundle")
+        try sent.stdout.write(to: bundle)
+        let fetch = try await gitRun(["fetch", "-q", bundle.path, "+refs/heads/aihubbar/wrote123:refs/heads/aihubbar/wrote123"], in: hub)
+        #expect(fetch.exitCode == 0, "\(fetch.stderrText)")
+        let shown = try await gitRun(["show", "aihubbar/wrote123:made.txt"], in: hub)
+        #expect(shown.stdoutText == "made\n", "what the run left uncommitted comes back committed")
+        let message = try await gitRun(["log", "-1", "--format=%s", "aihubbar/wrote123"], in: hub)
+        #expect(message.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines) == "AI Hub Bar: write the file")
+
+        // A run that changed nothing has nothing to send; an unknown or odd id is refused.
+        try await runTask("idle4567", "just look")
+        let idle = try await sendBranch("idle4567")
+        #expect(RemoteMachines.sendBranchFailure(exitCode: idle.exitCode, stdout: idle.stdoutText, stderr: idle.stderrText) == "Задача ничего не изменила — забирать нечего.")
+        #expect(try await sendBranch("nothere1").exitCode == 2)
+        #expect(try await sendBranch("../x").exitCode == 2)
+        #expect(RemoteMachines.sendBranchFailure(exitCode: 5, stdout: #"{"error": "running"}"#, stderr: "").hasPrefix("Задача ещё идёт"))
+    }
+
     private static func words(_ command: String) -> [String]? {
         // The test's commands have no quotes but «'My App'», which goes through the gate.
         command.contains("'") ? nil : command.split(separator: " ").map(String.init)

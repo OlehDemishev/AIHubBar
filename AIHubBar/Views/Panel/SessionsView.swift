@@ -273,10 +273,8 @@ struct SessionsView: View {
                                        machineColor: MachineColor.color(for: group.id, in: settings.remoteMachines))
                     }
                     ForEach(group.runs) { run in
-                        RemoteRunRow(run: run, computer: group.machine.map { $0.name.isEmpty ? $0.host : $0.name } ?? "",
-                                     color: MachineColor.color(for: group.id, in: settings.remoteMachines)) {
-                            remote.stopRun(run.id, machineID: group.id)
-                        }
+                        RemoteRunRow(run: run, machineID: group.id, computer: group.machine.map { $0.name.isEmpty ? $0.host : $0.name } ?? "",
+                                     color: MachineColor.color(for: group.id, in: settings.remoteMachines))
                     }
                 }
             }
@@ -287,11 +285,32 @@ struct SessionsView: View {
 /// A background task on another computer (SPEC-remote-tasks stage 1): what it was asked, where, how it went.
 private struct RemoteRunRow: View {
     let run: RemoteSnapshot.Run
+    let machineID: String
     let computer: String
     let color: Color
-    var stop: () -> Void
+    @Environment(RemoteMachines.self) private var remote
+    @Environment(ProjectStore.self) private var store
+    @Environment(\.openWindow) private var openWindow
     @State private var isHovered = false
     @State private var confirmingStop = false
+
+    private func stop() { remote.stopRun(run.id, machineID: machineID) }
+
+    /// The project here the run's branch can come back to: the one of the same name.
+    private var localProject: Project? {
+        guard run.state != .running, run.branch != nil else { return nil }
+        return store.projects.first { $0.name == run.project }
+    }
+
+    private func fetch() {
+        guard let local = localProject else { return }
+        Task { await remote.fetchBranch(machineID: machineID, run: run, into: local.path) }
+    }
+
+    private func openLog() {
+        remote.logTarget = RemoteMachines.LogTarget(machineID: machineID, runID: run.id)
+        openWindow(.remoteRunLog)
+    }
 
     private var symbol: (name: String, color: Color, title: String) {
         switch run.state {
@@ -332,6 +351,11 @@ private struct RemoteRunRow: View {
                     }
                     .controlSize(.small)
                     .scaledFont(.caption)
+                } else if isHovered, localProject != nil, remote.fetched[run.id] == nil {
+                    Button("Забрать ветку", action: fetch)
+                        .controlSize(.small)
+                        .scaledFont(.caption)
+                        .help(String(localized: "Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «\(run.project)» на этом Mac"))
                 } else if let started = run.started {
                     Text(RelativeTime.ago(run.finished ?? started)).scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
                 }
@@ -343,6 +367,29 @@ private struct RemoteRunRow: View {
                     .lineLimit(2)
                     .padding(.leading, 20)
             }
+            switch remote.fetched[run.id] {
+            case .fetching?:
+                HStack(spacing: 4) {
+                    ProgressView().controlSize(.mini)
+                    Text("Забираю ветку…")
+                }
+                .scaledFont(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 20)
+            case let .done(branch, project)?:
+                Label("Ветка \(branch) — в «\(project)» на этом Mac", systemImage: "arrow.down.circle")
+                    .scaledFont(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 20)
+            case let .failed(message)?:
+                Text(verbatim: message)
+                    .scaledFont(.caption)
+                    .foregroundStyle(.orange)
+                    .lineLimit(3)
+                    .padding(.leading, 20)
+            case nil:
+                EmptyView()
+            }
         }
         .padding(.horizontal, 8)
         .densityPadding(4)
@@ -352,6 +399,16 @@ private struct RemoteRunRow: View {
         .onHover { isHovered = $0; if !$0 { confirmingStop = false } }
         .contextMenu {
             if run.state == .running { Button("Остановить", action: stop) }
+            if let local = localProject, remote.fetched[run.id] != .fetching {
+                Button("Забрать ветку в «\(local.name)»", action: fetch)
+            }
+            Button("Открыть журнал", action: openLog)
+            if case let .done(branch, _)? = remote.fetched[run.id] {
+                Button("Скопировать имя ветки") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(branch, forType: .string)
+                }
+            }
             if let summary = run.summary, !summary.isEmpty {
                 Button("Скопировать итог") {
                     NSPasteboard.general.clearContents()
