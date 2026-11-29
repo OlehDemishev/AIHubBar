@@ -798,3 +798,75 @@ pub async fn skills_translate_document(app: AppHandle, id: i64, ask: bool) -> Re
     })
     .await
 }
+
+// MARK: - «Создать скилл» and «Похожие скиллы» (SPEC-skills §4c, §4d)
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Created {
+    /// The draft's id in the catalog, when the model wrote one.
+    id: Option<i64>,
+    /// Why the model would not write it, as it said.
+    refused: Option<String>,
+}
+
+/// «Создать скилл»: the person's model writes a SKILL.md from what they described; it is written into the catalog's
+/// drafts folder and checked like an added folder. Nothing is installed: the person reads the card first.
+#[tauri::command]
+pub async fn skills_create(request: String) -> Result<Created, String> {
+    use skill_catalog::create;
+    let request: String = request.trim().chars().take(1000).collect();
+    if request.is_empty() {
+        return Err("empty".into());
+    }
+    let reviewer = Reviewer::find().ok_or("no-reviewer")?;
+    let drafts = Roots::database(paths::skills_db()).with_file_name("drafts");
+    with_catalog(move |db| {
+        let answer = ask_model(&reviewer, &create::create_prompt(&request, &skill_catalog::review::nonce()))?;
+        match create::draft_from(&answer.text).ok_or("unreadable")? {
+            create::DraftAnswer::Refused(reason) => Ok(Created { id: None, refused: Some(reason) }),
+            create::DraftAnswer::Draft(draft) => {
+                let id = create::save_draft(db, &draft, &drafts, &skill_catalog::now())?;
+                eprintln!("skills: a draft written: {}", draft.name);
+                Ok(Created { id: Some(id), refused: None })
+            }
+        }
+    })
+    .await
+}
+
+/// The groups found last time, with the set of skills they were found for.
+static OVERLAPS: std::sync::Mutex<Option<(String, Vec<skill_catalog::create::OverlapGroup>)>> = std::sync::Mutex::new(None);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overlaps {
+    /// How many skills are switched on for Claude Code: what would be sent.
+    skills: usize,
+    /// The groups for this same set of skills, when they were asked for; none until then.
+    groups: Option<Vec<skill_catalog::create::OverlapGroup>>,
+    via: Option<&'static str>,
+}
+
+/// «Похожие скиллы»: the remembered groups for the skills switched on now, or — with `ask` — the model's new ones.
+#[tauri::command]
+pub async fn skills_overlaps(app: AppHandle, ask: bool) -> Result<Overlaps, String> {
+    use skill_catalog::create;
+    let language = language_name(crate::language(&app));
+    let reviewer = Reviewer::find();
+    let via = reviewer.as_ref().map(|reviewer| reviewer.via());
+    with_catalog(move |db| {
+        let skills = create::switched_on(db)?;
+        let key = create::overlap_key(&skills);
+        let known = OVERLAPS.lock().unwrap().as_ref().filter(|(found_for, _)| *found_for == key).map(|(_, groups)| groups.clone());
+        if !ask || skills.len() < 2 {
+            return Ok(Overlaps { skills: skills.len(), groups: known, via });
+        }
+        let reviewer = reviewer.ok_or("no-reviewer")?;
+        let answer = ask_model(&reviewer, &create::overlap_prompt(&skills, &skill_catalog::review::nonce(), language))?;
+        let groups = create::overlaps_from(&answer.text, &skills).ok_or("unreadable")?;
+        *OVERLAPS.lock().unwrap() = Some((key, groups.clone()));
+        Ok(Overlaps { skills: skills.len(), groups: Some(groups), via })
+    })
+    .await
+}
