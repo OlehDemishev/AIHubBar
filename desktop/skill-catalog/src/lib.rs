@@ -1,11 +1,13 @@
 //! The local catalog of Agent Skills: one SQLite file with every skill and plugin found on this computer, the
-//! scanner's result for each, and where each is installed. Skills from the network come in later stages.
+//! scanner's result for each, and where each is installed — and the skills of the GitHub repositories the person
+//! added as sources (`remote`), downloaded into the catalog's own cache.
 //!
-//! Reading a skill never runs it (`skill_scanner`), and nothing here writes into an agent's folders.
+//! Reading a skill never runs it (`skill_scanner`), and only `manage` writes into an agent's folders.
 
 pub mod browse;
 pub mod local;
 pub mod manage;
+pub mod remote;
 pub mod review;
 pub mod reviewer;
 pub mod texts;
@@ -23,15 +25,15 @@ use std::path::Path;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// The file's layout; raised with every change, each step in `MIGRATIONS`.
-const SCHEMA_VERSION: i64 = 4;
+const SCHEMA_VERSION: i64 = 5;
 
-const MIGRATIONS: [&str; 4] = ["
+const MIGRATIONS: [&str; 5] = ["
 CREATE TABLE skills (
     id            INTEGER PRIMARY KEY,
     kind          TEXT NOT NULL DEFAULT 'skill',   -- skill | plugin
     name          TEXT NOT NULL,
     description   TEXT NOT NULL DEFAULT '',
-    source        TEXT NOT NULL,                   -- local, later github and the catalog sites
+    source        TEXT NOT NULL,                   -- local | folder | github
     repo_url      TEXT NOT NULL DEFAULT '',        -- empty for a local folder
     path          TEXT NOT NULL,                   -- inside the repository, or the folder on this computer
     commit_sha    TEXT,                            -- the checked version; none for a local folder
@@ -91,7 +93,7 @@ DELETE FROM scan_results;
 CREATE TABLE managed_installs (
     install_path   TEXT PRIMARY KEY,
     name           TEXT NOT NULL,
-    origin_kind    TEXT NOT NULL,          -- path: a folder on this computer; later a repository at a commit
+    origin_kind    TEXT NOT NULL,          -- path: a folder on this computer; github: `repo_url#folder` of a source
     origin         TEXT NOT NULL,
     source_hash    TEXT NOT NULL,          -- the checked version the copy was made from
     installed_hash TEXT NOT NULL,          -- what was written (the source without its links)
@@ -129,7 +131,7 @@ CREATE TABLE llm_reviews (
 -- The verdict the list shows: the static one, or the model's when that is stricter.
 ALTER TABLE scan_results ADD COLUMN effective TEXT NOT NULL DEFAULT 'review';
 UPDATE scan_results SET effective = verdict;
-"];
+", remote::MIGRATION];
 
 fn migrate(db: &mut Connection) -> Result<()> {
     db.pragma_update(None, "foreign_keys", true)?;
@@ -170,9 +172,9 @@ pub fn now() -> String {
 }
 
 /// Whether a skill of this source is a folder on this computer (`local`: found in an agent's folder; `folder`:
-/// one the person pointed at).
+/// one the person pointed at; `github`: a source's skill downloaded into the catalog's cache).
 pub(crate) fn on_disk(source: &str) -> bool {
-    matches!(source, "local" | "folder")
+    matches!(source, "local" | "folder" | "github")
 }
 
 // MARK: - What a folder is

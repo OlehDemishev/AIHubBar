@@ -23,6 +23,7 @@
     <span class="spacer"></span>
     <span class="secondary" id="status"></span>
     <button id="add-folder"></button>
+    <button id="sources"></button>
     <button id="journal"></button>
   </div>
   <p class="error" id="error" hidden></p>
@@ -69,6 +70,8 @@
     let asked = 0;          // only the latest answer is shown
     let updates = [];       // installed copies whose source has a newer version
     let showJournal = false;
+    let showSources = false; // the «Sources» view in the card's place
+    let checkingSources = false;
 
     id("search").placeholder = s("search.placeholder");
     id("rescan").textContent = s("action.rescan");
@@ -78,6 +81,7 @@
     id("installed-label").textContent = s("filter.installed");
     id("add-folder").textContent = s("action.addFolder");
     id("journal").textContent = s("action.journal");
+    id("sources").textContent = s("action.sources");
     document.title = s("window.title");
 
     function options(select, first, values, label) {
@@ -244,7 +248,7 @@
 
     function renderCard() {
       const box = id("card");
-      if (showJournal) return;
+      if (showJournal || showSources) return;
       if (!card) {
         box.replaceChildren(el("p", "secondary skills-empty", found.rows.length ? s("card.pick") : ""));
         return;
@@ -274,8 +278,10 @@
         fact(s("card.size"), s("card.filesCount", card.files.length || "—", size(card.totalBytes))),
         fact(s("card.checkedLabel"), s("card.rules", new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(card.scannedAt)), card.scannerVersion)),
       );
-      if (row.stars != null) facts.append(fact(s("card.stars"), String(row.stars)));
+      if (row.stars != null) facts.append(fact(s("card.stars"), new Intl.NumberFormat(lang).format(row.stars)));
+      if (row.source === "github" && row.commitSha) facts.append(fact(s("card.commit"), row.commitSha.slice(0, 7)));
       nodes.push(facts);
+      if (row.source === "github" && !row.installed) nodes.push(el("p", "secondary", s("card.fromSource")));
 
       if (card.places.length) {
         nodes.push(el("h2", "", s("detail.where")));
@@ -337,7 +343,7 @@
       for (const severity of SEVERITIES) for (const item of card.findings.filter((f) => f.severity === severity)) nodes.push(findingNode(item, readable.has(item.file)));
 
       // The AI review: filled in when its state comes back.
-      if (!card.missing && (row.source === "local" || row.source === "folder")) {
+      if (!card.missing && ["local", "folder", "github"].includes(row.source)) {
         nodes.push(el("h2", "", s("llm.title")));
         const llm = el("div", "skills-llm");
         llm.id = "llm";
@@ -467,6 +473,7 @@
 
     async function choose(skill) {
       showJournal = false;
+      showSources = false;
       chosen = skill;
       card = null;
       shownFile = null;
@@ -649,6 +656,116 @@
       box.scrollTop = 0;
     }
 
+    // MARK: Sources — GitHub repositories
+
+    // A source's failure comes as a code; each has its own sentence.
+    const sourceError = (code) => (texts["sourceError." + code] ? s("sourceError." + code) : String(code));
+
+    async function renderSources() {
+      const box = id("card");
+      let view = { sources: [], suggested: [] };
+      try {
+        view = await invoke("skills_sources");
+      } catch (error) {
+        fail(error);
+      }
+      if (!showSources) return;
+      const head = el("div", "skills-card-head");
+      head.append(el("h1", "", s("sources.title")));
+      if (card) {
+        const back = el("button", "link", s("action.back"));
+        back.onclick = () => { showSources = false; renderCard(); };
+        head.append(back);
+      }
+      const nodes = [head, el("p", "secondary", s("sources.about"))];
+
+      const form = el("form", "skills-source-form");
+      const field = el("input");
+      field.type = "text";
+      field.placeholder = s("sources.placeholder");
+      field.spellcheck = false;
+      field.autocomplete = "off";
+      const add = el("button", "", s("sources.add"));
+      add.type = "submit";
+      add.disabled = checkingSources;
+      form.append(field, add);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (field.value.trim()) addSource(field.value);
+      };
+      nodes.push(form);
+      for (const slug of view.suggested) {
+        const suggested = el("button", "link", s("sources.suggested", slug));
+        suggested.disabled = checkingSources;
+        suggested.onclick = () => addSource(slug);
+        nodes.push(suggested);
+      }
+      if (checkingSources) nodes.push(el("p", "secondary", s("sources.checking")));
+
+      if (view.sources.length === 0) {
+        nodes.push(el("p", "secondary", s("sources.empty")));
+      } else {
+        const all = el("button", "small", s("sources.checkAll"));
+        all.disabled = checkingSources;
+        all.onclick = () => checkSources(null);
+        nodes.push(all);
+      }
+      const time = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" });
+      for (const source of view.sources) {
+        const line = el("div", "skills-log");
+        const what = el("div", "skills-log-what");
+        what.append(el("strong", "", `${source.owner}/${source.repo}`));
+        if (source.official) {
+          const badge = el("span", "badge ci-ok", s("card.official"));
+          badge.title = s("sources.officialHint");
+          what.append(badge);
+        }
+        if (source.stars != null) what.append(el("span", "secondary", s("sources.stars", new Intl.NumberFormat(lang).format(source.stars))));
+        what.append(el("span", "spacer"));
+        const open = el("button", "link", s("sources.open"));
+        open.onclick = () => invoke("skills_open_source", { id: source.id }).catch(fail);
+        const check = el("button", "small", s("sources.check"));
+        check.disabled = checkingSources;
+        check.onclick = () => checkSources(source.id);
+        const remove = el("button", "link", s("sources.remove"));
+        remove.title = s("sources.removeHint");
+        remove.disabled = checkingSources;
+        remove.onclick = () => act(async () => { await invoke("skills_remove_source", { id: source.id }); showSources = true; });
+        what.append(open, check, remove);
+        const when = source.checkedAt ? time.format(new Date(source.checkedAt)) : null;
+        const about = source.commitSha ? s("sources.line", source.skills, source.commitSha.slice(0, 7), when ?? "") : s("sources.never");
+        line.append(what, el("span", "secondary", about));
+        if (source.error) line.append(el("span", "error", sourceError(source.error)));
+        nodes.push(line);
+      }
+      box.replaceChildren(...nodes);
+      if (!checkingSources) field.focus();
+    }
+
+    // Adding or checking downloads and checks: the list and the view follow when it is done.
+    async function withSources(step) {
+      id("error").hidden = true;
+      checkingSources = true;
+      await renderSources();
+      let failed = null;
+      try {
+        await step();
+      } catch (error) {
+        failed = error;
+      }
+      checkingSources = false;
+      showSources = true;
+      await refresh();
+      // After the refresh, which clears the line: the reason stays in sight.
+      if (failed != null) {
+        id("error").hidden = false;
+        id("error").textContent = sourceError(failed);
+      }
+    }
+
+    const addSource = (text) => withSources(() => invoke("skills_add_source", { text }));
+    const checkSources = (source) => withSources(() => invoke("skills_check_sources", { id: source }));
+
     function renderUpdates() {
       id("updates").hidden = updates.length === 0;
       id("updates").textContent = s("updates.count", updates.length);
@@ -675,13 +792,16 @@
       id("rescan").disabled = false;
       const kept = chosen;
       const journal = showJournal;
+      const sources = showSources;
       chosen = null;
       await search();
       if (kept != null && found.rows.some((row) => row.id === kept)) await choose(kept);
       if (journal) { showJournal = true; await renderJournal(); }
+      if (sources) { showSources = true; await renderSources(); }
     }
 
-    id("journal").onclick = () => { showJournal = true; renderJournal(); };
+    id("journal").onclick = () => { showSources = false; showJournal = true; renderJournal(); };
+    id("sources").onclick = () => { showJournal = false; showSources = true; renderSources(); };
     id("add-folder").onclick = async () => {
       id("error").hidden = true;
       try {

@@ -1,4 +1,4 @@
-//! `claudepult skills …`: the Skills Catalog from the console. Reading only: a skill's files are never run, and
+//! `claudepult skills …`: the Skills Catalog from the console. A skill's files are never run, and
 //! nothing is written into an agent's folders.
 
 use claudepult_core::paths;
@@ -169,6 +169,49 @@ pub fn run(args: &[String]) -> ExitCode {
                     "updates" => serde_json::to_value(skill_catalog::manage::updates(&db)?)?,
                     _ => serde_json::to_value(skill_catalog::preview(&db, id()?, rest.get(1).map(|file| file.as_str()).unwrap_or_default())?)?,
                 })
+            })();
+            match answer {
+                Ok(value) => {
+                    println!("{}", serde_json::to_string_pretty(&value).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        // GitHub repositories as sources, as the window has them: the list, `add owner/repo`, `check [id]`,
+        // `remove id`. Adding and checking download a commit's skills into the catalog's cache and check them.
+        [command, rest @ ..] if command.as_str() == "sources" => {
+            let answer = (|| -> skill_catalog::Result<serde_json::Value> {
+                use skill_catalog::remote;
+                let database = Roots::database(paths::skills_db());
+                let cache = database.with_file_name("remote");
+                let mut db = skill_catalog::open(&database)?;
+                let now = skill_catalog::now();
+                let id = || rest.get(1).and_then(|id| id.parse::<i64>().ok()).ok_or("an id is needed");
+                match rest.first().map(|word| word.as_str()) {
+                    None => {}
+                    Some("add") => {
+                        let repo = rest.get(1).and_then(|text| remote::GitHubRepo::parse(text)).ok_or("owner/repo is needed")?;
+                        let added = remote::add_source(&db, &repo, &now)?;
+                        let source = remote::sources(&db)?.into_iter().find(|source| source.id == added).ok_or("missing")?;
+                        remote::check(&mut db, &remote::GitHub::new(None), &source, &cache, &now)?;
+                    }
+                    Some("check") => {
+                        let only = rest.get(1).and_then(|id| id.parse::<i64>().ok());
+                        for source in remote::sources(&db)?.into_iter().filter(|source| only.is_none_or(|id| source.id == id)) {
+                            remote::check(&mut db, &remote::GitHub::new(None), &source, &cache, &now)?;
+                        }
+                    }
+                    Some("remove") => {
+                        remote::remove_source(&mut db, id()?)?;
+                        remote::prune_cache(&db, &cache)?;
+                    }
+                    Some(other) => return Err(format!("no such command: sources {other}").into()),
+                }
+                Ok(serde_json::to_value(remote::sources(&db)?)?)
             })();
             match answer {
                 Ok(value) => {

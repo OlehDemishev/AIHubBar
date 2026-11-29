@@ -86,6 +86,16 @@ Checked 2026-11-27 (Claude Code 2.1.330): with `--setting-sources ""` the model 
 `~/.claude/CLAUDE.md` — asked to quote any line of it, it saw none (about 1,000 input tokens); the same request with
 `--setting-sources user` quoted it (about 1,800). The empty working folder keeps a project's CLAUDE.md out too.
 
+## 4. GitHub sources on Windows and Linux (2026-11-29)
+
+`desktop/skill-catalog/src/remote.rs` follows the Mac's `SkillRemote` and `SkillGitHub`: the same `skill_sources` table,
+the same parsing of `owner/repo`, the same tree walk (folders with a SKILL.md, no `node_modules`, `.git`, virtual
+environments, no links, one of two folders differing in case, 300 skills and 256 MB a repository), the same cache layout
+(`<owner>/<repo>/<sha>/files/<folder>`, `root`, `done/`), the same `github` origin of an installed copy. Two additions:
+a file whose path Windows can't hold (`:`, `*`, `?`, `"`, `<`, `>`, `|`, `\`, a trailing dot or space, `CON`, `NUL`…)
+is left out and the check says it is partial, on every system; `ureq`'s own redirects are off and each one is checked
+against the GitHub hosts here. No token yet: «Вход в GitHub» and «Найти источники…» come next.
+
 ## 4a. Where to find sources (Mac, 2026-11-27)
 
 «Найти источники…» in Settings → Скиллы → «Источники» suggests GitHub repositories; it never adds, downloads or trusts
