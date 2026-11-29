@@ -119,16 +119,46 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         }
     }
 
+    /// A folder on that computer to start an agent in (format 3).
+    struct Project: Decodable, Equatable, Hashable, Sendable {
+        var path: String
+        var name: String
+    }
+
+    /// Which agents can be started there.
+    struct Agents: Decodable, Equatable, Sendable {
+        var claude = false
+        var codex = false
+
+        init(claude: Bool = false, codex: Bool = false) {
+            self.claude = claude
+            self.codex = codex
+        }
+
+        /// A helper of a later version may name more agents or leave one out: what is missing is «not there».
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            claude = (try? c.decodeIfPresent(Bool.self, forKey: .claude)) ?? false
+            codex = (try? c.decodeIfPresent(Bool.self, forKey: .codex)) ?? false
+        }
+
+        private enum CodingKeys: String, CodingKey { case claude, codex }
+    }
+
     var format: Int
     var sessions: [Entry]
     var requests: [ApprovalRequest]
+    var projects: [Project] = []
+    var agents = Agents()
 
-    private enum CodingKeys: String, CodingKey { case format, sessions, requests }
+    private enum CodingKeys: String, CodingKey { case format, sessions, requests, projects, agents }
 
-    init(format: Int = RemoteScript.format, sessions: [Entry] = [], requests: [ApprovalRequest] = []) {
+    init(format: Int = RemoteScript.format, sessions: [Entry] = [], requests: [ApprovalRequest] = [], projects: [Project] = [], agents: Agents = Agents()) {
         self.format = format
         self.sessions = sessions
         self.requests = requests
+        self.projects = projects
+        self.agents = agents
     }
 
     /// A record the helper could not have written well (a half-written file, a newer hook) is skipped, not fatal.
@@ -137,6 +167,11 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         format = try c.decode(Int.self, forKey: .format)
         sessions = ((try? c.decodeIfPresent([Lossy<Entry>].self, forKey: .sessions)) ?? []).compactMap(\.value)
         requests = ((try? c.decodeIfPresent([Lossy<ApprovalRequest>].self, forKey: .requests)) ?? []).compactMap(\.value)
+        // Only plain absolute folders: a path is put into a shell command there, quoted, but never an option or a URL.
+        projects = ((try? c.decodeIfPresent([Lossy<Project>].self, forKey: .projects)) ?? []).compactMap(\.value)
+            .filter { $0.path.hasPrefix("/") && !$0.path.contains("\n") && !$0.name.isEmpty }
+            .prefix(40).map { $0 }
+        agents = (try? c.decodeIfPresent(Agents.self, forKey: .agents)) ?? Agents()
     }
 
     private struct Lossy<Value: Decodable>: Decodable {

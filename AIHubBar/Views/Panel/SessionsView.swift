@@ -65,6 +65,7 @@ struct SessionsView: View {
     @Environment(LaunchController.self) private var launcher
     @Environment(RunStore.self) private var runs
     @Environment(BatchRunner.self) private var batches
+    @Environment(RemoteMachines.self) private var remote
     /// «Остановить все» was pressed once and waits for the second click, as a row's own stop does.
     @State private var confirmingStopAll = false
 
@@ -72,6 +73,35 @@ struct SessionsView: View {
     /// Finished rows stay listed for a while and aren't counted.
     private var working: Int { rows.filter { $0.state == .running }.count }
     @AppStorage(StorageKey.collapsedBlocks) private var collapsedRaw = ""
+
+    /// «Новая сессия на …»: an agent started in a folder of another computer, in Terminal over ssh.
+    private var startRemote: some View {
+        Menu {
+            ForEach(remote.startable, id: \.machine.id) { place in
+                Menu {
+                    ForEach(place.projects, id: \.self) { project in
+                        if place.agents.claude && place.agents.codex {
+                            Menu {
+                                Button { SessionActions.startRemotely(on: place.machine, folder: project.path, agent: "claude") } label: { Text(verbatim: "Claude Code") }
+                                Button { SessionActions.startRemotely(on: place.machine, folder: project.path, agent: "codex") } label: { Text(verbatim: "Codex") }
+                            } label: { Text(verbatim: project.name) }
+                        } else {
+                            Button {
+                                SessionActions.startRemotely(on: place.machine, folder: project.path, agent: place.agents.claude ? "claude" : "codex")
+                            } label: { Text(verbatim: project.name) }
+                        }
+                    }
+                } label: { Text(verbatim: place.machine.name.isEmpty ? place.machine.host : place.machine.name) }
+            }
+        } label: {
+            Image(systemName: "plus.circle")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(String(localized: "Новая сессия на другом компьютере: Терминал откроет ssh в выбранной папке и запустит агента там"))
+        .accessibilityLabel(String(localized: "Новая сессия на другом компьютере"))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -92,6 +122,7 @@ struct SessionsView: View {
                 Spacer(minLength: 0)
                 // One task has its own stop button in its row; this is for stopping several at once.
                 if runs.running.count >= 2 { stopAll }
+                if !remote.startable.isEmpty { startRemote }
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)

@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 2
+    static let format = 3
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -41,7 +41,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 2
+    FORMAT = 3
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
@@ -174,14 +174,14 @@ enum RemoteScript {
     CLAUDE_DIRS = os.environ.get("AIHUBBAR_CLAUDE_DIRS", "~/.local/bin:/opt/homebrew/bin:/usr/local/bin:~/.claude/local:~/.npm-global/bin:~/.bun/bin").split(":")
 
 
-    def find_claude():
-        """(a runnable claude, a claude that is there but can't run). A file left by a broken install counts as broken."""
-        found = shutil.which("claude")
+    def find_command(name):
+        """(a runnable command, one that is there but can't run). A file left by a broken install counts as broken."""
+        found = shutil.which(name)
         if found:
             return found, None
         broken = None
         for folder in CLAUDE_DIRS:
-            path = os.path.join(os.path.expanduser(folder), "claude")
+            path = os.path.join(os.path.expanduser(folder), name)
             if not os.path.lexists(path):
                 continue
             real = os.path.realpath(path)
@@ -189,6 +189,10 @@ enum RemoteScript {
                 return path, None
             broken = broken or path
         return None, broken
+
+
+    def find_claude():
+        return find_command("claude")
 
 
     def has_claude():
@@ -363,10 +367,50 @@ enum RemoteScript {
         return found
 
 
+    # Folders to start an agent in from the other Mac: the usual places for projects, the folders of recent sessions
+    # and home. Read at most once a minute: watch asks every second.
+    PROJECT_ROOTS = ["~/Projects", "~/Developer", "~/Code", "~/src", "~/dev"]
+    _places = {"at": 0.0, "value": None}
+
+
+    def places(records, now):
+        if _places["value"] is not None and now - _places["at"] < 60:
+            return _places["value"]
+        home = os.path.expanduser("~")
+        candidates = {}
+        for root in PROJECT_ROOTS:
+            folder = os.path.expanduser(root)
+            try:
+                names = os.listdir(folder)
+            except Exception:
+                continue
+            for name in names:
+                path = os.path.join(folder, name)
+                if not name.startswith(".") and os.path.isdir(path):
+                    candidates[path] = name
+        for record in records:
+            cwd = record.get("cwd")
+            if isinstance(cwd, str) and cwd.startswith("/") and os.path.isdir(cwd):
+                candidates.setdefault(cwd, os.path.basename(cwd.rstrip("/")) or cwd)
+
+        def changed(path):
+            try:
+                return os.path.getmtime(path)
+            except Exception:
+                return 0
+        projects = [{"path": path, "name": name} for path, name in sorted(candidates.items(), key=lambda item: -changed(item[0]))[:30]]
+        projects.append({"path": home, "name": "~"})
+        agents = {"claude": has_claude(), "codex": find_command("codex")[0] is not None}
+        _places["at"], _places["value"] = now, (projects, agents)
+        return projects, agents
+
+
     def snapshot(now=None):
         now = time.time() if now is None else now
         p = paths()
-        return {"format": FORMAT, "sessions": sessions(p["sessions"], now), "requests": requests(p["approvals"], now)}
+        found = sessions(p["sessions"], now)
+        projects, agents = places(found, now)
+        return {"format": FORMAT, "sessions": found, "requests": requests(p["approvals"], now), "projects": projects, "agents": agents}
 
 
     def watch(approvals):
