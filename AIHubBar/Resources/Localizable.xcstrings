@@ -208034,6 +208034,82 @@
           }
         }
       }
+    },
+    "На компьютере «%@»: файлы там, отсюда их не открыть.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the computer “%@”: the files are there and can’t be opened from here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Computer „%@“: Die Dateien liegen dort und lassen sich von hier nicht öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el ordenador «%@»: los archivos están allí y no se pueden abrir desde aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’ordinateur « %@ » : les fichiers sont là-bas et ne s’ouvrent pas d’ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer «%@»: i file sono lì e da qui non si possono aprire."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No computador “%@”: os arquivos estão lá e não podem ser abertos daqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na komputerze „%@”: pliki są tam, stąd nie da się ich otworzyć."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На комп’ютері «%@»: файли там, звідси їх не відкрити."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータ「%@」上のファイルです。ここからは開けません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터 «%@»에 있는 파일입니다. 여기서는 열 수 없습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer “%@”: file ada di sana dan tidak bisa dibuka dari sini."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الحاسوب «%@»: الملفات هناك ولا يمكن فتحها من هنا."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

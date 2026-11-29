@@ -490,4 +490,59 @@ extension RemoteScriptTests {
         #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: ".codex").path))
         #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: ".copilot").path))
     }
+
+    @Test func busyAndChangedFilesAreReadThere() async throws {
+        let h = try Harness()
+        _ = try await h.install()
+        // A repository with a commit from before the session, then a changed file and a new one.
+        let repo = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
+        try "one\ntwo\n".write(to: repo.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        let env = ["GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z", "GIT_AUTHOR_NAME": "t",
+                   "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] {
+            let result = try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: repo, environment: env, timeout: .seconds(20))
+            #expect(result.exitCode == 0, "\(result.stderrText)")
+        }
+        try "one\nTWO\nthree\n".write(to: repo.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        try "new".write(to: repo.appending(path: "b.txt"), atomically: true, encoding: .utf8)
+
+        let script = """
+        import importlib.util, json, os, subprocess, sys, time
+        spec = importlib.util.spec_from_file_location("remote", os.path.expanduser("~/.aihubbar/remote.py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        now = time.time()
+        child = subprocess.Popen(["sleep", "5"])
+        time.sleep(1.2)
+        out = {"etime": [m.etime_seconds("05:03"), m.etime_seconds("1-02:03:04")],
+               "busy_since_before": m.busy(os.getpid(), now - 30, time.time()),
+               "busy_since_after": m.busy(os.getpid(), now + 100, time.time() + 6),
+               "busy_no_pid": m.busy(None, now, time.time()),
+               "changes": m.changes(sys.argv[1], "2026-06-01T00:00:00Z", now),
+               "not_git": m.changes(os.path.expanduser("~"), None, now)}
+        child.kill()
+        print(json.dumps(out))
+        """
+        let result = try await h.python(["-c", script, repo.path])
+        let out = try #require(try JSONSerialization.jsonObject(with: Data(result.stdoutText.utf8)) as? [String: Any], "\(result.stderrText)")
+        #expect(out["etime"] as? [Int] == [303, 93784])
+        #expect(out["busy_since_before"] as? Bool == true, "a command it started after its last sign of life")
+        #expect(out["busy_since_after"] as? Bool == false, "only what it started since then counts")
+        #expect(out["busy_no_pid"] is NSNull)
+        let files = try #require(out["changes"] as? [[String: Any]])
+        #expect(files.contains { $0["path"] as? String == "a.txt" && $0["added"] as? Int == 2 && $0["removed"] as? Int == 1 })
+        #expect(files.contains { $0["path"] as? String == "b.txt" && $0["new"] as? Bool == true })
+        #expect(out["not_git"] is NSNull)
+    }
+
+    @Test func remoteChangesAndBusyReachTheRow() throws {
+        let now = Date.now.ISO8601Format()
+        let line = #"{"format": 6, "sessions": [{"session_id": "r1", "cwd": "/srv/app", "state": "running", "updated_at": "\#(now)", "alive": true, "busy": true, "changes": [{"path": "a.txt", "added": 2, "removed": 1}, {"path": "b.txt", "new": true}, {"path": "/etc/passwd", "added": 1, "removed": 0}, {"path": "two\nlines"}]}]}"#
+        let entry = try #require(RemoteSnapshot.parse(line: Data(line.utf8))?.sessions.first)
+        #expect(entry.busy == true)
+        #expect(entry.changes?.files.map(\.path) == ["a.txt", "b.txt"], "absolute paths and two lines are not shown")
+        #expect(entry.changes?.added == 2 && entry.changes?.files.last?.isNew == true)
+        let item = try #require(SessionStore.merged(local: [], remote: [entry], now: .now).first)
+        #expect(item.busy == true && item.remoteChanges?.files.count == 2)
+    }
 }
