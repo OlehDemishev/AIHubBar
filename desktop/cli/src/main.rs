@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 fn usage() -> String {
     format!(
-        "AI Hub Bar {}\n\nUsage:\n  claudepult --app-command <{}>   ask the running app\n  claudepult skills list [--json]                   installed skills and plugins with the scanner's verdicts\n  claudepult skills scan <folder> [--json]          check one skill's folder; nothing in it is run\n  claudepult --version\n",
+        "AI Hub Bar {}\n\nUsage:\n  claudepult --app-command <{}>   ask the running app\n  claudepult skills list [--json]                   installed skills and plugins with the scanner's verdicts\n  claudepult skills scan <folder> [--json]          check one skill's folder; nothing in it is run\n  claudepult skills sources [add <owner/repo> | check [id] | remove <id>]   GitHub repositories as sources\n  claudepult --version\n",
         env!("CARGO_PKG_VERSION"),
         APP_COMMANDS.join("|")
     )

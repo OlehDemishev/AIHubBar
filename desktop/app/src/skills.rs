@@ -1,11 +1,12 @@
 //! The «Skills Catalog» window: every skill and plugin installed for Claude Code, Codex, Cursor and Gemini CLI in
 //! one list, each with the scanner's verdict (`skill-scanner`, `skill-catalog`): search, filters, and a card with
-//! the findings, the files and their text. Looking only — nothing is installed, removed or changed in an agent's
-//! folders, and nothing from a skill is ever run.
+//! the findings, the files and their text; installing, removing and updating through `manage`; GitHub repositories as
+//! sources (`remote`), downloaded into the catalog's own cache. Nothing from a skill is ever run.
 
 use claudepult_core::paths;
 use serde::Serialize;
 use skill_catalog::manage::{self, Done, FileDiff, LogRow, Plan, UpdateRow};
+use skill_catalog::remote::{self, GitHubRepo, RemoteSource};
 use skill_catalog::{Card, Connection, Env, Filters, Preview, Refreshed, Roots, SearchResult};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
@@ -207,12 +208,110 @@ pub async fn skills_update(app: AppHandle, install_path: String, content_hash: S
     Ok(done)
 }
 
-/// A minute after the start and then every six hours: a notification for each installed skill whose source has a
-/// newer version the person was not told about yet. Nothing is updated by itself.
+// MARK: - Sources: GitHub repositories (stage 3)
+
+/// Where downloaded skills are kept: one folder per repository and commit.
+fn remote_cache() -> std::path::PathBuf {
+    Roots::database(paths::skills_db()).with_file_name("remote")
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SourcesView {
+    sources: Vec<RemoteSource>,
+    /// Offered while there is no source yet.
+    suggested: Vec<&'static str>,
+}
+
+#[tauri::command]
+pub async fn skills_sources() -> Result<SourcesView, String> {
+    with_catalog(|db| {
+        let sources = remote::sources(db)?;
+        let suggested = if sources.is_empty() { remote::SUGGESTED.to_vec() } else { Vec::new() };
+        Ok(SourcesView { sources, suggested })
+    })
+    .await
+}
+
+/// Checks one source now: its newest commit downloaded and checked. The reason of a failure stays with the source.
+fn check_source(db: &mut Connection, source: &RemoteSource) -> skill_catalog::Result<usize> {
+    let count = remote::check(db, &remote::GitHub::new(None), source, &remote_cache(), &skill_catalog::now());
+    match &count {
+        Ok(count) => eprintln!("skills: {} at {}: {count} skills", source.repo().slug(), remote::sources(db)?.iter().find(|s| s.id == source.id).and_then(|s| s.commit_sha.as_deref()).map(|sha| &sha[..7]).unwrap_or("?")),
+        Err(error) => eprintln!("skills: checking {} failed: {error}", source.repo().slug()),
+    }
+    count
+}
+
+/// Adds a repository by `owner/repo` or its address and checks it at once. A refusal is a code: `repo` for what is
+/// not a GitHub repository, else the check's reason.
+#[tauri::command]
+pub async fn skills_add_source(text: String) -> Result<i64, String> {
+    let repo = GitHubRepo::parse(&text).ok_or("repo")?;
+    with_catalog(move |db| {
+        let id = remote::add_source(db, &repo, &skill_catalog::now())?;
+        if let Some(source) = remote::sources(db)?.into_iter().find(|source| source.id == id) {
+            check_source(db, &source)?;
+        }
+        Ok(id)
+    })
+    .await
+}
+
+/// Checks one source, or every one when `id` is none.
+#[tauri::command]
+pub async fn skills_check_sources(id: Option<i64>) -> Result<(), String> {
+    with_catalog(move |db| {
+        let mut failed = None;
+        for source in remote::sources(db)?.into_iter().filter(|source| id.is_none_or(|id| source.id == id)) {
+            if let Err(error) = check_source(db, &source) {
+                failed.get_or_insert(error);
+            }
+        }
+        failed.map_or(Ok(()), Err)
+    })
+    .await
+}
+
+/// Takes a source out with its skills; copies installed from it stay, their updates stop.
+#[tauri::command]
+pub async fn skills_remove_source(id: i64) -> Result<(), String> {
+    with_catalog(move |db| {
+        remote::remove_source(db, id)?;
+        remote::prune_cache(db, &remote_cache())
+    })
+    .await
+}
+
+/// Opens a source's page on GitHub: only a repository the catalog holds, at its github.com address.
+#[tauri::command]
+pub async fn skills_open_source(id: i64) -> Result<(), String> {
+    let url = with_catalog(move |db| Ok(remote::sources(db)?.into_iter().find(|source| source.id == id).map(|source| source.url))).await?.ok_or("missing")?;
+    crate::projects::open_with_system(url.as_ref())
+}
+
+/// Sources not checked for 12 hours are checked: each check costs three of the 60 API requests GitHub allows an
+/// hour without a token, so twice a day is the most it does by itself.
+fn check_stale_sources() {
+    let Ok(mut db) = skill_catalog::open(&Roots::database(paths::skills_db())) else { return };
+    let Ok(sources) = remote::sources(&db) else { return };
+    let stale = chrono::Utc::now() - chrono::Duration::hours(12);
+    for source in sources {
+        let checked = source.checked_at.as_deref().and_then(|at| chrono::DateTime::parse_from_rfc3339(at).ok());
+        if checked.is_none_or(|at| at < stale) {
+            let _ = check_source(&mut db, &source);
+        }
+    }
+}
+
+/// A minute after the start and then every six hours: the sources not checked for 12 hours are checked, then a
+/// notification for each installed skill whose source has a newer version the person was not told about yet.
+/// Nothing is updated by itself.
 pub fn start_update_watch(app: AppHandle) {
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(60));
         loop {
+            check_stale_sources();
             let fresh = skill_catalog::open(&Roots::database(paths::skills_db())).and_then(|db| manage::updates_to_announce(&db));
             match fresh {
                 Ok(fresh) => {
