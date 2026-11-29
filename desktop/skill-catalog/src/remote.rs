@@ -308,6 +308,26 @@ impl GitHub {
     }
 }
 
+/// Whether a pasted token can be one: printable ASCII without spaces, as GitHub's tokens are. Anything else is never
+/// sent anywhere.
+pub fn token_looks_valid(token: &str) -> bool {
+    (20..=255).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// What GitHub allows the token an hour (`/rate_limit`, which is not counted itself): the limit, or `bad-token` when
+/// GitHub doesn't know it.
+pub fn limit(fetch: &dyn Fetch) -> Result<u64> {
+    let (body, status) = fetch.get(&format!("{API}/rate_limit"))?;
+    match status {
+        200 => {}
+        401 => return Err("bad-token".into()),
+        403 | 429 => return Err("rate-limit".into()),
+        status => return Err(format!("HTTP {status}").into()),
+    }
+    let root: serde_json::Value = serde_json::from_slice(&body).map_err(|_| "unreadable")?;
+    Ok(root["resources"]["core"]["limit"].as_u64().unwrap_or(0))
+}
+
 impl Fetch for GitHub {
     fn get(&self, url: &str) -> Result<(Vec<u8>, u16)> {
         let mut url = url.to_owned();
@@ -510,7 +530,7 @@ pub fn check(db: &mut Connection, fetch: &dyn Fetch, source: &RemoteSource, cach
 
 /// A failure as one of the codes the window explains; anything else (a file or a socket error) is `network`.
 pub fn reason(error: &str) -> String {
-    if ["not-found", "rate-limit", "unreadable", "path", "too-large", "host", "topic"].contains(&error) || error.starts_with("HTTP ") { error.to_owned() } else { "network".to_owned() }
+    if ["not-found", "rate-limit", "unreadable", "path", "too-large", "host", "topic", "bad-token"].contains(&error) || error.starts_with("HTTP ") { error.to_owned() } else { "network".to_owned() }
 }
 
 /// The cache folders the catalog still points at: everything else in the cache can go.
@@ -605,6 +625,20 @@ pub(crate) mod tests {
         assert_eq!(skill.left_out, ["node_modules/", "link", "a:b.txt", "CON.txt", "Run.py"]);
         assert!(skill.truncated, "a file that can't be written here makes the check partial");
         assert!(portable("a/b.c") && !portable("a/../b") && !portable("a/b.") && !portable("aux.md") && !portable("a\\b") && !portable(""));
+    }
+
+    #[test]
+    fn a_token_is_checked_with_the_rate_limit() {
+        let mut table = HashMap::new();
+        table.insert(format!("{API}/rate_limit"), (br#"{"resources": {"core": {"limit": 5000, "remaining": 4999}}}"#.to_vec(), 200));
+        assert_eq!(limit(&Table(table)).unwrap(), 5000);
+        let mut table = HashMap::new();
+        table.insert(format!("{API}/rate_limit"), (b"{}".to_vec(), 401));
+        assert_eq!(limit(&Table(table)).unwrap_err().to_string(), "bad-token");
+        assert!(token_looks_valid("github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz"));
+        for bad in ["", "short", "ghp_ with a space inside it at all", "ghp_токен_не_ascii_символы_тут"] {
+            assert!(!token_looks_valid(bad), "{bad}");
+        }
     }
 
     #[test]

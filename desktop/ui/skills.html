@@ -686,6 +686,9 @@
         head.append(back);
       }
       const nodes = [head, el("p", "secondary", s("sources.about"))];
+      const signIn = el("div", "skills-github");
+      signIn.id = "github-sign-in";
+      nodes.push(signIn);
 
       const form = el("form", "skills-source-form");
       const field = el("input");
@@ -752,6 +755,67 @@
       box.scrollTop = keptScroll;
       if (!checkingSources && !indexQuery && githubFound == null) field.focus();
       showIndex();
+      showGitHub();
+    }
+
+    // «Вход в GitHub»: the person's own token, kept in Credential Manager, raises GitHub's limits. Filled in place.
+    async function showGitHub() {
+      const box = id("github-sign-in");
+      if (!box) return;
+      let state = { available: false, signedIn: false, limit: null };
+      try {
+        state = await invoke("skills_github_state");
+      } catch (error) {
+        fail(error);
+      }
+      const nodes = [el("h2", "", s("github.title"))];
+      if (!state.available) {
+        nodes.push(el("p", "secondary", s("github.unavailable")));
+      } else if (state.signedIn) {
+        const line = el("div", "skills-log-what");
+        line.append(el("span", "", state.limit ? s("github.signedIn", new Intl.NumberFormat(lang).format(state.limit)) : s("github.signedInPlain")));
+        const out = el("button", "link", s("github.signOut"));
+        out.onclick = async () => {
+          await invoke("skills_github_sign_out").catch(fail);
+          showGitHub();
+        };
+        line.append(out);
+        nodes.push(line);
+      } else {
+        const form = el("form", "skills-source-form");
+        const field = el("input");
+        field.type = "password";
+        field.placeholder = s("github.placeholder");
+        field.autocomplete = "off";
+        field.spellcheck = false;
+        const go = el("button", "", s("github.signIn"));
+        go.type = "submit";
+        const create = el("button", "link", s("github.create"));
+        create.type = "button";
+        create.title = s("github.createHint");
+        create.onclick = () => invoke("skills_github_new_token").catch(fail);
+        const problem = el("p", "error");
+        problem.hidden = true;
+        form.append(field, go, create);
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          if (!field.value.trim()) return;
+          go.disabled = true;
+          problem.hidden = true;
+          try {
+            await invoke("skills_github_sign_in", { token: field.value });
+            field.value = "";
+            showGitHub();
+          } catch (error) {
+            problem.hidden = false;
+            problem.textContent = sourceError(error);
+            go.disabled = false;
+          }
+        };
+        nodes.push(form, problem);
+      }
+      if (state.available) nodes.push(el("p", "secondary", s("github.about")));
+      box.replaceChildren(...nodes);
     }
 
     // A suggested repository: its name, who named it, and «Download and check» or what it already gave.
