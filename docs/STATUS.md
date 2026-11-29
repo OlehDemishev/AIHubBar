@@ -1,7 +1,7 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Mac 0.15.1 published 2026-11-27 (build 1631; 0.15.0 the same day — Skills from plain words, for a project, open sources, translations, GitHub sign-in; AI economics, Stop All, a task's cost, sessions over SSH (beta), the MCP server). Releases once a week on Tuesday, on Oleh's word. Windows resumed 2026-11-29 (Oleh: «Догонять Mac на Windows») — desktop 0.1.15 published the same day as an unsigned pre-release (the Skills Catalog, the Mac's scanner rules 4, the Claude account's skills); catching up with the Mac in `desktop/`.
+**Stage:** Mac 0.15.1 published 2026-11-27 (build 1631; 0.15.0 the same day — Skills from plain words, for a project, open sources, translations, GitHub sign-in; AI economics, Stop All, a task's cost, sessions over SSH (beta), the MCP server). Releases once a week on Tuesday, on Oleh's word. Windows resumed 2026-11-29 (Oleh: «Догонять Mac на Windows») — desktop 0.1.15 published the same day as an unsigned pre-release; 0.1.16 prepared 2026-11-30 (Skills sources, GitHub sign-in, search in plain words and translations, skills for a project, «Создать», «Похожие», «Порядок» part 1); catching up with the Mac in `desktop/`.
 **Updated:** 2026-11-29
 
 **Now:**
@@ -52,6 +52,12 @@ Left: the main window and the mobile app are now planned for 1.0 together (docs/
 Done: Oleh: «Apple Developer и Google Play уже оплачены». Needs Oleh and SPEC-1.0's «To agree» no longer list the accounts themselves; left there: Apple's Paid Apps agreement, bank and tax, the App Small Business Program, the App ID and the APNs key; Google's payments profile and a Firebase project for FCM.
 Checked: docs only.
 Left: nothing new.
+
+## 2026-11-30 — Windows 0.1.16 prepared (branch `chore/desktop-0.1.16`)
+
+Done: on Oleh's «Выпусти 0.1.16». Since 0.1.15, merged: GitHub repositories as sources (#747), «Где искать источники» (#748), «Вход в GitHub» (#749), search in plain words and translations (#750), «Скиллы для проекта» (#751), «Создать скилл» and «Похожие скиллы» (#752), «Порядок» part 1 (#755). Version 0.1.16 in `Cargo.toml`, `tauri.conf.json` and the workspace's own six crates in `Cargo.lock` — `find-msvc-tools`, a crates.io package that happens to be at 0.1.15 too, caught by the version `sed` and put back by hand (a `--locked` build would have failed). «Что нового» 0.1.16: six lines about the catalog in 12 languages (the skills window's English labels quoted for the languages it has no texts of); the 0.1.15 lines dropped from the catalog, as before.
+Checked: `python scripts/strings.py --check` (1030 texts); `cargo test --workspace --locked --no-fail-fast` — green except `ipc_roundtrip` (the installed app runs).
+Left: the PR, CI, the tag and the release, the laptop's update.
 
 ## 2026-11-29 — Windows: «Порядок» in the Skills Catalog, part 1 (branch `feat/desktop-skills-order`)
 
