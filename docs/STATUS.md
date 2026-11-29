@@ -11,12 +11,12 @@
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
-- **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one open protocol (`protocol/`, libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay (Cloudflare Worker, APNs and FCM) + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, `protocol/`, the relay and `mobile/` on the Air; first `SPEC-mobile.md` (messages, pairing, relay, push, screens, what is paid) on the Air and the main window's mock-ups here; money: «AI Hub Bar Pro» — the hosted relay (the phone from any network, computers linked across networks), $4.99 a month or $39.99 a year, ≈ 70 paying people cover ≈ $250 a month (SPEC-1.0 «Money», agreed 2026-11-29); 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
+- **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); decide whether `mobile/` and `protocol/` are open; Paddle and RevenueCat accounts for Pro; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
+- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
 - Telegram: the bot answers 401 (log 2026-11-27, 2026-11-29 05:20) — its token in AI Hub Bar's Settings needs a look; then `/run` can be tried
 - claude.ai/settings/claude-code: revoke the Air's tokens from the failed tries on 2026-11-29, keep the newest
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
@@ -26,6 +26,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-11-29 — the paid part and the mobile app closed (branch `docs/money-closed`)
+
+Done: on Oleh's «Ретранслятор закрытый, все что связано с монетизацией закрыто, в любом виде. отдавать будем бесплатно но не по лицензии MIT» the mobile app, the relay, the protocol's spec and «Money» moved to the private repository `AIHubBar-mobile` (proprietary licence there); `SPEC-1.0.md` keeps only what the Mac side needs, the Mac app stays MIT. The figures were also taken out of the header and of the 2026-11-29 «how 1.0 pays for itself» entry.
+Checked: docs only; `git grep` finds no prices or payment services in the tree.
+Left: the earlier commits still hold the old text in git history (the repository is public) — only rewriting history would remove it, Oleh's call.
+
 ## 2026-11-29 — Tasks on other computers, stage 4 part 2: continue a run, the new-Mac hint, help (branch `feat/computers-finish`)
 
 Done: on Oleh's «Да, делай» (#736 merged, STATUS #737). The helper (format 15) puts a run's working folder (`workdir`) in its snapshot entry while it is there; a finished run's menu has «Продолжить в Терминале» — Terminal over ssh in that folder, the login keychain step, `claude --resume <run id>` (`SessionActions.continueRun`). `NewComputerHint`: 90 s after launch, at most once a day and only when a computer has been added already (so macOS' local network question never comes by itself), 20 s of the wizard's own Bonjour look; a Mac that takes SSH and is none of the added ones (by its announced address, `user@` or not, any case, or by name) is named once, ever, in a notification «В сети есть «…»» that opens «Компьютеры». Help: a topic «Другие компьютеры» (beta) in the AI group — an illustration of a task going to the MacBook Air and its result coming back, four steps (Remote Login there, «Добавить компьютер…», the token, where to send from), nine facts (sessions there, background tasks, bringing a project, «Перед работой», the result, tidying, the window, Claude and Telegram, security); the `--mcp` fact no longer says read-only (the old text removed from the catalog); `site/help/*.json` exported again for all 13 languages. 28 new strings in 13 languages.
@@ -52,9 +58,9 @@ Left: not published when written — `gh` on the laptop was signed out (401) unt
 
 ## 2026-11-29 — how 1.0 pays for itself (branch `docs/monetization`)
 
-Done: on Oleh's «чтобы деньги заработанные отбивали расходы на содержание тебя и продолжение разработки» → «Да, запиши» a «Money» section in `docs/specs/SPEC-1.0.md`: the costs (≈ $250 a month, mostly Claude Max), «AI Hub Bar Pro» as the hosted relay (the phone from any network, computers linked across networks, later shared history) with the Mac app staying free and open, $4.99 a month or $39.99 a year with 14 days free, ≈ 70 paying people to break even and ≈ 140 for $500, App Store, Google Play and Paddle under one RevenueCat entitlement checked by the relay, a capped founder's purchase, a team plan after 1.0, the 2–5 % conversion and what it means for promotion, counting without tracking. The order's step 5 and «To agree» follow.
-Checked: docs only, no code changed; the costs are estimates, not read from the bills.
-Left: Paddle and RevenueCat accounts are Oleh's; whether `mobile/` and `protocol/` are open is still his to decide.
+Done: a «Money» section in `docs/specs/SPEC-1.0.md`, agreed with Oleh. Its details were moved to the private repository the same day (Oleh: everything about money closed, in any form).
+Checked: docs only.
+Left: —
 
 ## 2026-11-29 — the mobile app on Expo and one protocol for every platform (branch `docs/mobile-expo`)
 
