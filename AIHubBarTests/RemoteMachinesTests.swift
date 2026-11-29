@@ -765,6 +765,79 @@ extension RemoteScriptTests {
         #expect(RemoteMachines.sendBranchFailure(exitCode: 5, stdout: #"{"error": "running"}"#, stderr: "").hasPrefix("Задача ещё идёт"))
     }
 
+    @Test func aFinishedRunsWorktreeIsTidiedAwayWhenTakenIdleOrAWeekOld() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        let env = ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"]
+        let bin = h.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let fake = """
+        #!/bin/sh
+        case "$2" in *write*) echo made > made.txt ;; esac
+        echo '{"type":"result","is_error":false,"result":"done","total_cost_usd":0.01}'
+        """ + String(repeating: "\n# padding so it reads as a real command", count: 120) + "\n"
+        try fake.write(to: bin.appending(path: "claude"), atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        let git = ["GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        let repo = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
+        try "x".write(to: repo.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] {
+            _ = try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: repo, environment: git, timeout: .seconds(20))
+        }
+        // The helper's run states as they will be some time from now.
+        func states(after seconds: Double) async throws -> [String: [String: Any]] {
+            let code = "import runpy, json, time, sys; ns = runpy.run_path(sys.argv[1]); print(json.dumps(ns['run_states'](time.time() + float(sys.argv[2]))))"
+            let out = try await h.python(["-c", code, h.home.appending(path: RemoteScript.helperPath).path, String(seconds)], environment: env)
+            let list = try #require(try JSONSerialization.jsonObject(with: Data(out.stdoutText.utf8)) as? [[String: Any]], "\(out.stderrText)")
+            return Dictionary(uniqueKeysWithValues: list.compactMap { entry in (entry["id"] as? String).map { ($0, entry) } })
+        }
+        func runTask(_ id: String, _ prompt: String) async throws {
+            let payload = String(decoding: try JSONSerialization.data(withJSONObject: ["args": ["-p", prompt, "--output-format", "stream-json", "--verbose"]]), as: UTF8.self)
+            #expect(try await h.python([RemoteScript.helperPath, "run", id, repo.path, "claude"], input: payload, environment: env).exitCode == 0)
+            for _ in 0..<40 {
+                if let state = try await states(after: 0)[id]?["state"] as? String, state != "running" { return }
+                try await Task.sleep(for: .milliseconds(250))
+            }
+            Issue.record("the run \(id) did not finish")
+        }
+        func worktree(_ id: String) -> Bool {
+            FileManager.default.fileExists(atPath: repo.appending(path: ".claude/worktrees/aihubbar-\(id.prefix(8))").path)
+        }
+
+        try await runTask("idle0001", "just look")
+        try await runTask("keep0001", "write a file")
+        try await runTask("took0001", "write another")
+        let now = try await states(after: 0)
+        #expect(now["idle0001"]?["pending"] as? Bool == false, "changed nothing")
+        #expect(now["keep0001"]?["pending"] as? Bool == true && now["keep0001"]?["expires"] is Double, "changed something, not taken")
+        #expect(worktree("idle0001") && worktree("keep0001"))
+
+        // The other Mac has the branch: the worktree goes at once.
+        #expect(try await h.python([RemoteScript.helperPath, "fetched", "took0001"], environment: env).exitCode == 0)
+        #expect(!worktree("took0001"))
+        #expect(try await states(after: 0)["took0001"]?["tidied"] as? Bool == true)
+
+        // Two days on: the idle one is gone (after ten minutes) and hidden; the untaken one stays, shown.
+        let later = try await states(after: 2 * 86400)
+        #expect(!worktree("idle0001") && later["idle0001"] == nil)
+        #expect(worktree("keep0001") && later["keep0001"]?["pending"] as? Bool == true)
+        let branches = try await ProcessRunner.run("/usr/bin/git", ["branch", "--list", "aihubbar/*"], currentDirectory: repo, timeout: .seconds(10))
+        #expect(!branches.stdoutText.contains("idle0001") && branches.stdoutText.contains("keep0001"))
+
+        // A week on: the untaken one goes too.
+        _ = try await states(after: 8 * 86400)
+        #expect(!worktree("keep0001"))
+        #expect(try await h.python([RemoteScript.helperPath, "tidy-run", "../x"], environment: env).exitCode == 2)
+
+        // The hub reads what the helper says.
+        let line = #"{"format": 12, "sessions": [], "runs": [{"id": "r1", "folder": "/p/app", "state": "succeeded", "branch": "aihubbar/r1", "pending": true, "expires": 1796000000, "tidied": false, "log_size": 1}]}"#
+        let run = try #require(RemoteSnapshot.parse(line: Data(line.utf8))?.runs.first)
+        #expect(run.pending && !run.tidied && run.expires == Date(timeIntervalSince1970: 1796000000))
+        #expect(RemoteRunMessage.expiring(run: run, computer: "Air").title == "Завтра на «Air» уберётся задача: app")
+    }
+
     private static func words(_ command: String) -> [String]? {
         // The test's commands have no quotes but «'My App'», which goes through the gate.
         command.contains("'") ? nil : command.split(separator: " ").map(String.init)

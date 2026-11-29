@@ -39,6 +39,8 @@ final class RemoteMachines {
     @ObservationIgnored private var runStates: [String: RemoteSnapshot.Run.State] = [:]
     /// Runs already announced, kept across launches (the last 300): a restart doesn't announce them again.
     @ObservationIgnored private var announcedRuns: [String] = UserDefaults.standard.stringArray(forKey: "remoteRunsAnnounced") ?? []
+    /// Runs whose worktree there goes within a day, already warned about (the last 300).
+    @ObservationIgnored private var expiryWarned: [String] = UserDefaults.standard.stringArray(forKey: "remoteRunsExpiryWarned") ?? []
     private(set) var setup: [String: SetupResult] = [:]
     private(set) var settingUp: Set<String> = []
 
@@ -239,6 +241,13 @@ final class RemoteMachines {
         guard let machine = machine(machineID) else { return }
         for run in list {
             let key = machineID + "/" + run.id
+            // A day before its untaken changes are tidied away there: once.
+            if run.pending, let expires = run.expires, expires.timeIntervalSinceNow < 86400, !expiryWarned.contains(key) {
+                expiryWarned = Array((expiryWarned + [key]).suffix(300))
+                UserDefaults.standard.set(expiryWarned, forKey: "remoteRunsExpiryWarned")
+                let message = RemoteRunMessage.expiring(run: run, computer: machine.name.isEmpty ? machine.host : machine.name)
+                Notifier.post(id: "run-remote-expiry-\(run.id)", title: message.title, body: message.body)
+            }
             let before = runStates[key]
             runStates[key] = run.state
             guard run.state != .running, !announcedRuns.contains(key) else { continue }
@@ -460,6 +469,8 @@ final class RemoteMachines {
             if fetch.exitCode == 0 {
                 fetched[run.id] = .done(branch: branch, project: project)
                 AppLog.info("Branch \(branch) fetched from \(machine.host) into \(project)")
+                // Here now: the worktree there can go.
+                _ = try? await ProcessRunner.run(SSHCommand.executable, machine.sshArguments(remote: SSHCommand.helper("fetched \(run.id)")), timeout: .seconds(60))
             } else {
                 fetched[run.id] = .failed(String(localized: "git fetch здесь не прошёл: \(fetch.stderrText.trimmingCharacters(in: .whitespacesAndNewlines))"))
             }
@@ -489,6 +500,16 @@ final class RemoteMachines {
               let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
               let next = object["offset"] as? Int, let text = object["text"] as? String else { return nil }
         return (next, text)
+    }
+
+    /// «Убрать с …»: the run's worktree and branch there removed now.
+    func tidyRun(_ runID: String, machineID: String) async -> String? {
+        guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return nil }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("tidy-run \(runID)"))
+        guard let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(120)) else {
+            return String(localized: "Тот компьютер не ответил.")
+        }
+        return result.exitCode == 0 ? nil : Self.sendBranchFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
     }
 
     /// «Остановить» on a computer's background task.
@@ -651,5 +672,20 @@ struct RemoteRunMessage: Equatable {
         body = [run.summary, run.task].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
         let lines = ["<b>\(RunMessage.escape(title))</b>", run.task.map { "<i>\(RunMessage.escape($0))</i>" }, run.summary.map(RunMessage.escape)]
         telegramHTML = lines.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    private init(title: String, body: String) {
+        self.title = title
+        self.body = body
+        telegramHTML = "<b>\(RunMessage.escape(title))</b>\n\(RunMessage.escape(body))"
+    }
+
+    /// A day before a run's untaken changes are tidied away on that computer.
+    static func expiring(run: RemoteSnapshot.Run, computer: String) -> RemoteRunMessage {
+        RemoteRunMessage(
+            title: String(localized: "Завтра на «\(computer)» уберётся задача: \(run.project)"),
+            body: String(localized: "Её изменения так и не забрали. Если они нужны — «Забрать ветку» в строке задачи.")
+                + (run.task.map { "\n" + $0 } ?? "")
+        )
     }
 }

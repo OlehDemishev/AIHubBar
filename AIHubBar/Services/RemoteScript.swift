@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 11
+    static let format = 12
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -44,13 +44,14 @@ enum RemoteScript {
     #   clone <name>          a project from its remote (stdin: {"url": …}) into ~/Projects/<name>
     #   receive-bundle <name> [<url>]  a project from a git bundle on stdin into ~/Projects/<name>
     #   send-branch <run>     a finished run's branch as a git bundle on stdout (stdin: {"have": [sha…]})
+    #   fetched <run> | tidy-run <run>  the branch arrived / remove the run's worktree and branch now
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 11
+    FORMAT = 12
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -742,6 +743,7 @@ enum RemoteScript {
             top = (git(["rev-parse", "--show-toplevel"], folder, 10) or folder).strip()
             branch = "aihubbar/" + run_id[:8]
             path = os.path.join(top, ".claude", "worktrees", "aihubbar-" + run_id[:8])
+            record["base"] = (git(["rev-parse", "HEAD"], top, 10) or "").strip() or None
             if git(["worktree", "add", "-q", "-b", branch, path], top, 60) is not None:
                 workdir, record["branch"], record["worktree"] = path, branch, path
         record["workdir"] = workdir
@@ -783,6 +785,76 @@ enum RemoteScript {
         return None
 
 
+    # A finished run's worktree is tidied away (Oleh, 2026-11-29): once the other Mac says its branch arrived, after ten
+    # minutes when the run changed nothing, after seven days when its changes were never taken. Until then the run stays
+    # in the snapshot with «pending» and «expires», so the other Mac shows it and warns a day before.
+    KEEP_UNTAKEN = 7 * 86400
+    TIDY_IDLE_AFTER = 600
+
+
+    def run_changed(record, now):
+        """Whether the run left anything — uncommitted files or commits beyond where it started. Asked at most every
+        ten minutes per run; unknown (no starting point kept) counts as changed."""
+        if now - float(record.get("checked_at") or 0) < 600 and "changed" in record:
+            return record["changed"]
+        worktree, branch, base = record.get("worktree"), record.get("branch"), record.get("base")
+        dirty = (git(["status", "--porcelain"], worktree, 30) or "").strip() != ""
+        ahead = True
+        if base and branch:
+            count = git(["rev-list", "--count", base + ".." + branch], worktree, 30)
+            ahead = count is None or count.strip() != "0"
+        record["changed"], record["checked_at"] = dirty or ahead, now
+        return record["changed"]
+
+
+    def remove_worktree(record, now):
+        folder, worktree, branch = record.get("folder"), record.get("worktree"), record.get("branch")
+        if worktree and os.path.isdir(worktree):
+            git_step(["worktree", "remove", "--force", worktree], cwd=folder, timeout=120)
+        if branch and folder and os.path.isdir(folder):
+            git_step(["branch", "-D", branch], cwd=folder, timeout=60)
+        record["tidied"] = now
+
+
+    def tidy_run_record(record, now):
+        """True when the record changed. Only finished runs with a worktree of their own."""
+        if record.get("state") == "running" or record.get("tidied") or not record.get("worktree"):
+            return False
+        if not os.path.isdir(record["worktree"]):
+            record["tidied"] = now
+            return True
+        finished = float(record.get("finished") or now)
+        changed = run_changed(record, now)
+        if record.get("fetched") or (not changed and now - finished > TIDY_IDLE_AFTER) or now - finished > KEEP_UNTAKEN:
+            remove_worktree(record, now)
+        return True
+
+
+    def mark_run(run_id, how):
+        """`fetched <id>` (the other Mac has the branch) and `tidy-run <id>` (removed now, on the person's word)."""
+        if not RUN_ID.fullmatch(run_id or ""):
+            reply({"error": "bad arguments"})
+            return 2
+        path = os.path.join(runs_dir(), run_id + ".json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                record = json.load(f)
+        except Exception:
+            reply({"error": "no run"})
+            return 2
+        if record.get("state") == "running":
+            reply({"error": "running"})
+            return 5
+        now = time.time()
+        if how == "fetched":
+            record["fetched"] = now
+        if record.get("worktree") and not record.get("tidied"):
+            remove_worktree(record, now)
+        write_atomic(path, json.dumps(record))
+        reply({"ok": True})
+        return 0
+
+
     def run_states(now):
         found = []
         try:
@@ -810,9 +882,19 @@ enum RemoteScript {
                     write_atomic(path, json.dumps(record))
                 except Exception:
                     pass
-            if record.get("state") != "running" and now - float(record.get("finished") or now) > 86400:
+            try:
+                if tidy_run_record(record, now):
+                    write_atomic(path, json.dumps(record))
+            except Exception:
+                pass
+            pending = bool(record.get("worktree")) and not record.get("tidied") and not record.get("fetched") and bool(record.get("changed", True))
+            if record.get("state") != "running" and now - float(record.get("finished") or now) > 86400 and not pending:
                 continue
             entry = {key: record.get(key) for key in ("id", "folder", "branch", "started", "finished", "state", "summary", "cost", "agent", "task")}
+            entry["tidied"] = bool(record.get("tidied"))
+            entry["pending"] = pending and record.get("state") != "running"
+            if entry["pending"]:
+                entry["expires"] = float(record.get("finished") or now) + KEEP_UNTAKEN
             try:
                 entry["log_size"] = os.path.getsize(log)
             except Exception:
@@ -1066,6 +1148,8 @@ enum RemoteScript {
             return receive_bundle(argv[1], argv[2] if len(argv) == 3 else None)
         elif command == "send-branch" and len(argv) == 2:
             return send_branch(argv[1])
+        elif command in ("fetched", "tidy-run") and len(argv) == 2:
+            return mark_run(argv[1], command)
         elif command == "save-token":
             return save_token()
         else:

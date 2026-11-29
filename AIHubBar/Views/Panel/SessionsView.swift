@@ -293,12 +293,23 @@ private struct RemoteRunRow: View {
     @Environment(\.openWindow) private var openWindow
     @State private var isHovered = false
     @State private var confirmingStop = false
+    /// «Убрать с …» on a run whose changes were never fetched: asked in the row (a dialog would close the panel).
+    @State private var confirmingTidy = false
+    @State private var tidyFailure: String?
 
     private func stop() { remote.stopRun(run.id, machineID: machineID) }
 
+    /// The worktree and the branch there can be removed: finished, not removed yet.
+    private var canTidy: Bool { run.state != .running && run.branch != nil && !run.tidied }
+
+    private func tidy() {
+        confirmingTidy = false
+        Task { tidyFailure = await remote.tidyRun(run.id, machineID: machineID) }
+    }
+
     /// The project here the run's branch can come back to: the one of the same name.
     private var localProject: Project? {
-        guard run.state != .running, run.branch != nil else { return nil }
+        guard run.state != .running, run.branch != nil, !run.tidied else { return nil }
         return store.projects.first { $0.name == run.project }
     }
 
@@ -388,7 +399,28 @@ private struct RemoteRunRow: View {
                     .lineLimit(3)
                     .padding(.leading, 20)
             case nil:
-                EmptyView()
+                if run.pending, let expires = run.expires {
+                    Text("Ветка не забрана — там до \(expires.formatted(.dateTime.day().month(.abbreviated)))")
+                        .scaledFont(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 20)
+                }
+            }
+            if confirmingTidy {
+                HStack(spacing: 6) {
+                    Text("Убрать без ветки? Изменения задачи пропадут.")
+                        .foregroundStyle(.orange)
+                    Button("Убрать", role: .destructive, action: tidy)
+                    Button("Отмена") { confirmingTidy = false }
+                }
+                .controlSize(.small)
+                .scaledFont(.caption)
+                .padding(.leading, 20)
+            } else if let tidyFailure {
+                Text(verbatim: tidyFailure)
+                    .scaledFont(.caption)
+                    .foregroundStyle(.orange)
+                    .padding(.leading, 20)
             }
         }
         .padding(.horizontal, 8)
@@ -403,6 +435,13 @@ private struct RemoteRunRow: View {
                 Button("Забрать ветку в «\(local.name)»", action: fetch)
             }
             Button("Открыть журнал", action: openLog)
+            if canTidy {
+                // Taken (or nothing to take): removed at once; untaken changes: asked in the row first.
+                let untaken = run.pending && remote.fetched[run.id].map { if case .done = $0 { false } else { true } } ?? true
+                Button(untaken ? "Убрать с «\(computer)», не забирая ветку…" : "Убрать с «\(computer)»") {
+                    if untaken { confirmingTidy = true } else { tidy() }
+                }
+            }
             if case let .done(branch, _)? = remote.fetched[run.id] {
                 Button("Скопировать имя ветки") {
                     NSPasteboard.general.clearContents()

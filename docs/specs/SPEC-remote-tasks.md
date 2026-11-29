@@ -58,6 +58,18 @@ project). Oleh's choice (2026-11-29): **from GitHub; when that fails, from the h
 5. **Secrets** (`.env`, keys, anything ignored that looks like configuration) are never copied by themselves: the hub
    lists them and asks per file. Nothing is the default.
 
+**Oleh's answers on part 3 (2026-11-29):**
+- *Dependencies* — shown, then asked: after a project is brought, the window lists what its files call for («npm ci — по
+  package-lock.json») with «Установить»; nothing runs without it, and only commands from a fixed list.
+- *Secrets* — the choice is remembered: the first time a list of ignored configuration files with nothing ticked; what was
+  ticked for a project and a computer goes with later transfers there by itself (changeable), mode 0600 there.
+- *Tidying a worker* — a finished run's worktree and branch go once the hub has the branch («Забрать ветку» → `fetched`),
+  ten minutes after a run that changed nothing, seven days after one whose changes were never taken (the hub warns a day
+  before); «Убрать с …» in the run's menu at any time, asked in the row when the changes were not taken. Done in format 12.
+- *Rights there* — as this Mac's background tasks: the «Код: git, сборки, PR» rules (git without rewriting history,
+  npm/pnpm/swift/xcodebuild/xcodegen/pytest/make…, no push to main); Bash beyond that list stays closed. This was already
+  so since stage 1 (`BackgroundPermissions.arguments` with its default profile).
+
 **The results come back through the hub.** The run's branch is fetched by the hub straight from the worker over ssh
 (`git fetch`), into the project here, where it can be read, merged or pushed to GitHub with the hub's own sign-in.
 
