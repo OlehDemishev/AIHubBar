@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 7
+    static let format = 8
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -44,10 +44,10 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 7
+    FORMAT = 8
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -332,6 +332,10 @@ enum RemoteScript {
                         os.remove(p[key])
             if os.path.exists(p["helper"]):
                 os.remove(p["helper"])
+            # Claude's token for background runs and their logs go with the computer.
+            if os.path.exists(token_path()):
+                os.remove(token_path())
+            shutil.rmtree(runs_dir(), ignore_errors=True)
         except Exception as error:
             result["error"] = str(error)
         reply(result)
@@ -606,7 +610,7 @@ enum RemoteScript {
                 return 0
         projects = [{"path": path, "name": name} for path, name in sorted(candidates.items(), key=lambda item: -changed(item[0]))[:30]]
         projects.append({"path": home, "name": "~"})
-        agents = {"claude": has_claude(), "codex": find_command("codex")[0] is not None}
+        agents = {"claude": has_claude(), "codex": find_command("codex")[0] is not None, "background": has_background()}
         _places["at"], _places["value"] = now, (projects, agents)
         return projects, agents
 
@@ -616,7 +620,8 @@ enum RemoteScript {
         p = paths()
         found = sessions(p["sessions"], now)
         projects, agents = places(found, now)
-        return {"format": FORMAT, "sessions": found, "requests": requests(p["approvals"], now), "projects": projects, "agents": agents}
+        return {"format": FORMAT, "sessions": found, "requests": requests(p["approvals"], now), "projects": projects, "agents": agents,
+                "runs": run_states(now)}
 
 
     def watch(approvals):
@@ -658,6 +663,201 @@ enum RemoteScript {
         return 0
 
 
+    # Background tasks sent by the other Mac (docs/specs/SPEC-remote-tasks.md, stage 1): `claude -p` in a process of its
+    # own that outlives the ssh connection, its stream-json in a log, its state in a record next to it.
+    RUN_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+    # The flags a background run uses and how many values each takes: nothing that skips permissions.
+    CLAUDE_FLAGS = {"-p": 1, "--session-id": 1, "--output-format": 1, "--verbose": 0, "--permission-mode": 1,
+                    "--permission-prompts": 1, "--settings": 1, "--model": 1}
+
+
+    def runs_dir():
+        return os.path.join(root(), "remote-runs")
+
+
+    def token_path():
+        return os.path.expanduser("~/.aihubbar/claude-token")
+
+
+    def has_background():
+        """Claude Code can run here unattended: Linux keeps its sign-in in a file; a Mac needs the setup-token token."""
+        return platform.system() != "Darwin" or os.path.exists(token_path())
+
+
+    def save_token():
+        """The long-lived token of `claude setup-token`, pasted by the person in Terminal here. Kept on this computer
+        only (0600), given to background runs as CLAUDE_CODE_OAUTH_TOKEN; never sent anywhere."""
+        token = sys.stdin.readline().strip()
+        if not re.fullmatch(r"[A-Za-z0-9_\-]{20,400}", token):
+            reply({"error": "not a token"})
+            return 2
+        os.makedirs(os.path.dirname(token_path()), exist_ok=True)
+        write_atomic(token_path(), token + "\n", 0o600)
+        reply({"ok": True})
+        return 0
+
+
+    def checked_args(args):
+        if not isinstance(args, list) or not all(isinstance(a, str) for a in args) or "-p" not in args:
+            return None
+        i = 0
+        while i < len(args):
+            flag = args[i]
+            if flag not in CLAUDE_FLAGS:
+                return None
+            if flag == "--permission-mode" and (i + 1 >= len(args) or args[i + 1] != "dontAsk"):
+                return None
+            i += 1 + CLAUDE_FLAGS[flag]
+        return args if i == len(args) else None
+
+
+    def run(run_id, folder, agent):
+        if not RUN_ID.fullmatch(run_id or "") or agent != "claude":
+            reply({"error": "bad arguments"})
+            return 2
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except Exception:
+            reply({"error": "bad payload"})
+            return 2
+        args = checked_args(payload.get("args"))
+        folder = os.path.expanduser(folder or "")
+        if args is None or not folder.startswith("/") or not os.path.isdir(folder):
+            reply({"error": "bad arguments"})
+            return 2
+        command, broken = find_command("claude")
+        if not command:
+            reply({"error": ("claude broken: " + broken) if broken else "claude not found"})
+            return 2
+        os.makedirs(runs_dir(), exist_ok=True)
+        record = {"id": run_id, "folder": folder, "started": time.time(), "agent": agent, "state": "running"}
+        workdir = folder
+        # In a repository the run works in a worktree and a branch of its own; the other Mac fetches the branch.
+        if git(["rev-parse", "--is-inside-work-tree"], folder, 10) is not None:
+            top = (git(["rev-parse", "--show-toplevel"], folder, 10) or folder).strip()
+            branch = "aihubbar/" + run_id[:8]
+            path = os.path.join(top, ".claude", "worktrees", "aihubbar-" + run_id[:8])
+            if git(["worktree", "add", "-q", "-b", branch, path], top, 60) is not None:
+                workdir, record["branch"], record["worktree"] = path, branch, path
+        record["workdir"] = workdir
+        env = dict(os.environ)
+        env["PATH"] = os.pathsep.join([os.path.expanduser(d) for d in CLAUDE_DIRS] + [env.get("PATH") or "/usr/bin:/bin"])
+        try:
+            with open(token_path(), encoding="utf-8") as f:
+                env["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+        except Exception:
+            pass
+        with open(os.path.join(runs_dir(), run_id + ".log"), "ab") as out:
+            process = subprocess.Popen([command] + args, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=out,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+        record["pid"] = process.pid
+        write_atomic(os.path.join(runs_dir(), run_id + ".json"), json.dumps(record))
+        reply({"ok": True, "pid": process.pid, "branch": record.get("branch"), "workdir": workdir})
+        return 0
+
+
+    def run_outcome(log):
+        """The run's last `result` event: whether it failed, its answer, what it cost."""
+        try:
+            size = os.path.getsize(log)
+            with open(log, "rb") as f:
+                f.seek(max(0, size - 256 * 1024))
+                lines = f.read().split(b"\n")
+        except Exception:
+            return None
+        for raw in reversed(lines):
+            if b'"result"' not in raw:
+                continue
+            try:
+                event = json.loads(raw)
+            except Exception:
+                continue
+            if isinstance(event, dict) and event.get("type") == "result":
+                text = event.get("result") if isinstance(event.get("result"), str) else ""
+                return {"is_error": bool(event.get("is_error", True)), "summary": text[:400], "cost": event.get("total_cost_usd")}
+        return None
+
+
+    def run_states(now):
+        found = []
+        try:
+            names = sorted(os.listdir(runs_dir()))
+        except Exception:
+            return found
+        for name in names:
+            if not name.endswith(".json"):
+                continue
+            path = os.path.join(runs_dir(), name)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    record = json.load(f)
+            except Exception:
+                continue
+            if not isinstance(record, dict) or not RUN_ID.fullmatch(str(record.get("id", ""))):
+                continue
+            log = os.path.join(runs_dir(), record["id"] + ".log")
+            if record.get("state") == "running" and not is_running(record.get("pid")):
+                outcome = run_outcome(log) or {}
+                record["state"] = "stopped" if record.get("stopped") else ("succeeded" if outcome and not outcome.get("is_error") else "failed")
+                record["finished"] = now
+                record["summary"], record["cost"] = outcome.get("summary"), outcome.get("cost")
+                try:
+                    write_atomic(path, json.dumps(record))
+                except Exception:
+                    pass
+            if record.get("state") != "running" and now - float(record.get("finished") or now) > 86400:
+                continue
+            entry = {key: record.get(key) for key in ("id", "folder", "branch", "started", "finished", "state", "summary", "cost", "agent")}
+            try:
+                entry["log_size"] = os.path.getsize(log)
+            except Exception:
+                entry["log_size"] = 0
+            found.append(entry)
+        return found
+
+
+    def run_log(run_id, offset):
+        if not RUN_ID.fullmatch(run_id or ""):
+            reply({"error": "bad arguments"})
+            return 2
+        try:
+            start = max(0, int(offset))
+            with open(os.path.join(runs_dir(), run_id + ".log"), "rb") as f:
+                f.seek(start)
+                data = f.read(256 * 1024)
+        except Exception:
+            reply({"error": "no log"})
+            return 2
+        # Whole lines only, so a character is never cut in two.
+        if len(data) == 256 * 1024 and b"\n" in data:
+            data = data[:data.rfind(b"\n") + 1]
+        reply({"offset": start + len(data), "text": data.decode("utf-8", "replace")})
+        return 0
+
+
+    def stop(run_id):
+        if not RUN_ID.fullmatch(run_id or ""):
+            reply({"error": "bad arguments"})
+            return 2
+        path = os.path.join(runs_dir(), run_id + ".json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                record = json.load(f)
+        except Exception:
+            reply({"error": "no such run"})
+            return 2
+        pid = record.get("pid")
+        if record.get("state") == "running" and is_running(pid):
+            record["stopped"] = True
+            write_atomic(path, json.dumps(record))
+            try:
+                os.killpg(os.getpgid(pid), 15)
+            except Exception:
+                pass
+        reply({"ok": True})
+        return 0
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
         try:
@@ -690,6 +890,14 @@ enum RemoteScript {
             uninstall(token if token and token.startswith(KEY_MARKER) else None)
         elif command == "snapshot":
             reply(snapshot())
+        elif command == "run" and len(argv) == 4:
+            return run(argv[1], argv[2], argv[3])
+        elif command == "stop" and len(argv) == 2:
+            return stop(argv[1])
+        elif command == "run-log" and len(argv) == 3:
+            return run_log(argv[1], argv[2])
+        elif command == "save-token":
+            return save_token()
         else:
             reply({"error": "unknown command", "format": FORMAT})
             return 2

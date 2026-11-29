@@ -564,4 +564,83 @@ extension RemoteScriptTests {
         let linux = try await ProcessRunner.run("/bin/sh", ["-c", command], environment: ["PATH": "/nonexistent"], timeout: .seconds(10))
         #expect(linux.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines) == "agent")
     }
+
+    @Test func aBackgroundTaskRunsThereInABranchOfItsOwn() async throws {
+        let h = try Harness()
+        _ = try await h.install()
+        let env = ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"]
+        // A stand-in for claude: a stream-json run that says whether it got the token; «slow» keeps it running.
+        let bin = h.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let fake = """
+        #!/bin/sh
+        echo '{"type":"system","subtype":"init"}'
+        [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && echo '{"type":"assistant","note":"token seen"}'
+        case "$2" in *slow*) sleep 30 ;; esac
+        echo '{"type":"result","is_error":false,"result":"done: '"$2"'","total_cost_usd":0.12}'
+        """ + String(repeating: "\n# padding so it reads as a real command", count: 120) + "\n"
+        try fake.write(to: bin.appending(path: "claude"), atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        // A repository with a commit.
+        let repo = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
+        try "x".write(to: repo.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        let git = ["GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] {
+            _ = try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: repo, environment: git, timeout: .seconds(20))
+        }
+
+        // The token: junk refused, a token kept for this user only.
+        #expect(try await h.python([RemoteScript.helperPath, "save-token"], input: "not a token!\n", environment: env).exitCode == 2)
+        #expect(try await h.python([RemoteScript.helperPath, "save-token"], input: "sk-ant-oat01-abcdefghijklmnopqrstuvwxyz\n", environment: env).exitCode == 0)
+        let token = h.home.appending(path: ".aihubbar/claude-token")
+        #expect((try FileManager.default.attributesOfItem(atPath: token.path)[.posixPermissions] as? Int) == 0o600)
+
+        func run(_ id: String, _ arguments: [String]) async throws -> ProcessResult {
+            let payload = String(decoding: try JSONSerialization.data(withJSONObject: ["args": arguments]), as: UTF8.self)
+            return try await h.python([RemoteScript.helperPath, "run", id, repo.path, "claude"], input: payload, environment: env)
+        }
+        func runs() async throws -> [RemoteSnapshot.Run] {
+            let out = try await h.python([RemoteScript.helperPath, "snapshot"], environment: env)
+            return try #require(RemoteSnapshot.parse(line: Data(out.stdoutText.utf8))).runs
+        }
+        let base = ["--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--permission-prompts", "none"]
+
+        // Nothing that skips permissions gets through.
+        #expect(try await run("bad1", ["-p", "x", "--dangerously-skip-permissions"]).exitCode == 2)
+        #expect(try await run("bad2", ["-p", "x", "--permission-mode", "bypassPermissions"]).exitCode == 2)
+        #expect(try await run("bad 3", ["-p", "x"]).exitCode == 2)
+
+        let started = try await run("run1abcd", ["-p", "fix it"] + base)
+        #expect(started.exitCode == 0, "\(started.stdoutText) \(started.stderrText)")
+        #expect(started.stdoutText.contains("aihubbar/run1abcd"))
+        #expect(FileManager.default.fileExists(atPath: repo.appending(path: ".claude/worktrees/aihubbar-run1abcd/a.txt").path))
+        var finished: RemoteSnapshot.Run?
+        for _ in 0..<40 {
+            if let run = try await runs().first(where: { $0.id == "run1abcd" }), run.state != .running { finished = run; break }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        let done = try #require(finished)
+        #expect(done.state == .succeeded && done.summary == "done: fix it" && done.cost == 0.12 && done.branch == "aihubbar/run1abcd")
+        let log = try await h.python([RemoteScript.helperPath, "run-log", "run1abcd", "0"], environment: env)
+        #expect(log.stdoutText.contains("token seen") && log.stdoutText.contains("done: fix it"), "the token reaches the run, the log comes back")
+
+        // A long one is stopped.
+        #expect(try await run("run2slow", ["-p", "slow work"] + base).exitCode == 0)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(try await runs().first { $0.id == "run2slow" }?.state == .running)
+        #expect(try await h.python([RemoteScript.helperPath, "stop", "run2slow"], environment: env).exitCode == 0)
+        var stopped: RemoteSnapshot.Run.State?
+        for _ in 0..<40 {
+            stopped = try await runs().first { $0.id == "run2slow" }?.state
+            if stopped != .running { break }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        #expect(stopped == .stopped)
+
+        // Removing the computer takes the token and the logs.
+        _ = try await h.helper(["uninstall"])
+        #expect(!FileManager.default.fileExists(atPath: token.path))
+        #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "remote-runs").path))
+    }
 }
