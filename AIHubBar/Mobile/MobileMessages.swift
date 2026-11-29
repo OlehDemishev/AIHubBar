@@ -1,0 +1,310 @@
+import Foundation
+
+// Messages (protocol README «Messages»): the envelope, the bodies the hub receives, the freshness of commands, and the
+// few messages the hub writes at pairing.
+
+extension Mobile {
+    enum MessageType: String, Sendable, CaseIterable {
+        case pairAccept = "pair.accept"
+        case pairReject = "pair.reject"
+        case hello, sync, state, patch, reply
+        case approvalAnswer = "approval.answer"
+        case taskStart = "task.start"
+        case runStop = "run.stop"
+        case runStopAll = "run.stop_all"
+        case runFetchBranch = "run.fetch_branch"
+        case runLog = "run.log"
+        case economicsGet = "economics.get"
+        case economics
+        case pushPrefs = "push.prefs"
+        case unpair
+
+        /// What changes something on a computer: refused when its `at` is far from now (README «Commands»).
+        var isCommand: Bool {
+            switch self {
+            case .approvalAnswer, .taskStart, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair: true
+            default: false
+            }
+        }
+    }
+
+    static let commandMaxAge: Int64 = 300
+    static let commandMaxAhead: Int64 = 60
+
+    struct Message: Sendable, Equatable {
+        let t: MessageType
+        let id: String
+        let re: String?
+        let at: Int64
+        let b: [String: JSON]
+    }
+
+    enum Envelope: Sendable, Equatable {
+        case known(Message)
+        /// A `t` this side does not know: answered `reply {ok: false, error: {code: "unknown"}}` (`unknownReply`).
+        case unknown(t: String, id: String)
+    }
+
+    /// The envelope of an opened frame (`shape`, `version`); the body is `hubCommand`'s.
+    static func parseMessage(_ bytes: [UInt8]) throws(Refusal) -> Envelope {
+        guard let value = try parseJSON(bytes).object, Set(value.keys) == ["v", "t", "id", "re", "at", "b"] else {
+            throw .shape
+        }
+        guard case .number(1) = value["v"] else { throw .version }
+        guard let id = value["id"]?.string, isLowerHex(id, count: 32) else { throw .shape }
+        let re: String?
+        switch value["re"] {
+        case .null?: re = nil
+        case .string(let text)? where isLowerHex(text, count: 32): re = text
+        default: throw .shape
+        }
+        guard let at = value["at"]?.safeInteger, at >= 0, let b = value["b"]?.object,
+              let t = value["t"]?.string, isMessageType(t) else { throw .shape }
+        guard let type = MessageType(rawValue: t) else { return .unknown(t: t, id: id) }
+        return .known(Message(t: type, id: id, re: re, at: at, b: b))
+    }
+
+    /// `[a-z][a-z._]{0,31}`
+    private static func isMessageType(_ text: String) -> Bool {
+        let bytes = Array(text.utf8)
+        func letter(_ c: UInt8) -> Bool { c >= 0x61 && c <= 0x7A }
+        return (1...32).contains(bytes.count) && letter(bytes[0])
+            && bytes.allSatisfy { letter($0) || $0 == 0x2E || $0 == 0x5F }
+    }
+
+    /// Refuses (`expired`) a command older than 5 minutes or more than a minute ahead of `now` (seconds).
+    static func checkCommandTime(_ message: Message, now: Int64) throws(Refusal) {
+        guard message.t.isCommand else { return }
+        if now - message.at > commandMaxAge || message.at - now > commandMaxAhead { throw .expired }
+    }
+
+    // MARK: What the hub receives
+
+    enum Agent: String, Sendable {
+        case claude, codex, copilot, gemini, cursor, other
+    }
+
+    struct Hello: Sendable, Equatable {
+        let device: String
+        let name: String
+        let role: String
+        let platform: String
+        let app: String
+        let protocols: [Int64]
+        let computer: String?
+        let locale: String?
+    }
+
+    struct TaskStart: Sendable, Equatable {
+        let computer: String
+        let project: String
+        let agent: Agent
+        let text: String
+        let whenLimit: String?
+        let worktree: String?
+    }
+
+    struct Quiet: Sendable, Equatable {
+        let from: Int64
+        let to: Int64
+    }
+
+    /// A message from the phone, its body checked against `schema/messages.schema.json` (unknown body fields are
+    /// ignored).
+    enum HubCommand: Sendable, Equatable {
+        case hello(Hello)
+        case sync(rev: Int64?)
+        case approvalAnswer(id: String, allow: Bool)
+        case taskStart(TaskStart)
+        case runStop(id: String)
+        case runStopAll
+        case runFetchBranch(id: String)
+        case runLog(id: String, after: Int64?)
+        case economicsGet(size: String)
+        case pushPrefs(events: [String: Bool], quiet: Quiet?)
+        case unpair
+        /// Only the hub sends these; a phone that sends one is ignored.
+        case notForHub(MessageType)
+    }
+
+    /// The body of a message the hub received: `shape` when it does not match its type's schema.
+    static func hubCommand(_ message: Message) throws(Refusal) -> HubCommand {
+        let b = Body(message.b)
+        switch message.t {
+        case .hello:
+            guard let role = b.string("role"), ["hub", "phone"].contains(role),
+                  let platform = b.string("platform"), ["macos", "ios", "android", "windows", "linux"].contains(platform),
+                  let protocols = b.value("protocols")?.array, (1...8).contains(protocols.count) else { throw .shape }
+            var versions = [Int64]()
+            for item in protocols {
+                guard let version = item.safeInteger, version >= 1 else { throw .shape }
+                versions.append(version)
+            }
+            _ = try b.optionalBool("pro")
+            _ = try b.optionalBool("main_capable")
+            return .hello(Hello(
+                device: try b.required("device") { isLowerHex($0, count: 16) },
+                name: try b.required("name", textFits),
+                role: role, platform: platform,
+                app: try b.required("app") { (1...32).contains($0.unicodeScalars.count) },
+                protocols: versions,
+                computer: try b.optional("computer", isID),
+                locale: try b.optional("locale") { $0.unicodeScalars.count <= 35 }))
+        case .sync:
+            switch b.value("rev") {
+            case .null?: return .sync(rev: nil)
+            case let rev? where (rev.safeInteger ?? -1) >= 0: return .sync(rev: rev.safeInteger)
+            default: throw .shape
+            }
+        case .approvalAnswer:
+            let id = try b.required("id") { ascii($0, 1...64) { isAlphanumeric($0) || $0 == 0x2D } }
+            guard let allow = b.value("allow")?.bool else { throw .shape }
+            return .approvalAnswer(id: id, allow: allow)
+        case .taskStart:
+            guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
+            return .taskStart(TaskStart(
+                computer: try b.required("computer", isID),
+                project: try b.required("project", isID),
+                agent: agent,
+                text: try b.required("text") { (1...4000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
+                worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .runStop:
+            return .runStop(id: try b.required("id", isID))
+        case .runStopAll:
+            return .runStopAll
+        case .runFetchBranch:
+            return .runFetchBranch(id: try b.required("id", isID))
+        case .runLog:
+            let id = try b.required("id", isID)
+            var after: Int64?
+            if let value = b.value("after") {
+                guard let number = value.safeInteger, number >= 0 else { throw .shape }
+                after = number
+            }
+            if let lines = b.value("lines") {
+                guard let items = lines.array, items.count <= 200 else { throw .shape }
+                for item in items {
+                    let line = Body(item.object ?? [:])
+                    guard item.object != nil, let kind = line.string("kind"),
+                          ["text", "tool", "result", "error"].contains(kind),
+                          let text = line.string("text"), text.unicodeScalars.count <= 400 else { throw .shape }
+                }
+            }
+            _ = try b.optionalBool("more")
+            return .runLog(id: id, after: after)
+        case .economicsGet:
+            return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
+        case .pushPrefs:
+            guard let events = b.value("events")?.object else { throw .shape }
+            var prefs = [String: Bool]()
+            for (key, value) in events {
+                guard ["approval", "waiting", "run", "limit", "stuck"].contains(key), let on = value.bool else {
+                    throw .shape
+                }
+                prefs[key] = on
+            }
+            var quiet: Quiet?
+            switch b.value("quiet") {
+            case nil, .null?: quiet = nil
+            case .object(let fields)?:
+                guard let from = fields["from"]?.safeInteger, (0...23).contains(from),
+                      let to = fields["to"]?.safeInteger, (0...23).contains(to) else { throw .shape }
+                quiet = Quiet(from: from, to: to)
+            default: throw .shape
+            }
+            return .pushPrefs(events: prefs, quiet: quiet)
+        case .unpair:
+            return .unpair
+        case .pairAccept, .pairReject, .state, .patch, .reply, .economics:
+            return .notForHub(message.t)
+        }
+    }
+
+    /// `^[A-Za-z0-9._:|-]{1,128}$`
+    static func isID(_ text: String) -> Bool {
+        ascii(text, 1...128) { isAlphanumeric($0) || [0x2E, 0x5F, 0x3A, 0x7C, 0x2D].contains($0) }
+    }
+
+    private struct Body {
+        let fields: [String: JSON]
+
+        init(_ fields: [String: JSON]) {
+            self.fields = fields
+        }
+
+        func value(_ key: String) -> JSON? {
+            fields[key]
+        }
+
+        func string(_ key: String) -> String? {
+            fields[key]?.string
+        }
+
+        func required(_ key: String, _ valid: (String) -> Bool) throws(Refusal) -> String {
+            guard let text = fields[key]?.string, valid(text) else { throw .shape }
+            return text
+        }
+
+        /// Absent is fine; present must be a string that is valid (null is not).
+        func optional(_ key: String, _ valid: (String) -> Bool) throws(Refusal) -> String? {
+            guard let value = fields[key] else { return nil }
+            guard let text = value.string, valid(text) else { throw .shape }
+            return text
+        }
+
+        func optionalBool(_ key: String) throws(Refusal) -> Bool? {
+            guard let value = fields[key] else { return nil }
+            guard let flag = value.bool else { throw .shape }
+            return flag
+        }
+    }
+
+    // MARK: What the hub writes at pairing
+
+    static func newMessageID() -> String {
+        hex(Libsodium.random(16))
+    }
+
+    /// One message's bytes: the envelope in the protocol's order around `body`.
+    static func message(_ t: String, body: JSONOut, id: String = newMessageID(), re: String? = nil, at: Int64)
+        -> [UInt8] {
+        JSONOut.object([
+            ("v", .integer(1)), ("t", .string(t)), ("id", .string(id)), ("re", re.map(JSONOut.string) ?? .null),
+            ("at", .integer(at)), ("b", body),
+        ]).bytes
+    }
+
+    /// The hub's first frame after the press (direction 0, `q` 0), naming the request it answers.
+    static func pairAccept(
+        hub: String, hubName: String, computer: String, relay: String, request: String, id: String = newMessageID(),
+        at: Int64
+    ) -> [UInt8] {
+        message(MessageType.pairAccept.rawValue, body: .object([
+            ("hub", .string(hub)), ("hub_name", .string(hubName)), ("computer", .string(computer)),
+            ("protocols", .array([.integer(1)])), ("relay", .string(relay)), ("request", .string(request)),
+        ]), id: id, at: at)
+    }
+
+    enum RejectReason: String, Sendable {
+        case declined, expired, used, busy, conflict
+    }
+
+    static func pairReject(_ reason: RejectReason, id: String = newMessageID(), at: Int64) -> [UInt8] {
+        message(MessageType.pairReject.rawValue, body: .object([("reason", .string(reason.rawValue))]), id: id, at: at)
+    }
+
+    /// The answer to a message whose `t` this side does not know.
+    static func unknownReply(to messageID: String, id: String = newMessageID(), at: Int64) -> [UInt8] {
+        message(MessageType.reply.rawValue, body: .object([
+            ("ok", .bool(false)), ("error", .object([("code", .string("unknown"))])),
+        ]), id: id, re: messageID, at: at)
+    }
+
+    /// `reply {ok: false, error: {code: "expired"}}` for a command refused by `checkCommandTime`.
+    static func expiredReply(to messageID: String, id: String = newMessageID(), at: Int64) -> [UInt8] {
+        message(MessageType.reply.rawValue, body: .object([
+            ("ok", .bool(false)), ("error", .object([("code", .string("expired"))])),
+        ]), id: id, re: messageID, at: at)
+    }
+}

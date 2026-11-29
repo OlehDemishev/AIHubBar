@@ -2,6 +2,30 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-29 — Mobile protocol on the Mac
+
+The hub's side of mobile protocol v1 (the wire is in the private repository AIHubBar-mobile, `protocol/README.md`) is
+`AIHubBar/Mobile/`. Only the test vectors came here, as `AIHubBarTests/Fixtures/mobile-protocol-v1.json` (test keys only).
+
+- **libsodium itself, through swift-sodium 0.11.0's `Clibsodium`** (agreed exception to «all in Swift»): CryptoKit has no
+  BLAKE2b, XSalsa20 or `crypto_box_seal`, and calling libsodium's C functions directly (not the Swift wrapper) gives the
+  exact bytes of the phone and the vectors — `crypto_kx`, keyed BLAKE2b, XChaCha20-Poly1305, `sodium_pad`, libsodium's
+  own base64url. Pinned to an exact version like Sparkle.
+- **Warnings as errors moved into `project.yml`** (Debug, project targets). On the `xcodebuild` line the setting also
+  reached swift-sodium's Swift target, which Xcode builds with `-suppress-warnings`, and the two options conflict.
+- **What is sealed is the bytes given.** The hub writes its own messages with a small writer that keeps field order and
+  writes text as JavaScript's `JSON.stringify` (checked against the vectors' `pair.accept`); it never re-encodes what it
+  received.
+- **The replay window is a file, not a Keychain item.** `…ThisDeviceOnly` needs the data protection keychain, which an
+  ad-hoc-signed app can't use (and the app reads secrets through `/usr/bin/security` for the same reason). So:
+  `~/Library/Application Support/ClaudePult/Mobile/Replay/`, the folder excluded from Time Machine, files 0600, written
+  to a temporary file, `F_FULLFSYNC`, renamed, before a message is handed on. Each file holds this Mac's
+  `IOPlatformUUID`; a copy on another Mac (Migration Assistant) or an unreadable file is «lost», and a lost window
+  means unpair. The session keys and the next counter to send will be stored the same way with the pairing.
+- **Bodies are checked by the side that receives them.** The hub checks the bodies the phone sends (`hello`, `sync`, the
+  commands, `run.log`, `economics.get`, `push.prefs`) against the schema; the bodies only the hub sends are the phone's
+  to check. A phone that sends one of those is ignored.
+
 ## 2026-11-27 — AI Hub Bar as an MCP server: read-only, over stdio, from files
 
 Taken from a classmate's wish «управлять самим AIHubBar через MCP» (Oleh, 2026-11-27: «Да, начинай»), cut down to asking, not managing.
