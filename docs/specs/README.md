@@ -22,6 +22,6 @@ are in each spec and in the journal: `docs/STATUS.md`, older months in `docs/sta
 | [SPEC-refactor.md](SPEC-refactor.md) | refactoring audit and plan | done (stages 0–8) |
 | [SPEC-windows.md](SPEC-windows.md) | Windows version (`desktop/`, Tauri 2) | resumed 2026-11-17 after stages 1–3 main parts; §11 maps every Mac feature; developed on a Windows PC (`desktop/WINDOWS-DEV.md`) |
 | [SPEC-linux.md](SPEC-linux.md) | Linux version (same code as Windows) | resumed with Windows |
+| [SPEC-remote-tasks.md](SPEC-remote-tasks.md) | Tasks on other computers: background runs over SSH, the project brought there (GitHub, else the hub), the order given in Claude through MCP, the iPhone and iPad as controllers | plan agreed 2026-11-29; stage 1 next |
 
 A new spec goes here as `SPEC-<topic>.md` with a row in this table; update the row when its state changes.
-- [SPEC-remote-tasks.md](SPEC-remote-tasks.md) — tasks on other computers: background runs over SSH, the project brought there, the order given in Claude (agreed 2026-11-29)
