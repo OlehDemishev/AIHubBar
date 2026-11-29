@@ -186,13 +186,33 @@ struct SessionsView: View {
     private var waitingIDs: [String] { rows.filter { $0.state == .waiting }.map(\.id) }
 
     /// There while a computer is added (or one still shows a session): nothing changes for one Mac alone.
-    private var showsRemoteSection: Bool { settings.remoteMachines.contains(where: \.isOn) || !remoteRows.isEmpty }
+    private var showsRemoteSection: Bool {
+        settings.remoteMachines.contains(where: \.isOn) || !remoteRows.isEmpty || remote.runs.values.contains { !$0.isEmpty }
+    }
 
-    /// The computers with sessions, in Settings' order, each with its rows.
-    private var remoteGroups: [(machine: RemoteMachine?, id: String, rows: [SessionRow])] {
-        let byID = Dictionary(grouping: remoteRows) { $0.machineID ?? "" }
-        let known = settings.remoteMachines.compactMap { machine in byID[machine.id].map { (Optional(machine), machine.id, $0) } }
-        let others = byID.keys.filter { id in !settings.remoteMachines.contains { $0.id == id } }.sorted().map { (RemoteMachine?.none, $0, byID[$0] ?? []) }
+    /// Background tasks on the other computers: running ones first, then by when they started, newest on top.
+    private func remoteRuns(_ machineID: String) -> [RemoteSnapshot.Run] {
+        (remote.runs[machineID] ?? []).sorted {
+            if ($0.state == .running) != ($1.state == .running) { return $0.state == .running }
+            return ($0.started ?? .distantPast) > ($1.started ?? .distantPast)
+        }
+    }
+
+    private var remoteItemCount: Int { remoteRows.count + remote.runs.values.reduce(0) { $0 + $1.count } }
+
+    /// The computers with sessions or background tasks, in Settings' order, each with its rows and tasks.
+    private var remoteGroups: [(machine: RemoteMachine?, id: String, rows: [SessionRow], runs: [RemoteSnapshot.Run])] {
+        // A background task's own session (its hook fires there too, under the run's id) is the task's row, not a second one.
+        let runIDs = Set(remote.runs.flatMap { machine, runs in runs.map { machine + "/" + $0.id } })
+        let sessions = remoteRows.filter { !runIDs.contains(($0.machineID ?? "") + "/" + $0.id) }
+        let byID = Dictionary(grouping: sessions) { $0.machineID ?? "" }
+        let ids = Set(byID.keys).union(remote.runs.filter { !$0.value.isEmpty }.keys)
+        let known = settings.remoteMachines.filter { ids.contains($0.id) }.map { machine in
+            (Optional(machine), machine.id, byID[machine.id] ?? [], remoteRuns(machine.id))
+        }
+        let others = ids.filter { id in !settings.remoteMachines.contains { $0.id == id } }.sorted().map {
+            (RemoteMachine?.none, $0, byID[$0] ?? [], remoteRuns($0))
+        }
         return known + others
     }
 
@@ -208,8 +228,8 @@ struct SessionsView: View {
                             .rotationEffect(.degrees(remoteCollapsed ? 0 : 90))
                             .flipsForRightToLeftLayoutDirection(true)
                         Text("На других компьютерах")
-                        if remoteCollapsed, !remoteRows.isEmpty {
-                            Text(verbatim: "\(remoteRows.count)").monospacedDigit()
+                        if remoteCollapsed, remoteItemCount > 0 {
+                            Text(verbatim: "\(remoteItemCount)").monospacedDigit()
                         }
                     }
                     .scaledFont(.caption, weight: .medium)
@@ -229,7 +249,7 @@ struct SessionsView: View {
             .padding(.top, 6)
             .padding(.bottom, 2)
             if !remoteCollapsed {
-                if remoteRows.isEmpty {
+                if remoteItemCount == 0 {
                     Text("Сессий на других компьютерах сейчас нет.")
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
@@ -241,7 +261,7 @@ struct SessionsView: View {
                         HStack(spacing: 5) {
                             Circle().fill(MachineColor.color(for: group.id, in: settings.remoteMachines)).frame(width: 7, height: 7)
                             Text(verbatim: group.machine.map { $0.name.isEmpty ? $0.host : $0.name } ?? group.rows.first?.machine ?? "")
-                            Text(verbatim: "· \(group.rows.count)").monospacedDigit()
+                            Text(verbatim: "· \(group.rows.count + group.runs.count)").monospacedDigit()
                         }
                         .scaledFont(.caption2)
                         .foregroundStyle(.secondary)
@@ -252,9 +272,95 @@ struct SessionsView: View {
                         SessionRowView(row: row, waitingRows: waitingIDs,
                                        machineColor: MachineColor.color(for: group.id, in: settings.remoteMachines))
                     }
+                    ForEach(group.runs) { run in
+                        RemoteRunRow(run: run, computer: group.machine.map { $0.name.isEmpty ? $0.host : $0.name } ?? "",
+                                     color: MachineColor.color(for: group.id, in: settings.remoteMachines)) {
+                            remote.stopRun(run.id, machineID: group.id)
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+/// A background task on another computer (SPEC-remote-tasks stage 1): what it was asked, where, how it went.
+private struct RemoteRunRow: View {
+    let run: RemoteSnapshot.Run
+    let computer: String
+    let color: Color
+    var stop: () -> Void
+    @State private var isHovered = false
+    @State private var confirmingStop = false
+
+    private var symbol: (name: String, color: Color, title: String) {
+        switch run.state {
+        case .running: ("moon.zzz.fill", Session.State.running.color, String(localized: "в фоне"))
+        case .succeeded: ("checkmark.circle.fill", Session.State.done.color, String(localized: "готово"))
+        case .failed: ("xmark.circle.fill", Session.State.error.color, String(localized: "ошибка"))
+        case .stopped: ("stop.circle.fill", .secondary, String(localized: "остановлено"))
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol.name)
+                    .foregroundStyle(symbol.color)
+                    .frame(width: 14)
+                    .accessibilityLabel(symbol.title)
+                    .help(symbol.title)
+                Text(verbatim: run.project).fontWeight(.medium).lineLimit(1).layoutPriority(1)
+                Label(computer, systemImage: "network")
+                    .scaledFont(.callout)
+                    .foregroundStyle(color)
+                    .lineLimit(1)
+                    .frame(maxWidth: 96, alignment: .leading)
+                    .fixedSize(horizontal: true, vertical: false)
+                if let task = run.task {
+                    Text(verbatim: task).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                }
+                Spacer(minLength: 4)
+                if run.state == .running, isHovered || confirmingStop {
+                    Button(confirmingStop ? String(localized: "Остановить?") : String(localized: "Остановить")) {
+                        if confirmingStop {
+                            confirmingStop = false
+                            stop()
+                        } else {
+                            confirmingStop = true
+                        }
+                    }
+                    .controlSize(.small)
+                    .scaledFont(.caption)
+                } else if let started = run.started {
+                    Text(RelativeTime.ago(run.finished ?? started)).scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            if run.state != .running, let summary = run.summary, !summary.isEmpty {
+                Text(verbatim: summary)
+                    .scaledFont(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .padding(.leading, 20)
+            }
+        }
+        .padding(.horizontal, 8)
+        .densityPadding(4)
+        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(isHovered ? 0.06 : 0)))
+        .overlay(alignment: .leading) { Capsule().fill(color).frame(width: 3).padding(.vertical, 3) }
+        .contentShape(Rectangle())
+        .onHover { isHovered = $0; if !$0 { confirmingStop = false } }
+        .contextMenu {
+            if run.state == .running { Button("Остановить", action: stop) }
+            if let summary = run.summary, !summary.isEmpty {
+                Button("Скопировать итог") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(summary, forType: .string)
+                }
+            }
+        }
+        .help([run.task, run.branch.map { String(localized: "ветка \($0)") }, run.cost.map { "≈ \(ModelPriceRow.money($0))" }]
+            .compactMap { $0 }.joined(separator: " · "))
     }
 }
 

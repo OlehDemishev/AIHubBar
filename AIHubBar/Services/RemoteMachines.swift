@@ -34,6 +34,11 @@ final class RemoteMachines {
     private(set) var links: [String: Link] = [:]
     /// Where an agent can be started on each connected computer, and which agents, from its helper's last line.
     private(set) var places: [String: (projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)] = [:]
+    /// Background tasks on each computer (SPEC-remote-tasks stage 1), from its helper's last line.
+    private(set) var runs: [String: [RemoteSnapshot.Run]] = [:]
+    @ObservationIgnored private var runStates: [String: RemoteSnapshot.Run.State] = [:]
+    /// Runs already announced, kept across launches (the last 300): a restart doesn't announce them again.
+    @ObservationIgnored private var announcedRuns: [String] = UserDefaults.standard.stringArray(forKey: "remoteRunsAnnounced") ?? []
     private(set) var setup: [String: SetupResult] = [:]
     private(set) var settingUp: Set<String> = []
 
@@ -125,6 +130,8 @@ final class RemoteMachines {
         if places[id]?.projects != snapshot.projects || places[id]?.agents != snapshot.agents {
             places[id] = (snapshot.projects, snapshot.agents)
         }
+        if runs[id] != snapshot.runs { runs[id] = snapshot.runs }
+        announce(snapshot.runs, machineID: id)
         guard snapshots[id] != snapshot else { return }
         snapshots[id] = snapshot
         publish()
@@ -160,6 +167,7 @@ final class RemoteMachines {
         retries.removeValue(forKey: id)?.cancel()
         snapshots[id] = nil
         places[id] = nil
+        runs[id] = nil
         started[id] = nil
     }
 
@@ -224,6 +232,36 @@ final class RemoteMachines {
         let arguments = machine.sshArguments(remote: SSHCommand.helper(token.map { "uninstall --key \($0)" } ?? "uninstall"))
         let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30))
         AppLog.info("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
+    }
+
+    /// Once per run: seen running and now over, or found over within ten minutes (AI Hub Bar started meanwhile).
+    private func announce(_ list: [RemoteSnapshot.Run], machineID: String) {
+        guard let machine = machine(machineID) else { return }
+        for run in list {
+            let key = machineID + "/" + run.id
+            let before = runStates[key]
+            runStates[key] = run.state
+            guard run.state != .running, !announcedRuns.contains(key) else { continue }
+            let recent = run.finished.map { Date.now.timeIntervalSince($0) < 600 } ?? false
+            guard before == .running || (before == nil && recent) else { continue }
+            announcedRuns = Array((announcedRuns + [key]).suffix(300))
+            UserDefaults.standard.set(announcedRuns, forKey: "remoteRunsAnnounced")
+            let message = RemoteRunMessage(run: run, computer: machine.name.isEmpty ? machine.host : machine.name)
+            Notifier.post(id: "run-remote-\(run.id)", title: message.title, body: message.body)
+            Telegram.notify(.backgroundResults, html: message.telegramHTML, settings: settings)
+        }
+    }
+
+    /// «Остановить» on a computer's background task.
+    func stopRun(_ runID: String, machineID: String) {
+        guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("stop \(runID)"))
+        Task {
+            let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(20))
+            if result?.exitCode != 0 {
+                AppLog.error("Stopping run \(runID) on \(machine.host): \(result.map { SSHCommand.reason(stderr: $0.stderrText, exitCode: $0.exitCode) } ?? "no answer")")
+            }
+        }
     }
 
     private func decide(machineID: String, requestID: String, allow: Bool) {
@@ -356,5 +394,23 @@ final class RemoteStream: @unchecked Sendable {
             if buffer.count > 4_000_000 { buffer.removeAll() }
             return lines
         }
+    }
+}
+
+/// What a finished background task on another computer says: in a notification and in Telegram.
+struct RemoteRunMessage: Equatable {
+    var title: String
+    var body: String
+    var telegramHTML: String
+
+    init(run: RemoteSnapshot.Run, computer: String) {
+        title = switch run.state {
+        case .succeeded: String(localized: "Готово на «\(computer)»: \(run.project)")
+        case .stopped: String(localized: "Остановлено на «\(computer)»: \(run.project)")
+        case .failed, .running: String(localized: "Ошибка на «\(computer)»: \(run.project)")
+        }
+        body = [run.summary, run.task].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
+        let lines = ["<b>\(RunMessage.escape(title))</b>", run.task.map { "<i>\(RunMessage.escape($0))</i>" }, run.summary.map(RunMessage.escape)]
+        telegramHTML = lines.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 }
