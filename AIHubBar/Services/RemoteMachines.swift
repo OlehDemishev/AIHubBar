@@ -252,6 +252,38 @@ final class RemoteMachines {
         }
     }
 
+    /// Sends a background task to a computer (SPEC-remote-tasks stage 1): `claude -p` there with this Mac's background
+    /// rules. The run's id is also its session id, so the session its hook writes folds into the run's row.
+    /// Nil once it is on its way, else why not, in the person's words.
+    func startRun(machineID: String, folder: String, task: String) async -> String? {
+        guard let machine = machine(machineID) else { return String(localized: "Этого компьютера больше нет в списке.") }
+        let id = UUID().uuidString.lowercased()
+        let payload = (try? JSONSerialization.data(withJSONObject: ["args": BackgroundPermissions.arguments(prompt: task, sessionID: id)])) ?? Data()
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("run \(id) \(SSHCommand.quote(folder)) claude"))
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(60))
+            let failure = Self.runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+            if let failure { AppLog.error("Background task on \(machine.host) did not start: \(failure)") } else { AppLog.info("Background task \(id) sent to \(machine.host)") }
+            return failure
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    /// The helper's answer to `run`: nil when it started.
+    nonisolated static func runFailure(exitCode: Int32, stdout: String, stderr: String) -> String? {
+        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        if exitCode == 0, object?["ok"] as? Bool == true { return nil }
+        if let error = object?["error"] as? String {
+            if error == "claude not found" { return String(localized: "Claude Code на том компьютере не найден.") }
+            if error.hasPrefix("claude broken") { return String(localized: "Claude Code на том компьютере установлен не полностью: «Проверить снова» в Настройках покажет, как поправить.") }
+            return String(localized: "Задача не запустилась: \(error)")
+        }
+        if SSHCommand.isMissingHelper(stderr: stderr) { return String(localized: "Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.") }
+        return SSHCommand.reason(stderr: stderr, exitCode: exitCode)
+    }
+
     /// «Остановить» on a computer's background task.
     func stopRun(_ runID: String, machineID: String) {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }

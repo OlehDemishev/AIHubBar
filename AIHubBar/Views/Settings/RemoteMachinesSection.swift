@@ -81,6 +81,11 @@ struct RemoteMachinesSection: View {
                 if link != .connected, machine.isOn {
                     Button("Подключиться снова") { remote.reconnect(machine) }
                 }
+                if link == .connected, let allowed = remote.places[machine.id]?.agents.background {
+                    // Once allowed it stays here: a token that stopped working (revoked, expired) is replaced the same way.
+                    Button(allowed ? "Обновить вход для фоновых задач…" : "Разрешить фоновые задачи…") { SessionActions.allowBackground(on: machine) }
+                        .help(String(localized: "Откроет Терминал на том компьютере: claude setup-token и вход в браузере там, затем вставьте показанный токен. Он хранится только на том компьютере."))
+                }
                 if machine.usesAppKey {
                     // AI Hub Bar's key there runs only the helper: setting up again goes through the login in Terminal.
                     Button("Настроить заново…") { wizard = WizardTarget(editing: machine) }

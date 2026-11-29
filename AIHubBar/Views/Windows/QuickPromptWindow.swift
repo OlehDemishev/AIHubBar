@@ -11,6 +11,12 @@ struct QuickPromptWindow: View {
     @Environment(LaunchController.self) private var launcher
     @Environment(AppRequests.self) private var requests
     @Environment(QuickPromptController.self) private var quickPrompt
+    @Environment(RemoteMachines.self) private var remote
+    /// Where it runs: "" — this Mac, else a computer's id (SPEC-remote-tasks stage 1: a background task there).
+    @State private var computer = ""
+    @State private var remoteFolder: String?
+    @State private var remoteFailure: String?
+    @State private var sendingRemote = false
     @State private var text = ""
     @State private var projectPath: String?
     @State private var agent: AgentKind = .claudeCode
@@ -27,8 +33,18 @@ struct QuickPromptWindow: View {
     private var agents: [AgentKind] { QuickPrompt.agents(installed: Set(services.agents.keys)) }
     private var isLaunching: Bool { sentPath.map(launcher.working.contains) ?? false }
     private var canSend: Bool {
-        QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !launcher.working.contains(projectPath ?? "")
+        if let place {
+            return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && remoteFolder != nil && place.agents.background && !sendingRemote
+        }
+        return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !launcher.working.contains(projectPath ?? "")
     }
+
+    /// The chosen computer, when it is not this Mac.
+    private var place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)? {
+        computer.isEmpty ? nil : remote.startable.first { $0.machine.id == computer && $0.agents.claude }
+    }
+
+    private func name(_ machine: RemoteMachine) -> String { machine.name.isEmpty ? machine.host : machine.name }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -91,6 +107,28 @@ struct QuickPromptWindow: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            if !remote.startable.filter({ $0.agents.claude }).isEmpty {
+                Picker("Где выполнить", selection: $computer) {
+                    Text("Этот Mac").tag("")
+                    ForEach(remote.startable.filter { $0.agents.claude }, id: \.machine.id) { Text(verbatim: name($0.machine)).tag($0.machine.id) }
+                }
+                .help(String(localized: "Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"))
+            }
+            if let place {
+                Picker("Проект", selection: $remoteFolder) {
+                    ForEach(place.projects, id: \.path) { Text(verbatim: $0.name).tag(Optional($0.path)) }
+                }
+                if !place.agents.background {
+                    HStack(spacing: 8) {
+                        Label("На «\(name(place.machine))» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", systemImage: "key")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Разрешить…") { SessionActions.allowBackground(on: place.machine) }
+                            .controlSize(.small)
+                    }
+                }
+            } else {
             HStack(spacing: 10) {
                 Picker("Проект", selection: $projectPath) {
                     ForEach(store.projects) { Text($0.name).tag(Optional($0.path)) }
@@ -101,7 +139,8 @@ struct QuickPromptWindow: View {
                 }
                 .fixedSize()
             }
-            if agent == .claudeCode, mode == .background, launcher.canLaunchBoth {
+            }
+            if place == nil, agent == .claudeCode, mode == .background, launcher.canLaunchBoth {
                 HStack(spacing: 6) {
                     Toggle("И в Codex — сравнить", isOn: $alsoCodex)
                         .toggleStyle(.checkbox)
@@ -110,6 +149,9 @@ struct QuickPromptWindow: View {
                 }
             }
             HStack(spacing: 8) {
+                if let place {
+                    Text("Claude Code в фоне на «\(name(place.machine))»").font(.callout).foregroundStyle(.secondary)
+                } else {
                 Picker("Где запустить", selection: $mode) {
                     ForEach(QuickPrompt.modes(for: agent), id: \.self) { Text($0.title).tag($0) }
                 }
@@ -120,7 +162,8 @@ struct QuickPromptWindow: View {
                     : agent == .codex
                     ? String(localized: "Фон — codex exec без окна, пишет только в папке проекта, итог уведомлением; Терминал — задача в буфере обмена, вставьте ⌘V")
                     : String(localized: "Другие агенты — только в Терминале: задача в буфере обмена, вставьте ⌘V"))
-                if isLaunching { ProgressView().controlSize(.small) }
+                }
+                if isLaunching || sendingRemote { ProgressView().controlSize(.small) }
                 Spacer()
                 Button("Отмена") { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -149,6 +192,12 @@ struct QuickPromptWindow: View {
         .onChange(of: agent) {
             mode = QuickPrompt.mode(for: agent, last: mode, preferred: settings.defaultLaunchMode)
         }
+        .onChange(of: computer) {
+            remoteFailure = nil
+            // The same project there when it has one by that name, else the newest.
+            let local = project?.name
+            remoteFolder = place.flatMap { place in place.projects.first { $0.name == local }?.path ?? place.projects.first?.path }
+        }
         .onChange(of: isLaunching) {
             if !isLaunching { closeIfLaunched() }
         }
@@ -162,7 +211,9 @@ struct QuickPromptWindow: View {
 
     /// How the request went, and the launcher's questions («Запустить всё равно», the limit).
     @ViewBuilder private var answer: some View {
-        if let path = sentPath, !isLaunching, let message = launcher.messages[path], let project {
+        if let remoteFailure {
+            messageLabel(LaunchController.Message(text: remoteFailure, isError: true))
+        } else if let path = sentPath, !isLaunching, let message = launcher.messages[path], let project {
             VStack(alignment: .leading, spacing: 6) {
                 messageLabel(message)
                 HStack(spacing: 6) {
@@ -209,6 +260,18 @@ struct QuickPromptWindow: View {
     }
 
     private func send() {
+        if let place, let folder = remoteFolder {
+            guard canSend else { return }
+            let task = QuickPrompt.task(text, files: [])
+            sendingRemote = true
+            remoteFailure = nil
+            Task {
+                let failure = await remote.startRun(machineID: place.machine.id, folder: folder, task: task)
+                sendingRemote = false
+                if let failure { remoteFailure = failure } else { dismiss() }
+            }
+            return
+        }
         guard canSend, let project else { return }
         let task = QuickPrompt.task(text, files: files)
         quickPrompt.send(task, project: project, agent: agent, mode: mode, alsoCodex: alsoCodex)

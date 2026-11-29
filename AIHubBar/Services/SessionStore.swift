@@ -380,6 +380,39 @@ enum SessionActions {
         }
     }
 
+    /// The shell line behind «Разрешить фоновые задачи»: `claude setup-token` exits with an error even after it showed
+    /// the token, so the paste is asked for whatever its exit code. A long token can come pasted over several lines (the
+    /// way Claude wrapped it): the lines that arrive within a second are joined.
+    nonisolated static func allowBackgroundScript() -> String {
+        // In single quotes for the shell there: a straight quote in a translation would end them.
+        func note(_ text: String) -> String { "'" + text.replacingOccurrences(of: "'", with: "’") + "'" }
+        let ask = note(String(localized: "AI Hub Bar: скопируйте токен, который показал Claude, вставьте его сюда и нажмите Enter. Он останется только на этом компьютере."))
+        let done = note(String(localized: "Готово: фоновые задачи на этом компьютере разрешены. Окно можно закрыть."))
+        let failed = note(String(localized: "Токен не подошёл: нажмите «Разрешить фоновые задачи…» ещё раз."))
+        // Claude's screen leaves Terminal in bracketed paste: a paste would come as ESC[200~…ESC[201~. It is switched off,
+        // and the markers are dropped from what was read all the same. The paste stays visible — the token is on that
+        // screen already, and with hidden input people paste again and again: only the first copy is kept.
+        return "claude setup-token; printf '\\033[?2004l'; echo; echo \(ask); IFS= read -r token; "
+            + "while IFS= read -r -t 1 more; do token=\"$token$more\"; done; "
+            + "if printf '%s\\n' \"$token\" | tr -d ' \\r\\033' | sed -e 's/\\[20[01]~//g' -e 's/\\(.\\)sk-ant-.*/\\1/' "
+            + "| python3 ~/\(RemoteScript.helperPath) save-token >/dev/null; "
+            + "then echo; echo \(done); else echo; echo \(failed); fi"
+    }
+
+    /// «Разрешить фоновые задачи»: Terminal on that computer runs `claude setup-token` (the sign-in in that Mac's browser)
+    /// and asks the person to paste the token it shows; the helper keeps it there only (`save-token`). This Mac never
+    /// sees it.
+    static func allowBackground(on machine: RemoteMachine) {
+        let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: "", run: allowBackgroundScript())
+        Task {
+            do {
+                try await TerminalLauncher.run(commandLine)
+            } catch {
+                AppLog.error("Allow background on \(machine.name): \(error.localizedDescription)")
+            }
+        }
+    }
+
     /// A new agent on another computer: Terminal opens `ssh -t` in the folder and starts it in the person's login
     /// shell there, so it is found on the PATH their own Terminal has.
     static func startRemotely(on machine: RemoteMachine, folder: String, agent: String) {
