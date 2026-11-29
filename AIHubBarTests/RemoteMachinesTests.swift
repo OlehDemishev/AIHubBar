@@ -622,6 +622,7 @@ extension RemoteScriptTests {
         }
         let done = try #require(finished)
         #expect(done.state == .succeeded && done.summary == "done: fix it" && done.cost == 0.12 && done.branch == "aihubbar/run1abcd")
+        #expect(done.task == "fix it" && done.project == "app")
         let log = try await h.python([RemoteScript.helperPath, "run-log", "run1abcd", "0"], environment: env)
         #expect(log.stdoutText.contains("token seen") && log.stdoutText.contains("done: fix it"), "the token reaches the run, the log comes back")
 
@@ -642,5 +643,20 @@ extension RemoteScriptTests {
         _ = try await h.helper(["uninstall"])
         #expect(!FileManager.default.fileExists(atPath: token.path))
         #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "remote-runs").path))
+    }
+
+    @Test func aFinishedRemoteTaskIsToldOnceInWords() throws {
+        let line = #"{"format": 9, "sessions": [], "runs": [{"id": "r1", "folder": "/Users/o/Projects/MeisterHub", "state": "succeeded", "started": 1795920000, "finished": 1795920100, "summary": "Fixed the <b>layout</b> & tests", "task": "fix the\nlayout", "cost": 0.3, "log_size": 10}, {"id": "bad id", "folder": "/x", "state": "running"}, {"id": "r2", "folder": "/y", "state": "weird"}]}"#
+        let runs = try #require(RemoteSnapshot.parse(line: Data(line.utf8))).runs
+        #expect(runs.map(\.id) == ["r1", "r2"], "an id of another shape is dropped")
+        #expect(runs[0].task == "fix the layout" && runs[0].project == "MeisterHub")
+        #expect(runs[1].state == .failed, "an unknown state reads as failed")
+        let message = RemoteRunMessage(run: runs[0], computer: "MacBook Air")
+        #expect(message.title == "Готово на «MacBook Air»: MeisterHub")
+        #expect(message.body == "Fixed the <b>layout</b> & tests")
+        #expect(message.telegramHTML.contains("Fixed the &lt;b&gt;layout&lt;/b&gt; &amp; tests"), "the agent's words are escaped for Telegram")
+        var stopped = runs[0]
+        stopped.state = .stopped
+        #expect(RemoteRunMessage(run: stopped, computer: "Air").title == "Остановлено на «Air»: MeisterHub")
     }
 }

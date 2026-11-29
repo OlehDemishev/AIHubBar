@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 8
+    static let format = 9
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -44,7 +44,7 @@ enum RemoteScript {
     #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 8
+    FORMAT = 9
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log"}
@@ -730,7 +730,9 @@ enum RemoteScript {
             reply({"error": ("claude broken: " + broken) if broken else "claude not found"})
             return 2
         os.makedirs(runs_dir(), exist_ok=True)
-        record = {"id": run_id, "folder": folder, "started": time.time(), "agent": agent, "state": "running"}
+        prompt = args[args.index("-p") + 1] if args.index("-p") + 1 < len(args) else ""
+        record = {"id": run_id, "folder": folder, "started": time.time(), "agent": agent, "state": "running",
+                  "task": " ".join(prompt.split())[:200]}
         workdir = folder
         # In a repository the run works in a worktree and a branch of its own; the other Mac fetches the branch.
         if git(["rev-parse", "--is-inside-work-tree"], folder, 10) is not None:
@@ -807,7 +809,7 @@ enum RemoteScript {
                     pass
             if record.get("state") != "running" and now - float(record.get("finished") or now) > 86400:
                 continue
-            entry = {key: record.get(key) for key in ("id", "folder", "branch", "started", "finished", "state", "summary", "cost", "agent")}
+            entry = {key: record.get(key) for key in ("id", "folder", "branch", "started", "finished", "state", "summary", "cost", "agent", "task")}
             try:
                 entry["log_size"] = os.path.getsize(log)
             except Exception:

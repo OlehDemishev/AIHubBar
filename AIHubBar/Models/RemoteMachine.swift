@@ -202,8 +202,11 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         var summary: String?
         var cost: Double?
         var logSize: Int
+        /// What it was asked, as the helper kept it (format 9; one line, 200 characters at most). Untrusted text.
+        var task: String?
+        var project: String { (folder as NSString).lastPathComponent }
 
-        private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, logSize = "log_size" }
+        private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, task, logSize = "log_size" }
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -219,6 +222,8 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             summary = (try? c.decodeIfPresent(String.self, forKey: .summary)).flatMap { $0 }.map { String($0.prefix(400)) }
             cost = (try? c.decodeIfPresent(Double.self, forKey: .cost)).flatMap { $0 }
             logSize = max(0, (try? c.decodeIfPresent(Int.self, forKey: .logSize)).flatMap { $0 } ?? 0)
+            task = (try? c.decodeIfPresent(String.self, forKey: .task)).flatMap { $0 }
+                .map { String($0.split(whereSeparator: \.isNewline).joined(separator: " ").prefix(200)) }
         }
     }
 
