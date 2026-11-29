@@ -169,8 +169,36 @@ enum RemoteScript {
         sys.stdout.flush()
 
 
+    # Where Claude Code's command usually lives: ssh's own PATH is short (/usr/bin:/bin) and has none of them.
+    # AIHUBBAR_CLAUDE_DIRS (colon-separated) replaces the list in the app's tests.
+    CLAUDE_DIRS = os.environ.get("AIHUBBAR_CLAUDE_DIRS", "~/.local/bin:/opt/homebrew/bin:/usr/local/bin:~/.claude/local:~/.npm-global/bin:~/.bun/bin").split(":")
+
+
+    def find_claude():
+        """(a runnable claude, a claude that is there but can't run). A file left by a broken install counts as broken."""
+        found = shutil.which("claude")
+        if found:
+            return found, None
+        broken = None
+        for folder in CLAUDE_DIRS:
+            path = os.path.join(os.path.expanduser(folder), "claude")
+            if not os.path.lexists(path):
+                continue
+            real = os.path.realpath(path)
+            if os.path.isfile(real) and os.access(real, os.X_OK) and os.path.getsize(real) > 4096:
+                return path, None
+            broken = broken or path
+        return None, broken
+
+
     def has_claude():
-        return bool(shutil.which("claude") or os.path.exists(os.path.expanduser("~/.claude")))
+        found, broken = find_claude()
+        # Installed somewhere not looked at (nvm, a custom prefix): its settings folder still says it is used here.
+        return bool(found) or (broken is None and os.path.exists(os.path.expanduser("~/.claude")))
+
+
+    def claude_broken():
+        return find_claude()[1]
 
 
     def key_token(line):
@@ -226,7 +254,7 @@ enum RemoteScript {
         """Called by the bootstrap AI Hub Bar sends. A computer with its own AI Hub Bar keeps its own hook."""
         p = paths()
         result = {"format": FORMAT, "system": platform.system(), "host": platform.node(), "hook": "kept",
-                  "claude": has_claude()}
+                  "claude": has_claude(), "claude_broken": claude_broken()}
         try:
             if payload.get("key"):
                 result["key"] = add_key(payload["key"])
@@ -375,7 +403,7 @@ enum RemoteScript {
 
 
     def check():
-        reply({"format": FORMAT, "system": platform.system(), "host": platform.node(), "claude": has_claude(),
+        reply({"format": FORMAT, "system": platform.system(), "host": platform.node(), "claude": has_claude(), "claude_broken": claude_broken(),
                "python": platform.python_version()})
         return 0
 

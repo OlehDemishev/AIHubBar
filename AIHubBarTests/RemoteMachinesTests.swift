@@ -156,6 +156,11 @@ struct RemoteScriptTests {
             return try #require(try JSONSerialization.jsonObject(with: Data(result.stdoutText.utf8)) as? [String: Any])
         }
 
+        func check(environment: [String: String]) async throws -> [String: Any] {
+            let result = try await python([RemoteScript.helperPath, "check"], environment: environment)
+            return try #require(try JSONSerialization.jsonObject(with: Data(result.stdoutText.utf8)) as? [String: Any])
+        }
+
         func readSettings() throws -> [String: Any] {
             try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: settings)) as? [String: Any])
         }
@@ -345,5 +350,30 @@ extension RemoteScriptTests {
             let result = try await h.gate(refused)
             #expect(result.exitCode == 3, "\(refused)")
         }
+    }
+
+    @Test func aClaudeThatCannotRunIsNotFound() async throws {
+        let h = try Harness()
+        _ = try await h.install()
+        let bin = h.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let env = ["PATH": "/usr/bin:/bin", "AIHUBBAR_CLAUDE_DIRS": "~/.local/bin"]
+        // What a broken npm install leaves: a small file without the right to run.
+        try Data(repeating: 65, count: 500).write(to: bin.appending(path: "claude"))
+        try FileManager.default.createDirectory(at: h.home.appending(path: ".claude"), withIntermediateDirectories: true)
+        var reply = try await h.check(environment: env)
+        #expect(reply["claude"] as? Bool == false, "the settings folder doesn't count when the command is there and broken")
+        #expect((reply["claude_broken"] as? String)?.hasSuffix("/.local/bin/claude") == true)
+        // A real one: big enough and runnable.
+        try Data(repeating: 65, count: 8192).write(to: bin.appending(path: "claude"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        reply = try await h.check(environment: env)
+        #expect(reply["claude"] as? Bool == true)
+        #expect(reply["claude_broken"] is NSNull)
+        // None at all, but the settings folder: used here, installed somewhere not looked at.
+        try FileManager.default.removeItem(at: bin.appending(path: "claude"))
+        reply = try await h.check(environment: env)
+        #expect(reply["claude"] as? Bool == true && reply["claude_broken"] is NSNull)
+        #expect(RemoteReply.parse(#"{"format": 2, "claude": false, "claude_broken": "/opt/homebrew/bin/claude"}"#)?.claudeBroken == "/opt/homebrew/bin/claude")
     }
 }

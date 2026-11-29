@@ -120,7 +120,14 @@ struct RemoteReply: Decodable, Equatable {
     var format: Int?
     var system: String?
     var claude: Bool?
+    /// Claude Code's command is there but can't run (a broken install); its path.
+    var claudeBroken: String?
     var error: String?
+
+    enum CodingKeys: String, CodingKey {
+        case format, system, claude, error
+        case claudeBroken = "claude_broken"
+    }
 
     static func parse(_ stdout: String) -> RemoteReply? {
         let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
