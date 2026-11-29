@@ -23,6 +23,10 @@ struct QuickPromptWindow: View {
     @State private var uncommitted = false
     /// Projects already brought there in this window: this Mac's folder → the folder there.
     @State private var brought: [String: String] = [:]
+    /// What the project there needs before work (part 3b), the step being installed, why the last one failed.
+    @State private var needs: ProjectNeeds?
+    @State private var installing: String?
+    @State private var installFailure: String?
 
     /// A project there, or one of this Mac's to bring there first (SPEC-remote-tasks stage 2).
     private enum RemoteTarget: Hashable {
@@ -45,7 +49,7 @@ struct QuickPromptWindow: View {
     private var agents: [AgentKind] { QuickPrompt.agents(installed: Set(services.agents.keys)) }
     private var isLaunching: Bool { sentPath.map(launcher.working.contains) ?? false }
     private var isBringing: Bool {
-        if place != nil, case .bring? = remoteTarget { return true }
+        if place != nil, case let .bring(path)? = remoteTarget, brought[path] == nil { return true }
         return false
     }
 
@@ -62,6 +66,30 @@ struct QuickPromptWindow: View {
     }
 
     private func name(_ machine: RemoteMachine) -> String { machine.name.isEmpty ? machine.host : machine.name }
+
+    /// The project's folder on the chosen computer, when it is there (brought already counts).
+    private var folderThere: String? {
+        switch remoteTarget {
+        case let .there(path)?: path
+        case let .bring(path)?: brought[path]
+        case nil: nil
+        }
+    }
+
+    private func install(on machine: RemoteMachine, folder: String, steps: [ProjectNeeds.Step]) {
+        installFailure = nil
+        Task {
+            for step in steps where step.toolFound {
+                installing = step.key
+                if let failure = await remote.prepare(machineID: machine.id, folder: folder, step: step) {
+                    installFailure = failure
+                    break
+                }
+            }
+            installing = nil
+            needs = await remote.needs(machineID: machine.id, folder: folder)
+        }
+    }
 
     /// This Mac's projects the computer has no project of that name for.
     private func missing(on place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> [Project] {
@@ -158,6 +186,11 @@ struct QuickPromptWindow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .task(id: path) { uncommitted = await RemoteMachines.hasUncommittedChanges(path) }
                 }
+                if let folder = folderThere, let needs, !needs.isEmpty {
+                    RemoteNeedsSection(needs: needs, computer: name(place.machine), installing: installing, failure: installFailure) {
+                        install(on: place.machine, folder: folder, steps: needs.pending)
+                    }
+                }
                 if !place.agents.background {
                     HStack(spacing: 8) {
                         Label("На «\(name(place.machine))» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", systemImage: "key")
@@ -242,6 +275,12 @@ struct QuickPromptWindow: View {
                 if let local { return .bring(local.path) }
                 return place.projects.first.map { .there($0.path) }
             }
+        }
+        .task(id: (place == nil ? "" : computer) + "|" + (folderThere ?? "")) {
+            needs = nil
+            installFailure = nil
+            guard let place, let folder = folderThere else { return }
+            needs = await remote.needs(machineID: place.machine.id, folder: folder)
         }
         .onChange(of: isLaunching) {
             if !isLaunching { closeIfLaunched() }
@@ -328,6 +367,11 @@ struct QuickPromptWindow: View {
                     }
                     // Sent again (the run refused), it is not brought twice.
                     brought[path] = folder
+                    // A project just brought: what it needs is shown first, the task waits for «Запустить» again.
+                    if let found = await remote.needs(machineID: place.machine.id, folder: folder), !found.isEmpty {
+                        needs = found
+                        return
+                    }
                 }
                 remoteStep = nil
                 if let failure = await remote.startRun(machineID: place.machine.id, folder: folder, task: task) {
@@ -356,5 +400,68 @@ struct QuickPromptWindow: View {
         guard let path = sentPath else { return }
         let asks = launcher.pendingConfirmation[path] != nil || launcher.pendingLimit[path] != nil
         if !asks, launcher.messages[path]?.isError != true { dismiss() }
+    }
+}
+
+/// «Перед работой на …»: what a project on another computer needs, with «Установить» (SPEC-remote-tasks stage 2 part 3b).
+private struct RemoteNeedsSection: View {
+    let needs: ProjectNeeds
+    let computer: String
+    let installing: String?
+    let failure: String?
+    let install: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label("Перед работой на «\(computer)»", systemImage: "wrench.and.screwdriver")
+                .font(.callout.weight(.medium))
+            ForEach(needs.pending) { step in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if installing == step.key {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: step.toolFound ? "arrow.down.circle" : "exclamationmark.triangle")
+                            .foregroundStyle(step.toolFound ? Color.secondary : Color.orange)
+                    }
+                    Text(verbatim: step.command).font(.callout.monospaced())
+                    Text("по \(step.dir.isEmpty ? step.why : step.dir + "/" + step.why)").foregroundStyle(.secondary)
+                    if !step.toolFound {
+                        Text("нет \(step.tool): \(step.install)").foregroundStyle(.orange).textSelection(.enabled)
+                    }
+                }
+                .font(.callout)
+            }
+            ForEach(needs.missingTools, id: \.name) { tool in
+                Label {
+                    Text("Нет \(tool.name) (для \(tool.why)): \(tool.install)").textSelection(.enabled)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle")
+                }
+                .font(.callout)
+                .foregroundStyle(.orange)
+            }
+            if needs.nodeMismatch, let node = needs.node {
+                Text(node.have.map { String(localized: "Проект просит node \(node.want), а там \($0).") }
+                     ?? String(localized: "Проект просит node \(node.want), а node там нет."))
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+            }
+            if let failure {
+                Text(verbatim: failure)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.red)
+                    .lineLimit(5)
+                    .textSelection(.enabled)
+            }
+            if needs.pending.contains(where: \.toolFound) {
+                Button("Установить", action: install)
+                    .controlSize(.small)
+                    .disabled(installing != nil)
+                    .help(String(localized: "Команды выше выполнятся там по очереди; ничего другого не запускается"))
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
     }
 }

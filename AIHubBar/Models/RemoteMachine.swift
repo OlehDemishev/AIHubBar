@@ -295,3 +295,51 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         }
     }
 }
+
+/// What a project on another computer needs before work (the helper's `inspect`, SPEC-remote-tasks stage 2 part 3b):
+/// install steps its files call for, tools it uses, node's version. Shown with «Установить»; nothing runs by itself.
+struct ProjectNeeds: Decodable, Equatable, Sendable {
+    struct Step: Decodable, Equatable, Identifiable, Sendable {
+        var key: String
+        var kind: String
+        /// The folder inside the project, "" for its root.
+        var dir: String
+        /// The file that calls for it: package-lock.json, Podfile…
+        var why: String
+        var command: String
+        var tool: String
+        var toolFound: Bool
+        var install: String
+        var done: Bool
+        var id: String { key }
+
+        private enum CodingKeys: String, CodingKey { case key, kind, dir, why, command, tool, install, done, toolFound = "tool_found" }
+    }
+
+    struct Tool: Decodable, Equatable, Sendable {
+        var name: String
+        var why: String
+        var found: Bool
+        var install: String
+    }
+
+    struct Node: Decodable, Equatable, Sendable {
+        var want: String
+        var have: String?
+    }
+
+    var steps: [Step] = []
+    var tools: [Tool] = []
+    var node: Node?
+
+    var pending: [Step] { steps.filter { !$0.done } }
+    var missingTools: [Tool] { tools.filter { !$0.found } }
+    /// The project asks for another major version of node than the one there.
+    var nodeMismatch: Bool { node.map { $0.have != $0.want } ?? false }
+    var isEmpty: Bool { pending.isEmpty && missingTools.isEmpty && !nodeMismatch }
+
+    static func parse(_ stdout: String) -> ProjectNeeds? {
+        guard let line = stdout.split(whereSeparator: \.isNewline).last else { return nil }
+        return try? JSONDecoder().decode(ProjectNeeds.self, from: Data(line.utf8))
+    }
+}
