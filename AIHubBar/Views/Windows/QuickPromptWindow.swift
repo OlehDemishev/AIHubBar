@@ -14,9 +14,21 @@ struct QuickPromptWindow: View {
     @Environment(RemoteMachines.self) private var remote
     /// Where it runs: "" — this Mac, else a computer's id (SPEC-remote-tasks stage 1: a background task there).
     @State private var computer = ""
-    @State private var remoteFolder: String?
+    @State private var remoteTarget: RemoteTarget?
     @State private var remoteFailure: String?
     @State private var sendingRemote = false
+    /// What is happening while it is sent: «Переношу проект…».
+    @State private var remoteStep: String?
+    /// A project to bring there has changes not in a commit (they stay here).
+    @State private var uncommitted = false
+    /// Projects already brought there in this window: this Mac's folder → the folder there.
+    @State private var brought: [String: String] = [:]
+
+    /// A project there, or one of this Mac's to bring there first (SPEC-remote-tasks stage 2).
+    private enum RemoteTarget: Hashable {
+        case there(String)
+        case bring(String)
+    }
     @State private var text = ""
     @State private var projectPath: String?
     @State private var agent: AgentKind = .claudeCode
@@ -32,9 +44,14 @@ struct QuickPromptWindow: View {
     private var project: Project? { store.projects.first { $0.path == projectPath } }
     private var agents: [AgentKind] { QuickPrompt.agents(installed: Set(services.agents.keys)) }
     private var isLaunching: Bool { sentPath.map(launcher.working.contains) ?? false }
+    private var isBringing: Bool {
+        if place != nil, case .bring? = remoteTarget { return true }
+        return false
+    }
+
     private var canSend: Bool {
         if let place {
-            return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && remoteFolder != nil && place.agents.background && !sendingRemote
+            return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && remoteTarget != nil && place.agents.background && !sendingRemote
         }
         return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !launcher.working.contains(projectPath ?? "")
     }
@@ -45,6 +62,11 @@ struct QuickPromptWindow: View {
     }
 
     private func name(_ machine: RemoteMachine) -> String { machine.name.isEmpty ? machine.host : machine.name }
+
+    /// This Mac's projects the computer has no project of that name for.
+    private func missing(on place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> [Project] {
+        store.projects.filter { local in !place.projects.contains { $0.name == local.name } }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -115,8 +137,26 @@ struct QuickPromptWindow: View {
                 .help(String(localized: "Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"))
             }
             if let place {
-                Picker("Проект", selection: $remoteFolder) {
-                    ForEach(place.projects, id: \.path) { Text(verbatim: $0.name).tag(Optional($0.path)) }
+                Picker("Проект", selection: $remoteTarget) {
+                    ForEach(place.projects, id: \.path) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.there($0.path))) }
+                    let missing = missing(on: place)
+                    if !missing.isEmpty {
+                        Section("Перенести с этого Mac") {
+                            ForEach(missing) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.bring($0.path))) }
+                        }
+                    }
+                }
+                if case let .bring(path)? = remoteTarget {
+                    Label {
+                        Text("«\(URL(fileURLWithPath: path).lastPathComponent)» на «\(name(place.machine))» ещё нет: он будет скачан там с GitHub, а если доступа нет — перенесён отсюда со всеми ветками, в папку Projects.")
+                            + Text(uncommitted ? " " + String(localized: "Незакоммиченные изменения остаются здесь: там будет последний коммит.") : "")
+                    } icon: {
+                        Image(systemName: "shippingbox")
+                    }
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .task(id: path) { uncommitted = await RemoteMachines.hasUncommittedChanges(path) }
                 }
                 if !place.agents.background {
                     HStack(spacing: 8) {
@@ -150,7 +190,7 @@ struct QuickPromptWindow: View {
             }
             HStack(spacing: 8) {
                 if let place {
-                    Text("Claude Code в фоне на «\(name(place.machine))»").font(.callout).foregroundStyle(.secondary)
+                    Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»")).font(.callout).foregroundStyle(.secondary)
                 } else {
                 Picker("Где запустить", selection: $mode) {
                     ForEach(QuickPrompt.modes(for: agent), id: \.self) { Text($0.title).tag($0) }
@@ -167,7 +207,7 @@ struct QuickPromptWindow: View {
                 Spacer()
                 Button("Отмена") { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Запустить") { send() }
+                Button(isBringing ? "Перенести и запустить" : "Запустить") { send() }
                     .keyboardShortcut(.return, modifiers: .command)
                     .buttonStyle(.borderedProminent)
                     .disabled(!canSend)
@@ -195,8 +235,13 @@ struct QuickPromptWindow: View {
         .onChange(of: computer) {
             remoteFailure = nil
             // The same project there when it has one by that name, else the newest.
-            let local = project?.name
-            remoteFolder = place.flatMap { place in place.projects.first { $0.name == local }?.path ?? place.projects.first?.path }
+            // Not there: this Mac's project is brought there — the task is meant for it.
+            let local = project
+            remoteTarget = place.flatMap { place in
+                if let same = place.projects.first(where: { $0.name == local?.name }) { return .there(same.path) }
+                if let local { return .bring(local.path) }
+                return place.projects.first.map { .there($0.path) }
+            }
         }
         .onChange(of: isLaunching) {
             if !isLaunching { closeIfLaunched() }
@@ -260,15 +305,36 @@ struct QuickPromptWindow: View {
     }
 
     private func send() {
-        if let place, let folder = remoteFolder {
+        if let place, let target = remoteTarget {
             guard canSend else { return }
             let task = QuickPrompt.task(text, files: [])
             sendingRemote = true
             remoteFailure = nil
             Task {
-                let failure = await remote.startRun(machineID: place.machine.id, folder: folder, task: task)
-                sendingRemote = false
-                if let failure { remoteFailure = failure } else { dismiss() }
+                defer { sendingRemote = false; remoteStep = nil }
+                let folder: String
+                switch target {
+                case let .there(path):
+                    folder = path
+                case let .bring(path) where brought[path] != nil:
+                    folder = brought[path] ?? path
+                case let .bring(path):
+                    remoteStep = String(localized: "Переношу проект на «\(name(place.machine))»…")
+                    switch await remote.transfer(machineID: place.machine.id, project: path) {
+                    case let .success(there): folder = there
+                    case let .failure(error):
+                        remoteFailure = error.message
+                        return
+                    }
+                    // Sent again (the run refused), it is not brought twice.
+                    brought[path] = folder
+                }
+                remoteStep = nil
+                if let failure = await remote.startRun(machineID: place.machine.id, folder: folder, task: task) {
+                    remoteFailure = failure
+                } else {
+                    dismiss()
+                }
             }
             return
         }
