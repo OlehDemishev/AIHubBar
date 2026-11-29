@@ -543,6 +543,79 @@ final class RemoteMachines {
         text.split(whereSeparator: \.isNewline).suffix(count).joined(separator: "\n")
     }
 
+    // MARK: Stage 2 part 3c — configuration files
+
+    /// Ignored files of a project here that look like configuration — what a task there may need but git doesn't carry.
+    /// Paths relative to the project, at most 40, each under 1 MB.
+    nonisolated static func secretCandidates(in folder: String) async -> [String] {
+        guard let result = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory"],
+                                                        timeout: .seconds(20)), result.exitCode == 0 else { return [] }
+        return result.stdoutText.split(whereSeparator: \.isNewline).map(String.init)
+            .filter { isSecretLike($0) }
+            .filter { path in
+                let size = (try? FileManager.default.attributesOfItem(atPath: (folder as NSString).appendingPathComponent(path))[.size] as? Int) ?? Int.max
+                return size <= 1_048_576
+            }
+            .prefix(40).map { $0 }
+    }
+
+    /// A file name that looks like configuration or a key; folders (ignored as a whole) and examples are not.
+    nonisolated static func isSecretLike(_ path: String) -> Bool {
+        guard !path.hasSuffix("/"), path.split(separator: "/").count <= 4 else { return false }
+        let name = (path as NSString).lastPathComponent
+        let lower = name.lowercased()
+        if [".env.example", ".env.sample", ".env.template", ".env.dist"].contains(lower) { return false }
+        if lower == ".env" || lower.hasPrefix(".env.") || lower == ".dev.vars" || lower == ".npmrc" { return true }
+        if ["googleservice-info.plist", "google-services.json", "credentials.json", "local.properties"].contains(lower) { return true }
+        if lower.hasPrefix("secrets.") || lower.hasSuffix(".secrets") || lower.hasPrefix("service-account") { return true }
+        if lower.contains(".local.") || lower.hasSuffix(".local") { return true }
+        return ["p8", "p12", "pem", "key", "xcconfig", "jks", "keystore"].contains((lower as NSString).pathExtension)
+    }
+
+    private static let secretChoicesKey = "remoteSecretChoices"
+
+    /// The files ticked for this project and computer last time (paths only, never their content).
+    func secretChoice(machineID: String, project: String) -> Set<String> {
+        let all = UserDefaults.standard.dictionary(forKey: Self.secretChoicesKey) as? [String: [String]] ?? [:]
+        return Set(all[machineID + "|" + project] ?? [])
+    }
+
+    func setSecretChoice(_ files: Set<String>, machineID: String, project: String) {
+        var all = UserDefaults.standard.dictionary(forKey: Self.secretChoicesKey) as? [String: [String]] ?? [:]
+        all[machineID + "|" + project] = files.isEmpty ? nil : files.sorted()
+        UserDefaults.standard.set(all, forKey: Self.secretChoicesKey)
+    }
+
+    /// Sends the ticked files of the project here into the project there (`receive-secrets`, mode 0600). Nil when sent.
+    func sendSecrets(machineID: String, from local: String, to folder: String, files: [String]) async -> String? {
+        guard let machine = machine(machineID) else { return String(localized: "Этого компьютера больше нет в списке.") }
+        var items: [[String: String]] = []
+        for path in files.sorted() {
+            guard let data = FileManager.default.contents(atPath: (local as NSString).appendingPathComponent(path)) else {
+                return String(localized: "Не удалось прочитать \(path) здесь.")
+            }
+            items.append(["path": path, "data": data.base64EncodedString()])
+        }
+        guard !items.isEmpty, let payload = try? JSONSerialization.data(withJSONObject: ["files": items]) else { return nil }
+        let arguments = machine.sshArguments(remote: SSHCommand.helper("receive-secrets \(SSHCommand.quote(folder))"))
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(120))
+            if result.exitCode == 0 {
+                AppLog.info("\(items.count) configuration file(s) sent to \(machine.host)")
+                return nil
+            }
+            let object = (try? JSONSerialization.jsonObject(with: Data((result.stdoutText.split(whereSeparator: \.isNewline).last ?? "").utf8))) as? [String: Any]
+            switch object?["error"] as? String {
+            case "too big": return String(localized: "Файлы с настройками больше 5 МБ — не отправлены.")
+            case "bad path": return String(localized: "Файл \(object?["path"] as? String ?? "") нельзя положить в проект там.")
+            case let error?: return String(localized: "Файлы с настройками не отправлены: \(error)")
+            case nil: return SSHCommand.reason(stderr: result.stderrText, exitCode: result.exitCode)
+            }
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// «Убрать с …»: the run's worktree and branch there removed now.
     func tidyRun(_ runID: String, machineID: String) async -> String? {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return nil }

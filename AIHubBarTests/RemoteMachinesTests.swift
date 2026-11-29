@@ -878,6 +878,53 @@ extension RemoteScriptTests {
             == "Установка не прошла:\nb\nnpm ERR! code E404\nnpm ERR! 404")
     }
 
+    @Test func configurationFilesAreFoundHereAndWrittenThereForTheUserAlone() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        // Here: a repository with ignored files, some of them configuration.
+        let local = h.home.appending(path: "hub/app")
+        try FileManager.default.createDirectory(at: local.appending(path: "ios"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: local.appending(path: "node_modules/x"), withIntermediateDirectories: true)
+        let files = [".gitignore": ".env\n.env.*\n!.env.example\nnode_modules/\nGoogleService-Info.plist\n*.log\nios/Secrets.xcconfig\n",
+                     ".env": "KEY=1\n", ".env.production": "KEY=2\n", ".env.example": "KEY=\n", "node_modules/x/.env": "no\n",
+                     "GoogleService-Info.plist": "<plist/>", "build.log": "log", "ios/Secrets.xcconfig": "TOKEN = 3\n"]
+        for (path, text) in files { try text.write(to: local.appending(path: path), atomically: true, encoding: .utf8) }
+        let git = ["GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] {
+            _ = try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: local, environment: git, timeout: .seconds(20))
+        }
+        let found = await RemoteMachines.secretCandidates(in: local.path)
+        #expect(Set(found) == [".env", ".env.production", "GoogleService-Info.plist", "ios/Secrets.xcconfig"],
+                "ignored configuration only: not the example, not a log, not inside an ignored folder")
+        #expect(!RemoteMachines.isSecretLike("README.md") && RemoteMachines.isSecretLike("config/master.key")
+                && RemoteMachines.isSecretLike("app/settings.local.json") && !RemoteMachines.isSecretLike("a/b/c/d/.env"))
+
+        // There: written inside the project only, for this user alone.
+        let there = h.home.appending(path: "Projects/app")
+        try FileManager.default.createDirectory(at: there, withIntermediateDirectories: true)
+        try "old\n".write(to: there.appending(path: ".env"), atomically: true, encoding: .utf8)
+        func send(_ entries: [(String, String)]) async throws -> ProcessResult {
+            let items = entries.map { ["path": $0.0, "data": Data($0.1.utf8).base64EncodedString()] }
+            let payload = String(decoding: try JSONSerialization.data(withJSONObject: ["files": items]), as: UTF8.self)
+            return try await h.python([RemoteScript.helperPath, "receive-secrets", there.path], input: payload)
+        }
+        let sent = try await send([(".env", "KEY=1\n"), ("ios/Secrets.xcconfig", "TOKEN = 3\n")])
+        #expect(sent.exitCode == 0, "\(sent.stdoutText) \(sent.stderrText)")
+        #expect(try String(contentsOf: there.appending(path: ".env"), encoding: .utf8) == "KEY=1\n", "a newer copy replaces the old one")
+        for path in [".env", "ios/Secrets.xcconfig"] {
+            #expect((try FileManager.default.attributesOfItem(atPath: there.appending(path: path).path)[.posixPermissions] as? Int) == 0o600)
+        }
+        // Nothing outside the project: not up, not absolute, not through a link that leads out.
+        try FileManager.default.createDirectory(at: h.home.appending(path: "outside"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: there.appending(path: "out"), withDestinationURL: h.home.appending(path: "outside"))
+        for path in ["../evil", "/etc/evil", "out/evil", "a//b"] {
+            #expect(try await send([(path, "x")]).exitCode == 2, "\(path)")
+        }
+        #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: "outside/evil").path))
+        #expect(try await h.python([RemoteScript.helperPath, "receive-secrets", "/etc"], input: #"{"files": [{"path": "x", "data": ""}]}"#).exitCode == 2)
+    }
+
     private static func words(_ command: String) -> [String]? {
         // The test's commands have no quotes but «'My App'», which goes through the gate.
         command.contains("'") ? nil : command.split(separator: " ").map(String.init)
