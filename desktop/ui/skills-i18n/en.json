@@ -147,6 +147,7 @@
   "scope.extension": "extension",
   "scope.plugin": "plugin",
   "scope.project": "project %1",
+  "scope.synced": "from the Claude account",
   "scope.user": "for you",
   "search.placeholder": "Search by name or description",
   "severity.critical": "Critical",

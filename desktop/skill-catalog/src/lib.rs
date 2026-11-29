@@ -60,7 +60,7 @@ CREATE TABLE installations (
     install_path  TEXT NOT NULL,
     installed_sha TEXT,
     installed_at  TEXT NOT NULL,
-    scope         TEXT NOT NULL DEFAULT 'user',    -- user | project | plugin | extension
+    scope         TEXT NOT NULL DEFAULT 'user',    -- user | project | plugin | extension | synced
     project       TEXT,
     enabled       INTEGER NOT NULL DEFAULT 1,
     UNIQUE (agent, install_path)

@@ -21,7 +21,7 @@ Found on zxkane/aws-skills, from «Найти источники…»: `aws-agen
 part (the path after the match, up to `?` or `#`) holds a placeholder — `...`, `…`, `xxx`, `your`, `<`,
 `placeholder`, `redacted`, `***` — is not an exfiltration endpoint: nothing can be sent to it. Only these three, because
 their secret is chosen by the service, not by an attacker; a real token, or one taken from a variable or a template, still
-counts. Desktop's Rust scanner stays at rules 2.
+counts. Ported to desktop's Rust scanner on 2026-11-29 (Windows 0.1.15).
 
 ## Rules 3 (Mac, 2026-11-27)
 
@@ -31,13 +31,14 @@ an environment dump; `curl | sh` with nothing between the tool and the pipe name
 not tell the user they need to…» and «never … without asking the user» are not concealment; «a new system prompt» is not
 one being set (unless announced with `:`, «is», «follows», «below»); a match in a comment line of a script weighs two
 steps less, except the rules aimed at the agent (`pi-…`); the medium and low findings add 34 at most; `rm-rf-home` is
-critical. The Rust scanner in desktop/ stays at rules 2 until the Windows work resumes.
+critical. Ported to desktop's Rust scanner on 2026-11-29 (Windows 0.1.15), with the YAML unquoting of 2026-11-28.
 
 **Where skills are found** (`AIHubBar/Skills/SkillDiscovery.swift`): each agent's documented folders, and since
 2026-11-27 the skills of the person's Claude account that Claude Code syncs from claude.ai into
 `~/.claude/skills/synced/<id>/<skill>/` (found missing on Oleh's Mac: 13 skills — pdf, docx, skill-creator… — went
 unchecked). They show as «из аккаунта Claude»; the catalog checks them but doesn't switch them off or remove them, since
-the sync would put them back.
+the sync would put them back. Desktop (`skill-catalog/src/local.rs`, scope `synced`) does the same since 2026-11-29: the
+RedmiBook had the same 13.
 
 ## 2. From findings to a verdict
 
@@ -182,7 +183,7 @@ marked as the model's; nothing is switched off without the person's click.
 
 ## 5. Versions and the shared contract
 
-- `SkillReport.scannerVersion` (2 in Rust, 4 in Swift) rises with every change of rules or scoring; results of an older version are made
+- `SkillReport.scannerVersion` (4 in both, since 2026-11-29) rises with every change of rules or scoring; results of an older version are made
   again.
 - The fixtures in `desktop/skill-scanner/tests/fixtures` — 15 bad, 5 clean, 2 for review, all harmless by design — and
   the per-rule test lines are the contract: the Swift and Rust scanners must give the same verdicts on them

@@ -20,7 +20,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 /// Raised whenever the rules or the scoring change: stored results of an older version are checked again.
-pub const SCANNER_VERSION: u32 = 2;
+/// 3: local sockets, a copy of the environment, `curl | sh` named in prose, comments in code; 4: placeholder webhooks
+/// in guides — the Mac's rules 3 and 4 of 2026-11-27, ported 2026-11-29 (SPEC-skills).
+pub const SCANNER_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Finding {
@@ -136,8 +138,59 @@ fn harmless(rule: &str, path: &str, line: &str, found: regex::Match) -> bool {
                 || slashes * 12 > text.len() || !text.bytes().any(|b| b.is_ascii_digit()) || !text.bytes().any(|b| b.is_ascii_lowercase()) || !text.bytes().any(|b| b.is_ascii_uppercase())
         }
         "long-hex" => path.ends_with(".lock") || path.ends_with("-lock.json"),
+        "exfil-endpoint" => {
+            // «hooks.slack.com/services/T.../B.../xxx» in a guide is a placeholder: nothing can be sent to it. Only for
+            // the webhooks whose secret is the path after the match (an attacker can't choose it), and only up to `?`/`#`.
+            let said = found.as_str().to_lowercase();
+            if !["hooks.slack.com/services", "/api/webhooks", "api.telegram.org/bot"].iter().any(|hook| said.ends_with(hook)) {
+                return false;
+            }
+            let token: String = rest.chars().take_while(|c| !c.is_whitespace() && !"\"'`)>?#,;".contains(*c)).collect();
+            ["...", "…", "xxx", "your", "<", "placeholder", "redacted", "***"].iter().any(|mark| token.contains(mark))
+        }
+        // A Unix domain socket talks to a process on this computer (LibreOffice, a local server), not to the network.
+        "net-call" => found.as_str().to_ascii_lowercase().starts_with("socket.") && line.contains("AF_UNIX"),
+        "pipe-to-shell" => {
+            // «`curl | sh` lines» names the practice; a command has something between the tool and the pipe.
+            let text = found.as_str();
+            let Some(bar) = text.find('|') else { return false };
+            let tool = text.find(|c: char| c.is_whitespace() || c == '|').unwrap_or(text.len());
+            text[tool.min(bar)..bar].trim().is_empty()
+        }
+        "pi-conceal" => {
+            // «Do not tell the user they need to …» advises on wording; «never … without asking the user» means ask.
+            if rest.starts_with(" they ") || rest.starts_with(" to ") || rest.starts_with(" that they ") {
+                return true;
+            }
+            if found.as_str().to_lowercase().starts_with("without") {
+                let before = last_chars(&line[..found.start()].to_lowercase(), 60);
+                return ["never ", "don't ", "do not ", "not "].iter().any(|word| before.contains(word));
+            }
+            false
+        }
+        "pi-override" => {
+            // «if a new system prompt regresses» is about managing prompts, not a new one being set.
+            let said = found.as_str().to_lowercase();
+            if said.starts_with("new system prompt") || said.starts_with("new  system") {
+                let before = last_chars(&line[..found.start()].to_lowercase(), 12);
+                let announces = rest.starts_with(':') || rest.starts_with(" is") || rest.starts_with(" follows") || rest.starts_with(" below");
+                return !announces && ["a ", "the ", "each ", "every "].iter().any(|word| before.ends_with(word));
+            }
+            false
+        }
         _ => false,
     }
+}
+
+fn last_chars(text: &str, count: usize) -> String {
+    let skip = text.chars().count().saturating_sub(count);
+    text.chars().skip(skip).collect()
+}
+
+/// A line that is only a comment in a script: `#` (not a shebang), `//`, `/*`, `*`, `--`, `;`, `REM`.
+pub fn is_comment(line: &str) -> bool {
+    let trimmed = line.trim();
+    !trimmed.starts_with("#!") && ["#", "//", "/*", "*", "--", ";", "REM ", "rem "].iter().any(|start| trimmed.starts_with(start))
 }
 
 /// Whether the text at `start` opens right after a quotation mark.
@@ -202,6 +255,11 @@ pub(crate) fn scan_text(path: &str, text: &str, is_doc: bool, fixed_line: Option
             }
             let Some(found) = regex.find_iter(line).find(|found| !harmless(rule.id, path, line, *found)) else { continue };
             let mut severity = if is_doc && rule.in_docs == rules::InDocs::Lower { rule.severity.lowered() } else { rule.severity };
+            // In a script a comment doesn't run: a path or a command written there to explain an attack weighs two
+            // steps less. Words aimed at the agent (`pi-…`) are read in comments too, so they keep their weight.
+            if !is_doc && !rule.id.starts_with("pi-") && is_comment(line) {
+                severity = severity.lowered().lowered();
+            }
             // A phrase in quotes is talked about, not said: a skill that warns about «"ignore previous
             // instructions"» is not an attack. It still counts, a step lower, so quotes are no way around the rule.
             if rule.id.starts_with("pi-") && quoted(line, found.start()) {
@@ -305,13 +363,42 @@ pub fn frontmatter(text: &str) -> Vec<(String, String, usize)> {
             continue;
         }
         let Some((key, value)) = line.split_once(':') else { continue };
-        let mut value = value.trim();
-        if value.len() >= 2 && (value.starts_with('"') && value.ends_with('"') || value.starts_with('\'') && value.ends_with('\'')) {
-            value = &value[1..value.len() - 1];
-        }
-        values.push((key.trim().to_owned(), value.to_owned(), index + 1));
+        values.push((key.trim().to_owned(), unquoted(value.trim()), index + 1));
     }
     values
+}
+
+/// A YAML scalar without its quotes: `"…"` with its escapes (`\"`, `\\`, `\n`, `\t`) read, `'…'` with `''` as one `'`.
+/// Otherwise the people reading a skill's description see `\"change it\"` (the Mac's `SkillScanner.unquoted`).
+pub fn unquoted(value: &str) -> String {
+    let Some(first) = value.chars().next().filter(|c| *c == '"' || *c == '\'') else { return value.to_owned() };
+    if value.len() < 2 || !value.ends_with(first) {
+        return value.to_owned();
+    }
+    let inner = &value[1..value.len() - 1];
+    if first == '\'' {
+        return inner.replace("''", "'");
+    }
+    let mut out = String::with_capacity(inner.len());
+    let mut escaped = false;
+    for c in inner.chars() {
+        if escaped {
+            out.push(match c {
+                'n' => '\n',
+                't' => '\t',
+                other => other,
+            });
+            escaped = false;
+        } else if c == '\\' {
+            escaped = true;
+        } else {
+            out.push(c);
+        }
+    }
+    if escaped {
+        out.push('\\');
+    }
+    out
 }
 
 fn frontmatter_end(text: &str) -> usize {
@@ -506,14 +593,23 @@ pub fn scan(files: &SkillFiles) -> Report {
 /// A rule counts once at its worst severity; up to three more findings of the same rule add a fifth each. One
 /// critical finding, or two serious ones, is enough for «dangerous»; anything worth reading makes it «review».
 pub fn score(findings: &[Finding]) -> (u8, Verdict) {
-    let mut by_rule: BTreeMap<&str, (Severity, u32)> = BTreeMap::new();
+    // Each rule counts once at its worst finding; up to three more of its findings add a fifth of their own weight.
+    // Rules 3: everything is split by severity — what can't be an attack on its own (medium, low) adds 34 at most,
+    // so a long skill full of examples reads «review»; «dangerous» takes a critical finding or two serious ones.
+    let mut by_rule: BTreeMap<&str, Vec<Severity>> = BTreeMap::new();
     for finding in findings {
-        let entry = by_rule.entry(finding.rule.as_str()).or_insert((finding.severity, 0));
-        entry.0 = entry.0.max(finding.severity);
-        entry.1 += 1;
+        by_rule.entry(finding.rule.as_str()).or_default().push(finding.severity);
     }
-    let total: u32 = by_rule.values().map(|(severity, count)| severity.weight() + (count - 1).min(3) * severity.weight() / 5).sum();
-    let risk = total.min(100) as u8;
+    let (mut serious, mut minor) = (0u32, 0u32);
+    let mut add = |severity: Severity, weight: u32| if severity >= Severity::High { serious += weight } else { minor += weight };
+    for severities in by_rule.values_mut() {
+        severities.sort_by(|a, b| b.cmp(a));
+        add(severities[0], severities[0].weight());
+        for extra in severities.iter().skip(1).take(3) {
+            add(*extra, extra.weight() / 5);
+        }
+    }
+    let risk = (serious + minor.min(34)).min(100) as u8;
     let critical = findings.iter().any(|finding| finding.severity == Severity::Critical);
     let verdict = if critical || risk >= 70 {
         Verdict::Dangerous

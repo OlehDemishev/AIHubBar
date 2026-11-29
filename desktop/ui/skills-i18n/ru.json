@@ -261,6 +261,7 @@
   "scope.extension": "расширение",
   "scope.plugin": "плагин",
   "scope.project": "проект %1",
+  "scope.synced": "из аккаунта Claude",
   "scope.user": "для вас",
   "search.placeholder": "Поиск по названию и описанию",
   "severity.critical": "Критично",
