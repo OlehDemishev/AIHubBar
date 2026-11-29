@@ -651,6 +651,61 @@ extension RemoteScriptTests {
         #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "remote-runs").path))
     }
 
+    @Test func aProjectComesHereFromABundleAndNeverOverAFolder() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        // The other Mac's repository and the bundle it streams.
+        let source = h.home.appending(path: "hub/app")
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        try "x".write(to: source.appending(path: "a.txt"), atomically: true, encoding: .utf8)
+        let git = ["GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"]
+        for arguments in [["init", "-q"], ["add", "."], ["commit", "-q", "-m", "first"]] {
+            _ = try await ProcessRunner.run("/usr/bin/git", arguments, currentDirectory: source, environment: git, timeout: .seconds(20))
+        }
+        let bundle = try await RemoteMachines.makeBundle(of: source.path)
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        let data = try Data(contentsOf: bundle)
+        func receive(_ command: String, gated: Bool = false) async throws -> ProcessResult {
+            let words = [RemoteScript.helperPath] + (gated ? ["gate"] : try #require(Self.words(command)))
+            return try await ProcessRunner.run("/usr/bin/python3", words, currentDirectory: h.home, input: data,
+                                               environment: ["HOME": h.home.path, "PATH": "/usr/bin:/bin", "SSH_ORIGINAL_COMMAND": command],
+                                               timeout: .seconds(60))
+        }
+
+        let first = try await receive("receive-bundle app https://github.com/o/app.git")
+        #expect(first.exitCode == 0, "\(first.stdoutText) \(first.stderrText)")
+        let target = h.home.appending(path: "Projects/app")
+        #expect(RemoteMachines.transferReply(exitCode: first.exitCode, stdout: first.stdoutText, stderr: first.stderrText) == .done(folder: target.path, viaBundle: true))
+        #expect(try String(contentsOf: target.appending(path: "a.txt"), encoding: .utf8) == "x")
+        let origin = try await ProcessRunner.run("/usr/bin/git", ["remote", "get-url", "origin"], currentDirectory: target, timeout: .seconds(10))
+        #expect(origin.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines) == "https://github.com/o/app.git", "origin is the project's remote, not the bundle")
+
+        // Never over a folder that is there; names and addresses of another shape are refused.
+        let again = try await receive("receive-bundle app")
+        #expect(RemoteMachines.transferReply(exitCode: again.exitCode, stdout: again.stdoutText, stderr: again.stderrText) == .exists(folder: target.path))
+        #expect(try await receive("receive-bundle ../evil").exitCode == 2)
+        #expect(try await receive("receive-bundle app2 file:///etc").exitCode == 2)
+        // AI Hub Bar's key may bring a project too.
+        let gated = try await receive("receive-bundle 'My App'", gated: true)
+        #expect(gated.exitCode == 0, "\(gated.stdoutText) \(gated.stderrText)")
+        #expect(FileManager.default.fileExists(atPath: h.home.appending(path: "Projects/My App/a.txt").path))
+        let noOrigin = try await ProcessRunner.run("/usr/bin/git", ["remote"], currentDirectory: h.home.appending(path: "Projects/My App"), timeout: .seconds(10))
+        #expect(noOrigin.stdoutText.isEmpty, "a project with no remote has none there either")
+
+        // A clone only from an address of the usual shapes, and «no access» when it can't be read (the bundle then).
+        let bad = try await h.python([RemoteScript.helperPath, "clone", "app3"], input: #"{"url": "file:///etc"}"#)
+        #expect(bad.exitCode == 2)
+        let unreadable = try await h.python([RemoteScript.helperPath, "clone", "app3"], input: #"{"url": "https://127.0.0.1:9/nothing.git"}"#)
+        #expect(RemoteMachines.transferReply(exitCode: unreadable.exitCode, stdout: unreadable.stdoutText, stderr: unreadable.stderrText) == .noAccess)
+        #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: "Projects/app3").path))
+    }
+
+    private static func words(_ command: String) -> [String]? {
+        // The test's commands have no quotes but «'My App'», which goes through the gate.
+        command.contains("'") ? nil : command.split(separator: " ").map(String.init)
+    }
+
     @Test func theTokenStepAsksForThePasteEvenAfterSetupTokenFailsAndJoinsAWrappedToken() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.home) }

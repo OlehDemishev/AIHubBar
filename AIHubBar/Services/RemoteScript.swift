@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 9
+    static let format = 10
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -41,13 +41,15 @@ enum RemoteScript {
     #   decide <id> allow|deny
     #   check                 what this computer has: the system, python3, Claude Code
     #   uninstall [--key <token>]
-    #   gate                  the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
+    #   clone <name>          a project from its remote (stdin: {"url": …}) into ~/Projects/<name>
+    #   receive-bundle <name> [<url>]  a project from a git bundle on stdin into ~/Projects/<name>
+    #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 9
+    FORMAT = 10
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -860,6 +862,103 @@ enum RemoteScript {
         return 0
 
 
+    # Stage 2 (docs/specs/SPEC-remote-tasks.md): a project of the other Mac brought here, into ~/Projects/<name> and
+    # never over a folder that is there. Cloned from its remote when this computer can read it, else from a git bundle
+    # of its commits that the other Mac streams over ssh.
+    PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,99}")
+    REMOTE_URL = re.compile(r"(https://|ssh://|git@)[A-Za-z0-9._~:/@%+-]+")
+    BUNDLE_LIMIT = 4 * 1024 ** 3
+
+
+    def project_target(name):
+        if not PROJECT_NAME.fullmatch(name or "") or name.endswith((" ", ".")) or ".." in name:
+            return None
+        return os.path.join(os.path.expanduser("~/Projects"), name)
+
+
+    def quiet_git():
+        """git that never waits for a password or a host key: it fails instead, and the other Mac sends a bundle."""
+        env = dict(os.environ)
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        env["GIT_SSH_COMMAND"] = "ssh -o BatchMode=yes -o ConnectTimeout=15"
+        return env
+
+
+    def git_step(arguments, cwd=None, timeout=1800):
+        try:
+            result = subprocess.run(["git"] + arguments, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=quiet_git())
+        except Exception as error:
+            return False, str(error)
+        return result.returncode == 0, (result.stderr or "").strip()[-300:]
+
+
+    def clone(name):
+        target = project_target(name)
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except Exception:
+            payload = {}
+        url = payload.get("url") if isinstance(payload, dict) else None
+        if target is None or not isinstance(url, str) or not REMOTE_URL.fullmatch(url):
+            reply({"error": "bad arguments"})
+            return 2
+        if os.path.exists(target):
+            reply({"error": "exists", "folder": target})
+            return 5
+        readable, detail = git_step(["ls-remote", "--", url, "HEAD"], timeout=45)
+        if not readable:
+            reply({"error": "no access", "detail": detail})
+            return 4
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        done, detail = git_step(["clone", "-q", "--", url, target])
+        if not done:
+            shutil.rmtree(target, ignore_errors=True)
+            reply({"error": "clone failed", "detail": detail})
+            return 6
+        reply({"ok": True, "folder": target, "via": "remote"})
+        return 0
+
+
+    def receive_bundle(name, url):
+        target = project_target(name)
+        if target is None or (url is not None and not REMOTE_URL.fullmatch(url)):
+            reply({"error": "bad arguments"})
+            return 2
+        if os.path.exists(target):
+            reply({"error": "exists", "folder": target})
+            return 5
+        folder = os.path.join(root(), "bundles")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, "%d-%d.bundle" % (os.getpid(), int(time.time())))
+        try:
+            size = 0
+            with open(path, "wb") as out:
+                while True:
+                    chunk = sys.stdin.buffer.read(1 << 20)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > BUNDLE_LIMIT:
+                        reply({"error": "too big"})
+                        return 7
+                    out.write(chunk)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            done, detail = git_step(["clone", "-q", path, target])
+            if not done:
+                shutil.rmtree(target, ignore_errors=True)
+                reply({"error": "clone failed", "detail": detail})
+                return 6
+            # The bundle was only the way here: origin is the project's own remote again, or none.
+            git_step(["remote", "set-url", "origin", url] if url else ["remote", "remove", "origin"], cwd=target, timeout=30)
+        finally:
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+        reply({"ok": True, "folder": target, "via": "bundle"})
+        return 0
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
         try:
@@ -898,6 +997,10 @@ enum RemoteScript {
             return stop(argv[1])
         elif command == "run-log" and len(argv) == 3:
             return run_log(argv[1], argv[2])
+        elif command == "clone" and len(argv) == 2:
+            return clone(argv[1])
+        elif command == "receive-bundle" and len(argv) in (2, 3):
+            return receive_bundle(argv[1], argv[2] if len(argv) == 3 else None)
         elif command == "save-token":
             return save_token()
         else:

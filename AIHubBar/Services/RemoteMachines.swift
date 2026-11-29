@@ -284,6 +284,120 @@ final class RemoteMachines {
         return SSHCommand.reason(stderr: stderr, exitCode: exitCode)
     }
 
+    // MARK: Stage 2 — a project of this Mac brought to a computer
+
+    /// What the helper said to `clone` / `receive-bundle`.
+    enum TransferReply: Equatable, Sendable {
+        case done(folder: String, viaBundle: Bool)
+        case exists(folder: String)
+        /// The computer can't read the project's remote (private, no sign-in there): the bundle goes instead.
+        case noAccess
+        case failed(String)
+    }
+
+    nonisolated static func transferReply(exitCode: Int32, stdout: String, stderr: String) -> TransferReply {
+        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
+        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        if exitCode == 0, object?["ok"] as? Bool == true, let folder = object?["folder"] as? String {
+            return .done(folder: folder, viaBundle: object?["via"] as? String == "bundle")
+        }
+        switch object?["error"] as? String {
+        case "exists": return .exists(folder: object?["folder"] as? String ?? "")
+        case "no access": return .noAccess
+        case "too big": return .failed(String(localized: "Проект больше 4 ГБ — так его не перенести."))
+        case "clone failed":
+            let detail = (object?["detail"] as? String).map { ": \($0)" } ?? ""
+            return .failed(String(localized: "Не удалось развернуть проект там\(detail)"))
+        case let error?: return .failed(String(localized: "Проект не перенесён: \(error)"))
+        case nil:
+            if SSHCommand.isMissingHelper(stderr: stderr) { return .failed(String(localized: "Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.")) }
+            return .failed(SSHCommand.reason(stderr: stderr, exitCode: exitCode))
+        }
+    }
+
+    /// The remote the helper may clone from: the usual https / ssh shapes only (no local paths, no options).
+    nonisolated static func cloneableURL(_ url: String) -> String? {
+        let url = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        return url.range(of: #"^(https://|ssh://|git@)[A-Za-z0-9._~:/@%+-]+$"#, options: .regularExpression) != nil ? url : nil
+    }
+
+    /// The project's commits — every branch and tag, HEAD checked out — in one file for `receive-bundle`.
+    nonisolated static func makeBundle(of folder: String) async throws -> URL {
+        let file = FileManager.default.temporaryDirectory.appending(path: "aihubbar-\(UUID().uuidString).bundle")
+        let result = try await ProcessRunner.run("/usr/bin/git", ["-C", folder, "bundle", "create", "-q", file.path, "HEAD", "--branches", "--tags"],
+                                                 timeout: .seconds(600))
+        guard result.exitCode == 0 else {
+            try? FileManager.default.removeItem(at: file)
+            throw TransferError(message: String(localized: "Не удалось упаковать проект: \(result.stderrText.trimmingCharacters(in: .whitespacesAndNewlines))"))
+        }
+        return file
+    }
+
+    struct TransferError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
+
+    /// Whether the project here has changes not in a commit: those stay here (the computer gets the last commit).
+    nonisolated static func hasUncommittedChanges(_ folder: String) async -> Bool {
+        let result = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "status", "--porcelain"], timeout: .seconds(10))
+        return result.map { $0.exitCode == 0 && !$0.stdoutText.isEmpty } ?? false
+    }
+
+    /// Brings a project of this Mac to a computer (SPEC-remote-tasks stage 2): cloned there from its remote when that
+    /// computer can read it, else from a bundle of its commits streamed over ssh. The folder there, or why not.
+    func transfer(machineID: String, project folder: String) async -> Result<String, TransferError> {
+        guard let machine = machine(machineID) else { return .failure(TransferError(message: String(localized: "Этого компьютера больше нет в списке."))) }
+        let name = URL(fileURLWithPath: folder).lastPathComponent
+        let head = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "rev-parse", "--verify", "-q", "HEAD"], timeout: .seconds(10))
+        guard head?.exitCode == 0 else {
+            return .failure(TransferError(message: String(localized: "«\(name)» — не репозиторий git с коммитами: перенести можно только такой.")))
+        }
+        let origin = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "remote", "get-url", "origin"], timeout: .seconds(10))
+        let url = origin.flatMap { $0.exitCode == 0 ? Self.cloneableURL($0.stdoutText) : nil }
+
+        func ask(_ command: String, input: Data) async -> TransferReply {
+            let arguments = machine.sshArguments(remote: SSHCommand.helper(command))
+            do {
+                let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: input, timeout: .seconds(1800))
+                return Self.transferReply(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+            } catch {
+                return .failed(error.localizedDescription)
+            }
+        }
+        func outcome(_ reply: TransferReply) -> Result<String, TransferError>? {
+            switch reply {
+            case let .done(there, viaBundle):
+                AppLog.info("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")")
+                return .success(there)
+            case let .exists(there):
+                return .failure(TransferError(message: String(localized: "На «\(machine.title)» уже есть папка \(there) — поверх неё проект не переносится.")))
+            case .noAccess:
+                return nil
+            case let .failed(message):
+                return .failure(TransferError(message: message))
+            }
+        }
+
+        if let url {
+            let payload = (try? JSONSerialization.data(withJSONObject: ["url": url])) ?? Data()
+            let reply = await ask("clone \(SSHCommand.quote(name))", input: payload)
+            // Can't read it there, or the clone broke: this Mac sends the commits itself.
+            if case .failed = reply {} else if let done = outcome(reply) { return done }
+        }
+        do {
+            let bundle = try await Self.makeBundle(of: folder)
+            defer { try? FileManager.default.removeItem(at: bundle) }
+            let data = try Data(contentsOf: bundle, options: .alwaysMapped)
+            let command = "receive-bundle \(SSHCommand.quote(name))" + (url.map { " " + SSHCommand.quote($0) } ?? "")
+            return outcome(await ask(command, input: data)) ?? .failure(TransferError(message: String(localized: "Проект не перенесён.")))
+        } catch let error as TransferError {
+            return .failure(error)
+        } catch {
+            return .failure(TransferError(message: error.localizedDescription))
+        }
+    }
+
     /// «Остановить» on a computer's background task.
     func stopRun(_ runID: String, machineID: String) {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }
