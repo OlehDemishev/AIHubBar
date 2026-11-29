@@ -9354,6 +9354,82 @@
       }
     },
     "Claude": {},
+    "Claude Code кладёт в начало каждой сессии название и описание каждого включённого скилла, даже когда он не нужен. Длинное описание редко нужного скилла тратит контекст впустую: такой можно выключить или укоротить. Скиллы одного проекта здесь не считаются.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضع Claude Code اسم ووصف كل مهارة مفعّلة في بداية كل جلسة، حتى عندما لا تكون مطلوبة. الوصف الطويل لمهارة نادرة الاستخدام يهدر السياق: أوقفها أو اختصر وصفها. مهارات المشروع الواحد لا تُحسب هنا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code setzt Name und Beschreibung jedes eingeschalteten Skills an den Anfang jeder Sitzung, auch wenn er nicht gebraucht wird. Eine lange Beschreibung bei einem selten gebrauchten Skill verschwendet Kontext: Schalten Sie ihn aus oder kürzen Sie sie. Skills eines einzelnen Projekts zählen hier nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code puts the name and description of every switched-on skill at the start of every session, even when it isn’t needed. A long description on a rarely needed skill wastes context: switch it off or shorten it. Skills of a single project aren’t counted here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code pone el nombre y la descripción de cada skill activada al inicio de cada sesión, aunque no haga falta. Una descripción larga en una skill que casi no se usa desperdicia contexto: desactívala o acórtala. Las skills de un solo proyecto no se cuentan aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code place le nom et la description de chaque skill activé au début de chaque session, même quand il n’est pas utile. Une longue description pour un skill rarement utile gaspille du contexte : désactivez-le ou raccourcissez-la. Les skills d’un seul projet ne sont pas comptés ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code memasukkan nama dan deskripsi setiap skill yang aktif ke awal setiap sesi, meski tidak diperlukan. Deskripsi panjang pada skill yang jarang dipakai membuang konteks: matikan atau persingkat. Skill milik satu proyek tidak dihitung di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code mette il nome e la descrizione di ogni skill attivata all’inizio di ogni sessione, anche quando non serve. Una descrizione lunga in una skill usata di rado spreca contesto: disattivala o accorciala. Le skill di un singolo progetto qui non contano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code は、オンになっているすべてのスキルの名前と説明を、必要かどうかに関係なく各セッションの最初に入れます。めったに使わないスキルの長い説明はコンテキストの無駄になるので、オフにするか説明を短くしましょう。1 つのプロジェクトだけのスキルはここでは数えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code는 켜진 모든 스킬의 이름과 설명을 필요 여부와 관계없이 각 세션의 시작 부분에 넣습니다. 거의 쓰지 않는 스킬의 긴 설명은 컨텍스트를 낭비하므로 끄거나 줄이세요. 한 프로젝트 전용 스킬은 여기서 계산하지 않습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code wstawia na początek każdej sesji nazwę i opis każdego włączonego skilla, nawet gdy nie jest potrzebny. Długi opis rzadko potrzebnego skilla marnuje kontekst: wyłącz go albo skróć opis. Skille jednego projektu nie są tu liczone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Claude Code coloca o nome e a descrição de cada skill ativada no início de cada sessão, mesmo quando ela não é necessária. Uma descrição longa numa skill pouco usada desperdiça contexto: desative-a ou encurte-a. Skills de um único projeto não entram nesta conta."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code додає на початок кожної сесії назву й опис кожного увімкненого скіла, навіть коли він не потрібен. Довгий опис рідко потрібного скіла марно витрачає контекст: такий можна вимкнути або скоротити. Скіли одного проєкту тут не враховуються."
+          }
+        }
+      }
+    },
     "Claude Code найден, но вход не выполнен: без него нет лимитов подписки.": {
       "localizations": {
         "ar": {
@@ -33181,6 +33257,82 @@
         }
       }
     },
+    "Включённых скиллов нет.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مهارات مفعّلة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Skills eingeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No skills are switched on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay skills activadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun skill activé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada skill yang aktif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna skill attivata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンのスキルはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜진 스킬이 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak włączonych skilli."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma skill ativada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнених скілів немає."
+          }
+        }
+      }
+    },
     "Влить": {
       "localizations": {
         "ar": {
@@ -56149,82 +56301,6 @@
         }
       }
     },
-    "Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Describe in your own words what the agent should know or do. For example: “before a commit, check that CHANGELOG has an entry for every change”."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschreiben Sie mit eigenen Worten, was der Agent wissen oder tun soll. Zum Beispiel: „Prüfe vor jedem Commit, dass CHANGELOG zu jeder Änderung einen Eintrag hat“."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Describe con tus palabras qué debe saber o hacer el agente. Por ejemplo: «antes de cada commit, comprueba que el CHANGELOG tenga una entrada por cada cambio»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Décrivez avec vos propres mots ce que l’agent doit savoir ou faire. Par exemple : « avant chaque commit, vérifie que CHANGELOG contient une entrée pour chaque modification »."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descrivi con parole tue cosa deve sapere o fare l’agente. Per esempio: «prima di ogni commit, controlla che nel CHANGELOG ci sia una voce per ogni modifica»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descreva com suas palavras o que o agente deve saber ou fazer. Por exemplo: “antes de cada commit, verifique se o CHANGELOG tem uma entrada para cada mudança”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opisz własnymi słowami, co agent ma wiedzieć lub robić. Na przykład: „przed każdym commitem sprawdzaj, czy w CHANGELOG jest wpis o każdej zmianie”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Опишіть своїми словами, що агент має знати чи робити. Наприклад: «перед комітом перевіряй, що в CHANGELOG є запис про кожну зміну»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "エージェントに知っておいてほしいこと、してほしいことを自分の言葉で書いてください。例:「コミットの前に、すべての変更について CHANGELOG に記載があるか確認して」。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "에이전트가 알아야 하거나 해야 할 일을 내 말로 적으세요. 예: «커밋 전에 모든 변경 사항이 CHANGELOG에 기록됐는지 확인해»."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jelaskan dengan kata-kata Anda sendiri apa yang harus diketahui atau dilakukan agen. Contoh: “sebelum commit, periksa bahwa CHANGELOG punya catatan untuk setiap perubahan”."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صِف بكلماتك ما يجب أن يعرفه الوكيل أو يفعله. مثلًا: «قبل كل commit، تحقّق من أن CHANGELOG فيه سطر لكل تغيير»."
-          }
-        }
-      }
-    },
     "Запросов в день по тарифу": {
       "localizations": {
         "ar": {
@@ -62810,7 +62886,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "資料"
+            "value": "ソース"
           }
         },
         "ko": {
@@ -71434,6 +71510,82 @@
         }
       }
     },
+    "Контекст в каждой сессии": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السياق في كل جلسة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontext in jeder Sitzung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context in every session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto en cada sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexte dans chaque session"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konteks di setiap sesi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contesto in ogni sessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎セッションのコンテキスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 세션의 컨텍스트"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontekst w każdej sesji"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto em cada sessão"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Контекст у кожній сесії"
+          }
+        }
+      }
+    },
     "Контекст последней беседы в «%@»: %lld %%": {
       "localizations": {
         "ar": {
@@ -77905,82 +78057,6 @@
         }
       }
     },
-    "Модель не стала писать этот скилл: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model wouldn’t write this skill: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell hat diesen Skill nicht geschrieben: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo no quiso escribir esta skill: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle n’a pas voulu écrire ce skill : %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il modello non ha voluto scrivere questa skill: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O modelo não quis escrever esta skill: %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model nie napisał tego skilla: %@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель не стала писати цей скіл: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モデルはこのスキルを書きませんでした: %@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모델이 이 스킬을 작성하지 않았습니다: %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model tidak mau menulis skill ini: %@"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "رفض النموذج كتابة هذه المهارة: %@"
-          }
-        }
-      }
-    },
     "Модель отказалась отвечать на этот запрос.": {
       "localizations": {
         "ar": {
@@ -78129,82 +78205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Модель відмовилася відповідати про цей скіл. Це саме по собі привід придивитися до нього."
-          }
-        }
-      }
-    },
-    "Модель пишет скилл…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model is writing the skill…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell schreibt den Skill…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modelo está escribiendo la skill…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le modèle écrit le skill…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il modello sta scrivendo la skill…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O modelo está escrevendo a skill…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model pisze skill…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель пише скіл…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モデルがスキルを書いています…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모델이 스킬을 작성하는 중…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model sedang menulis skill…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النموذج يكتب المهارة…"
           }
         }
       }
@@ -83307,6 +83307,82 @@
         }
       }
     },
+    "Названия и описания включённых скиллов уйдут в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The names and descriptions of the switched-on skills go to your model: Claude Code on your subscription or the Anthropic API with your key."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen und Beschreibungen der eingeschalteten Skills gehen an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los nombres y descripciones de las skills activadas van a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les noms et descriptions des skills activés partent vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomi e descrizioni delle skill attivate vanno al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os nomes e as descrições das skills ativadas vão para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwy i opisy włączonych skilli trafią do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назви й описи увімкнених скілів підуть у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンのスキルの名前と説明があなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜진 스킬의 이름과 설명이 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama dan deskripsi skill yang aktif dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذهب أسماء المهارات المفعّلة وأوصافها إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك."
+          }
+        }
+      }
+    },
     "Найден %@": {
       "localizations": {
         "ar": {
@@ -83839,78 +83915,78 @@
         }
       }
     },
-    "Написать скилл": {
+    "Найти с AI": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Write the skill"
+            "value": "Find with AI"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skill schreiben"
+            "value": "Mit KI finden"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribir la skill"
+            "value": "Buscar con IA"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écrire le skill"
+            "value": "Trouver avec l’IA"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrivi la skill"
+            "value": "Trova con l’IA"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escrever a skill"
+            "value": "Encontrar com IA"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Napisz skill"
+            "value": "Znajdź z AI"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Написати скіл"
+            "value": "Знайти з AI"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキルを書く"
+            "value": "AI で探す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스킬 작성"
+            "value": "AI로 찾기"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tulis skill"
+            "value": "Cari dengan AI"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اكتب المهارة"
+            "value": "البحث بالذكاء الاصطناعي"
           }
         }
       }
@@ -102267,82 +102343,6 @@
         }
       }
     },
-    "Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The request goes to your model: Claude Code on your subscription or the Anthropic API with your key. The skill appears in the catalog as a draft, instructions only, no scripts, and gets the same check. Read it in its card and install it from there."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Anfrage geht an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel. Der Skill erscheint im Katalog als Entwurf, nur mit Anweisungen, ohne Skripte, und wird genauso geprüft. Lesen Sie ihn in seiner Karte und installieren Sie ihn von dort."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud va a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave. La skill aparece en el catálogo como borrador, solo con instrucciones, sin scripts, y pasa la misma revisión. Léela en su tarjeta e instálala desde ahí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande part vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé. Le skill apparaît dans le catalogue comme brouillon, avec des instructions seulement, sans scripts, et passe la même vérification. Lisez-le dans sa fiche et installez-le depuis là."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta va al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave. La skill compare nel catalogo come bozza, solo istruzioni, senza script, e passa lo stesso controllo. Leggila nella sua scheda e installala da lì."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O pedido vai para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave. A skill aparece no catálogo como rascunho, só com instruções, sem scripts, e passa pela mesma verificação. Leia no cartão dela e instale de lá."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prośba trafi do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem. Skill pojawi się w katalogu jako szkic, tylko z instrukcjami, bez skryptów, i przejdzie tę samą kontrolę. Przeczytaj go na jego karcie i stamtąd zainstaluj."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запит піде у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем. Скіл з’явиться в каталозі чернеткою, лише з інструкціями, без скриптів, і пройде ту саму перевірку. Прочитайте його в картці й установіть звідти."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リクエストはあなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。スキルは指示だけでスクリプトのない下書きとしてカタログに追加され、同じチェックを受けます。カードで内容を読み、そこからインストールしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "요청은 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API. 스킬은 스크립트 없이 지침만 담긴 초안으로 카탈로그에 추가되고 같은 검사를 받습니다. 카드에서 읽어 본 뒤 거기서 설치하세요."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permintaan dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda. Skill muncul di katalog sebagai draf, hanya berisi instruksi, tanpa skrip, dan menjalani pemeriksaan yang sama. Baca di kartunya lalu pasang dari sana."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يذهب الطلب إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك. تظهر المهارة في الكتالوج كمسودة، تعليمات فقط بلا سكربتات، وتمر بالفحص نفسه. اقرأها في بطاقتها وثبّتها من هناك."
-          }
-        }
-      }
-    },
     "Оригиналы": {
       "localizations": {
         "ar": {
@@ -104391,6 +104391,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відповідь моделі — теж недовірений текст: вона може лише зробити оцінку суворішою, але не м’якшою."
+          }
+        }
+      }
+    },
+    "Ответ модели: проверьте сами, прежде чем выключать.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model’s answer: check for yourself before switching anything off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort des Modells: Prüfen Sie selbst, bevor Sie etwas ausschalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta del modelo: compruébalo tú antes de desactivar nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse du modèle : vérifiez vous-même avant de désactiver quoi que ce soit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risposta del modello: controlla tu prima di disattivare qualcosa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta do modelo: confira você mesmo antes de desativar algo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedź modelu: sprawdź sam, zanim coś wyłączysz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь моделі: перевірте самі, перш ніж вимикати."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルの回答です。オフにする前に自分で確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델의 답변입니다. 끄기 전에 직접 확인하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban model: periksa sendiri sebelum mematikan apa pun."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجابة النموذج: تحقّق بنفسك قبل إيقاف أي شيء."
           }
         }
       }
@@ -117795,6 +117871,82 @@
         }
       }
     },
+    "Пересечений не нашлось.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No overlaps found."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Überschneidungen gefunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron solapamientos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun chevauchement trouvé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna sovrapposizione trovata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma sobreposição encontrada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono pokrywających się skilli."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетинів не знайшлося."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重なりは見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "겹치는 스킬이 없습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang tumpang tindih."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعثر على تداخل."
+          }
+        }
+      }
+    },
     "Перетащите блок на другой или нажмите ⌃ / ⌄.": {
       "localizations": {
         "ar": {
@@ -123572,6 +123724,82 @@
         }
       }
     },
+    "Показать все: %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الكل: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle zeigen: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todas: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher : %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan semua: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra tutte: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて表示：%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 보기: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż wszystkie: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todas: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати всі: %lld"
+          }
+        }
+      }
+    },
     "Показать ещё раз": {
       "localizations": {
         "ar": {
@@ -127749,6 +127977,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Схоже на атаку: надсилання даних назовні, прихований код чи інструкції, закріплення в системі"
+          }
+        }
+      }
+    },
+    "Похожие скиллы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar skills"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche Skills"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills parecidas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills similaires"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill simili"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills parecidas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podobne skille"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожі скіли"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "似ているスキル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비슷한 스킬"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill serupa"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهارات متشابهة"
           }
         }
       }
@@ -148466,6 +148770,82 @@
         }
       }
     },
+    "Скилл приходит из вашего аккаунта Claude: включается и выключается в настройках claude.ai, отсюда его не выключить.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأتي هذه المهارة من حسابك في Claude: تُفعَّل وتُوقَف من إعدادات claude.ai، ولا يمكن إيقافها من هنا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Skill kommt aus Ihrem Claude-Konto: Er wird in den Einstellungen von claude.ai ein- und ausgeschaltet, hier lässt er sich nicht ausschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This skill comes from your Claude account: it is switched on and off in claude.ai’s settings and can’t be switched off from here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta skill viene de tu cuenta de Claude: se activa y desactiva en los ajustes de claude.ai, desde aquí no se puede desactivar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce skill vient de votre compte Claude : il s’active et se désactive dans les réglages de claude.ai, pas d’ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill ini berasal dari akun Claude Anda: dinyalakan dan dimatikan di pengaturan claude.ai, tidak bisa dimatikan dari sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa skill arriva dal tuo account Claude: si attiva e disattiva nelle impostazioni di claude.ai, da qui non si può disattivare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスキルは Claude アカウントから来ています。オン・オフは claude.ai の設定で行い、ここからはオフにできません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 스킬은 Claude 계정에서 옵니다. claude.ai 설정에서 켜고 끌 수 있으며 여기서는 끌 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten skill pochodzi z Twojego konta Claude: włącza się go i wyłącza w ustawieniach claude.ai, stąd nie da się go wyłączyć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta skill vem da sua conta Claude: ela é ativada e desativada nas configurações do claude.ai, não daqui."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей скіл приходить із вашого акаунта Claude: він вмикається й вимикається в налаштуваннях claude.ai, звідси його не вимкнути."
+          }
+        }
+      }
+    },
     "Скилл слишком большой: проверены не все его файлы.": {
       "localizations": {
         "ar": {
@@ -149374,6 +149754,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скіли — є небезпечні"
+          }
+        }
+      }
+    },
+    "Скиллы, описания которых обещают одно и то же: агент может взять не тот или загрузить оба для одной задачи. Ищет ваша модель по названиям и описаниям.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills whose descriptions promise the same thing: the agent may pick the wrong one or load both for one task. Your model looks for them by names and descriptions."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills, deren Beschreibungen dasselbe versprechen: Der Agent nimmt vielleicht den falschen oder lädt beide für eine Aufgabe. Ihr Modell sucht sie anhand von Namen und Beschreibungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills cuyas descripciones prometen lo mismo: el agente puede elegir la equivocada o cargar ambas para una tarea. Tu modelo las busca por nombres y descripciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des skills dont les descriptions promettent la même chose : l’agent peut prendre le mauvais ou charger les deux pour une tâche. Votre modèle les cherche d’après les noms et descriptions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill le cui descrizioni promettono la stessa cosa: l’agente può prendere quella sbagliata o caricarle entrambe per un compito. Le cerca il tuo modello da nomi e descrizioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills cujas descrições prometem a mesma coisa: o agente pode pegar a errada ou carregar as duas para uma tarefa. Seu modelo as procura pelos nomes e descrições."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skille, których opisy obiecują to samo: agent może wziąć niewłaściwy albo załadować oba do jednego zadania. Szuka ich Twój model po nazwach i opisach."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скіли, описи яких обіцяють те саме: агент може взяти не той або завантажити обидва для одного завдання. Шукає ваша модель за назвами й описами."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "説明が同じことをうたっているスキルです。エージェントが違うほうを選んだり、1 つのタスクに両方を読み込んだりすることがあります。あなたのモデルが名前と説明から探します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설명이 같은 일을 약속하는 스킬입니다. 에이전트가 잘못된 스킬을 고르거나 한 작업에 둘 다 불러올 수 있습니다. 내 모델이 이름과 설명으로 찾습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill yang deskripsinya menjanjikan hal yang sama: agen bisa mengambil yang salah atau memuat keduanya untuk satu tugas. Model Anda mencarinya dari nama dan deskripsi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهارات تَعِد أوصافها بالشيء نفسه: قد يأخذ الوكيل المهارة الخطأ أو يحمّل الاثنتين لمهمة واحدة. يبحث عنها نموذجك من الأسماء والأوصاف."
           }
         }
       }
@@ -154705,158 +155161,6 @@
         }
       }
     },
-    "Создать скилл": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a skill"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill erstellen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear una skill"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer un skill"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar uma skill"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz skill"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити скіл"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルを作成"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬 만들기"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat skill"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إنشاء مهارة"
-          }
-        }
-      }
-    },
-    "Создать скилл своими словами: его напишет ваша модель, а каталог проверит.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create a skill in your own words: your model writes it and the catalog checks it."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Skill mit eigenen Worten erstellen: Ihr Modell schreibt ihn, der Katalog prüft ihn."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill con tus palabras: tu modelo la escribe y el catálogo la revisa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer un skill avec vos propres mots : votre modèle l’écrit et le catalogue le vérifie."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una skill con parole tue: la scrive il tuo modello e il catalogo la controlla."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crie uma skill com suas palavras: seu modelo a escreve e o catálogo a verifica."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz skill własnymi słowami: napisze go Twój model, a katalog sprawdzi."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створіть скіл своїми словами: його напише ваша модель, а каталог перевірить."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自分の言葉でスキルを作成します。あなたのモデルが書き、カタログがチェックします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내 말로 스킬을 만듭니다. 모델이 작성하고 카탈로그가 검사합니다."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat skill dengan kata-kata Anda sendiri: model Anda menulisnya dan katalog memeriksanya."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أنشئ مهارة بكلماتك: يكتبها نموذجك ويفحصها الكتالوج."
-          }
-        }
-      }
-    },
     "Создать токен…": {
       "localizations": {
         "ar": {
@@ -154929,82 +155233,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Створити токен…"
-          }
-        }
-      }
-    },
-    "Создать…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erstellen…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作成…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "만들기…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إنشاء…"
           }
         }
       }
@@ -185530,6 +185758,82 @@
         }
       }
     },
+    "в журналах не запускался": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُستخدم وفق السجلات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "laut Protokollen nie genutzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "never used in the logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nunca usada según los registros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jamais utilisé d’après les journaux"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak pernah dipakai menurut log"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mai usata secondo i registri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録上は未使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그상 사용 기록 없음"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nieużywany według dzienników"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nunca usada nos registros"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у журналах не запускався"
+          }
+        }
+      }
+    },
     "в проекте": {
       "localizations": {
         "ar": {
@@ -190415,6 +190719,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "запускає"
+          }
+        }
+      }
+    },
+    "запускался %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر استخدام: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zuletzt genutzt %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "used %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "usada %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "utilisé %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terakhir dipakai %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "usata %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終使用：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 사용: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "używany %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "usada %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запускався %@"
           }
         }
       }
@@ -202827,6 +203207,82 @@
         }
       }
     },
+    "токенов: ≈%lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز: ≈%lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens: ≈%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tokens: ≈%lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tokens: ≈%lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tokens : ≈%lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token: ≈%lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token: ≈%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークン：≈%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토큰: ≈%lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tokenów: ≈%lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tokens: ≈%lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "токенів: ≈%lld"
+          }
+        }
+      }
+    },
     "только в острове": {
       "localizations": {
         "ar": {
@@ -206119,6 +206575,614 @@
           "stringUnit": {
             "state": "translated",
             "value": "❌ CI впав: %@ #%lld"
+          }
+        }
+      }
+    },
+    "Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe in your own words what the agent should know or do. For example: “before a commit, check that CHANGELOG has an entry for every change”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreiben Sie mit eigenen Worten, was der Agent wissen oder tun soll. Zum Beispiel: „Prüfe vor jedem Commit, dass CHANGELOG zu jeder Änderung einen Eintrag hat“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe con tus palabras qué debe saber o hacer el agente. Por ejemplo: «antes de cada commit, comprueba que el CHANGELOG tenga una entrada por cada cambio»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrivez avec vos propres mots ce que l’agent doit savoir ou faire. Par exemple : « avant chaque commit, vérifie que CHANGELOG contient une entrée pour chaque modification »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrivi con parole tue cosa deve sapere o fare l’agente. Per esempio: «prima di ogni commit, controlla che nel CHANGELOG ci sia una voce per ogni modifica»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descreva com suas palavras o que o agente deve saber ou fazer. Por exemplo: “antes de cada commit, verifique se o CHANGELOG tem uma entrada para cada mudança”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opisz własnymi słowami, co agent ma wiedzieć lub robić. Na przykład: „przed każdym commitem sprawdzaj, czy w CHANGELOG jest wpis o każdej zmianie”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опишіть своїми словами, що агент має знати чи робити. Наприклад: «перед комітом перевіряй, що в CHANGELOG є запис про кожну зміну»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントに知っておいてほしいこと、してほしいことを自分の言葉で書いてください。例:「コミットの前に、すべての変更について CHANGELOG に記載があるか確認して」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 알아야 하거나 해야 할 일을 내 말로 적으세요. 예: «커밋 전에 모든 변경 사항이 CHANGELOG에 기록됐는지 확인해»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelaskan dengan kata-kata Anda sendiri apa yang harus diketahui atau dilakukan agen. Contoh: “sebelum commit, periksa bahwa CHANGELOG punya catatan untuk setiap perubahan”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صِف بكلماتك ما يجب أن يعرفه الوكيل أو يفعله. مثلًا: «قبل كل commit، تحقّق من أن CHANGELOG فيه سطر لكل تغيير»."
+          }
+        }
+      }
+    },
+    "Модель не стала писать этот скилл: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model wouldn’t write this skill: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell hat diesen Skill nicht geschrieben: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo no quiso escribir esta skill: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle n’a pas voulu écrire ce skill : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello non ha voluto scrivere questa skill: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo não quis escrever esta skill: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model nie napisał tego skilla: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель не стала писати цей скіл: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルはこのスキルを書きませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 이 스킬을 작성하지 않았습니다: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model tidak mau menulis skill ini: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض النموذج كتابة هذه المهارة: %@"
+          }
+        }
+      }
+    },
+    "Модель пишет скилл…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model is writing the skill…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell schreibt den Skill…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo está escribiendo la skill…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle écrit le skill…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello sta scrivendo la skill…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo está escrevendo a skill…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model pisze skill…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель пише скіл…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルがスキルを書いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델이 스킬을 작성하는 중…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model sedang menulis skill…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج يكتب المهارة…"
+          }
+        }
+      }
+    },
+    "Написать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill schreiben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir la skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire le skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi la skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever a skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napisz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを書く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 작성"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulis skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب المهارة"
+          }
+        }
+      }
+    },
+    "Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request goes to your model: Claude Code on your subscription or the Anthropic API with your key. The skill appears in the catalog as a draft, instructions only, no scripts, and gets the same check. Read it in its card and install it from there."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage geht an Ihr Modell: Claude Code mit Ihrem Abo oder die Anthropic API mit Ihrem Schlüssel. Der Skill erscheint im Katalog als Entwurf, nur mit Anweisungen, ohne Skripte, und wird genauso geprüft. Lesen Sie ihn in seiner Karte und installieren Sie ihn von dort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud va a tu modelo: Claude Code con tu suscripción o la API de Anthropic con tu clave. La skill aparece en el catálogo como borrador, solo con instrucciones, sin scripts, y pasa la misma revisión. Léela en su tarjeta e instálala desde ahí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande part vers votre modèle : Claude Code avec votre abonnement ou l’API Anthropic avec votre clé. Le skill apparaît dans le catalogue comme brouillon, avec des instructions seulement, sans scripts, et passe la même vérification. Lisez-le dans sa fiche et installez-le depuis là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta va al tuo modello: Claude Code con il tuo abbonamento o l’API di Anthropic con la tua chiave. La skill compare nel catalogo come bozza, solo istruzioni, senza script, e passa lo stesso controllo. Leggila nella sua scheda e installala da lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido vai para o seu modelo: Claude Code pela sua assinatura ou a API da Anthropic com sua chave. A skill aparece no catálogo como rascunho, só com instruções, sem scripts, e passa pela mesma verificação. Leia no cartão dela e instale de lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba trafi do Twojego modelu: Claude Code w ramach subskrypcji lub Anthropic API z Twoim kluczem. Skill pojawi się w katalogu jako szkic, tylko z instrukcjami, bez skryptów, i przejdzie tę samą kontrolę. Przeczytaj go na jego karcie i stamtąd zainstaluj."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запит піде у вашу модель: Claude Code за підпискою або Anthropic API з вашим ключем. Скіл з’явиться в каталозі чернеткою, лише з інструкціями, без скриптів, і пройде ту саму перевірку. Прочитайте його в картці й установіть звідти."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストはあなたのモデルに送られます: サブスクリプションの Claude Code、またはあなたのキーでの Anthropic API。スキルは指示だけでスクリプトのない下書きとしてカタログに追加され、同じチェックを受けます。カードで内容を読み、そこからインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청은 내 모델로 전송됩니다: 구독 중인 Claude Code 또는 내 키를 쓰는 Anthropic API. 스킬은 스크립트 없이 지침만 담긴 초안으로 카탈로그에 추가되고 같은 검사를 받습니다. 카드에서 읽어 본 뒤 거기서 설치하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan dikirim ke model Anda: Claude Code dengan langganan Anda atau Anthropic API dengan kunci Anda. Skill muncul di katalog sebagai draf, hanya berisi instruksi, tanpa skrip, dan menjalani pemeriksaan yang sama. Baca di kartunya lalu pasang dari sana."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يذهب الطلب إلى نموذجك: Claude Code باشتراكك أو Anthropic API بمفتاحك. تظهر المهارة في الكتالوج كمسودة، تعليمات فقط بلا سكربتات، وتمر بالفحص نفسه. اقرأها في بطاقتها وثبّتها من هناك."
+          }
+        }
+      }
+    },
+    "Создать скилл": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una skill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma skill"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити скіл"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 만들기"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء مهارة"
+          }
+        }
+      }
+    },
+    "Создать скилл своими словами: его напишет ваша модель, а каталог проверит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a skill in your own words: your model writes it and the catalog checks it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Skill mit eigenen Worten erstellen: Ihr Modell schreibt ihn, der Katalog prüft ihn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con tus palabras: tu modelo la escribe y el catálogo la revisa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un skill avec vos propres mots : votre modèle l’écrit et le catalogue le vérifie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una skill con parole tue: la scrive il tuo modello e il catalogo la controlla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie uma skill com suas palavras: seu modelo a escreve e o catálogo a verifica."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz skill własnymi słowami: napisze go Twój model, a katalog sprawdzi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створіть скіл своїми словами: його напише ваша модель, а каталог перевірить."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の言葉でスキルを作成します。あなたのモデルが書き、カタログがチェックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 말로 스킬을 만듭니다. 모델이 작성하고 카탈로그가 검사합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat skill dengan kata-kata Anda sendiri: model Anda menulisnya dan katalog memeriksanya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ مهارة بكلماتك: يكتبها نموذجك ويفحصها الكتالوج."
+          }
+        }
+      }
+    },
+    "Создать…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만들기…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء…"
           }
         }
       }

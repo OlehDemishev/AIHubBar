@@ -170,6 +170,15 @@ characters and any header of its own, at most 12,000 characters; empty means unr
 YAML-quoted description into `skills/drafts/<name>` in the app's folder («-2», «-3» for the same name again) and taken
 in like an added folder (`importFolder`): scanned by the same rules, listed, installed nowhere. Its card opens; the
 person reads it and installs it with «Установить для…» like any other skill. The model never writes a file itself.
+## 4d. Skills that overlap (Mac, 2026-11-29)
+
+«Похожие скиллы» in «Порядок», only on «Найти с AI», the §4b way (`AIHubBar/Skills/SkillOverlap.swift`). Sent: the
+skills switched on for Claude Code in the person's folders and the account's (the «Контекст в каждой сессии» list), at
+most 80, each one numbered line «n. name — description» (description at most 600 characters) between markers. The model
+answers `{"groups": [{"skills": [n], "why", "advice"}]}`. Read strictly: only numbers that were sent, a skill in one group,
+2–6 per group, at most 8 groups, a group without a reason dropped, the lines plain text up to 320 characters. Kept in
+memory for that set of skills (names and content hashes); a changed set shows nothing until asked again. The lines are
+marked as the model's; nothing is switched off without the person's click.
 
 ## 5. Versions and the shared contract
 

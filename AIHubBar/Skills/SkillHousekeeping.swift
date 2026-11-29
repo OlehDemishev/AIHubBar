@@ -103,6 +103,56 @@ extension SkillCatalog {
             .filter { !$0.copies.isEmpty }
     }
 
+    // MARK: - Context in every session
+
+    /// What one switched-on skill costs every session of an agent: Claude Code (and Codex) put the name and the
+    /// description of each switched-on skill into the start of every session, whether the skill is needed or not.
+    struct ContextCost: Equatable, Sendable, Identifiable {
+        var skillID: Int
+        var name: String
+        var description: String
+        /// Estimated tokens of «name: description».
+        var tokens: Int
+        var lastUsed: Date?
+        /// The switched-on copies the agent loads; the person's own ones can be switched off from here.
+        var copies: [Copy]
+        var id: Int { skillID }
+        var fromAccount: Bool { copies.allSatisfy { $0.scope == "synced" } }
+    }
+
+    /// A rough count of tokens, without a tokenizer: about four letters of English to a token, two or three of
+    /// Cyrillic, Greek and accented Latin, one per character of Chinese, Japanese and the like.
+    static func estimatedTokens(_ text: String) -> Int {
+        var total = 0.0
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0..<0x80: total += 0.25
+            case 0x80..<0x800: total += 0.4
+            default: total += 1
+            }
+        }
+        return Int(total.rounded(.up))
+    }
+
+    /// Skills (not plugins) switched on for the agent everywhere — the person's own and the account's, not one
+    /// project's — with their cost in every session, the dearest first. One name with one content counts once.
+    func contextCosts(agent: SkillAgent = .claude) throws -> [ContextCost] {
+        let described = Dictionary(try db.query("SELECT id, name, description FROM skills WHERE kind = 'skill'") { ($0.int(0), ($0.text(1), $0.text(2))) },
+                                   uniquingKeysWith: { first, _ in first })
+        let lastUses = Dictionary(try db.query("SELECT name, max(at) FROM skill_uses GROUP BY name") { ($0.text(0), $0.text(1)) }, uniquingKeysWith: { first, _ in first })
+        var byContent: [String: ContextCost] = [:]
+        for copy in try copies() where copy.isEnabled && copy.agents.contains(agent) && copy.scope != "project" {
+            guard let (name, description) = described[copy.skillID] else { continue }
+            let key = "\(name)\n\(copy.contentHash)"
+            if byContent[key] == nil {
+                byContent[key] = ContextCost(skillID: copy.skillID, name: name, description: description, tokens: Self.estimatedTokens("\(name): \(description)"),
+                                             lastUsed: lastUses[name].flatMap(ISO8601DateFormatter.flexible), copies: [])
+            }
+            byContent[key]?.copies.append(copy)
+        }
+        return byContent.values.sorted { ($1.tokens, $0.name.lowercased()) < ($0.tokens, $1.name.lowercased()) }
+    }
+
     // MARK: - Sets
 
     func sets() throws -> [(name: String, members: Int)] {

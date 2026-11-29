@@ -12,6 +12,9 @@ struct SkillOrderView: View {
     var showSet: (String) -> Void
     @State private var order = SkillStore.Order()
     @State private var confirmsAllUnused = false
+    @State private var showsAllContext = false
+    @State private var modelAvailable: String?
+    @State private var overlapFailure: String?
     @State private var message: String?
 
     var body: some View {
@@ -22,11 +25,14 @@ struct SkillOrderView: View {
             section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates, empty: "Копий нет.") { group in
                 groupView(group, showsVersions: false)
             }
+            contextSection
+            overlapSection
             unusedSection
             setsSection
             if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary) }
         }
         .task(id: "\(skills.lastUpdated?.timeIntervalSince1970 ?? 0)-\(skills.marksVersion)") { order = await skills.order() }
+        .task { modelAvailable = await SkillReviewer.available() }
     }
 
     private func title(_ text: LocalizedStringKey, count: Int) -> some View {
@@ -75,6 +81,148 @@ struct SkillOrderView: View {
                 .help(String(localized: "Открыть скилл"))
                 .accessibilityLabel(String(localized: "Открыть скилл"))
         }
+    }
+
+    private var contextSection: some View {
+        let total = order.context.reduce(0) { $0 + $1.tokens }
+        let shown = showsAllContext ? order.context : Array(order.context.prefix(Self.contextRows))
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 4) {
+                title("Контекст в каждой сессии", count: 0)
+                Spacer(minLength: 4)
+                if total > 0 { Text("токенов: ≈\(total)").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary) }
+            }
+            Text("Claude Code кладёт в начало каждой сессии название и описание каждого включённого скилла, даже когда он не нужен. Длинное описание редко нужного скилла тратит контекст впустую: такой можно выключить или укоротить. Скиллы одного проекта здесь не считаются.")
+                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if order.context.isEmpty { Text("Включённых скиллов нет.").scaledFont(.caption).foregroundStyle(.secondary) }
+            ForEach(shown) { contextRow($0, total: total) }
+            if order.context.count > Self.contextRows {
+                Button(showsAllContext ? String(localized: "Свернуть") : String(localized: "Показать все: \(order.context.count)")) { showsAllContext.toggle() }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.accentColor)
+                    .scaledFont(.caption)
+            }
+        }
+    }
+
+    private static let contextRows = 6
+
+    /// The groups found for the skills switched on now; nil when never asked or the set changed since.
+    private var overlapGroups: [SkillAsk.OverlapGroup]? {
+        guard let found = skills.overlaps, found.key == SkillAsk.overlapKey(order.context) else { return nil }
+        return found.groups
+    }
+
+    private var overlapSection: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                title("Похожие скиллы", count: overlapGroups?.count ?? 0)
+                Spacer(minLength: 4)
+                if skills.findingOverlaps {
+                    ProgressView().controlSize(.small)
+                } else if order.context.count >= 2 {
+                    Button {
+                        Task { await findOverlaps() }
+                    } label: {
+                        Label(overlapGroups == nil ? String(localized: "Найти с AI") : String(localized: "Найти заново"), systemImage: "sparkles")
+                    }
+                    .buttonStyle(.borderless)
+                    .controlSize(.small)
+                    .scaledFont(.caption)
+                    .disabled(modelAvailable == nil)
+                    .help(modelAvailable == nil
+                          ? String(localized: "Нужен Claude Code на этом Mac или ключ Anthropic в Настройках → «Сервисы AI».")
+                          : String(localized: "Названия и описания включённых скиллов уйдут в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом."))
+                }
+            }
+            Text("Скиллы, описания которых обещают одно и то же: агент может взять не тот или загрузить оба для одной задачи. Ищет ваша модель по названиям и описаниям.")
+                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let overlapFailure { Text(verbatim: overlapFailure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            if let groups = overlapGroups {
+                if groups.isEmpty { Text("Пересечений не нашлось.").scaledFont(.caption).foregroundStyle(.secondary) }
+                ForEach(groups) { overlapView($0) }
+                if !groups.isEmpty {
+                    Text("Ответ модели: проверьте сами, прежде чем выключать.").scaledFont(.caption2).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func overlapView(_ group: SkillAsk.OverlapGroup) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: group.why).scaledFont(.caption).fixedSize(horizontal: false, vertical: true)
+            if !group.advice.isEmpty {
+                Label { Text(verbatim: group.advice) } icon: { Image(systemName: "lightbulb") }
+                    .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(group.skills) { cost in
+                let own = cost.copies.filter { $0.scope == "user" }
+                HStack(spacing: 6) {
+                    Text(verbatim: cost.name).scaledFont(.callout, weight: .medium).lineLimit(1)
+                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Spacer(minLength: 4)
+                    if cost.fromAccount {
+                        Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(.secondary)
+                    } else if !own.isEmpty {
+                        Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small).scaledFont(.caption)
+                    }
+                    Button { openSkill(cost.skillID) } label: { Image(systemName: "chevron.right") }
+                        .buttonStyle(.borderless)
+                        .help(String(localized: "Открыть скилл"))
+                        .accessibilityLabel(String(localized: "Открыть скилл"))
+                }
+            }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.04)))
+    }
+
+    private func findOverlaps() async {
+        overlapFailure = nil
+        if case .failure(let refusal) = await skills.findOverlaps(order.context), refusal != .state {
+            overlapFailure = SkillAskText.failure(refusal)
+        }
+    }
+
+    private func contextRow(_ cost: SkillCatalog.ContextCost, total: Int) -> some View {
+        let own = cost.copies.filter { $0.scope == "user" }
+        return HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: cost.name).scaledFont(.callout, weight: .medium).lineLimit(1)
+                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(.secondary)
+                }
+                Group {
+                    if let used = cost.lastUsed {
+                        Text("запускался \(used, format: .relative(presentation: .named))")
+                    } else {
+                        Text("в журналах не запускался").foregroundStyle(.orange)
+                    }
+                }
+                .scaledFont(.caption2)
+                .foregroundStyle(.secondary)
+                // A bar against the dearest one, so the heavy ones stand out at a glance.
+                GeometryReader { proxy in
+                    let share = Double(cost.tokens) / Double(max(order.context.first?.tokens ?? 1, 1))
+                    Capsule().fill(Color.primary.opacity(0.08))
+                        .overlay(alignment: .leading) { Capsule().fill(Color.accentColor.opacity(0.6)).frame(width: proxy.size.width * share) }
+                }
+                .frame(height: 3)
+            }
+            Spacer(minLength: 4)
+            if cost.fromAccount {
+                Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(.secondary)
+                    .help(String(localized: "Скилл приходит из вашего аккаунта Claude: включается и выключается в настройках claude.ai, отсюда его не выключить."))
+            } else if !own.isEmpty {
+                Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small).scaledFont(.caption)
+            }
+            Button { openSkill(cost.skillID) } label: { Image(systemName: "chevron.right") }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Открыть скилл"))
+                .accessibilityLabel(String(localized: "Открыть скилл"))
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.04)))
     }
 
     private var unusedSection: some View {
