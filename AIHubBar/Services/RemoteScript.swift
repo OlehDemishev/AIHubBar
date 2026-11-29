@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 13
+    static let format = 14
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -47,13 +47,14 @@ enum RemoteScript {
     #   fetched <run> | tidy-run <run>  the branch arrived / remove the run's worktree and branch now
     #   inspect <folder>      what a project needs before work: install steps from its files, tools, node's version
     #   prepare <folder> <key>  run one of those install steps (only commands from the helper's own table)
+    #   receive-secrets <folder>  configuration files from stdin ({"files": [{"path", "data" (base64)}]}), mode 0600
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time
 
-    FORMAT = 13
+    FORMAT = 14
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
@@ -1246,6 +1247,54 @@ enum RemoteScript {
         return 0
 
 
+    # Stage 2 part 3c: configuration files the other Mac sends with a task (Oleh, 2026-11-29: ticked per file, remembered
+    # there). Written inside the project folder only, never through a link, readable by this user alone (0600).
+    SECRETS_LIMIT = 5 * 1024 * 1024
+
+
+    def receive_secrets(folder):
+        here = project_folder(folder)
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+        except Exception:
+            payload = {}
+        files = payload.get("files") if isinstance(payload, dict) else None
+        if here is None or not isinstance(files, list) or not 0 < len(files) <= 50:
+            reply({"error": "bad arguments"})
+            return 2
+        import base64
+        planned, total = [], 0
+        for item in files:
+            rel = item.get("path") if isinstance(item, dict) else None
+            try:
+                data = base64.b64decode(item.get("data") or "", validate=True)
+            except Exception:
+                data = None
+            parts = rel.split("/") if isinstance(rel, str) else []
+            if not parts or data is None or rel.startswith("/") or "\0" in rel or any(p in ("", ".", "..") for p in parts):
+                reply({"error": "bad path", "path": rel if isinstance(rel, str) else None})
+                return 2
+            target = os.path.join(here, *parts)
+            if not os.path.realpath(target).startswith(here + os.sep) or os.path.islink(target):
+                reply({"error": "bad path", "path": rel})
+                return 2
+            total += len(data)
+            planned.append((target, data))
+        if total > SECRETS_LIMIT:
+            reply({"error": "too big"})
+            return 7
+        for target, data in planned:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            try:
+                os.fchmod(fd, 0o600)
+                os.write(fd, data)
+            finally:
+                os.close(fd)
+        reply({"ok": True, "written": len(planned)})
+        return 0
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
         try:
@@ -1296,6 +1345,8 @@ enum RemoteScript {
             return inspect(argv[1])
         elif command == "prepare" and len(argv) == 3:
             return prepare(argv[1], argv[2])
+        elif command == "receive-secrets" and len(argv) == 2:
+            return receive_secrets(argv[1])
         elif command == "save-token":
             return save_token()
         else:

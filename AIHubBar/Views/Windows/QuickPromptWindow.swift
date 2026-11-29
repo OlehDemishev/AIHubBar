@@ -27,6 +27,9 @@ struct QuickPromptWindow: View {
     @State private var needs: ProjectNeeds?
     @State private var installing: String?
     @State private var installFailure: String?
+    /// The project's ignored configuration files here, and the ones ticked to go there (remembered per project and computer).
+    @State private var secretFiles: [String] = []
+    @State private var secretTicked: Set<String> = []
 
     /// A project there, or one of this Mac's to bring there first (SPEC-remote-tasks stage 2).
     private enum RemoteTarget: Hashable {
@@ -72,6 +75,15 @@ struct QuickPromptWindow: View {
         switch remoteTarget {
         case let .there(path)?: path
         case let .bring(path)?: brought[path]
+        case nil: nil
+        }
+    }
+
+    /// This Mac's folder of the chosen project: the one being brought, or the one of the same name.
+    private var localFolder: String? {
+        switch remoteTarget {
+        case let .bring(path)?: path
+        case let .there(path)?: store.projects.first { $0.name == URL(fileURLWithPath: path).lastPathComponent }?.path
         case nil: nil
         }
     }
@@ -186,6 +198,33 @@ struct QuickPromptWindow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .task(id: path) { uncommitted = await RemoteMachines.hasUncommittedChanges(path) }
                 }
+                if !secretFiles.isEmpty, let local = localFolder {
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 3) {
+                            ForEach(secretFiles, id: \.self) { file in
+                                Toggle(isOn: Binding(
+                                    get: { secretTicked.contains(file) },
+                                    set: { on in
+                                        if on { secretTicked.insert(file) } else { secretTicked.remove(file) }
+                                        remote.setSecretChoice(secretTicked, machineID: place.machine.id, project: local)
+                                    }
+                                )) {
+                                    Text(verbatim: file).font(.callout.monospaced())
+                                }
+                                .toggleStyle(.checkbox)
+                            }
+                            Text("Отмеченные уходят на «\(name(place.machine))» перед каждой задачей и запоминаются для этого проекта; там их читаете только вы.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 4)
+                    } label: {
+                        Label("Файлы с настройками: \(secretTicked.count) из \(secretFiles.count)", systemImage: "key")
+                            .font(.callout)
+                    }
+                    .help(String(localized: "Файлы проекта, которых нет в git и которые похожи на настройки: .env, ключи, GoogleService-Info.plist…"))
+                }
                 if let folder = folderThere, let needs, !needs.isEmpty {
                     RemoteNeedsSection(needs: needs, computer: name(place.machine), installing: installing, failure: installFailure) {
                         install(on: place.machine, folder: folder, steps: needs.pending)
@@ -275,6 +314,14 @@ struct QuickPromptWindow: View {
                 if let local { return .bring(local.path) }
                 return place.projects.first.map { .there($0.path) }
             }
+        }
+        .task(id: (place == nil ? "" : computer) + "|" + (localFolder ?? "")) {
+            secretFiles = []
+            secretTicked = []
+            guard let place, let local = localFolder else { return }
+            let found = await RemoteMachines.secretCandidates(in: local)
+            secretFiles = found
+            secretTicked = remote.secretChoice(machineID: place.machine.id, project: local).intersection(found)
         }
         .task(id: (place == nil ? "" : computer) + "|" + (folderThere ?? "")) {
             needs = nil
@@ -370,6 +417,13 @@ struct QuickPromptWindow: View {
                     // A project just brought: what it needs is shown first, the task waits for «Запустить» again.
                     if let found = await remote.needs(machineID: place.machine.id, folder: folder), !found.isEmpty {
                         needs = found
+                        return
+                    }
+                }
+                if !secretTicked.isEmpty, let local = localFolder {
+                    remoteStep = String(localized: "Отправляю файлы с настройками…")
+                    if let failure = await remote.sendSecrets(machineID: place.machine.id, from: local, to: folder, files: Array(secretTicked)) {
+                        remoteFailure = failure
                         return
                     }
                 }
