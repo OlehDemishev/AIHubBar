@@ -387,6 +387,7 @@ struct QuickPromptWindow: View {
         projectPath = QuickPrompt.defaultProject(candidates, front: quickPrompt.front, last: settings.quickPrompt.lastProject)
         mode = QuickPrompt.mode(for: agent, last: settings.quickPrompt.lastMode.flatMap(LaunchMode.init(rawValue:)),
                                 preferred: settings.defaultLaunchMode)
+        if let preset = quickPrompt.presetComputer { computer = preset }
         focused = true
     }
 

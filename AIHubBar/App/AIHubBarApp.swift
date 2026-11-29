@@ -156,6 +156,15 @@ struct AIHubBarApp: App {
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 900, height: 640)
 
+        Window("Компьютеры", id: WindowID.computers.rawValue) {
+            ComputersWindow()
+                .appEnvironment(app)
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+                .debugSnapshot("computers")
+        }
+        .handlesExternalEvents(matching: [])
+        .defaultSize(width: 720, height: 620)
+
         Window("Очистка сборок", id: WindowID.cleanupOutput.rawValue) {
             CleanupOutputView()
                 .appEnvironment(app)

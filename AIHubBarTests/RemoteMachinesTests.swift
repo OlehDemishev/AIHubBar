@@ -9,6 +9,21 @@ private func tempHome() throws -> URL {
 }
 
 struct RemoteMachineTests {
+    @Test func aComputersColourIsItsPlaceUntilOneIsPicked() throws {
+        var machines = [RemoteMachine(id: "a", name: "Air", host: "air"), RemoteMachine(id: "b", name: "Mini", host: "mini")]
+        #expect(MachineColor.index(for: "a", in: machines) == 0 && MachineColor.index(for: "b", in: machines) == 1)
+        machines[1].color = 4
+        #expect(MachineColor.index(for: "b", in: machines) == 4, "picked in «Компьютеры»")
+        machines[1].color = 13
+        #expect(MachineColor.index(for: "b", in: machines) == 1, "an index beyond the palette wraps")
+        // Saved before the field existed: no colour; saved with it: kept.
+        let old = try JSONDecoder().decode(RemoteMachine.self, from: Data(#"{"id": "x", "name": "Air", "host": "air"}"#.utf8))
+        #expect(old.color == nil)
+        let picked = try JSONDecoder().decode(RemoteMachine.self, from: try JSONEncoder().encode(machines[0].with(color: 2)))
+        #expect(picked.color == 2)
+        #expect(MachineColor.names.count == MachineColor.palette.count)
+    }
+
     @Test func hostsSSHTakesAsOneWord() {
         for host in ["air", "oleh@192.168.1.20", "build.example.com", "dev_box-2", "user@host.local"] {
             #expect(RemoteMachine.isValidHost(host), "\(host)")
@@ -989,5 +1004,13 @@ extension RemoteScriptTests {
         var stopped = runs[0]
         stopped.state = .stopped
         #expect(RemoteRunMessage(run: stopped, computer: "Air").title == "Остановлено на «Air»: MeisterHub")
+    }
+}
+
+private extension RemoteMachine {
+    func with(color: Int) -> RemoteMachine {
+        var copy = self
+        copy.color = color
+        return copy
     }
 }

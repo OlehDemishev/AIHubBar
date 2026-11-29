@@ -448,6 +448,10 @@ struct MenuPanelView: View {
                 NSApp.activate()
                 openWindow(.claudeConfig)
             }
+            Button("Компьютеры: сессии и задачи на других Mac", systemImage: "desktopcomputer") {
+                NSApp.activate()
+                openWindow(.computers)
+            }
             Button("Экономика AI: цены моделей", systemImage: "dollarsign.circle") {
                 NSApp.activate()
                 openWindow(.economics)

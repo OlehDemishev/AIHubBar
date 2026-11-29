@@ -76,6 +76,7 @@ struct SessionsView: View {
     @Environment(BatchRunner.self) private var batches
     @Environment(RemoteMachines.self) private var remote
     @Environment(AppSettings.self) private var settings
+    @Environment(\.openWindow) private var openWindow
     @AppStorage("remoteSessionsCollapsed") private var remoteCollapsed = false
     /// «Остановить все» was pressed once and waits for the second click, as a row's own stop does.
     @State private var confirmingStopAll = false
@@ -244,6 +245,15 @@ struct SessionsView: View {
                 }
                 Spacer(minLength: 0)
                 if !remote.startable.isEmpty { startRemote }
+                Button {
+                    NSApp.activate()
+                    openWindow(.computers)
+                } label: {
+                    Image(systemName: "desktopcomputer")
+                }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Компьютеры: состояние, проекты, задачи"))
+                .accessibilityLabel(String(localized: "Компьютеры"))
             }
             .padding(.horizontal, 8)
             .padding(.top, 6)
@@ -283,11 +293,13 @@ struct SessionsView: View {
 }
 
 /// A background task on another computer (SPEC-remote-tasks stage 1): what it was asked, where, how it went.
-private struct RemoteRunRow: View {
+struct RemoteRunRow: View {
     let run: RemoteSnapshot.Run
     let machineID: String
     let computer: String
     let color: Color
+    /// Inside the computer's own card («Компьютеры»): no computer tag, no colour strip of its own.
+    var inCard = false
     @Environment(RemoteMachines.self) private var remote
     @Environment(ProjectStore.self) private var store
     @Environment(\.openWindow) private var openWindow
@@ -341,12 +353,14 @@ private struct RemoteRunRow: View {
                     .accessibilityLabel(symbol.title)
                     .help(symbol.title)
                 Text(verbatim: run.project).fontWeight(.medium).lineLimit(1).layoutPriority(1)
-                Label(computer, systemImage: "network")
-                    .scaledFont(.callout)
-                    .foregroundStyle(color)
-                    .lineLimit(1)
-                    .frame(maxWidth: 96, alignment: .leading)
-                    .fixedSize(horizontal: true, vertical: false)
+                if !inCard {
+                    Label(computer, systemImage: "network")
+                        .scaledFont(.callout)
+                        .foregroundStyle(color)
+                        .lineLimit(1)
+                        .frame(maxWidth: 96, alignment: .leading)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
                 if let task = run.task {
                     Text(verbatim: task).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                 }
@@ -426,7 +440,7 @@ private struct RemoteRunRow: View {
         .padding(.horizontal, 8)
         .densityPadding(4)
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(isHovered ? 0.06 : 0)))
-        .overlay(alignment: .leading) { Capsule().fill(color).frame(width: 3).padding(.vertical, 3) }
+        .overlay(alignment: .leading) { Capsule().fill(inCard ? Color.clear : color).frame(width: 3).padding(.vertical, 3) }
         .contentShape(Rectangle())
         .onHover { isHovered = $0; if !$0 { confirmingStop = false } }
         .contextMenu {
@@ -464,12 +478,20 @@ private struct RemoteRunRow: View {
 /// states' colours), the same for a computer while the list doesn't change.
 enum MachineColor {
     static let palette: [Color] = [.teal, .purple, .pink, .indigo, .cyan, .brown]
+    static var names: [String] {
+        [String(localized: "Бирюзовый"), String(localized: "Фиолетовый"), String(localized: "Розовый"),
+         String(localized: "Индиго"), String(localized: "Голубой"), String(localized: "Коричневый")]
+    }
 
-    static func color(for id: String, in machines: [RemoteMachine]) -> Color {
+    /// The one picked in «Компьютеры», else by its place in Settings.
+    static func index(for id: String, in machines: [RemoteMachine]) -> Int {
+        if let picked = machines.first(where: { $0.id == id })?.color { return ((picked % palette.count) + palette.count) % palette.count }
         // A computer no longer in Settings: a colour from its id that stays the same between launches.
         let index = machines.firstIndex { $0.id == id } ?? id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
-        return palette[index % palette.count]
+        return index % palette.count
     }
+
+    static func color(for id: String, in machines: [RemoteMachine]) -> Color { palette[index(for: id, in: machines)] }
 }
 
 extension SessionsView {
