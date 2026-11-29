@@ -11,12 +11,12 @@
 **Next:**
 - release 0.16 on Tuesday 2026-12-01, on Oleh's word (the live UI look on the Debug copy first)
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md, agreed and merged 2026-11-29 as #718; stage 1 next): (1) background tasks on a worker — done with part 3 once merged; (2) the project brought there — from GitHub, else from the hub as a `git bundle`, dependencies installed, secrets only per file; results fetched back by the hub; (3) «run this on the Air» in Claude through AI Hub Bar's MCP server, Quick Prompt, «+», Telegram; (4) the «Компьютеры» UI; (5) the iPhone and iPad app as a controller (now part of 1.0). Linux not run yet
-- **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the iPhone and iPad app (stage 5, moved from 1.1) + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the mobile app on the Air in `iOS/` and `Shared/`; first `SPEC-mobile.md` (screens, pairing, protocol, relay, what is paid) on the Air and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
+- **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one open protocol (`protocol/`, libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay (Cloudflare Worker, APNs and FCM) + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, `protocol/`, the relay and `mobile/` on the Air; first `SPEC-mobile.md` (messages, pairing, relay, push, screens, what is paid) on the Air and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - Windows (paused): signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); decide the relay, the price of access from any network, whether the mobile code is open; Apple: Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key
+- 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); decide the price of access from any network, whether `mobile/` and `protocol/` are open; Apple: Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google: a Play Console account, its payments profile, a Firebase project for FCM
 - Telegram: the bot answers 401 (log 2026-11-27, 2026-11-29 05:20) — its token in AI Hub Bar's Settings needs a look; then `/run` can be tried
 - claude.ai/settings/claude-code: revoke the Air's tokens from the failed tries on 2026-11-29, keep the newest
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
@@ -26,6 +26,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-11-29 — the mobile app on Expo and one protocol for every platform (branch `docs/mobile-expo`)
+
+Done: on Oleh's «как выполнить лучше и универсальнее? Не только для Эпл но и для виндовс и андроид?» → «Да, под Expo» `docs/specs/SPEC-1.0.md` is rewritten: one open protocol in `protocol/` (JSON over WebSocket, QR pairing, X25519 and XChaCha20-Poly1305 from libsodium, test vectors every implementation passes), our own relay (a Cloudflare Worker with a Durable Object per pairing, pushes straight to APNs and FCM, sealed), one Expo app in `mobile/` for iPhone, iPad and Android with small native modules for a Live Activity and widgets; the Mac's side in Swift, Windows and Linux later in Rust in `desktop/`. The Air session keeps to `protocol/`, `mobile/` and the relay. The order and what to agree are updated (Google Play's side added).
+Checked: docs only, no code changed.
+Left: Node, Android Studio and an emulator to install on the Air; the mobile session there is Oleh's to start.
 
 ## 2026-11-29 — 1.0 with the main window, a new design and the mobile app (branch `docs/plan-1-0-mobile`)
 

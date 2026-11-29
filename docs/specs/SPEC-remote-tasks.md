@@ -2,7 +2,7 @@
 
 Agreed with Oleh on 2026-11-29: «в одном окне, возможно прямо в клоде сказать, чтобы эту задачу мы выполняли на другом
 компьютере, а тут мы продолжим другую задачу». It builds on sessions over SSH (parts 1 and 2, the «Добавить компьютер…»
-wizard) and leads to the iPhone and iPad app, part of 1.0 since 2026-11-29 (SPEC-1.0.md).
+wizard) and leads to the mobile app (iPhone, iPad, Android on Expo), part of 1.0 since 2026-11-29 (SPEC-1.0.md).
 
 ## The example
 
