@@ -279,24 +279,20 @@ enum SessionRules {
         }
     }
 
-    /// Waiting first, then running, then the rest. Inside a group rows stay put, so a button isn't swapped under the
-    /// pointer: the oldest request first (a new one joins below it), the others by when they started, not by activity.
+    /// The order floats (Oleh, 2026-11-29: «последние сессии сверху»): requests waiting for an answer first — the oldest
+    /// first, a new one joins below — then everything else by its last turn, newest on top. A turn is the person's
+    /// last prompt (or the start): the agent's own steps don't move a row, so a button isn't swapped under the pointer.
     static func sorted(_ sessions: [(session: Session, state: Session.State)]) -> [(session: Session, state: Session.State)] {
-        func rank(_ state: Session.State) -> Int {
-            switch state {
-            case .waiting: 0
-            case .running: 1
-            case .error: 2
-            case .done: 3
-            case .unknown: 4
-            case .ended: 5
-            }
-        }
-        return sessions.sorted { a, b in
-            if rank(a.state) != rank(b.state) { return rank(a.state) < rank(b.state) }
+        sessions.sorted { a, b in
+            if (a.state == .waiting) != (b.state == .waiting) { return a.state == .waiting }
             if a.state == .waiting, a.session.updatedAt != b.session.updatedAt { return a.session.updatedAt < b.session.updatedAt }
-            let (first, second) = (a.session.startedAt ?? a.session.updatedAt, b.session.startedAt ?? b.session.updatedAt)
+            let (first, second) = (lastTurn(a.session), lastTurn(b.session))
             return first != second ? first > second : a.session.id < b.session.id
         }
+    }
+
+    /// When the person last gave the session work: their last prompt, else its start, else its last update.
+    static func lastTurn(_ session: Session) -> Date {
+        session.promptAt ?? session.startedAt ?? session.updatedAt
     }
 }

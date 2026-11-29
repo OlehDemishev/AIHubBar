@@ -345,7 +345,23 @@ struct SessionRulesTests {
         let waiting = try session(state: "waiting", updated: now.addingTimeInterval(-600))
         let running = try session(state: "running", updated: now.addingTimeInterval(-60))
         let sorted = SessionRules.sorted([(done, .done), (running, .running), (waiting, .waiting)])
-        #expect(sorted.map(\.state) == [.waiting, .running, .done])
+        // Waiting on top; the rest float by their last turn, so the just-finished one is above the older running one.
+        #expect(sorted.map(\.state) == [.waiting, .done, .running])
+    }
+
+    @Test func aNewPromptFloatsUpTheAgentsStepsDont() throws {
+        let now = Date.now
+        var old = try session(id: "old", state: "running", updated: now)
+        old.startedAt = now.addingTimeInterval(-3600)
+        var recent = try session(id: "recent", state: "done", updated: now.addingTimeInterval(-600))
+        recent.startedAt = now.addingTimeInterval(-900)
+        #expect(SessionRules.sorted([(old, .running), (recent, .done)]).map(\.session.id) == ["recent", "old"])
+        // The agent of «old» keeps working: no move.
+        old.lastToolAt = now
+        #expect(SessionRules.sorted([(old, .running), (recent, .done)]).map(\.session.id) == ["recent", "old"])
+        // The person gives «old» a new task: up it goes.
+        old.promptAt = now
+        #expect(SessionRules.sorted([(old, .running), (recent, .done)]).map(\.session.id) == ["old", "recent"])
     }
 
     @Test func aNewRequestJoinsBelowTheOlderOnes() throws {
