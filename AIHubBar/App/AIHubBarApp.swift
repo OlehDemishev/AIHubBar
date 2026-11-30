@@ -48,7 +48,7 @@ struct AIHubBarApp: App {
         .windowResizability(.contentSize)
         .defaultPosition(.center)
 
-        Window("Быстрый запрос", id: WindowID.quickPrompt.rawValue) {
+        Window("Новая задача", id: WindowID.quickPrompt.rawValue) {
             QuickPromptWindow()
                 .appEnvironment(app)
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
