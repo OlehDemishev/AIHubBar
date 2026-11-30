@@ -305,6 +305,10 @@ final class AppContainer {
         }
         if MainWindowFeature.isOn {
             AppDelegate.reopen = { [requests] in requests.openWindow(.main) }
+            GlobalHotKey.mainWindowAction = { [requests] in requests.openWindow(.main) }
+            DockPresence.setting = { [settings] in settings.dockIcon }
+            // Once the app has started: `NSApp` doesn't exist yet here.
+            Task { @MainActor in DockPresence.update() }
         }
         AppDelegate.openFile = { url in
             modes.prepareImport(from: url)
@@ -349,6 +353,7 @@ final class AppContainer {
                 // The demo copy leaves the keys to the installed app.
                 GlobalHotKey.register(settings.panelHotKey)
                 GlobalHotKey.registerOpenPanel(settings.openPanelHotKey)
+                if MainWindowFeature.isOn { GlobalHotKey.registerMainWindow(settings.mainWindowHotKey) }
                 GlobalHotKey.registerIsland(settings.notch.hotKeys)
             }
             monitor.start()

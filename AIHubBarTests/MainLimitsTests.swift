@@ -27,6 +27,7 @@ struct MainLimitsTests {
 }
 
 /// This Mac's card in «Компьютеры»: agents' versions kept short.
+@MainActor
 struct ThisMacCardTests {
     @Test func shortVersions() {
         #expect(ThisMacCard.shortVersion("2.1.330 (Claude Code)") == "2.1.330")

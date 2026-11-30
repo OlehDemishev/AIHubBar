@@ -82,6 +82,9 @@ struct CommandHotKeysTests {
         #expect(CommandHotKeys.reserved(settings, quickPrompt: true).keys.map(\.title) == ["⌃⌥P"])
         settings.quickPrompt.hotKey = .off
         #expect(CommandHotKeys.reserved(settings, quickPrompt: true).isEmpty)
+        // The main window's key (Debug builds have the main window).
+        settings.mainWindowHotKey = .controlOptionO
+        #expect(CommandHotKeys.reserved(settings).keys.map(\.title) == ["⌃⌥O"])
     }
 
     @Test func conflicts() {
