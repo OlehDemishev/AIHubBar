@@ -2,6 +2,26 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-30 — 1.0: the design tokens and the main window
+
+The mock-ups were agreed with Oleh on 2026-11-30 («Нравится, дальше»): https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS
+(five sections, the panel, the phone, the tokens).
+
+- **Tokens in one file both sides read**: `docs/design/tokens.json` — a colour per computer (8; this Mac the first),
+  the six states with their chip colours (always shown with their word), the limit bar's three colours, the base
+  colours, type sizes for the Mac and the phone, radii, spacing; each colour with a light and a dark value.
+  `Design` (`AIHubBar/Views/Design/DesignTokens.swift`) is the same in Swift and `DesignTokensTests` keeps the two
+  equal and checks text contrast (4.5:1). The phone app takes the JSON file.
+- **The main window is its own app while it is open**: `NSApp.setActivationPolicy(.regular)` on appear, `.accessory`
+  when it closes, so it is in the Dock and ⌘Tab only then; a click on the Dock icon opens it again. Opened from the
+  panel's header («Открыть пульт») or `--app-command main`.
+- **Hidden in releases until its sections are done** (`MainWindowFeature`: Debug builds, or the `mainWindow` default),
+  like the phone's side.
+- **Sections come one PR at a time.** The first holds «Компьютеры» and «Экономика» as they are (the window-sized
+  minimum width is dropped inside the main window: it pushed the sidebar off the left edge) and the panel's limits;
+  «Сессии и задачи» and «Скиллы» say they are coming. The panel's colours (`MachineColor`) stay as they are until the
+  panel is redrawn.
+
 ## 2026-11-30 — Mobile protocol: the hub on the local network
 
 The transport is the one in AIHubBar-mobile's PR #5 («Same network», written on the Air with a stand-in hub):

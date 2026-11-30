@@ -18,6 +18,7 @@ final class AppRequests {
         #if DEBUG
         list.append(.debugPanel)
         #endif
+        if MainWindowFeature.isOn { list.append(.main) }
         return Dictionary(uniqueKeysWithValues: list.map { ($0.rawValue, $0) })
     }()
     /// Other `--app-command` names handled by the app itself.

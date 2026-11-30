@@ -18,6 +18,8 @@ enum WindowID: String, CaseIterable, Sendable {
     case versions
     case economics
     case computers
+    /// The 1.0 main window («Пульт», `MainWindow`).
+    case main
     #if DEBUG
     /// Debug builds only: the panel's content in a plain window, for checks that must not open the menu bar panel.
     case debugPanel = "debug-panel"

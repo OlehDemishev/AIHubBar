@@ -156,6 +156,15 @@ struct AIHubBarApp: App {
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 900, height: 640)
 
+        Window(Text(verbatim: "AI Hub Bar"), id: WindowID.main.rawValue) {
+            MainWindow()
+                .appEnvironment(app)
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+                .debugSnapshot("main")
+        }
+        .handlesExternalEvents(matching: [])
+        .defaultSize(width: 1180, height: 760)
+
         Window("Компьютеры", id: WindowID.computers.rawValue) {
             ComputersWindow()
                 .appEnvironment(app)
@@ -236,6 +245,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var openFile: ((URL) -> Void)?
     @MainActor static var openLink: ((URL) -> Void)?
     @MainActor static var willTerminate: (() -> Void)?
+    /// A click on the Dock icon (shown while the main window is open): the main window again.
+    @MainActor static var reopen: (() -> Void)?
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainActor.assumeIsolated { Self.reopen?() }
+        return true
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { Self.willTerminate?() }
