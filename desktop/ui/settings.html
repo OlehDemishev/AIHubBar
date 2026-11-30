@@ -426,6 +426,12 @@
           </div>
           <p class="error" hidden></p>
         </section>
+        <section class="card" id="remote-machines" data-service="claude">
+          <h2><span data-t="Сессии на других компьютерах"></span> <span class="badge" id="remote-beta"></span></h2>
+          <div id="remote-rows"></div>
+          <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button></p>
+          <p class="secondary" data-t="Другой Mac, сервер или виртуальная машина на Linux, куда этот компьютер входит по SSH по ключу, без пароля (проверьте один раз в терминале: ssh user@host). «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить»."></p>
+        </section>
         <section class="card" id="claude-accounts" data-service="claude">
           <h2 data-t="Другие аккаунты Claude"></h2>
           <div id="claude-account-rows"></div>
@@ -1325,6 +1331,68 @@
     window.__TAURI__.event.listen("hub-changed", async () => {
       // Not while a name is being typed: the rows are built anew.
       if (!document.activeElement?.closest?.("#claude-account-rows")) showClaudeAccounts(await invoke("claude_accounts"));
+    });
+
+    // «Сессии на других компьютерах» (beta, the Mac's `RemoteMachinesSection`): a name and the ssh address, the switch,
+    // removing in two clicks; under them the connection's state, «Подключиться снова», «Установить» and what it did.
+    document.getElementById("remote-beta").textContent = t("бета").toUpperCase();
+    function showRemote(list) {
+      document.getElementById("remote-rows").replaceChildren(...list.map((machine) => {
+        const box = Object.assign(document.createElement("div"), { className: "remote-machine" });
+        const row = Object.assign(document.createElement("div"), { className: "row" });
+        const name = Object.assign(document.createElement("input"), { type: "text", value: machine.name, placeholder: t("Название"), className: "name" });
+        name.setAttribute("aria-label", t("Название"));
+        const host = Object.assign(document.createElement("input"), { type: "text", value: machine.host, placeholder: "user@host", spellcheck: false, className: "host" });
+        host.setAttribute("aria-label", t("Адрес для ssh"));
+        const on = Object.assign(document.createElement("input"), { type: "checkbox", checked: machine.isOn, title: t("Показывать сессии") });
+        on.setAttribute("aria-label", t("Показывать сессии"));
+        const save = async () => showRemote(await invoke("remote_update", { id: machine.id, name: name.value, host: host.value, isOn: on.checked }));
+        name.onchange = save;
+        host.onchange = save;
+        on.onchange = save;
+        const remove = Object.assign(document.createElement("button"), { textContent: t("Убрать компьютер") });
+        remove.onclick = async () => {
+          if (!remove.dataset.asked) {
+            remove.dataset.asked = "1";
+            remove.textContent = t("Убрать");
+            remove.title = t("%@: отслеживание AI Hub Bar с того компьютера тоже снимается, если он на связи.", machine.name || machine.host);
+            return;
+          }
+          showRemote(await invoke("remote_remove", { id: machine.id }));
+        };
+        row.append(name, host, on, remove);
+        box.append(row);
+        const line = (className, text) => Object.assign(document.createElement("p"), { className, textContent: text });
+        if (machine.badHost) {
+          box.append(line("warning", t("В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host.")));
+        } else if (machine.host.trim()) {
+          const state = Object.assign(document.createElement("div"), { className: "row" });
+          const title = line(`link ${machine.link ?? ""}`, machine.settingUp ? "…" : machine.linkTitle ?? "");
+          const buttons = document.createElement("span");
+          if (machine.link !== "connected" && machine.isOn) {
+            const again = Object.assign(document.createElement("button"), { textContent: t("Подключиться снова") });
+            again.onclick = async () => showRemote(await invoke("remote_reconnect", { id: machine.id }));
+            buttons.append(again, " ");
+          }
+          const install = Object.assign(document.createElement("button"), { textContent: t("Установить"), disabled: machine.settingUp });
+          install.onclick = async () => showRemote(await invoke("remote_install", { id: machine.id }));
+          buttons.append(install);
+          state.append(title, buttons);
+          box.append(state);
+          if (machine.reason) box.append(line("secondary reason", machine.reason));
+          if (machine.setup) box.append(line(machine.setup.isError ? "error" : "secondary", machine.setup.text));
+        }
+        return box;
+      }));
+    }
+    document.getElementById("remote-add").onclick = async () => {
+      showRemote(await invoke("remote_add"));
+      document.querySelector("#remote-rows .remote-machine:last-child .name")?.focus();
+    };
+    showRemote(await invoke("remote_view"));
+    window.__TAURI__.event.listen("remote-changed", async () => {
+      // Not while a field is being typed in: the rows are built anew.
+      if (!document.activeElement?.closest?.("#remote-rows input")) showRemote(await invoke("remote_view"));
     });
 
     // «Быстрые команды»: on or off, and the library — each command a small form, written when a field is left.

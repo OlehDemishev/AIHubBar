@@ -223719,6 +223719,82 @@
           }
         }
       }
+    },
+    "Другой Mac, сервер или виртуальная машина на Linux, куда этот компьютер входит по SSH по ключу, без пароля (проверьте один раз в терминале: ssh user@host). «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac آخر أو خادم أو آلة افتراضية بنظام Linux يدخل إليها هذا الحاسوب عبر SSH بمفتاح، دون كلمة مرور (تحقّق من ذلك مرة واحدة في الطرفية: ssh user@host). «تثبيت» يضع هناك تتبّع AI Hub Bar (إدخالات في ~/.claude/settings.json مع نسخة احتياطية بجانبها) وسكربتًا صغيرًا؛ ويلزم وجود python3 هناك. ستظهر جلسات Claude Code من ذلك الحاسوب في اللوحة، مع «سماح» و«رفض»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein anderer Mac, ein Server oder eine virtuelle Linux-Maschine, bei der sich dieser Computer per SSH mit Schlüssel ohne Passwort anmeldet (einmal im Terminal prüfen: ssh user@host). „Installieren“ legt dort die Erfassung von AI Hub Bar (Einträge in ~/.claude/settings.json, mit einer Sicherungskopie daneben) und ein kleines Skript ab; dort wird python3 benötigt. Claude-Code-Sitzungen von dem anderen Computer erscheinen im Panel, mit „Erlauben“ und „Ablehnen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Mac, a server or a Linux virtual machine this computer signs in to over SSH with a key, without a password (check it once in a terminal: ssh user@host). “Install” puts AI Hub Bar’s tracking there (entries in ~/.claude/settings.json, with a backup beside it) and a small script; python3 is needed there. Claude Code sessions from that computer will appear in the panel, with “Allow” and “Deny”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro Mac, un servidor o una máquina virtual Linux en la que este ordenador entra por SSH con una clave, sin contraseña (compruébalo una vez en una terminal: ssh user@host). «Instalar» coloca allí el seguimiento de AI Hub Bar (entradas en ~/.claude/settings.json, con una copia de seguridad al lado) y un pequeño script; allí hace falta python3. Las sesiones de Claude Code de ese ordenador aparecerán en el panel, con «Permitir» y «Rechazar»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre Mac, un serveur ou une machine virtuelle Linux auquel cet ordinateur se connecte en SSH avec une clé, sans mot de passe (vérifiez-le une fois dans un terminal : ssh user@host). « Installer » y place le suivi d’AI Hub Bar (entrées dans ~/.claude/settings.json, avec une copie de sauvegarde à côté) ainsi qu’un petit script ; python3 y est nécessaire. Les sessions Claude Code de l’ordinateur distant apparaîtront dans le panneau, avec « Autoriser » et « Refuser »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac lain, server, atau mesin virtual Linux yang dimasuki komputer ini lewat SSH dengan kunci, tanpa kata sandi (periksa sekali di terminal: ssh user@host). “Pasang” menaruh pelacakan AI Hub Bar di sana (entri di ~/.claude/settings.json, dengan cadangan di sebelahnya) beserta skrip kecil; python3 diperlukan di sana. Sesi Claude Code dari komputer itu akan muncul di panel, dengan “Izinkan” dan “Tolak”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro Mac, un server o una macchina virtuale Linux a cui questo computer accede via SSH con una chiave, senza password (verificalo una volta in un terminale: ssh user@host). «Installa» mette lì il tracciamento di AI Hub Bar (voci in ~/.claude/settings.json, con una copia di backup accanto) e un piccolo script; lì serve python3. Le sessioni di Claude Code di quel computer appariranno nel pannello, con «Consenti» e «Rifiuta»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータがパスワードなしで鍵を使って SSH 接続する別の Mac、サーバー、または Linux の仮想マシン(一度ターミナルで確認してください: ssh user@host)。「インストール」で AI Hub Bar の追跡(~/.claude/settings.json への追記、バックアップを隣に保存)と小さなスクリプトがそこに置かれ、python3 が必要です。そのコンピュータの Claude Code セッションが「許可」と「拒否」付きでパネルに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터가 암호 없이 키로 SSH 접속하는 다른 Mac, 서버 또는 Linux 가상 머신(터미널에서 한 번 확인하세요: ssh user@host). «설치»가 그곳에 AI Hub Bar 추적(~/.claude/settings.json 항목, 옆에 백업 저장)과 작은 스크립트를 놓으며 python3가 필요합니다. 그 컴퓨터의 Claude Code 세션이 «허용» 및 «거부»와 함께 패널에 나타납니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inny Mac, serwer lub maszyna wirtualna z Linuksem, do której ten komputer loguje się przez SSH kluczem, bez hasła (sprawdź raz w terminalu: ssh user@host). „Zainstaluj” umieszcza tam śledzenie AI Hub Bar (wpisy w ~/.claude/settings.json, z kopią zapasową obok) i mały skrypt; potrzebny jest tam python3. Sesje Claude Code z tamtego komputera pojawią się w panelu, z „Zezwól” i „Odrzuć”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro Mac, um servidor ou uma máquina virtual Linux em que este computador entra por SSH com uma chave, sem senha (confira uma vez em um terminal: ssh user@host). “Instalar” coloca lá o rastreamento do AI Hub Bar (entradas em ~/.claude/settings.json, com uma cópia de segurança ao lado) e um pequeno script; lá é preciso ter python3. As sessões do Claude Code daquele computador aparecerão no painel, com “Permitir” e “Recusar”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший Mac, сервер або віртуальна машина на Linux, куди цей комп’ютер входить по SSH за ключем, без пароля (перевірте один раз у терміналі: ssh user@host). «Встановити» кладе туди відстеження AI Hub Bar (записи в ~/.claude/settings.json, з резервною копією поруч) і маленький скрипт; там потрібен python3. Сесії Claude Code з того комп’ютера з’являться в панелі, з «Дозволити» та «Відхилити»."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
