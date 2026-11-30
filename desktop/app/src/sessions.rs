@@ -194,6 +194,8 @@ pub struct SessionRow {
     run: Option<RunRow>,
     /// «Изменения: файлов: 3 +120 −8» — what it changed in its folder, by git.
     changes: Option<crate::changes::ChangesRow>,
+    /// A background run on another computer: «Остановить», «Журнал», «Продолжить в Терминале».
+    remote_run: Option<RemoteRunRow>,
     /// Another computer's session (over SSH): that computer's name, its id in Settings and its colour (`remote::COLORS`).
     machine: Option<String>,
     machine_id: Option<String>,
@@ -321,6 +323,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
             run: None,
             changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
+            remote_run: None,
             machine: None,
             machine_id: None,
             machine_color: None,
@@ -370,6 +373,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 request: None,
                 run: Some(row),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
+                remote_run: None,
                 machine: None,
                 machine_id: None,
                 machine_color: None,
@@ -420,7 +424,69 @@ pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<S
 }
 
 /// The other computers' sessions (`remote.rs`), after this computer's, each marked with its computer.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteRunRow {
+    id: String,
+    running: bool,
+    /// Finished with its folder still there: its session can go on in a terminal.
+    can_continue: bool,
+    /// «$0.42»: what it cost, as Claude reported.
+    cost: Option<String>,
+}
+
 fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
+    let mut rows = remote_session_rows(app, texts);
+    let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
+    let remote = app.state::<crate::remote::Remote>();
+    for (place, machine) in list.iter().enumerate() {
+        let color = crate::remote::color_index(machine, place);
+        for run in remote.runs(&machine.id) {
+            use claudepult_core::remote::RunState as R;
+            let (state, title) = match run.state {
+                R::Running => (State::Running, texts.t("в фоне").to_owned()),
+                R::Succeeded => (State::Done, texts.t("готово").to_owned()),
+                R::Failed => (State::Error, texts.t("ошибка").to_owned()),
+                R::Stopped => (State::Ended, texts.t("остановлено").to_owned()),
+            };
+            let running = run.state == R::Running;
+            let row = SessionRow {
+                id: run.id.clone(),
+                project: run.project(),
+                worktree: run.branch.clone(),
+                state: state_key(state),
+                state_title: title,
+                detail: if running { run.task.clone() } else { run.summary.clone().filter(|s| !s.trim().is_empty()).or(run.task.clone()) },
+                progress: None,
+                context: None,
+                context_full: false,
+                quiet: None,
+                request: None,
+                run: None,
+                changes: None,
+                remote_run: Some(RemoteRunRow { id: run.id.clone(), running, can_continue: !running && run.workdir.is_some(), cost: run.cost.filter(|c| *c > 0.0).map(money) }),
+                machine_color: Some(color),
+                machine: Some(machine.title()),
+                machine_id: Some(machine.id.clone()),
+            };
+            // Its session (the same id) is the run: one row, the run's, with the session's request if it asks.
+            match rows.iter().position(|r| r.machine_id.as_deref() == Some(machine.id.as_str()) && r.id == run.id) {
+                Some(index) => {
+                    let request = rows[index].request.take();
+                    rows[index] = SessionRow { request, ..row };
+                }
+                None => {
+                    // After that computer's sessions.
+                    let at = rows.iter().rposition(|r| r.machine_id.as_deref() == Some(machine.id.as_str())).map_or(rows.len(), |i| i + 1);
+                    rows.insert(at, row);
+                }
+            }
+        }
+    }
+    rows
+}
+
+fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
     let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
     let remote = app.state::<crate::remote::Remote>();
     let mut open: HashMap<(String, String), Request> =
@@ -453,6 +519,7 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                 run: None,
                 // Read there by its helper; its files are there, so the list is to read, not to open.
                 changes: entry.changes.as_ref().filter(|changes| !changes.files.is_empty() && state != State::Ended).map(|changes| crate::changes::row(texts, "", changes)),
+                remote_run: None,
                 machine_color: list.iter().position(|m| m.id == machine.id).map(|place| crate::remote::color_index(&machine, place)),
                 machine: Some(machine.title()),
                 machine_id: Some(machine.id),

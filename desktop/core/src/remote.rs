@@ -151,6 +151,152 @@ pub fn with_keychain(texts: &Strings, command: &str) -> String {
 /// The agents that can be started there from the panel.
 pub const STARTABLE: [&str; 2] = ["claude", "codex"];
 
+/// A background run's id there (also its Claude session's id): what the helper's `RUN_ID` takes.
+pub fn is_valid_run_id(id: &str) -> bool {
+    (1..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
+/// A new run's id, in the shape of a UUID as the Mac makes them (lower case).
+pub fn new_run_id() -> String {
+    let hex: String = (0..2).map(|_| crate::runs::new_id()).collect::<String>().chars().filter(char::is_ascii_hexdigit).take(32).collect();
+    let hex = format!("{hex:0<32}");
+    format!("{}-{}-{}-{}-{}", &hex[0..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..32])
+}
+
+/// `claude -p` there, as the Mac sends it (`BackgroundPermissions.arguments`): the «код» rules for a Mac or Linux (Bash,
+/// no PowerShell), the task as an argument the helper passes on, never through a shell.
+pub fn run_arguments(prompt: &str, session_id: &str) -> Vec<String> {
+    let settings = crate::runs::settings_json("code", false).to_string();
+    ["-p", prompt, "--session-id", session_id, "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--permission-prompts", "none", "--settings", &settings]
+        .map(str::to_owned)
+        .to_vec()
+}
+
+/// The helper's answer to `run`, in words: None when it started.
+pub fn run_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &str) -> Option<String> {
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<Value>(line).ok());
+    if exit_code == 0 && reply.as_ref().and_then(|r| r.get("ok")).and_then(Value::as_bool) == Some(true) {
+        return None;
+    }
+    if let Some(error) = reply.as_ref().and_then(|r| r.get("error")).and_then(Value::as_str) {
+        if error == "claude not found" {
+            return Some(texts.t("Claude Code на том компьютере не найден.").to_owned());
+        }
+        return Some(texts.format("Задача не запустилась: %@", &[error]));
+    }
+    if is_missing_helper(stderr) {
+        return Some(texts.t("Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.").to_owned());
+    }
+    Some(reason(stderr, exit_code))
+}
+
+/// «Разрешить фоновые задачи…» (the Mac's `allowBackgroundScript`): `claude setup-token` there (the sign-in in that
+/// computer's browser), then the person pastes the token it shows and the helper keeps it there only (`save-token`).
+/// This computer never sees it. Claude's screen leaves the terminal in bracketed paste: switched off, and the markers
+/// dropped from what was read all the same; only the first copy of a pasted-twice token is kept.
+pub fn allow_background_script(texts: &Strings) -> String {
+    // In single quotes for the shell there: a straight quote in a translation would end them.
+    let note = |key: &str| format!("'{}'", texts.t(key).replace('\'', "’"));
+    let ask = note("AI Hub Bar: скопируйте токен, который показал Claude, вставьте его сюда и нажмите Enter. Он останется только на этом компьютере.");
+    let done = note("Готово: фоновые задачи на этом компьютере разрешены. Окно можно закрыть.");
+    let failed = note("Токен не подошёл: нажмите «Разрешить фоновые задачи…» ещё раз.");
+    format!(
+        "claude setup-token; printf '\\033[?2004l'; echo; echo {ask}; IFS= read -r token; \
+         while IFS= read -r -t 1 more; do token=\"$token$more\"; done; \
+         if printf '%s\\n' \"$token\" | tr -d ' \\r\\033' | sed -e 's/\\[20[01]~//g' -e 's/\\(.\\)sk-ant-.*/\\1/' \
+         | python3 ~/{HELPER_PATH} save-token >/dev/null; \
+         then echo; echo {done}; else echo; echo {failed}; fi"
+    )
+}
+
+/// The state of a background run there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunState {
+    Running,
+    Succeeded,
+    Failed,
+    Stopped,
+}
+
+/// A background task sent there (the helper's `runs`, the Mac's `RemoteSnapshot.Run`). Its texts are untrusted: shown,
+/// never run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RemoteRun {
+    pub id: String,
+    pub folder: String,
+    pub branch: Option<String>,
+    /// Seconds since 1970.
+    pub started: Option<f64>,
+    pub finished: Option<f64>,
+    pub state: RunState,
+    /// The agent's last answer, 400 characters at most.
+    pub summary: Option<String>,
+    pub cost: Option<f64>,
+    pub log_size: u64,
+    /// What it was asked: one line, 200 characters at most.
+    pub task: Option<String>,
+    /// Its worktree there is gone: nothing left to fetch.
+    pub tidied: bool,
+    /// It changed something never fetched; its worktree goes at `expires`.
+    pub pending: bool,
+    pub expires: Option<f64>,
+    /// The folder it worked in while it is there: its session resumes there.
+    pub workdir: Option<String>,
+}
+
+impl RemoteRun {
+    pub fn project(&self) -> String {
+        self.folder.trim_end_matches('/').rsplit('/').next().filter(|name| !name.is_empty()).unwrap_or(&self.folder).to_owned()
+    }
+
+    fn parse(value: &Value) -> Option<RemoteRun> {
+        let id = value.get("id")?.as_str().filter(|id| is_valid_run_id(id))?.to_owned();
+        let text = |key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
+        let number = |key: &str| value.get(key).and_then(Value::as_f64);
+        let flag = |key: &str| value.get(key).and_then(Value::as_bool) == Some(true);
+        Some(RemoteRun {
+            id,
+            folder: text("folder")?,
+            branch: text("branch"),
+            started: number("started"),
+            finished: number("finished"),
+            state: match value.get("state").and_then(Value::as_str) {
+                Some("running") => RunState::Running,
+                Some("succeeded") => RunState::Succeeded,
+                Some("stopped") => RunState::Stopped,
+                _ => RunState::Failed,
+            },
+            summary: text("summary").map(|s| s.chars().take(400).collect()),
+            cost: number("cost"),
+            log_size: value.get("log_size").and_then(Value::as_u64).unwrap_or(0),
+            task: text("task").map(|t| t.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(200).collect()),
+            tidied: flag("tidied"),
+            pending: flag("pending"),
+            expires: number("expires"),
+            workdir: text("workdir").filter(|folder| folder.starts_with('/')),
+        })
+    }
+}
+
+/// A finished run's notification: its title, its text, and the same for Telegram (the Mac's `RemoteRunMessage`).
+pub fn run_message(texts: &Strings, run: &RemoteRun, computer: &str) -> (String, String, String) {
+    let project = run.project();
+    let title = match run.state {
+        RunState::Succeeded => texts.format("Готово на «%@»: %@", &[computer, &project]),
+        RunState::Stopped => texts.format("Остановлено на «%@»: %@", &[computer, &project]),
+        RunState::Failed | RunState::Running => texts.format("Ошибка на «%@»: %@", &[computer, &project]),
+    };
+    let body = [run.summary.as_deref(), run.task.as_deref()].into_iter().flatten().map(str::trim).find(|t| !t.is_empty()).unwrap_or("").to_owned();
+    let escape = crate::telegram::escape;
+    let html = [Some(format!("<b>{}</b>", escape(&title))), run.task.as_ref().map(|t| format!("<i>{}</i>", escape(t))), run.summary.as_ref().map(|s| escape(s))]
+        .into_iter()
+        .flatten()
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
+    (title, body, html)
+}
+
 /// The Python program `ssh <host> python3 -` reads: the hook and the helper as data, then the helper's `install`, which
 /// answers with one JSON line. The Mac's `RemoteScript.bootstrap`, with the same events and timeouts.
 pub fn bootstrap() -> String {
@@ -287,6 +433,7 @@ pub struct Snapshot {
     pub requests: Vec<Request>,
     pub projects: Vec<Project>,
     pub agents: Agents,
+    pub runs: Vec<RemoteRun>,
 }
 
 impl Snapshot {
@@ -321,7 +468,8 @@ impl Snapshot {
             .collect();
         let agent = |key: &str| value.get("agents").and_then(|agents| agents.get(key)).and_then(Value::as_bool) == Some(true);
         let agents = Agents { claude: agent("claude"), codex: agent("codex"), background: agent("background") };
-        Some(Snapshot { format, sessions, requests, projects, agents })
+        let runs = list("runs").iter().filter_map(RemoteRun::parse).collect();
+        Some(Snapshot { format, sessions, requests, projects, agents, runs })
     }
 
     /// Only for sessions this same computer reported: it cannot ask in the name of another one's session.
@@ -404,6 +552,52 @@ mod tests {
         assert_eq!(snapshot.format, FORMAT);
         assert!(snapshot.sessions.is_empty());
         let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn runs() {
+        let line = r#"{"format": 15, "sessions": [], "requests": [], "runs": [
+            {"id": "4f1c-aa", "folder": "/Users/o/Projects/Shop/", "state": "succeeded", "started": 10.5, "finished": 70, "summary": "Done.", "cost": 0.42, "log_size": 900, "task": "fix\n  the   header", "pending": true, "expires": 99, "workdir": "/Users/o/Projects/Shop/.claude/worktrees/x"},
+            {"id": "b", "folder": "/x", "state": "weird", "workdir": "relative"},
+            {"id": "../c", "folder": "/x"}, {"id": "d"}]}"#;
+        let snapshot = Snapshot::parse(&line.replace('\n', " ")).unwrap();
+        assert_eq!(snapshot.runs.len(), 2);
+        let run = &snapshot.runs[0];
+        assert_eq!((run.project().as_str(), run.state, run.log_size, run.task.as_deref()), ("Shop", RunState::Succeeded, 900, Some("fix the header")));
+        assert!(run.pending && !run.tidied);
+        assert_eq!(snapshot.runs[1].state, RunState::Failed, "an unknown state is a failure");
+        assert_eq!(snapshot.runs[1].workdir, None);
+        let texts = Strings::default();
+        let (title, body, html) = run_message(&texts, run, "Air");
+        assert_eq!(title, "Готово на «Air»: Shop");
+        assert_eq!(body, "Done.");
+        assert_eq!(html, "<b>Готово на «Air»: Shop</b>\n<i>fix the header</i>\nDone.");
+    }
+
+    #[test]
+    fn sending_a_run() {
+        let id = new_run_id();
+        assert!(is_valid_run_id(&id) && id.len() == 36 && id.matches('-').count() == 4, "{id}");
+        assert_ne!(id, new_run_id());
+        let args = run_arguments("fix \"it\"", &id);
+        assert_eq!(&args[..4], ["-p", "fix \"it\"", "--session-id", id.as_str()]);
+        assert_eq!(args.iter().position(|a| a == "dontAsk"), Some(8));
+        let settings: Value = serde_json::from_str(args.last().unwrap()).unwrap();
+        let allow = settings["permissions"]["allow"].as_array().unwrap();
+        assert!(allow.iter().any(|r| r == "Bash(git status)") && !allow.iter().any(|r| r.as_str().unwrap().starts_with("PowerShell")));
+        // Only flags the helper accepts.
+        let known = ["-p", "--session-id", "--output-format", "--verbose", "--permission-mode", "--permission-prompts", "--settings", "--model"];
+        assert!(args.iter().filter(|a| a.starts_with('-')).all(|a| known.contains(&a.as_str())));
+        let texts = Strings::default();
+        assert_eq!(run_failure(&texts, 0, "{\"ok\": true, \"pid\": 5}", ""), None);
+        assert_eq!(run_failure(&texts, 2, "{\"error\": \"claude not found\"}", "").unwrap(), "Claude Code на том компьютере не найден.");
+        assert_eq!(run_failure(&texts, 2, "{\"error\": \"bad arguments\"}", "").unwrap(), "Задача не запустилась: bad arguments");
+        assert!(run_failure(&texts, 2, "", "python3: can't open file '/h/.aihubbar/remote.py'").unwrap().contains("«Установить»"));
+        assert_eq!(run_failure(&texts, 255, "", "ssh: connect to host x port 22: Connection refused").unwrap(), "connect to host x port 22: Connection refused");
+        let script = allow_background_script(&texts);
+        assert!(script.starts_with("claude setup-token; printf '\\033[?2004l';"), "{script}");
+        assert!(script.contains("| python3 ~/.aihubbar/remote.py save-token >/dev/null;"), "{script}");
+        assert!(script.contains("; echo 'AI Hub Bar: ") && script.contains("else echo; echo 'Токен не подошёл"), "{script}");
     }
 
     #[test]

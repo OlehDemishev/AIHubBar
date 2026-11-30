@@ -84,6 +84,8 @@ pub struct Settings {
     pub claude_accounts: Vec<crate::claude_accounts::ClaudeAccount>,
     /// «Сессии на других компьютерах» (the Mac's `remoteMachines`): computers reached over SSH.
     pub remote_machines: Vec<crate::remote::Machine>,
+    /// Background runs on other computers already announced («machine/run», the last 300): a restart doesn't repeat them.
+    pub remote_runs_announced: Vec<String>,
     /// «Быстрые переключатели» shown (the Mac's `quickToggles`); None — every one this system has.
     pub quick_toggles: Option<Vec<String>>,
     /// Other AI services' limits (the Mac's `hubDisabled`, `hubGeminiQuota`, `hubGeminiDailyLimit`): each source is on
@@ -147,6 +149,7 @@ impl Default for Settings {
             saved_prompts: None,
             claude_accounts: Vec::new(),
             remote_machines: Vec::new(),
+            remote_runs_announced: Vec::new(),
             quick_toggles: None,
             hub_disabled: Vec::new(),
             hub_gemini_quota: false,
@@ -228,6 +231,7 @@ impl Settings {
             saved_prompts: crate::search::saved_prompts(value.get("saved_prompts")),
             claude_accounts: crate::claude_accounts::accounts(value.get("claude_accounts")),
             remote_machines: crate::remote::machines(value.get("remote_machines")),
+            remote_runs_announced: value.get("remote_runs_announced").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_disabled: value.get("hub_disabled").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_gemini_quota: value.get("hub_gemini_quota").and_then(Value::as_bool).unwrap_or(false),
             main_service: value.get("main_service").and_then(Value::as_str).unwrap_or_default().to_owned(),

@@ -69,6 +69,8 @@ struct Inner {
     upgraded: HashSet<String>,
     /// Requests already announced by a notification.
     notified: HashSet<String>,
+    /// The state each run there was last seen in («machine/run»): a run seen running and now over is announced.
+    run_states: HashMap<String, remote::RunState>,
     /// Sessions there already told that their context is nearly full («machine/session»).
     context_notified: HashSet<String>,
     /// «Агент мог застрять» for the sessions there; an agent busy with a command of its own (the helper's `busy`) is not
@@ -289,12 +291,52 @@ impl Remote {
         if fresh {
             inner.snapshots.insert(id.to_owned(), snapshot);
         }
+        let runs = inner.snapshots.get(id).map(|s| s.runs.clone()).unwrap_or_default();
         drop(inner);
+        self.announce_runs(app, id, &runs);
         if fresh {
             self.announce(app);
         }
         if linked || fresh {
             self.changed(app);
+        }
+    }
+
+    /// Once per run: seen running and now over, or found over within ten minutes (AI Hub Bar started meanwhile). A
+    /// notification and, when Telegram has background results on, a message there.
+    fn announce_runs(&self, app: &AppHandle, machine_id: &str, runs: &[remote::RemoteRun]) {
+        let Some(machine) = machine(app, machine_id) else { return };
+        let announced = app.state::<AppState>().settings.lock().unwrap().remote_runs_announced.clone();
+        let now = Utc::now().timestamp() as f64;
+        let mut new = Vec::new();
+        {
+            let mut inner = self.inner.lock().unwrap();
+            for run in runs {
+                let key = format!("{machine_id}/{}", run.id);
+                let before = inner.run_states.insert(key.clone(), run.state);
+                if run.state == remote::RunState::Running || announced.contains(&key) || new.contains(&key) {
+                    continue;
+                }
+                let recent = run.finished.is_some_and(|at| now - at < 600.0);
+                if before == Some(remote::RunState::Running) || (before.is_none() && recent) {
+                    new.push(key);
+                }
+            }
+        }
+        if new.is_empty() {
+            return;
+        }
+        crate::save(app, |settings| {
+            settings.remote_runs_announced.extend(new.iter().cloned());
+            let excess = settings.remote_runs_announced.len().saturating_sub(300);
+            settings.remote_runs_announced.drain(..excess);
+        });
+        let texts = strings(app);
+        for run in runs.iter().filter(|run| new.contains(&format!("{machine_id}/{}", run.id))) {
+            let (title, body, html) = remote::run_message(&texts, run, &machine.title());
+            eprintln!("remote run {} on {} is over", run.id, machine.host);
+            let _ = app.notification().builder().title(title).body(body).show();
+            crate::telegram::notify(app, "bg", html);
         }
     }
 
@@ -464,9 +506,21 @@ impl Remote {
                     color: color_index(machine, index),
                     projects: snapshot.projects.clone(),
                     agents,
+                    background: snapshot.agents.background,
                 })
             })
             .collect()
+    }
+
+    /// The runs there, in the order the helper gave them.
+    pub fn runs(&self, machine_id: &str) -> Vec<remote::RemoteRun> {
+        self.inner.lock().unwrap().snapshots.get(machine_id).map(|s| s.runs.clone()).unwrap_or_default()
+    }
+
+    /// Whether Claude Code can run unattended there; None while it is not connected.
+    pub fn background(&self, machine_id: &str) -> Option<bool> {
+        let inner = self.inner.lock().unwrap();
+        (inner.links.get(machine_id) == Some(&Link::Connected)).then(|| inner.snapshots.get(machine_id).map(|s| s.agents.background)).flatten()
     }
 
     /// The folder is one that computer offered: nothing else goes into the command there.
@@ -513,6 +567,8 @@ pub struct StartRow {
     color: usize,
     projects: Vec<remote::Project>,
     agents: Vec<&'static str>,
+    /// Claude Code can run unattended there: background tasks can go to it.
+    background: bool,
 }
 
 /// The Mac's six computer colours (`MachineColor`): the one picked on the Mac, else by its place in Settings.
@@ -548,6 +604,90 @@ pub fn remote_start(app: AppHandle, machine_id: String, folder: String, agent: S
 
 // MARK: - Settings
 
+/// One of the helper's short commands over ssh: (exit code, stdout, stderr).
+fn helper_call(machine: &Machine, command: &str, input: &str, timeout: Duration) -> Result<(i32, String, String), String> {
+    run_ssh(&remote::ssh_arguments(&machine.host, &remote::helper(command), false), input, timeout)
+}
+
+/// A terminal here with `ssh -t` there, in `folder`, running `command` through the login shell.
+fn open_there(texts: &Strings, machine: &Machine, folder: &str, command: Option<&str>) -> Result<(), String> {
+    let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
+    let target = remote::terminal_remote(folder, command);
+    claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+        .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
+}
+
+/// A background task there (SPEC-remote-tasks stage 1): `claude -p` in a folder that computer offered, with the Mac's
+/// background rules; the run's id is also its session's id. The answer to show, or why it didn't start.
+#[tauri::command(async)]
+pub fn remote_send_task(app: AppHandle, machine_id: String, folder: String, task: String) -> Result<String, String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
+    let remote_state = app.state::<Remote>();
+    let project = remote_state.startable(&machines(&app)).into_iter().find(|p| p.machine_id == machine_id).and_then(|p| p.projects.into_iter().find(|project| project.path == folder)).ok_or("not offered")?;
+    if remote_state.background(&machine_id) != Some(true) {
+        return Err(texts.format("На «%@» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", &[&machine.title()]));
+    }
+    let task = task.trim();
+    if task.is_empty() {
+        return Err("empty task".into());
+    }
+    let id = remote::new_run_id();
+    let payload = serde_json::json!({"args": remote::run_arguments(task, &id)}).to_string();
+    let (code, stdout, stderr) = helper_call(&machine, &format!("run {id} {} claude", remote::quote(&folder)), &payload, Duration::from_secs(60))?;
+    if let Some(failure) = remote::run_failure(&texts, code, &stdout, &stderr) {
+        eprintln!("background task on {} did not start: {failure}", machine.host);
+        return Err(failure);
+    }
+    eprintln!("background task {id} sent to {}", machine.host);
+    remote_state.sync(&app);
+    Ok("🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&machine.title(), &project.name]))
+}
+
+/// «Остановить» on a run there.
+#[tauri::command(async)]
+pub fn remote_stop_run(app: AppHandle, machine_id: String, run_id: String) -> Result<(), String> {
+    let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
+    if !remote::is_valid_run_id(&run_id) {
+        return Err("bad run".into());
+    }
+    let (code, _, stderr) = helper_call(&machine, &format!("stop {run_id}"), "", Duration::from_secs(20))?;
+    if code != 0 {
+        return Err(remote::reason(&stderr, code));
+    }
+    Ok(())
+}
+
+/// «Журнал» of a run there: the end of its log (256 KB at most), as readable lines.
+#[tauri::command(async)]
+pub fn remote_run_log(app: AppHandle, machine_id: String, run_id: String) -> Result<Vec<crate::runs::LogEntry>, String> {
+    let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
+    let run = app.state::<Remote>().runs(&machine_id).into_iter().find(|r| r.id == run_id).ok_or("unknown run")?;
+    let offset = run.log_size.saturating_sub(256 * 1024);
+    let (code, stdout, stderr) = helper_call(&machine, &format!("run-log {} {offset}", run.id), "", Duration::from_secs(30))?;
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<serde_json::Value>(line).ok());
+    let text = reply.as_ref().and_then(|r| r.get("text")).and_then(serde_json::Value::as_str).ok_or_else(|| remote::reason(&stderr, code))?;
+    Ok(crate::runs::log_entries(text))
+}
+
+/// «Продолжить в Терминале» on a finished run there: its session resumed over ssh in the folder it worked in.
+#[tauri::command]
+pub fn remote_continue_run(app: AppHandle, machine_id: String, run_id: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or("unknown computer")?;
+    let run = app.state::<Remote>().runs(&machine_id).into_iter().find(|r| r.id == run_id).ok_or("unknown run")?;
+    let folder = run.workdir.clone().ok_or("no folder")?;
+    open_there(&texts, &machine, &folder, Some(&remote::with_keychain(&texts, &format!("claude --resume {}", remote::quote(&run.id)))))
+}
+
+/// «Разрешить фоновые задачи…»: a terminal on that computer runs `claude setup-token` and keeps the token there.
+#[tauri::command]
+pub fn remote_allow_background(app: AppHandle, machine_id: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or("unknown computer")?;
+    open_there(&texts, &machine, "", Some(&remote::allow_background_script(&texts)))
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MachineRow {
@@ -563,6 +703,8 @@ pub struct MachineRow {
     reason: Option<String>,
     setting_up: bool,
     setup: Option<SetupResult>,
+    /// Claude Code can run unattended there; None while not connected.
+    background: Option<bool>,
 }
 
 #[tauri::command]
@@ -583,6 +725,7 @@ pub fn remote_view(app: AppHandle) -> Vec<MachineRow> {
                     Some(Link::Offline(reason)) => Some(reason.clone()),
                     _ => None,
                 },
+                background: (link == Some(&Link::Connected)).then(|| inner.snapshots.get(&machine.id).map(|s| s.agents.background)).flatten(),
                 setting_up: inner.setting_up.contains(&machine.id),
                 setup: inner.setup.get(&machine.id).cloned(),
                 id: machine.id,

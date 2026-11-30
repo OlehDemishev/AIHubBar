@@ -625,6 +625,42 @@
       return parts;
     }
 
+    // A background task on another computer (SPEC-remote-tasks stage 1), under its row.
+    function remoteRunControls(run, machineId) {
+      const line = element("div", "run-controls");
+      const key = machineId + "/" + run.id;
+      if (run.running) {
+        const asking = confirmStop.has(key);
+        line.append(action(asking ? t("Остановить?") : t("Остановить"), () => {
+          if (confirmStop.has(key)) {
+            confirmStop.delete(key);
+            invoke("remote_stop_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); showSessions(); });
+          } else {
+            confirmStop.add(key);
+            setTimeout(() => { confirmStop.delete(key); showSessions(); }, 4000);
+          }
+          showSessions();
+        }));
+      }
+      line.append(action(t("Журнал"), () => {
+        if (openLogs.has(key)) openLogs.delete(key); else openLogs.add(key);
+        showSessions();
+      }));
+      if (run.canContinue) line.append(action(t("Продолжить в Терминале"), () => invoke("remote_continue_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); showSessions(); })));
+      if (run.cost) line.append(element("span", "secondary run-usage", run.cost));
+      const parts = [line];
+      if (runErrors.has(key)) parts.push(element("div", "error", runErrors.get(key)));
+      if (openLogs.has(key)) {
+        const log = element("div", "run-log", "…");
+        invoke("remote_run_log", { machineId, runId: run.id }).then((entries) => {
+          log.replaceChildren(...entries.map((entry) => element("div", `entry ${entry.kind}`, entry.text)));
+          log.scrollTop = log.scrollHeight;
+        }, (problem) => { log.textContent = String(problem); });
+        parts.push(log);
+      }
+      return parts;
+    }
+
     // Sessions, as the Mac panel lists them: state, project, what it waits for or does, the task list's progress.
     // «Остановить все»: from two running background tasks on; the first click asks, the second stops them all.
     let confirmStopAll = false;
@@ -728,7 +764,7 @@
           machine.hidden = false;
           if (row.machineColor !== null) machine.classList.add(`mc-${row.machineColor}`);
           // «Терминал»: ssh into the session's folder there, in a terminal window here.
-          item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
+          if (!row.remoteRun) item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
           if (row === firstRemote) before.push(element("div", "secondary remote-title", t("На других компьютерах")));
           if (computers.length > 1 && firstOf.get(row.machineId) === row) {
             const head = element("div", "secondary computer-title");
@@ -738,7 +774,7 @@
             before.push(head);
           }
         }
-        const extra = row.run ? runControls(row.run) : [];
+        const extra = row.run ? runControls(row.run) : row.remoteRun ? remoteRunControls(row.remoteRun, row.machineId) : [];
         if (row.changes) extra.push(...changesOf(row.id, row.changes, row.machine));
         return [...before, item, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));

@@ -1374,6 +1374,13 @@
             again.onclick = async () => showRemote(await invoke("remote_reconnect", { id: machine.id }));
             buttons.append(again, " ");
           }
+          if (machine.background !== null && machine.background !== undefined) {
+            // Once allowed it stays here: a token that stopped working (revoked, expired) is replaced the same way.
+            const allow = Object.assign(document.createElement("button"), { textContent: machine.background ? t("Обновить вход для фоновых задач…") : t("Разрешить фоновые задачи…") });
+            allow.title = t("Откроет Терминал на том компьютере: claude setup-token и вход в браузере там, затем вставьте показанный токен. Он хранится только на том компьютере.");
+            allow.onclick = () => invoke("remote_allow_background", { machineId: machine.id }).catch((problem) => { allow.title = String(problem); });
+            buttons.append(allow, " ");
+          }
           const install = Object.assign(document.createElement("button"), { textContent: t("Установить"), disabled: machine.settingUp });
           install.onclick = async () => showRemote(await invoke("remote_install", { id: machine.id }));
           buttons.append(install);
