@@ -903,3 +903,64 @@ pub async fn skills_order(app: AppHandle) -> Result<Order, String> {
     })
     .await
 }
+
+// MARK: - «Порядок», part 2: sets, the export with hashes and its comparison
+
+#[tauri::command]
+pub async fn skills_sets() -> Result<Vec<skill_catalog::order::SkillSet>, String> {
+    with_catalog(|db| skill_catalog::order::sets(db)).await
+}
+
+#[tauri::command]
+pub async fn skills_sets_of(id: i64) -> Result<Vec<String>, String> {
+    with_catalog(move |db| skill_catalog::order::sets_of(db, id)).await
+}
+
+#[tauri::command]
+pub async fn skills_add_to_set(set: String, id: i64) -> Result<(), String> {
+    with_catalog(move |db| skill_catalog::order::add_to_set(db, &set, id, &skill_catalog::now())).await
+}
+
+#[tauri::command]
+pub async fn skills_remove_from_set(set: String, id: i64) -> Result<(), String> {
+    with_catalog(move |db| skill_catalog::order::remove_from_set(db, &set, id)).await
+}
+
+#[tauri::command]
+pub async fn skills_delete_set(set: String) -> Result<(), String> {
+    with_catalog(move |db| skill_catalog::order::delete_set(db, &set)).await
+}
+
+/// «Включить набор» / «Выключить набор»: every skill of the set in the person's own folders, each a step of the journal.
+#[tauri::command]
+pub async fn skills_switch_set(app: AppHandle, set: String, on: bool) -> Result<usize, String> {
+    let moved = with_env(&app, move |db, env| skill_catalog::order::set_enabled(db, env, &set, on)).await?;
+    eprintln!("skills: a set switched {}: {moved} places", if on { "on" } else { "off" });
+    Ok(moved)
+}
+
+fn home_text() -> String {
+    dirs::home_dir().map(|home| home.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// «Экспорт…»: every installed skill with its files' hashes into a file the person chooses. Returns where it went.
+#[tauri::command]
+pub async fn skills_export(app: AppHandle) -> Result<Option<String>, String> {
+    let name = format!("aihubbar-skills-{}.json", chrono::Local::now().format("%Y-%m-%d"));
+    let dialog = app.dialog().file().set_file_name(&name).add_filter("JSON", &["json"]);
+    let Some(path) = tauri::async_runtime::spawn_blocking(move || dialog.blocking_save_file()).await.map_err(|error| error.to_string())?.and_then(|file| file.into_path().ok()) else { return Ok(None) };
+    let export = with_catalog(|db| skill_catalog::order::export(db, &home_text(), &skill_catalog::now())).await?;
+    let text = serde_json::to_string_pretty(&export).map_err(|error| error.to_string())?;
+    std::fs::write(&path, text + "\n").map_err(|error| error.to_string())?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+/// «Сверить с экспортом…»: what changed since an earlier export the person picks — which skills, which of their files.
+#[tauri::command]
+pub async fn skills_compare(app: AppHandle) -> Result<Option<skill_catalog::order::Comparison>, String> {
+    let dialog = app.dialog().file().add_filter("JSON", &["json"]);
+    let Some(path) = tauri::async_runtime::spawn_blocking(move || dialog.blocking_pick_file()).await.map_err(|error| error.to_string())?.and_then(|file| file.into_path().ok()) else { return Ok(None) };
+    let bytes = std::fs::read(&path).map_err(|error| error.to_string())?;
+    let old = skill_catalog::order::read_export(&bytes).map_err(|error| error.to_string())?;
+    with_catalog(move |db| skill_catalog::order::compare(db, &old, &home_text(), &skill_catalog::now()).map(Some)).await
+}
