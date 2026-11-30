@@ -69,10 +69,10 @@ struct MainWindow: View {
         .frame(minWidth: 860, minHeight: 560)
         .onAppear {
             // An app of its own while the window is open: the Dock, ⌘Tab, its menus.
-            NSApp.setActivationPolicy(.regular)
+            DockPresence.windowOpen = true
             NSApp.activate()
         }
-        .onDisappear { NSApp.setActivationPolicy(.accessory) }
+        .onDisappear { DockPresence.windowOpen = false }
     }
 
     private var sidebar: some View {

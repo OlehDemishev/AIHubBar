@@ -2,6 +2,20 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-30 — 1.0: how the main window opens, and the Dock
+
+Oleh chose 2026-11-30 («Настройка, пока открыт»): AI Hub Bar stays a menu bar app first, and the main window opens
+the way any app's does.
+
+- **Opening the app again opens the main window**: a double click in Applications, Spotlight, Launchpad or a click on
+  the Dock icon while it runs all reach `applicationShouldHandleReopen`, which opens it. A cold start opens nothing
+  (launch at login would pop a window up every morning).
+- **«Значок в Dock»** (Settings → «Основные» → «Пульт»): «Пока открыт пульт» by default — what it was, nothing changes
+  for people who had the app — or «Всегда», in the Dock and ⌘Tab all the time. `DockPresence` keeps the activation
+  policy in step with the setting and the window.
+- **A key of its own, off by default** (Settings → «Клавиши» → «Открывать пульт»: ⌃⌥O or ⌥⌘O): a new global key
+  should not appear in everyone's apps unasked. It counts among the app's own keys, so a quick command can't take it.
+
 ## 2026-11-30 — 1.0: the design tokens and the main window
 
 The mock-ups were agreed with Oleh on 2026-11-30 («Нравится, дальше»): https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS
