@@ -226531,6 +226531,82 @@
           }
         }
       }
+    },
+    "Сколько стоила бы одна задача и ваш месяц работы с каждой моделью по цене её API.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What one task and your month of work would cost with each model at its API price."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки коштувала б одна задача й ваш місяць роботи з кожною моделлю за ціною її API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was eine Aufgabe und dein Arbeitsmonat mit jedem Modell zum Preis seiner API kosten würden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que coûteraient une tâche et votre mois de travail avec chaque modèle au prix de son API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto costarían una tarea y tu mes de trabajo con cada modelo al precio de su API."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto costerebbero un’attività e il tuo mese di lavoro con ogni modello al prezzo della sua API."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto custariam uma tarefa e o seu mês de trabalho com cada modelo pelo preço da API dele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ile kosztowałoby jedno zadanie i twój miesiąc pracy z każdym modelem po cenie jego API."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各モデルの API 価格で、1 つのタスクとあなたの 1 か月分の作業がいくらになるか。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 모델의 API 가격으로 작업 하나와 한 달 작업에 드는 비용입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم ستكلّف مهمة واحدة وشهر عملك مع كل نموذج بسعر واجهته البرمجية."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berapa biaya satu tugas dan sebulan kerja Anda dengan tiap model menurut harga API-nya."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

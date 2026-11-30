@@ -28,6 +28,27 @@ struct EconomicsWindow: View {
     }
 
     var body: some View {
+        if embedded {
+            // Inside the main window: a header like the other sections', on the design's base colour.
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Экономика").font(.title2.weight(.semibold))
+                    Text("Сколько стоила бы одна задача и ваш месяц работы с каждой моделью по цене её API.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                Divider()
+                content
+            }
+            .background(Design.Base.background.color)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             controls
             Toggle("Только за последний год", isOn: $recentOnly)

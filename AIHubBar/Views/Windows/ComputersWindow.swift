@@ -62,6 +62,8 @@ struct ComputersWindow: View {
             }
         }
         .frame(minWidth: embedded ? 0 : 560, minHeight: embedded ? 0 : 420)
+        // The design's base: white cards on grey, in both themes and both places.
+        .background(Design.Base.background.color)
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
     }
 
@@ -158,7 +160,8 @@ private struct ComputerCard: View {
         .padding(14)
         .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.04)))
+        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
         .overlay(alignment: .leading) { Capsule().fill(color).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
     }
 
@@ -319,7 +322,8 @@ struct ThisMacCard: View {
         .padding(14)
         .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.04)))
+        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
         .overlay(alignment: .leading) { Capsule().fill(Design.computer(0)).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
     }
 
