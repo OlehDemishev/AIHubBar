@@ -255,7 +255,9 @@ struct MainSessionsView: View {
                 picked = row.pick
                 listFocused = true
             }
+            .accessibilityElement(children: .combine)
             .accessibilityAddTraits(row.pick == chosen?.pick ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { picked = row.pick }
     }
 
     /// The one picked; else what waits for you, else the first working one, else the newest.

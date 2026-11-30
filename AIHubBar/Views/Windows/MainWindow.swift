@@ -190,7 +190,7 @@ struct MainWindow: View {
     @ViewBuilder private func detail(_ section: MainSection) -> some View {
         switch section {
         case .computers:
-            ComputersWindow(embedded: true)
+            MainComputersView()
         case .economics:
             EconomicsWindow(embedded: true)
         case .limits:
