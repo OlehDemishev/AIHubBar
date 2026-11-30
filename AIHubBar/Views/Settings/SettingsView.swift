@@ -79,7 +79,7 @@ struct SettingsView: View {
                 }
                 page
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .font(.system(size: 13.5))
+                    .scaledFont(size: 13.5)
                     .labelStyle(SettingsRowLabelStyle())
             }
             .navigationTitle(pane.title)

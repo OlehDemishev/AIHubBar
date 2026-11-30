@@ -44,7 +44,7 @@ struct ProfilesSettings: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(mode.name).lineLimit(1).truncationMode(.middle)
                             if mode.id == modes.currentID {
-                                Text("текущий").font(.caption2).foregroundStyle(.secondary)
+                                Text("текущий").scaledFont(.caption2).foregroundStyle(.secondary)
                             }
                         }
                         Spacer(minLength: 0)
@@ -223,7 +223,7 @@ private struct ProfileEditor: View {
                 } header: {
                     Text("Карточка, этапы и метрики")
                 } footer: {
-                    Text("Карточка проекта — файл проект.md в папке проекта (этап, дедлайн, публикация, формат, главный файл, площадка); этап меняется прямо из панели. Слова считаются по главному файлу.").font(.caption).foregroundStyle(.secondary)
+                    Text("Карточка проекта — файл проект.md в папке проекта (этап, дедлайн, публикация, формат, главный файл, площадка); этап меняется прямо из панели. Слова считаются по главному файлу.").scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
 
@@ -246,7 +246,7 @@ private struct ProfileEditor: View {
             } header: {
                 Text("Сервис AI")
             } footer: {
-                Text("Сервис команд-шаблонов профиля. Агенты и ключи — Настройки → «Сервисы AI».").font(.caption).foregroundStyle(.secondary)
+                Text("Сервис команд-шаблонов профиля. Агенты и ключи — Настройки → «Сервисы AI».").scaledFont(.caption).foregroundStyle(.secondary)
             }
 
             if mode.source.isFolders {
@@ -260,7 +260,7 @@ private struct ProfileEditor: View {
                 } header: {
                     Text("Команды проектов")
                 } footer: {
-                    Text("Подстановки: {проект} {файл} {формат} {площадка} {хронометраж} {текст} {язык}; в имени файла ещё <время> и <файл>. Результат — всегда новый файл в папке проекта. «Своя задача» есть всегда.").font(.caption).foregroundStyle(.secondary)
+                    Text("Подстановки: {проект} {файл} {формат} {площадка} {хронометраж} {текст} {язык}; в имени файла ещё <время> и <файл>. Результат — всегда новый файл в папке проекта. «Своя задача» есть всегда.").scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
 
@@ -274,7 +274,7 @@ private struct ProfileEditor: View {
             if !mode.source.isFolders {
                 Section {
                     Text("Карточка проект.md, этапы, метрики, команды, права в фоне и календарь — у профилей с источником «папки».")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -344,8 +344,8 @@ struct ImportConfirmation: View {
     var body: some View {
         if let pending = modes.pendingImport {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Импорт «\(pending.url.lastPathComponent)»").font(.headline)
-                Text(Self.summary(pending.bundle)).font(.callout).foregroundStyle(.secondary)
+                Text("Импорт «\(pending.url.lastPathComponent)»").scaledFont(.headline)
+                Text(Self.summary(pending.bundle)).scaledFont(.callout).foregroundStyle(.secondary)
                 HStack {
                     if pending.bundle.format == SettingsBundle.settingsFormat {
                         Button("Заменить все настройки") { modes.importBundle(pending.bundle, style: .replace) }
@@ -359,7 +359,7 @@ struct ImportConfirmation: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.accentColor.opacity(0.1))
         } else if let message = modes.lastMessage {
-            Text(message).font(.callout).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 6)
+            Text(message).scaledFont(.callout).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 6)
         }
     }
 
@@ -462,9 +462,9 @@ struct CommandEditor: View {
                 ForEach(services.available, id: \.id) { Text($0.title).tag(String?.some($0.id)) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("Задача").font(.caption).foregroundStyle(.secondary)
+                Text("Задача").scaledFont(.caption).foregroundStyle(.secondary)
                 TextEditor(text: $command.task)
-                    .font(.body)
+                    .scaledFont(.body)
                     .frame(minHeight: 70)
             }
             ConfirmedButton(title: "Удалить команду", message: command.title, action: onDelete) { Text("Удалить команду") }

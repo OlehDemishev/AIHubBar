@@ -7,7 +7,7 @@ struct PanelSketch: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Панель сейчас").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text("Панель сейчас").scaledFont(size: 12, weight: .medium).foregroundStyle(.secondary)
             VStack(spacing: 6) {
                 ForEach(modules, id: \.self) { kind in
                     HStack(spacing: 8) {
@@ -15,7 +15,7 @@ struct PanelSketch: View {
                             .foregroundStyle(kind.group.tint)
                             .frame(width: 18)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(kind.title).font(.system(size: 12, weight: .semibold))
+                            Text(kind.title).scaledFont(size: 12, weight: .semibold)
                             live(kind)
                         }
                         Spacer(minLength: 0)
@@ -24,7 +24,7 @@ struct PanelSketch: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.1)))
                 }
                 if modules.isEmpty {
-                    Text("Панель пуста").font(.system(size: 12)).foregroundStyle(.secondary).padding(20)
+                    Text("Панель пуста").scaledFont(size: 12).foregroundStyle(.secondary).padding(20)
                 }
             }
             .padding(8)

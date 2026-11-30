@@ -104,7 +104,7 @@ struct OrderChip: View {
         switch token {
         case let .element(kind):
             Label(kind.shortTitle, systemImage: kind.symbol)
-                .font(.system(size: 13))
+                .scaledFont(size: 13)
         case let .divider(divider):
             DividerGlyph(style: divider.style)
                 .frame(minWidth: 14)
@@ -131,7 +131,7 @@ struct DividerPalette: View {
                         DividerGlyph(style: style)
                         Text(style.title)
                     }
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Capsule().strokeBorder(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
@@ -152,7 +152,7 @@ struct DividerGlyph: View {
 
     var body: some View {
         Text(verbatim: style.glyph)
-            .font(.system(size: 14, weight: .semibold, design: .monospaced))
+            .scaledFont(size: 14, weight: .semibold, design: .monospaced)
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
     }
@@ -169,7 +169,7 @@ struct ElementPalette: View {
             ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: 6) {
                     Label(group.title, systemImage: group.symbol)
-                        .font(.system(size: 12, weight: .medium))
+                        .scaledFont(size: 12, weight: .medium)
                         .foregroundStyle(.secondary)
                     FlowLayout(spacing: 6) {
                         ForEach(group.kinds, id: \.self) { kind in

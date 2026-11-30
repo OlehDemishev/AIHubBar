@@ -50,6 +50,7 @@ struct MainWindow: View {
     /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
     /// the row clicked is highlighted; they all show «Компьютеры»).
     @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
+    @Environment(\.panelTextScale) private var scale
 
     private var current: MainSection {
         MainSection(rawValue: selected) ?? (selected.contains(":") ? .computers : .sessions)
@@ -62,7 +63,7 @@ struct MainWindow: View {
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 210, ideal: 232, max: 280)
+                .navigationSplitViewColumnWidth(min: 210 * scale, ideal: 232 * scale, max: 300 * scale)
         } detail: {
             detail(current)
         }
@@ -90,11 +91,11 @@ struct MainWindow: View {
                 ForEach(MainSection.allCases) { item in
                     Label {
                         HStack {
-                            Text(item.title)
+                            Text(item.title).scaledFont(.body)
                             Spacer()
                             if item == .sessions, sessions.waitingCount > 0 {
                                 Text(verbatim: "\(sessions.waitingCount)")
-                                    .font(.caption.weight(.semibold))
+                                    .scaledFont(.caption, weight: .semibold)
                                     .foregroundStyle(Design.State.waiting.chipText.color)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 1)
@@ -105,12 +106,12 @@ struct MainWindow: View {
                             }
                         }
                     } icon: {
-                        Image(systemName: item.symbol)
+                        Image(systemName: item.symbol).scaledFont(.body)
                     }
                     .tag(item.rawValue)
                 }
             }
-            Section("Компьютеры") {
+            Section {
                 computerRow(name: Host.current().localizedName ?? "Mac", note: String(localized: "этот"), color: Design.computer(0))
                     .tag("computer:self")
                 ForEach(settings.remoteMachines.filter(\.isOn)) { machine in
@@ -123,31 +124,35 @@ struct MainWindow: View {
                     ForEach(phones.phones, id: \.pairing) { phone in
                         Label {
                             HStack {
-                                Text(verbatim: phone.phone.name)
+                                Text(verbatim: phone.phone.name).scaledFont(.body)
                                 Spacer()
-                                Text("телефон").font(.caption).foregroundStyle(.secondary)
+                                Text("телефон").scaledFont(.caption).foregroundStyle(.secondary)
                             }
                         } icon: {
-                            Image(systemName: "iphone").foregroundStyle(.secondary)
+                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(.secondary)
                         }
                         .tag("phone:\(phone.pairing)")
                     }
                 }
+            } header: {
+                Text("Компьютеры").scaledFont(.subheadline, weight: .semibold)
             }
         }
         .listStyle(.sidebar)
+        // The system sidebar keeps macOS's own row size; rows grow with «Масштаб интерфейса» through their fonts.
+        .environment(\.defaultMinListRowHeight, 28 * scale)
         .safeAreaInset(edge: .bottom) { limitsCard.padding(10) }
     }
 
     private func computerRow(name: String, note: String?, color: Color) -> some View {
         Label {
             HStack {
-                Text(verbatim: name).lineLimit(1)
+                Text(verbatim: name).scaledFont(.body).lineLimit(1)
                 Spacer()
-                if let note { Text(verbatim: note).font(.caption).foregroundStyle(.secondary) }
+                if let note { Text(verbatim: note).scaledFont(.caption).foregroundStyle(.secondary) }
             }
         } icon: {
-            Circle().fill(color).frame(width: 8, height: 8)
+            Circle().fill(color).frame(width: 8 * scale, height: 8 * scale)
         }
     }
 
@@ -158,18 +163,18 @@ struct MainWindow: View {
             Button { selected = MainSection.limits.rawValue } label: {
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Сессия Claude").font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+                        Text("Сессия Claude").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
                             .foregroundStyle(Design.Base.secondary.color)
                         Spacer()
                         Text(verbatim: "\(Int(session.utilization.rounded())) %")
-                            .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                            .scaledFont(size: 13, weight: .semibold).monospacedDigit()
                             .foregroundStyle(session.utilization > 50 ? Design.limit(session.utilization).color : Design.Base.text.color)
                     }
                     ThinBar(fraction: session.utilization / 100)
                     Text(verbatim: [UsageText.resetText(session.resetsAt, now: .now),
                                     snapshot.week.map { String(localized: "неделя \(Int($0.utilization.rounded())) %") }]
                         .compactMap { $0 }.joined(separator: " · "))
-                        .font(.system(size: 11.5))
+                        .scaledFont(size: 11.5)
                         .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                 }

@@ -13,6 +13,7 @@ struct QuickPromptWindow: View {
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(RemoteMachines.self) private var remote
     @Environment(UsageStore.self) private var usage
+    @Environment(\.panelTextScale) private var scale
     /// The project of the window in front when this one opened, for «тот, что в окне впереди».
     @State private var frontPath: String?
     /// Where it runs: "" — this Mac, else a computer's id (SPEC-remote-tasks stage 1: a background task there).
@@ -119,7 +120,7 @@ struct QuickPromptWindow: View {
                 taskField
                 if store.projects.isEmpty {
                     Label("Нет git-проектов: укажите папку с проектами в профиле — Настройки → «Профили».", systemImage: "folder.badge.questionmark")
-                        .font(.callout)
+                        .scaledFont(.callout)
                         .foregroundStyle(.secondary)
                 }
                 if !remoteComputers.isEmpty {
@@ -149,7 +150,7 @@ struct QuickPromptWindow: View {
             .padding(16)
             footer
         }
-        .frame(width: 540)
+        .frame(width: 540 * scale)
         .background(Design.Base.card.color)
         .dropDestination(for: URL.self) { urls, _ in
             let joined = QuickPrompt.adding(urls, to: files)
@@ -214,10 +215,10 @@ struct QuickPromptWindow: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text("Новая задача").font(.headline)
+            Text("Новая задача").scaledFont(.headline)
             Spacer()
             if settings.quickPrompt.hotKey != .off {
-                Text("\(settings.quickPrompt.hotKey.title) из любой программы").font(.caption).foregroundStyle(.secondary)
+                Text("\(settings.quickPrompt.hotKey.title) из любой программы").scaledFont(.caption).foregroundStyle(.secondary)
             }
             Button {
                 SettingsRoute.open(module: .quickPrompt)
@@ -246,11 +247,11 @@ struct QuickPromptWindow: View {
 
     private var taskField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Что сделать?").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Что сделать?").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
             TextField("", text: $text, axis: .vertical)
                 .lineLimit(3...8)
                 .textFieldStyle(.plain)
-                .font(.body)
+                .scaledFont(.body)
                 .padding(.vertical, 9)
                 .padding(.leading, 11)
                 .padding(.trailing, 34)
@@ -274,7 +275,7 @@ struct QuickPromptWindow: View {
                 .onChange(of: store.projects.count) { pickLoadedProject() }
             if files.isEmpty {
                 Text("Файлы и снимки экрана можно перетащить в это окно — агент получит их пути.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             } else {
                 FlowRow {
@@ -290,7 +291,7 @@ struct QuickPromptWindow: View {
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Убрать файл")
                         }
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .padding(.leading, 8)
                         .padding(.trailing, 4)
                         .padding(.vertical, 3)
@@ -305,7 +306,7 @@ struct QuickPromptWindow: View {
     private func formRow(_ label: LocalizedStringKey, alignment: VerticalAlignment = .center, @ViewBuilder content: () -> some View) -> some View {
         HStack(alignment: alignment, spacing: 12) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .scaledFont(.caption, weight: .semibold)
                 .foregroundStyle(.secondary)
                 .frame(width: 64, alignment: .leading)
                 .padding(.top, alignment == .top ? 6 : 0)
@@ -323,7 +324,7 @@ struct QuickPromptWindow: View {
             .fixedSize()
             .disabled(store.projects.isEmpty)
             if let project {
-                Text(projectNote(project)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(projectNote(project)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         formRow("Агент") {
@@ -337,7 +338,7 @@ struct QuickPromptWindow: View {
         formRow("Как", alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 ChoiceBar(selection: $mode, items: QuickPrompt.modes(for: agent).map { ChoiceBar.Item(id: $0, title: $0.title) })
-                Text(modeNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(modeNote).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if agent == .claudeCode, mode == .background, launcher.canLaunchBoth {
                     HStack(spacing: 6) {
                         Toggle("И в Codex — сравнить", isOn: $alsoCodex)
@@ -406,7 +407,7 @@ struct QuickPromptWindow: View {
             } icon: {
                 Image(systemName: "shippingbox")
             }
-            .font(.callout)
+            .scaledFont(.callout)
             .fixedSize(horizontal: false, vertical: true)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -424,19 +425,19 @@ struct QuickPromptWindow: View {
                                 remote.setSecretChoice(secretTicked, machineID: place.machine.id, project: local)
                             }
                         )) {
-                            Text(verbatim: file).font(.callout.monospaced())
+                            Text(verbatim: file).scaledFont(.callout, design: .monospaced)
                         }
                         .toggleStyle(.checkbox)
                     }
                     Text("Отмеченные уходят на «\(name(place.machine))» перед каждой задачей и запоминаются для этого проекта; там их читаете только вы.")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 4)
             } label: {
                 Label("Файлы с настройками: \(secretTicked.count) из \(secretFiles.count)", systemImage: "key")
-                    .font(.callout)
+                    .scaledFont(.callout)
             }
             .padding(10)
             .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Design.Base.separator.color.opacity(0.7)))
@@ -450,7 +451,7 @@ struct QuickPromptWindow: View {
         if !place.agents.background {
             HStack(spacing: 8) {
                 Label("На «\(name(place.machine))» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", systemImage: "key")
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Разрешить…") { SessionActions.allowBackground(on: place.machine) }
@@ -458,8 +459,8 @@ struct QuickPromptWindow: View {
             }
         }
         formRow("Агент") {
-            Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»")).font(.callout)
-            Text("· итог придёт уведомлением сюда").font(.caption).foregroundStyle(.secondary)
+            Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»")).scaledFont(.callout)
+            Text("· итог придёт уведомлением сюда").scaledFont(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -468,7 +469,7 @@ struct QuickPromptWindow: View {
             answer
             HStack(spacing: 8) {
                 if isLaunching || sendingRemote { ProgressView().controlSize(.small) }
-                Text("⌘↩ — запустить, Esc — закрыть").font(.caption).foregroundStyle(.secondary)
+                Text("⌘↩ — запустить, Esc — закрыть").scaledFont(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Отмена") { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -526,7 +527,7 @@ struct QuickPromptWindow: View {
                 }
             }
             Text(limitNote(codex: codex, codexLimit: codexLimit))
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -550,7 +551,7 @@ struct QuickPromptWindow: View {
             Image(systemName: message.isError ? "exclamationmark.triangle.fill" : "info.circle")
                 .foregroundStyle(message.isError ? .red : .secondary)
         }
-        .font(.callout)
+        .scaledFont(.callout)
     }
 
     /// A new request: empty text, Claude Code, the project in front (or the last one).
@@ -646,7 +647,7 @@ private struct RemoteNeedsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Label("Перед работой на «\(computer)»", systemImage: "wrench.and.screwdriver")
-                .font(.callout.weight(.medium))
+                .scaledFont(.callout, weight: .medium)
             ForEach(needs.pending) { step in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if installing == step.key {
@@ -655,13 +656,13 @@ private struct RemoteNeedsSection: View {
                         Image(systemName: step.toolFound ? "arrow.down.circle" : "exclamationmark.triangle")
                             .foregroundStyle(step.toolFound ? Color.secondary : Color.orange)
                     }
-                    Text(verbatim: step.command).font(.callout.monospaced())
+                    Text(verbatim: step.command).scaledFont(.callout, design: .monospaced)
                     Text("по \(step.dir.isEmpty ? step.why : step.dir + "/" + step.why)").foregroundStyle(.secondary)
                     if !step.toolFound {
                         Text("нет \(step.tool): \(step.install)").foregroundStyle(.orange).textSelection(.enabled)
                     }
                 }
-                .font(.callout)
+                .scaledFont(.callout)
             }
             ForEach(needs.missingTools, id: \.name) { tool in
                 Label {
@@ -669,18 +670,18 @@ private struct RemoteNeedsSection: View {
                 } icon: {
                     Image(systemName: "exclamationmark.triangle")
                 }
-                .font(.callout)
+                .scaledFont(.callout)
                 .foregroundStyle(.orange)
             }
             if needs.nodeMismatch, let node = needs.node {
                 Text(node.have.map { String(localized: "Проект просит node \(node.want), а там \($0).") }
                      ?? String(localized: "Проект просит node \(node.want), а node там нет."))
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.orange)
             }
             if let failure {
                 Text(verbatim: failure)
-                    .font(.caption.monospaced())
+                    .scaledFont(.caption, design: .monospaced)
                     .foregroundStyle(.red)
                     .lineLimit(5)
                     .textSelection(.enabled)
@@ -724,7 +725,7 @@ struct ChoiceBar<ID: Hashable>: View {
                         }
                         Text(verbatim: item.title).fontWeight(on ? .semibold : .regular).lineLimit(1)
                         if let note = item.note {
-                            Text(verbatim: note).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: note).scaledFont(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .padding(.horizontal, 11)
@@ -767,7 +768,7 @@ struct QuickPromptLimit: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(line.percent > 50 ? Design.limit(line.percent).color : Design.Base.text.color)
             }
-            .font(.caption)
+            .scaledFont(.caption)
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Design.Base.separator.color)
