@@ -46,10 +46,15 @@ extension Mobile {
         let machine: String
 
         static var standard: PairingStore {
-            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            return PairingStore(
-                folder: base.appending(path: "ClaudePult/Mobile/Pairings", directoryHint: .isDirectory),
+            PairingStore(
+                folder: Mobile.folder.appending(path: "Pairings", directoryHint: .isDirectory),
                 machine: hardwareUUID ?? "unknown")
+        }
+
+        /// Whether any pairing file is there, without reading one.
+        var isEmpty: Bool {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            return !names.contains { $0.hasSuffix(".json") && !$0.hasPrefix(".") }
         }
 
         private struct File: Codable {

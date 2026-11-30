@@ -84,7 +84,18 @@ struct MobileProtocolTests {
         #expect(second.publicKey == b64(at("pairing", "second_phone", "public")))
     }
 
+    @Test func publicKeyFromAStoredSecretKey() throws {
+        let pair = try #require(Mobile.KeyPair(secretKey: hub.secretKey))
+        #expect(pair.publicKey == hub.publicKey)
+        #expect(Mobile.KeyPair(secretKey: [1, 2, 3]) == nil)
+    }
+
     // MARK: The QR code
+
+    @Test func qrCodeImage() throws {
+        let image = try #require(QRCode.image(at("pairing", "url").string ?? ""))
+        #expect(image.size.width >= 41 && image.size.width == image.size.height)
+    }
 
     @Test func pairingURLByteForByte() throws {
         let code = at("pairing", "code")
