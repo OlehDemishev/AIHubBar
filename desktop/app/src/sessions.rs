@@ -433,6 +433,15 @@ pub struct RemoteRunRow {
     can_continue: bool,
     /// «$0.42»: what it cost, as Claude reported.
     cost: Option<String>,
+    /// «Забрать ветку»: the project here of the same name it would come into.
+    fetch_into: Option<String>,
+    /// What «Забрать ветку» did: `fetching`, `done` or `failed`, and its words.
+    fetch_state: Option<(&'static str, String)>,
+    /// Its changes were never fetched: the worktree there goes at this time (seconds since 1970).
+    pending_until: Option<f64>,
+    /// «Убрать с …»: finished with a branch there not removed yet; `untaken` — asked first, its changes would go.
+    can_tidy: bool,
+    untaken: bool,
 }
 
 fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
@@ -464,7 +473,25 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                 request: None,
                 run: None,
                 changes: None,
-                remote_run: Some(RemoteRunRow { id: run.id.clone(), running, can_continue: !running && run.workdir.is_some(), cost: run.cost.filter(|c| *c > 0.0).map(money) }),
+                remote_run: Some({
+                    let fetch = remote.fetch_state(&machine.id, &run.id);
+                    let fetched = matches!(fetch, Some(crate::remote::FetchState::Done(..)));
+                    RemoteRunRow {
+                        id: run.id.clone(),
+                        running,
+                        can_continue: !running && run.workdir.is_some(),
+                        cost: run.cost.filter(|c| *c > 0.0).map(money),
+                        fetch_into: crate::remote::local_project(app, &run).filter(|_| fetch.is_none() || matches!(fetch, Some(crate::remote::FetchState::Failed(_)))).map(|p| p.name),
+                        fetch_state: fetch.map(|state| match state {
+                            crate::remote::FetchState::Fetching => ("fetching", texts.t("Забираю ветку…").to_owned()),
+                            crate::remote::FetchState::Done(branch, project) => ("done", texts.format("Ветка %@ — в «%@» на этом компьютере", &[&branch, &project])),
+                            crate::remote::FetchState::Failed(why) => ("failed", why),
+                        }),
+                        pending_until: run.expires.filter(|_| run.pending && !fetched),
+                        can_tidy: !running && run.branch.is_some() && !run.tidied,
+                        untaken: run.pending && !fetched,
+                    }
+                }),
                 machine_color: Some(color),
                 machine: Some(machine.title()),
                 machine_id: Some(machine.id.clone()),

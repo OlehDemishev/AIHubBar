@@ -626,7 +626,8 @@
     }
 
     // A background task on another computer (SPEC-remote-tasks stage 1), under its row.
-    function remoteRunControls(run, machineId) {
+    const tidyAsked = new Set();
+    function remoteRunControls(run, machineId, computer) {
       const line = element("div", "run-controls");
       const key = machineId + "/" + run.id;
       if (run.running) {
@@ -647,8 +648,33 @@
         showSessions();
       }));
       if (run.canContinue) line.append(action(t("Продолжить в Терминале"), () => invoke("remote_continue_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); showSessions(); })));
+      // «Забрать ветку»: into the project of the same name here; the row says how it went.
+      if (run.fetchInto) {
+        const fetch = action(t("Забрать ветку"), () => { invoke("remote_fetch_branch", { machineId, runId: run.id }).catch(() => {}).finally(showSessions); showSessions(); });
+        fetch.title = t("Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «%@» на этом компьютере", run.fetchInto);
+        line.append(fetch);
+      }
+      // «Убрать с …»: at once when nothing would be lost, else asked in the row first.
+      if (run.canTidy && !tidyAsked.has(key)) {
+        line.append(action(run.untaken ? t("Убрать с «%@», не забирая ветку…", computer) : t("Убрать с «%@»", computer), () => {
+          if (run.untaken) { tidyAsked.add(key); showSessions(); return; }
+          invoke("remote_tidy_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); }).finally(showSessions);
+        }));
+      }
       if (run.cost) line.append(element("span", "secondary run-usage", run.cost));
       const parts = [line];
+      if (run.fetchState) parts.push(element("div", run.fetchState[0] === "failed" ? "warning fetch-state" : "secondary fetch-state", run.fetchState[1]));
+      else if (run.pendingUntil) {
+        const day = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { day: "numeric", month: "short" }).format(new Date(run.pendingUntil * 1000));
+        parts.push(element("div", "secondary fetch-state", t("Ветка не забрана — там до %@", day)));
+      }
+      if (tidyAsked.has(key)) {
+        const ask = element("div", "run-controls tidy-ask");
+        ask.append(element("span", "warning", t("Убрать без ветки? Изменения задачи пропадут.")),
+          action(t("Убрать"), () => { tidyAsked.delete(key); invoke("remote_tidy_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); }).finally(showSessions); }),
+          action(t("Отмена"), () => { tidyAsked.delete(key); showSessions(); }));
+        parts.push(ask);
+      }
       if (runErrors.has(key)) parts.push(element("div", "error", runErrors.get(key)));
       if (openLogs.has(key)) {
         const log = element("div", "run-log", "…");
@@ -774,7 +800,7 @@
             before.push(head);
           }
         }
-        const extra = row.run ? runControls(row.run) : row.remoteRun ? remoteRunControls(row.remoteRun, row.machineId) : [];
+        const extra = row.run ? runControls(row.run) : row.remoteRun ? remoteRunControls(row.remoteRun, row.machineId, row.machine) : [];
         if (row.changes) extra.push(...changesOf(row.id, row.changes, row.machine));
         return [...before, item, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));
