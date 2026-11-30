@@ -103,7 +103,7 @@ struct Footnote: View {
         let short = Self.firstSentence(text)
         VStack(alignment: .leading, spacing: 2) {
             Text(expanded || short == nil ? text : short ?? text)
-                .font(.system(size: 11.5))
+                .scaledFont(size: 11.5)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -112,7 +112,7 @@ struct Footnote: View {
                     withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
                 }
                 .buttonStyle(.link)
-                .font(.system(size: 11.5))
+                .scaledFont(size: 11.5)
             }
         }
     }
@@ -137,7 +137,7 @@ struct BetaBadge: View {
     var body: some View {
         // Upper case in the string, not by `textCase`: that one reached the hover hint too (seen live 2026-11-23).
         Text(verbatim: String(localized: "бета").uppercased())
-            .font(.caption2.weight(.semibold))
+            .scaledFont(.caption2, weight: .semibold)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
             .foregroundStyle(.orange)

@@ -1,18 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// Text size of the panel. macOS ignores `dynamicTypeSize` for text styles (checked), so the panel scales its own
-/// fonts through `scaledFont` and the `panelTextScale` environment value.
+/// «Масштаб интерфейса»: the panel, the main window, «Новая задача» and Settings. macOS ignores `dynamicTypeSize` for
+/// text styles (checked), so text scales through `scaledFont` and the `panelTextScale` environment value, and the
+/// design kit's sizes and spacing with it — no bitmap zoom.
 enum PanelTextSize: String, CaseIterable, Sendable {
     case small, normal, large, extraLarge
 
     var title: String {
-        switch self {
-        case .small: String(localized: "Мелкий")
-        case .normal: String(localized: "Обычный")
-        case .large: String(localized: "Крупный")
-        case .extraLarge: String(localized: "Очень крупный")
-        }
+        "\(Int((scale * 100).rounded())) %"
     }
 
     var scale: CGFloat {
@@ -273,7 +269,8 @@ enum ScaledFont {
         case .headline, .body: 13
         case .callout: 12
         case .subheadline: 11
-        case .footnote, .caption, .caption2: 10
+        // macOS draws these at 10 pt; the 1.0 mock-ups' smallest text is 11–12 px, and 10 read as too small.
+        case .footnote, .caption, .caption2: 11
         @unknown default: 13
         }
     }
@@ -306,9 +303,9 @@ extension View {
         modifier(ScaledFontModifier(style: style, size: nil, weight: weight, design: design))
     }
 
-    /// A fixed point size scaled by the panel's text size setting.
-    func scaledFont(size: CGFloat, weight: Font.Weight? = nil) -> some View {
-        modifier(ScaledFontModifier(style: nil, size: size, weight: weight, design: nil))
+    /// A fixed point size scaled by «Масштаб интерфейса».
+    func scaledFont(size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil) -> some View {
+        modifier(ScaledFontModifier(style: nil, size: size, weight: weight, design: design))
     }
 
     /// Vertical padding scaled by the density setting.
@@ -323,5 +320,14 @@ private struct DensityPadding: ViewModifier {
 
     func body(content: Content) -> some View {
         content.padding(.vertical, (base * density).rounded())
+    }
+}
+
+extension View {
+    /// A window of the app at «Масштаб интерфейса»: its fonts, its plain text and its controls.
+    func interfaceScale(_ scale: CGFloat) -> some View {
+        environment(\.panelTextScale, scale)
+            .font(ScaledFont.font(.body, scale: scale))
+            .controlSize(scale >= 1.15 ? .large : scale < 1 ? .small : .regular)
     }
 }

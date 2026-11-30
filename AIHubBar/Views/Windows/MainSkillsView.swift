@@ -127,8 +127,8 @@ struct MainSkillsView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Скиллы").font(.title2.weight(.semibold))
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text("Скиллы").scaledFont(.title2, weight: .semibold)
+                    Text(subtitle).scaledFont(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Найти в каталоге…") { catalog = .skills(nil) }
@@ -177,7 +177,7 @@ struct MainSkillsView: View {
         VStack(alignment: .leading, spacing: 0) {
             listTitle(String(localized: "Используются за 7 дней · \(rows.count)"))
             if rows.isEmpty {
-                Text("За неделю агенты не запускали скиллы.").font(.callout).foregroundStyle(.secondary)
+                Text("За неделю агенты не запускали скиллы.").scaledFont(.callout).foregroundStyle(.secondary)
                     .padding(.horizontal, 14).padding(.bottom, 12)
             }
             ForEach(rows) { row in
@@ -187,7 +187,7 @@ struct MainSkillsView: View {
             Divider()
             listTitle(String(localized: "Не вызывались 30 дней · \(order.unused.count)"))
             if order.unused.isEmpty {
-                Text("Таких нет: все включённые скиллы в деле.").font(.callout).foregroundStyle(.secondary)
+                Text("Таких нет: все включённые скиллы в деле.").scaledFont(.callout).foregroundStyle(.secondary)
                     .padding(.horizontal, 14).padding(.bottom, 12)
             }
             ForEach(order.unused) { group in
@@ -196,7 +196,7 @@ struct MainSkillsView: View {
             }
             if let message {
                 Divider()
-                Text(verbatim: message).font(.caption).foregroundStyle(.secondary).padding(14)
+                Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary).padding(14)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -204,7 +204,7 @@ struct MainSkillsView: View {
     }
 
     private func listTitle(_ text: String) -> some View {
-        Text(verbatim: text).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        Text(verbatim: text).scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
             .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
     }
 
@@ -222,14 +222,14 @@ struct MainSkillsView: View {
     private func usedLine(_ row: MainSkillRow) -> some View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.name).font(.body.weight(.semibold)).lineLimit(1)
-                    Text(verbatim: detail(row)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: row.name).scaledFont(.body, weight: .semibold).lineLimit(1)
+                    Text(verbatim: detail(row)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Text("запусков: \(row.uses)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                Text("запусков: \(row.uses)").scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
                 if let chip = row.chip { chipView(chip) }
                 if row.skillID != nil {
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").scaledFont(.caption, weight: .semibold).foregroundStyle(.tertiary)
                         .accessibilityHidden(true)
                 }
             }
@@ -259,7 +259,7 @@ struct MainSkillsView: View {
         case .tokens(let tokens): (String(localized: "≈\(tokens) токенов"), nil)
         }
         return Text(verbatim: text)
-            .font(.caption2.weight(.semibold))
+            .scaledFont(.caption2, weight: .semibold)
             .foregroundStyle(state?.chipText.color ?? Design.Base.secondary.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -271,9 +271,9 @@ struct MainSkillsView: View {
         let own = group.copies.filter { $0.scope == "user" }
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: group.name).font(.body.weight(.semibold)).lineLimit(1)
+                Text(verbatim: group.name).scaledFont(.body, weight: .semibold).lineLimit(1)
                 Text(verbatim: Set(group.copies.flatMap(\.agents)).sorted { $0.rawValue < $1.rawValue }.map(\.title).joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
             if !own.isEmpty {
@@ -313,13 +313,13 @@ struct MainSkillsView: View {
         let total = order.context.reduce(0) { $0 + $1.tokens }
         let shares = MainSkills.shares(order.context)
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Контекст каждой сессии").font(.headline)
+            Text("Контекст каждой сессии").scaledFont(.headline)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: "≈\(total)").font(.system(size: 26, weight: .semibold)).monospacedDigit()
-                Text("токенов").font(.callout).foregroundStyle(.secondary)
+                Text(verbatim: "≈\(total)").scaledFont(size: 26, weight: .semibold).monospacedDigit()
+                Text("токенов").scaledFont(.callout).foregroundStyle(.secondary)
             }
             Text("Столько занимают названия и описания включённых скиллов в начале каждой сессии Claude Code.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if total > 0 {
                 GeometryReader { proxy in
                     HStack(spacing: 1) {
@@ -340,14 +340,14 @@ struct MainSkillsView: View {
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
                         Text(verbatim: share.name ?? String(localized: "остальные"))
-                            .font(.caption).lineLimit(1)
+                            .scaledFont(.caption).lineLimit(1)
                         Spacer(minLength: 4)
-                        Text(verbatim: "≈\(share.tokens)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        Text(verbatim: "≈\(share.tokens)").scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
                 Button("Что выключить…") { tab = .order }
                     .buttonStyle(.link)
-                    .font(.caption)
+                    .scaledFont(.caption)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,9 +368,9 @@ struct MainSkillsView: View {
         ]
         let items = all.filter { $0.count > 0 }
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Требует внимания").font(.headline)
+            Text("Требует внимания").scaledFont(.headline)
             if items.isEmpty {
-                Text("Всё в порядке.").font(.callout).foregroundStyle(.secondary)
+                Text("Всё в порядке.").scaledFont(.callout).foregroundStyle(.secondary)
             }
             ForEach(items, id: \.title) { item in
                 Button(item.title, action: item.action)
@@ -394,23 +394,23 @@ struct MainSkillsView: View {
     private var projectTab: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Скиллы для проекта").font(.headline)
+                Text("Скиллы для проекта").scaledFont(.headline)
                 Text("Ваша модель подберёт скиллы из каталога под то, из чего сделан проект. В неё уходят только названия: языки, инструменты и пакеты проекта — без содержимого файлов.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             if projects.isEmpty {
                 Divider()
                 Text("В папке проектов пусто: её можно выбрать в Настройках → «Профили».")
-                    .font(.callout).foregroundStyle(.secondary).padding(14)
+                    .scaledFont(.callout).foregroundStyle(.secondary).padding(14)
             }
             ForEach(projects, id: \.path) { project in
                 Divider()
                 HStack(spacing: 12) {
                     Image(systemName: "folder").foregroundStyle(.secondary).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: project.name).font(.body.weight(.semibold)).lineLimit(1)
-                        Text(verbatim: PathText.tilde(project.path)).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: project.name).scaledFont(.body, weight: .semibold).lineLimit(1)
+                        Text(verbatim: PathText.tilde(project.path)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 8)
                     Button("Подобрать") {

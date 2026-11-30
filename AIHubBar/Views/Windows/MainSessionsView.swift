@@ -55,7 +55,7 @@ struct StateChip: View {
 
     var body: some View {
         Text(verbatim: title ?? MainState.title(state))
-            .font(.caption.weight(.semibold))
+            .scaledFont(.caption, weight: .semibold)
             .foregroundStyle(state.chipText.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -89,6 +89,7 @@ struct MainSessionsView: View {
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
     /// the body, so a session's change shows at once (inside a `TimelineView` it waited for the next tick).
     @State private var now = Date()
+    @Environment(\.panelTextScale) private var scale
 
     private var thisMac: String { Host.current().localizedName ?? "Mac" }
 
@@ -192,7 +193,7 @@ struct MainSessionsView: View {
                         .frame(minWidth: 360, maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                     SessionInspector(row: chosen, now: now)
-                        .frame(width: 400)
+                        .frame(width: 400 * min(scale, 1.15))
                 }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
@@ -352,45 +353,39 @@ private struct PultSessionRow: View {
     let isSelected: Bool
     let now: Date
     @Environment(SessionStore.self) private var sessions
+    @Environment(\.panelTextScale) private var scale
+
+    /// The name in bold, then the rest in one line that ends in «…» when it runs out of room (separate pieces each
+    /// squeezed to a few points showed broken letters at large scales).
+    private func nameLine(_ name: String, mono: String?, rest: String) -> some View {
+        var text = Text(verbatim: name).fontWeight(.semibold).foregroundColor(Design.Base.text.color)
+        if let mono, !mono.isEmpty {
+            text = text + Text(verbatim: "  " + mono).font(.system(size: (12 * scale).rounded(), design: .monospaced))
+                .foregroundColor(Design.Base.secondary.color)
+        }
+        if !rest.isEmpty { text = text + Text(verbatim: "  " + rest).foregroundColor(Design.Base.secondary.color) }
+        return text.lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     var body: some View {
         ListRowFrame(isSelected: isSelected) {
             switch row.kind {
             case .request(let request):
                 GlassTile.state(.waiting)
-                HStack(spacing: 6) {
-                    Text(verbatim: request.project ?? request.tool).fontWeight(.semibold).fixedSize()
-                    Text(verbatim: request.asksTitle).foregroundStyle(Design.Base.secondary.color)
-                    Text(verbatim: request.summary.isEmpty ? request.tool : request.summary)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(Design.State.waiting.chipText.color)
-                        .lineLimit(1)
-                }
-                .lineLimit(1)
-                Spacer(minLength: 8)
+                nameLine(request.project ?? request.tool, mono: request.summary.isEmpty ? request.tool : request.summary, rest: "")
                 ComputerTag(name: row.computer, colorIndex: row.colorIndex)
-                Text("\(minutesLeft(request)) мин").font(.system(size: 12)).foregroundStyle(Design.Base.secondary.color)
+                Text("\(minutesLeft(request)) мин").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
             case .session(let item):
                 let state = MainState.of(item, now: now)
                 GlassTile.state(state)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: item.session.displayProject).fontWeight(.semibold).fixedSize()
-                    if let worktree = item.session.worktreeName {
-                        Text(verbatim: worktree).font(.system(size: 12, design: .monospaced)).foregroundStyle(Design.Base.secondary.color)
-                    }
-                    Text(verbatim: subtitle(item))
-                        .foregroundStyle(Design.Base.secondary.color)
-                        .lineLimit(1)
-                }
-                .lineLimit(1)
-                Spacer(minLength: 8)
+                nameLine(item.session.displayProject, mono: item.session.worktreeName, rest: subtitle(item))
                 ComputerTag(name: row.computer, colorIndex: row.colorIndex)
                 if let context = item.context {
-                    Text(verbatim: "\(Int((context * 100).rounded())) %").font(.system(size: 12)).monospacedDigit()
+                    Text(verbatim: "\(Int((context * 100).rounded())) %").scaledFont(size: 12).monospacedDigit()
                         .foregroundStyle(Design.Base.secondary.color)
                         .help(String(localized: "Контекст"))
                 }
-                Text(verbatim: RelativeTime.ago(item.session.updatedAt, now: now)).font(.system(size: 12))
+                Text(verbatim: RelativeTime.ago(item.session.updatedAt, now: now)).scaledFont(size: 12)
                     .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
             case .run(let run):
                 runCells(project: run.project, task: run.task, state: MainState.of(run), paused: run.isPaused,
@@ -404,17 +399,11 @@ private struct PultSessionRow: View {
 
     @ViewBuilder private func runCells(project: String, task: String, state: Design.State, paused: Bool, date: Date) -> some View {
         GlassTile(symbol: "moon.zzz.fill", top: Color(white: 0.32), bottom: Color(white: 0.2))
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(verbatim: project).fontWeight(.semibold).fixedSize()
-            Text(verbatim: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
-                .foregroundStyle(Design.Base.secondary.color).lineLimit(1)
-        }
-        .lineLimit(1)
-        Spacer(minLength: 8)
+        nameLine(project, mono: nil, rest: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
         ComputerTag(name: row.computer, colorIndex: row.colorIndex)
         Text(verbatim: paused ? String(localized: "на паузе") : MainState.title(state))
-            .font(.system(size: 12, weight: .medium)).foregroundStyle(state.tint.color)
-        Text(verbatim: RelativeTime.ago(date, now: now)).font(.system(size: 12))
+            .scaledFont(size: 12, weight: .medium).foregroundStyle(state.tint.color)
+        Text(verbatim: RelativeTime.ago(date, now: now)).scaledFont(size: 12)
             .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
     }
 
@@ -471,17 +460,17 @@ private struct SessionInspector: View {
             Circle().fill(state.tint.color).frame(width: 7, height: 7).liveGlow(state.tint.color, on: live)
             Text(verbatim: text)
         }
-        .font(.system(size: 12, weight: .semibold))
+        .scaledFont(size: 12, weight: .semibold)
         .foregroundStyle(state == .ended ? Design.Base.secondary.color : state.chipText.color)
     }
 
     private func title(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(size: 21, weight: .semibold)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
+        Text(verbatim: text).scaledFont(size: 21, weight: .semibold).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
     }
 
     private func mono(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(.system(size: 12.5, design: .monospaced))
+            .scaledFont(size: 12.5, design: .monospaced)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
@@ -491,13 +480,13 @@ private struct SessionInspector: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+        Text(verbatim: text).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
             .foregroundStyle(Design.Base.secondary.color)
     }
 
     private func meta(_ parts: [String]) -> some View {
         Text(verbatim: parts.filter { !$0.isEmpty }.joined(separator: " · "))
-            .font(.system(size: 12, design: .monospaced))
+            .scaledFont(size: 12, design: .monospaced)
             .foregroundStyle(Design.Base.secondary.color)
     }
 
@@ -513,7 +502,7 @@ private struct SessionInspector: View {
             if let task = item.session.task {
                 VStack(alignment: .leading, spacing: 6) {
                     caption(String(localized: "Задача сессии"))
-                    Text(verbatim: task).font(.system(size: 13)).foregroundStyle(Design.Base.secondary.color).lineLimit(4)
+                    Text(verbatim: task).scaledFont(size: 13).foregroundStyle(Design.Base.secondary.color).lineLimit(4)
                 }
             }
             plan(item)
@@ -529,7 +518,7 @@ private struct SessionInspector: View {
             meta([item.session.worktreeName ?? "", item.session.agent.title, row.computer])
         }
         if let task = item.session.task {
-            Text(verbatim: task).font(.system(size: 13.5)).foregroundStyle(Design.Base.secondary.color).lineLimit(5)
+            Text(verbatim: task).scaledFont(size: 13.5).foregroundStyle(Design.Base.secondary.color).lineLimit(5)
                 .textSelection(.enabled)
         }
         if (item.state == .running || item.state == .unknown), let action = item.session.actionText {
@@ -543,7 +532,7 @@ private struct SessionInspector: View {
         HStack(spacing: 10) {
             DetailTile(title: "Контекст") {
                 Text(verbatim: item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "—")
-                    .font(.system(size: 18, weight: .semibold)).monospacedDigit()
+                    .scaledFont(size: 18, weight: .semibold).monospacedDigit()
                 ThinBar(fraction: item.context ?? 0)
             }
             DetailTile(title: "Изменения") {
@@ -554,10 +543,10 @@ private struct SessionInspector: View {
                         Text(verbatim: "+\(added)").foregroundStyle(Design.State.done.tint.color)
                         Text(verbatim: "−\(removed)").foregroundStyle(Design.State.error.tint.color)
                     }
-                    .font(.system(size: 18, weight: .semibold)).monospacedDigit()
-                    Text("файлов: \(changes.files.count)").font(.system(size: 11.5)).foregroundStyle(Design.Base.secondary.color)
+                    .scaledFont(size: 18, weight: .semibold).monospacedDigit()
+                    Text("файлов: \(changes.files.count)").scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color)
                 } else {
-                    Text(verbatim: "—").font(.system(size: 18, weight: .semibold))
+                    Text(verbatim: "—").scaledFont(size: 18, weight: .semibold)
                 }
             }
         }
@@ -574,10 +563,10 @@ private struct SessionInspector: View {
                             Text(verbatim: "−\(file.removed ?? 0)").foregroundStyle(Design.State.error.tint.color)
                         }
                     }
-                    .font(.system(size: 12, design: .monospaced))
+                    .scaledFont(size: 12, design: .monospaced)
                 }
                 if changes.files.count > 8 {
-                    Text("и ещё \(changes.files.count - 8)").font(.system(size: 12)).foregroundStyle(Design.Base.secondary.color)
+                    Text("и ещё \(changes.files.count - 8)").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
                 }
             }
         }
@@ -605,7 +594,7 @@ private struct SessionInspector: View {
                             }
                             .frame(width: 10)
                             Text(verbatim: todo.content)
-                                .font(.system(size: 12.5))
+                                .scaledFont(size: 12.5)
                                 .foregroundStyle(todo.status == .completed ? Design.Base.secondary.color : Design.Base.text.color)
                                 .strikethrough(todo.status == .completed, color: Design.Base.secondary.color.opacity(0.6))
                                 .padding(.bottom, 10)
@@ -637,16 +626,16 @@ private struct SessionInspector: View {
             meta([String(localized: "фоновая задача"), branch ?? "", row.computer])
         }
         if !task.isEmpty {
-            Text(verbatim: task).font(.system(size: 13.5)).foregroundStyle(Design.Base.secondary.color).lineLimit(6).textSelection(.enabled)
+            Text(verbatim: task).scaledFont(size: 13.5).foregroundStyle(Design.Base.secondary.color).lineLimit(6).textSelection(.enabled)
         }
         if let summary, !summary.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 caption(String(localized: "Итог"))
-                Text(verbatim: summary).font(.system(size: 13)).textSelection(.enabled)
+                Text(verbatim: summary).scaledFont(size: 13).textSelection(.enabled)
             }
         }
         if let failure {
-            Text(verbatim: failure).font(.system(size: 12)).foregroundStyle(Design.State.error.tint.color)
+            Text(verbatim: failure).scaledFont(size: 12).foregroundStyle(Design.State.error.tint.color)
         }
     }
 

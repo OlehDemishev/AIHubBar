@@ -161773,82 +161773,6 @@
         }
       }
     },
-    "Тема, фон и размер текста панели": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سمة اللوحة وخلفيتها وحجم النص"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Design, Hintergrund und Textgröße des Panels"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Panel theme, background and text size"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema, fondo y tamaño del texto del panel"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thème, fond et taille du texte du panneau"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema, latar, dan ukuran teks panel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema, sfondo e dimensione del testo del pannello"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パネルのテーマ、背景、文字サイズ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "패널 테마, 배경, 글자 크기"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Motyw, tło i rozmiar tekstu panelu"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema, fundo e tamanho do texto do painel"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема, фон і розмір тексту панелі"
-          }
-        }
-      }
-    },
     "Тема, экран, диски, корзина": {
       "localizations": {
         "ar": {
@@ -228054,6 +227978,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesi Claude"
+          }
+        }
+      }
+    },
+    "Масштаб интерфейса": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface Scale"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Масштаб інтерфейсу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skalierung der Oberfläche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échelle de l’interface"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escala de la interfaz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scala dell’interfaccia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escala da interface"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skala interfejsu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インターフェイスの拡大率"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인터페이스 크기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجم الواجهة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skala antarmuka"
+          }
+        }
+      }
+    },
+    "Масштаб — для всего AI Hub Bar: панели, пульта, «Новой задачи» и Настроек; меняется сразу.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scale applies to all of AI Hub Bar: the panel, the console, New Task and Settings; it changes at once."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Масштаб — для всього AI Hub Bar: панелі, пульта, «Нової задачі» і Налаштувань; змінюється одразу."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Skalierung gilt für ganz AI Hub Bar: Panel, Konsole, „Neue Aufgabe“ und Einstellungen; sie ändert sich sofort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’échelle s’applique à tout AI Hub Bar : le panneau, la console, « Nouvelle tâche » et les Réglages ; elle change aussitôt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La escala se aplica a todo AI Hub Bar: el panel, la consola, «Nueva tarea» y Ajustes; cambia al instante."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La scala vale per tutto AI Hub Bar: pannello, console, «Nuova attività» e Impostazioni; cambia subito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A escala vale para todo o AI Hub Bar: painel, console, «Nova tarefa» e Ajustes; muda na hora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skala dotyczy całego AI Hub Bar: panelu, konsoli, „Nowego zadania” i Ustawień; zmienia się od razu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡大率は AI Hub Bar 全体（パネル、コンソール、新しいタスク、設定）に適用され、すぐに反映されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크기는 AI Hub Bar 전체(패널, 콘솔, 새 작업, 설정)에 적용되며 바로 바뀝니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسري الحجم على AI Hub Bar كله: اللوحة ولوحة التحكم و«مهمة جديدة» والإعدادات؛ ويتغيّر فورًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skala berlaku untuk seluruh AI Hub Bar: panel, konsol, Tugas Baru, dan Pengaturan; langsung berubah."
+          }
+        }
+      }
+    },
+    "Тема, фон и масштаб интерфейса": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme, background and interface scale"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема, фон і масштаб інтерфейсу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design, Hintergrund und Skalierung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème, fond et échelle de l’interface"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema, fondo y escala de la interfaz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema, sfondo e scala dell’interfaccia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema, fundo e escala da interface"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motyw, tło i skala interfejsu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマ、背景、インターフェイスの拡大率"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테마, 배경, 인터페이스 크기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السمة والخلفية وحجم الواجهة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema, latar, dan skala antarmuka"
           }
         }
       }

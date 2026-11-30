@@ -71,7 +71,7 @@ struct RemoteMachinesSection: View {
             EmptyView()
         } else if !RemoteMachine.isValidHost(host) || host != machine.host {
             Text("В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host.")
-                .font(.callout)
+                .scaledFont(.callout)
                 .foregroundStyle(.orange)
         } else {
             let link = remote.links[machine.id]
@@ -80,7 +80,7 @@ struct RemoteMachinesSection: View {
                     ProgressView().controlSize(.small)
                 } else if let link {
                     Text(link.title)
-                        .font(.callout)
+                        .scaledFont(.callout)
                         .foregroundStyle(link == .connected ? .green : link == .connecting ? .secondary : .orange)
                 }
                 Spacer(minLength: 4)
@@ -103,14 +103,14 @@ struct RemoteMachinesSection: View {
             .controlSize(.small)
             if case let .offline(reason) = link {
                 Text(verbatim: reason)
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
             if let result = remote.setup[machine.id] {
                 Text(verbatim: result.text)
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(result.isError ? .red : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)

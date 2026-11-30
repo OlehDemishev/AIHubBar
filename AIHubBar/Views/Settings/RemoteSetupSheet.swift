@@ -14,7 +14,7 @@ struct RemoteSetupSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 6) {
-                Text("Добавить компьютер").font(.title2.weight(.semibold))
+                Text("Добавить компьютер").scaledFont(.title2, weight: .semibold)
                 BetaBadge()
             }
             ScrollView {
@@ -45,7 +45,7 @@ struct RemoteSetupSheet: View {
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(alignment: .leading, spacing: 4) {
-            Text("В этой сети").font(.headline)
+            Text("В этой сети").scaledFont(.headline)
             if model.discovery.found.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -53,11 +53,11 @@ struct RemoteSetupSheet: View {
                 }
                 // macOS asks once, and finds nothing until it is answered.
                 Text("Если macOS спросит, можно ли AI Hub Bar находить устройства в локальной сети, нажмите «Разрешить»: без этого компьютеры в сети не найти.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let problem = model.discovery.problem {
-                    Text(verbatim: problem).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: problem).scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
             ForEach(model.discovery.found) { found in
@@ -69,7 +69,7 @@ struct RemoteSetupSheet: View {
 
         if !model.configHosts.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "~/.ssh/config").font(.headline)
+                Text(verbatim: "~/.ssh/config").scaledFont(.headline)
                 ForEach(model.configHosts, id: \.self) { host in
                     candidate(title: host, detail: nil, selected: model.address == host && model.user.isEmpty) {
                         model.pick(configHost: host)
@@ -102,7 +102,7 @@ struct RemoteSetupSheet: View {
 
         if !model.address.isEmpty, !model.canCheck {
             Text("В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host.")
-                .font(.callout)
+                .scaledFont(.callout)
                 .foregroundStyle(.orange)
         }
 
@@ -119,7 +119,7 @@ struct RemoteSetupSheet: View {
                 Image(systemName: "desktopcomputer").foregroundStyle(.secondary)
                 Text(verbatim: title)
                 if let detail {
-                    Text(verbatim: detail).foregroundStyle(.secondary).font(.callout)
+                    Text(verbatim: detail).foregroundStyle(.secondary).scaledFont(.callout)
                 }
                 Spacer()
             }
@@ -139,7 +139,7 @@ struct RemoteSetupSheet: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.callout)
+        .scaledFont(.callout)
     }
 
     // MARK: - Checks
@@ -150,7 +150,7 @@ struct RemoteSetupSheet: View {
             Image(systemName: "desktopcomputer").foregroundStyle(.secondary)
             let name = model.name.trimmingCharacters(in: .whitespaces)
             Text(verbatim: name.isEmpty ? model.target : name)
-                .font(.headline)
+                .scaledFont(.headline)
             if !name.isEmpty, name != model.target {
                 Text(verbatim: model.target).foregroundStyle(.secondary)
             }
@@ -174,7 +174,7 @@ struct RemoteSetupSheet: View {
                     Text("На Linux:")
                     CopyableCommand(text: "sudo apt install python3")
                 }
-                .font(.callout)
+                .scaledFont(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         case let .hostKey(command):
@@ -187,7 +187,7 @@ struct RemoteSetupSheet: View {
                     CopyableCommand(text: "curl -fsSL https://claude.ai/install.sh | bash")
                     CopyableCommand(text: "npm install -g @anthropic-ai/claude-code")
                 }
-                .font(.callout)
+                .scaledFont(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -202,7 +202,7 @@ struct RemoteSetupSheet: View {
                 Text(row.title).foregroundStyle(state == .waiting ? .secondary : .primary)
                 if let detail = Self.detail(state) {
                     Text(verbatim: detail)
-                        .font(.callout)
+                        .scaledFont(.callout)
                         .foregroundStyle(Self.isProblem(state) ? .primary : .secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
@@ -214,7 +214,7 @@ struct RemoteSetupSheet: View {
                 }
                 if row == .login, model.waitingForTerminal {
                     Text("Когда вход в Терминале закончится, мастер продолжит сам.")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             }

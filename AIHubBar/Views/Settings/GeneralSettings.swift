@@ -18,13 +18,13 @@ struct GeneralSettings: View {
                     set: { loginItem.setEnabled($0) }
                 ))
                 if let message = loginItem.state.message {
-                    Text(message).font(.callout).foregroundStyle(.secondary)
+                    Text(message).scaledFont(.callout).foregroundStyle(.secondary)
                 }
                 if loginItem.state == .requiresApproval {
                     Button("Открыть «Объекты входа»") { loginItem.openSystemSettings() }
                 }
                 if let error = loginItem.lastError {
-                    Text("Ошибка: \(error)").font(.callout).foregroundStyle(.red)
+                    Text("Ошибка: \(error)").scaledFont(.callout).foregroundStyle(.red)
                 }
                 LanguagePicker()
             }
@@ -161,7 +161,7 @@ struct LanguagePicker: View {
         }
         if needsRelaunch {
             HStack {
-                Text("Язык сменится после перезапуска.").font(.callout).foregroundStyle(.secondary)
+                Text("Язык сменится после перезапуска.").scaledFont(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Перезапустить") { Relaunch.now() }
             }

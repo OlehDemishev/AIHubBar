@@ -32,9 +32,9 @@ struct EconomicsWindow: View {
             // Inside the main window: a header like the other sections', on the design's base colour.
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Экономика").font(.title2.weight(.semibold))
+                    Text("Экономика").scaledFont(.title2, weight: .semibold)
                     Text("Сколько стоила бы одна задача и ваш месяц работы с каждой моделью по цене её API.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .scaledFont(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
@@ -54,7 +54,7 @@ struct EconomicsWindow: View {
             Toggle("Только за последний год", isOn: $recentOnly)
                 .help("Скрыть модели, выпущенные больше года назад")
             Text(sizeNote)
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if prices.list == nil {
@@ -126,7 +126,7 @@ struct EconomicsWindow: View {
             TableColumn("Модель", value: \.name) { row in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: row.price.name)
-                    Text(verbatim: row.price.model).font(.caption).monospaced().foregroundStyle(.secondary)
+                    Text(verbatim: row.price.model).scaledFont(.caption).monospaced().foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
                 .help(row.price.model)
@@ -189,7 +189,7 @@ struct EconomicsWindow: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let failure = prices.failure {
-                Text(verbatim: failure).font(.caption).foregroundStyle(.orange)
+                Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.orange)
             }
             if let list = prices.list {
                 let date = list.fetchedAt.formatted(date: .abbreviated, time: .shortened)
@@ -199,7 +199,7 @@ struct EconomicsWindow: View {
             speedNote
             Link(destination: ModelPriceParser.sourcePage) { Text(verbatim: "models.dev") }
         }
-        .font(.caption)
+        .scaledFont(.caption)
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
     }

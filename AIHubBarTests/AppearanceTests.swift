@@ -59,7 +59,7 @@ struct AppearanceTests {
 
     @Test func scales() {
         #expect(PanelTextSize.allCases.map(\.scale) == [0.9, 1, 1.15, 1.3])
-        #expect(ScaledFont.baseSize(.caption) == 10)
+        #expect(ScaledFont.baseSize(.caption) == 11)
         #expect(ScaledFont.baseSize(.body) == 13)
         #expect(PanelWidth.wide.points > PanelWidth.normal.points)
         #expect(PanelTheme.system.colorScheme == nil)
