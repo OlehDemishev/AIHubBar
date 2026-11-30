@@ -77,6 +77,9 @@ struct Inner {
     upgraded: HashSet<String>,
     /// Requests already announced by a notification.
     notified: HashSet<String>,
+    /// Folders this app brought to a computer in this run («machine» → folders): a task may go there before the
+    /// helper lists them (it reads the folders once a minute).
+    brought: HashMap<String, HashSet<String>>,
     /// What «Забрать ветку» did, per «machine/run»: shown under the run's row.
     fetched: HashMap<String, FetchState>,
     /// The state each run there was last seen in («machine/run»): a run seen running and now over is announced.
@@ -113,19 +116,21 @@ fn ssh(arguments: &[String]) -> Command {
 /// One `ssh` to the end, with `input` on its stdin: (exit code, stdout, stderr). None when it could not start or ran
 /// past `timeout` (then it is killed).
 fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32, String, String), String> {
-    let (code, stdout, stderr) = run_ssh_bytes(arguments, input, timeout)?;
+    let (code, stdout, stderr) = run_ssh_bytes(arguments, input.as_bytes(), timeout)?;
     Ok((code, String::from_utf8_lossy(&stdout).into_owned(), stderr))
 }
 
 /// The same with stdout as bytes: a git bundle.
-fn run_ssh_bytes(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
+fn run_ssh_bytes(arguments: &[String], input: &[u8], timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
     let mut child = ssh(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
     let mut stdin = child.stdin.take();
-    let input = input.to_owned();
+    let input = input.to_vec();
     std::thread::spawn(move || {
         if let Some(stdin) = stdin.as_mut() {
-            let _ = stdin.write_all(input.as_bytes());
+            let _ = stdin.write_all(&input);
         }
+        // Closed: the helper reads to the end.
+        drop(stdin);
     });
     let reader = |mut pipe: Box<dyn Read + Send>| {
         std::thread::spawn(move || {
@@ -571,6 +576,7 @@ impl Remote {
     fn offers(&self, machine_id: &str, folder: &str) -> bool {
         let inner = self.inner.lock().unwrap();
         inner.snapshots.get(machine_id).is_some_and(|snapshot| snapshot.projects.iter().any(|project| project.path == folder))
+            || inner.brought.get(machine_id).is_some_and(|folders| folders.contains(folder))
     }
 
     /// The session's folder there, for «Терминал».
@@ -668,7 +674,10 @@ pub fn remote_send_task(app: AppHandle, machine_id: String, folder: String, task
     let texts = strings(&app);
     let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
     let remote_state = app.state::<Remote>();
-    let project = remote_state.startable(&machines(&app)).into_iter().find(|p| p.machine_id == machine_id).and_then(|p| p.projects.into_iter().find(|project| project.path == folder)).ok_or("not offered")?;
+    if !remote_state.offers(&machine_id, &folder) {
+        return Err("not offered".into());
+    }
+    let project = remote::Project { name: folder.trim_end_matches('/').rsplit('/').next().unwrap_or(&folder).to_owned(), path: folder.clone() };
     if remote_state.background(&machine_id) != Some(true) {
         return Err(texts.format("На «%@» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", &[&machine.title()]));
     }
@@ -686,6 +695,75 @@ pub fn remote_send_task(app: AppHandle, machine_id: String, folder: String, task
     eprintln!("background task {id} sent to {}", machine.host);
     remote_state.sync(&app);
     Ok("🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&machine.title(), &project.name]))
+}
+
+/// Brings a project of this computer to another one (SPEC-remote-tasks stage 2): cloned there from its remote when that
+/// computer can read it, else from a git bundle of its commits (every branch and tag) streamed over ssh, into
+/// `~/Projects/<name>` there and never over a folder that is there. The folder there, or why not.
+#[tauri::command(async)]
+pub fn remote_bring_project(app: AppHandle, machine_id: String, project: String) -> Result<String, String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
+    // Only this computer's own projects, as the list offers them.
+    let local = app.state::<crate::projects::Projects>().candidates().into_iter().find(|c| c.path == project).ok_or("not a project here")?;
+    let folder = std::path::PathBuf::from(&local.path);
+    let name = local.name.clone();
+    let git = claudepult_core::command::find("git").ok_or("git")?;
+    let git_run = |args: &[&str], timeout: u64| {
+        let mut command = claudepult_core::command::command(&git);
+        command.arg("-C").arg(&folder).args(args);
+        claudepult_core::command::run(command, Duration::from_secs(timeout))
+    };
+    if !git_run(&["rev-parse", "--verify", "-q", "HEAD"], 10).is_some_and(|o| o.ok()) {
+        return Err(texts.format("«%@» — не репозиторий git с коммитами: перенести можно только такой.", &[&name]));
+    }
+    let url = git_run(&["remote", "get-url", "origin"], 10).filter(|o| o.ok()).and_then(|o| remote::cloneable_url(&o.stdout));
+    let ask = |command: &str, input: &[u8]| match run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(command), false), input, Duration::from_secs(1800)) {
+        Ok((code, stdout, stderr)) => remote::transfer_reply(&texts, code, &String::from_utf8_lossy(&stdout), &stderr),
+        Err(error) => remote::TransferReply::Failed(error),
+    };
+    let finish = |reply: remote::TransferReply| -> Option<Result<String, String>> {
+        match reply {
+            remote::TransferReply::Done(there, bundle) => {
+                eprintln!("project {name} brought to {} {}", machine.host, if bundle { "from this computer" } else { "from its remote" });
+                let remote_state = app.state::<Remote>();
+                remote_state.inner.lock().unwrap().brought.entry(machine_id.clone()).or_default().insert(there.clone());
+                Some(Ok(there))
+            }
+            remote::TransferReply::Exists(there) => Some(Err(texts.format("На «%@» уже есть папка %@ — поверх неё проект не переносится.", &[&machine.title(), &there]))),
+            remote::TransferReply::NoAccess => None,
+            remote::TransferReply::Failed(why) => Some(Err(why)),
+        }
+    };
+    if let Some(url) = &url {
+        let reply = ask(&format!("clone {}", remote::quote(&name)), serde_json::json!({"url": url}).to_string().as_bytes());
+        // Can't read it there, or the clone broke: this computer sends the commits itself.
+        if !matches!(reply, remote::TransferReply::Failed(_)) {
+            if let Some(done) = finish(reply) {
+                return done;
+            }
+        }
+    }
+    let bundle = std::env::temp_dir().join(format!("aihubbar-{}.bundle", remote::new_run_id()));
+    let made = git_run(&["bundle", "create", "-q", &bundle.to_string_lossy(), "HEAD", "--branches", "--tags"], 600);
+    let data = std::fs::read(&bundle);
+    let _ = std::fs::remove_file(&bundle);
+    let data = match (made, data) {
+        (Some(out), Ok(data)) if out.ok() && !data.is_empty() => data,
+        _ => return Err(texts.format("Не удалось упаковать проект: %@", &[&name])),
+    };
+    let command = format!("receive-bundle {}", remote::quote(&name)) + &url.map(|u| format!(" {}", remote::quote(&u))).unwrap_or_default();
+    finish(ask(&command, &data)).unwrap_or_else(|| Err(texts.t("Проект не перенесён.").to_owned()))
+}
+
+/// Whether a project here has changes not in a commit: those stay here (the computer gets the last commit).
+#[tauri::command(async)]
+pub fn project_uncommitted(app: AppHandle, project: String) -> bool {
+    let Some(local) = app.state::<crate::projects::Projects>().candidates().into_iter().find(|c| c.path == project) else { return false };
+    let Some(git) = claudepult_core::command::find("git") else { return false };
+    let mut command = claudepult_core::command::command(&git);
+    command.arg("-C").arg(&local.path).args(["status", "--porcelain"]);
+    claudepult_core::command::run(command, Duration::from_secs(10)).is_some_and(|o| o.ok() && !o.stdout.trim().is_empty())
 }
 
 /// «Остановить» on a run there.
@@ -743,7 +821,7 @@ pub fn remote_fetch_branch(app: AppHandle, machine_id: String, run_id: String) -
     let folder = std::path::PathBuf::from(&project.path);
     let payload = serde_json::json!({"have": remote::known_commits(&git, &folder)}).to_string();
     let outcome = (|| {
-        let (code, bundle, stderr) = run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(&format!("send-branch {}", run.id)), false), &payload, Duration::from_secs(900))?;
+        let (code, bundle, stderr) = run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(&format!("send-branch {}", run.id)), false), payload.as_bytes(), Duration::from_secs(900))?;
         if code != 0 || bundle.is_empty() {
             return Err(remote::send_branch_failure(&texts, code, &String::from_utf8_lossy(&bundle), &stderr));
         }

@@ -21,6 +21,7 @@
     <label><span data-t="Проект"></span> <select id="project"></select></label>
     <label id="agent-label"><span data-t="Агент"></span> <select id="agent"></select></label>
   </div>
+  <p class="secondary qp-bring" id="bring-note" hidden></p>
   <div class="quick-prompt-row" id="no-background" hidden>
     <span class="secondary" id="no-background-text"></span>
     <button class="small" id="allow-background" data-t="Разрешить…"></button>
@@ -51,6 +52,9 @@
     let places = [];
     const where = document.getElementById("where");
     const place = () => places.find((p) => p.machineId === where.value);
+    // Projects of this computer already brought there in this window: «path here» → «folder there».
+    const brought = new Map();
+    const bringing = () => project.value.startsWith("bring:") ? project.value.slice(6) : null;
     let mode = "background";
     let sending = false;
     // Files dropped on the window: their paths go to the agent with the task (the Mac's «Файлы и снимки экрана»).
@@ -105,9 +109,17 @@
       document.getElementById("modes").hidden = Boolean(there);
       document.getElementById("files").hidden = Boolean(there);
       if (there) {
-        project.replaceChildren(...there.projects.map((p) => new Option(p.name, p.path)));
-        project.value = there.projects[0]?.path ?? "";
-        project.disabled = there.projects.length === 0;
+        const names = new Set(there.projects.map((p) => p.name));
+        const theirs = document.createElement("optgroup");
+        theirs.label = t("На «%@»", there.title);
+        theirs.append(...there.projects.map((p) => new Option(p.name, "there:" + p.path)));
+        const missing = start.projects.filter((p) => !names.has(p.name));
+        const ours = document.createElement("optgroup");
+        ours.label = t("Перенести с этого компьютера");
+        ours.append(...missing.map((p) => new Option(p.name, "bring:" + p.id)));
+        project.replaceChildren(theirs, ...(missing.length ? [ours] : []));
+        project.value = there.projects[0] ? "there:" + there.projects[0].path : missing[0] ? "bring:" + missing[0].id : "";
+        project.disabled = project.options.length === 0;
         document.getElementById("no-projects").hidden = true;
         document.getElementById("hint").textContent = t("Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда");
         document.getElementById("no-background").hidden = there.background;
@@ -120,7 +132,18 @@
         document.getElementById("no-background").hidden = true;
         showModes();
       }
+      showBring();
       showSend();
+    }
+    // A project brought from here: where it goes, and that uncommitted changes stay here.
+    async function showBring() {
+      const note = document.getElementById("bring-note");
+      const path = place() ? bringing() : null;
+      note.hidden = !path || brought.has(path);
+      if (note.hidden) return;
+      const name = start.projects.find((p) => p.id === path)?.name ?? "";
+      note.textContent = t("«%@» на «%@» ещё нет: он будет скачан там с GitHub, а если доступа нет — перенесён отсюда со всеми ветками, в папку Projects.", name, place().title);
+      if (await invoke("project_uncommitted", { project: path }).catch(() => false)) note.textContent += " " + t("Незакоммиченные изменения остаются здесь: там будет последний коммит.");
     }
     function answer(text, error = false, confirm = false) {
       const box = document.getElementById("answer");
@@ -157,7 +180,19 @@
       const there = place();
       if (there) {
         try {
-          answer(await invoke("remote_send_task", { machineId: there.machineId, folder: project.value, task: task.value }));
+          let folder = project.value.startsWith("there:") ? project.value.slice(6) : null;
+          const path = bringing();
+          if (path) {
+            folder = brought.get(path);
+            if (!folder) {
+              answer(t("Переношу проект на «%@»…", there.title));
+              folder = await invoke("remote_bring_project", { machineId: there.machineId, project: path });
+              // Sent again (the run refused), it is not brought twice.
+              brought.set(path, folder);
+              showBring();
+            }
+          }
+          answer(await invoke("remote_send_task", { machineId: there.machineId, folder, task: task.value }));
           setTimeout(() => invoke("close_quick_prompt"), 2500);
         } catch (problem) {
           answer(String(problem), true);
@@ -181,7 +216,7 @@
     agent.onchange = () => { mode = chosen().startMode; showModes(); };
     where.onchange = showWhere;
     document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
-    project.onchange = showSend;
+    project.onchange = () => { showBring(); showSend(); };
     task.oninput = showSend;
     for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
     document.getElementById("send").onclick = () => send();
