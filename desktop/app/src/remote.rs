@@ -834,6 +834,85 @@ pub fn remote_prepare(app: AppHandle, machine_id: String, folder: String, key: S
     }
 }
 
+/// The project here a folder there belongs to: the one being brought, or the one of the same name.
+fn local_for(app: &AppHandle, project: &str) -> Option<claudepult_core::quick_prompt::Candidate> {
+    let candidates = app.state::<crate::projects::Projects>().candidates();
+    let name = project.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or(project).to_owned();
+    candidates.iter().find(|c| c.path == project).cloned().or_else(|| candidates.into_iter().find(|c| c.name == name))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SecretFiles {
+    /// The project here they are read from.
+    project: String,
+    files: Vec<String>,
+    /// Ticked last time for this project and computer.
+    ticked: Vec<String>,
+}
+
+/// «Файлы с настройками»: what the project here has that git doesn't carry and looks like configuration. `project` is
+/// this computer's project, or a folder there (then the project here of the same name).
+#[tauri::command(async)]
+pub fn remote_secret_files(app: AppHandle, machine_id: String, project: String) -> Option<SecretFiles> {
+    let local = local_for(&app, &project)?;
+    let git = claudepult_core::command::find("git")?;
+    let files = remote::secret_candidates(&git, std::path::Path::new(&local.path));
+    if files.is_empty() {
+        return None;
+    }
+    let chosen = app.state::<AppState>().settings.lock().unwrap().remote_secret_choices.get(&format!("{machine_id}|{}", local.path)).cloned().unwrap_or_default();
+    Some(SecretFiles { ticked: chosen.into_iter().filter(|f| files.contains(f)).collect(), project: local.path, files })
+}
+
+#[tauri::command]
+pub fn remote_set_secret_choice(app: AppHandle, machine_id: String, project: String, files: Vec<String>) {
+    let key = format!("{machine_id}|{project}");
+    crate::save(&app, |settings| {
+        if files.is_empty() {
+            settings.remote_secret_choices.remove(&key);
+        } else {
+            let mut files = files;
+            files.sort();
+            files.dedup();
+            settings.remote_secret_choices.insert(key, files);
+        }
+    });
+}
+
+/// Sends the ticked files of the project here into the project there (`receive-secrets`, mode 0600 there). Only files
+/// the list offers; why not, when they didn't go.
+#[tauri::command(async)]
+pub fn remote_send_secrets(app: AppHandle, machine_id: String, project: String, folder: String, files: Vec<String>) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
+    if !app.state::<Remote>().offers(&machine_id, &folder) {
+        return Err("not offered".into());
+    }
+    let local = local_for(&app, &project).ok_or("not a project here")?;
+    let git = claudepult_core::command::find("git").ok_or("git")?;
+    let offered = remote::secret_candidates(&git, std::path::Path::new(&local.path));
+    let mut items = Vec::new();
+    let mut files = files;
+    files.sort();
+    for path in files.iter().filter(|f| offered.contains(f)) {
+        let data = std::fs::read(std::path::Path::new(&local.path).join(path)).map_err(|_| texts.format("Не удалось прочитать %@ здесь.", &[path]))?;
+        items.push(serde_json::json!({"path": path, "data": claudepult_core::launch::base64_text(&data)}));
+    }
+    if items.is_empty() {
+        return Ok(());
+    }
+    let payload = serde_json::json!({"files": items}).to_string();
+    let (code, stdout, stderr) = helper_call(&machine, &format!("receive-secrets {}", remote::quote(&folder)), &payload, Duration::from_secs(120))?;
+    match remote::secrets_failure(&texts, code, &stdout, &stderr) {
+        Some(failure) => Err(failure),
+        None => {
+            eprintln!("{} configuration file(s) sent to {}", items.len(), machine.host);
+            Ok(())
+        }
+    }
+}
+
 /// Whether a project here has changes not in a commit: those stay here (the computer gets the last commit).
 #[tauri::command(async)]
 pub fn project_uncommitted(app: AppHandle, project: String) -> bool {

@@ -611,7 +611,8 @@ fn main() {
             remote::remote_view, remote::remote_add, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
-            remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare
+            remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
+            remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.
