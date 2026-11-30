@@ -303,6 +303,9 @@ final class AppContainer {
             SettingsRoute.open(module: .layout)
             requests.openWindow(.settings)
         }
+        if MainWindowFeature.isOn {
+            AppDelegate.reopen = { [requests] in requests.openWindow(.main) }
+        }
         AppDelegate.openFile = { url in
             modes.prepareImport(from: url)
             SettingsRoute.open(.modes)

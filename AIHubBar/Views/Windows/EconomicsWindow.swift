@@ -4,6 +4,9 @@ import SwiftUI
 /// «Экономика AI»: the models behind an API side by side — list prices, what one task would cost with each, and what
 /// the person's own month of Claude Code tokens would cost. The prices come from models.dev (`ModelPriceStore`).
 struct EconomicsWindow: View {
+    /// Inside the main window: no window-sized minimum, the main window decides (a wider minimum pushed its sidebar
+    /// off the left edge).
+    var embedded = false
     @Environment(ModelPriceStore.self) private var prices
     @Environment(UsageStore.self) private var usage
     @Environment(\.openSettingsPage) private var openSettings
@@ -41,7 +44,7 @@ struct EconomicsWindow: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 990, minHeight: 420)
+        .frame(minWidth: embedded ? 0 : 990, minHeight: embedded ? 0 : 420)
         .task { await prices.refreshIfStale() }
     }
 

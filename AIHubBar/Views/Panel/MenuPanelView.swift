@@ -438,6 +438,13 @@ struct MenuPanelView: View {
             .help(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram — пока не включите снова"))
             .accessibilityLabel(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram"))
         }
+        if MainWindowFeature.isOn {
+            Button {
+                NSApp.activate()
+                openWindow(.main)
+            } label: { Label("Открыть пульт", systemImage: "macwindow").labelStyle(.iconOnly) }
+            .help("Открыть пульт")
+        }
         // Settings, help and quit were three menu-like rows at the bottom; as icons they no longer outweigh the content.
         Button { openSettings() } label: { Label("Настройки… (⌘,)", systemImage: "gearshape").labelStyle(.iconOnly) }
         .help("Настройки… (⌘,)")
