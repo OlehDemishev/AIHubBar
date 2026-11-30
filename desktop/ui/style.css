@@ -338,6 +338,16 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .session .machine { flex: 0 1 auto; min-width: 3em; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session > button.small { flex: none; }
 .remote-title { font-size: 11px; padding-top: 6px; }
+/* A computer's colour (the Mac's MachineColor: teal, purple, pink, indigo, cyan, brown). */
+.mc-0 { --mc: #30b0c7; } .mc-1 { --mc: #af52de; } .mc-2 { --mc: #ff2d55; } .mc-3 { --mc: #5856d6; } .mc-4 { --mc: #32ade6; } .mc-5 { --mc: #a2845e; }
+.session .machine[class*="mc-"] { color: var(--mc); }
+.computer-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mc, var(--secondary)); flex: none; }
+.computer-title { display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 4px 0 0 2px; }
+.sessions-actions { display: flex; gap: 6px; }
+.start-remote { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; margin: 4px 0; max-height: 260px; overflow-y: auto; }
+.start-project { display: flex; align-items: center; gap: 6px; padding: 2px 0 2px 12px; }
+.start-project .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.changed-file:disabled { cursor: default; opacity: 1; color: inherit; }
 .session .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .session .progress { flex: none; font-variant-numeric: tabular-nums; }
 .session .context { flex: none; font-size: 12px; color: #c77700; }

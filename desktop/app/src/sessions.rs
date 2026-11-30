@@ -194,9 +194,10 @@ pub struct SessionRow {
     run: Option<RunRow>,
     /// «Изменения: файлов: 3 +120 −8» — what it changed in its folder, by git.
     changes: Option<crate::changes::ChangesRow>,
-    /// Another computer's session (over SSH): that computer's name and its id in Settings.
+    /// Another computer's session (over SSH): that computer's name, its id in Settings and its colour (`remote::COLORS`).
     machine: Option<String>,
     machine_id: Option<String>,
+    machine_color: Option<usize>,
 }
 
 #[derive(Serialize)]
@@ -322,6 +323,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
             machine: None,
             machine_id: None,
+            machine_color: None,
             }
         })
         .collect();
@@ -370,6 +372,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
                 machine: None,
                 machine_id: None,
+                machine_color: None,
             });
         }
     }
@@ -448,7 +451,9 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                 },
                 progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
                 run: None,
-                changes: None,
+                // Read there by its helper; its files are there, so the list is to read, not to open.
+                changes: entry.changes.as_ref().filter(|changes| !changes.files.is_empty() && state != State::Ended).map(|changes| crate::changes::row(texts, "", changes)),
+                machine_color: list.iter().position(|m| m.id == machine.id).map(|place| crate::remote::color_index(&machine, place)),
                 machine: Some(machine.title()),
                 machine_id: Some(machine.id),
             }
