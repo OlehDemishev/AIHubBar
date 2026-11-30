@@ -10,6 +10,7 @@
  "%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V": "%@ aperto nel Terminale — l’attività è copiata, incollala con Ctrl+V",
  "%@ просит разрешение": "%@ chiede un permesso",
  "%@ снова доступна": "%@ è di nuovo disponibile",
+ "%@ токенов": "%@ token",
  "%@ — появился позже": "%@ — comparso dopo",
  "%@/с": "%@/s",
  "%@: $ за 1 млн токенов (вход / выход)": "%@: $ per 1 Mln di token (input / output)",
@@ -502,6 +503,9 @@
  "Оставить этот вариант?": "Tenere questa variante?",
  "Осталось %lld %%. Подключите зарядку.": "Resta il %lld %%. Collega il caricabatterie.",
  "Остановить": "Ferma",
+ "Остановить все": "Ferma tutte",
+ "Остановить все фоновые задачи": "Ferma tutte le attività in background",
+ "Остановить все?": "Fermare tutte?",
  "Остановить процесс": "Ferma il processo",
  "Остановить?": "Fermare?",
  "Ответ в неизвестном формате": "La risposta ha un formato sconosciuto",
@@ -725,6 +729,7 @@
  "Система сообщает о критической нехватке памяти. Закройте лишние приложения.": "Il sistema segnala una carenza critica di memoria. Chiudi le app che non servono.",
  "Скиллы": "Skill",
  "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.": "Quanto resta della sessione di 5 ore e della settimana dell’abbonamento Claude — e dei limiti delle altre IA.",
+ "Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.": "Quanti token ha usato l’attività e quanto costa lo stesso volume tramite API. Con un abbonamento non viene addebitato nulla per attività.",
  "Сколько хранить": "Per quanto tempo conservare",
  "Скопированные файлы": "File copiati",
  "Скопированный текст": "Testo copiato",
@@ -1057,5 +1062,6 @@
  "черновик": "bozza",
  "читает": "legge",
  "… и ещё %lld": "… e altre %lld",
+ "≈ %@ по ценам API": "≈ %@ ai prezzi API",
  "≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.": "≈ %lld%%: Claude comprimerà presto la cronologia. Per un compito grande, meglio iniziare una nuova sessione con un breve riepilogo."
 }

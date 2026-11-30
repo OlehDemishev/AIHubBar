@@ -10,6 +10,7 @@
  "%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V": "%@ opened in Terminal — the task is on the clipboard, paste with Ctrl+V",
  "%@ просит разрешение": "%@ asks for permission",
  "%@ снова доступна": "%@ is available again",
+ "%@ токенов": "%@ tokens",
  "%@ — появился позже": "%@ — appeared later",
  "%@/с": "%@/s",
  "%@: $ за 1 млн токенов (вход / выход)": "%@: $ per 1M tokens (input / output)",
@@ -502,6 +503,9 @@
  "Оставить этот вариант?": "Keep this version?",
  "Осталось %lld %%. Подключите зарядку.": "%lld%% left. Plug in the charger.",
  "Остановить": "Stop",
+ "Остановить все": "Stop All",
+ "Остановить все фоновые задачи": "Stop all background tasks",
+ "Остановить все?": "Stop all?",
  "Остановить процесс": "Stop the process",
  "Остановить?": "Stop?",
  "Ответ в неизвестном формате": "The reply has an unknown format",
@@ -725,6 +729,7 @@
  "Система сообщает о критической нехватке памяти. Закройте лишние приложения.": "The system reports a critical memory shortage. Quit the apps you don’t need.",
  "Скиллы": "Skills",
  "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.": "How much is left of the 5-hour session and the week on your Claude subscription — and of other AIs’ limits.",
+ "Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.": "How many tokens the task used and what the same amount costs through the API. On a subscription nothing is charged per task.",
  "Сколько хранить": "How long to keep",
  "Скопированные файлы": "Copied files",
  "Скопированный текст": "Copied text",
@@ -1057,5 +1062,6 @@
  "черновик": "draft",
  "читает": "reads",
  "… и ещё %lld": "… and %lld more",
+ "≈ %@ по ценам API": "≈ %@ at API prices",
  "≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.": "≈ %lld%%: Claude will soon compact the history. For a big task, better start a new session with a short summary."
 }

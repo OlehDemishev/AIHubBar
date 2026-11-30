@@ -63,6 +63,10 @@ pub struct Run {
     /// The file a folder project's command writes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result_file: Option<String>,
+    /// What the run used, read from the end of its log when it finished (the Mac's `usage`). None for a run that ended
+    /// without a word.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usage: Option<RunUsage>,
     /// Fields of the Mac's runs this version doesn't use (Codex, pauses, pairs), written back unchanged.
     #[serde(flatten)]
     pub other: serde_json::Map<String, Value>,
@@ -482,6 +486,7 @@ pub fn start(dir: &Path, program: &Path, new: &NewRun) -> io::Result<(Run, Child
         notified: false,
         prompt: Some(new.prompt.to_owned()),
         result_file: new.result_file.map(|f| f.to_string_lossy().into_owned()),
+        usage: None,
         other: serde_json::Map::new(),
     };
     if new.codex {
@@ -780,6 +785,93 @@ pub fn pull_request_url(text: Option<&str>) -> Option<String> {
     found
 }
 
+/// Tokens and cost of one background run, as its agent reports them at the end of its log (the Mac's `RunUsage`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunUsage {
+    #[serde(default)]
+    pub input: u64,
+    #[serde(default)]
+    pub output: u64,
+    #[serde(default)]
+    pub cache_read: u64,
+    #[serde(default)]
+    pub cache_write: u64,
+    /// Dollars at API prices as the agent counted them itself (Claude Code's `total_cost_usd`). Codex names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost: Option<f64>,
+}
+
+impl RunUsage {
+    /// As everywhere in the app: without cache reads, which dwarf the rest.
+    pub fn tokens(&self) -> u64 {
+        self.input + self.output + self.cache_write
+    }
+
+    fn is_empty(&self) -> bool {
+        self.tokens() + self.cache_read == 0 && self.cost.is_none()
+    }
+
+    /// The agent's own figure, or these tokens at the person's price for that provider (input, output per million).
+    pub fn cost_at(&self, price: Option<(f64, f64)>) -> Option<f64> {
+        if self.cost.is_some() {
+            return self.cost;
+        }
+        let day = crate::token_usage::UsageDay { day: String::new(), input: self.input, output: self.output, cache_write: self.cache_write, cache_read: self.cache_read, session_peak: None, week_peak: None };
+        price.map(|price| day.cost(price))
+    }
+}
+
+fn count(value: &Value) -> u64 {
+    value.as_u64().unwrap_or(0)
+}
+
+/// What a run used: a `codex exec` log's `usage` of every `turn.completed` (cached input counted apart), else Claude
+/// Code's last `result` event — its `modelUsage` summed over the main model and the small ones it calls, and
+/// `total_cost_usd`; `usage` alone where there is no `modelUsage`. None for a log without such an event.
+pub fn usage_from_log(log: &str) -> Option<RunUsage> {
+    let mut codex: Option<RunUsage> = None;
+    for line in log.lines().filter(|line| line.contains("\"turn.completed\"")) {
+        let Ok(event) = serde_json::from_str::<Value>(line) else { continue };
+        if event["type"] != "turn.completed" {
+            continue;
+        }
+        let usage = &event["usage"];
+        let total = codex.get_or_insert_with(RunUsage::default);
+        let cached = count(&usage["cached_input_tokens"]);
+        total.input += count(&usage["input_tokens"]).saturating_sub(cached);
+        total.cache_read += cached;
+        total.output += count(&usage["output_tokens"]);
+    }
+    if let Some(codex) = codex.filter(|usage| !usage.is_empty()) {
+        return Some(codex);
+    }
+    for line in log.lines().rev().filter(|line| line.contains("\"result\"")) {
+        let Ok(event) = serde_json::from_str::<Value>(line) else { continue };
+        if event["type"] != "result" {
+            continue;
+        }
+        let mut usage = RunUsage::default();
+        let models: Vec<&Value> = event["modelUsage"].as_object().map(|models| models.values().collect()).unwrap_or_default();
+        for model in &models {
+            usage.input += count(&model["inputTokens"]);
+            usage.output += count(&model["outputTokens"]);
+            usage.cache_read += count(&model["cacheReadInputTokens"]);
+            usage.cache_write += count(&model["cacheCreationInputTokens"]);
+        }
+        if models.is_empty() {
+            let total = &event["usage"];
+            usage.input = count(&total["input_tokens"]);
+            usage.output = count(&total["output_tokens"]);
+            usage.cache_read = count(&total["cache_read_input_tokens"]);
+            usage.cache_write = count(&total["cache_creation_input_tokens"]);
+        }
+        usage.cost = event["total_cost_usd"].as_f64();
+        return (!usage.is_empty()).then_some(usage);
+    }
+    None
+}
+
 /// The words a finished run needs (from the String Catalog, in the app's language).
 pub struct FinishTexts {
     pub no_result: String,
@@ -802,6 +894,7 @@ pub fn finish(run: &mut Run, log: &str, stopped: Option<RunState>, texts: &Finis
         _ => RunState::Failed,
     });
     run.finished_at = Some(now);
+    run.usage = usage_from_log(log);
     let result = outcome.as_ref().and_then(|o| o.result.as_deref());
     run.summary = summary(result).or_else(|| (outcome.is_none() && run.state == RunState::Failed).then(|| texts.no_result.clone()));
     if let Some(outcome) = &outcome {
@@ -911,6 +1004,27 @@ not json at all
         let kinds: Vec<EntryKind> = entries(LOG).into_iter().map(|e| e.0).collect();
         assert_eq!(kinds, [EntryKind::Text, EntryKind::Tool, EntryKind::Tool, EntryKind::Result]);
         assert_eq!(entries(LOG)[1].1, "Bash: git checkout -b feat/x");
+    }
+
+    #[test]
+    fn what_a_run_used_is_read_from_its_log() {
+        let claude = r#"{"type":"system","subtype":"init"}
+{"type":"result","subtype":"success","is_error":false,"total_cost_usd":1.7,"usage":{"input_tokens":9},"modelUsage":{"claude-opus-5-5":{"inputTokens":1000,"outputTokens":500,"cacheReadInputTokens":90000,"cacheCreationInputTokens":2000},"claude-haiku-5-5":{"inputTokens":200,"outputTokens":50}}}"#;
+        let usage = usage_from_log(claude).unwrap();
+        assert_eq!((usage.input, usage.output, usage.cache_read, usage.cache_write, usage.cost), (1200, 550, 90000, 2000, Some(1.7)));
+        assert_eq!(usage.tokens(), 3750, "without cache reads");
+        assert_eq!(usage.cost_at(Some((5.0, 25.0))), Some(1.7), "the agent's own figure first");
+
+        let only_usage = r#"{"type":"result","usage":{"input_tokens":10,"output_tokens":20,"cache_read_input_tokens":30,"cache_creation_input_tokens":40}}"#;
+        assert_eq!(usage_from_log(only_usage).map(|u| (u.input, u.output, u.cache_read, u.cache_write, u.cost)), Some((10, 20, 30, 40, None)));
+        assert_eq!(usage_from_log(r#"{"type":"assistant"}"#), None, "a log without its end");
+
+        let codex = "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":1000,\"cached_input_tokens\":600,\"output_tokens\":100}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":500,\"cached_input_tokens\":0,\"output_tokens\":50}}";
+        let codex = usage_from_log(codex).unwrap();
+        assert_eq!((codex.input, codex.cache_read, codex.output, codex.cost), (900, 600, 150, None));
+        let at_price = codex.cost_at(Some((1.0, 10.0))).unwrap();
+        assert!((at_price - (900.0 * 1.0 + 600.0 * 0.1 + 150.0 * 10.0) / 1e6).abs() < 1e-12, "Codex names no cost: the person's price");
+        assert_eq!(codex.cost_at(None), None);
     }
 
     #[test]

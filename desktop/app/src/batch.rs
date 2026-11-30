@@ -61,7 +61,7 @@ impl Batches {
         }
     }
 
-    fn change(&self, app: &AppHandle, change: impl FnOnce(&mut Vec<Batch>)) {
+    pub(crate) fn change(&self, app: &AppHandle, change: impl FnOnce(&mut Vec<Batch>)) {
         let mut list = self.0.lock().unwrap();
         change(&mut list);
         Self::save(&list);

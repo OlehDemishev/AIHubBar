@@ -207,6 +207,26 @@ pub struct RunRow {
     pull_request: Option<String>,
     /// «Что изменилось»: the project and the start (RFC 3339) of a finished run that has a version before it.
     changes: Option<(String, String)>,
+    /// «1,2 млн токенов · ≈ $1.70 по ценам API»: what a finished run used.
+    usage: Option<String>,
+}
+
+/// Small sums keep their cents: a short task costs a fraction of a cent, a long one dollars.
+fn money(dollars: f64) -> String {
+    let digits = if dollars >= 100.0 { 0 } else if dollars >= 1.0 { 2 } else if dollars >= 0.01 { 3 } else { 4 };
+    format!("${dollars:.digits$}")
+}
+
+/// What a finished run used, in the panel's words. On a subscription nothing is charged: the sum says what the same work
+/// costs through the API. Codex names no cost, so the person's OpenAI price counts for it.
+fn usage_line(texts: &claudepult_core::i18n::Strings, run: &Run, services: &serde_json::Value) -> Option<String> {
+    let usage = run.usage.as_ref()?;
+    let tokens = texts.format("%@ токенов", &[&token_usage::tokens_text(usage.tokens(), texts)]);
+    let price = claudepult_core::ai::price(services, if run.is_codex() { "openai" } else { "anthropic" });
+    Some(match usage.cost_at(price).filter(|cost| *cost > 0.0) {
+        Some(cost) => format!("{tokens} · {}", texts.format("≈ %@ по ценам API", &[&money(cost)])),
+        None => tokens,
+    })
 }
 
 /// A Codex run's thread: saved when it ended, else from its log's first lines while it works.
@@ -258,6 +278,8 @@ pub struct SessionsView {
     resumable: Vec<ResumableRow>,
     rows: Vec<SessionRow>,
     hooks: &'static str,
+    /// Background tasks running now, paused ones included: «Остановить все» from two on.
+    running_runs: usize,
 }
 
 #[tauri::command]
@@ -296,9 +318,10 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
     // Background runs: on their hook session's row (same id), or a row of their own while they run and for a while after.
     let now = Utc::now();
     let has_codex = app.state::<crate::services::Agents>().found().iter().any(|agent| agent.id == "codex");
+    let services = app.state::<crate::AppState>().settings.lock().unwrap().services();
     for run in &runs {
         let review = run.can_review(&runs).then(|| if run.reviewer_is_codex() { "Codex" } else { "Claude Code" }).filter(|reviewer| *reviewer != "Codex" || has_codex);
-        let row = RunRow { id: run.id.clone(), running: run.is_running(), paused: run.is_paused(), handover: has_codex && run.can_hand_over(), review, compare: claudepult_core::pair_compare::partner(run, &runs).map(Run::agent_title), pull_request: run.pull_request_url.clone(), changes: None };
+        let row = RunRow { id: run.id.clone(), running: run.is_running(), paused: run.is_paused(), handover: has_codex && run.can_hand_over(), review, compare: claudepult_core::pair_compare::partner(run, &runs).map(Run::agent_title), pull_request: run.pull_request_url.clone(), changes: None, usage: (!run.is_running()).then(|| usage_line(&texts, run, &services)).flatten() };
         let row = RunRow { changes: (!run.is_running() && crate::versions::has_before(&app, std::path::Path::new(&run.project_path), run.started_at)).then(|| (run.project_path.clone(), run.started_at.to_rfc3339())), ..row };
         // Codex's hook names its session by Codex's thread, not by the run.
         let thread = run.is_codex().then(|| codex_thread(run)).flatten();
@@ -354,7 +377,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             }
         })
         .collect();
-    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))) }
+    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count() }
 }
 
 /// A click on a finished session: `claude --resume <id>` in a terminal window in its folder. Only sessions the list

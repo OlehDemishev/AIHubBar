@@ -576,7 +576,7 @@ fn main() {
             calendar::open_calendar, calendar::calendar_view, calendar::export_calendar, local_servers::project_servers, local_servers::open_local_server, local_servers::stop_local_server, calendar::reread_calendar, calendar::move_calendar_entry,
             calendar::add_calendar_date, assistant::open_assistant, assistant::assistant_start, assistant::assistant_look,
             assistant::assistant_choose_folder, assistant::assistant_apply_folder, assistant::assistant_finish,
-            runs::stop_run, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
+            runs::stop_run, runs::stop_all_runs, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
             telegram::telegram_view, telegram::telegram_save_token, telegram::telegram_remove_token, telegram::telegram_bind,
             telegram::telegram_cancel_binding, telegram::telegram_set_chat, telegram::telegram_test, telegram::set_telegram_event,
             telegram::set_telegram_answers, telegram::set_telegram_requests,

@@ -10,6 +10,7 @@
  "%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V": "%@ abierto en Terminal — la tarea está copiada, pégala con Ctrl+V",
  "%@ просит разрешение": "%@ pide permiso",
  "%@ снова доступна": "%@ vuelve a estar disponible",
+ "%@ токенов": "%@ tokens",
  "%@ — появился позже": "%@: apareció después",
  "%@/с": "%@/s",
  "%@: $ за 1 млн токенов (вход / выход)": "%@: $ por 1 M de tokens (entrada / salida)",
@@ -502,6 +503,9 @@
  "Оставить этот вариант?": "¿Conservar esta variante?",
  "Осталось %lld %%. Подключите зарядку.": "Queda un %lld %%. Conecta el cargador.",
  "Остановить": "Detener",
+ "Остановить все": "Detener todas",
+ "Остановить все фоновые задачи": "Detener todas las tareas en segundo plano",
+ "Остановить все?": "¿Detener todas?",
  "Остановить процесс": "Detener el proceso",
  "Остановить?": "¿Detener?",
  "Ответ в неизвестном формате": "La respuesta tiene un formato desconocido",
@@ -725,6 +729,7 @@
  "Система сообщает о критической нехватке памяти. Закройте лишние приложения.": "El sistema informa de una falta crítica de memoria. Cierra las apps que no necesites.",
  "Скиллы": "Skills",
  "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.": "Cuánto queda de la sesión de 5 horas y de la semana de la suscripción a Claude — y de los límites de otras IA.",
+ "Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.": "Cuántos tokens usó la tarea y cuánto cuesta el mismo volumen a través de la API. Con una suscripción no se cobra nada por tarea.",
  "Сколько хранить": "Cuánto tiempo conservar",
  "Скопированные файлы": "Archivos copiados",
  "Скопированный текст": "Texto copiado",
@@ -1057,5 +1062,6 @@
  "черновик": "borrador",
  "читает": "lee",
  "… и ещё %lld": "… y %lld más",
+ "≈ %@ по ценам API": "≈ %@ a precios de API",
  "≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.": "≈ %lld%%: Claude pronto comprimirá el historial. Si la tarea es grande, mejor empieza una sesión nueva con un resumen breve."
 }
