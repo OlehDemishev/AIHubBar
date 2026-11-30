@@ -356,6 +356,18 @@ actor MobileHub {
 
     // MARK: Sending
 
+    /// Whether any phone is connected now (patches are worth making).
+    var hasConnections: Bool {
+        !bound.isEmpty
+    }
+
+    /// A message to every connected phone of every pairing (`patch`).
+    func broadcast(_ t: Mobile.MessageType, body: Mobile.JSONOut) {
+        for pairing in Set(bound.values.map(\.pairing)) {
+            send(Mobile.message(t.rawValue, body: body, at: now()), to: pairing)
+        }
+    }
+
     /// A message to the pairing's live connections (`patch`, a push of state), or to the given ones.
     func send(_ t: Mobile.MessageType, body: Mobile.JSONOut, to pairing: String) {
         send(Mobile.message(t.rawValue, body: body, at: now()), to: pairing)

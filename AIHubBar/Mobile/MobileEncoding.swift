@@ -177,6 +177,8 @@ extension Mobile {
         case null
         case bool(Bool)
         case integer(Int64)
+        /// A whole number is written without a fraction, as JavaScript writes it.
+        case number(Double)
         case string(String)
         case array([JSONOut])
         case object([(String, JSONOut)])
@@ -196,6 +198,12 @@ extension Mobile {
             case .null: out += "null"
             case .bool(let value): out += value ? "true" : "false"
             case .integer(let value): out += String(value)
+            case .number(let value):
+                if value.isFinite, value.rounded() == value, abs(value) <= Double(Mobile.maxSafeInteger) {
+                    out += String(Int64(value))
+                } else {
+                    out += value.isFinite ? String(value) : "null"
+                }
             case .string(let value): Self.quote(value, to: &out)
             case .array(let items):
                 out += "["

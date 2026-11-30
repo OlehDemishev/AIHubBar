@@ -40,6 +40,9 @@ final class MobilePhones {
     @ObservationIgnored private var expiry: Task<Void, Never>?
     @ObservationIgnored private let store: Mobile.PairingStore
     @ObservationIgnored private var info: Mobile.HubInfo
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+    /// The app's data for the phones; set by the app once its stores exist.
+    @ObservationIgnored var appState: MobileAppState?
 
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
@@ -98,9 +101,10 @@ final class MobilePhones {
     private func running() async throws -> MobileHub {
         if let hub, server != nil { return hub }
         let identity = try await Mobile.IdentityStore.load()
+        appState?.computer = (identity.computer, info.name)
+        let handler: any Mobile.HubHandler = appState ?? Mobile.BasicHandler(computer: identity.computer, name: info.name)
         let hub = self.hub ?? MobileHub(
-            identity: identity, store: store,
-            handler: Mobile.BasicHandler(computer: identity.computer, name: info.name), info: info,
+            identity: identity, store: store, handler: handler, info: info,
             events: { [weak self] event in Task { @MainActor in self?.handle(event) } })
         self.hub = hub
         phones = await hub.pairings
@@ -116,13 +120,29 @@ final class MobilePhones {
             self.server = server
         }
         AppLog.info("Mobile: listening on port \(port)")
+        startPatches(hub)
         return hub
+    }
+
+    /// Changes go to the connected phones as patches, at most once a second (SPEC-mobile: at most twice).
+    private func startPatches(_ hub: MobileHub) {
+        ticker?.cancel()
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, self.server != nil else { continue }
+                guard await hub.hasConnections, let body = self.appState?.patch() else { continue }
+                await hub.broadcast(.patch, body: body)
+            }
+        }
     }
 
     private func stopIfIdle() async {
         guard let hub, !(await hub.isNeeded) else { return }
         server?.stop()
         server = nil
+        ticker?.cancel()
+        ticker = nil
         AppLog.info("Mobile: stopped listening")
     }
 
