@@ -355,9 +355,14 @@ pub struct LogEntry {
 pub fn run_log(app: AppHandle, id: String) -> Result<Vec<LogEntry>, String> {
     let run = app.state::<Runs>().list().into_iter().find(|r| r.id == id).ok_or("unknown run")?;
     let log = std::fs::read_to_string(run.log_path(&paths::runs_dir())).map_err(|e| e.to_string())?;
-    let entries = runs::entries(&log);
+    Ok(log_entries(&log))
+}
+
+/// A run's stream-json log as the panel's lines, the last 60.
+pub fn log_entries(log: &str) -> Vec<LogEntry> {
+    let entries = runs::entries(log);
     let skip = entries.len().saturating_sub(60);
-    Ok(entries
+    entries
         .into_iter()
         .skip(skip)
         .map(|(kind, text)| LogEntry {
@@ -369,5 +374,5 @@ pub fn run_log(app: AppHandle, id: String) -> Result<Vec<LogEntry>, String> {
             },
             text,
         })
-        .collect())
+        .collect()
 }

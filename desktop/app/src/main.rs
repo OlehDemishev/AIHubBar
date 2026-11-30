@@ -609,7 +609,8 @@ fn main() {
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
             remote::remote_view, remote::remote_add, remote::remote_update, remote::remote_remove, remote::remote_install,
-            remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start
+            remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
+            remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.

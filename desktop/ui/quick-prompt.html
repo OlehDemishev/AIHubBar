@@ -14,9 +14,16 @@
   <textarea id="task" rows="4" data-t-placeholder="Что сделать?"></textarea>
   <div class="qp-files" id="files"></div>
   <p class="secondary" id="no-projects" data-t="Нет git-проектов: укажите папку с проектами в профиле — Настройки → «Профили»." hidden></p>
+  <div class="quick-prompt-row" id="where-row" hidden>
+    <label data-t-title="Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"><span data-t="Где выполнить"></span> <select id="where"></select></label>
+  </div>
   <div class="quick-prompt-row">
     <label><span data-t="Проект"></span> <select id="project"></select></label>
-    <label><span data-t="Агент"></span> <select id="agent"></select></label>
+    <label id="agent-label"><span data-t="Агент"></span> <select id="agent"></select></label>
+  </div>
+  <div class="quick-prompt-row" id="no-background" hidden>
+    <span class="secondary" id="no-background-text"></span>
+    <button class="small" id="allow-background" data-t="Разрешить…"></button>
   </div>
   <div class="quick-prompt-row">
     <span class="segmented" id="modes">
@@ -40,6 +47,10 @@
     const project = document.getElementById("project");
     const agent = document.getElementById("agent");
     let start = null;
+    // The other computers a task can go to (connected, with folders and Claude Code), and the one chosen ("" — here).
+    let places = [];
+    const where = document.getElementById("where");
+    const place = () => places.find((p) => p.machineId === where.value);
     let mode = "background";
     let sending = false;
     // Files dropped on the window: their paths go to the agent with the task (the Mac's «Файлы и снимки экрана»).
@@ -84,7 +95,32 @@
       showSend();
     }
     function showSend() {
-      document.getElementById("send").disabled = sending || !task.value.trim() || !project.value;
+      const there = place();
+      document.getElementById("send").disabled = sending || !task.value.trim() || !project.value || (there && !there.background);
+    }
+    // Here: this computer's projects, agents and modes. There: that computer's folders, Claude Code in the background.
+    function showWhere() {
+      const there = place();
+      document.getElementById("agent-label").hidden = Boolean(there);
+      document.getElementById("modes").hidden = Boolean(there);
+      document.getElementById("files").hidden = Boolean(there);
+      if (there) {
+        project.replaceChildren(...there.projects.map((p) => new Option(p.name, p.path)));
+        project.value = there.projects[0]?.path ?? "";
+        project.disabled = there.projects.length === 0;
+        document.getElementById("no-projects").hidden = true;
+        document.getElementById("hint").textContent = t("Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда");
+        document.getElementById("no-background").hidden = there.background;
+        document.getElementById("no-background-text").textContent = t("На «%@» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", there.title);
+      } else {
+        project.replaceChildren(...start.projects.map((p) => new Option(p.name, p.id)));
+        project.value = start.project ?? start.projects[0]?.id ?? "";
+        project.disabled = start.projects.length === 0;
+        document.getElementById("no-projects").hidden = start.projects.length > 0;
+        document.getElementById("no-background").hidden = true;
+        showModes();
+      }
+      showSend();
     }
     function answer(text, error = false, confirm = false) {
       const box = document.getElementById("answer");
@@ -102,14 +138,14 @@
       showFiles();
       sending = false;
       answer(null);
-      project.replaceChildren(...start.projects.map((p) => new Option(p.name, p.id)));
-      project.value = start.project ?? start.projects[0]?.id ?? "";
-      project.disabled = start.projects.length === 0;
-      document.getElementById("no-projects").hidden = start.projects.length > 0;
       agent.replaceChildren(...start.agents.map((a) => new Option(a.name, a.id)));
       agent.value = "claude-code";
       mode = chosen().startMode;
-      showModes();
+      places = (await invoke("remote_startable").catch(() => [])).filter((p) => p.agents.includes("claude"));
+      document.getElementById("where-row").hidden = places.length === 0;
+      where.replaceChildren(new Option(t("Этот компьютер"), ""), ...places.map((p) => new Option(p.title, p.machineId)));
+      where.value = "";
+      showWhere();
       task.focus();
     }
 
@@ -118,6 +154,18 @@
       sending = true;
       showSend();
       answer(null);
+      const there = place();
+      if (there) {
+        try {
+          answer(await invoke("remote_send_task", { machineId: there.machineId, folder: project.value, task: task.value }));
+          setTimeout(() => invoke("close_quick_prompt"), 2500);
+        } catch (problem) {
+          answer(String(problem), true);
+        }
+        sending = false;
+        showSend();
+        return;
+      }
       const reply = await invoke("quick_prompt_send", { text: task.value, project: project.value, agent: agent.value, mode, allowBusy, files });
       sending = false;
       showSend();
@@ -131,6 +179,8 @@
     }
 
     agent.onchange = () => { mode = chosen().startMode; showModes(); };
+    where.onchange = showWhere;
+    document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
     project.onchange = showSend;
     task.oninput = showSend;
     for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
