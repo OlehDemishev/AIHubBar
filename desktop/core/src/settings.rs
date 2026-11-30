@@ -88,6 +88,9 @@ pub struct Settings {
     pub remote_runs_announced: Vec<String>,
     /// Runs already warned about a day before their untaken changes go there (the last 300).
     pub remote_runs_expiry_warned: Vec<String>,
+    /// Configuration files ticked per «machine|project here» (paths only, never their content), the Mac's
+    /// `remoteSecretChoices`.
+    pub remote_secret_choices: std::collections::BTreeMap<String, Vec<String>>,
     /// «Быстрые переключатели» shown (the Mac's `quickToggles`); None — every one this system has.
     pub quick_toggles: Option<Vec<String>>,
     /// Other AI services' limits (the Mac's `hubDisabled`, `hubGeminiQuota`, `hubGeminiDailyLimit`): each source is on
@@ -153,6 +156,7 @@ impl Default for Settings {
             remote_machines: Vec::new(),
             remote_runs_announced: Vec::new(),
             remote_runs_expiry_warned: Vec::new(),
+            remote_secret_choices: Default::default(),
             quick_toggles: None,
             hub_disabled: Vec::new(),
             hub_gemini_quota: false,
@@ -235,6 +239,7 @@ impl Settings {
             claude_accounts: crate::claude_accounts::accounts(value.get("claude_accounts")),
             remote_machines: crate::remote::machines(value.get("remote_machines")),
             remote_runs_announced: value.get("remote_runs_announced").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
+            remote_secret_choices: value.get("remote_secret_choices").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default(),
             remote_runs_expiry_warned: value.get("remote_runs_expiry_warned").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_disabled: value.get("hub_disabled").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_gemini_quota: value.get("hub_gemini_quota").and_then(Value::as_bool).unwrap_or(false),

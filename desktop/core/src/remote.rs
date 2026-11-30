@@ -425,6 +425,64 @@ pub fn prepare_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &s
     })
 }
 
+/// A file name that looks like configuration or a key (the Mac's `isSecretLike`); folders (ignored as a whole) and
+/// examples are not. `path` as git gives it: relative, with `/`.
+pub fn is_secret_like(path: &str) -> bool {
+    if path.ends_with('/') || path.split('/').count() > 4 {
+        return false;
+    }
+    let lower = path.rsplit('/').next().unwrap_or(path).to_lowercase();
+    if [".env.example", ".env.sample", ".env.template", ".env.dist"].contains(&lower.as_str()) {
+        return false;
+    }
+    if lower == ".env" || lower.starts_with(".env.") || lower == ".dev.vars" || lower == ".npmrc" {
+        return true;
+    }
+    if ["googleservice-info.plist", "google-services.json", "credentials.json", "local.properties"].contains(&lower.as_str()) {
+        return true;
+    }
+    if lower.starts_with("secrets.") || lower.ends_with(".secrets") || lower.starts_with("service-account") {
+        return true;
+    }
+    if lower.contains(".local.") || lower.ends_with(".local") {
+        return true;
+    }
+    let extension = lower.rsplit_once('.').map(|(_, e)| e).filter(|_| !lower.starts_with('.') || lower.matches('.').count() > 1).unwrap_or("");
+    ["p8", "p12", "pem", "key", "xcconfig", "jks", "keystore"].contains(&extension)
+}
+
+/// Ignored files of a project here that look like configuration — what a task there may need but git doesn't carry.
+/// Relative paths with `/`, at most 40, each 1 MB at most.
+pub fn secret_candidates(git: &std::path::Path, folder: &std::path::Path) -> Vec<String> {
+    let mut command = crate::command::command(git);
+    command.arg("-C").arg(folder).args(["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"]);
+    let Some(output) = crate::command::run(command, std::time::Duration::from_secs(20)).filter(|o| o.ok()) else { return Vec::new() };
+    output
+        .stdout
+        .lines()
+        .map(str::trim)
+        .filter(|path| is_secret_like(path))
+        .filter(|path| std::fs::metadata(folder.join(path)).is_ok_and(|m| m.is_file() && m.len() <= 1_048_576))
+        .take(40)
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The helper's answer to `receive-secrets`, in words: None when they were written.
+pub fn secrets_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &str) -> Option<String> {
+    if exit_code == 0 {
+        return None;
+    }
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<Value>(line).ok());
+    let field = |key: &str| reply.as_ref().and_then(|r| r.get(key)).and_then(Value::as_str);
+    Some(match field("error") {
+        Some("too big") => texts.t("Файлы с настройками больше 5 МБ — не отправлены.").to_owned(),
+        Some("bad path") => texts.format("Файл %@ нельзя положить в проект там.", &[field("path").unwrap_or_default()]),
+        Some(error) => texts.format("Файлы с настройками не отправлены: %@", &[error]),
+        None => reason(stderr, exit_code),
+    })
+}
+
 /// A run's branch as the helper names it (`aihubbar/<id>`): safe to put into a refspec here.
 pub fn is_valid_branch(branch: &str) -> bool {
     (1..=100).contains(&branch.len())
@@ -853,6 +911,43 @@ mod tests {
         assert_eq!(prepare_failure(&texts, 6, "{\"error\": \"failed\", \"tail\": \"a\\nb\\nc\\nd\"}", "").unwrap(), "Установка не прошла:\nb\nc\nd");
         assert_eq!(prepare_failure(&texts, 6, "{\"error\": \"failed\"}", "").unwrap(), "Установка не прошла.");
         assert!(prepare_failure(&texts, 6, "{\"error\": \"timed out\"}", "").unwrap().contains("30"));
+    }
+
+    #[test]
+    fn configuration_files() {
+        for yes in [".env", ".env.production", "web/.env.local", ".dev.vars", ".npmrc", "ios/GoogleService-Info.plist", "android/app/google-services.json", "secrets.json", "app.secrets", "service-account-prod.json", "config.local.yml", "AuthKey_X.p8", "certs/dev.pem", "Signing.xcconfig", "release.keystore"] {
+            assert!(is_secret_like(yes), "{yes}");
+        }
+        for no in [".env.example", ".env.sample", "node_modules/", "a/b/c/d/.env", "README.md", "package.json", "src/key.ts", ".gitignore"] {
+            assert!(!is_secret_like(no), "{no}");
+        }
+        let texts = Strings::default();
+        assert_eq!(secrets_failure(&texts, 0, "{\"ok\": true, \"written\": 2}", ""), None);
+        assert_eq!(secrets_failure(&texts, 7, "{\"error\": \"too big\"}", "").unwrap(), "Файлы с настройками больше 5 МБ — не отправлены.");
+        assert_eq!(secrets_failure(&texts, 2, "{\"error\": \"bad path\", \"path\": \"../x\"}", "").unwrap(), "Файл ../x нельзя положить в проект там.");
+        assert_eq!(secrets_failure(&texts, 255, "", "ssh: refused").unwrap(), "refused");
+    }
+
+    /// A real repository here: ignored configuration files are offered, examples, tracked files and big ones aren't.
+    #[test]
+    fn configuration_files_of_a_repository() {
+        let Some(git) = crate::command::find("git") else { return };
+        let repo = std::env::temp_dir().join(format!("claudepult-secrets-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&repo);
+        std::fs::create_dir_all(repo.join("ios")).unwrap();
+        let mut command = crate::command::command(&git);
+        command.arg("-C").arg(&repo).args(["init", "-q"]);
+        assert!(crate::command::run(command, std::time::Duration::from_secs(30)).unwrap().ok());
+        std::fs::write(repo.join(".gitignore"), ".env*\nios/GoogleService-Info.plist\nbig.pem\nnode_modules/\n").unwrap();
+        for (name, size) in [(".env", 10), (".env.example", 10), ("ios/GoogleService-Info.plist", 10), ("big.pem", 2_000_000)] {
+            std::fs::write(repo.join(name), vec![b'x'; size]).unwrap();
+        }
+        std::fs::create_dir_all(repo.join("node_modules")).unwrap();
+        std::fs::write(repo.join("node_modules").join("a.key"), "x").unwrap();
+        let mut found = secret_candidates(&git, &repo);
+        found.sort();
+        assert_eq!(found, [".env", "ios/GoogleService-Info.plist"]);
+        let _ = std::fs::remove_dir_all(&repo);
     }
 
     #[test]
