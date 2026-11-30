@@ -6,6 +6,7 @@
 
 use crate::approvals::{self, Request};
 use crate::i18n::Strings;
+use crate::session_changes::{Changes, FileChange};
 use crate::sessions::Session;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -125,12 +126,30 @@ pub fn quote(word: &str) -> String {
     format!("'{}'", word.replace('\'', r"'\''"))
 }
 
-/// What `ssh -t` runs there for «Терминал»: the person's login shell in the session's folder. No double quotes: an
-/// argument with them reaches `ssh` broken from Windows PowerShell 5.
-pub fn terminal_remote(folder: &str) -> String {
-    let shell = "exec ${SHELL:-sh} -l";
-    if folder.is_empty() { shell.to_owned() } else { format!("cd {} && {shell}", quote(folder)) }
+/// What `ssh -t` runs there: the person's login shell in `folder`, optionally running `command` through it (so `claude`
+/// is on the PATH their own terminal has). No double quotes: an argument with them reaches `ssh` broken from Windows
+/// PowerShell 5.
+pub fn terminal_remote(folder: &str, command: Option<&str>) -> String {
+    let shell = match command {
+        Some(command) => format!("exec ${{SHELL:-sh}} -lic {}", quote(command)),
+        None => "exec ${SHELL:-sh} -l".to_owned(),
+    };
+    if folder.is_empty() { shell } else { format!("cd {} && {shell}", quote(folder)) }
 }
+
+/// An agent started over ssh on a Mac: Claude Code keeps its sign-in in the login keychain, which an ssh session finds
+/// locked («Not logged in»). It is unlocked first — the person types that Mac's password in the terminal, once per login
+/// session there — and the step is skipped where it is unlocked already or there is no `security` (Linux).
+pub fn with_keychain(texts: &Strings, command: &str) -> String {
+    // In single quotes for the shell there: a straight quote in a translation would end them.
+    let note = texts.t("AI Hub Bar: агенту нужна Связка ключей этого Mac — введите его пароль, чтобы открыть её.").replace('\'', "’");
+    format!(
+        "if command -v security >/dev/null 2>&1 && ! security show-keychain-info login.keychain-db >/dev/null 2>&1; then echo; echo '{note}'; security unlock-keychain login.keychain-db; fi; {command}"
+    )
+}
+
+/// The agents that can be started there from the panel.
+pub const STARTABLE: [&str; 2] = ["claude", "codex"];
 
 /// The Python program `ssh <host> python3 -` reads: the hook and the helper as data, then the helper's `install`, which
 /// answers with one JSON line. The Mac's `RemoteScript.bootstrap`, with the same events and timeouts.
@@ -220,6 +239,43 @@ pub struct Entry {
     pub context: Option<f64>,
     /// The agent waits for a command of its own there: not «stuck», however quiet.
     pub busy: Option<bool>,
+    /// What the session changed in its folder there (git, read by the helper); None once it is over.
+    pub changes: Option<Changes>,
+}
+
+/// A folder on that computer to start an agent in.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Project {
+    pub path: String,
+    pub name: String,
+}
+
+/// Which agents can be started there; what a helper leaves out is «not there».
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Agents {
+    pub claude: bool,
+    pub codex: bool,
+    /// Claude Code can run there unattended (a Mac with `claude setup-token`, or Linux).
+    pub background: bool,
+}
+
+/// Shown as text only: one line each, a sane length, no absolute paths (git gives them relative).
+fn changes(value: &Value) -> Option<Changes> {
+    let files = value.as_array()?;
+    let count = |file: &Value, key: &str| file.get(key).and_then(Value::as_i64).map(|n| n.clamp(0, u32::MAX as i64) as u32);
+    Some(Changes {
+        files: files
+            .iter()
+            .take(300)
+            .filter_map(|file| {
+                let path = file.get("path")?.as_str()?;
+                if path.is_empty() || path.chars().count() > 500 || path.starts_with('/') || path.contains(['\n', '\r']) {
+                    return None;
+                }
+                Some(FileChange { path: path.to_owned(), added: count(file, "added"), removed: count(file, "removed"), is_new: file.get("new").and_then(Value::as_bool) == Some(true) })
+            })
+            .collect(),
+    })
 }
 
 /// One line of the helper's `watch`: everything the other computer has to show right now. A record the helper could
@@ -229,6 +285,8 @@ pub struct Snapshot {
     pub format: u64,
     pub sessions: Vec<Entry>,
     pub requests: Vec<Request>,
+    pub projects: Vec<Project>,
+    pub agents: Agents,
 }
 
 impl Snapshot {
@@ -245,6 +303,7 @@ impl Snapshot {
                     // A share, so anything outside 0…1.5 is not one.
                     context: record.get("context").and_then(Value::as_f64).filter(|part| (0.0..=1.5).contains(part)),
                     busy: record.get("busy").and_then(Value::as_bool),
+                    changes: record.get("changes").and_then(changes),
                 })
             })
             .collect();
@@ -253,7 +312,16 @@ impl Snapshot {
             .filter_map(|record| serde_json::from_value::<Request>(record).ok())
             .filter(|request| approvals::is_valid_id(&request.id))
             .collect();
-        Some(Snapshot { format, sessions, requests })
+        // Only plain absolute folders: a path is put into a shell command there, quoted, but never an option or a URL.
+        let projects = list("projects")
+            .into_iter()
+            .filter_map(|record| serde_json::from_value::<Project>(record).ok())
+            .filter(|project| project.path.starts_with('/') && !project.path.contains('\n') && !project.name.is_empty())
+            .take(40)
+            .collect();
+        let agent = |key: &str| value.get("agents").and_then(|agents| agents.get(key)).and_then(Value::as_bool) == Some(true);
+        let agents = Agents { claude: agent("claude"), codex: agent("codex"), background: agent("background") };
+        Some(Snapshot { format, sessions, requests, projects, agents })
     }
 
     /// Only for sessions this same computer reported: it cannot ask in the name of another one's session.
@@ -284,8 +352,12 @@ mod tests {
         );
         assert_eq!(ssh_arguments("mini", "python3 -", false).len(), 8);
         assert_eq!(quote("it's"), r"'it'\''s'");
-        assert_eq!(terminal_remote("/home/o/My 'App'"), r"cd '/home/o/My '\''App'\''' && exec ${SHELL:-sh} -l");
-        assert!(!terminal_remote("/x").contains('"'));
+        assert_eq!(terminal_remote("/home/o/My 'App'", None), r"cd '/home/o/My '\''App'\''' && exec ${SHELL:-sh} -l");
+        assert_eq!(terminal_remote("/p", Some("claude")), "cd '/p' && exec ${SHELL:-sh} -lic 'claude'");
+        assert_eq!(terminal_remote("", None), "exec ${SHELL:-sh} -l");
+        let started = terminal_remote("/p", Some(&with_keychain(&Strings::default(), "codex")));
+        assert!(!started.contains('"'), "{started}");
+        assert!(started.contains("security unlock-keychain login.keychain-db; fi; codex"), "{started}");
     }
 
     #[test]
@@ -359,7 +431,8 @@ mod tests {
     #[test]
     fn snapshots() {
         let line = r#"{"format": 15, "sessions": [
-            {"session_id": "s1", "cwd": "/home/o/app", "state": "waiting", "updated_at": "2026-11-30T10:00:00Z", "alive": true, "context": 0.8, "busy": false, "message": "Bash"},
+            {"session_id": "s1", "cwd": "/home/o/app", "state": "waiting", "updated_at": "2026-11-30T10:00:00Z", "alive": true, "context": 0.8, "busy": false, "message": "Bash",
+             "changes": [{"path": "src/a.rs", "added": 3, "removed": -2}, {"path": "/etc/passwd"}, {"path": "new.txt", "new": true}, {"path": "a\nb"}]},
             {"session_id": "s2", "cwd": "/home/o/web", "state": "running", "context": 7},
             {"no": "id"}, 5],
             "requests": [
@@ -367,13 +440,20 @@ mod tests {
             {"id": "r-2", "session_id": "elsewhere", "tool": "Bash", "created": 1.0},
             {"id": "../bad", "session_id": "s1", "tool": "Bash", "created": 1.0},
             {"id": "r-3"}],
-            "projects": [], "agents": {}, "runs": []}"#;
+            "projects": [{"path": "/home/o/app", "name": "app"}, {"path": "-oProxy", "name": "x"}, {"path": "/a\nb", "name": "y"}, {"path": "/home/o", "name": ""}],
+            "agents": {"claude": true, "background": "yes"}, "runs": []}"#;
         let snapshot = Snapshot::parse(&line.replace('\n', " ")).unwrap();
         assert_eq!(snapshot.format, 15);
         assert_eq!(snapshot.sessions.len(), 2);
         assert_eq!(snapshot.sessions[0].alive, Some(true));
         assert_eq!(snapshot.sessions[0].context, Some(0.8));
         assert_eq!(snapshot.sessions[1].context, None, "not a share");
+        let changed = snapshot.sessions[0].changes.as_ref().unwrap();
+        assert_eq!(changed.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), ["src/a.rs", "new.txt"]);
+        assert_eq!((changed.files[0].added, changed.files[0].removed, changed.files[1].is_new), (Some(3), Some(0), true));
+        assert!(snapshot.sessions[1].changes.is_none());
+        assert_eq!(snapshot.projects, [Project { path: "/home/o/app".into(), name: "app".into() }]);
+        assert_eq!(snapshot.agents, Agents { claude: true, codex: false, background: false });
         assert_eq!(snapshot.requests.len(), 2);
         assert_eq!(snapshot.own_requests().iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["r-1"]);
         assert!(Snapshot::parse("{\"sessions\": []}").is_none(), "no format");
