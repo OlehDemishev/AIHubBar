@@ -52,6 +52,10 @@ struct DesignTokensTests {
         #expect(pair(base["secondary"]) == Design.Base.secondary)
         #expect(pair(base["separator"]) == Design.Base.separator)
         #expect(pair(base["action"]) == Design.Base.action)
+        #expect(pair(base["window"]) == Design.Base.window)
+        #expect(pair(base["selected"]) == Design.Base.selected)
+        #expect(pair(base["primary"]) == Design.Base.primary)
+        #expect(pair(base["onPrimary"]) == Design.Base.onPrimary)
     }
 
     @Test func computerIndexWraps() {
@@ -87,5 +91,11 @@ struct DesignTokensTests {
         #expect(ratio(Design.Base.secondary.light, Design.Base.card.light) >= 4.5)
         #expect(ratio(Design.Base.secondary.dark, Design.Base.card.dark) >= 4.5)
         #expect(ratio("#FFFFFF", Design.Base.action.light) >= 4.5)
+        // Variant D: text on the section and on the chosen row, the main button's label on it.
+        #expect(ratio(Design.Base.text.dark, Design.Base.selected.dark) >= 4.5)
+        #expect(ratio(Design.Base.secondary.dark, Design.Base.background.dark) >= 4.5)
+        #expect(ratio(Design.Base.secondary.light, Design.Base.background.light) >= 4.5)
+        #expect(ratio(Design.Base.onPrimary.light, Design.Base.primary.light) >= 4.5)
+        #expect(ratio(Design.Base.onPrimary.dark, Design.Base.primary.dark) >= 4.5)
     }
 }

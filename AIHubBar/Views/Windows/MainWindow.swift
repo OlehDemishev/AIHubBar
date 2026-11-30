@@ -67,6 +67,15 @@ struct MainWindow: View {
             detail(current)
         }
         .frame(minWidth: 860, minHeight: 560)
+        .background(Design.Base.window.color)
+        .background {
+            // ⌘1–⌘5: the sections, from anywhere in the window.
+            ForEach(Array(MainSection.allCases.enumerated()), id: \.element) { index, item in
+                Button("") { selected = item.rawValue }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                    .hidden()
+            }
+        }
         .onAppear {
             // An app of its own while the window is open: the Dock, ⌘Tab, its menus.
             DockPresence.windowOpen = true
@@ -86,11 +95,13 @@ struct MainWindow: View {
                             if item == .sessions, sessions.waitingCount > 0 {
                                 Text(verbatim: "\(sessions.waitingCount)")
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Design.State.waiting.chipText.color)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 1)
-                                    .background(Capsule().fill(Design.State.waiting.tint.color))
+                                    .background(Capsule().fill(Design.State.waiting.chip.color))
                                     .accessibilityLabel(String(localized: "ждут вас: \(sessions.waitingCount)"))
+                            } else if let index = MainSection.allCases.firstIndex(of: item) {
+                                KeyCap(key: "⌘\(index + 1)")
                             }
                         }
                     } icon: {
@@ -140,40 +151,34 @@ struct MainWindow: View {
         }
     }
 
-    /// Claude's session and week, as in the mock-up: a click opens «Лимиты».
+    /// Claude's session at the foot of the sidebar (variant D): its percent in the limit colour, the bar, the reset
+    /// and the week. A click opens «Лимиты».
     @ViewBuilder private var limitsCard: some View {
-        if let snapshot = usage.snapshot, snapshot.session != nil || snapshot.week != nil {
+        if let snapshot = usage.snapshot, let session = snapshot.session {
             Button { selected = MainSection.limits.rawValue } label: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: "Claude").font(.caption).foregroundStyle(.secondary)
-                    if let window = snapshot.session { limitLine(String(localized: "Сессия"), window.utilization) }
-                    if let window = snapshot.week { limitLine(String(localized: "Неделя"), window.utilization) }
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Сессия Claude").font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+                            .foregroundStyle(Design.Base.secondary.color)
+                        Spacer()
+                        Text(verbatim: "\(Int(session.utilization.rounded())) %")
+                            .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                            .foregroundStyle(session.utilization > 50 ? Design.limit(session.utilization).color : Design.Base.text.color)
+                    }
+                    ThinBar(fraction: session.utilization / 100)
+                    Text(verbatim: [UsageText.resetText(session.resetsAt, now: .now),
+                                    snapshot.week.map { String(localized: "неделя \(Int($0.utilization.rounded())) %") }]
+                        .compactMap { $0 }.joined(separator: " · "))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .lineLimit(1)
                 }
-                .padding(10)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: Design.Radius.medium).fill(Design.Base.card.color))
-                .overlay(RoundedRectangle(cornerRadius: Design.Radius.medium).strokeBorder(Design.Base.separator.color))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-        }
-    }
-
-    private func limitLine(_ title: String, _ percent: Double) -> some View {
-        VStack(spacing: 3) {
-            HStack {
-                Text(verbatim: title).font(.caption)
-                Spacer()
-                Text(verbatim: "\(Int(percent.rounded())) %").font(.caption.weight(.semibold))
-            }
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Design.Base.separator.color)
-                    Capsule().fill(Design.limit(percent).color)
-                        .frame(width: proxy.size.width * min(max(percent, 0), 100) / 100)
-                }
-            }
-            .frame(height: 4)
-            .accessibilityHidden(true)
         }
     }
 

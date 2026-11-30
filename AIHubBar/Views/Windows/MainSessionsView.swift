@@ -63,27 +63,32 @@ struct StateChip: View {
     }
 }
 
-/// «Сессии и задачи» in the main window (the agreed mock-up): permission requests on top, then each computer's
-/// sessions and background tasks in its colour, and the selected session's details on the right.
+/// What the list can have chosen.
+enum SessionPick: Hashable {
+    case request(String)
+    case session(String)
+    case run(String)
+    case remoteRun(machine: String, id: String)
+}
+
+/// «Сессии и задачи» in variant D (chosen 2026-11-30): a search bar, the list in three parts — waiting for you,
+/// working, done — the chosen item on the right, and its actions with their keys at the bottom. ↑ ↓ move through
+/// the list, ⌘K finds, ⌘N starts a new task.
 struct MainSessionsView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(RunStore.self) private var runs
     @Environment(RemoteMachines.self) private var remote
     @Environment(AppSettings.self) private var settings
     @Environment(QuickPromptController.self) private var quickPrompt
+    @Environment(ProjectStore.self) private var store
+    @Environment(\.openWindow) private var openWindow
     @State private var search = ""
-    @State private var selectedID: String?
-
-    /// One computer's part of the list.
-    struct Group: Identifiable {
-        let id: String
-        let name: String
-        let note: String
-        let colorIndex: Int
-        let items: [SessionStore.Item]
-        let localRuns: [BackgroundRun]
-        let remoteRuns: [RemoteSnapshot.Run]
-    }
+    @State private var picked: SessionPick?
+    @FocusState private var searchFocused: Bool
+    @FocusState private var listFocused: Bool
+    /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
+    /// the body, so a session's change shows at once (inside a `TimelineView` it waited for the next tick).
+    @State private var now = Date()
 
     private var thisMac: String { Host.current().localizedName ?? "Mac" }
 
@@ -94,99 +99,240 @@ struct MainSessionsView: View {
         return words.allSatisfy { text.contains($0) }
     }
 
-    private func groups(now: Date) -> [Group] {
-        let dayAgo = now.addingTimeInterval(-86_400)
-        let runIDs = Set(runs.runs.map(\.id))
-        let local = sessions.items.filter { $0.session.machine == nil && !runIDs.contains($0.id) }
-            .filter { matches($0.session.displayProject, $0.session.task, $0.session.worktreeName) }
-        let localRuns = runs.runs
-            .filter { $0.state == .running || ($0.finishedAt ?? $0.startedAt) > dayAgo }
-            .filter { matches($0.project, $0.task) }
-            .sorted { $0.startedAt > $1.startedAt }
-        var result = [Group(
-            id: "self", name: thisMac, note: String(localized: "этот Mac"), colorIndex: 0, items: local,
-            localRuns: localRuns, remoteRuns: [])]
-        for machine in settings.remoteMachines where machine.isOn {
-            let machineRuns = (remote.runs[machine.id] ?? [])
-                .filter { $0.state == .running || ($0.finished ?? $0.started ?? now) > dayAgo }
-                .filter { matches($0.project, $0.task) }
-                .sorted { ($0.started ?? .distantPast) > ($1.started ?? .distantPast) }
-            let ids = Set(machineRuns.map(\.id))
-            let items = sessions.items.filter { $0.session.machine?.id == machine.id && !ids.contains($0.id) }
-                .filter { matches($0.session.displayProject, $0.session.task, $0.session.worktreeName) }
-            let link = remote.links[machine.id]
-            result.append(Group(
-                id: machine.id, name: machine.title,
-                note: link == .connected ? String(localized: "через SSH") : link?.title ?? "",
-                colorIndex: MachineColor.index(for: machine.id, in: settings.remoteMachines) + 1, items: items,
-                localRuns: [], remoteRuns: machineRuns))
+    // MARK: The list
+
+    /// One row of the list, whatever it shows.
+    struct Row: Identifiable {
+        enum Kind {
+            case request(ApprovalRequest)
+            case session(SessionStore.Item)
+            case run(BackgroundRun)
+            case remoteRun(RemoteSnapshot.Run, machineID: String)
         }
-        return result
+
+        let pick: SessionPick
+        let kind: Kind
+        let computer: String
+        let colorIndex: Int
+        var id: SessionPick { pick }
     }
 
-    private var requests: [ApprovalRequest] {
-        sessions.approvals.values.sorted { $0.created < $1.created }
+    struct Parts {
+        var waiting: [Row] = []
+        var working: [Row] = []
+        var done: [Row] = []
+        var doneToday = 0
+        var all: [Row] { waiting + working + done }
     }
+
+    private func parts(now: Date) -> Parts {
+        var parts = Parts()
+        let dayAgo = now.addingTimeInterval(-86_400)
+        let requests = sessions.approvals.values.sorted { $0.created < $1.created }
+            .filter { matches($0.project, $0.tool, $0.summary) }
+        parts.waiting = requests.map { Row(pick: .request($0.id), kind: .request($0), computer: computerName($0.machineID), colorIndex: colorIndex($0.machineID)) }
+        let asking = Set(requests.map(\.sessionID))
+
+        let runIDs = Set(runs.runs.map(\.id))
+        let remoteRunIDs = Set(remote.runs.values.flatMap { $0 }.map(\.id))
+        for item in sessions.items where !runIDs.contains(item.id) && !remoteRunIDs.contains(item.id) && !asking.contains(item.id) {
+            guard matches(item.session.displayProject, item.session.task, item.session.worktreeName) else { continue }
+            let machine = item.session.machine?.id
+            let row = Row(pick: .session(item.id), kind: .session(item), computer: computerName(machine), colorIndex: colorIndex(machine))
+            switch item.state {
+            case .running, .waiting, .unknown: parts.working.append(row)
+            case .done, .ended, .error:
+                parts.done.append(row)
+                if item.session.updatedAt > dayAgo { parts.doneToday += 1 }
+            }
+        }
+        for run in runs.runs where run.state == .running || (run.finishedAt ?? run.startedAt) > dayAgo {
+            guard matches(run.project, run.task) else { continue }
+            let row = Row(pick: .run(run.id), kind: .run(run), computer: thisMac, colorIndex: 0)
+            if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
+        }
+        for machine in settings.remoteMachines where machine.isOn {
+            for run in remote.runs[machine.id] ?? [] where run.state == .running || (run.finished ?? run.started ?? now) > dayAgo {
+                guard matches(run.project, run.task) else { continue }
+                let row = Row(pick: .remoteRun(machine: machine.id, id: run.id), kind: .remoteRun(run, machineID: machine.id),
+                              computer: machine.title, colorIndex: colorIndex(machine.id))
+                if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
+            }
+        }
+        parts.working.sort { Self.updated($0) > Self.updated($1) }
+        parts.done.sort { Self.updated($0) > Self.updated($1) }
+        return parts
+    }
+
+    static func updated(_ row: Row) -> Date {
+        switch row.kind {
+        case .request(let request): Date(timeIntervalSince1970: request.created)
+        case .session(let item): item.session.updatedAt
+        case .run(let run): run.finishedAt ?? run.startedAt
+        case .remoteRun(let run, _): run.finished ?? run.started ?? .distantPast
+        }
+    }
+
+    // MARK: The view
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            VStack(spacing: 0) {
-                header
-                Divider()
-                HStack(alignment: .top, spacing: 16) {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            ForEach(requests) { RequestCard(request: $0, computer: computerName($0.machineID), colorIndex: colorIndex($0.machineID), now: context.date) }
-                            let all = groups(now: context.date)
-                            ForEach(all) { group in
-                                if !group.items.isEmpty || !group.localRuns.isEmpty || !group.remoteRuns.isEmpty {
-                                    GroupCard(group: group, now: context.date, selectedID: $selectedID)
-                                }
-                            }
-                            if all.allSatisfy({ $0.items.isEmpty && $0.localRuns.isEmpty && $0.remoteRuns.isEmpty }) {
-                                ContentUnavailableView(
-                                    search.isEmpty ? String(localized: "Сессий пока нет") : String(localized: "Ничего не нашлось"),
-                                    systemImage: "rectangle.stack")
-                                    .padding(.top, 60)
-                            }
-                        }
-                        .padding(16)
-                    }
-                    .frame(minWidth: 320, maxWidth: .infinity)
-                    SessionDetail(item: selectedItem, now: context.date, computer: computerName(selectedItem?.session.machine?.id),
-                                  colorIndex: colorIndex(selectedItem?.session.machine?.id))
-                        .frame(width: 300)
-                        .padding(.vertical, 16)
-                        .padding(.trailing, 16)
+        let parts = parts(now: now)
+        let chosen = chosenRow(in: parts)
+        return VStack(spacing: 0) {
+                SectionSearchBar(prompt: "Найти сессию, проект или задачу…", text: $search, focus: $searchFocused) {
+                    BarStat(title: "Ждут вас", value: "\(parts.waiting.count)", tint: parts.waiting.isEmpty ? nil : Design.State.waiting.tint.color)
+                    BarStat(title: "Работают", value: "\(parts.working.count)")
+                    BarStat(title: "Готово сегодня", value: "\(parts.doneToday)")
+                    PrimaryBarButton(title: "Новая задача", keys: ["⌘", "N"]) { quickPrompt.show() }
+                        .keyboardShortcut("n", modifiers: .command)
+                        .padding(.leading, 4)
+                }
+                HStack(spacing: 0) {
+                    list(parts, chosen: chosen, now: now)
+                        .frame(minWidth: 360, maxWidth: .infinity)
+                    Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                    SessionInspector(row: chosen, now: now)
+                        .frame(width: 400)
+                }
+                ActionBar(note: note(for: chosen), actions: actions(for: chosen))
+            }
+            .background {
+                // ⌘K: find.
+                Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
+            }
+            .sectionBackground()
+            .task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(30))
+                    now = Date()
                 }
             }
-        }
-        .background(Design.Base.background.color)
     }
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            Text("Сессии и задачи").font(.title2.weight(.semibold))
-            Spacer()
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                TextField("Поиск по сессиям", text: $search).textFieldStyle(.plain)
+    private func list(_ parts: Parts, chosen: Row?, now: Date) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if !parts.waiting.isEmpty {
+                    ListSectionTitle(title: String(localized: "Ждут вас"))
+                    ForEach(parts.waiting) { rowView($0, chosen: chosen, now: now) }
+                }
+                if !parts.working.isEmpty {
+                    ListSectionTitle(title: String(localized: "Работают · \(parts.working.count)"))
+                    ForEach(parts.working) { rowView($0, chosen: chosen, now: now) }
+                }
+                if !parts.done.isEmpty {
+                    ListSectionTitle(title: String(localized: "Готово · \(parts.done.count)"))
+                    ForEach(parts.done) { rowView($0, chosen: chosen, now: now) }
+                }
+                if parts.all.isEmpty {
+                    ContentUnavailableView(
+                        search.isEmpty ? String(localized: "Сессий пока нет") : String(localized: "Ничего не нашлось"),
+                        systemImage: "rectangle.stack")
+                        .padding(.top, 80)
+                        .frame(maxWidth: .infinity)
+                }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .frame(maxWidth: 240)
-            .background(RoundedRectangle(cornerRadius: Design.Radius.small).fill(Color.primary.opacity(0.07)))
-            Button("Новая задача…") { quickPrompt.show() }
-                .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 8)
+            .padding(.bottom, 12)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .focusable()
+        .focused($listFocused)
+        .focusEffectDisabled()
+        .onKeyPress(.downArrow) { move(1, in: parts.all, from: chosen); return .handled }
+        .onKeyPress(.upArrow) { move(-1, in: parts.all, from: chosen); return .handled }
     }
 
-    /// The one picked, else the first working one, else the newest.
-    private var selectedItem: SessionStore.Item? {
-        if let selectedID, let item = sessions.items.first(where: { $0.id == selectedID }) { return item }
-        return sessions.items.first { $0.state == .running } ?? sessions.items.first
+    private func move(_ step: Int, in rows: [Row], from chosen: Row?) {
+        guard !rows.isEmpty else { return }
+        let index = chosen.flatMap { row in rows.firstIndex { $0.pick == row.pick } } ?? -1
+        picked = rows[min(max(index + step, 0), rows.count - 1)].pick
+    }
+
+    private func rowView(_ row: Row, chosen: Row?, now: Date) -> some View {
+        PultSessionRow(row: row, isSelected: row.pick == chosen?.pick, now: now)
+            .onTapGesture {
+                picked = row.pick
+                listFocused = true
+            }
+            .accessibilityAddTraits(row.pick == chosen?.pick ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// The one picked; else what waits for you, else the first working one, else the newest.
+    private func chosenRow(in parts: Parts) -> Row? {
+        if let picked, let row = parts.all.first(where: { $0.pick == picked }) { return row }
+        return parts.waiting.first ?? parts.working.first ?? parts.done.first
+    }
+
+    // MARK: The action bar
+
+    private func note(for row: Row?) -> String {
+        guard let row else { return "" }
+        switch row.kind {
+        case .request(let request): return String(localized: "Выбрано: запрос \(request.project ?? request.tool)")
+        case .session(let item): return String(localized: "Выбрано: \(item.session.displayProject)")
+        case .run(let run): return String(localized: "Выбрано: фоновая задача \(run.project)")
+        case .remoteRun(let run, _): return String(localized: "Выбрано: фоновая задача \(run.project)")
+        }
+    }
+
+    private func actions(for row: Row?) -> [BarAction] {
+        guard let row else { return [] }
+        switch row.kind {
+        case .request(let request):
+            return [
+                BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
+                          isDestructive: true) { sessions.decide(requestID: request.id, allow: false) },
+                BarAction(id: "allow", title: String(localized: "Разрешить"), keys: ["⌘", "↩"], shortcut: KeyboardShortcut(.return, modifiers: .command),
+                          isMain: true) { sessions.decide(requestID: request.id, allow: true) },
+            ]
+        case .session(let item):
+            var list = [BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
+                                  shortcut: KeyboardShortcut("t", modifiers: .command), isMain: true) { SessionActions.show(item.session) }]
+            if item.session.machine == nil {
+                list.insert(BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
+                                      shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
+                }, at: 0)
+            }
+            return list
+        case .run(let run):
+            var list: [BarAction] = []
+            if run.state == .running {
+                list.append(BarAction(id: "stop", title: String(localized: "Остановить"), keys: ["⌘", "."],
+                                      shortcut: KeyboardShortcut(".", modifiers: .command), isDestructive: true) { runs.stop(run.id) })
+            }
+            list.append(BarAction(id: "log", title: String(localized: "Журнал"), keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command),
+                                  isMain: true) {
+                runs.selectedLogRunID = run.id
+                NSApp.activate()
+                openWindow(.runLog)
+            })
+            return list
+        case .remoteRun(let run, let machineID):
+            var list: [BarAction] = []
+            if run.state == .running {
+                list.append(BarAction(id: "stop", title: String(localized: "Остановить"), keys: ["⌘", "."],
+                                      shortcut: KeyboardShortcut(".", modifiers: .command), isDestructive: true) { remote.stopRun(run.id, machineID: machineID) })
+            } else if run.branch != nil, run.pending, !run.tidied, let local = store.projects.first(where: { $0.name == run.project }),
+                      remote.fetched[run.id] != .fetching, !Self.isFetched(remote.fetched[run.id]) {
+                list.append(BarAction(id: "fetch", title: String(localized: "Забрать ветку"), keys: ["⌘", "B"], shortcut: KeyboardShortcut("b", modifiers: .command)) {
+                    Task { await remote.fetchBranch(machineID: machineID, run: run, into: local.path) }
+                })
+            }
+            list.append(BarAction(id: "log", title: String(localized: "Журнал"), keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command),
+                                  isMain: true) {
+                remote.logTarget = RemoteMachines.LogTarget(machineID: machineID, runID: run.id)
+                NSApp.activate()
+                openWindow(.remoteRunLog)
+            })
+            return list
+        }
+    }
+
+    /// The branch is here already.
+    static func isFetched(_ state: RemoteMachines.FetchState?) -> Bool {
+        if case .done? = state { return true }
+        return false
     }
 
     private func computerName(_ machineID: String?) -> String {
@@ -200,344 +346,312 @@ struct MainSessionsView: View {
     }
 }
 
-/// «Ждёт вас»: one open permission request with its two buttons.
-private struct RequestCard: View {
-    let request: ApprovalRequest
-    let computer: String
-    let colorIndex: Int
+/// One row: its tile, what it is, the computer, how far along, when.
+private struct PultSessionRow: View {
+    let row: MainSessionsView.Row
+    let isSelected: Bool
     let now: Date
     @Environment(SessionStore.self) private var sessions
 
-    private var minutesLeft: Int {
+    var body: some View {
+        ListRowFrame(isSelected: isSelected) {
+            switch row.kind {
+            case .request(let request):
+                GlassTile.state(.waiting)
+                HStack(spacing: 6) {
+                    Text(verbatim: request.project ?? request.tool).fontWeight(.semibold).fixedSize()
+                    Text(verbatim: request.asksTitle).foregroundStyle(Design.Base.secondary.color)
+                    Text(verbatim: request.summary.isEmpty ? request.tool : request.summary)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(Design.State.waiting.chipText.color)
+                        .lineLimit(1)
+                }
+                .lineLimit(1)
+                Spacer(minLength: 8)
+                ComputerTag(name: row.computer, colorIndex: row.colorIndex)
+                Text("\(minutesLeft(request)) мин").font(.system(size: 12)).foregroundStyle(Design.Base.secondary.color)
+            case .session(let item):
+                let state = MainState.of(item, now: now)
+                GlassTile.state(state)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: item.session.displayProject).fontWeight(.semibold).fixedSize()
+                    if let worktree = item.session.worktreeName {
+                        Text(verbatim: worktree).font(.system(size: 12, design: .monospaced)).foregroundStyle(Design.Base.secondary.color)
+                    }
+                    Text(verbatim: subtitle(item))
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .lineLimit(1)
+                }
+                .lineLimit(1)
+                Spacer(minLength: 8)
+                ComputerTag(name: row.computer, colorIndex: row.colorIndex)
+                if let context = item.context {
+                    Text(verbatim: "\(Int((context * 100).rounded())) %").font(.system(size: 12)).monospacedDigit()
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .help(String(localized: "Контекст"))
+                }
+                Text(verbatim: RelativeTime.ago(item.session.updatedAt, now: now)).font(.system(size: 12))
+                    .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
+            case .run(let run):
+                runCells(project: run.project, task: run.task, state: MainState.of(run), paused: run.isPaused,
+                         date: run.finishedAt ?? run.startedAt)
+            case .remoteRun(let run, _):
+                runCells(project: run.project, task: run.task ?? "", state: MainState.of(run), paused: false,
+                         date: run.finished ?? run.started ?? now)
+            }
+        }
+    }
+
+    @ViewBuilder private func runCells(project: String, task: String, state: Design.State, paused: Bool, date: Date) -> some View {
+        GlassTile(symbol: "moon.zzz.fill", top: Color(white: 0.32), bottom: Color(white: 0.2))
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: project).fontWeight(.semibold).fixedSize()
+            Text(verbatim: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
+                .foregroundStyle(Design.Base.secondary.color).lineLimit(1)
+        }
+        .lineLimit(1)
+        Spacer(minLength: 8)
+        ComputerTag(name: row.computer, colorIndex: row.colorIndex)
+        Text(verbatim: paused ? String(localized: "на паузе") : MainState.title(state))
+            .font(.system(size: 12, weight: .medium)).foregroundStyle(state.tint.color)
+        Text(verbatim: RelativeTime.ago(date, now: now)).font(.system(size: 12))
+            .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
+    }
+
+    private func subtitle(_ item: SessionStore.Item) -> String {
+        if item.state == .running || item.state == .unknown, let action = item.session.actionText { return action }
+        if item.state == .waiting || item.state == .error, let message = item.session.message, !message.isEmpty {
+            return Session.localizedMessage(message)
+        }
+        return item.session.task ?? ""
+    }
+
+    private func minutesLeft(_ request: ApprovalRequest) -> Int {
         max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
     }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Ждёт вас", systemImage: "hand.raised.fill")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Design.State.waiting.chipText.color)
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "\(request.asksTitle): \(request.tool)").fontWeight(.semibold)
-                    if !request.summary.isEmpty {
-                        Text(verbatim: request.summary).font(.callout.monospaced()).textSelection(.enabled).lineLimit(4)
-                    }
-                    HStack(spacing: 5) {
-                        Circle().fill(Design.computer(colorIndex)).frame(width: 7, height: 7)
-                        Text(verbatim: [computer, request.project].compactMap { $0 }.joined(separator: " · "))
-                        Text("· осталось \(minutesLeft) мин")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Отклонить") { sessions.decide(requestID: request.id, allow: false) }
-                Button("Разрешить") { sessions.decide(requestID: request.id, allow: true) }
-                    .buttonStyle(.borderedProminent)
-            }
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.State.waiting.chip.color))
-        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.State.waiting.tint.color.opacity(0.35)))
-    }
 }
 
-/// One computer: its sessions, then its background tasks.
-private struct GroupCard: View {
-    let group: MainSessionsView.Group
+/// The chosen item, on the right: what it is, what it does now, its plan, its context and changes.
+private struct SessionInspector: View {
+    let row: MainSessionsView.Row?
     let now: Date
-    @Binding var selectedID: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(verbatim: group.name).fontWeight(.semibold)
-                Text(verbatim: group.note).foregroundStyle(.secondary)
-                Spacer()
-            }
-            .font(.callout)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .overlay(alignment: .leading) { Rectangle().fill(Design.computer(group.colorIndex)).frame(width: 4) }
-            Divider()
-            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 { Divider().padding(.leading, 14) }
-                SessionLine(item: item, now: now, isSelected: selectedID == item.id)
-                    .contentShape(Rectangle())
-                    .onTapGesture { selectedID = item.id }
-                    .accessibilityAddTraits(.isButton)
-            }
-            ForEach(group.localRuns) { run in
-                Divider().padding(.leading, 14)
-                LocalRunLine(run: run, now: now)
-            }
-            ForEach(group.remoteRuns) { run in
-                Divider().padding(.leading, 14)
-                RemoteRunLine(run: run, machineID: group.id, now: now)
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
-        .clipShape(RoundedRectangle(cornerRadius: Design.Radius.large))
-        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
-    }
-}
-
-private struct SessionLine: View {
-    let item: SessionStore.Item
-    let now: Date
-    let isSelected: Bool
-
-    private var state: Design.State { MainState.of(item, now: now) }
-
-    private var detail: String? {
-        let session = item.session
-        var parts: [String] = []
-        if item.state == .running, let action = session.actionText { parts.append(action) }
-        if item.state == .waiting || item.state == .error, let message = session.message, !message.isEmpty {
-            parts.append(Session.localizedMessage(message))
-        }
-        if let context = item.context { parts.append(String(localized: "контекст \(Int((context * 100).rounded())) %")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Circle().fill(state.tint.color).frame(width: 8, height: 8).padding(.top, 6).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(verbatim: item.session.displayProject).fontWeight(.semibold)
-                    if let worktree = item.session.worktreeName {
-                        Text(verbatim: "· \(worktree)").foregroundStyle(.secondary)
-                    }
-                }
-                if let task = item.session.task { Text(verbatim: task).lineLimit(1) }
-                if let detail { Text(verbatim: detail).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                StateChip(state: state)
-                Text(verbatim: RelativeTime.ago(item.session.updatedAt, now: now)).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(isSelected ? Design.State.running.chip.color.opacity(0.6) : Color.clear)
-    }
-}
-
-private struct LocalRunLine: View {
-    let run: BackgroundRun
-    let now: Date
-    @Environment(RunStore.self) private var runs
-    @Environment(\.openWindow) private var openWindow
-
-    private var state: Design.State { MainState.of(run) }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "moon.zzz.fill").foregroundStyle(.secondary).frame(width: 14).padding(.top, 2)
-                .accessibilityLabel(String(localized: "фоновая задача"))
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(verbatim: run.project).fontWeight(.semibold)
-                    Text("· фоновая задача").foregroundStyle(.secondary)
-                }
-                Text(verbatim: run.task).lineLimit(1)
-                if let summary = run.summary { Text(verbatim: summary).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                StateChip(state: state, title: run.isPaused ? String(localized: "на паузе") : nil)
-                HStack(spacing: 10) {
-                    Button("Журнал") {
-                        runs.selectedLogRunID = run.id
-                        NSApp.activate()
-                        openWindow(.runLog)
-                    }
-                    if run.state == .running { Button("Остановить") { runs.stop(run.id) } }
-                }
-                .buttonStyle(.link)
-                .font(.caption)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-    }
-}
-
-private struct RemoteRunLine: View {
-    let run: RemoteSnapshot.Run
-    let machineID: String
-    let now: Date
+    @Environment(SessionStore.self) private var sessions
+    @Environment(SessionChangesStore.self) private var changesStore
     @Environment(RemoteMachines.self) private var remote
-    @Environment(ProjectStore.self) private var store
-    @Environment(\.openWindow) private var openWindow
-
-    private var state: Design.State { MainState.of(run) }
-
-    /// The project here the branch can come back to: the one of the same name.
-    private var localProject: Project? {
-        guard run.state != .running, run.branch != nil, run.pending, !run.tidied else { return nil }
-        return store.projects.first { $0.name == run.project }
-    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "moon.zzz.fill").foregroundStyle(.secondary).frame(width: 14).padding(.top, 2)
-                .accessibilityLabel(String(localized: "фоновая задача"))
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(verbatim: run.project).fontWeight(.semibold)
-                    Text("· фоновая задача").foregroundStyle(.secondary)
-                }
-                if let task = run.task { Text(verbatim: task).lineLimit(1) }
-                if let summary = run.summary { Text(verbatim: summary).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-                if case .failed(let text)? = remote.fetched[run.id] {
-                    Text(verbatim: text).font(.caption).foregroundStyle(Design.State.error.tint.color).lineLimit(2)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let row {
+                    switch row.kind {
+                    case .request(let request): requestDetail(request, row: row)
+                    case .session(let item): sessionDetail(item, row: row)
+                    case .run(let run):
+                        runDetail(project: run.project, task: run.task, summary: run.summary, state: MainState.of(run),
+                                  started: run.startedAt, finished: run.finishedAt, branch: run.worktreeBranch, row: row, failure: nil)
+                    case .remoteRun(let run, _):
+                        let failure: String? = if case .failed(let text)? = remote.fetched[run.id] { text } else { nil }
+                        runDetail(project: run.project, task: run.task ?? "", summary: run.summary, state: MainState.of(run),
+                                  started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
+                    }
+                } else {
+                    ContentUnavailableView(String(localized: "Выберите сессию"), systemImage: "sidebar.right")
+                        .padding(.top, 80)
                 }
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                StateChip(state: state)
-                HStack(spacing: 10) {
-                    Button("Журнал") {
-                        remote.logTarget = RemoteMachines.LogTarget(machineID: machineID, runID: run.id)
-                        NSApp.activate()
-                        openWindow(.remoteRunLog)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Design.Base.text.color.opacity(0.015))
+    }
+
+    private func stateLine(_ text: String, _ state: Design.State, live: Bool) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(state.tint.color).frame(width: 7, height: 7).liveGlow(state.tint.color, on: live)
+            Text(verbatim: text)
+        }
+        .font(.system(size: 12, weight: .semibold))
+        .foregroundStyle(state == .ended ? Design.Base.secondary.color : state.chipText.color)
+    }
+
+    private func title(_ text: String) -> some View {
+        Text(verbatim: text).font(.system(size: 21, weight: .semibold)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func mono(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: 12.5, design: .monospaced))
+            .textSelection(.enabled)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Design.Base.window.color.opacity(0.7)))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(verbatim: text).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+            .foregroundStyle(Design.Base.secondary.color)
+    }
+
+    private func meta(_ parts: [String]) -> some View {
+        Text(verbatim: parts.filter { !$0.isEmpty }.joined(separator: " · "))
+            .font(.system(size: 12, design: .monospaced))
+            .foregroundStyle(Design.Base.secondary.color)
+    }
+
+    @ViewBuilder private func requestDetail(_ request: ApprovalRequest, row: MainSessionsView.Row) -> some View {
+        let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
+        VStack(alignment: .leading, spacing: 8) {
+            stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
+            title("\(request.project ?? request.tool) — \(request.asksTitle.lowercased())")
+            meta([request.tool, row.computer])
+        }
+        if !request.summary.isEmpty { mono(request.summary) }
+        if let item = sessions.items.first(where: { $0.id == request.sessionID }) {
+            if let task = item.session.task {
+                VStack(alignment: .leading, spacing: 6) {
+                    caption(String(localized: "Задача сессии"))
+                    Text(verbatim: task).font(.system(size: 13)).foregroundStyle(Design.Base.secondary.color).lineLimit(4)
+                }
+            }
+            plan(item)
+        }
+    }
+
+    @ViewBuilder private func sessionDetail(_ item: SessionStore.Item, row: MainSessionsView.Row) -> some View {
+        let state = MainState.of(item, now: now)
+        VStack(alignment: .leading, spacing: 8) {
+            stateLine(MainState.title(state) + (item.session.startedAt.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state,
+                      live: state == .running || state == .waiting)
+            title(item.session.displayProject)
+            meta([item.session.worktreeName ?? "", item.session.agent.title, row.computer])
+        }
+        if let task = item.session.task {
+            Text(verbatim: task).font(.system(size: 13.5)).foregroundStyle(Design.Base.secondary.color).lineLimit(5)
+                .textSelection(.enabled)
+        }
+        if (item.state == .running || item.state == .unknown), let action = item.session.actionText {
+            VStack(alignment: .leading, spacing: 6) {
+                caption(String(localized: "Сейчас"))
+                mono(action)
+            }
+        }
+        plan(item)
+        let changes = changes(of: item)
+        HStack(spacing: 10) {
+            DetailTile(title: "Контекст") {
+                Text(verbatim: item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "—")
+                    .font(.system(size: 18, weight: .semibold)).monospacedDigit()
+                ThinBar(fraction: item.context ?? 0)
+            }
+            DetailTile(title: "Изменения") {
+                if let changes, !changes.isEmpty {
+                    let added = changes.files.compactMap(\.added).reduce(0, +)
+                    let removed = changes.files.compactMap(\.removed).reduce(0, +)
+                    HStack(spacing: 6) {
+                        Text(verbatim: "+\(added)").foregroundStyle(Design.State.done.tint.color)
+                        Text(verbatim: "−\(removed)").foregroundStyle(Design.State.error.tint.color)
                     }
-                    if run.state == .running {
-                        Button("Остановить") { remote.stopRun(run.id, machineID: machineID) }
-                    } else if let localProject {
-                        if remote.fetched[run.id] == .fetching {
-                            ProgressView().controlSize(.mini)
-                        } else if case .done? = remote.fetched[run.id] {
-                            Text("ветка здесь").foregroundStyle(.secondary)
+                    .font(.system(size: 18, weight: .semibold)).monospacedDigit()
+                    Text("файлов: \(changes.files.count)").font(.system(size: 11.5)).foregroundStyle(Design.Base.secondary.color)
+                } else {
+                    Text(verbatim: "—").font(.system(size: 18, weight: .semibold))
+                }
+            }
+        }
+        if let changes, !changes.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(changes.files.prefix(8)) { file in
+                    HStack {
+                        Text(verbatim: (file.path as NSString).lastPathComponent).lineLimit(1)
+                        Spacer()
+                        if file.isNew {
+                            Text("новый").foregroundStyle(Design.State.done.tint.color)
                         } else {
-                            Button("Забрать ветку") {
-                                Task { await remote.fetchBranch(machineID: machineID, run: run, into: localProject.path) }
+                            Text(verbatim: "+\(file.added ?? 0)").foregroundStyle(Design.State.done.tint.color)
+                            Text(verbatim: "−\(file.removed ?? 0)").foregroundStyle(Design.State.error.tint.color)
+                        }
+                    }
+                    .font(.system(size: 12, design: .monospaced))
+                }
+                if changes.files.count > 8 {
+                    Text("и ещё \(changes.files.count - 8)").font(.system(size: 12)).foregroundStyle(Design.Base.secondary.color)
+                }
+            }
+        }
+        Color.clear.frame(height: 0)
+            .task(id: item.id) {
+                if item.session.machine == nil, item.state != .ended {
+                    await changesStore.refresh(folder: item.session.cwd, since: item.session.startedAt)
+                }
+            }
+    }
+
+    /// Claude's own plan for the session (its todo list), as a line of steps: done, under way, still to do.
+    @ViewBuilder private func plan(_ item: SessionStore.Item) -> some View {
+        if !item.session.todos.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                caption(String(localized: "План сессии"))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(item.session.todos.prefix(8).enumerated()), id: \.offset) { index, todo in
+                        HStack(alignment: .top, spacing: 12) {
+                            VStack(spacing: 0) {
+                                planDot(todo.status)
+                                if index < min(item.session.todos.count, 8) - 1 {
+                                    Rectangle().fill(Design.Base.text.color.opacity(0.08)).frame(width: 1).frame(maxHeight: .infinity)
+                                }
                             }
+                            .frame(width: 10)
+                            Text(verbatim: todo.content)
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(todo.status == .completed ? Design.Base.secondary.color : Design.Base.text.color)
+                                .strikethrough(todo.status == .completed, color: Design.Base.secondary.color.opacity(0.6))
+                                .padding(.bottom, 10)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
-                .buttonStyle(.link)
-                .font(.caption)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
     }
-}
 
-/// The selected session: its task, what it does now, how full its context is, what it changed.
-private struct SessionDetail: View {
-    let item: SessionStore.Item?
-    let now: Date
-    let computer: String
-    let colorIndex: Int
-    @Environment(SessionChangesStore.self) private var changesStore
+    private func planDot(_ status: SessionTodo.Status) -> some View {
+        Group {
+            switch status {
+            case .completed: Circle().fill(Design.State.done.tint.color)
+            case .inProgress: Circle().fill(Design.State.running.tint.color).liveGlow(Design.State.running.tint.color)
+            case .pending: Circle().strokeBorder(Design.Base.secondary.color, lineWidth: 1.5)
+            }
+        }
+        .frame(width: 9, height: 9)
+        .padding(.top, 4)
+    }
 
-    private var changes: SessionChanges? {
-        guard let item else { return nil }
+    @ViewBuilder private func runDetail(project: String, task: String, summary: String?, state: Design.State, started: Date?, finished: Date?,
+                                        branch: String?, row: MainSessionsView.Row, failure: String?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            stateLine(MainState.title(state) + (started.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state, live: state == .running)
+            title(project)
+            meta([String(localized: "фоновая задача"), branch ?? "", row.computer])
+        }
+        if !task.isEmpty {
+            Text(verbatim: task).font(.system(size: 13.5)).foregroundStyle(Design.Base.secondary.color).lineLimit(6).textSelection(.enabled)
+        }
+        if let summary, !summary.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                caption(String(localized: "Итог"))
+                Text(verbatim: summary).font(.system(size: 13)).textSelection(.enabled)
+            }
+        }
+        if let failure {
+            Text(verbatim: failure).font(.system(size: 12)).foregroundStyle(Design.State.error.tint.color)
+        }
+    }
+
+    private func changes(of item: SessionStore.Item) -> SessionChanges? {
         if item.session.machine != nil { return item.remoteChanges }
         return changesStore.changes(folder: item.session.cwd, since: item.session.startedAt)
-    }
-
-    var body: some View {
-        Group {
-            if let item {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            StateChip(state: MainState.of(item, now: now))
-                            HStack(spacing: 4) {
-                                Text(verbatim: item.session.displayProject)
-                                if let worktree = item.session.worktreeName { Text(verbatim: "· \(worktree)") }
-                            }
-                            .font(.headline)
-                            HStack(spacing: 5) {
-                                Circle().fill(Design.computer(colorIndex)).frame(width: 7, height: 7)
-                                Text(verbatim: [computer, item.session.agent.title].joined(separator: " · "))
-                                if let started = item.session.startedAt { Text(verbatim: "· \(RelativeTime.ago(started, now: now))") }
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        }
-                        if let task = item.session.task {
-                            section(String(localized: "Задача")) { Text(verbatim: task).textSelection(.enabled) }
-                        }
-                        if item.state == .running, let action = item.session.actionText {
-                            section(String(localized: "Сейчас")) { Text(verbatim: action).font(.callout.monospaced()).lineLimit(3) }
-                        }
-                        if let context = item.context {
-                            VStack(alignment: .leading, spacing: 5) {
-                                HStack {
-                                    Text("Контекст").font(.caption).foregroundStyle(.secondary)
-                                    Spacer()
-                                    Text(verbatim: "\(Int((context * 100).rounded())) %").font(.caption.weight(.semibold))
-                                }
-                                GeometryReader { proxy in
-                                    ZStack(alignment: .leading) {
-                                        Capsule().fill(Design.Base.separator.color)
-                                        Capsule().fill(Design.limit(context * 100).color).frame(width: proxy.size.width * min(max(context, 0), 1))
-                                    }
-                                }
-                                .frame(height: 6)
-                                .accessibilityHidden(true)
-                            }
-                        }
-                        if let changes, !changes.isEmpty {
-                            section(String(localized: "Изменённые файлы · \(changes.files.count)")) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    ForEach(changes.files.prefix(12)) { file in
-                                        HStack {
-                                            Text(verbatim: (file.path as NSString).lastPathComponent).lineLimit(1)
-                                            Spacer()
-                                            if file.isNew {
-                                                Text("новый").foregroundStyle(Design.State.done.tint.color)
-                                            } else {
-                                                Text(verbatim: "+\(file.added ?? 0)").foregroundStyle(Design.State.done.tint.color)
-                                                Text(verbatim: "−\(file.removed ?? 0)").foregroundStyle(Design.State.error.tint.color)
-                                            }
-                                        }
-                                        .font(.caption.monospaced())
-                                    }
-                                    if changes.files.count > 12 {
-                                        Text("и ещё \(changes.files.count - 12)").font(.caption).foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
-                        HStack(spacing: 8) {
-                            Button("Открыть в Терминале") { SessionActions.show(item.session) }
-                            if item.session.machine == nil {
-                                Button("Показать в Finder") {
-                                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
-                                }
-                            }
-                        }
-                        .controlSize(.small)
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .task(id: item.id) {
-                    if item.session.machine == nil, item.state != .ended {
-                        await changesStore.refresh(folder: item.session.cwd, since: item.session.startedAt)
-                    }
-                }
-            } else {
-                ContentUnavailableView(String(localized: "Выберите сессию"), systemImage: "sidebar.right")
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
-        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
-    }
-
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
-            content()
-        }
     }
 }

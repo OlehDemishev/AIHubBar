@@ -1,0 +1,301 @@
+import SwiftUI
+
+// The parts every section of the main window is built from in variant D (the mock-ups chosen 2026-11-30): a search
+// bar on top, a dense list of rows with icon tiles, the chosen item on the right, an action bar at the bottom with
+// its keys. Colours come from `Design` (docs/design/tokens.json).
+
+/// A key as the action bar and the hints show it: «⌘», «↩».
+struct KeyCap: View {
+    let key: String
+
+    var body: some View {
+        Text(verbatim: key)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Design.Base.secondary.color)
+            .frame(minWidth: 18, minHeight: 20)
+            .padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 5).fill(Design.Base.text.color.opacity(0.07)))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Keys side by side: ["⌘", "↩"].
+struct KeyCaps: View {
+    let keys: [String]
+
+    var body: some View {
+        HStack(spacing: 3) { ForEach(keys, id: \.self) { KeyCap(key: $0) } }
+    }
+}
+
+/// A small rounded square with a symbol on a vertical gradient: a row's state, a service, a computer.
+struct GlassTile: View {
+    let symbol: String
+    let top: Color
+    let bottom: Color
+    var glyph: Color = .white
+    var size: CGFloat = 26
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+            .fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .top) {
+                // Light catching the top edge.
+                RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.25), .clear], startPoint: .top, endPoint: .center), lineWidth: 1)
+            }
+            .overlay { Image(systemName: symbol).font(.system(size: size * 0.46, weight: .semibold)).foregroundStyle(glyph) }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+
+    /// A state's tile: its tint, a shade darker at the bottom.
+    static func state(_ state: Design.State, size: CGFloat = 26) -> GlassTile {
+        let symbol = switch state {
+        case .running: "play.fill"
+        case .waiting: "exclamationmark"
+        case .done: "checkmark"
+        case .ended: "stop.fill"
+        case .error: "xmark"
+        case .stuck: "hourglass"
+        }
+        let tint = state.tint.color
+        let dark = state == .waiting || state == .done
+        return GlassTile(symbol: symbol, top: tint.opacity(0.92), bottom: tint, glyph: dark ? .black.opacity(0.78) : .white, size: size)
+    }
+}
+
+/// The big search field across the top of a section, with what sits on its right.
+struct SectionSearchBar<Trailing: View>: View {
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+    var focus: FocusState<Bool>.Binding
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Design.Base.secondary.color)
+                .accessibilityHidden(true)
+            TextField(prompt, text: $text)
+                .textFieldStyle(.plain)
+                .font(.system(size: 16))
+                .focused(focus)
+            trailing()
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 58)
+        .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
+    }
+}
+
+/// «Работают 3» in the search bar: a quiet word and a number.
+struct BarStat: View {
+    let title: LocalizedStringKey
+    let value: String
+    var tint: Color?
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(title).foregroundStyle(Design.Base.secondary.color)
+            Text(verbatim: value).fontWeight(.semibold).foregroundStyle(tint ?? Design.Base.text.color).monospacedDigit()
+        }
+        .font(.system(size: 12))
+    }
+}
+
+/// The one main button of a section: dark on light, light on dark, with its key.
+struct PrimaryBarButton: View {
+    let title: LocalizedStringKey
+    let keys: [String]
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title).fontWeight(.semibold)
+                HStack(spacing: 2) {
+                    ForEach(keys, id: \.self) { key in
+                        Text(verbatim: key)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Design.Base.onPrimary.color.opacity(0.6))
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(Design.Base.onPrimary.color)
+            .padding(.horizontal, 12)
+            .frame(height: 30)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Design.Base.primary.color))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScale())
+    }
+}
+
+/// Pressing shrinks a little, at once: the interface heard the click.
+struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
+/// «Работают · 3» over a part of the list.
+struct ListSectionTitle: View {
+    let title: String
+
+    var body: some View {
+        Text(verbatim: title)
+            .font(.system(size: 11.5, weight: .semibold))
+            .foregroundStyle(Design.Base.secondary.color)
+            .padding(.horizontal, 12)
+            .padding(.top, 14)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A row's frame: the chosen one on its own background, all of them the same height.
+struct ListRowFrame<Content: View>: View {
+    let isSelected: Bool
+    var height: CGFloat = 46
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        HStack(spacing: 12) { content() }
+            .padding(.horizontal, 12)
+            .frame(minHeight: height)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Design.Base.selected.color)
+                }
+            }
+            .contentShape(Rectangle())
+    }
+}
+
+/// A computer's name on its colour, small: «Mac mini».
+struct ComputerTag: View {
+    let name: String
+    let colorIndex: Int
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(Design.computer(colorIndex))
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Design.computer(colorIndex).opacity(0.15)))
+            .frame(maxWidth: 130, alignment: .trailing)
+            .help(name)
+    }
+}
+
+/// One action of the bottom bar.
+struct BarAction: Identifiable {
+    let id: String
+    let title: String
+    var keys: [String] = []
+    var shortcut: KeyboardShortcut?
+    var isMain = false
+    var isDestructive = false
+    let perform: () -> Void
+}
+
+/// The bar at the bottom of a section: what is chosen on the left, its actions with their keys on the right.
+struct ActionBar: View {
+    let note: String
+    let actions: [BarAction]
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(verbatim: note)
+                .font(.system(size: 12.5))
+                .foregroundStyle(Design.Base.secondary.color)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            ForEach(actions) { action in
+                let button = Button(action: action.perform) {
+                    HStack(spacing: 8) {
+                        Text(verbatim: action.title)
+                            .fontWeight(action.isMain ? .semibold : .regular)
+                            .foregroundStyle(action.isDestructive ? Design.State.error.tint.color : Design.Base.text.color)
+                        if !action.keys.isEmpty { KeyCaps(keys: action.keys) }
+                    }
+                    .font(.system(size: 13))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScale())
+                if let shortcut = action.shortcut { button.keyboardShortcut(shortcut) } else { button }
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 44)
+        .background(Design.Base.text.color.opacity(0.02))
+        .overlay(alignment: .top) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
+    }
+}
+
+/// A small figure in a frame of its own: «Контекст 41 %».
+struct DetailTile<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+                .foregroundStyle(Design.Base.secondary.color)
+            content()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+    }
+}
+
+/// A thin bar in the limit colours.
+struct ThinBar: View {
+    let fraction: Double
+    var color: Color?
+    var height: CGFloat = 4
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Design.Base.text.color.opacity(0.08))
+                Capsule().fill(color ?? Design.limit(fraction * 100).color)
+                    .frame(width: proxy.size.width * min(max(fraction, 0), 1))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// A section's ground: its colour, a soft light from the top.
+    func sectionBackground() -> some View {
+        background {
+            ZStack(alignment: .top) {
+                Design.Base.background.color
+                RadialGradient(colors: [Design.Base.text.color.opacity(0.035), .clear], center: .top, startRadius: 0, endRadius: 520)
+                    .frame(height: 360)
+                    .allowsHitTesting(false)
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    /// A status dot that glows while the thing is alive.
+    func liveGlow(_ color: Color, on: Bool = true) -> some View {
+        shadow(color: on ? color.opacity(0.7) : .clear, radius: on ? 5 : 0)
+    }
+}
