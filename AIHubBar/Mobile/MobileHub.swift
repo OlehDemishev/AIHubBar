@@ -95,12 +95,17 @@ actor MobileHub {
     private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
     private var commandTimes: [String: [Int64]] = [:]
     private var relay: (any MobileRelayRoute)?
+    /// How long «Привязать» on the LAN waits for the relay before `pair.accept` (README «Relay»: an unreachable relay
+    /// doesn't hold the LAN up; the registration goes on in the background).
+    private let relayWait: Duration
 
     init(
         identity: Mobile.HubIdentity, store: Mobile.PairingStore, handler: any Mobile.HubHandler, info: Mobile.HubInfo,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
+        relayWait: Duration = .seconds(3),
         events: @escaping @Sendable (Mobile.HubEvent) -> Void = { _ in }
     ) {
+        self.relayWait = relayWait
         self.identity = identity
         self.store = store
         self.handler = handler
@@ -205,7 +210,9 @@ actor MobileHub {
         let viaMailbox = waiting.connection is MobileMailbox
         var line = waiting.connection
         if let relay, let target = Mobile.RelayTarget(record) {
-            let registered = await relay.register(target)
+            // Through the mailbox the relay is the only route, so its answer is waited for; on the LAN only briefly.
+            let registered = viaMailbox ? await relay.register(target)
+                : await Mobile.first(within: relayWait, otherwise: .unreachable) { await relay.register(target) }
             if viaMailbox {
                 guard registered == .registered, let opened = await relay.connect(target) else {
                     AppLog.info("Mobile: pairing with \(request.name) through the relay failed: \(registered)")
@@ -214,7 +221,7 @@ actor MobileHub {
                     return
                 }
                 line = opened
-            } else if registered != .taken {
+            } else if registered != .taken, registered != .full {
                 Task { _ = await relay.connect(target) }
             }
         } else if viaMailbox {
@@ -480,6 +487,41 @@ actor MobileHub {
                 AppLog.error("Mobile: a frame's counter could not be written: \(error)")
                 return
             }
+        }
+    }
+}
+
+extension Mobile {
+    /// `work`'s answer if it comes within `within`, else `otherwise`; `work` goes on either way.
+    static func first<T: Sendable>(
+        within: Duration, otherwise: T, _ work: @escaping @Sendable () async -> T
+    ) async -> T {
+        let once = Once<T>()
+        return await withCheckedContinuation { continuation in
+            once.set(continuation)
+            Task { once.resume(await work()) }
+            Task {
+                try? await Task.sleep(for: within)
+                once.resume(otherwise)
+            }
+        }
+    }
+
+    /// Resumes a continuation once, whichever side comes first; later answers are dropped.
+    private final class Once<T: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<T, Never>?
+
+        func set(_ continuation: CheckedContinuation<T, Never>) {
+            lock.withLock { self.continuation = continuation }
+        }
+
+        func resume(_ value: T) {
+            let waiting: CheckedContinuation<T, Never>? = lock.withLock {
+                defer { continuation = nil }
+                return continuation
+            }
+            waiting?.resume(returning: value)
         }
     }
 }

@@ -189,6 +189,8 @@ struct MobileRelayTests {
         private var _disconnected: [String] = []
         private var _pushes: [(relay: String, kind: Mobile.PushBody.Kind, sealed: Mobile.SealedPush)] = []
         var answer: Mobile.RelayRegistration = .registered
+        /// How long the relay takes to answer a registration.
+        var delay: Duration = .zero
         var online: Set<String> = []
         let line = RelayLine()
         /// Called when a pairing is registered: lets a test look at what was sent before.
@@ -201,6 +203,7 @@ struct MobileRelayTests {
 
         func register(_ target: Mobile.RelayTarget) async -> Mobile.RelayRegistration {
             onRegister()
+            if delay > .zero { try? await Task.sleep(for: delay) }
             lock.withLock { _registered.append(target) }
             return answer
         }
@@ -257,6 +260,81 @@ struct MobileRelayTests {
         await hub.decide(true)
         #expect(try phone.open(try #require(socket.sent.last)).t == .pairAccept)
         #expect(await hub.pairings.count == 1)
+    }
+
+    @Test func aSlowRelayDoesNotHoldTheLANUp() async throws {
+        let fixture = Fixture()
+        defer { fixture.cleanUp() }
+        let events = fixture.events, clock = fixture.clock
+        let hub = MobileHub(
+            identity: fixture.identity, store: fixture.store,
+            handler: Mobile.BasicHandler(computer: fixture.identity.computer, name: fixture.info.name), info: fixture.info,
+            now: { clock.now }, relayWait: .milliseconds(300), events: { events.add($0) })
+        let relay = FakeRelay()
+        relay.delay = .seconds(20)
+        await hub.attach(relay: relay)
+        var phone = try Phone(url: try await hub.newCode(lan: ["192.168.1.20:47321"]))
+        let socket = FakeConnection()
+        await hub.received(Mobile.utf8(try phone.request(at: fixture.clock.now).text), from: socket)
+        let started = ContinuousClock.now
+        await hub.decide(true)
+        #expect(ContinuousClock.now - started < .seconds(5), "«Привязать» waited for the relay")
+        #expect(try phone.open(try #require(socket.sent.last)).t == .pairAccept)
+        await until { !relay.connected.isEmpty }
+        #expect(relay.connected.count == 1, "its relay socket is opened anyway, and registers it when it can")
+    }
+
+    @Test func aFullRelayLeavesThePairingOnTheLAN() async throws {
+        let fixture = Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let relay = FakeRelay()
+        relay.answer = .full
+        await hub.attach(relay: relay)
+        var phone = try Phone(url: try await hub.newCode(lan: ["192.168.1.20:47321"]))
+        let socket = FakeConnection()
+        await hub.received(Mobile.utf8(try phone.request(at: fixture.clock.now).text), from: socket)
+        await hub.decide(true)
+        #expect(try phone.open(try #require(socket.sent.last)).t == .pairAccept)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(relay.connected.isEmpty, "no socket tries again and again on a relay that is full")
+    }
+
+    // MARK: Removing pairings on the relay
+
+    @Test func aFailedRemovalIsKeptAndTriedAgain() async throws {
+        let host = "relay-\(UUID().uuidString.lowercased()).test"
+        let url = "https://\(host)"
+        let routes = MockRelay.Routes()
+        MockRelay.register(host, routes)
+        defer { MockRelay.unregister(host) }
+        routes.deleteStatus = 503
+        let folder = FileManager.default.temporaryDirectory.appending(path: "relay-removals-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let removals = Mobile.RelayRemovals(file: folder.appending(path: "removals.json"))
+        let relayID = String(repeating: "ab", count: 16)
+
+        let relay = MobileRelay(
+            url: url, device: "0123456789abcdef", http: MockRelay.http, keychain: .none, removals: removals,
+            removalPause: .milliseconds(200))
+        await relay.disconnect(relay: relayID)
+        #expect(await relay.pendingRemovals == [relayID], "503: kept")
+        #expect(removals.load().map(\.relay) == [relayID], "on disk, for after a restart")
+        // After a restart the removal is still there to try.
+        let restarted = MobileRelay(url: url, device: "0123456789abcdef", http: MockRelay.http, keychain: .none, removals: removals)
+        #expect(await restarted.pendingRemovals == [relayID])
+        await restarted.stop()
+
+        routes.deleteStatus = 204
+        for _ in 0..<50 where !(await relay.pendingRemovals.isEmpty) {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(await relay.pendingRemovals.isEmpty, "tried again until the relay said 204")
+        #expect(!removals.hasPending)
+        let deletes = routes.requests.filter { $0.method == "DELETE" }
+        #expect(deletes.count >= 2 && deletes.allSatisfy { $0.path == "/v1/pairings/\(relayID)" && $0.authorized })
+        #expect(routes.requests.first?.path == "/v1/devices", "registered before the first DELETE")
+        await relay.stop()
     }
 
     @Test func pairingThroughTheMailbox() async throws {
@@ -369,4 +447,61 @@ struct MobileRelayTests {
         }
         #expect(relay.disconnected == [relayID])
     }
+}
+
+/// The relay's HTTP side for tests: answers by host, so tests running at once don't meet.
+final class MockRelay: URLProtocol, @unchecked Sendable {
+    final class Routes: @unchecked Sendable {
+        struct Request: Sendable {
+            let method: String
+            let path: String
+            let authorized: Bool
+        }
+
+        private let lock = NSLock()
+        private var _deleteStatus = 204
+        private var _requests: [Request] = []
+        var deleteStatus: Int {
+            get { lock.withLock { _deleteStatus } }
+            set { lock.withLock { _deleteStatus = newValue } }
+        }
+        var requests: [Request] { lock.withLock { _requests } }
+
+        func answer(_ request: URLRequest) -> (Int, Data) {
+            let method = request.httpMethod ?? "GET", path = request.url?.path ?? ""
+            let authorized = request.value(forHTTPHeaderField: "Authorization") == "Bearer 0123456789abcdef.token-1"
+            lock.withLock { _requests.append(Request(method: method, path: path, authorized: authorized)) }
+            switch (method, path) {
+            case ("POST", "/v1/devices"): return (201, Data(#"{"token":"token-1"}"#.utf8))
+            case ("DELETE", _): return (deleteStatus, Data())
+            default: return (404, Data())
+            }
+        }
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var routes: [String: Routes] = [:]
+
+    static func register(_ host: String, _ table: Routes) { lock.withLock { routes[host] = table } }
+    static func unregister(_ host: String) { _ = lock.withLock { routes.removeValue(forKey: host) } }
+
+    static var http: Mobile.RelayHTTP {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockRelay.self]
+        return Mobile.RelayHTTP(session: URLSession(configuration: configuration))
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let table = Self.lock.withLock { request.url?.host.flatMap { Self.routes[$0] } }
+        let (status, body) = table?.answer(request) ?? (404, Data())
+        guard let url = request.url, let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else { return }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }

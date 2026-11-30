@@ -150,11 +150,10 @@ extension Mobile {
             }
         }
 
-        /// `DELETE /v1/pairings/<relay id>` (204; 404 when it was gone already).
-        @discardableResult
-        func removePairing(_ auth: RelayAuth, relay: String) async -> Bool {
-            let status = await call(request(auth.url, "/v1/pairings/\(relay)", method: "DELETE", auth: auth))?.status
-            return status == 204 || status == 404
+        /// `DELETE /v1/pairings/<relay id>`: 204 removed, 404 gone already, 401 a token the relay doesn't know; 0 when
+        /// the relay could not be reached.
+        func removePairing(_ auth: RelayAuth, relay: String) async -> Int {
+            await call(request(auth.url, "/v1/pairings/\(relay)", method: "DELETE", auth: auth))?.status ?? 0
         }
 
         /// `POST /v1/pairings/<relay id>/push {kind, collapse, sealed}`, and 401 for a token the relay doesn't know.
@@ -220,6 +219,44 @@ extension Mobile {
     enum RelayProblem: Sendable, Equatable {
         /// Another hub has this pairing on the relay: the phone reaches this Mac on the LAN only until paired again.
         case taken(pairing: String)
+        /// 429: this Mac has 64 pairings on the relay; this one is not there (the LAN only) until others are unpaired.
+        case full(pairing: String)
+    }
+
+    /// Pairings to remove on the relay that it hasn't confirmed yet (204 / 404), kept across restarts: a pairing the
+    /// relay kept would keep its phone's socket «active», so the phone would never hear 4000 and the relay's 30-day
+    /// cleanup would never come (README «Relay»).
+    struct RelayRemovals: Sendable {
+        struct Entry: Codable, Sendable, Equatable {
+            var url: String
+            var relay: String
+        }
+
+        /// nil: kept in memory only (tests).
+        let file: URL?
+
+        static var standard: RelayRemovals {
+            RelayRemovals(file: Mobile.folder.appending(path: "relay-removals.json", directoryHint: .notDirectory))
+        }
+
+        func load() -> [Entry] {
+            guard let file, let data = try? Data(contentsOf: file) else { return [] }
+            return (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
+        }
+
+        func save(_ entries: [Entry]) {
+            guard let file else { return }
+            if entries.isEmpty {
+                try? FileManager.default.removeItem(at: file)
+                return
+            }
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? JSONEncoder().encode(entries).write(to: file, options: .atomic)
+        }
+
+        var hasPending: Bool {
+            !load().isEmpty
+        }
     }
 }
 
@@ -271,9 +308,15 @@ actor MobileRelay: MobileRelayRoute {
     private var lines: [String: Line] = [:]
     private var polling: Task<Void, Never>?
     private var registering: Task<Bool, Never>?
+    private let removalStore: Mobile.RelayRemovals
+    private var removals: [Mobile.RelayRemovals.Entry]
+    private var retrying: Task<Void, Never>?
+    /// The first pause before removals are tried again; doubled up to an hour.
+    private let removalPause: Duration
 
     init(
         url: String, device: String, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), keychain: Mobile.RelayKeychain = .standard,
+        removals: Mobile.RelayRemovals = .standard, removalPause: Duration = .seconds(30),
         problems: @escaping @Sendable (Mobile.RelayProblem) -> Void = { _ in },
         newDevice: @escaping @Sendable (String) async -> Void = { _ in }
     ) {
@@ -281,6 +324,9 @@ actor MobileRelay: MobileRelayRoute {
         self.device = device
         self.http = http
         self.keychain = keychain
+        removalStore = removals
+        self.removals = removals.load()
+        self.removalPause = removalPause
         self.problems = problems
         self.newDevice = newDevice
     }
@@ -347,6 +393,7 @@ actor MobileRelay: MobileRelayRoute {
             return await http.registerPairing(again, relay: target.relay, pairing: target.pairing, phone: target.phone).result
         }
         if answer.result == .taken { problems(.taken(pairing: target.pairing)) }
+        if answer.result == .full { problems(.full(pairing: target.pairing)) }
         return answer.result
     }
 
@@ -368,8 +415,51 @@ actor MobileRelay: MobileRelayRoute {
             line.task?.cancel()
             line.socket?.task.cancel(with: .normalClosure, reason: nil)
         }
-        guard let auth else { return }
-        await http.removePairing(auth, relay: relay)
+        let entry = Mobile.RelayRemovals.Entry(url: url, relay: relay)
+        if !removals.contains(entry) {
+            removals.append(entry)
+            removalStore.save(removals)
+        }
+        await retryRemovals()
+    }
+
+    /// The relay ids still to remove on this relay.
+    var pendingRemovals: [String] {
+        removals.filter { $0.url == url }.map(\.relay)
+    }
+
+    /// Tries every removal not yet confirmed (after a restart too); those left are tried again later, 30 s doubling to
+    /// an hour, until the relay says 204 or 404.
+    func retryRemovals() async {
+        await tryRemovals()
+        if !pendingRemovals.isEmpty, retrying == nil {
+            retrying = Task { await self.retryLater() }
+        }
+    }
+
+    private func tryRemovals() async {
+        let mine = removals.filter { $0.url == url }
+        guard !mine.isEmpty, await ensureDevice(), let auth else { return }
+        for entry in mine {
+            let status = await http.removePairing(auth, relay: entry.relay)
+            if status == 204 || status == 404 {
+                removals.removeAll { $0 == entry }
+                removalStore.save(removals)
+            } else if status == 401 {
+                await forgetToken() // registered again on the next try
+                return
+            }
+        }
+    }
+
+    private func retryLater() async {
+        var pause = removalPause
+        while !Task.isCancelled, !pendingRemovals.isEmpty {
+            try? await Task.sleep(for: pause)
+            pause = min(pause * 2, .seconds(3600))
+            await tryRemovals()
+        }
+        retrying = nil
     }
 
     func isPhoneOnline(relay: String) -> Bool {
@@ -380,6 +470,8 @@ actor MobileRelay: MobileRelayRoute {
     func stop() {
         polling?.cancel()
         polling = nil
+        retrying?.cancel()
+        retrying = nil
         for line in lines.values {
             line.task?.cancel()
             line.socket?.task.cancel(with: .normalClosure, reason: nil)
@@ -392,20 +484,25 @@ actor MobileRelay: MobileRelayRoute {
         var pause: Double = 1
         while !Task.isCancelled, lines[relay] != nil {
             var opened = false
+            var lasted: TimeInterval = 0
             if await ensureDevice(), let auth, let task = http.socket(auth, relay: relay) {
                 let socket = MobileRelayLine(relay: relay, task: task)
                 lines[relay]?.socket = socket
                 task.resume()
+                let start = Date.now
                 opened = await receive(socket)
+                lasted = Date.now.timeIntervalSince(start)
                 lines[relay]?.opened = false
                 lines[relay]?.phoneOnline = false
                 if lines[relay]?.socket === socket { lines[relay]?.socket = nil }
                 task.cancel(with: .normalClosure, reason: nil)
                 await hub?.closed(socket)
             }
-            if opened {
+            // A socket closed soon after it opened (4005: another copy of this hub opened the same pairing) keeps the
+            // pause growing, so two copies don't replace each other in a tight loop.
+            if opened, lasted >= 10 {
                 pause = 1
-            } else {
+            } else if !opened {
                 await repair(relay)
             }
             guard !Task.isCancelled, lines[relay] != nil else { return }
@@ -457,11 +554,12 @@ actor MobileRelay: MobileRelayRoute {
             guard await ensureDevice() else { return }
         }
         switch await register(line.target) {
-        case .taken:
-            AppLog.info("Mobile: pairing \(line.target.pairing.prefix(8)) is taken on the relay; pair again for the relay")
+        case .taken, .full:
+            // Retrying can't help: the person pairs again (taken) or unpairs other phones (full); a note shows it.
+            AppLog.info("Mobile: pairing \(line.target.pairing.prefix(8)) can't be on the relay; its socket stops")
             lines[relay]?.task?.cancel()
             lines[relay] = nil
-        case .registered, .unreachable, .full:
+        case .registered, .unreachable:
             break
         }
     }
