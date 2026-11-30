@@ -492,8 +492,8 @@
     }
 
     // A permission request under its session: what is asked and «Разрешить» / «Отклонить», as in the Mac panel.
-    // Claude's own dialog is on screen too; the first answer applies.
-    function request(view) {
+    // Claude's own dialog is on screen too; the first answer applies. `machine` — a request on another computer.
+    function request(view, machine) {
       const box = document.createElement("div");
       box.className = "request";
       box.innerHTML = `<span class="secondary text"></span><button class="allow"></button><button class="deny"></button><p class="error" hidden></p>`;
@@ -506,7 +506,7 @@
         button.onclick = async () => {
           buttons.forEach((b) => (b.disabled = true));
           try {
-            await invoke("decide_request", { id: view.id, allow: index === 0 });
+            await invoke("decide_request", { id: view.id, allow: index === 0, machine: machine ?? null });
           } catch (error) {
             const message = box.querySelector(".error");
             message.textContent = String(error);
@@ -635,11 +635,13 @@
       showStopAll(view.runningRuns);
       const rows = document.getElementById("session-rows");
       (window.searchData ??= {}).sessions = view.rows.map((row) => ({ id: row.id, name: row.project, detail: row.detail ?? "" }));
+      // The other computers' sessions come after this computer's, under «На других компьютерах».
+      const firstRemote = view.rows.find((row) => row.machineId);
       rows.replaceChildren(...view.rows.flatMap((row) => {
         const item = document.createElement("div");
         item.className = `session ${row.state}`;
         item.dataset.search = row.id;
-        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
+        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary machine" hidden></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
         item.querySelector(".project").textContent = row.project;
         if (row.context) {
           const context = item.querySelector(".context");
@@ -662,10 +664,20 @@
         }
         item.querySelector(".detail").textContent = row.detail ?? row.stateTitle;
         item.querySelector(".progress").textContent = row.progress ?? "";
-        item.title = `${row.project}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
+        item.title = `${row.project}${row.machine ? " · " + row.machine : ""}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
+        const before = [];
+        if (row.machineId) {
+          const machine = item.querySelector(".machine");
+          machine.textContent = "🖧 " + row.machine;
+          machine.title = t("Сессия на другом компьютере, по SSH");
+          machine.hidden = false;
+          // «Терминал»: ssh into the session's folder there, in a terminal window here.
+          item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
+          if (row === firstRemote) before.push(element("div", "secondary remote-title", t("На других компьютерах")));
+        }
         const extra = row.run ? runControls(row.run) : [];
         if (row.changes) extra.push(...changesOf(row.id, row.changes));
-        return [item, ...extra, ...(row.request ? [request(row.request)] : [])];
+        return [...before, item, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));
       // «Недавно завершённые»: a click continues the session in a terminal (`claude --resume`).
       const finished = document.getElementById("resumable");

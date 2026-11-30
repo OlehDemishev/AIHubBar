@@ -41,6 +41,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/strings.py --check
+      # The programs put on other computers over SSH are the Mac app's own, byte for byte.
+      - run: python3 scripts/remote_sources.py --check
 
   test:
     name: Tests (${{ matrix.os }})

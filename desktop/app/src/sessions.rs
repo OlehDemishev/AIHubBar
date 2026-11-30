@@ -82,16 +82,21 @@ impl Sessions {
             let changed = *this.seen.lock().unwrap() != seen;
             if changed {
                 *this.seen.lock().unwrap() = seen;
-                let waiting = shown.iter().any(|(_, state)| *state == State::Waiting);
-                if this.attention.swap(waiting, Ordering::Relaxed) != waiting {
-                    app.state::<Limits>().update_tray(&app);
-                }
+                this.update_attention(&app);
                 this.announce(&app, &open);
                 this.announce_full_context(&app, &shown);
                 let _ = app.emit("sessions-changed", ());
             }
             std::thread::sleep(std::time::Duration::from_secs(3));
         });
+    }
+
+    /// The tray icon's dot: a session here or on another computer waits for an answer.
+    pub fn update_attention(&self, app: &AppHandle) {
+        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app);
+        if self.attention.swap(waiting, Ordering::Relaxed) != waiting {
+            app.state::<Limits>().update_tray(app);
+        }
     }
 
     /// «Агент мог застрять»: a working session quiet for twenty minutes, or one running the same command again and
@@ -189,6 +194,9 @@ pub struct SessionRow {
     run: Option<RunRow>,
     /// «Изменения: файлов: 3 +120 −8» — what it changed in its folder, by git.
     changes: Option<crate::changes::ChangesRow>,
+    /// Another computer's session (over SSH): that computer's name and its id in Settings.
+    machine: Option<String>,
+    machine_id: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -312,6 +320,8 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
             run: None,
             changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
+            machine: None,
+            machine_id: None,
             }
         })
         .collect();
@@ -358,9 +368,12 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 request: None,
                 run: Some(row),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
+                machine: None,
+                machine_id: None,
             });
         }
     }
+    rows.extend(remote_rows(&app, &texts));
     let resumable = sessions::load_resumable(&paths::sessions_dir(), now, process::is_alive)
         .into_iter()
         .map(|session| {
@@ -391,12 +404,56 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
     claudepult_core::launch::open_in_terminal(Path::new(&session.cwd), &claude, &["--resume", &session.id]).map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
-/// «Разрешить» / «Отклонить» from the panel. An error leaves the request open: answer again or in Claude.
-#[tauri::command]
-pub fn decide_request(app: AppHandle, id: String, allow: bool) -> Result<(), String> {
-    approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?;
+/// «Разрешить» / «Отклонить» from the panel; `machine` — a request on another computer, answered over SSH. An error
+/// leaves the request open: answer again or in the agent.
+#[tauri::command(async)]
+pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<String>) -> Result<(), String> {
+    match machine {
+        Some(machine) => app.state::<crate::remote::Remote>().decide(&app, &machine, &id, allow)?,
+        None => approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?,
+    }
     let _ = app.emit("sessions-changed", ());
     Ok(())
+}
+
+/// The other computers' sessions (`remote.rs`), after this computer's, each marked with its computer.
+fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
+    let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
+    let remote = app.state::<crate::remote::Remote>();
+    let mut open: HashMap<(String, String), Request> =
+        remote.open_requests(&list).into_iter().map(|(machine, request)| ((machine, request.session_id.clone()), request)).collect();
+    remote
+        .shown(&list)
+        .into_iter()
+        .map(|(machine, session, state, entry)| {
+            let context = if state == State::Ended { None } else { entry.context.filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
+            SessionRow {
+                context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+                context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+                // Busy with a command of its own there: not quiet, however long.
+                quiet: (entry.busy != Some(true))
+                    .then(|| claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()))
+                    .flatten()
+                    .map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
+                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.asks_title(texts), text: r.text(), id: r.id }),
+                id: session.id.clone(),
+                project: session.display_project(),
+                worktree: session.worktree_name(),
+                state: state_key(state),
+                state_title: state.title(texts),
+                detail: match state {
+                    State::Waiting => session.message.clone(),
+                    State::Running => session.action_text(texts),
+                    _ => None,
+                },
+                progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
+                run: None,
+                changes: None,
+                machine: Some(machine.title()),
+                machine_id: Some(machine.id),
+            }
+        })
+        .collect()
 }
 
 // MARK: - Hooks

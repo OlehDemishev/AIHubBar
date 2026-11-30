@@ -33,6 +33,7 @@ mod projects;
 mod queue;
 mod quick_prompt;
 mod quick_commands;
+mod remote;
 mod command_hot_keys;
 mod runs;
 mod services;
@@ -532,6 +533,7 @@ fn main() {
         .plugin(quick_prompt::plugin())
         .manage(Limits::new())
         .manage(Sessions::default())
+        .manage(remote::Remote::default())
         .manage(Projects::default())
         .manage(Runs::default())
         .manage(commands::Jobs::default())
@@ -605,7 +607,9 @@ fn main() {
             hub::main_service, hub::set_main_service, limits::tray_styles, limits::set_tray_style, quick_prompt::quick_prompt_start, quick_prompt::quick_prompt_send,
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
-            profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import
+            profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
+            remote::remote_view, remote::remote_add, remote::remote_update, remote::remote_remove, remote::remote_install,
+            remote::remote_reconnect, remote::remote_terminal
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.
@@ -617,6 +621,7 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
+            handle.state::<remote::Remote>().start(handle.clone());
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());
@@ -677,6 +682,7 @@ fn main() {
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
             RunEvent::Exit => {
                 sessions::stop();
+                app.state::<remote::Remote>().stop_all();
                 app.state::<keep_awake::KeepAwake>().release();
             }
             _ => {}
