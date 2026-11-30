@@ -1,0 +1,171 @@
+import Foundation
+import Observation
+
+/// Whether the phone app's side shows in this build. Hidden in releases until the phone app is out (SPEC-1.0); a Debug
+/// build, or `defaults write com.demishev.claudepult mobilePhones -bool YES`, shows it.
+enum MobileFeature {
+    static var isOn: Bool {
+        #if DEBUG
+        true
+        #else
+        UserDefaults.standard.bool(forKey: "mobilePhones")
+        #endif
+    }
+}
+
+/// The phones paired with this Mac, and pairing a new one (protocol README «Pairing»): the hub and its LAN server run
+/// only while a code is open or a phone is paired.
+@MainActor
+@Observable
+final class MobilePhones {
+    enum Step: Equatable {
+        case idle
+        case starting
+        /// The QR code to show.
+        case showing(url: String, expires: Date)
+        /// A phone asked: its six digits to compare.
+        case waiting(Mobile.PendingPairing)
+        case expired
+        case conflict
+        case paired(String)
+        case failed(String)
+    }
+
+    private(set) var phones: [Mobile.PairingRecord] = []
+    private(set) var step: Step = .idle
+
+    @ObservationIgnored private var hub: MobileHub?
+    @ObservationIgnored private var server: MobileLANServer?
+    @ObservationIgnored private var port: UInt16 = 0
+    @ObservationIgnored private var expiry: Task<Void, Never>?
+    @ObservationIgnored private let store: Mobile.PairingStore
+    @ObservationIgnored private var info: Mobile.HubInfo
+
+    init(store: Mobile.PairingStore = .standard) {
+        self.store = store
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        info = Mobile.HubInfo(name: Host.current().localizedName ?? "Mac", relay: Mobile.relayURL, app: version)
+    }
+
+    /// At launch: phones paired earlier get their server back.
+    func start() {
+        guard MobileFeature.isOn, !store.isEmpty else { return }
+        Task { _ = try? await running() }
+    }
+
+    // MARK: Pairing
+
+    func pairPhone() {
+        step = .starting
+        Task {
+            do {
+                let hub = try await running()
+                let url = try await hub.newCode(lan: Mobile.lanAddresses(port: port))
+                show(url)
+            } catch {
+                step = .failed(Self.describe(error))
+            }
+        }
+    }
+
+    func decide(_ accept: Bool) {
+        guard case .waiting = step, let hub else { return }
+        if !accept { step = .idle }
+        Task { await hub.decide(accept) }
+    }
+
+    /// The sheet closed: the code goes, and the server too if no phone is paired.
+    func cancel() {
+        expiry?.cancel()
+        step = .idle
+        guard let hub else { return }
+        Task {
+            await hub.cancelCode()
+            await stopIfIdle()
+        }
+    }
+
+    func unpair(_ pairing: String) {
+        guard let hub else { return }
+        Task {
+            await hub.unpair(pairing)
+            await stopIfIdle()
+        }
+    }
+
+    // MARK: The hub and the server
+
+    private func running() async throws -> MobileHub {
+        if let hub, server != nil { return hub }
+        let identity = try await Mobile.IdentityStore.load()
+        let hub = self.hub ?? MobileHub(
+            identity: identity, store: store,
+            handler: Mobile.BasicHandler(computer: identity.computer, name: info.name), info: info,
+            events: { [weak self] event in Task { @MainActor in self?.handle(event) } })
+        self.hub = hub
+        phones = await hub.pairings
+        let bonjour = (name: info.name, hubID: identity.device)
+        do {
+            let server = try MobileLANServer(hub: hub, port: Mobile.lanPort, bonjour: bonjour)
+            port = try await server.start()
+            self.server = server
+        } catch {
+            // The usual port is taken: any free one (a phone paired earlier finds it again through Bonjour).
+            let server = try MobileLANServer(hub: hub, port: 0, bonjour: bonjour)
+            port = try await server.start()
+            self.server = server
+        }
+        AppLog.info("Mobile: listening on port \(port)")
+        return hub
+    }
+
+    private func stopIfIdle() async {
+        guard let hub, !(await hub.isNeeded) else { return }
+        server?.stop()
+        server = nil
+        AppLog.info("Mobile: stopped listening")
+    }
+
+    private func show(_ url: String) {
+        let expires = Date().addingTimeInterval(TimeInterval(Mobile.codeLifetime))
+        step = .showing(url: url, expires: expires)
+        expiry?.cancel()
+        expiry = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Mobile.codeLifetime))
+            guard !Task.isCancelled, let self, case .showing = self.step else { return }
+            self.step = .expired
+        }
+    }
+
+    private func handle(_ event: Mobile.HubEvent) {
+        switch event {
+        case .pending(let request?):
+            expiry?.cancel()
+            step = .waiting(request)
+        case .pending(nil):
+            if case .waiting = step { step = .idle }
+        case .conflict:
+            step = .conflict
+        case .paired(let record):
+            step = .paired(record.phone.name)
+            refresh()
+        case .unpaired, .lost:
+            refresh()
+        }
+    }
+
+    private func refresh() {
+        guard let hub else { return }
+        Task { phones = await hub.pairings }
+    }
+
+    private static func describe(_ error: any Error) -> String {
+        if let failure = error as? Mobile.IdentityStore.Failure, failure == .keyUnreadable {
+            return String(localized: "Связка ключей не отдала ключ для телефонов. Откройте «Связку ключей» и разрешите доступ.")
+        }
+        if error is MobileLANServer.Failure {
+            return String(localized: "Не получилось открыть сетевой порт для телефона.")
+        }
+        return String(localized: "Не получилось начать привязку.")
+    }
+}

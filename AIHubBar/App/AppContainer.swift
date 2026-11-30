@@ -56,6 +56,7 @@ final class AppContainer {
     let hub: HubLimitsStore
     let claudeAccounts: ClaudeAccountsStore
     let sessionChanges = SessionChangesStore()
+    let phones = MobilePhones()
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -336,6 +337,7 @@ final class AppContainer {
                 hub.start()
                 claudeAccounts.start()
                 telegramBot.start()
+                phones.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
@@ -511,6 +513,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.hub)
             .environment(app.claudeAccounts)
             .environment(app.sessionChanges)
+            .environment(app.phones)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)

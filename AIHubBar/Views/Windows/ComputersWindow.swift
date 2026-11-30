@@ -6,6 +6,8 @@ import SwiftUI
 struct ComputersWindow: View {
     @Environment(AppSettings.self) private var settings
     @Environment(AppRequests.self) private var requests
+    @Environment(MobilePhones.self) private var phones
+    @State private var pairsPhone = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -16,10 +18,16 @@ struct ComputersWindow: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                if MobileFeature.isOn {
+                    Button("Привязать телефон…") { pairsPhone = true }
+                }
                 Button("Добавить компьютер…", action: openSettings)
             }
             .padding(16)
             Divider()
+            if MobileFeature.isOn, !phones.phones.isEmpty {
+                PhonesSection().padding([.horizontal, .top], 16)
+            }
             if settings.remoteMachines.isEmpty {
                 ContentUnavailableView {
                     Label("Других компьютеров пока нет", systemImage: "desktopcomputer")
@@ -39,6 +47,7 @@ struct ComputersWindow: View {
             }
         }
         .frame(minWidth: 560, minHeight: 420)
+        .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
     }
 
     private func openSettings() {
