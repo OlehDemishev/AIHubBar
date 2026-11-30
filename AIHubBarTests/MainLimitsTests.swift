@@ -37,3 +37,22 @@ struct ThisMacCardTests {
         #expect(ThisMacCard.shortVersion(nil) == nil)
     }
 }
+
+/// Claude's session curve in «Лимиты»: its points in this session, and the pace's projection to the reset.
+struct SessionCurveTests {
+    @Test func curve() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let reset = now.addingTimeInterval(4 * 3600)
+        let history = [
+            UsagePoint(date: now.addingTimeInterval(-3600), session: 4, sessionResetsAt: reset),
+            UsagePoint(date: now.addingTimeInterval(-1800), session: 6, sessionResetsAt: reset),
+            // The previous session: not on this curve.
+            UsagePoint(date: now.addingTimeInterval(-2400), session: 90, sessionResetsAt: reset.addingTimeInterval(-5 * 3600)),
+        ]
+        let curve = MainLimits.sessionCurve(history: history, current: 8, resetsAt: reset, pacePerHour: 4, now: now)
+        #expect(curve.points.map(\.session) == [4, 6, 8])
+        #expect(curve.projected == 24)
+        #expect(MainLimits.sessionCurve(history: history, current: 80, resetsAt: reset, pacePerHour: 10, now: now).projected == 100)
+        #expect(MainLimits.sessionCurve(history: history, current: 8, resetsAt: reset, pacePerHour: nil, now: now).projected == nil)
+    }
+}
