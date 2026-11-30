@@ -489,6 +489,19 @@ struct SkillsSectionView: View {
                 skills.opensOrder = false
                 showsOrder = true
             }
+            if skills.opensCreate {
+                skills.opensCreate = false
+                showsCreate = true
+            }
+        }
+        // The main window's «Создать скилл…» while the section is already shown.
+        .onChange(of: skills.opensCreate) {
+            guard skills.opensCreate else { return }
+            skills.opensCreate = false
+            showsOrder = false
+            showsIndex = false
+            showsJournal = false
+            showsCreate = true
         }
         .task(id: chosen) {
             card = nil

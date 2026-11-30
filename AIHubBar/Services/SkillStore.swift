@@ -40,6 +40,8 @@ final class SkillStore {
     var opensChanges = false
     /// The block asks the section to open on «Порядок» (conflicts, copies, unused, sets).
     var opensOrder = false
+    /// The main window's «Создать скилл…» asks the section to open on «Создать».
+    var opensCreate = false
     /// A project whose skills the Skills section should pick when it opens: «Скиллы для проекта» (name, path).
     var pendingProject: ProjectRef?
     /// What the catalog may install and whom the person trusts (Settings → Скиллы).
@@ -689,6 +691,11 @@ final class SkillStore {
         var sets: [String: Int] = [:]
         /// Claude Code's switched-on skills by what they cost every session, the dearest first.
         var context: [SkillCatalog.ContextCost] = []
+    }
+
+    /// The skills the agents used since a date, the most used first (the main window's «Установлены»).
+    func used(since: Date, limit: Int = 100) async -> [SkillCatalog.Used] {
+        await worker.run { catalog in (try? catalog.mostUsed(since: since, limit: limit)) ?? [] }
     }
 
     func order() async -> Order {

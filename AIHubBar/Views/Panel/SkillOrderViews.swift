@@ -5,11 +5,15 @@ import SwiftUI
 // several folders, skills nobody used, and named sets.
 
 struct SkillOrderView: View {
+    enum Parts { case all, withoutOverlaps, overlaps }
+
     @Environment(SkillStore.self) private var skills
     /// Opens a skill's card.
     var openSkill: (Int) -> Void
     /// Shows the list narrowed to a set.
     var showSet: (String) -> Void
+    /// The main window shows «Похожие» on a tab of its own.
+    var parts: Parts = .all
     @State private var order = SkillStore.Order()
     @State private var confirmsAllUnused = false
     @State private var showsAllContext = false
@@ -19,16 +23,20 @@ struct SkillOrderView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            section("Конфликты имён", hint: "Разные скиллы под одним именем включены для одного агента: он может взять любой из них.", groups: order.conflicts, empty: "Конфликтов нет.") { group in
-                groupView(group, showsVersions: true)
+            if parts != .overlaps {
+                section("Конфликты имён", hint: "Разные скиллы под одним именем включены для одного агента: он может взять любой из них.", groups: order.conflicts, empty: "Конфликтов нет.") { group in
+                    groupView(group, showsVersions: true)
+                }
+                section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates, empty: "Копий нет.") { group in
+                    groupView(group, showsVersions: false)
+                }
+                contextSection
             }
-            section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates, empty: "Копий нет.") { group in
-                groupView(group, showsVersions: false)
+            if parts != .withoutOverlaps { overlapSection }
+            if parts != .overlaps {
+                unusedSection
+                setsSection
             }
-            contextSection
-            overlapSection
-            unusedSection
-            setsSection
             if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary) }
         }
         .task(id: "\(skills.lastUpdated?.timeIntervalSince1970 ?? 0)-\(skills.marksVersion)") { order = await skills.order() }
