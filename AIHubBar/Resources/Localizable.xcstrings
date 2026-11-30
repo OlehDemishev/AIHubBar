@@ -28993,6 +28993,82 @@
         }
       }
     },
+    "Ваши 30 дней по цене API": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your 30 days at API prices"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші 30 днів за ціною API"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine 30 Tage zu API-Preisen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos 30 jours au prix de l’API"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus 30 días al precio de la API"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi 30 giorni al prezzo dell’API"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus 30 dias no preço da API"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje 30 dni po cenie API"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 価格での 30 日分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 가격 기준 30일"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيامك الـ 30 بسعر API"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 hari Anda dengan harga API"
+          }
+        }
+      }
+    },
     "Ввод, $/млн": {
       "localizations": {
         "ar": {
@@ -40398,6 +40474,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виконати одну команду в кількох проєктах — по черзі, зараз або вночі"
+          }
+        }
+      }
+    },
+    "Выпущена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Released"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Випущена"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erschienen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilasciato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lançado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wydany"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "출시"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilis"
           }
         }
       }
@@ -63979,6 +64131,82 @@
         }
       }
     },
+    "Как считали": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it was counted"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як рахували"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So wurde gerechnet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment c’est calculé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se calculó"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come è calcolato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como foi calculado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak liczono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計算方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계산 방법"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف حُسب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara menghitung"
+          }
+        }
+      }
+    },
     "Как часто": {
       "localizations": {
         "ar": {
@@ -83530,6 +83758,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайти джерела…"
+          }
+        }
+      }
+    },
+    "Найти модель или провайдера…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a model or provider…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти модель або провайдера…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell oder Anbieter suchen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un modèle ou un fournisseur…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar modelo o proveedor…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca modello o fornitore…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar modelo ou provedor…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znajdź model lub dostawcę…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルやプロバイダを検索…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 또는 제공자 찾기…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن نموذج أو مزوّد…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari model atau penyedia…"
           }
         }
       }
@@ -123414,6 +123718,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати у Finder"
+          }
+        }
+      }
+    },
+    "Показать все годы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all years"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати всі роки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Jahre zeigen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher toutes les années"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todos los años"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra tutti gli anni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todos os anos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż wszystkie lata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての年を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 연도 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض كل السنوات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan semua tahun"
           }
         }
       }
@@ -193229,6 +193609,82 @@
         }
       }
     },
+    "моделей: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "моделей: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modèles : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelos: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelli: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelos: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modeli: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデル: %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النماذج: %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "model: %lld"
+          }
+        }
+      }
+    },
     "на %lld %% быстрее ровного расхода": {
       "localizations": {
         "ar": {
@@ -202444,6 +202900,82 @@
         }
       }
     },
+    "та же работа, что вы сделали в Claude Code за месяц, по прейскуранту этой модели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the same work you did in Claude Code this month, at this model’s list price"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "та сама робота, що ви зробили в Claude Code за місяць, за прайсом цієї моделі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dieselbe Arbeit wie dein Monat in Claude Code, zum Listenpreis dieses Modells"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le même travail que votre mois dans Claude Code, au tarif de ce modèle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el mismo trabajo que hiciste en Claude Code este mes, a la tarifa de este modelo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lo stesso lavoro del tuo mese in Claude Code, al listino di questo modello"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o mesmo trabalho que você fez no Claude Code no mês, pela tabela deste modelo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ta sama praca, którą wykonałeś w Claude Code w miesiąc, według cennika tego modelu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code で今月行ったのと同じ作業を、このモデルの定価で"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 달 Claude Code에서 한 작업과 같은 양을 이 모델의 정가로"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمل نفسه الذي أنجزته في Claude Code خلال الشهر، بسعر هذا النموذج"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pekerjaan yang sama yang Anda lakukan di Claude Code bulan ini, dengan harga model ini"
+          }
+        }
+      }
+    },
     "тариф": {
       "localizations": {
         "ar": {
@@ -204417,6 +204949,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "хуки.md"
+          }
+        }
+      }
+    },
+    "цены models.dev, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev prices, %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ціни models.dev, %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise von models.dev, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prix models.dev, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "precios de models.dev, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prezzi models.dev, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "preços models.dev, %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ceny models.dev, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev の価格、%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev 가격, %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسعار models.dev، %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "harga models.dev, %@"
           }
         }
       }
@@ -222200,82 +222808,6 @@
         }
       }
     },
-    "История…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "History…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Історія…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlauf …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Historique…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Historial…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cronologia…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Histórico…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Historia…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "履歴…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기록…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "السجل…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riwayat…"
-          }
-        }
-      }
-    },
     "Лимит почти исчерпан": {
       "localizations": {
         "en": {
@@ -222424,82 +222956,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belum ada batas"
-          }
-        }
-      }
-    },
-    "Обновлено %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Updated %@"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оновлено %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualisiert: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mis à jour %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizado %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiornato %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atualizado %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaktualizowano %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更新: %@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "업데이트됨: %@"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم التحديث %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diperbarui %@"
           }
         }
       }
@@ -229046,306 +229502,382 @@
         }
       }
     },
-    "Ваши 30 дней по цене API": {
+    "%": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your 30 days at API prices"
+            "value": "%"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваші 30 днів за ціною API"
+            "value": "%"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine 30 Tage zu API-Preisen"
+            "value": "%"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos 30 jours au prix de l’API"
+            "value": "%"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus 30 días al precio de la API"
+            "value": "%"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I tuoi 30 giorni al prezzo dell’API"
+            "value": "%"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus 30 dias no preço da API"
+            "value": "%"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje 30 dni po cenie API"
+            "value": "%"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "API 価格での 30 日分"
+            "value": "%"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "API 가격 기준 30일"
+            "value": "%"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أيامك الـ 30 بسعر API"
+            "value": "%"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 hari Anda dengan harga API"
+            "value": "%"
           }
         }
       }
     },
-    "Выпущена": {
+    "История": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Released"
+            "value": "History"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Випущена"
+            "value": "Історія"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erschienen"
+            "value": "Verlauf"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sortie"
+            "value": "Historique"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lanzado"
+            "value": "Historial"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rilasciato"
+            "value": "Cronologia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lançado"
+            "value": "Histórico"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wydany"
+            "value": "Historia"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リリース"
+            "value": "履歴"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출시"
+            "value": "기록"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدر"
+            "value": "السجل"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rilis"
+            "value": "Riwayat"
           }
         }
       }
     },
-    "Как считали": {
+    "Кончится в %@ при таком темпе": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How it was counted"
+            "value": "Runs out at %@ at this pace"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Як рахували"
+            "value": "Скінчиться о %@ за такого темпу"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "So wurde gerechnet"
+            "value": "Bei diesem Tempo um %@ aufgebraucht"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment c’est calculé"
+            "value": "Épuisé à %@ à ce rythme"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cómo se calculó"
+            "value": "Se agotará a las %@ a este ritmo"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Come è calcolato"
+            "value": "Finirà alle %@ a questo ritmo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Como foi calculado"
+            "value": "Acaba às %@ neste ritmo"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jak liczono"
+            "value": "Skończy się o %@ w tym tempie"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "計算方法"
+            "value": "このペースでは %@ に尽きます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계산 방법"
+            "value": "이 속도라면 %@에 소진됩니다"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كيف حُسب"
+            "value": "سينفد عند %@ بهذه الوتيرة"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cara menghitung"
+            "value": "Habis pukul %@ dengan laju ini"
           }
         }
       }
     },
-    "Найти модель или провайдера…": {
+    "Найти сервис или лимит…": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find a model or provider…"
+            "value": "Find a service or limit…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знайти модель або провайдера…"
+            "value": "Знайти сервіс або ліміт…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modell oder Anbieter suchen …"
+            "value": "Dienst oder Limit suchen …"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chercher un modèle ou un fournisseur…"
+            "value": "Chercher un service ou une limite…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar modelo o proveedor…"
+            "value": "Buscar servicio o límite…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca modello o fornitore…"
+            "value": "Cerca servizio o limite…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar modelo ou provedor…"
+            "value": "Buscar serviço ou limite…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Znajdź model lub dostawcę…"
+            "value": "Znajdź usługę lub limit…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "モデルやプロバイダを検索…"
+            "value": "サービスや上限を検索…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모델 또는 제공자 찾기…"
+            "value": "서비스 또는 한도 찾기…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابحث عن نموذج أو مزوّد…"
+            "value": "ابحث عن خدمة أو حد…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cari model atau penyedia…"
+            "value": "Cari layanan atau batas…"
+          }
+        }
+      }
+    },
+    "Обновлено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновлено"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaktualizowano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트됨"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحديث"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperbarui"
           }
         }
       }
@@ -229426,306 +229958,534 @@
         }
       }
     },
-    "Показать все годы": {
+    "Подписки и квоты": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show all years"
+            "value": "Subscriptions and quotas"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показати всі роки"
+            "value": "Підписки й квоти"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Jahre zeigen"
+            "value": "Abos und Kontingente"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher toutes les années"
+            "value": "Abonnements et quotas"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar todos los años"
+            "value": "Suscripciones y cuotas"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra tutti gli anni"
+            "value": "Abbonamenti e quote"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar todos os anos"
+            "value": "Assinaturas e cotas"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokaż wszystkie lata"
+            "value": "Subskrypcje i limity"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての年を表示"
+            "value": "サブスクリプションとクォータ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 연도 보기"
+            "value": "구독 및 할당량"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عرض كل السنوات"
+            "value": "الاشتراكات والحصص"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tampilkan semua tahun"
+            "value": "Langganan dan kuota"
           }
         }
       }
     },
-    "моделей: %lld": {
+    "Почти исчерпано": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "models: %lld"
+            "value": "Nearly used up"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "моделей: %lld"
+            "value": "Майже вичерпано"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modelle: %lld"
+            "value": "Fast aufgebraucht"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "modèles : %lld"
+            "value": "Presque épuisé"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "modelos: %lld"
+            "value": "Casi agotado"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "modelli: %lld"
+            "value": "Quasi esaurito"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "modelos: %lld"
+            "value": "Quase no fim"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "modeli: %lld"
+            "value": "Prawie wyczerpane"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "モデル: %lld"
+            "value": "ほぼ上限"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모델: %lld"
+            "value": "거의 소진"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "النماذج: %lld"
+            "value": "أوشك على النفاد"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "model: %lld"
+            "value": "Hampir habis"
           }
         }
       }
     },
-    "та же работа, что вы сделали в Claude Code за месяц, по прейскуранту этой модели": {
+    "Ряд": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "the same work you did in Claude Code this month, at this model’s list price"
+            "value": "Series"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "та сама робота, що ви зробили в Claude Code за місяць, за прайсом цієї моделі"
+            "value": "Ряд"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "dieselbe Arbeit wie dein Monat in Claude Code, zum Listenpreis dieses Modells"
+            "value": "Reihe"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "le même travail que votre mois dans Claude Code, au tarif de ce modèle"
+            "value": "Série"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "el mismo trabajo que hiciste en Claude Code este mes, a la tarifa de este modelo"
+            "value": "Serie"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "lo stesso lavoro del tuo mese in Claude Code, al listino di questo modello"
+            "value": "Serie"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "o mesmo trabalho que você fez no Claude Code no mês, pela tabela deste modelo"
+            "value": "Série"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ta sama praca, którą wykonałeś w Claude Code w miesiąc, według cennika tego modelu"
+            "value": "Seria"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code で今月行ったのと同じ作業を、このモデルの定価で"
+            "value": "系列"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이번 달 Claude Code에서 한 작업과 같은 양을 이 모델의 정가로"
+            "value": "계열"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "العمل نفسه الذي أنجزته في Claude Code خلال الشهر، بسعر هذا النموذج"
+            "value": "السلسلة"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "pekerjaan yang sama yang Anda lakukan di Claude Code bulan ini, dengan harga model ini"
+            "value": "Seri"
           }
         }
       }
     },
-    "цены models.dev, %@": {
+    "Сессия Claude: %lld %%": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "models.dev prices, %@"
+            "value": "Claude session: %lld %%"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "ціни models.dev, %@"
+            "value": "Сесія Claude: %lld %%"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preise von models.dev, %@"
+            "value": "Claude-Sitzung: %lld %%"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "prix models.dev, %@"
+            "value": "Session Claude : %lld %%"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "precios de models.dev, %@"
+            "value": "Sesión de Claude: %lld %%"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "prezzi models.dev, %@"
+            "value": "Sessione Claude: %lld %%"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "preços models.dev, %@"
+            "value": "Sessão do Claude: %lld %%"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ceny models.dev, %@"
+            "value": "Sesja Claude: %lld%%"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "models.dev の価格、%@"
+            "value": "Claude のセッション: %lld%%"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "models.dev 가격, %@"
+            "value": "Claude 세션: %lld%%"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أسعار models.dev، %@"
+            "value": "جلسة Claude: %lld %%"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "harga models.dev, %@"
+            "value": "Sesi Claude: %lld%%"
+          }
+        }
+      }
+    },
+    "Сессия за 5 часов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session over 5 hours"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія за 5 годин"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzung über 5 Stunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session sur 5 heures"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de 5 horas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessione su 5 ore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão de 5 horas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja w ciągu 5 godzin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 時間のセッション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5시간 세션"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة خلال 5 ساعات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi 5 jam"
+          }
+        }
+      }
+    },
+    "Хватит до сброса при таком темпе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lasts until the reset at this pace"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вистачить до скидання за такого темпу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reicht bei diesem Tempo bis zum Reset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tient jusqu’à la réinitialisation à ce rythme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcanza hasta el reinicio a este ritmo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta fino al ripristino a questo ritmo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dura até a redefinição neste ritmo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wystarczy do resetu w tym tempie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このペースならリセットまで持ちます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 속도라면 재설정까지 충분합니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكفي حتى إعادة الضبط بهذه الوتيرة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cukup sampai reset dengan laju ini"
+          }
+        }
+      }
+    },
+    "к сбросу в %@ ≈ %lld %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by the reset at %@ ≈ %lld %%"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до скидання о %@ ≈ %lld %%"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bis zum Reset um %@ ≈ %lld %%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à la réinitialisation à %@ ≈ %lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al reinicio a las %@ ≈ %lld %%"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al ripristino delle %@ ≈ %lld %%"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "na redefinição às %@ ≈ %lld %%"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "do resetu o %@ ≈ %lld%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のリセット時 ≈ %lld%%"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 재설정 시 ≈ %lld%%"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند إعادة الضبط %@ ≈ %lld %%"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "saat reset %@ ≈ %lld%%"
           }
         }
       }
