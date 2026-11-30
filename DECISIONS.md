@@ -2,6 +2,15 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-30 — 1.0: design D replaces the first mock-ups
+
+Oleh: the first mock-ups all looked the same; he wants a modern, «дорогой» design people want to use. Three directions were drawn on the same screen and he chose **D** («D, переделай всё»), a hybrid of a graphite «витрина» and a keyboard-first tool after Raycast's principles (not its look).
+
+- **Layout of every section**: the system sidebar (translucent: the glass of the mock-ups), a search bar across the top with the section's figures and its one main button, a dense list of rows (a state tile, the name, what it does, the computer's tag, a figure, the time), the chosen item on the right, an action bar at the bottom with each action's keys.
+- **Tokens v2** (`docs/design/tokens.json`, `Design`): D's surfaces in both themes, brighter state colours for dark, the main button dark on light and light on dark; the phone takes the same file.
+- **Keyboard first**: ⌘1–⌘5 sections, ⌘K find, ⌘N new task, ⌘↩ / ⌘⌫ answer a request; rows move with ↑ ↓.
+- **Honest data only**: where the mock-up showed an agent's step-by-step feed, the app shows Claude's own plan (its todo list) and «Сейчас» — there is no tool history per session to show.
+
 ## 2026-11-30 — 1.0: «Скиллы» in the main window reuse the panel's views
 
 - **«Установлены» is new, by the mock-up**: the skills the agents ran in 7 days (`SkillStore.used`) with their

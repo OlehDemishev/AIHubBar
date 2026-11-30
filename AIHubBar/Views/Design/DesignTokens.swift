@@ -26,7 +26,7 @@ enum Design {
 
     /// A colour per computer: this Mac is the first, the others follow in their order in Settings.
     static let computers: [ComputerColor] = [
-        .init(name: "indigo", pair: .init(light: "#5E5CE6", dark: "#7D7AFF")),
+        .init(name: "indigo", pair: .init(light: "#5E5CE6", dark: "#8E8AFF")),
         .init(name: "teal", pair: .init(light: "#0F9D9A", dark: "#2EC4C0")),
         .init(name: "pink", pair: .init(light: "#D9366E", dark: "#FF5C8F")),
         .init(name: "purple", pair: .init(light: "#9B51E0", dark: "#BF7BFF")),
@@ -52,8 +52,8 @@ enum Design {
         var tint: Pair {
             switch self {
             case .running: .init(light: "#0062CC", dark: "#4C9BFF")
-            case .waiting: .init(light: "#B35500", dark: "#FF9F45")
-            case .done: .init(light: "#1F7A3A", dark: "#4CC970")
+            case .waiting: .init(light: "#B35500", dark: "#FFB547")
+            case .done: .init(light: "#1F7A3A", dark: "#5BD38A")
             case .ended: .init(light: "#6E6E73", dark: "#98989D")
             case .error: .init(light: "#C4251C", dark: "#FF6961")
             case .stuck: .init(light: "#8A6100", dark: "#E0B341")
@@ -63,9 +63,9 @@ enum Design {
         var chip: Pair {
             switch self {
             case .running: .init(light: "#E3EDFA", dark: "#1C2F48")
-            case .waiting: .init(light: "#FCEBDA", dark: "#43301B")
-            case .done: .init(light: "#E2F2E7", dark: "#1E3A26")
-            case .ended: .init(light: "#EDEDF0", dark: "#2C2C2E")
+            case .waiting: .init(light: "#FCEBDA", dark: "#3D2C12")
+            case .done: .init(light: "#E2F2E7", dark: "#173323")
+            case .ended: .init(light: "#EDEDF0", dark: "#222226")
             case .error: .init(light: "#FDECEB", dark: "#47201E")
             case .stuck: .init(light: "#F6EED5", dark: "#3D3317")
             }
@@ -74,8 +74,8 @@ enum Design {
         var chipText: Pair {
             switch self {
             case .running: .init(light: "#0062CC", dark: "#8DBDFF")
-            case .waiting: .init(light: "#8A4100", dark: "#FFBE80")
-            case .done: .init(light: "#1F7A3A", dark: "#86E0A1")
+            case .waiting: .init(light: "#8A4100", dark: "#FFC266")
+            case .done: .init(light: "#1F7A3A", dark: "#7EE0A6")
             case .ended: .init(light: "#4A4A4F", dark: "#C7C7CC")
             case .error: .init(light: "#A3201A", dark: "#FF9C96")
             case .stuck: .init(light: "#6B4B00", dark: "#F0CE73")
@@ -85,19 +85,28 @@ enum Design {
 
     /// A limit's bar: green up to 50 %, orange up to 80 %, red above — as in the menu bar.
     static func limit(_ percent: Double) -> Pair {
-        if percent <= 50 { return .init(light: "#1F7A3A", dark: "#4CC970") }
-        if percent <= 80 { return .init(light: "#B35500", dark: "#FF9F45") }
+        if percent <= 50 { return .init(light: "#1F7A3A", dark: "#5BD38A") }
+        if percent <= 80 { return .init(light: "#B35500", dark: "#FFB547") }
         return .init(light: "#C4251C", dark: "#FF6961")
     }
 
+    /// Variant D (chosen 2026-11-30): graphite and glass in the dark, the same layout in light.
     enum Base {
-        static let background = Pair(light: "#F5F5F7", dark: "#1C1C1E")
-        static let sidebar = Pair(light: "#ECECEE", dark: "#232325")
-        static let card = Pair(light: "#FFFFFF", dark: "#2C2C2E")
-        static let text = Pair(light: "#1D1D1F", dark: "#F5F5F7")
-        static let secondary = Pair(light: "#6E6E73", dark: "#A1A1A6")
-        static let separator = Pair(light: "#D2D2D7", dark: "#3A3A3C")
-        static let action = Pair(light: "#0062CC", dark: "#3E8BFF")
+        /// Behind everything: the window itself.
+        static let window = Pair(light: "#F5F5F7", dark: "#0B0B0D")
+        /// A section's own background.
+        static let background = Pair(light: "#FAFAFB", dark: "#111114")
+        static let sidebar = Pair(light: "#ECECEE", dark: "#16161A")
+        static let card = Pair(light: "#FFFFFF", dark: "#18181C")
+        /// The chosen row.
+        static let selected = Pair(light: "#EBEBEE", dark: "#222226")
+        static let text = Pair(light: "#1D1D1F", dark: "#ECECEE")
+        static let secondary = Pair(light: "#6E6E73", dark: "#9C9CA5")
+        static let separator = Pair(light: "#E4E4E7", dark: "#242428")
+        static let action = Pair(light: "#0062CC", dark: "#4C9BFF")
+        /// The one main button: dark on light, light on dark.
+        static let primary = Pair(light: "#1D1D1F", dark: "#F2F2F4")
+        static let onPrimary = Pair(light: "#FFFFFF", dark: "#111114")
     }
 
     enum Radius {
