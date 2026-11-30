@@ -349,6 +349,12 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .start-project .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .changed-file:disabled { cursor: default; opacity: 1; color: inherit; }
 .fetch-state { font-size: 12px; padding-left: 14px; }
+.qp-needs { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.qp-need { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.qp-need code { font-size: 12px; }
+.qp-needs .warning { color: #c77700; font-size: 12px; }
+.qp-need-failure { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 6em; overflow: auto; user-select: text; }
+@media (prefers-color-scheme: dark) { .qp-needs .warning { color: #ff9f0a; } }
 .fetch-state.warning, .tidy-ask .warning { color: #c77700; }
 @media (prefers-color-scheme: dark) { .fetch-state.warning, .tidy-ask .warning { color: #ff9f0a; } }
 .session .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
