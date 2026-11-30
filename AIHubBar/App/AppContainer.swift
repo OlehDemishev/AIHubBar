@@ -338,8 +338,8 @@ final class AppContainer {
                 claudeAccounts.start()
                 telegramBot.start()
                 phones.appState = MobileAppState(
-                    sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store, launcher: launcher,
-                    services: services)
+                    settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
+                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
                 phones.start()
                 weeklySummary.start()
                 keepAwake.start()
