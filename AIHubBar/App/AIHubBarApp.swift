@@ -245,7 +245,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var openFile: ((URL) -> Void)?
     @MainActor static var openLink: ((URL) -> Void)?
     @MainActor static var willTerminate: (() -> Void)?
-    /// A click on the Dock icon (shown while the main window is open): the main window again.
+    /// A click on the Dock icon, or AI Hub Bar opened again from Finder, Spotlight or Launchpad while it runs: the main
+    /// window.
     @MainActor static var reopen: (() -> Void)?
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

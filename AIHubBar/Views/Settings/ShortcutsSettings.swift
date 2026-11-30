@@ -18,6 +18,12 @@ struct ShortcutsSettings: View {
                     ForEach(OpenPanelHotKey.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .onChange(of: settings.openPanelHotKey) { GlobalHotKey.registerOpenPanel(settings.openPanelHotKey) }
+                if MainWindowFeature.isOn {
+                    Picker("Открывать пульт", systemImage: "macwindow", selection: $settings.mainWindowHotKey) {
+                        ForEach(MainWindowHotKey.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: settings.mainWindowHotKey) { GlobalHotKey.registerMainWindow(settings.mainWindowHotKey) }
+                }
                 if modes.isOn(.quickPrompt) {
                     Picker("Быстрый запрос", systemImage: "text.bubble", selection: $settings.quickPrompt.hotKey) {
                         ForEach(QuickPromptHotKey.allCases, id: \.self) { Text($0.title).tag($0) }

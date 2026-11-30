@@ -115,6 +115,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
              String(localized: "Журнал"), String(localized: "Обновления"),
              String(localized: "Обратная связь"), String(localized: "Сообщить о проблеме…"), String(localized: "Предложить идею…"),
              String(localized: "Бета-версии")]
+                + (MainWindowFeature.isOn ? [String(localized: "Значок в Dock"), String(localized: "Пульт")] : [])
         case .modes:
             [String(localized: "Проекты"), String(localized: "Общие команды")]
         case .show:
@@ -129,6 +130,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
             MenuBarElement.Kind.allCases.map(\.title)
         case .shortcuts:
             [String(localized: "Сочетание клавиш"), String(localized: "Открывать поиск с клавиатуры"), String(localized: "Быстрый запрос")]
+                + (MainWindowFeature.isOn ? [String(localized: "Открывать пульт")] : [])
         case let .service(service):
             service.agents.map(\.title) + service.providers.map(\.title) + service.hubSources.map(\.title)
                 + (service == .claude ? [String(localized: "Путь к claude"), String(localized: "Свои промпты"),

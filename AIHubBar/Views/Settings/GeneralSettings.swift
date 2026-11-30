@@ -29,6 +29,19 @@ struct GeneralSettings: View {
                 LanguagePicker()
             }
 
+            if MainWindowFeature.isOn {
+                Section {
+                    Picker("Значок в Dock", systemImage: "dock.rectangle", selection: $settings.dockIcon) {
+                        ForEach(DockIcon.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: settings.dockIcon) { DockPresence.update() }
+                } header: {
+                    Text("Пульт")
+                } footer: {
+                    Footnote(text: String(localized: "Пульт — большое окно AI Hub Bar. Открывается кнопкой в панели, двойным щелчком по AI Hub Bar в «Программах», через Spotlight или Launchpad, щелчком по значку в Dock и своей клавишей на вкладке «Клавиши»."))
+                }
+            }
+
             Section {
                 IconRow("Уведомления", systemImage: "bell") {
                     HStack(spacing: 8) {

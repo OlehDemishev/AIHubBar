@@ -197,6 +197,16 @@ final class AppSettings {
         didSet { defaults.set(openPanelHotKey.rawValue, forKey: Keys.openPanelHotKey) }
     }
 
+    /// The key that opens the main window (1.0).
+    var mainWindowHotKey: MainWindowHotKey {
+        didSet { defaults.set(mainWindowHotKey.rawValue, forKey: Keys.mainWindowHotKey) }
+    }
+
+    /// When the app shows in the Dock (1.0): while the main window is open, or always.
+    var dockIcon: DockIcon {
+        didSet { defaults.set(dockIcon.rawValue, forKey: Keys.dockIcon) }
+    }
+
     /// Notify when a pull request's CI fails or recovers, or the PR closes (`PullRequestAlerts`).
     var pullRequestAlerts: Bool {
         didSet { defaults.set(pullRequestAlerts, forKey: Keys.pullRequestAlerts) }
@@ -408,6 +418,8 @@ final class AppSettings {
         nightStartHour = defaults.int(Keys.nightStartHour, default: 1)
         panelHotKey = defaults.value(PanelHotKey.self, forKey: Keys.panelHotKey) ?? .controlOptionC
         openPanelHotKey = defaults.value(OpenPanelHotKey.self, forKey: Keys.openPanelHotKey) ?? .controlOptionB
+        mainWindowHotKey = defaults.value(MainWindowHotKey.self, forKey: Keys.mainWindowHotKey) ?? .off
+        dockIcon = defaults.value(DockIcon.self, forKey: Keys.dockIcon) ?? .whileOpen
         pullRequestAlertsToTelegram = defaults.bool(forKey: Keys.pullRequestAlertsToTelegram)
         telegramApprovalsChatID = defaults.string(forKey: Keys.telegramApprovalsChatID) ?? ""
         clipboardExcludedApps = defaults.stringArray(forKey: Keys.clipboardExcludedApps) ?? ClipboardPolicy.defaultExcludedApps
@@ -487,6 +499,8 @@ final class AppSettings {
         static let pullRequestAlerts = "pullRequestAlerts"
         static let panelHotKey = "panelHotKey"
         static let openPanelHotKey = "openPanelHotKey"
+        static let mainWindowHotKey = "mainWindowHotKey"
+        static let dockIcon = "dockIcon"
         static let nightStartHour = "nightStartHour"
         static let pullRequestAlertsToTelegram = "pullRequestAlertsToTelegram"
         static let telegramApprovalsChatID = "telegramApprovalsChatID"

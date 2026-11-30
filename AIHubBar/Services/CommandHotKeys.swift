@@ -194,6 +194,9 @@ final class CommandHotKeys {
         if settings.openPanelHotKey != .off {
             keys[KeyCombo(keyCode: settings.openPanelHotKey.keyCode, modifiers: settings.openPanelHotKey.modifiers)] = String(localized: "панель AI Hub Bar")
         }
+        if MainWindowFeature.isOn, settings.mainWindowHotKey != .off {
+            keys[KeyCombo(keyCode: settings.mainWindowHotKey.keyCode, modifiers: settings.mainWindowHotKey.modifiers)] = String(localized: "пульт AI Hub Bar")
+        }
         if settings.notch.hotKeys {
             let modifiers = UInt32(controlKey | optionKey)
             keys[KeyCombo(keyCode: UInt32(kVK_ANSI_Y), modifiers: modifiers)] = String(localized: "остров — разрешить запрос")
