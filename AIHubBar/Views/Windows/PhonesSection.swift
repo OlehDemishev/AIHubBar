@@ -23,8 +23,8 @@ struct PhonesSection: View {
                             Text("Привязан \(Date(timeIntervalSince1970: TimeInterval(phone.paired)).formatted(date: .abbreviated, time: .shortened))")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
-                            if phones.relayTaken.contains(phone.pairing) {
-                                Text(PhoneRelayNote.taken).font(.callout).foregroundStyle(.orange)
+                            if let note = phones.relayNote(for: phone.pairing) {
+                                Text(verbatim: note).font(.callout).foregroundStyle(.orange)
                             }
                         }
                         Spacer()
@@ -48,13 +48,6 @@ struct PhonesSection: View {
                 Text("Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова.")
             }
         }
-    }
-}
-
-/// What the relay said about a pairing, for the phone's row.
-enum PhoneRelayNote {
-    static var taken: String {
-        String(localized: "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до Mac. Привяжите телефон заново.")
     }
 }
 
