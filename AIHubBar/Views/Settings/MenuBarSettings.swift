@@ -91,7 +91,7 @@ struct MenuBarSettings: View {
         let width = MenuBarRenderer.width(config, data)
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Предпросмотр", systemImage: "eye").font(.headline)
+                Label("Предпросмотр", systemImage: "eye").scaledFont(.headline)
                 Spacer()
                 Picker("", selection: $sample) {
                     Text("Пример со всем").tag(true)
@@ -114,17 +114,17 @@ struct MenuBarSettings: View {
             .background(RoundedRectangle(cornerRadius: 9).fill(.quaternary))
             if island.takesMenuBarSummary {
                 Text("Лимиты и сессии сейчас в острове: в строке меню остаются значок и красная точка проектов.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             }
             if width > MenuBarRenderer.wideWidth {
                 Label("Строка широкая (\(Int(width)) pt): на MacBook с вырезом её может закрыть вырез или скрыть система.",
                       systemImage: "exclamationmark.triangle")
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.orange)
             } else if !sample {
                 Text("Так строка выглядит сейчас. Пустые элементы (0, нет данных) не показываются, их разделители тоже.")
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.secondary)
             }
         }
@@ -241,7 +241,7 @@ struct MenuBarSettings: View {
             let element = modes.menuBar.element(kind)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Label(element.kind.title, systemImage: element.kind.symbol).font(.headline)
+                    Label(element.kind.title, systemImage: element.kind.symbol).scaledFont(.headline)
                     Spacer()
                     moveButtons()
                     Button("Убрать") {
@@ -260,7 +260,7 @@ struct MenuBarSettings: View {
                         DividerGlyph(style: divider.style)
                         Text(divider.style.title)
                     }
-                    .font(.headline)
+                    .scaledFont(.headline)
                     Spacer()
                     Picker("", selection: Binding(
                         get: { divider.style },

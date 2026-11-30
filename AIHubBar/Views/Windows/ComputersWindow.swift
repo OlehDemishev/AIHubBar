@@ -15,7 +15,7 @@ struct ComputersWindow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Компьютеры").font(.title2.weight(.semibold))
+                    Text("Компьютеры").scaledFont(.title2, weight: .semibold)
                     Text("Другие Mac и серверы, куда этот Mac входит по SSH: их сессии, фоновые задачи и проекты.")
                         .foregroundStyle(.secondary)
                 }
@@ -107,7 +107,7 @@ private struct ComputerCard: View {
                 actions(place)
                 if let bringNote {
                     Text(verbatim: bringNote.text)
-                        .font(.callout)
+                        .scaledFont(.callout)
                         .foregroundStyle(bringNote.failed ? .red : .secondary)
                         .textSelection(.enabled)
                 }
@@ -119,14 +119,14 @@ private struct ComputerCard: View {
                                     Text(verbatim: project.name).fontWeight(.medium)
                                     Text(verbatim: PathText.tilde(project.path)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                                 }
-                                .font(.callout)
+                                .scaledFont(.callout)
                             }
                         }
                         .padding(.top, 4)
                     }
                 }
                 if !runs.isEmpty {
-                    Text("Фоновые задачи").font(.callout.weight(.medium)).padding(.top, 2)
+                    Text("Фоновые задачи").scaledFont(.callout, weight: .medium).padding(.top, 2)
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(showsAllRuns ? runs : Array(runs.prefix(Self.shownRuns))) {
                             RemoteRunRow(run: $0, machineID: machine.id, computer: title, color: color, inCard: true)
@@ -140,7 +140,7 @@ private struct ComputerCard: View {
                 }
             } else if case let .offline(reason)? = link {
                 Text(verbatim: reason)
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                 Button("Подключиться снова") { remote.reconnect(machine) }
@@ -189,16 +189,16 @@ private struct ComputerCard: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .help(String(localized: "Цвет компьютера в панели"))
-            Text(verbatim: title).font(.headline)
+            Text(verbatim: title).scaledFont(.headline)
             Text(verbatim: machine.host).foregroundStyle(.secondary).lineLimit(1)
             Spacer()
             let running = runs.filter { $0.state == .running }.count
             if running > 0 {
-                Label("в фоне: \(running)", systemImage: "moon.zzz.fill").font(.callout).foregroundStyle(.secondary)
+                Label("в фоне: \(running)", systemImage: "moon.zzz.fill").scaledFont(.callout).foregroundStyle(.secondary)
             }
             if let link {
                 Text(link.title)
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(link == .connected ? .green : link == .connecting ? .secondary : .orange)
             }
         }
@@ -217,7 +217,7 @@ private struct ComputerCard: View {
                 }
             }
         }
-        .font(.callout)
+        .scaledFont(.callout)
     }
 
     private func mark(_ name: String, _ present: Bool) -> some View {
@@ -293,10 +293,10 @@ struct ThisMacCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "desktopcomputer").font(.title3).foregroundStyle(Design.computer(0))
+                Image(systemName: "desktopcomputer").scaledFont(.title3).foregroundStyle(Design.computer(0))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: Host.current().localizedName ?? "Mac").font(.headline)
-                    Text("этот Mac · главный").font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: Host.current().localizedName ?? "Mac").scaledFont(.headline)
+                    Text("этот Mac · главный").scaledFont(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 StateChip(state: .done, title: String(localized: "на связи"))
@@ -305,7 +305,7 @@ struct ThisMacCard: View {
                 HStack(spacing: 6) {
                     ForEach(agents, id: \.self) { agent in
                         Text(verbatim: agent)
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(RoundedRectangle(cornerRadius: Design.Radius.small).fill(Color.primary.opacity(0.06)))
@@ -335,8 +335,8 @@ struct ThisMacCard: View {
 
     private func stat(_ value: Int, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(verbatim: "\(value)").font(.title3.weight(.semibold))
-            Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
+            Text(verbatim: "\(value)").scaledFont(.title3, weight: .semibold)
+            Text(verbatim: title).scaledFont(.caption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)

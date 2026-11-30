@@ -89,7 +89,7 @@ struct MainLimitsView: View {
                                 .padding(.top, 60)
                         }
                         Text("Цвет полосы: зелёный до 50 %, оранжевый до 80 %, красный выше — как в строке меню и на телефоне.")
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .foregroundStyle(.secondary)
                     }
                     .padding(16)
@@ -102,9 +102,9 @@ struct MainLimitsView: View {
     private func header(now: Date) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Лимиты").font(.title2.weight(.semibold))
+                Text("Лимиты").scaledFont(.title2, weight: .semibold)
                 if let fetched = usage.snapshot?.fetchedAt {
-                    Text("Обновлено \(RelativeTime.ago(fetched, now: now))").font(.caption).foregroundStyle(.secondary)
+                    Text("Обновлено \(RelativeTime.ago(fetched, now: now))").scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -140,7 +140,7 @@ struct MainLimitsView: View {
                     let reset = UsageText.resetText(warning.line.resetsAt, now: now) ?? ""
                     Text(verbatim: "\(warning.service) · \(warning.line.title) — \(Int((warning.line.percent ?? 0).rounded())) %"
                         + (reset.isEmpty ? "" : ", \(reset)"))
-                        .font(.callout)
+                        .scaledFont(.callout)
                 }
             }
             Spacer()
@@ -157,7 +157,7 @@ private struct ServiceLimitsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(verbatim: service.title).font(.headline)
+            Text(verbatim: service.title).scaledFont(.headline)
             ForEach(service.lines) { line in
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
@@ -184,12 +184,12 @@ private struct ServiceLimitsCard: View {
                     }
                     let notes = notes(line)
                     if !notes.isEmpty {
-                        Text(verbatim: notes).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: notes).scaledFont(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
             if let error = service.error {
-                Text(verbatim: error).font(.caption).foregroundStyle(Design.State.error.tint.color)
+                Text(verbatim: error).scaledFont(.caption).foregroundStyle(Design.State.error.tint.color)
             }
         }
         .padding(16)

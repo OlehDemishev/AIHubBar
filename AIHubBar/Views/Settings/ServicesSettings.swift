@@ -283,7 +283,7 @@ private struct AgentStatesSection: View {
                 }
             }
             if let message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
             }
         } header: {
             Text(header)
@@ -336,7 +336,7 @@ private struct AntigravityQuotaSection: View {
                 }
             }
             if let message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
             }
         } header: {
             Text("Квота Antigravity")
@@ -484,11 +484,11 @@ private struct AgentRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(kind.title)
                 Text(info == nil ? kind.install : String(localized: "Вход: \(kind.login)"))
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                 if let note = kind.note {
-                    Text(note).font(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
+                    Text(note).scaledFont(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -555,12 +555,12 @@ private struct ProviderRow: View {
                     }
                     .frame(maxWidth: 260)
                 } else if let model = settings.aiServices.model(provider) {
-                    Text(model).font(.caption).foregroundStyle(.secondary)
+                    Text(model).scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
             .controlSize(.small)
             if let error {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(error).scaledFont(.caption).foregroundStyle(.red)
             }
         }
         .padding(.vertical, 2)
@@ -572,9 +572,9 @@ private struct ProviderRow: View {
         } else if let check = services.checks[provider] {
             Label(check.text, systemImage: check.isOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .foregroundStyle(check.isOK ? .green : .orange)
-                .font(.caption)
+                .scaledFont(.caption)
         } else if services.hasKey.contains(provider) {
-            Text("ключ сохранён").font(.caption).foregroundStyle(.secondary)
+            Text("ключ сохранён").scaledFont(.caption).foregroundStyle(.secondary)
         }
     }
 

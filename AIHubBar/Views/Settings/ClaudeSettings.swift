@@ -108,7 +108,7 @@ private struct ClaudeAccountsSection: View {
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 140)
                     Text(account.configDir)
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)

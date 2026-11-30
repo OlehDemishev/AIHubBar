@@ -67,7 +67,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .general: String(localized: "Запуск, уведомления, Telegram и обновления")
         case .modes: String(localized: "Наборы проектов, модулей и команд")
         case .show: String(localized: "Блоки панели, строка меню и их порядок")
-        case .appearance: String(localized: "Тема, фон и размер текста панели")
+        case .appearance: String(localized: "Тема, фон и масштаб интерфейса")
         case .menuBar: String(localized: "Что показывать рядом со значком")
         case .shortcuts: String(localized: "Все сочетания клавиш в одном месте")
         case let .module(kind): kind.summary
@@ -124,7 +124,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case let .module(kind):
             kind.keywords + NotificationKind.of(kind).map(\.title)
         case .appearance:
-            [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Размер текста"),
+            [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Масштаб интерфейса"),
              String(localized: "Ширина"), String(localized: "Плотность строк")]
         case .menuBar:
             MenuBarElement.Kind.allCases.map(\.title)
@@ -175,7 +175,7 @@ struct PaneRow: View {
                 PaneIcon(pane: pane, size: 22)
             }
             Text(allServices ? String(localized: "Сервисы AI") : pane.title)
-                .font(.system(size: 13.5))
+                .scaledFont(size: 13.5)
             if let isSetUp {
                 Spacer(minLength: 4)
                 Circle()
@@ -209,7 +209,7 @@ struct PaneHeader: View {
                 Button(action: back) {
                     Label(String(localized: "Назад: \(parent.title)"), systemImage: "chevron.backward")
                         .labelStyle(.iconOnly)
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(size: 14, weight: .semibold)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(Color.secondary.opacity(0.12)))
                         .contentShape(Circle())
@@ -221,9 +221,9 @@ struct PaneHeader: View {
             }
             PaneIcon(pane: pane, size: 46)
             VStack(alignment: .leading, spacing: 3) {
-                Text(pane.title).font(.system(size: 20, weight: .semibold))
+                Text(pane.title).scaledFont(size: 20, weight: .semibold)
                 Text(pane.subtitle)
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)

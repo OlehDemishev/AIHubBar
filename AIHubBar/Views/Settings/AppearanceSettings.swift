@@ -19,7 +19,7 @@ struct AppearanceSettings: View {
                 if let backgroundNote {
                     Footnote(text: backgroundNote)
                 }
-                Picker("Размер текста", systemImage: "textformat.size", selection: $settings.panelTextSize) {
+                Picker("Масштаб интерфейса", systemImage: "textformat.size", selection: $settings.panelTextSize) {
                     ForEach(PanelTextSize.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Ширина", systemImage: "arrow.left.and.right", selection: $settings.panelWidth) {
@@ -34,6 +34,7 @@ struct AppearanceSettings: View {
 
             Section {
             } footer: {
+                Footnote(text: String(localized: "Масштаб — для всего AI Hub Bar: панели, пульта, «Новой задачи» и Настроек; меняется сразу."))
                 Footnote(text: String(localized: "Какие блоки показывать и в каком порядке — на странице «Что показывать»."))
             }
 

@@ -48,16 +48,16 @@ struct HubSourceRow: View {
                 ))
                 Spacer()
                 Text(hub.statusText(source))
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.orange)
             }
             Text("Нужно: \(source.requirement)")
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
             if source.keychainAccount != nil {
                 HStack {
                     if hub.savedKeys.contains(source) {
-                        Text("Ключ сохранён").font(.caption)
+                        Text("Ключ сохранён").scaledFont(.caption)
                         Spacer()
                         ConfirmedButton(title: "Удалить ключ", message: source.title) {
                             Task { await hub.deleteKey(for: source) }
@@ -90,7 +90,7 @@ struct HubSourceRow: View {
                     .help("Токен берётся из базы настроек Cursor только для запроса расхода и нигде не сохраняется")
             }
             if let error {
-                Text(error).font(.caption).foregroundStyle(.orange)
+                Text(error).scaledFont(.caption).foregroundStyle(.orange)
             }
         }
         .padding(.vertical, 2)

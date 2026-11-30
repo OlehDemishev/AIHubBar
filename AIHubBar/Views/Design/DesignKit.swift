@@ -7,12 +7,13 @@ import SwiftUI
 /// A key as the action bar and the hints show it: «⌘», «↩».
 struct KeyCap: View {
     let key: String
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         Text(verbatim: key)
-            .font(.system(size: 11, weight: .medium))
+            .scaledFont(size: 11, weight: .medium)
             .foregroundStyle(Design.Base.secondary.color)
-            .frame(minWidth: 18, minHeight: 20)
+            .frame(minWidth: 18 * scale, minHeight: 20 * scale)
             .padding(.horizontal, 4)
             .background(RoundedRectangle(cornerRadius: 5).fill(Design.Base.text.color.opacity(0.07)))
             .accessibilityHidden(true)
@@ -35,9 +36,11 @@ struct GlassTile: View {
     let bottom: Color
     var glyph: Color = .white
     var size: CGFloat = 26
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+        let size = size * scale
+        return RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
             .fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
             .overlay(alignment: .top) {
                 // Light catching the top edge.
@@ -71,21 +74,22 @@ struct SectionSearchBar<Trailing: View>: View {
     @Binding var text: String
     var focus: FocusState<Bool>.Binding
     @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
+                .scaledFont(size: 15, weight: .medium)
                 .foregroundStyle(Design.Base.secondary.color)
                 .accessibilityHidden(true)
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
-                .font(.system(size: 16))
+                .scaledFont(size: 16)
                 .focused(focus)
             trailing()
         }
         .padding(.horizontal, 18)
-        .frame(height: 58)
+        .frame(height: 58 * scale)
         .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
     }
 }
@@ -101,7 +105,7 @@ struct BarStat: View {
             Text(title).foregroundStyle(Design.Base.secondary.color)
             Text(verbatim: value).fontWeight(.semibold).foregroundStyle(tint ?? Design.Base.text.color).monospacedDigit()
         }
-        .font(.system(size: 12))
+        .scaledFont(size: 12)
     }
 }
 
@@ -110,6 +114,7 @@ struct PrimaryBarButton: View {
     let title: LocalizedStringKey
     let keys: [String]
     let action: () -> Void
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         Button(action: action) {
@@ -118,16 +123,16 @@ struct PrimaryBarButton: View {
                 HStack(spacing: 2) {
                     ForEach(keys, id: \.self) { key in
                         Text(verbatim: key)
-                            .font(.system(size: 11, weight: .medium))
+                            .scaledFont(size: 11, weight: .medium)
                             .foregroundStyle(Design.Base.onPrimary.color.opacity(0.6))
                     }
                 }
                 .accessibilityHidden(true)
             }
-            .font(.system(size: 13))
+            .scaledFont(size: 13)
             .foregroundStyle(Design.Base.onPrimary.color)
             .padding(.horizontal, 12)
-            .frame(height: 30)
+            .frame(height: 30 * scale)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Design.Base.primary.color))
             .contentShape(Rectangle())
         }
@@ -150,7 +155,7 @@ struct ListSectionTitle: View {
 
     var body: some View {
         Text(verbatim: title)
-            .font(.system(size: 11.5, weight: .semibold))
+            .scaledFont(size: 11.5, weight: .semibold)
             .foregroundStyle(Design.Base.secondary.color)
             .padding(.horizontal, 12)
             .padding(.top, 14)
@@ -164,11 +169,12 @@ struct ListRowFrame<Content: View>: View {
     let isSelected: Bool
     var height: CGFloat = 46
     @ViewBuilder var content: () -> Content
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         HStack(spacing: 12) { content() }
             .padding(.horizontal, 12)
-            .frame(minHeight: height)
+            .frame(minHeight: height * scale)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Design.Base.selected.color)
@@ -185,7 +191,7 @@ struct ComputerTag: View {
 
     var body: some View {
         Text(verbatim: name)
-            .font(.system(size: 11.5, weight: .medium))
+            .scaledFont(size: 11.5, weight: .medium)
             .foregroundStyle(Design.computer(colorIndex))
             .lineLimit(1)
             .truncationMode(.tail)
@@ -212,11 +218,12 @@ struct BarAction: Identifiable {
 struct ActionBar: View {
     let note: String
     let actions: [BarAction]
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         HStack(spacing: 14) {
             Text(verbatim: note)
-                .font(.system(size: 12.5))
+                .scaledFont(size: 12.5)
                 .foregroundStyle(Design.Base.secondary.color)
                 .lineLimit(1)
             Spacer(minLength: 8)
@@ -228,7 +235,7 @@ struct ActionBar: View {
                             .foregroundStyle(action.isDestructive ? Design.State.error.tint.color : Design.Base.text.color)
                         if !action.keys.isEmpty { KeyCaps(keys: action.keys) }
                     }
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScale())
@@ -236,7 +243,7 @@ struct ActionBar: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 44)
+        .frame(height: 44 * scale)
         .background(Design.Base.text.color.opacity(0.02))
         .overlay(alignment: .top) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
     }
@@ -249,7 +256,7 @@ struct DetailTile<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).tracking(0.6)
+            Text(title).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
                 .foregroundStyle(Design.Base.secondary.color)
             content()
         }

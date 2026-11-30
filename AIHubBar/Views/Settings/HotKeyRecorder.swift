@@ -14,7 +14,7 @@ struct HotKeyRecorder: View {
             buttons
             if needsModifier {
                 Text("Нужна ⌘, ⌃ или ⌥ — или одна клавиша F1–F20.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.orange)
             }
         }
