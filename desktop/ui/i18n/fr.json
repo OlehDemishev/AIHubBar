@@ -10,6 +10,7 @@
  "%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V": "%@ ouvert dans Terminal — la tâche est copiée, collez-la avec Ctrl+V",
  "%@ просит разрешение": "%@ demande une autorisation",
  "%@ снова доступна": "%@ est à nouveau disponible",
+ "%@ токенов": "%@ jetons",
  "%@ — появился позже": "%@ — apparu plus tard",
  "%@/с": "%@/s",
  "%@: $ за 1 млн токенов (вход / выход)": "%@ : $ par million de jetons (entrée / sortie)",
@@ -502,6 +503,9 @@
  "Оставить этот вариант?": "Garder cette version ?",
  "Осталось %lld %%. Подключите зарядку.": "Il reste %lld %%. Branchez le chargeur.",
  "Остановить": "Arrêter",
+ "Остановить все": "Tout arrêter",
+ "Остановить все фоновые задачи": "Arrêter toutes les tâches en arrière-plan",
+ "Остановить все?": "Tout arrêter ?",
  "Остановить процесс": "Arrêter le processus",
  "Остановить?": "Arrêter ?",
  "Ответ в неизвестном формате": "La réponse a un format inconnu",
@@ -725,6 +729,7 @@
  "Система сообщает о критической нехватке памяти. Закройте лишние приложения.": "Le système signale un manque critique de mémoire. Fermez les apps inutiles.",
  "Скиллы": "Skills",
  "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.": "Ce qui reste de la session de 5 heures et de la semaine de l’abonnement Claude — et des limites des autres IA.",
+ "Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.": "Combien de jetons la tâche a utilisés et ce que le même volume coûte via l’API. Avec un abonnement, rien n’est facturé par tâche.",
  "Сколько хранить": "Durée de conservation",
  "Скопированные файлы": "Fichiers copiés",
  "Скопированный текст": "Texte copié",
@@ -1057,5 +1062,6 @@
  "черновик": "brouillon",
  "читает": "lit",
  "… и ещё %lld": "… et %lld de plus",
+ "≈ %@ по ценам API": "≈ %@ aux prix de l’API",
  "≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.": "≈ %lld %% : Claude va bientôt compacter l’historique. Pour une grosse tâche, mieux vaut ouvrir une nouvelle session avec un court résumé."
 }

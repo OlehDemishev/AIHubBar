@@ -72,7 +72,10 @@
       </details>
     </section>
     <section class="card sessions">
-      <h2 data-t="Сессии Claude Code"></h2>
+      <div class="sessions-head">
+        <h2 data-t="Сессии Claude Code"></h2>
+        <button class="small stop-all" id="stop-all" data-t-title="Остановить все фоновые задачи" hidden></button>
+      </div>
       <div id="session-rows"></div>
       <details id="resumable" hidden>
         <summary class="secondary" data-t="Недавно завершённые"></summary>
@@ -586,6 +589,8 @@
         showSessions();
       }));
       if (run.pullRequest) line.append(button("PR", () => invoke("open_link", { url: run.pullRequest })));
+      // What a finished task used, at API prices: on a subscription nothing is charged for it.
+      if (run.usage) line.append(Object.assign(element("span", "secondary run-usage", run.usage), { title: t("Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.") }));
       if (run.changes) line.append(Object.assign(button(t("Что изменилось"), () => invoke("open_versions", { path: run.changes[0], before: run.changes[1] })), { title: t("Тексты проекта до этой задачи и сейчас") }));
       const parts = [line];
       if (runErrors.has(run.id)) parts.push(element("div", "error", runErrors.get(run.id)));
@@ -607,8 +612,27 @@
     }
 
     // Sessions, as the Mac panel lists them: state, project, what it waits for or does, the task list's progress.
+    // «Остановить все»: from two running background tasks on; the first click asks, the second stops them all.
+    let confirmStopAll = false;
+    function showStopAll(running) {
+      const button = document.getElementById("stop-all");
+      button.hidden = running < 2;
+      button.textContent = confirmStopAll ? t("Остановить все?") : t("Остановить все");
+      button.onclick = () => {
+        if (confirmStopAll) {
+          confirmStopAll = false;
+          invoke("stop_all_runs").finally(showSessions);
+        } else {
+          confirmStopAll = true;
+          setTimeout(() => { confirmStopAll = false; showSessions(); }, 4000);
+        }
+        showStopAll(running);
+      };
+    }
+
     async function showSessions() {
       const view = await invoke("sessions_view");
+      showStopAll(view.runningRuns);
       const rows = document.getElementById("session-rows");
       (window.searchData ??= {}).sessions = view.rows.map((row) => ({ id: row.id, name: row.project, detail: row.detail ?? "" }));
       rows.replaceChildren(...view.rows.flatMap((row) => {

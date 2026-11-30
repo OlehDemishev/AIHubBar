@@ -40,14 +40,38 @@ impl Runs {
     pub fn start(&self, app: AppHandle) {
         self.state.lock().unwrap().runs = runs::load(&paths::runs_dir(), Utc::now());
         let this = self.clone();
-        std::thread::spawn(move || loop {
+        std::thread::spawn(move || {
+            this.read_old_usage();
+            loop {
             if this.check(&app) {
                 let _ = app.emit("sessions-changed", ());
                 // A folder project's command shows its state in the project's row.
                 let _ = app.emit("projects-changed", ());
             }
             std::thread::sleep(CHECK_EVERY);
+            }
         });
+    }
+
+    /// Runs finished before the app kept what they used: read once from their logs and saved.
+    fn read_old_usage(&self) {
+        let pending: Vec<Run> = self.state.lock().unwrap().runs.iter().filter(|run| !run.is_running() && run.usage.is_none()).cloned().collect();
+        for mut run in pending {
+            let Ok(log) = std::fs::read_to_string(run.log_path(&paths::runs_dir())) else { continue };
+            if let Some(usage) = runs::usage_from_log(&log) {
+                run.usage = Some(usage);
+                self.replace(&run);
+            }
+        }
+    }
+
+    /// «Остановить все»: every running background task, paused ones included, stopped as by its own button.
+    pub fn stop_all(&self) -> usize {
+        let running: Vec<String> = self.state.lock().unwrap().runs.iter().filter(|run| run.is_running()).map(|run| run.id.clone()).collect();
+        for id in &running {
+            self.stop(id, RunState::Stopped);
+        }
+        running.len()
     }
 
     pub fn add(&self, app: &AppHandle, run: Run, child: Child) {
@@ -249,6 +273,16 @@ fn notification_body(texts: &Strings, run: &Run) -> String {
 #[tauri::command]
 pub fn stop_run(app: AppHandle, id: String) {
     app.state::<Runs>().stop(&id, RunState::Stopped);
+}
+
+/// «Остановить все»: every running background task, and no batch starts its next project — what has not begun is
+/// dropped. Launches waiting in the queue (at night, after the reset) stay.
+#[tauri::command]
+pub fn stop_all_runs(app: AppHandle) -> usize {
+    let stopped = app.state::<Runs>().stop_all();
+    app.state::<crate::batch::Batches>().change(&app, claudepult_core::batch::cancel_all);
+    eprintln!("runs: stop all — {stopped} stopped");
+    stopped
 }
 
 /// Another background run in the folder of `run`: the same project, worktree and branch.
