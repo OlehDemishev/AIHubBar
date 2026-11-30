@@ -99,6 +99,13 @@ The hub's side of mobile protocol v1 (the wire is in the private repository AIHu
 - **Bodies are checked by the side that receives them.** The hub checks the bodies the phone sends (`hello`, `sync`, the
   commands, `run.log`, `economics.get`, `push.prefs`) against the schema; the bodies only the hub sends are the phone's
   to check. A phone that sends one of those is ignored.
+- **The relay (2026-11-30).** The hub's relay token is a login Keychain item (`mobile-relay`, JSON of URL, device id,
+  token) like every secret of the app — the same ad-hoc limit as above; a lost token only means registering again. The
+  pairing's relay id is kept in its pairing file, since the code's secret is forgotten after the press. The relay URL is
+  a `defaults` key with no default until a relay is deployed; `https://` only, `http://localhost` / `127.0.0.1` in Debug
+  builds only, so a release can never send the token or frames over plain http. Pushes come from changes the hub sees
+  in the app's state (a new request, a waiting session, a finished task, a limit threshold), not from `Notifier`, so the
+  Mac's own notifications stay as they are.
 
 ## 2026-11-27 — AI Hub Bar as an MCP server: read-only, over stdio, from files
 

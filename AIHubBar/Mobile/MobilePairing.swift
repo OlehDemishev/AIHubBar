@@ -108,9 +108,26 @@ extension Mobile {
               code.lan.count <= 4, code.lan.allSatisfy(isLANAddress) else { throw .shape }
     }
 
-    /// `^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`
+    /// `^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`; in a Debug build also a relay run on this Mac
+    /// (`wrangler dev`): `http://localhost:<port>` or `http://127.0.0.1:<port>` (README «The QR code»). Never plain http
+    /// to anything else, and never in a release.
     static func isRelayURL(_ text: String) -> Bool {
         text.wholeMatch(of: #/https://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/\-]*)?/#) != nil
+            || (allowsLocalRelay && isLocalRelayURL(text))
+    }
+
+    /// `http://localhost` / `http://127.0.0.1` with an optional port.
+    static func isLocalRelayURL(_ text: String) -> Bool {
+        text.wholeMatch(of: #/http://(localhost|127\.0\.0\.1)(:[0-9]{1,5})?/#) != nil
+    }
+
+    /// Development only: a Debug build may use a relay on this Mac.
+    static var allowsLocalRelay: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
     }
 
     /// `host:port`, IPv6 in brackets.
@@ -143,6 +160,12 @@ extension Mobile {
 
     static func pairingID(hubKey: [UInt8], phoneKey: [UInt8], secret: [UInt8]) -> String {
         hex(h(16, utf8("aihb-pair"), hubKey, phoneKey, secret))
+    }
+
+    /// The pairing's address on the relay (README «Relay»): it needs the code's secret, so only the hub and the phone
+    /// know it, unlike the pairing id every frame shows.
+    static func relayID(hubKey: [UInt8], phoneKey: [UInt8], secret: [UInt8]) -> String {
+        hex(h(16, utf8("aihb-relay"), secret, hubKey, phoneKey))
     }
 
     /// What `pair.accept` names to say which request it answers.
@@ -243,6 +266,15 @@ extension Mobile {
 
         func sessionKeys(for request: PairRequest) throws(Refusal) -> SessionKeys {
             try Mobile.hubSessionKeys(hub: hub, phoneKey: request.phoneKey, secret: secret)
+        }
+
+        func relayID(for request: PairRequest) -> String {
+            Mobile.relayID(hubKey: hub.publicKey, phoneKey: request.phoneKey, secret: secret)
+        }
+
+        /// Where a phone off the LAN drops its request on the relay.
+        var rendezvous: String {
+            Mobile.rendezvous(secret: secret)
         }
     }
 

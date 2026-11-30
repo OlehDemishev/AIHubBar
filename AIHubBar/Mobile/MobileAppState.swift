@@ -238,6 +238,7 @@ final class MobileAppState: Mobile.HubHandler {
 
     private var rev: Int64 = 0
     private var sent: [String: Mobile.Collection] = [:]
+    private var pushWatch = Mobile.PushWatch()
 
     init(settings: AppSettings, sessions: SessionStore, runs: RunStore, usage: UsageStore, limits: HubLimitsStore,
          projects: ProjectStore, launcher: LaunchController, services: AIServiceStore, remote: RemoteMachines,
@@ -366,6 +367,54 @@ final class MobileAppState: Mobile.HubHandler {
         rev += 1
         sent = now
         return .object([("rev", .integer(rev)), ("base", .integer(base)), ("ops", .array(Array(ops.prefix(2000))))])
+    }
+
+    // MARK: Pushes
+
+    /// What happened since the last look that a phone away from the Mac should hear about (README «Push»): a new
+    /// permission request, a session waiting for an answer, a finished background task, a Claude limit past a threshold.
+    func pushEvents() -> [Mobile.PushBody] {
+        pushWatch.changes(pushCandidates())
+    }
+
+    private func pushCandidates() -> [(key: String, body: Mobile.PushBody)] {
+        let id = computer.id
+        let shown = Set(workers.map(\.id))
+        var list: [(key: String, body: Mobile.PushBody)] = []
+        let items = sessions.items.filter { $0.session.machine.map { shown.contains($0.id) } ?? true }
+        for request in sessions.approvals.values where request.machineID.map(shown.contains) ?? true {
+            let place = items.first { $0.id == request.sessionID }?.session.placeTitle
+            list.append(("approval|\(request.id)", Mobile.PushBody(
+                kind: .approval, title: place.map { "\(request.asksTitle) — \($0)" } ?? request.asksTitle,
+                text: [request.project, request.text].compactMap { $0 }.joined(separator: ": "),
+                computer: request.machineID ?? id, request: request.id, session: request.sessionID)))
+        }
+        for item in items where item.state == .waiting && sessions.approvals[item.id] == nil {
+            let session = item.session
+            list.append(("waiting|\(item.id)", Mobile.PushBody(
+                kind: .waiting,
+                title: session.agent == .claudeCode ? String(localized: "Claude ждёт ответа — \(session.placeTitle)")
+                    : String(localized: "\(session.agentName) ждёт ответа — \(session.placeTitle)"),
+                text: session.message ?? session.task ?? String(localized: "Нужно ваше решение."),
+                computer: session.machine?.id ?? id, session: item.id)))
+        }
+        for run in runs.runs where run.state != .running {
+            list.append(("run|\(run.id)", Mobile.PushBody(
+                kind: .run, title: RunMessage.notificationTitle(run), text: RunMessage.notificationBody(run),
+                computer: id, run: run.id)))
+        }
+        if let snapshot = usage.snapshot {
+            let thresholds = settings.thresholds(for: .claude)
+            for window in snapshot.windows where window.key == "five_hour" || window.key == "seven_day" {
+                guard let threshold = thresholds.filter({ Double($0) <= window.utilization }).max() else { continue }
+                let period = UsageWindow.resetMinutes(window.resetsAt).map(String.init) ?? "none"
+                list.append(("limit|\(window.key)|\(period)|\(threshold)", Mobile.PushBody(
+                    kind: .limit,
+                    title: String(localized: "Лимит Claude: \(window.title.lowercased()) — \(UsageText.percent(window.utilization))"),
+                    text: String(localized: "Порог \(threshold) %"), computer: id)))
+            }
+        }
+        return list
     }
 
     // MARK: Commands
