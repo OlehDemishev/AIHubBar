@@ -352,6 +352,11 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .qp-needs { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .qp-need { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .qp-need code { font-size: 12px; }
+.qp-secrets { border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; margin: 6px 0; }
+.qp-secrets summary { cursor: pointer; }
+.qp-secret { display: flex; gap: 6px; align-items: center; padding: 1px 0; }
+.qp-secret code { font-size: 12px; }
+.qp-secrets p { margin: 4px 0 0; font-size: 12px; }
 .qp-needs .warning { color: #c77700; font-size: 12px; }
 .qp-need-failure { margin: 0; font-size: 11px; white-space: pre-wrap; max-height: 6em; overflow: auto; user-select: text; }
 @media (prefers-color-scheme: dark) { .qp-needs .warning { color: #ff9f0a; } }

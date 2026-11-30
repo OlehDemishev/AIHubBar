@@ -22,6 +22,11 @@
     <label id="agent-label"><span data-t="Агент"></span> <select id="agent"></select></label>
   </div>
   <p class="secondary qp-bring" id="bring-note" hidden></p>
+  <details class="qp-secrets" id="secrets" hidden>
+    <summary id="secrets-title" data-t-title="Файлы проекта, которых нет в git и которые похожи на настройки: .env, ключи, GoogleService-Info.plist…"></summary>
+    <div id="secrets-files"></div>
+    <p class="secondary" id="secrets-note"></p>
+  </details>
   <div class="qp-needs" id="needs" hidden></div>
   <div class="quick-prompt-row" id="no-background" hidden>
     <span class="secondary" id="no-background-text"></span>
@@ -135,8 +140,46 @@
       }
       showBring();
       loadNeeds();
+      loadSecrets();
       showSend();
     }
+    // «Файлы с настройками»: ignored files of the project here that look like configuration, ticked one by one and
+    // remembered per project and computer; the ticked ones go there before each task.
+    let secrets = null;
+    const localProject = () => {
+      if (!place()) return null;
+      return bringing() ?? (project.value.startsWith("there:") ? project.value.slice(6) : null);
+    };
+    async function loadSecrets() {
+      const there = place();
+      const local = localProject();
+      secrets = null;
+      showSecrets();
+      if (!there || !local) return;
+      const asked = project.value;
+      const found = await invoke("remote_secret_files", { machineId: there.machineId, project: local }).catch(() => null);
+      if (project.value === asked) { secrets = found; showSecrets(); }
+    }
+    function showSecrets() {
+      const box = document.getElementById("secrets");
+      box.hidden = !secrets;
+      if (!secrets) return;
+      document.getElementById("secrets-title").textContent = "🔑 " + t("Файлы с настройками: %lld из %lld", secrets.ticked.length, secrets.files.length);
+      document.getElementById("secrets-note").textContent = t("Отмеченные уходят на «%@» перед каждой задачей и запоминаются для этого проекта; там их читаете только вы.", place().title);
+      document.getElementById("secrets-files").replaceChildren(...secrets.files.map((file) => {
+        const label = document.createElement("label");
+        label.className = "qp-secret";
+        const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: secrets.ticked.includes(file) });
+        box.onchange = () => {
+          secrets.ticked = box.checked ? [...secrets.ticked, file] : secrets.ticked.filter((f) => f !== file);
+          invoke("remote_set_secret_choice", { machineId: place().machineId, project: secrets.project, files: secrets.ticked });
+          showSecrets();
+        };
+        label.append(box, Object.assign(document.createElement("code"), { textContent: file }));
+        return label;
+      }));
+    }
+
     // «Перед работой на …»: install steps the project's files call for there, missing tools, node's version; «Установить»
     // runs the steps one by one there (only the helper's own commands), then looks again.
     let needs = null;
@@ -272,6 +315,10 @@
               }
             }
           }
+          if (secrets && secrets.ticked.length) {
+            answer(t("Отправляю файлы с настройками…"));
+            await invoke("remote_send_secrets", { machineId: there.machineId, project: secrets.project, folder, files: secrets.ticked });
+          }
           answer(await invoke("remote_send_task", { machineId: there.machineId, folder, task: task.value }));
           setTimeout(() => invoke("close_quick_prompt"), 2500);
         } catch (problem) {
@@ -296,7 +343,7 @@
     agent.onchange = () => { mode = chosen().startMode; showModes(); };
     where.onchange = showWhere;
     document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
-    project.onchange = () => { showBring(); loadNeeds(); showSend(); };
+    project.onchange = () => { showBring(); loadNeeds(); loadSecrets(); showSend(); };
     task.oninput = showSend;
     for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
     document.getElementById("send").onclick = () => send();
