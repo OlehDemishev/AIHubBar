@@ -39,6 +39,7 @@ pub mod profiles;
 pub mod queue;
 pub mod quick_commands;
 pub mod quick_prompt;
+pub mod remote;
 pub mod resources;
 pub mod projects;
 pub mod runs;

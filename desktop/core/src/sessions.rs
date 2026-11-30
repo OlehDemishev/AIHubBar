@@ -82,8 +82,13 @@ fn text(value: &Value, key: &str) -> Option<String> {
 
 impl Session {
     pub fn parse(json: &str) -> Option<Session> {
-        let value: Value = serde_json::from_str(json).ok()?;
-        let id = text(&value, "session_id")?;
+        Session::from_value(&serde_json::from_str(json).ok()?)
+    }
+
+    /// A record already read: another computer's, from its helper's line (`remote::Snapshot`).
+    pub fn from_value(value: &Value) -> Option<Session> {
+        let value = value.as_object().map(|_| value)?;
+        let id = text(value, "session_id")?;
         let updated_at = text(&value, "updated_at")
             .and_then(|u| DateTime::parse_from_rfc3339(&u).ok())
             .map(|d| d.with_timezone(&Utc))
