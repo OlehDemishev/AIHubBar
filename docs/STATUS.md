@@ -31,6 +31,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-11-30 — 1.0 design D: «Экономика» (branch `feat/d-economics`)
+
+Done: «Экономика» in the main window in D: the search bar with the task's size (Вопрос / Задача агента / Большая задача) and the provider; the sortable table kept (it is the section's point), on the D ground, now with a selection; on the right the chosen model — provider, name, id, «Ваши 30 дней по цене API» in large, tiles for the task's price and time, input and output per million, context, release date, and «Как считали» (the size's tokens, where prices and speeds come from); the action bar «моделей: N · цены models.dev, …», «Показать все годы ⌘Y», «Обновить цены ⌘R». The stand-alone window keeps its layout. 9 new texts in 13 languages, 1 removed.
+Checked: live on the Debug build, dark 100 % and light 130 %: 119 models, Qwen3.7 Flash chosen (43,78 $ for the month). `scripts/check.sh` green.
+Left: at 130 % the table's narrow columns cut their headers (it scrolls sideways); «Скиллы», «Новая задача» in D next.
+
 ## 2026-11-30 — Windows: what a project needs on another computer (branch `feat/desktop-remote-needs`)
 
 Done: the Mac's #730 (stage 2 part 3b) on Windows. With a computer and one of its folders chosen in Quick Prompt (or a project just brought there), the helper's `inspect` is asked and, when something is missing, «Перед работой на «…»» lists it: each install step its files call for (`npm ci` по package-lock.json, `pod install` по ios/Podfile…), with «нет pod: brew install cocoapods» where the tool isn't there; missing tools («Нет Xcode (для .): App Store»); a node major version other than the project's `.nvmrc` / `.node-version`. «Установить» (hint: «Команды выше выполнятся там по очереди; ничего другого не запускается») runs the steps whose tool is there one by one through `prepare` — only commands from the helper's own table, by their key — then asks again; a failure shows the helper's words and the last lines of the output. A project just brought shows what it needs first, and the task waits for «Запустить» again, as on the Mac. No new texts: all from the Mac's catalog.
