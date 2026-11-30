@@ -236,6 +236,9 @@ struct MainComputersView: View {
             Text("Телефон видит сессии, лимиты и задачи этого Mac и других компьютеров и отвечает на запросы. Всё шифруется на устройствах.")
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
+            if phones.relayTaken.contains(phone.pairing) {
+                Text(PhoneRelayNote.taken).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
