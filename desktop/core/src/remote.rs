@@ -116,6 +116,144 @@ pub fn ssh_arguments(host: &str, remote: &str, keep_alive: bool) -> Vec<String> 
     arguments
 }
 
+/// One `ssh` to the end with `input` on its stdin, no console window: (exit code, stdout, stderr). An error when it could
+/// not start or ran past `timeout` (then it is killed).
+pub fn ssh_run(arguments: &[String], input: &[u8], timeout: std::time::Duration) -> Result<(i32, Vec<u8>, String), String> {
+    use std::io::{Read, Write};
+    use std::process::Stdio;
+    let mut command = std::process::Command::new(ssh_program());
+    command.args(arguments);
+    crate::command::hide_window(&mut command);
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
+    let stdin = child.stdin.take();
+    let input = input.to_vec();
+    std::thread::spawn(move || {
+        if let Some(mut stdin) = stdin {
+            let _ = stdin.write_all(&input);
+        }
+    });
+    let reader = |mut pipe: Box<dyn Read + Send>| {
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let _ = pipe.read_to_end(&mut bytes);
+            bytes
+        })
+    };
+    let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?));
+    let stderr = reader(Box::new(child.stderr.take().ok_or("no stderr")?));
+    let started = std::time::Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if started.elapsed() < timeout => std::thread::sleep(std::time::Duration::from_millis(50)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("ssh: timeout".into());
+            }
+        }
+    };
+    Ok((status.code().unwrap_or(-1), stdout.join().unwrap_or_default(), String::from_utf8_lossy(&stderr.join().unwrap_or_default()).into_owned()))
+}
+
+/// One look at a computer (the helper's `snapshot`): None when it doesn't answer.
+pub fn look(machine: &Machine) -> Option<Snapshot> {
+    let (code, stdout, _) = ssh_run(&ssh_arguments(&machine.host, &helper("snapshot"), false), b"", std::time::Duration::from_secs(20)).ok()?;
+    let stdout = String::from_utf8_lossy(&stdout);
+    Snapshot::parse(stdout.lines().last()?).filter(|_| code == 0)
+}
+
+/// A background task to a computer, without the app (for `claudepult --mcp`): the run's id, and why it didn't start.
+pub fn send_run(texts: &Strings, machine: &Machine, folder: &str, task: &str) -> (String, Option<String>) {
+    let id = new_run_id();
+    let payload = json!({"args": run_arguments(task, &id)}).to_string();
+    let command = helper(&format!("run {id} {} claude", quote(folder)));
+    let failure = match ssh_run(&ssh_arguments(&machine.host, &command, false), payload.as_bytes(), std::time::Duration::from_secs(60)) {
+        Ok((code, stdout, stderr)) => run_failure(texts, code, &String::from_utf8_lossy(&stdout), &stderr),
+        Err(error) => Some(error),
+    };
+    (id, failure)
+}
+
+/// A computer by what a person or an agent calls it (the Mac's `machine(named:)`): its name, its address or its id, any
+/// case; else one word of its name («Air» for «Oleh's MacBook Air») when only one computer has that word.
+pub fn machine_named<'a>(query: &str, machines: &'a [Machine]) -> Option<&'a Machine> {
+    let query = query.trim().to_lowercase();
+    if query.is_empty() {
+        return None;
+    }
+    if let Some(exact) = machines.iter().find(|m| [&m.name, &m.host, &m.id].iter().any(|v| v.to_lowercase() == query)) {
+        return Some(exact);
+    }
+    let owners: Vec<&Machine> = machines.iter().filter(|m| m.name.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|word| word == query)).collect();
+    (owners.len() == 1).then(|| owners[0])
+}
+
+/// What `/run …` in Telegram asks for (the Mac's `RunRequest`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum RunRequest {
+    Run { machine_id: String, project: Project, task: String },
+    Refused(String),
+}
+
+/// `/run <computer> <project> <task>`: a computer by its name, its address or one word of its name, then one of its
+/// projects by name, then the task. Names may have spaces; the longest match wins. `projects` — the connected
+/// computers' folders, by id.
+pub fn run_request(texts: &Strings, text: &str, machines: &[Machine], projects: &std::collections::HashMap<String, Vec<Project>>) -> RunRequest {
+    let names = machines.iter().map(Machine::title).collect::<Vec<_>>().join(", ");
+    let example = texts.t("Пример: /run Air ClaudePult прогони тесты").to_owned();
+    let text = text.trim();
+    if text.is_empty() {
+        return RunRequest::Refused(if names.is_empty() { example } else { format!("{example}. {}", texts.format("Компьютеры: %@.", &[&names])) });
+    }
+    // The longest of `candidates` that `text` starts with as whole words, and what is left after it.
+    fn prefix<'t>(text: &'t str, candidates: &[&str]) -> Option<(usize, &'t str)> {
+        let mut sorted: Vec<&str> = candidates.iter().copied().filter(|c| !c.is_empty()).collect();
+        sorted.sort_by_key(|c| std::cmp::Reverse(c.chars().count()));
+        for candidate in sorted {
+            let Some(head) = text.get(..candidate.len()) else { continue };
+            if !head.eq_ignore_ascii_case(candidate) && head.to_lowercase() != candidate.to_lowercase() {
+                continue;
+            }
+            let rest = &text[candidate.len()..];
+            if rest.is_empty() || rest.starts_with(char::is_whitespace) {
+                return Some((candidate.len(), rest.trim()));
+            }
+        }
+        None
+    }
+    let mut found: Option<(&Machine, usize, &str)> = None;
+    for machine in machines {
+        if let Some((length, rest)) = prefix(text, &[&machine.name, &machine.host]) {
+            if found.is_none_or(|(_, best, _)| length > best) {
+                found = Some((machine, length, rest));
+            }
+        }
+    }
+    let word = text.split_whitespace().next().unwrap_or("");
+    let (machine, rest) = match found {
+        Some((machine, _, rest)) => (machine, rest),
+        None => match machine_named(word, machines) {
+            Some(owner) => (owner, text[word.len()..].trim()),
+            None => return RunRequest::Refused(texts.format("Не нашёл компьютер «%@». Есть: %@.", &[word, &names])),
+        },
+    };
+    let computer = machine.title();
+    let Some(list) = projects.get(&machine.id) else { return RunRequest::Refused(texts.format("«%@» сейчас не на связи.", &[&computer])) };
+    let project_names: Vec<&str> = list.iter().map(|p| p.name.as_str()).collect();
+    let Some((length, task)) = prefix(rest, &project_names) else {
+        let word = rest.split_whitespace().next().unwrap_or("");
+        return RunRequest::Refused(texts.format("На «%@» нет проекта «%@». Есть: %@. Проект с этого компьютера переносится из «Быстрого запроса».", &[&computer, word, &project_names.join(", ")]));
+    };
+    let Some(project) = list.iter().find(|p| rest[..length].eq_ignore_ascii_case(&p.name) || rest[..length].to_lowercase() == p.name.to_lowercase()) else {
+        return RunRequest::Refused(example);
+    };
+    if task.is_empty() {
+        return RunRequest::Refused(texts.format("Что сделать? %@", &[&example]));
+    }
+    RunRequest::Run { machine_id: machine.id.clone(), project: project.clone(), task: task.to_owned() }
+}
+
 /// The helper's command line there.
 pub fn helper(command: &str) -> String {
     format!("python3 {HELPER_PATH} {command}")
@@ -948,6 +1086,30 @@ mod tests {
         found.sort();
         assert_eq!(found, [".env", "ios/GoogleService-Info.plist"]);
         let _ = std::fs::remove_dir_all(&repo);
+    }
+
+    #[test]
+    fn machines_by_name() {
+        let machine = |id: &str, name: &str, host: &str| Machine { id: id.into(), name: name.into(), host: host.into(), ..Machine::new() };
+        let list = [machine("1", "Oleh's MacBook Air", "oleh@air.local"), machine("2", "Mac mini", "mini"), machine("3", "Build Mac", "build")];
+        assert_eq!(machine_named("mac mini", &list).map(|m| m.id.as_str()), Some("2"));
+        assert_eq!(machine_named("oleh@air.local", &list).map(|m| m.id.as_str()), Some("1"));
+        assert_eq!(machine_named("Air", &list).map(|m| m.id.as_str()), Some("1"), "one word of one name");
+        assert_eq!(machine_named("mac", &list), None, "two computers have it");
+        assert_eq!(machine_named("", &list), None);
+
+        let texts = Strings::default();
+        let project = |name: &str| Project { path: format!("/Users/o/Projects/{name}"), name: name.into() };
+        let projects: std::collections::HashMap<String, Vec<Project>> =
+            [("1".to_owned(), vec![project("Claude Pult"), project("Claude"), project("Shop")]), ("3".to_owned(), vec![project("api")])].into();
+        let ran = |text: &str| run_request(&texts, text, &list, &projects);
+        assert_eq!(ran("Air Claude Pult run the tests"), RunRequest::Run { machine_id: "1".into(), project: project("Claude Pult"), task: "run the tests".into() }, "the longest project name wins");
+        assert_eq!(ran("Oleh's MacBook Air shop fix it"), RunRequest::Run { machine_id: "1".into(), project: project("Shop"), task: "fix it".into() });
+        assert!(matches!(ran(""), RunRequest::Refused(t) if t.contains("Компьютеры: Oleh's MacBook Air, Mac mini, Build Mac.")));
+        assert!(matches!(ran("Pixel api x"), RunRequest::Refused(t) if t.starts_with("Не нашёл компьютер «Pixel»")));
+        assert!(matches!(ran("mini api x"), RunRequest::Refused(t) if t == "«Mac mini» сейчас не на связи."));
+        assert!(matches!(ran("build web x"), RunRequest::Refused(t) if t.starts_with("На «Build Mac» нет проекта «web». Есть: api.")));
+        assert!(matches!(ran("build api"), RunRequest::Refused(t) if t.starts_with("Что сделать?")));
     }
 
     #[test]

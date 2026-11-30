@@ -216,6 +216,13 @@ fn handle(app: &AppHandle, token: &str, chat: &str, update: telegram::Update, af
             }
             if let Some(screen) = telegram::command(text) {
                 let _ = telegram::send_message(token, chat, &screen_message(app, screen, &texts));
+            } else if let Some(request) = telegram::run_command(text) {
+                // A task on another computer: over ssh, so not on the bot's own thread.
+                let (app, token, chat, request) = (app.clone(), token.to_owned(), chat.to_owned(), request.to_owned());
+                std::thread::spawn(move || {
+                    let answer = crate::remote::run_from_telegram(&app, &request);
+                    let _ = telegram::send_message(&token, &chat, &telegram::Message { html: telegram::escape(&answer), buttons: Vec::new() });
+                });
             }
         }
         telegram::UpdateKind::Press { callback, data, message } => {
