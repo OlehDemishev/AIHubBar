@@ -2,6 +2,17 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-11-30 — 1.0: «Скиллы» in the main window reuse the panel's views
+
+- **«Установлены» is new, by the mock-up**: the skills the agents ran in 7 days (`SkillStore.used`) with their
+  descriptions, where they come from and one chip each (dangerous, an update, a name conflict, built in, else what they
+  cost every session), the ones not called for 30 days with «Выключить», what the switched-on skills cost every Claude
+  Code session (the three dearest and the rest on one bar) and «Требует внимания» from the catalog's summary.
+- **The rest is the panel's own code, not a copy**: «Порядок» and «Похожие» are `SkillOrderView` split by `parts`; the
+  catalog, a skill's card, «Создать» and a project's picks are `SkillsSectionView` shown in place of the tabs
+  («Назад» returns). One place to fix the Skills Catalog; the panel's narrow layout inside a 720-point card is the
+  price until the catalog is redrawn.
+
 ## 2026-11-30 — 1.0: how the main window opens, and the Dock
 
 Oleh chose 2026-11-30 («Настройка, пока открыт»): AI Hub Bar stays a menu bar app first, and the main window opens

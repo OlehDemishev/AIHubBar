@@ -187,13 +187,7 @@ struct MainWindow: View {
             MainLimitsView()
         case .sessions:
             MainSessionsView()
-        case .skills:
-            ContentUnavailableView {
-                Label(section.title, systemImage: section.symbol)
-            } description: {
-                Text("Этот раздел по новому макету появится в одной из следующих сборок. Пока он в панели в строке меню.")
-            }
-            .navigationTitle(section.title)
+        case .skills: MainSkillsView()
         }
     }
 }
