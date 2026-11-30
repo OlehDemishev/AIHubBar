@@ -70,6 +70,28 @@ enum MainSkills {
         return cost.copies.contains { $0.scope == "user" } ? .own : .other
     }
 
+    /// The row's tile: the source's colour and a glyph, a danger in red.
+    static func tile(_ row: MainSkillRow) -> (symbol: String, top: Color, bottom: Color) {
+        if row.chip == .dangerous {
+            let red = Design.State.error.tint.color
+            return ("exclamationmark.shield.fill", red.opacity(0.92), red)
+        }
+        let (symbol, color): (String, Color) = switch row.source {
+        case .own: ("person.fill", Design.Base.action.color)
+        case .account: ("cloud.fill", Design.computerToken(0).pair.color)
+        case .project: ("folder.fill", Design.computerToken(1).pair.color)
+        case .builtIn: ("shippingbox.fill", Color(white: 0.45))
+        case .other: ("sparkles", Design.computerToken(2).pair.color)
+        }
+        return (symbol, color.opacity(0.9), color)
+    }
+
+    /// Tokens the never-called skills take from every session: what switching them off gives back.
+    static func unusedTokens(unused: [SkillCatalog.Group], context: [SkillCatalog.ContextCost]) -> Int {
+        let names = Set(unused.map(\.name))
+        return context.filter { names.contains($0.name) }.reduce(0) { $0 + $1.tokens }
+    }
+
     /// The bar under «Контекст каждой сессии»: the `top` dearest skills, then the rest together.
     static func shares(_ context: [SkillCatalog.ContextCost], top: Int = 3) -> [(name: String?, tokens: Int)] {
         let first = context.prefix(top).map { (name: Optional($0.name), tokens: $0.tokens) }
@@ -89,30 +111,58 @@ struct MainSkillsView: View {
     @State private var projects: [ProjectRef] = []
     @State private var message: String?
 
+    @State private var search = ""
+    @FocusState private var searchFocused: Bool
+    @Environment(\.panelTextScale) private var scale
+
+    private func matches(_ texts: String?...) -> Bool {
+        let words = search.lowercased().split(separator: " ")
+        guard !words.isEmpty else { return true }
+        let text = texts.compactMap { $0 }.joined(separator: " ").lowercased()
+        return words.allSatisfy { text.contains($0) }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            header
-            Divider()
-            ScrollView {
-                Group {
-                    if catalog != nil {
+            SectionSearchBar(prompt: "Найти скилл…", text: $search, focus: $searchFocused) {
+                if catalog == nil {
+                    ChoiceBar(selection: $tab, items: MainSkillsTab.allCases.map { ChoiceBar.Item(id: $0, title: $0.title) })
+                }
+                BarStat(title: "Установлено", value: skills.isRefreshing ? "…" : "\(skills.summary.total)")
+                PrimaryBarButton(title: "Создать скилл", keys: ["⌘", "N"]) {
+                    skills.opensCreate = true
+                    catalog = .skills(nil)
+                }
+                .keyboardShortcut("n", modifiers: .command)
+                .padding(.leading, 4)
+            }
+            Group {
+                if catalog != nil {
+                    ScrollView {
                         SkillsSectionView(section: $catalog)
-                            .frame(maxWidth: 720, alignment: .leading)
+                            .frame(maxWidth: 760, alignment: .leading)
                             .card()
-                    } else {
-                        switch tab {
-                        case .installed: installed
-                        case .order: orderTab(.withoutOverlaps)
-                        case .similar: orderTab(.overlaps)
-                        case .project: projectTab
-                        }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                } else {
+                    switch tab {
+                    case .installed: installed
+                    case .order: scrolled(orderTab(.withoutOverlaps))
+                    case .similar: scrolled(orderTab(.overlaps))
+                    case .project: scrolled(projectTab)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .padding(16)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            if catalog == nil {
+                ActionBar(note: message ?? String(localized: "Скиллы Claude Code, Codex, Cursor и Gemini CLI в одном списке, с проверкой"), actions: barActions)
             }
         }
-        .background(Design.Base.background.color)
+        .background {
+            Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
+        }
+        .sectionBackground()
         .task(id: "\(skills.lastUpdated?.timeIntervalSince1970 ?? 0)-\(skills.marksVersion)") {
             used = await skills.used(since: .now.addingTimeInterval(-7 * 86400))
             order = await skills.order()
@@ -121,121 +171,117 @@ struct MainSkillsView: View {
         .onAppear { skills.refreshIfStale() }
     }
 
-    // MARK: Header
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Скиллы").scaledFont(.title2, weight: .semibold)
-                    Text(subtitle).scaledFont(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Найти в каталоге…") { catalog = .skills(nil) }
-                Button("Создать скилл…") {
-                    skills.opensCreate = true
-                    catalog = .skills(nil)
-                }
-                .buttonStyle(.borderedProminent)
-            }
-            if catalog == nil {
-                Picker("Вид", selection: $tab) {
-                    ForEach(MainSkillsTab.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
+    private func scrolled(_ content: some View) -> some View {
+        ScrollView {
+            content.padding(16).frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
     }
 
-    private var subtitle: String {
-        if skills.isRefreshing { return String(localized: "Проверяю папки скиллов…") }
-        return String(localized: "Установлено: \(skills.summary.total)")
+    private var barActions: [BarAction] {
+        var list: [BarAction] = []
+        let groups = order.unused.filter { $0.copies.contains { $0.scope == "user" } }
+        let own = groups.flatMap { $0.copies.filter { $0.scope == "user" } }
+        if tab == .installed, !own.isEmpty {
+            list.append(BarAction(id: "off", title: String(localized: "Выключить невызываемые: \(groups.count)"), isDestructive: true) {
+                Task { await switchOff(own) }
+            })
+        }
+        list.append(BarAction(id: "catalog", title: String(localized: "Найти в каталоге"), keys: ["⌘", "F"],
+                              shortcut: KeyboardShortcut("f", modifiers: .command), isMain: true) { catalog = .skills(nil) })
+        return list
     }
 
     // MARK: Установлены
 
     private var installed: some View {
         let rows = MainSkills.rows(used: used, context: order.context, conflicts: order.conflicts, updates: skills.summary.updates)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 16) {
-                // The descriptions are long: without an ideal width the list never fits beside the side column.
-                list(rows).frame(minWidth: 0, idealWidth: 420, maxWidth: .infinity)
-                side.frame(width: 300)
+            .filter { matches($0.name, $0.description) }
+        let unused = order.unused.filter { matches($0.name) }
+        return HStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    attention
+                    ListSectionTitle(title: String(localized: "Используются за 7 дней · \(rows.count)"))
+                    if rows.isEmpty {
+                        Text("За неделю агенты не запускали скиллы.").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
+                            .padding(.horizontal, 12).padding(.bottom, 8)
+                    }
+                    ForEach(rows) { usedRow($0) }
+                    ListSectionTitle(title: String(localized: "Не вызывались 30 дней · \(unused.count)"))
+                    if unused.isEmpty {
+                        Text("Таких нет: все включённые скиллы в деле.").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
+                            .padding(.horizontal, 12).padding(.bottom, 8)
+                    }
+                    ForEach(unused) { unusedRow($0) }
+                }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 12)
             }
-            VStack(alignment: .leading, spacing: 16) {
-                list(rows)
-                side
+            .frame(maxWidth: .infinity)
+            Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+            ScrollView {
+                contextCard
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 22)
             }
+            .frame(width: 380 * min(scale, 1.15))
+            .background(Design.Base.text.color.opacity(0.015))
         }
     }
 
-    private func list(_ rows: [MainSkillRow]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            listTitle(String(localized: "Используются за 7 дней · \(rows.count)"))
-            if rows.isEmpty {
-                Text("За неделю агенты не запускали скиллы.").scaledFont(.callout).foregroundStyle(.secondary)
-                    .padding(.horizontal, 14).padding(.bottom, 12)
-            }
-            ForEach(rows) { row in
-                Divider()
-                usedRow(row)
-            }
-            Divider()
-            listTitle(String(localized: "Не вызывались 30 дней · \(order.unused.count)"))
-            if order.unused.isEmpty {
-                Text("Таких нет: все включённые скиллы в деле.").scaledFont(.callout).foregroundStyle(.secondary)
-                    .padding(.horizontal, 14).padding(.bottom, 12)
-            }
-            ForEach(order.unused) { group in
-                Divider()
-                unusedRow(group)
-            }
-            if let message {
-                Divider()
-                Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary).padding(14)
+    /// «Требует внимания» on top of the list: dangerous, blocked, name conflicts, changes outside the catalog, updates.
+    @ViewBuilder private var attention: some View {
+        let summary = skills.summary
+        let all: [(count: Int, title: String, state: Design.State, action: () -> Void)] = [
+            (summary.dangerous.count, String(localized: "Опасные: \(summary.dangerous.count)"), .error, { catalog = .skills(nil) }),
+            (summary.blocked.count, String(localized: "В чёрном списке: \(summary.blocked.count)"), .error, { catalog = .skills(nil) }),
+            (summary.conflicts, String(localized: "Конфликт имён: \(summary.conflicts)"), .waiting, { tab = .order }),
+            (summary.unseenChanges, String(localized: "Изменены вне каталога: \(summary.unseenChanges)"), .waiting, {
+                skills.opensChanges = true
+                catalog = .skills(nil)
+            }),
+            (summary.updates.count, String(localized: "Обновления: \(summary.updates.count)"), .running, { catalog = .skills(nil) }),
+        ]
+        let items = all.filter { $0.count > 0 }
+        if !items.isEmpty {
+            ListSectionTitle(title: String(localized: "Требует внимания"))
+            ForEach(items, id: \.title) { item in
+                ListRowFrame(isSelected: false) {
+                    GlassTile.state(item.state)
+                    Text(verbatim: item.title).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right").scaledFont(size: 11, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
+                        .accessibilityHidden(true)
+                }
+                .onTapGesture(perform: item.action)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { item.action() }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: 0)
-    }
-
-    private func listTitle(_ text: String) -> some View {
-        Text(verbatim: text).scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
-            .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
     }
 
     @ViewBuilder private func usedRow(_ row: MainSkillRow) -> some View {
+        let line = ListRowFrame(isSelected: false) {
+            let tile = MainSkills.tile(row)
+            GlassTile(symbol: tile.symbol, top: tile.top, bottom: tile.bottom)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: row.name).fontWeight(.semibold).lineLimit(1)
+                Text(verbatim: detail(row)).scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text("запусков: \(row.uses)").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).monospacedDigit().fixedSize()
+            if let chip = row.chip { chipView(chip) }
+        }
         if let id = row.skillID {
-            Button { catalog = .skills(id) } label: { usedLine(row) }
-                .buttonStyle(.plain)
+            line.onTapGesture { catalog = .skills(id) }
                 .help(String(localized: "Открыть скилл"))
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { catalog = .skills(id) }
         } else {
             // Built into Claude Code: no folder, no card to open.
-            usedLine(row)
+            line
         }
-    }
-
-    private func usedLine(_ row: MainSkillRow) -> some View {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.name).scaledFont(.body, weight: .semibold).lineLimit(1)
-                    Text(verbatim: detail(row)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                Text("запусков: \(row.uses)").scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
-                if let chip = row.chip { chipView(chip) }
-                if row.skillID != nil {
-                    Image(systemName: "chevron.right").scaledFont(.caption, weight: .semibold).foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
     }
 
     private func detail(_ row: MainSkillRow) -> String {
@@ -269,15 +315,16 @@ struct MainSkillsView: View {
 
     private func unusedRow(_ group: SkillCatalog.Group) -> some View {
         let own = group.copies.filter { $0.scope == "user" }
-        return HStack(spacing: 12) {
+        return ListRowFrame(isSelected: false) {
+            GlassTile(symbol: "moon.zzz", top: Color(white: 0.5).opacity(0.5), bottom: Color(white: 0.35).opacity(0.6))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: group.name).scaledFont(.body, weight: .semibold).lineLimit(1)
+                Text(verbatim: group.name).fontWeight(.semibold).foregroundStyle(Design.Base.text.color.opacity(0.8)).lineLimit(1)
                 Text(verbatim: Set(group.copies.flatMap(\.agents)).sorted { $0.rawValue < $1.rawValue }.map(\.title).joined(separator: ", "))
-                    .scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !own.isEmpty {
-                Button("Выключить") { Task { await switchOff(own) } }
+                Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small)
             }
             if let first = group.copies.first {
                 Button { catalog = .skills(first.skillID) } label: { Image(systemName: "chevron.right") }
@@ -286,8 +333,6 @@ struct MainSkillsView: View {
                     .accessibilityLabel(String(localized: "Открыть скилл"))
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
     }
 
     private func switchOff(_ copies: [SkillCatalog.Copy]) async {
@@ -298,87 +343,72 @@ struct MainSkillsView: View {
         message = String(localized: "Выключено: \(done). Вернуть можно в карточке или в журнале.")
     }
 
-    // MARK: The side: context and attention
-
-    private var side: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            contextCard
-            attentionCard
-        }
-    }
+    // MARK: The right side: what the switched-on skills cost every session
 
     private static let shareColors = [Design.Base.action, Design.computerToken(0).pair, Design.computerToken(1).pair]
 
     private var contextCard: some View {
         let total = order.context.reduce(0) { $0 + $1.tokens }
         let shares = MainSkills.shares(order.context)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("Контекст каждой сессии").scaledFont(.headline)
+        let canSwitchOff = order.unused.filter { $0.copies.contains { $0.scope == "user" } }
+        let unusedTokens = MainSkills.unusedTokens(unused: canSwitchOff, context: order.context)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Контекст каждой сессии").scaledFont(size: 11, weight: .semibold)
+                .textCase(.uppercase).tracking(0.6).foregroundStyle(Design.Base.secondary.color)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: "≈\(total)").scaledFont(size: 26, weight: .semibold).monospacedDigit()
-                Text("токенов").scaledFont(.callout).foregroundStyle(.secondary)
+                Text(verbatim: "≈\(total)").scaledFont(size: 30, weight: .semibold).monospacedDigit()
+                Text("токенов").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
             }
             Text("Столько занимают названия и описания включённых скиллов в начале каждой сессии Claude Code.")
-                .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             if total > 0 {
                 GeometryReader { proxy in
-                    HStack(spacing: 1) {
+                    HStack(spacing: 2) {
                         ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
                             Rectangle()
-                                .fill(share.name == nil ? Design.Base.secondary.color.opacity(0.5) : Self.shareColors[index % Self.shareColors.count].color)
-                                .frame(width: max(2, proxy.size.width * CGFloat(share.tokens) / CGFloat(total) - 1))
+                                .fill(color(share.name, index))
+                                .frame(width: max(2, proxy.size.width * CGFloat(share.tokens) / CGFloat(total) - 2))
                         }
                     }
                 }
-                .frame(height: 8)
+                .frame(height: 8 * scale)
                 .clipShape(Capsule())
                 .accessibilityHidden(true)
-                ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(share.name == nil ? Design.Base.secondary.color.opacity(0.5) : Self.shareColors[index % Self.shareColors.count].color)
-                            .frame(width: 8, height: 8)
-                            .accessibilityHidden(true)
-                        Text(verbatim: share.name ?? String(localized: "остальные"))
-                            .scaledFont(.caption).lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text(verbatim: "≈\(share.tokens)").scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
+                        HStack(spacing: 8) {
+                            Circle().fill(color(share.name, index)).frame(width: 8 * scale, height: 8 * scale).accessibilityHidden(true)
+                            Text(verbatim: share.name ?? String(localized: "остальные")).scaledFont(.callout).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text(verbatim: "≈\(share.tokens)").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).monospacedDigit()
+                        }
                     }
                 }
-                Button("Что выключить…") { tab = .order }
-                    .buttonStyle(.link)
-                    .scaledFont(.caption)
             }
+            if unusedTokens > 0 {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "lightbulb").foregroundStyle(Design.State.waiting.tint.color).accessibilityHidden(true)
+                    Text("Выключив невызываемые (\(canSwitchOff.count)), вы вернёте ≈\(unusedTokens) токенов в каждую сессию.")
+                        .scaledFont(.callout).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: Design.Radius.medium).fill(Design.State.waiting.chip.color))
+            }
+            HStack(spacing: 14) {
+                Button("Похожие…") { tab = .similar }
+                Button("Порядок…") { tab = .order }
+                Button("Для проекта…") { tab = .project }
+            }
+            .buttonStyle(.link)
+            .scaledFont(.callout)
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
-    private var attentionCard: some View {
-        let summary = skills.summary
-        let all: [(count: Int, title: String, action: () -> Void)] = [
-            (summary.dangerous.count, String(localized: "Опасные: \(summary.dangerous.count)"), { catalog = .skills(nil) }),
-            (summary.blocked.count, String(localized: "В чёрном списке: \(summary.blocked.count)"), { catalog = .skills(nil) }),
-            (summary.conflicts, String(localized: "Конфликт имён: \(summary.conflicts)"), { tab = .order }),
-            (summary.unseenChanges, String(localized: "Изменены вне каталога: \(summary.unseenChanges)"), {
-                skills.opensChanges = true
-                catalog = .skills(nil)
-            }),
-            (summary.updates.count, String(localized: "Обновления: \(summary.updates.count)"), { catalog = .skills(nil) }),
-        ]
-        let items = all.filter { $0.count > 0 }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("Требует внимания").scaledFont(.headline)
-            if items.isEmpty {
-                Text("Всё в порядке.").scaledFont(.callout).foregroundStyle(.secondary)
-            }
-            ForEach(items, id: \.title) { item in
-                Button(item.title, action: item.action)
-                    .buttonStyle(.link)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+    private func color(_ name: String?, _ index: Int) -> Color {
+        name == nil ? Design.Base.secondary.color.opacity(0.5) : Self.shareColors[index % Self.shareColors.count].color
     }
 
     // MARK: Порядок, Похожие
