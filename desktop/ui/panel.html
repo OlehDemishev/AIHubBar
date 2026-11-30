@@ -67,6 +67,7 @@
         <div id="spend-rows"></div>
         <p class="secondary" id="spend-top" hidden></p>
         <button class="link" id="open-history" data-t="История расхода…"></button>
+        <button class="link" id="open-economics" data-t="Экономика AI…"></button>
         <p class="secondary spend-note" data-t="Оценка по журналам Claude Code, а не точный расход лимита. Доли учитывают цену токенов (вывод ×5, чтение кэша ×0,1); токены — без чтения кэша."></p>
       </details>
     </section>
@@ -483,6 +484,7 @@
       };
       box.addEventListener("toggle", load);
       document.getElementById("open-history").onclick = () => invoke("open_history");
+      document.getElementById("open-economics").onclick = () => invoke("open_economics");
       window.__TAURI__.event.listen("limits-changed", load);
     }
 

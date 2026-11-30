@@ -17,6 +17,7 @@ mod accounts;
 mod help;
 mod pair_compare;
 mod crash;
+mod economics;
 mod history;
 mod skills;
 mod versions;
@@ -241,6 +242,7 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         &MenuItem::with_id(app, "panel", texts.t("Открыть панель"), true, None::<&str>)?,
         &MenuItem::with_id(app, "settings", texts.t("Настройки…"), true, None::<&str>)?,
         &MenuItem::with_id(app, "skills", skills::menu_title(app), true, None::<&str>)?,
+        &MenuItem::with_id(app, "economics", texts.t("Экономика AI…"), true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "quit", texts.t("Выйти из AI Hub Bar"), true, None::<&str>)?,
     ])
@@ -277,6 +279,7 @@ fn run_command(app: &AppHandle, name: &str) -> bool {
         "search" => search::show(app),
         "help" => help::show(app),
         "skills" => skills::show(app),
+        "economics" => economics::show(app),
         _ => return false,
     }
     true
@@ -583,7 +586,7 @@ fn main() {
             pair_compare::open_pair_compare, pair_compare::pair_view, pair_compare::pair_file_diff, pair_compare::pair_between_diff,
             pair_compare::pair_action, pair_compare::pair_open_folder, help::open_help, help::help_view, crash::crash_reports_asked, crash::set_crash_reports_asked, versions::open_versions, versions::versions_view, versions::version_compare, versions::version_restore,
             versions::version_questions, versions::version_open_file, versions::versions_settings, versions::set_versions_settings, versions::clear_versions, versions::open_versions_folder, help::open_feedback, accounts::claude_accounts, accounts::add_claude_account, accounts::rename_claude_account,
-            accounts::remove_claude_account, accounts::sign_in_claude_account, accounts::refresh_claude_accounts, skills::open_skills, skills::skills_texts, skills::skills_refresh, skills::skills_search, skills::skills_card, skills::skills_preview, skills::skills_show_folder, skills::skills_add_folder, skills::skills_forget, skills::skills_plan_install, skills::skills_install, skills::skills_remove, skills::skills_set_enabled, skills::skills_journal, skills::skills_restore, skills::skills_updates, skills::skills_plan_update, skills::skills_update, skills::skills_sources, skills::skills_add_source, skills::skills_check_sources, skills::skills_remove_source, skills::skills_open_source, skills::skills_index, skills::skills_refresh_index, skills::skills_search_github, skills::skills_open_repo, skills::skills_github_state, skills::skills_github_sign_in, skills::skills_github_sign_out, skills::skills_github_new_token, skills::skills_ask, skills::skills_translations, skills::skills_translate, skills::skills_translate_document, skills::skills_projects, skills::skills_for_project, skills::open_skills_for_project, skills::skills_take_pending_project, skills::skills_create, skills::skills_overlaps, skills::skills_order, skills::skills_review_state, skills::skills_review, history::open_history, history::day_summary_settings, history::set_day_summary, history::send_day_summary, history::history_view, history::set_plan_price, history::export_history,
+            accounts::remove_claude_account, accounts::sign_in_claude_account, accounts::refresh_claude_accounts, skills::open_skills, economics::open_economics, economics::economics_view, economics::economics_speeds, skills::skills_texts, skills::skills_refresh, skills::skills_search, skills::skills_card, skills::skills_preview, skills::skills_show_folder, skills::skills_add_folder, skills::skills_forget, skills::skills_plan_install, skills::skills_install, skills::skills_remove, skills::skills_set_enabled, skills::skills_journal, skills::skills_restore, skills::skills_updates, skills::skills_plan_update, skills::skills_update, skills::skills_sources, skills::skills_add_source, skills::skills_check_sources, skills::skills_remove_source, skills::skills_open_source, skills::skills_index, skills::skills_refresh_index, skills::skills_search_github, skills::skills_open_repo, skills::skills_github_state, skills::skills_github_sign_in, skills::skills_github_sign_out, skills::skills_github_new_token, skills::skills_ask, skills::skills_translations, skills::skills_translate, skills::skills_translate_document, skills::skills_projects, skills::skills_for_project, skills::open_skills_for_project, skills::skills_take_pending_project, skills::skills_create, skills::skills_overlaps, skills::skills_order, skills::skills_sets, skills::skills_sets_of, skills::skills_add_to_set, skills::skills_remove_from_set, skills::skills_delete_set, skills::skills_switch_set, skills::skills_export, skills::skills_compare, skills::skills_review_state, skills::skills_review, history::open_history, history::day_summary_settings, history::set_day_summary, history::send_day_summary, history::history_view, history::set_plan_price, history::export_history,
             updates::updates_view, updates::set_updates_daily, updates::check_updates, updates::install_update,
             pull_request_alerts, set_pull_request_alerts, profiles::projects_folder, profiles::choose_projects_folder,
             profiles::reset_projects_folder, profiles::profiles_view, profiles::select_profile, profiles::add_profile, profiles::profile_templates,

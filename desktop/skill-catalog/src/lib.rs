@@ -30,9 +30,9 @@ use std::path::Path;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 /// The file's layout; raised with every change, each step in `MIGRATIONS`.
-const SCHEMA_VERSION: i64 = 9;
+const SCHEMA_VERSION: i64 = 10;
 
-const MIGRATIONS: [&str; 9] = ["
+const MIGRATIONS: [&str; 10] = ["
 CREATE TABLE skills (
     id            INTEGER PRIMARY KEY,
     kind          TEXT NOT NULL DEFAULT 'skill',   -- skill | plugin
@@ -136,7 +136,7 @@ CREATE TABLE llm_reviews (
 -- The verdict the list shows: the static one, or the model's when that is stricter.
 ALTER TABLE scan_results ADD COLUMN effective TEXT NOT NULL DEFAULT 'review';
 UPDATE scan_results SET effective = verdict;
-", remote::MIGRATION, finder::MIGRATION, ask::MIGRATION, project::MIGRATION, order::MIGRATION];
+", remote::MIGRATION, finder::MIGRATION, ask::MIGRATION, project::MIGRATION, order::MIGRATION, order::SETS_MIGRATION];
 
 fn migrate(db: &mut Connection) -> Result<()> {
     db.pragma_update(None, "foreign_keys", true)?;

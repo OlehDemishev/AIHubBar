@@ -12,6 +12,7 @@
     <span class="segmented" id="verdicts" role="group"></span>
     <span class="spacer"></span>
     <button class="link" id="translate" hidden></button>
+    <label class="skills-check" id="auto-translate-box" hidden><input type="checkbox" id="auto-translate"> <span id="auto-translate-label"></span></label>
     <button class="link" id="originals" hidden></button>
     <button class="link" id="updates" hidden></button>
     <button id="rescan"></button>
@@ -101,6 +102,14 @@
     let overlapState = null; // { skills, groups, via, asking }
     let showOrder = false;
     let orderState = null;   // the last «Порядок»
+    let setsState = [];      // the sets, for «Порядок» and a card's «В набор…»
+    let comparison = null;   // the last «Сверить с экспортом…»
+    let exportedTo = null;
+    // «Переводить описания сразу»: the person's own choice, kept in this window's storage; once per set of texts, and
+    // after a failure only the button tries again.
+    let autoTranslate = false;
+    try { autoTranslate = localStorage.getItem("skills.autoTranslate") === "1"; } catch {}
+    const autoTried = new Set();
 
     // Leaves every view that stands in the card's place.
     function clearViews() {
@@ -136,6 +145,9 @@
     id("for-project").textContent = s("project.button");
     id("create").textContent = s("create.button");
     id("order").textContent = s("order.button");
+    id("auto-translate-label").textContent = s("translate.auto");
+    id("auto-translate").checked = autoTranslate;
+    id("auto-translate-box").title = s("translate.autoHint");
     id("overlaps").textContent = s("overlap.button");
     document.title = s("window.title");
 
@@ -342,6 +354,11 @@
       if (row.stars != null) facts.append(fact(s("card.stars"), new Intl.NumberFormat(lang).format(row.stars)));
       if (row.source === "github" && row.commitSha) facts.append(fact(s("card.commit"), row.commitSha.slice(0, 7)));
       nodes.push(facts);
+      if (row.installed) {
+        const sets = el("div", "skills-log-what");
+        sets.id = "card-sets";
+        nodes.push(sets);
+      }
       if (row.source === "github" && !row.installed) nodes.push(el("p", "secondary", s("card.fromSource")));
 
       if (card.places.length) {
@@ -432,6 +449,7 @@
       box.replaceChildren(...nodes);
       fillReview(row.id);
       if (shownFile?.path === "SKILL.md") fillDocTranslation(row.id, false);
+      if (row.installed) fillSets(row.id);
     }
 
     // MARK: Translations by the person's model
@@ -445,6 +463,7 @@
       id("translate").disabled = translating;
       id("translate").textContent = translating ? s("translate.working") : s("translate.button", waitingTexts.length);
       id("originals").hidden = !visible.some((text) => translated[text]);
+      id("auto-translate-box").hidden = !translator;
       id("originals").textContent = showOriginals ? s("translate.translations") : s("translate.originals");
     }
 
@@ -461,6 +480,12 @@
         fail(error);
       }
       renderTranslateBar();
+      // «Сразу»: the waiting texts go to the model once per set of them, never again after a failure.
+      const key = waitingTexts.slice().sort().join("\n");
+      if (autoTranslate && translator && waitingTexts.length && !translating && !autoTried.has(key)) {
+        autoTried.add(key);
+        translateList();
+      }
     }
 
     async function translateList() {
@@ -667,16 +692,112 @@
       renderCreate();
     }
 
+    // MARK: Sets
+
+    async function fillSets(skill) {
+      const box = id("card-sets");
+      if (!box) return;
+      let mine = [];
+      try {
+        [mine, setsState] = await Promise.all([invoke("skills_sets_of", { id: skill }), invoke("skills_sets")]);
+      } catch (error) {
+        fail(error);
+      }
+      if (card?.row.id !== skill || !id("card-sets")) return;
+      const nodes = [el("span", "secondary", s("sets.label"))];
+      for (const name of mine) {
+        const chip = el("button", "small", `${name} ×`);
+        chip.title = s("sets.removeHint", name);
+        chip.onclick = async () => { await invoke("skills_remove_from_set", { set: name, id: skill }).catch(fail); fillSets(skill); };
+        nodes.push(chip);
+      }
+      const field = el("input");
+      field.type = "text";
+      field.placeholder = s("sets.add");
+      field.maxLength = 80;
+      field.setAttribute("list", "set-names");
+      const names = el("datalist");
+      names.id = "set-names";
+      for (const known of setsState.filter((set) => !mine.includes(set.name))) {
+        const option = el("option");
+        option.value = known.name;
+        names.append(option);
+      }
+      field.onkeydown = async (event) => {
+        if (event.key !== "Enter" || !field.value.trim()) return;
+        await invoke("skills_add_to_set", { set: field.value, id: skill }).catch(fail);
+        fillSets(skill);
+      };
+      nodes.push(field, names);
+      box.replaceChildren(...nodes);
+    }
+
     // MARK: «Порядок»
 
     async function loadOrder() {
       if (!orderState) id("card").replaceChildren(el("p", "secondary skills-empty", s("order.reading")));
       try {
-        orderState = await invoke("skills_order");
+        [orderState, setsState] = await Promise.all([invoke("skills_order"), invoke("skills_sets")]);
       } catch (error) {
         fail(error);
       }
       renderOrder();
+    }
+
+    function setNodes() {
+      const nodes = [el("h2", "", s("sets.title")), el("p", "secondary", s("sets.about"))];
+      if (setsState.length === 0) nodes.push(el("p", "secondary", s("sets.none")));
+      for (const set of setsState) {
+        const line = el("div", "skills-log-what");
+        line.append(el("strong", "", set.name), el("span", "secondary", s("sets.count", set.members, set.on, set.places)), el("span", "spacer"));
+        const on = el("button", "link", s("sets.on"));
+        on.disabled = set.on === set.places;
+        on.onclick = () => act(async () => { await invoke("skills_switch_set", { set: set.name, on: true }); showOrder = true; });
+        const off = el("button", "link", s("sets.off"));
+        off.disabled = set.on === 0;
+        off.onclick = () => act(async () => { await invoke("skills_switch_set", { set: set.name, on: false }); showOrder = true; });
+        const remove = el("button", "link", s("sets.delete"));
+        remove.title = s("sets.deleteHint");
+        remove.onclick = async () => { await invoke("skills_delete_set", { set: set.name }).catch(fail); await loadOrder(); };
+        line.append(on, off, remove);
+        nodes.push(line);
+      }
+      return nodes;
+    }
+
+    function exportNodes() {
+      const nodes = [el("h2", "", s("export.title")), el("p", "secondary", s("export.about"))];
+      const line = el("div", "skills-log-what");
+      const save = el("button", "small", s("export.save"));
+      save.onclick = async () => {
+        try {
+          const path = await invoke("skills_export");
+          if (path) { exportedTo = path; renderOrder(); }
+        } catch (error) {
+          fail(error);
+        }
+      };
+      const check = el("button", "small", s("export.compare"));
+      check.onclick = async () => {
+        try {
+          const result = await invoke("skills_compare");
+          if (result) { comparison = result; renderOrder(); }
+        } catch (error) {
+          id("error").hidden = false;
+          id("error").textContent = String(error) === "format" ? s("export.format") : reason(error);
+        }
+      };
+      line.append(save, check);
+      nodes.push(line);
+      if (exportedTo) nodes.push(el("p", "secondary", s("export.saved", short(exportedTo))));
+      if (comparison) {
+        const when = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(comparison.exportedAt));
+        nodes.push(el("p", "", s("export.result", when, comparison.unchanged, comparison.changed.length, comparison.missing.length, comparison.added.length)));
+        for (const change of comparison.changed) nodes.push(el("p", "secondary", s("export.changed", change.name, change.files.join(", ") || "—")));
+        for (const [name] of comparison.missing) nodes.push(el("p", "secondary", s("export.missing", name)));
+        for (const [name] of comparison.added) nodes.push(el("p", "secondary", s("export.added", name)));
+      }
+      return nodes;
     }
 
     // A place a copy is installed at, with «Выключить» when it is the person's own and switched on.
@@ -746,6 +867,8 @@
       nodes.push(...groupNodes(state.conflicts, s("order.conflicts"), s("order.conflictsAbout"), s("order.noConflicts"), true));
       nodes.push(...groupNodes(state.duplicates, s("order.copies"), s("order.copiesAbout"), s("order.noCopies"), false));
       nodes.push(...groupNodes(state.unused, s("order.unused"), s("order.unusedAbout"), s("order.noUnused"), true));
+      nodes.push(...setNodes());
+      nodes.push(...exportNodes());
       const keptScroll = box.scrollTop;
       box.replaceChildren(...nodes);
       box.scrollTop = keptScroll;
@@ -1494,6 +1617,11 @@
     // «Скиллы» in a project's card on the panel: the window opens, or is open, on that project.
     window.__TAURI__.event.listen("skills-for-project", (event) => runProject(String(event.payload), false));
     id("translate").onclick = translateList;
+    id("auto-translate").onchange = () => {
+      autoTranslate = id("auto-translate").checked;
+      try { localStorage.setItem("skills.autoTranslate", autoTranslate ? "1" : "0"); } catch {}
+      if (autoTranslate) loadTranslations().then(renderList);
+    };
     id("originals").onclick = () => { showOriginals = !showOriginals; renderTranslateBar(); renderList(); renderCard(); renderAsk(); };
     id("add-folder").onclick = async () => {
       id("error").hidden = true;
