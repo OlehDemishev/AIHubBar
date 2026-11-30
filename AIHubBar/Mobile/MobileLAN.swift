@@ -10,7 +10,7 @@ extension Mobile {
     /// Open sockets at once; more are closed straight away.
     static let maxLANConnections = 32
 
-    /// The addresses for the QR code's `l`: this Mac's IPv4 addresses on the network, then its `.local` name, at most 4.
+    /// The addresses for the QR code's `l`: this Mac's IPv4 addresses on Wi-Fi and Ethernet, then its `.local` name, at most 4.
     static func lanAddresses(port: UInt16) -> [String] {
         var hosts: [String] = []
         var list: UnsafeMutablePointer<ifaddrs>?
@@ -21,8 +21,10 @@ extension Mobile {
                 let flags = Int32(current.pointee.ifa_flags)
                 guard let address = current.pointee.ifa_addr, address.pointee.sa_family == UInt8(AF_INET),
                       flags & IFF_UP != 0, flags & IFF_LOOPBACK == 0 else { continue }
+                // Wi-Fi and Ethernet only: `bridge*` is a VM's network here (colima), which a phone can't reach, and
+                // the phone tries the first address.
                 let name = String(cString: current.pointee.ifa_name)
-                guard name.hasPrefix("en") || name.hasPrefix("bridge") else { continue }
+                guard name.hasPrefix("en") else { continue }
                 var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
                 guard getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0,
                                   NI_NUMERICHOST) == 0 else { continue }

@@ -95,4 +95,41 @@ struct MobileStateTests {
         #expect(Mobile.reply(ok: true, id: "run-1").text == #"{"ok":true,"id":"run-1"}"#)
         #expect(Mobile.reply(ok: false, error: "not_found").text == #"{"ok":false,"error":{"code":"not_found"}}"#)
     }
+
+    @Test func otherComputersRun() throws {
+        let data = Data(#"{"id":"run-7a8b","folder":"/Users/x/Projects/MeisterHub","branch":"aihubbar/calendar","started":1764416400,"finished":1764418800,"state":"succeeded","summary":"Fixed","cost":1.418,"log_size":10,"task":"Fix the layout","pending":true}"#.utf8)
+        let run = try JSONDecoder().decode(RemoteSnapshot.Run.self, from: data)
+        let item = try #require(try json(Mobile.remoteRun(run, computer: "AIR", now: .now)).object)
+        #expect(item["computer"] == .string("AIR") && item["project"] == .string("MeisterHub"))
+        #expect(item["state"] == .string("succeeded") && item["branch_pending"] == .bool(true))
+        #expect(item["cost_usd"] == .number(1.42) && item["started_at"] == .number(1_764_416_400))
+        var tidied = run
+        tidied.tidied = true
+        let gone = try #require(try json(Mobile.remoteRun(tidied, computer: "AIR", now: .now)).object)
+        #expect(gone["branch"] == .null && gone["branch_pending"] == .bool(false))
+    }
+
+    @Test func economics() throws {
+        let now = Date(timeIntervalSince1970: 1_764_460_800) // 2025-11-30
+        let days = [
+            UsageDay(day: "2025-11-29", input: 1_000_000, output: 100_000, cacheWrite: 0, cacheRead: 0),
+            UsageDay(day: "2025-09-01", input: 5, output: 5, cacheWrite: 0, cacheRead: 0), // over 30 days back
+        ]
+        let models = [
+            ModelPrice(provider: "anthropic", model: "claude-opus", name: "Claude Opus", input: 15, output: 75, released: "2025-10-01"),
+            ModelPrice(provider: "openai", model: "cheap", name: "Cheap", input: 0.1, output: 0.4, released: "2025-06-01"),
+            ModelPrice(provider: "old", model: "ancient", name: "Ancient", input: 0.01, output: 0.01, released: "2023-01-01"),
+        ]
+        let body = try #require(try json(Mobile.economics(
+            size: "feature", days: days, price: APIPrice(input: 3, output: 15), models: models, speeds: [:], readAt: now, now: now)).object)
+        let dayItems = try #require(body["days"]?.array)
+        #expect(dayItems.count == 1)
+        #expect(dayItems[0].object?["cost_usd"] == .number(4.5)) // 1M × $3 + 0.1M × $15
+        let modelItems = try #require(body["models"]?.array?.compactMap { $0.object })
+        #expect(modelItems.map { $0["id"] } == [.string("openai/cheap"), .string("anthropic/claude-opus")]) // cheapest first, no old ones
+        #expect(modelItems[0]["task_seconds"] == .null && body["read_at"] == .number(1_764_460_800))
+        let noPrice = try #require(try json(Mobile.economics(
+            size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now)).object)
+        #expect(noPrice["days"]?.array?.isEmpty == true && noPrice["read_at"] == .null)
+    }
 }
