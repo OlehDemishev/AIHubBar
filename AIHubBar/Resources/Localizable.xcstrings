@@ -230337,6 +230337,164 @@
           }
         }
       }
+    },
+    "На «%@» нет проекта «%@». Есть: %@. Проект с этого компьютера переносится из «Быстрого запроса».": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%1$@» нет проекта «%2$@». Есть: %3$@. Проект с этого компьютера переносится из «Быстрого запроса»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” has no project “%@”. There: %@. A project from this computer is brought there from Quick Prompt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ gibt es kein Projekt „%@“. Vorhanden: %@. Ein Projekt von diesem Computer wird über „Schnellanfrage“ übertragen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» no hay ningún proyecto «%@». Hay: %@. Un proyecto de este ordenador se lleva desde «Petición rápida»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas de projet « %@ ». Il y a : %@. Un projet de cet ordinateur se transfère depuis « Requête rapide »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» non c’è il progetto «%@». Ci sono: %@. Un progetto di questo computer si porta da «Richiesta rapida»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%@” não há projeto “%@”. Há: %@. Um projeto deste computador é levado pela “Solicitação rápida”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” nie ma projektu „%@”. Są: %@. Projekt z tego komputera przenosi się z „Szybkiego zapytania”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» немає проєкту «%@». Є: %@. Проєкт із цього комп’ютера переноситься зі «Швидкого запиту»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」にプロジェクト「%@」はありません。あるのは: %@。このコンピュータのプロジェクトは「クイック依頼」から転送します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에 «%@» 프로젝트가 없습니다. 있는 것: %@. 이 컴퓨터의 프로젝트는 “빠른 요청”에서 옮깁니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di “%@” tidak ada proyek “%@”. Yang ada: %@. Proyek dari komputer ini dipindahkan lewat “Permintaan cepat”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد مشروع «%2$@» على «%1$@». الموجود: %3$@. يُنقل مشروع من هذا الحاسوب عبر «الطلب السريع»."
+          }
+        }
+      }
+    },
+    "На «%@» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background tasks aren’t allowed on “%@” yet: “Allow background tasks…” in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ sind Hintergrundaufgaben noch nicht erlaubt: „Hintergrundaufgaben erlauben …“ in den Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» aún no se permiten tareas en segundo plano: «Permitir tareas en segundo plano…» en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tâches en arrière-plan ne sont pas encore autorisées sur « %@ » : « Autoriser les tâches en arrière-plan… » dans les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» le attività in background non sono ancora consentite: «Consenti attività in background…» nelle Impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%@” as tarefas em segundo plano ainda não estão permitidas: “Permitir tarefas em segundo plano…” nos Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” zadania w tle nie są jeszcze dozwolone: „Zezwól na zadania w tle…” w Ustawieniach."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» фонові завдання ще не дозволено: «Дозволити фонові завдання…» в Налаштуваннях."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」ではまだバックグラウンドタスクが許可されていません: 設定で「バックグラウンドタスクを許可…」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에서는 아직 백그라운드 작업이 허용되지 않았습니다: 설정의 “백그라운드 작업 허용…”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang belum diizinkan di “%@”: “Izinkan tugas latar belakang…” di Pengaturan."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُسمح بالمهام في الخلفية على «%@» بعد: «السماح بالمهام في الخلفية…» في الإعدادات."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -11,7 +11,7 @@ use claudepult_core::remote::{self, Machine, SetupResult, Snapshot};
 use claudepult_core::sessions::{self, Session, State};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -122,38 +122,7 @@ fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32,
 
 /// The same with stdout as bytes: a git bundle.
 fn run_ssh_bytes(arguments: &[String], input: &[u8], timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
-    let mut child = ssh(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
-    let mut stdin = child.stdin.take();
-    let input = input.to_vec();
-    std::thread::spawn(move || {
-        if let Some(stdin) = stdin.as_mut() {
-            let _ = stdin.write_all(&input);
-        }
-        // Closed: the helper reads to the end.
-        drop(stdin);
-    });
-    let reader = |mut pipe: Box<dyn Read + Send>| {
-        std::thread::spawn(move || {
-            let mut bytes = Vec::new();
-            let _ = pipe.read_to_end(&mut bytes);
-            bytes
-        })
-    };
-    let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?));
-    let stderr = reader(Box::new(child.stderr.take().ok_or("no stderr")?));
-    let started = Instant::now();
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) if started.elapsed() < timeout => std::thread::sleep(Duration::from_millis(50)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err("ssh: timeout".into());
-            }
-        }
-    };
-    Ok((status.code().unwrap_or(-1), stdout.join().unwrap_or_default(), String::from_utf8_lossy(&stderr.join().unwrap_or_default()).into_owned()))
+    remote::ssh_run(arguments, input, timeout)
 }
 
 impl Remote {
@@ -921,6 +890,36 @@ pub fn project_uncommitted(app: AppHandle, project: String) -> bool {
     let mut command = claudepult_core::command::command(&git);
     command.arg("-C").arg(&local.path).args(["status", "--porcelain"]);
     claudepult_core::command::run(command, Duration::from_secs(10)).is_some_and(|o| o.ok() && !o.stdout.trim().is_empty())
+}
+
+/// `/run <computer> <project> <task>` from Telegram (stage 3): the answer for the chat, in words.
+pub fn run_from_telegram(app: &AppHandle, text: &str) -> String {
+    let texts = strings(app);
+    let list: Vec<Machine> = machines(app).into_iter().filter(|m| m.is_on).collect();
+    let remote_state = app.state::<Remote>();
+    let projects: HashMap<String, Vec<remote::Project>> = {
+        let inner = remote_state.inner.lock().unwrap();
+        list.iter()
+            .filter(|m| inner.links.get(&m.id) == Some(&Link::Connected))
+            .filter_map(|m| inner.snapshots.get(&m.id).map(|s| (m.id.clone(), s.projects.clone())))
+            .collect()
+    };
+    let (machine_id, project, task) = match remote::run_request(&texts, text, &list, &projects) {
+        remote::RunRequest::Refused(why) => return why,
+        remote::RunRequest::Run { machine_id, project, task } => (machine_id, project, task),
+    };
+    let Some(machine) = list.iter().find(|m| m.id == machine_id) else { return texts.t("Этого компьютера больше нет в списке.").to_owned() };
+    let computer = machine.title();
+    if remote_state.background(&machine_id) != Some(true) {
+        return texts.format("На «%@» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.", &[&computer]);
+    }
+    let (id, failure) = remote::send_run(&texts, machine, &project.path, &task);
+    if let Some(failure) = failure {
+        eprintln!("background task on {} did not start from Telegram: {failure}", machine.host);
+        return texts.format("Не запустилась на «%@»: %@", &[&computer, &failure]);
+    }
+    eprintln!("background task {id} sent to {} from Telegram", machine.host);
+    "🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&computer, &project.name])
 }
 
 /// «Остановить» on a run there.
