@@ -31,6 +31,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-11-30 — 1.0 design D: «Новая задача» (branch `feat/d-newtask`)
+
+Done: the «Новая задача» window redrawn as D's command palette: «НОВАЯ ЗАДАЧА» and the hot key on top, one big field «Что сделать?» (20 pt, up to 7 lines) with dictation, then the chips «Где · Проект · Агент · Как» — each a capsule with its value that opens its choices (a computer's colour on «Где»; on another computer «Агент» and «Как» are fixed, Claude Code in the background), under them what the choice means, «И в Codex — сравнить», the limit strip; the bar at the bottom — the files hint (or the remote step), «Ещё» (attach files, dictation, the quick prompt's settings), «Отмена esc», «Запустить ⌘↩» («Перенести и запустить» when the project is brought). The logic is unchanged: projects, computers, bringing a project, configuration files, what a project needs there, the limit question. 660 pt wide (×scale). 2 new texts in 13 languages, 1 removed.
+Checked: live on the Debug build: dark 100 % — «Как» → «Терминал» through the chip's menu (the Codex box goes away), light 130 % — the four chips in one row; «Где» → the MacBook Air — the project from there, «Перед работой на …» with cargo and xcodegen missing. Nothing was sent. `scripts/check.sh` green.
+Left: «Ещё» has no ⌘K (a SwiftUI menu can't be opened from a key); Settings, the panel and the phone in D next.
+
 ## 2026-11-30 — 1.0 design D: «Лимиты» (branch `feat/d-limits`)
 
 Done: «Лимиты» rebuilt in D: search, «Почти исчерпано N» (red, when any window is at 90 % or more), «Обновлено …»; the services as a list — «Подписки и квоты» with their fullest bar and percent, «Расход по API» with their spend — each with its tile; on the right the chosen one: a headline («Хватит до сброса при таком темпе», «Кончится в … при таком темпе» in red, «Лимит почти исчерпан»), each window as a tile (percent in the limit colours, bar, detail, reset), and for Claude the session over its five hours as a curve (Swift Charts) with the pace's projection to the reset dashed and «к сбросу в … ≈ N %»; the action bar «История ⌘Y», «Обновить ⌘R». 13 new texts in 13 languages, 2 old removed.
