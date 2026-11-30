@@ -23,6 +23,9 @@ struct PhonesSection: View {
                             Text("Привязан \(Date(timeIntervalSince1970: TimeInterval(phone.paired)).formatted(date: .abbreviated, time: .shortened))")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
+                            if phones.relayTaken.contains(phone.pairing) {
+                                Text(PhoneRelayNote.taken).font(.callout).foregroundStyle(.orange)
+                            }
                         }
                         Spacer()
                         Button("Отвязать…") { unpairing = phone }
@@ -45,6 +48,13 @@ struct PhonesSection: View {
                 Text("Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова.")
             }
         }
+    }
+}
+
+/// What the relay said about a pairing, for the phone's row.
+enum PhoneRelayNote {
+    static var taken: String {
+        String(localized: "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до Mac. Привяжите телефон заново.")
     }
 }
 
@@ -85,7 +95,9 @@ struct PhonePairingSheet: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(.white))
                         .accessibilityLabel(String(localized: "QR-код для телефона"))
                 }
-                Text("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети.")
+                Text(phones.usesRelay
+                     ? String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.")
+                     : String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети."))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Код действует до \(expires.formatted(date: .omitted, time: .shortened)).")

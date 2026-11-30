@@ -12,9 +12,6 @@ extension Mobile {
             .appending(path: "ClaudePult/Mobile\(variant)", directoryHint: .isDirectory)
     }
 
-    /// The relay's base URL for the QR code. The relay doesn't exist yet: the phone uses the LAN address until it does.
-    static let relayURL = "https://aihubbar-relay.workers.dev"
-
     /// The hub's long-term key and ids (README «Keys»): the secret key in the login Keychain (through
     /// `/usr/bin/security`, like every secret of the app), the device and computer ids in `hub.json`.
     enum IdentityStore {
@@ -52,6 +49,13 @@ extension Mobile {
             return HubIdentity(device: made.device, computer: made.computer, keys: keys)
         }
 
+        /// The relay had this Mac's device id already (409): the new one it took, kept for every later code.
+        static func replaceDevice(_ device: String) throws(Failure) {
+            var made = try ids()
+            made.device = device
+            try write(made)
+        }
+
         /// Made once; read back afterwards.
         private static func ids() throws(Failure) -> Ids {
             let url = folder.appending(path: "hub.json", directoryHint: .notDirectory)
@@ -60,13 +64,18 @@ extension Mobile {
                 return ids
             }
             let ids = Ids(device: hex(Libsodium.random(8)), computer: UUID().uuidString)
+            try write(ids)
+            return ids
+        }
+
+        private static func write(_ ids: Ids) throws(Failure) {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try JSONEncoder().encode(ids).write(to: url, options: .atomic)
+                try JSONEncoder().encode(ids).write(
+                    to: folder.appending(path: "hub.json", directoryHint: .notDirectory), options: .atomic)
             } catch {
                 throw .write
             }
-            return ids
         }
     }
 }
