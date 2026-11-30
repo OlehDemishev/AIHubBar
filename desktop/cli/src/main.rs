@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 fn usage() -> String {
     format!(
-        "AI Hub Bar {}\n\nUsage:\n  claudepult --app-command <{}>   ask the running app\n  claudepult skills list [--json]                   installed skills and plugins with the scanner's verdicts\n  claudepult skills scan <folder> [--json]          check one skill's folder; nothing in it is run\n  claudepult skills order                           conflicts, copies, unused skills, the context every session carries\n  claudepult skills export | compare <file>         the installed skills with their files' hashes; what changed since\n  claudepult skills sources [add <owner/repo> | check [id] | remove <id> | index [words] | refresh-index | search <topic> [words] | limit]\n                                                    GitHub repositories as sources, and where to find them\n  claudepult economics [--speeds] [--json]          «Экономика AI»: the models' prices, a task's cost and time, your 30 days\n  claudepult --version\n",
+        "AI Hub Bar {}\n\nUsage:\n  claudepult --app-command <{}>   ask the running app\n  claudepult skills list [--json]                   installed skills and plugins with the scanner's verdicts\n  claudepult skills scan <folder> [--json]          check one skill's folder; nothing in it is run\n  claudepult skills order                           conflicts, copies, unused skills, the context every session carries\n  claudepult skills export | compare <file>         the installed skills with their files' hashes; what changed since\n  claudepult skills sources [add <owner/repo> | check [id] | remove <id> | index [words] | refresh-index | search <topic> [words] | limit]\n                                                    GitHub repositories as sources, and where to find them\n  claudepult economics [--speeds] [--json]          «Экономика AI»: the models' prices, a task's cost and time, your 30 days\n  claudepult --mcp                                  an MCP server over stdio: limits, sessions, background tasks (read-only)\n  claudepult --version\n",
         env!("CARGO_PKG_VERSION"),
         APP_COMMANDS.join("|")
     )
@@ -65,6 +65,13 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some("skills") => skills::run(&args[1..]),
+        // AI Hub Bar as an MCP server over stdio: limits, sessions and background tasks, read-only. Nothing else is
+        // printed on stdout. Connected by the person with Claude Code's own `mcp add`.
+        Some("--mcp") => {
+            let context = claudepult_core::mcp::Context::real(env!("CARGO_PKG_VERSION"));
+            claudepult_core::mcp::serve(&context, std::io::stdin().lock(), std::io::stdout().lock());
+            ExitCode::SUCCESS
+        }
         // «Экономика AI» from the console: the prices (downloaded when a day old) and, with the OpenRouter key from
         // «Сервисы AI», the speeds; `--json` prints the rows.
         Some("economics") => economics(args.iter().any(|arg| arg == "--json"), args.iter().any(|arg| arg == "--speeds")),
