@@ -332,6 +332,99 @@ pub fn cloneable_url(url: &str) -> Option<String> {
     (shape && chars && url.len() > 6).then(|| url.to_owned())
 }
 
+/// What a project there needs before work (the helper's `inspect`, the Mac's `ProjectNeeds`): install steps its files
+/// call for, tools it uses, node's version. Shown with «Установить»; nothing runs by itself.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+pub struct ProjectNeeds {
+    #[serde(default)]
+    pub steps: Vec<NeedStep>,
+    #[serde(default)]
+    pub tools: Vec<NeedTool>,
+    #[serde(default)]
+    pub node: Option<NeedNode>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NeedStep {
+    pub key: String,
+    pub kind: String,
+    /// The folder inside the project, "" for its root.
+    #[serde(default)]
+    pub dir: String,
+    /// The file that calls for it: package-lock.json, Podfile…
+    pub why: String,
+    pub command: String,
+    pub tool: String,
+    #[serde(alias = "tool_found", default)]
+    pub tool_found: bool,
+    #[serde(default)]
+    pub install: String,
+    #[serde(default)]
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct NeedTool {
+    pub name: String,
+    #[serde(default)]
+    pub why: String,
+    #[serde(default)]
+    pub found: bool,
+    #[serde(default)]
+    pub install: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct NeedNode {
+    pub want: String,
+    pub have: Option<String>,
+}
+
+impl ProjectNeeds {
+    pub fn parse(stdout: &str) -> Option<ProjectNeeds> {
+        serde_json::from_str(stdout.lines().last()?).ok()
+    }
+
+    pub fn pending(&self) -> Vec<&NeedStep> {
+        self.steps.iter().filter(|step| !step.done).collect()
+    }
+
+    pub fn missing_tools(&self) -> Vec<&NeedTool> {
+        self.tools.iter().filter(|tool| !tool.found).collect()
+    }
+
+    /// The project asks for another major version of node than the one there.
+    pub fn node_mismatch(&self) -> bool {
+        self.node.as_ref().is_some_and(|node| node.have.as_deref() != Some(node.want.as_str()))
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.pending().is_empty() && self.missing_tools().is_empty() && !self.node_mismatch()
+    }
+}
+
+/// The helper's answer to `prepare`, in words: None when the step went through (the Mac's `prepareFailure`).
+pub fn prepare_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &str) -> Option<String> {
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<Value>(line).ok());
+    let field = |key: &str| reply.as_ref().and_then(|r| r.get(key)).and_then(Value::as_str);
+    if exit_code == 0 && reply.as_ref().and_then(|r| r.get("ok")).and_then(Value::as_bool) == Some(true) {
+        return None;
+    }
+    let tail = field("tail").map(|tail| {
+        let lines: Vec<&str> = tail.lines().collect();
+        lines[lines.len().saturating_sub(3)..].join("\n")
+    });
+    Some(match field("error") {
+        Some("no tool") => texts.format("Там нет %@: %@", &[field("tool").unwrap_or_default(), field("install").unwrap_or_default()]),
+        Some("timed out") => texts.t("Установка шла дольше 30 минут и остановлена.").to_owned(),
+        Some("failed") => texts.t("Установка не прошла").to_owned() + &tail.map(|t| format!(":\n{t}")).unwrap_or_else(|| ".".into()),
+        Some(error) => texts.format("Установка не прошла: %@", &[error]),
+        None if is_missing_helper(stderr) => texts.t("Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.").to_owned(),
+        None => reason(stderr, exit_code),
+    })
+}
+
 /// A run's branch as the helper names it (`aihubbar/<id>`): safe to put into a refspec here.
 pub fn is_valid_branch(branch: &str) -> bool {
     (1..=100).contains(&branch.len())
@@ -742,6 +835,24 @@ mod tests {
         for bad in ["C:\\P\\shop", "/home/o/shop", "file:///x", "https://x y", "--upload-pack=x", "ext::sh -c x"] {
             assert_eq!(cloneable_url(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn project_needs() {
+        let line = r#"{"ok": true, "steps": [{"key": "npm:", "kind": "npm", "dir": "", "why": "package-lock.json", "command": "npm ci", "tool": "npm", "tool_found": true, "install": "brew install node", "done": false}, {"key": "pod:ios", "kind": "pod", "dir": "ios", "why": "Podfile", "command": "pod install", "tool": "pod", "tool_found": false, "install": "brew install cocoapods", "done": false}, {"key": "go:", "kind": "go", "dir": "", "why": "go.mod", "command": "go mod download", "tool": "go", "tool_found": true, "install": "", "done": true}], "tools": [{"name": "Xcode", "why": ".", "found": false, "install": "App Store"}, {"name": "xcodegen", "why": "project.yml", "found": true, "install": "brew install xcodegen"}], "node": {"want": "20", "have": "18"}}"#;
+        let needs = ProjectNeeds::parse(&format!("noise\n{line}")).unwrap();
+        assert_eq!(needs.pending().iter().map(|s| s.key.as_str()).collect::<Vec<_>>(), ["npm:", "pod:ios"]);
+        assert!(needs.pending()[0].tool_found && !needs.pending()[1].tool_found);
+        assert_eq!(needs.missing_tools().len(), 1);
+        assert!(needs.node_mismatch() && !needs.is_empty());
+        let fine = ProjectNeeds::parse(r#"{"ok": true, "steps": [], "tools": [], "node": {"want": "20", "have": "20"}}"#).unwrap();
+        assert!(fine.is_empty());
+        let texts = Strings::default();
+        assert_eq!(prepare_failure(&texts, 0, "{\"ok\": true, \"tail\": \"added 3 packages\"}", ""), None);
+        assert_eq!(prepare_failure(&texts, 4, "{\"error\": \"no tool\", \"tool\": \"pod\", \"install\": \"brew install cocoapods\"}", "").unwrap(), "Там нет pod: brew install cocoapods");
+        assert_eq!(prepare_failure(&texts, 6, "{\"error\": \"failed\", \"tail\": \"a\\nb\\nc\\nd\"}", "").unwrap(), "Установка не прошла:\nb\nc\nd");
+        assert_eq!(prepare_failure(&texts, 6, "{\"error\": \"failed\"}", "").unwrap(), "Установка не прошла.");
+        assert!(prepare_failure(&texts, 6, "{\"error\": \"timed out\"}", "").unwrap().contains("30"));
     }
 
     #[test]
