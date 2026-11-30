@@ -10,6 +10,7 @@
  "%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V": "%@ dibuka di Terminal — tugas sudah disalin, tempel dengan Ctrl+V",
  "%@ просит разрешение": "%@ meminta izin",
  "%@ снова доступна": "%@ tersedia lagi",
+ "%@ токенов": "%@ token",
  "%@ — появился позже": "%@ — muncul belakangan",
  "%@/с": "%@/dtk",
  "%@: $ за 1 млн токенов (вход / выход)": "%@: $ per 1 jt token (masuk / keluar)",
@@ -502,6 +503,9 @@
  "Оставить этот вариант?": "Simpan varian ini?",
  "Осталось %lld %%. Подключите зарядку.": "Sisa %lld %%. Sambungkan pengisi daya.",
  "Остановить": "Hentikan",
+ "Остановить все": "Hentikan semua",
+ "Остановить все фоновые задачи": "Hentikan semua tugas latar belakang",
+ "Остановить все?": "Hentikan semua?",
  "Остановить процесс": "Hentikan proses",
  "Остановить?": "Hentikan?",
  "Ответ в неизвестном формате": "Jawaban berformat tidak dikenal",
@@ -725,6 +729,7 @@
  "Система сообщает о критической нехватке памяти. Закройте лишние приложения.": "Sistem melaporkan kekurangan memori kritis. Tutup aplikasi yang tidak perlu.",
  "Скиллы": "Skill",
  "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.": "Berapa sisa sesi 5 jam dan minggu langganan Claude — juga sisa batas AI lain.",
+ "Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.": "Berapa token yang dipakai tugas dan berapa biaya jumlah yang sama lewat API. Dengan langganan tidak ada tagihan per tugas.",
  "Сколько хранить": "Berapa lama disimpan",
  "Скопированные файлы": "File yang disalin",
  "Скопированный текст": "Teks yang disalin",
@@ -1057,5 +1062,6 @@
  "черновик": "draf",
  "читает": "membaca",
  "… и ещё %lld": "… dan %lld lagi",
+ "≈ %@ по ценам API": "≈ %@ dengan harga API",
  "≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.": "≈ %lld%%: Claude akan segera memadatkan riwayat. Untuk tugas besar, lebih baik mulai sesi baru dengan ringkasan singkat."
 }
