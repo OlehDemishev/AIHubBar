@@ -756,6 +756,84 @@ pub fn remote_bring_project(app: AppHandle, machine_id: String, project: String)
     finish(ask(&command, &data)).unwrap_or_else(|| Err(texts.t("Проект не перенесён.").to_owned()))
 }
 
+/// What a project there needs, in the panel's words; None when it needs nothing or the computer can't be asked.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NeedsView {
+    title: String,
+    steps: Vec<NeedRow>,
+    /// «Нет Xcode (для .): App Store» and the node line.
+    warnings: Vec<String>,
+    /// Some step can run: «Установить».
+    can_install: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NeedRow {
+    key: String,
+    command: String,
+    /// «по ios/Podfile».
+    why: String,
+    tool_found: bool,
+    /// «нет pod: brew install cocoapods».
+    missing: Option<String>,
+}
+
+#[tauri::command(async)]
+pub fn remote_needs(app: AppHandle, machine_id: String, folder: String) -> Option<NeedsView> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id)?;
+    if !app.state::<Remote>().offers(&machine_id, &folder) {
+        return None;
+    }
+    let (code, stdout, _) = helper_call(&machine, &format!("inspect {}", remote::quote(&folder)), "", Duration::from_secs(90)).ok()?;
+    let needs = remote::ProjectNeeds::parse(&stdout).filter(|_| code == 0)?;
+    if needs.is_empty() {
+        return None;
+    }
+    let mut warnings: Vec<String> = needs.missing_tools().iter().map(|tool| texts.format("Нет %@ (для %@): %@", &[&tool.name, &tool.why, &tool.install])).collect();
+    if needs.node_mismatch() {
+        if let Some(node) = &needs.node {
+            warnings.push(match &node.have {
+                Some(have) => texts.format("Проект просит node %@, а там %@.", &[&node.want, have]),
+                None => texts.format("Проект просит node %@, а node там нет.", &[&node.want]),
+            });
+        }
+    }
+    let pending = needs.pending();
+    Some(NeedsView {
+        title: texts.format("Перед работой на «%@»", &[&machine.title()]),
+        can_install: pending.iter().any(|step| step.tool_found),
+        steps: pending
+            .iter()
+            .map(|step| NeedRow {
+                key: step.key.clone(),
+                command: step.command.clone(),
+                why: texts.format("по %@", &[&if step.dir.is_empty() { step.why.clone() } else { format!("{}/{}", step.dir, step.why) }]),
+                tool_found: step.tool_found,
+                missing: (!step.tool_found).then(|| texts.format("нет %@: %@", &[&step.tool, &step.install])),
+            })
+            .collect(),
+        warnings,
+    })
+}
+
+/// One install step there, by its key (only commands from the helper's own table run). Why it didn't go through.
+#[tauri::command(async)]
+pub fn remote_prepare(app: AppHandle, machine_id: String, folder: String, key: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
+    if !app.state::<Remote>().offers(&machine_id, &folder) || key.len() > 200 {
+        return Err("not offered".into());
+    }
+    let (code, stdout, stderr) = helper_call(&machine, &format!("prepare {} {}", remote::quote(&folder), remote::quote(&key)), "", Duration::from_secs(1900))?;
+    match remote::prepare_failure(&texts, code, &stdout, &stderr) {
+        Some(failure) => Err(failure),
+        None => Ok(()),
+    }
+}
+
 /// Whether a project here has changes not in a commit: those stay here (the computer gets the last commit).
 #[tauri::command(async)]
 pub fn project_uncommitted(app: AppHandle, project: String) -> bool {

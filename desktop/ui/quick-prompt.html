@@ -22,6 +22,7 @@
     <label id="agent-label"><span data-t="Агент"></span> <select id="agent"></select></label>
   </div>
   <p class="secondary qp-bring" id="bring-note" hidden></p>
+  <div class="qp-needs" id="needs" hidden></div>
   <div class="quick-prompt-row" id="no-background" hidden>
     <span class="secondary" id="no-background-text"></span>
     <button class="small" id="allow-background" data-t="Разрешить…"></button>
@@ -133,8 +134,80 @@
         showModes();
       }
       showBring();
+      loadNeeds();
       showSend();
     }
+    // «Перед работой на …»: install steps the project's files call for there, missing tools, node's version; «Установить»
+    // runs the steps one by one there (only the helper's own commands), then looks again.
+    let needs = null;
+    let installing = null;
+    let installFailure = null;
+    const folderThere = () => {
+      if (!place()) return null;
+      if (project.value.startsWith("there:")) return project.value.slice(6);
+      return brought.get(bringing()) ?? null;
+    };
+    async function loadNeeds() {
+      const there = place();
+      const folder = folderThere();
+      needs = null;
+      installFailure = null;
+      showNeeds();
+      if (!there || !folder) return;
+      const asked = project.value;
+      const found = await invoke("remote_needs", { machineId: there.machineId, folder }).catch(() => null);
+      if (project.value === asked) { needs = found; showNeeds(); }
+      return found;
+    }
+    function showNeeds() {
+      const box = document.getElementById("needs");
+      box.hidden = !needs;
+      if (!needs) return;
+      const rows = needs.steps.map((step) => {
+        const row = document.createElement("div");
+        row.className = "qp-need";
+        const mark = Object.assign(document.createElement("span"), { textContent: installing === step.key ? "…" : step.toolFound ? "↓" : "⚠" });
+        mark.setAttribute("aria-hidden", "true");
+        const command = Object.assign(document.createElement("code"), { textContent: step.command });
+        const why = Object.assign(document.createElement("span"), { className: "secondary", textContent: step.why });
+        row.append(mark, command, why);
+        if (step.missing) row.append(Object.assign(document.createElement("span"), { className: "warning", textContent: step.missing }));
+        return row;
+      });
+      const title = Object.assign(document.createElement("strong"), { textContent: "🔧 " + needs.title });
+      const warnings = needs.warnings.map((text) => Object.assign(document.createElement("div"), { className: "warning", textContent: "⚠ " + text }));
+      const parts = [title, ...rows, ...warnings];
+      if (installFailure) parts.push(Object.assign(document.createElement("pre"), { className: "error qp-need-failure", textContent: installFailure }));
+      if (needs.canInstall) {
+        const install = Object.assign(document.createElement("button"), { className: "small", textContent: t("Установить"), disabled: installing !== null });
+        install.title = t("Команды выше выполнятся там по очереди; ничего другого не запускается");
+        install.onclick = installNeeds;
+        parts.push(install);
+      }
+      box.replaceChildren(...parts);
+    }
+    async function installNeeds() {
+      const there = place();
+      const folder = folderThere();
+      if (!there || !folder || !needs) return;
+      installFailure = null;
+      for (const step of needs.steps.filter((s) => s.toolFound)) {
+        installing = step.key;
+        showNeeds();
+        try {
+          await invoke("remote_prepare", { machineId: there.machineId, folder, key: step.key });
+        } catch (problem) {
+          installFailure = String(problem);
+          break;
+        }
+      }
+      installing = null;
+      const failure = installFailure;
+      await loadNeeds();
+      installFailure = failure;
+      showNeeds();
+    }
+
     // A project brought from here: where it goes, and that uncommitted changes stay here.
     async function showBring() {
       const note = document.getElementById("bring-note");
@@ -190,6 +263,13 @@
               // Sent again (the run refused), it is not brought twice.
               brought.set(path, folder);
               showBring();
+              // A project just brought: what it needs is shown first, the task waits for «Запустить» again.
+              if (await loadNeeds()) {
+                answer(null);
+                sending = false;
+                showSend();
+                return;
+              }
             }
           }
           answer(await invoke("remote_send_task", { machineId: there.machineId, folder, task: task.value }));
@@ -216,7 +296,7 @@
     agent.onchange = () => { mode = chosen().startMode; showModes(); };
     where.onchange = showWhere;
     document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
-    project.onchange = () => { showBring(); showSend(); };
+    project.onchange = () => { showBring(); loadNeeds(); showSend(); };
     task.oninput = showSend;
     for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
     document.getElementById("send").onclick = () => send();
