@@ -278,6 +278,53 @@ impl RemoteRun {
     }
 }
 
+/// The helper's refusal of `send-branch` or `tidy-run`, in words (the Mac's `sendBranchFailure`).
+pub fn send_branch_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &str) -> String {
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<Value>(line).ok());
+    let field = |key: &str| reply.as_ref().and_then(|r| r.get(key)).and_then(Value::as_str);
+    match field("error") {
+        Some("running") => texts.t("Задача ещё идёт: ветку можно забрать, когда она закончится.").to_owned(),
+        Some("nothing new") => texts.t("Задача ничего не изменила — забирать нечего.").to_owned(),
+        Some("no branch" | "no run") => texts.t("У этой задачи нет ветки там: она шла не в репозитории git, или ветку уже убрали.").to_owned(),
+        Some("commit failed") => texts.format("Не удалось закоммитить то, что задача оставила там%@", &[&field("detail").map(|d| format!(": {d}")).unwrap_or_default()]),
+        Some(error) => texts.format("Ветка не забрана: %@", &[error]),
+        None if is_missing_helper(stderr) => texts.t("Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.").to_owned(),
+        None => reason(stderr, exit_code),
+    }
+}
+
+/// A run's branch as the helper names it (`aihubbar/<id>`): safe to put into a refspec here.
+pub fn is_valid_branch(branch: &str) -> bool {
+    (1..=100).contains(&branch.len())
+        && branch.chars().all(|c| c.is_ascii_alphanumeric() || "._/-".contains(c))
+        && !branch.contains("..")
+        && !branch.starts_with(['-', '/', '.'])
+        && !branch.ends_with(['/', '.'])
+}
+
+/// The commits the project here has, newest first (its HEAD and up to 150 refs): the helper packs only what is beyond
+/// them.
+pub fn known_commits(git: &std::path::Path, folder: &std::path::Path) -> Vec<String> {
+    let run = |args: &[&str]| {
+        let mut command = crate::command::command(git);
+        command.arg("-C").arg(folder).args(args);
+        crate::command::run(command, std::time::Duration::from_secs(15)).filter(|o| o.ok()).map(|o| o.stdout).unwrap_or_default()
+    };
+    let lines = run(&["rev-parse", "HEAD"]) + "\n" + &run(&["for-each-ref", "--sort=-committerdate", "--count=150", "--format=%(objectname)", "refs/heads", "refs/remotes", "refs/tags"]);
+    let mut seen = std::collections::HashSet::new();
+    lines.lines().map(str::trim).filter(|l| l.len() == 40 && l.chars().all(|c| c.is_ascii_hexdigit()) && seen.insert(l.to_owned())).map(str::to_owned).collect()
+}
+
+/// A day before a run's untaken changes are tidied away there: its notification (the Mac's `RemoteRunMessage.expiring`).
+pub fn expiry_message(texts: &Strings, run: &RemoteRun, computer: &str) -> (String, String) {
+    let title = texts.format("Завтра на «%@» уберётся задача: %@", &[computer, &run.project()]);
+    let mut body = texts.t("Её изменения так и не забрали. Если они нужны — «Забрать ветку» в строке задачи.").to_owned();
+    if let Some(task) = &run.task {
+        body += &format!("\n{task}");
+    }
+    (title, body)
+}
+
 /// A finished run's notification: its title, its text, and the same for Telegram (the Mac's `RemoteRunMessage`).
 pub fn run_message(texts: &Strings, run: &RemoteRun, computer: &str) -> (String, String, String) {
     let project = run.project();
@@ -598,6 +645,46 @@ mod tests {
         assert!(script.starts_with("claude setup-token; printf '\\033[?2004l';"), "{script}");
         assert!(script.contains("| python3 ~/.aihubbar/remote.py save-token >/dev/null;"), "{script}");
         assert!(script.contains("; echo 'AI Hub Bar: ") && script.contains("else echo; echo 'Токен не подошёл"), "{script}");
+    }
+
+    #[test]
+    fn fetching_a_branch() {
+        let texts = Strings::default();
+        let says = |stdout: &str| send_branch_failure(&texts, 2, stdout, "");
+        assert!(says("{\"error\": \"running\"}").starts_with("Задача ещё идёт"));
+        assert!(says("{\"error\": \"nothing new\"}").starts_with("Задача ничего не изменила"));
+        assert!(says("{\"error\": \"no run\"}").starts_with("У этой задачи нет ветки"));
+        assert_eq!(says("{\"error\": \"commit failed\", \"detail\": \"no identity\"}"), "Не удалось закоммитить то, что задача оставила там: no identity");
+        assert_eq!(says("{\"error\": \"disk\"}"), "Ветка не забрана: disk");
+        assert_eq!(send_branch_failure(&texts, 255, "", "ssh: Connection timed out"), "Connection timed out");
+        for good in ["aihubbar/4f1c2a3b", "feature/x-1.2"] {
+            assert!(is_valid_branch(good), "{good}");
+        }
+        for bad in ["", "-x", "a..b", "a b", "a:b", "+a", "a/", "/a", ".a", "a~1", "a^"] {
+            assert!(!is_valid_branch(bad), "{bad}");
+        }
+    }
+
+    /// A real repository here: its HEAD first, each commit once.
+    #[test]
+    fn known_commits_of_a_repository() {
+        let Some(git) = crate::command::find("git") else { return };
+        let repo = std::env::temp_dir().join(format!("claudepult-known-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&repo);
+        std::fs::create_dir_all(&repo).unwrap();
+        let run = |args: &[&str]| {
+            let mut command = crate::command::command(&git);
+            command.arg("-C").arg(&repo).args(args);
+            assert!(crate::command::run(command, std::time::Duration::from_secs(30)).unwrap().ok(), "{args:?}");
+        };
+        run(&["init", "-q"]);
+        run(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "one"]);
+        run(&["tag", "v1"]);
+        let commits = known_commits(&git, &repo);
+        assert_eq!(commits.len(), 1, "{commits:?}");
+        assert_eq!(commits[0].len(), 40);
+        assert!(known_commits(&git, &repo.join("missing")).is_empty());
+        let _ = std::fs::remove_dir_all(&repo);
     }
 
     #[test]

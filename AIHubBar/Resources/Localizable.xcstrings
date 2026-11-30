@@ -227443,6 +227443,164 @@
           }
         }
       }
+    },
+    "Ветка %@ — в «%@» на этом компьютере": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ветка %1$@ — в «%2$@» на этом компьютере"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — in “%@” on this computer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ – in „%@“ auf diesem Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rama %@: en «%@» en este ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branche %@ — dans « %@ » sur cet ordinateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — in «%@» su questo computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — em “%@” neste computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gałąź %@ — w „%@” na tym komputerze"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гілка %@ — у «%@» на цьому комп’ютері"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブランチ %@ — このコンピュータの「%@」に"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브랜치 %@ — 이 컴퓨터의 «%@»에"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — di “%@” di komputer ini"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرع %@ — في «%@» على هذا الحاسوب"
+          }
+        }
+      }
+    },
+    "Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «%@» на этом компьютере": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task’s branch — with what it left uncommitted — comes to “%@” on this computer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Branch der Aufgabe – mit allem, was sie nicht committet hat – kommt nach „%@“ auf diesem Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La rama de la tarea, con lo que dejó sin commit, llegará a «%@» en este ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La branche de la tâche — avec ce qu’elle a laissé non commité — arrive dans « %@ » sur cet ordinateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il branch dell’attività — con ciò che ha lasciato senza commit — arriva in «%@» su questo computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O branch da tarefa — com o que ela deixou sem commit — chega a “%@” neste computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gałąź zadania — z tym, co zostawiło niezacommitowane — trafi do „%@” na tym komputerze"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гілка завдання — з тим, що воно залишило незакоміченим, — прийде в «%@» на цьому комп’ютері"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクのブランチ（コミットされずに残った変更を含む）がこのコンピュータの「%@」に届きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업의 브랜치가 커밋하지 않고 남긴 변경과 함께 이 컴퓨터의 «%@»로 옵니다"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch tugas — beserta yang belum di-commit — akan masuk ke “%@” di komputer ini"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يصل فرع المهمة — مع ما تركته دون إيداع — إلى «%@» على هذا الحاسوب"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

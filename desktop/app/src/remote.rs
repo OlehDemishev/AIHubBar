@@ -19,6 +19,14 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 #[derive(Debug, Clone, PartialEq)]
+pub enum FetchState {
+    Fetching,
+    /// The branch and the project here it came into.
+    Done(String, String),
+    Failed(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
 enum Link {
     Connecting,
     Connected,
@@ -69,6 +77,8 @@ struct Inner {
     upgraded: HashSet<String>,
     /// Requests already announced by a notification.
     notified: HashSet<String>,
+    /// What «Забрать ветку» did, per «machine/run»: shown under the run's row.
+    fetched: HashMap<String, FetchState>,
     /// The state each run there was last seen in («machine/run»): a run seen running and now over is announced.
     run_states: HashMap<String, remote::RunState>,
     /// Sessions there already told that their context is nearly full («machine/session»).
@@ -103,6 +113,12 @@ fn ssh(arguments: &[String]) -> Command {
 /// One `ssh` to the end, with `input` on its stdin: (exit code, stdout, stderr). None when it could not start or ran
 /// past `timeout` (then it is killed).
 fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32, String, String), String> {
+    let (code, stdout, stderr) = run_ssh_bytes(arguments, input, timeout)?;
+    Ok((code, String::from_utf8_lossy(&stdout).into_owned(), stderr))
+}
+
+/// The same with stdout as bytes: a git bundle.
+fn run_ssh_bytes(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
     let mut child = ssh(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
     let mut stdin = child.stdin.take();
     let input = input.to_owned();
@@ -115,7 +131,7 @@ fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32,
         std::thread::spawn(move || {
             let mut bytes = Vec::new();
             let _ = pipe.read_to_end(&mut bytes);
-            String::from_utf8_lossy(&bytes).into_owned()
+            bytes
         })
     };
     let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?));
@@ -132,7 +148,7 @@ fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32,
             }
         }
     };
-    Ok((status.code().unwrap_or(-1), stdout.join().unwrap_or_default(), stderr.join().unwrap_or_default()))
+    Ok((status.code().unwrap_or(-1), stdout.join().unwrap_or_default(), String::from_utf8_lossy(&stderr.join().unwrap_or_default()).into_owned()))
 }
 
 impl Remote {
@@ -308,6 +324,25 @@ impl Remote {
         let Some(machine) = machine(app, machine_id) else { return };
         let announced = app.state::<AppState>().settings.lock().unwrap().remote_runs_announced.clone();
         let now = Utc::now().timestamp() as f64;
+        let warned = app.state::<AppState>().settings.lock().unwrap().remote_runs_expiry_warned.clone();
+        // A day before its untaken changes are tidied away there: once.
+        let expiring: Vec<&remote::RemoteRun> = runs
+            .iter()
+            .filter(|run| run.pending && run.expires.is_some_and(|at| at - now < 86400.0) && !warned.contains(&format!("{machine_id}/{}", run.id)))
+            .collect();
+        if !expiring.is_empty() {
+            crate::save(app, |settings| {
+                settings.remote_runs_expiry_warned.extend(expiring.iter().map(|run| format!("{machine_id}/{}", run.id)));
+                let excess = settings.remote_runs_expiry_warned.len().saturating_sub(300);
+                settings.remote_runs_expiry_warned.drain(..excess);
+            });
+            let texts = strings(app);
+            for run in expiring {
+                let (title, body) = remote::expiry_message(&texts, run, &machine.title());
+                let _ = app.notification().builder().title(&title).body(&body).show();
+                crate::telegram::notify(app, "bg", format!("<b>{}</b>\n{}", claudepult_core::telegram::escape(&title), claudepult_core::telegram::escape(&body)));
+            }
+        }
         let mut new = Vec::new();
         {
             let mut inner = self.inner.lock().unwrap();
@@ -517,6 +552,15 @@ impl Remote {
         self.inner.lock().unwrap().snapshots.get(machine_id).map(|s| s.runs.clone()).unwrap_or_default()
     }
 
+    pub fn fetch_state(&self, machine_id: &str, run_id: &str) -> Option<FetchState> {
+        self.inner.lock().unwrap().fetched.get(&format!("{machine_id}/{run_id}")).cloned()
+    }
+
+    fn set_fetch_state(&self, app: &AppHandle, machine_id: &str, run_id: &str, state: FetchState) {
+        self.inner.lock().unwrap().fetched.insert(format!("{machine_id}/{run_id}"), state);
+        let _ = app.emit("sessions-changed", ());
+    }
+
     /// Whether Claude Code can run unattended there; None while it is not connected.
     pub fn background(&self, machine_id: &str) -> Option<bool> {
         let inner = self.inner.lock().unwrap();
@@ -668,6 +712,82 @@ pub fn remote_run_log(app: AppHandle, machine_id: String, run_id: String) -> Res
     let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<serde_json::Value>(line).ok());
     let text = reply.as_ref().and_then(|r| r.get("text")).and_then(serde_json::Value::as_str).ok_or_else(|| remote::reason(&stderr, code))?;
     Ok(crate::runs::log_entries(text))
+}
+
+/// The project here a run's branch can come back to: the one of the same name, when the run is over and its branch
+/// is still there.
+pub fn local_project(app: &AppHandle, run: &remote::RemoteRun) -> Option<claudepult_core::quick_prompt::Candidate> {
+    if run.state == remote::RunState::Running || run.tidied || !run.branch.as_deref().is_some_and(remote::is_valid_branch) {
+        return None;
+    }
+    let name = run.project();
+    app.state::<crate::projects::Projects>().candidates().into_iter().find(|project| project.name == name)
+}
+
+/// «Забрать ветку»: the run's branch, with what it left uncommitted there, fetched into the project here as a branch of
+/// the same name — read, merged or pushed with this computer's own sign-in. The helper packs a git bundle of what this
+/// project lacks; the worktree there goes once the branch is here.
+#[tauri::command(async)]
+pub fn remote_fetch_branch(app: AppHandle, machine_id: String, run_id: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let remote_state = app.state::<Remote>();
+    let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
+    let run = remote_state.runs(&machine_id).into_iter().find(|r| r.id == run_id).ok_or("unknown run")?;
+    let project = local_project(&app, &run).ok_or("no project here")?;
+    let branch = run.branch.clone().unwrap_or_default();
+    if remote_state.fetch_state(&machine_id, &run_id) == Some(FetchState::Fetching) {
+        return Ok(());
+    }
+    remote_state.set_fetch_state(&app, &machine_id, &run_id, FetchState::Fetching);
+    let git = claudepult_core::command::find("git").ok_or("git")?;
+    let folder = std::path::PathBuf::from(&project.path);
+    let payload = serde_json::json!({"have": remote::known_commits(&git, &folder)}).to_string();
+    let outcome = (|| {
+        let (code, bundle, stderr) = run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(&format!("send-branch {}", run.id)), false), &payload, Duration::from_secs(900))?;
+        if code != 0 || bundle.is_empty() {
+            return Err(remote::send_branch_failure(&texts, code, &String::from_utf8_lossy(&bundle), &stderr));
+        }
+        let file = std::env::temp_dir().join(format!("aihubbar-{}.bundle", remote::new_run_id()));
+        std::fs::write(&file, &bundle).map_err(|e| e.to_string())?;
+        let mut command = claudepult_core::command::command(&git);
+        command.arg("-C").arg(&folder).args(["fetch", "-q"]).arg(&file).arg(format!("+refs/heads/{branch}:refs/heads/{branch}"));
+        command.stderr(Stdio::piped());
+        let fetched = command.output().map_err(|e| e.to_string());
+        let _ = std::fs::remove_file(&file);
+        let fetched = fetched?;
+        if !fetched.status.success() {
+            return Err(texts.format("git fetch здесь не прошёл: %@", &[String::from_utf8_lossy(&fetched.stderr).trim()]));
+        }
+        Ok(())
+    })();
+    match outcome {
+        Ok(()) => {
+            eprintln!("branch {branch} fetched from {} into {}", machine.host, project.name);
+            remote_state.set_fetch_state(&app, &machine_id, &run_id, FetchState::Done(branch, project.name));
+            // Here now: the worktree there can go.
+            let _ = helper_call(&machine, &format!("fetched {}", run.id), "", Duration::from_secs(60));
+            Ok(())
+        }
+        Err(failure) => {
+            remote_state.set_fetch_state(&app, &machine_id, &run_id, FetchState::Failed(failure.clone()));
+            Err(failure)
+        }
+    }
+}
+
+/// «Убрать с …»: the run's worktree and branch there removed now.
+#[tauri::command(async)]
+pub fn remote_tidy_run(app: AppHandle, machine_id: String, run_id: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
+    if !remote::is_valid_run_id(&run_id) {
+        return Err("bad run".into());
+    }
+    let (code, stdout, stderr) = helper_call(&machine, &format!("tidy-run {run_id}"), "", Duration::from_secs(120)).map_err(|_| texts.t("Тот компьютер не ответил.").to_owned())?;
+    if code != 0 {
+        return Err(remote::send_branch_failure(&texts, code, &stdout, &stderr));
+    }
+    Ok(())
 }
 
 /// «Продолжить в Терминале» on a finished run there: its session resumed over ssh in the folder it worked in.
