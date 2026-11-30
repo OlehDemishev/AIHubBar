@@ -191,7 +191,9 @@ struct MainWindow: View {
                     .frame(maxWidth: .infinity)
             }
             .navigationTitle(section.title)
-        case .sessions, .skills:
+        case .sessions:
+            MainSessionsView()
+        case .skills:
             ContentUnavailableView {
                 Label(section.title, systemImage: section.symbol)
             } description: {
