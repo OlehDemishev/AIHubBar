@@ -287,6 +287,14 @@ impl Route {
     }
 }
 
+/// `/run …` (also as `/run@my_bot …`): what comes after it, for a task on another computer (stage 3).
+pub fn run_command(text: &str) -> Option<&str> {
+    let text = text.trim_start();
+    let first = text.split_whitespace().next()?;
+    let name = first.strip_prefix('/')?.split('@').next()?;
+    name.eq_ignore_ascii_case("run").then(|| text[first.len()..].trim())
+}
+
 /// `/start` and `/menu` (also as `/menu@my_bot`) open 🏠; other text is not a command.
 pub fn command(text: &str) -> Option<Screen> {
     let first = text.split_whitespace().next()?;
