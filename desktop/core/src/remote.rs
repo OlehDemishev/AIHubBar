@@ -293,6 +293,45 @@ pub fn send_branch_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr
     }
 }
 
+/// What the helper said to `clone` / `receive-bundle` (the Mac's `TransferReply`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum TransferReply {
+    /// The folder there; whether it came as this computer's bundle.
+    Done(String, bool),
+    /// A folder of that name is there already: nothing is brought over it.
+    Exists(String),
+    /// That computer can't read the project's remote (private, no sign-in there): the bundle goes instead.
+    NoAccess,
+    Failed(String),
+}
+
+pub fn transfer_reply(texts: &Strings, exit_code: i32, stdout: &str, stderr: &str) -> TransferReply {
+    let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<Value>(line).ok());
+    let field = |key: &str| reply.as_ref().and_then(|r| r.get(key)).and_then(Value::as_str);
+    if exit_code == 0 && reply.as_ref().and_then(|r| r.get("ok")).and_then(Value::as_bool) == Some(true) {
+        if let Some(folder) = field("folder") {
+            return TransferReply::Done(folder.to_owned(), field("via") == Some("bundle"));
+        }
+    }
+    match field("error") {
+        Some("exists") => TransferReply::Exists(field("folder").unwrap_or_default().to_owned()),
+        Some("no access") => TransferReply::NoAccess,
+        Some("too big") => TransferReply::Failed(texts.t("Проект больше 4 ГБ — так его не перенести.").to_owned()),
+        Some("clone failed") => TransferReply::Failed(texts.format("Не удалось развернуть проект там%@", &[&field("detail").map(|d| format!(": {d}")).unwrap_or_default()])),
+        Some(error) => TransferReply::Failed(texts.format("Проект не перенесён: %@", &[error])),
+        None if is_missing_helper(stderr) => TransferReply::Failed(texts.t("Помощника AI Hub Bar на том компьютере нет: «Установить» в Настройках.").to_owned()),
+        None => TransferReply::Failed(reason(stderr, exit_code)),
+    }
+}
+
+/// The remote the helper may clone from: the usual https / ssh shapes only (no local paths, no options).
+pub fn cloneable_url(url: &str) -> Option<String> {
+    let url = url.trim();
+    let shape = ["https://", "ssh://", "git@"].iter().any(|start| url.starts_with(start));
+    let chars = url.chars().all(|c| c.is_ascii_alphanumeric() || "._~:/@%+-".contains(c));
+    (shape && chars && url.len() > 6).then(|| url.to_owned())
+}
+
 /// A run's branch as the helper names it (`aihubbar/<id>`): safe to put into a refspec here.
 pub fn is_valid_branch(branch: &str) -> bool {
     (1..=100).contains(&branch.len())
@@ -685,6 +724,24 @@ mod tests {
         assert_eq!(commits[0].len(), 40);
         assert!(known_commits(&git, &repo.join("missing")).is_empty());
         let _ = std::fs::remove_dir_all(&repo);
+    }
+
+    #[test]
+    fn transfers() {
+        let texts = Strings::default();
+        let says = |code: i32, stdout: &str| transfer_reply(&texts, code, stdout, "");
+        assert_eq!(says(0, "{\"ok\": true, \"folder\": \"/home/o/Projects/Shop\", \"via\": \"bundle\"}"), TransferReply::Done("/home/o/Projects/Shop".into(), true));
+        assert_eq!(says(0, "{\"ok\": true, \"folder\": \"/h/P/Shop\"}"), TransferReply::Done("/h/P/Shop".into(), false));
+        assert_eq!(says(5, "{\"error\": \"exists\", \"folder\": \"/h/P/Shop\"}"), TransferReply::Exists("/h/P/Shop".into()));
+        assert_eq!(says(5, "{\"error\": \"no access\"}"), TransferReply::NoAccess);
+        assert_eq!(says(6, "{\"error\": \"clone failed\", \"detail\": \"x\"}"), TransferReply::Failed("Не удалось развернуть проект там: x".into()));
+        assert_eq!(says(2, "{\"error\": \"bad arguments\"}"), TransferReply::Failed("Проект не перенесён: bad arguments".into()));
+        assert!(matches!(transfer_reply(&texts, 255, "", "ssh: no route"), TransferReply::Failed(t) if t == "no route"));
+        assert_eq!(cloneable_url(" https://github.com/o/shop.git\n").as_deref(), Some("https://github.com/o/shop.git"));
+        assert_eq!(cloneable_url("git@github.com:o/shop.git").as_deref(), Some("git@github.com:o/shop.git"));
+        for bad in ["C:\\P\\shop", "/home/o/shop", "file:///x", "https://x y", "--upload-pack=x", "ext::sh -c x"] {
+            assert_eq!(cloneable_url(bad), None, "{bad}");
+        }
     }
 
     #[test]
