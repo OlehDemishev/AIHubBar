@@ -31,6 +31,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-11-30 — 1.0 design D: «Скиллы» (branch `feat/d-skills`)
+
+Done: «Скиллы» in the main window in D: the search bar «Найти скилл…» filters the list, the tabs (Установлены / Порядок / Похожие / Для проекта) sit in it as a segmented bar, «Установлено N» and «Создать скилл ⌘N»; «Установлены» is one dense list — «Требует внимания» (dangerous, blocked, name conflicts, changed outside the catalog, updates; each opens where it is handled), «Используются за 7 дней» with a tile per source (own, Claude account, project, built in; a shield for a dangerous one), runs and a chip, «Не вызывались 30 дней» with «Выключить»; on the right «Контекст каждой сессии» — the total, the bar, the dearest three and the rest, «Выключив невызываемые (N), вы вернёте ≈X токенов в каждую сессию», links to «Похожие…», «Порядок…», «Для проекта…»; the action bar «Выключить невызываемые: N» and «Найти в каталоге ⌘F». The catalog, a skill's card and «Создать» are still the panel's own views shown in place. 8 new texts in 13 languages, 6 old removed. `MainSkillsTests`: what the never-called skills cost, the tile.
+Checked: live on the Debug build, dark 100 % and light 130 %, «Установлены» and «Порядок»: 27 installed, 7 used this week, 11 never called (10 of them switchable), ≈3554 tokens per session. Found and fixed: the bar counted copies (20) while the hint counted skills (11) — both now count the skills that can be switched off. `scripts/check.sh` green.
+Left: the search filters only «Установлены» (not «Порядок», «Похожие», «Для проекта»); «Новая задача» in D next.
+
 ## 2026-11-30 — 1.0 design D: «Лимиты» (branch `feat/d-limits`)
 
 Done: «Лимиты» rebuilt in D: search, «Почти исчерпано N» (red, when any window is at 90 % or more), «Обновлено …»; the services as a list — «Подписки и квоты» with their fullest bar and percent, «Расход по API» with their spend — each with its tile; on the right the chosen one: a headline («Хватит до сброса при таком темпе», «Кончится в … при таком темпе» in red, «Лимит почти исчерпан»), each window as a tile (percent in the limit colours, bar, detail, reset), and for Claude the session over its five hours as a curve (Swift Charts) with the pace's projection to the reset dashed and «к сбросу в … ≈ N %»; the action bar «История ⌘Y», «Обновить ⌘R». 13 new texts in 13 languages, 2 old removed.
