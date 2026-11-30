@@ -85,7 +85,9 @@ extension Mobile {
     /// `collapse` (README «Push»): Apple and Google see it, so it is a keyed hash of what the push is about — opaque to
     /// them, the same for the same thing in this pairing — never a request id, a project or a name.
     static func pushCollapse(keys: SessionKeys, kind: PushBody.Kind, subject: String) -> String {
-        hex(Libsodium.hash(16, utf8("aihb-collapse") + utf8(kind.rawValue) + [0] + utf8(subject), key: keys.tx))
+        // A key of its own, derived from hub_tx, so the sealing key itself never keys anything else.
+        let key = Libsodium.hash(32, utf8("aihb-collapse-key"), key: keys.tx)
+        return hex(Libsodium.hash(16, utf8(kind.rawValue) + [0] + utf8(subject), key: key))
     }
 
     /// `^[A-Za-z0-9-]{1,64}$` (schema `body:push`.request).
