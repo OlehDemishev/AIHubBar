@@ -548,6 +548,7 @@ dependencies = [
 name = "claudepult-cli"
 version = "0.1.16"
 dependencies = [
+ "chrono",
  "claudepult-core",
  "dirs 6.0.0",
  "serde_json",

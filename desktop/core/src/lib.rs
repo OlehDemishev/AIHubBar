@@ -17,6 +17,7 @@ pub mod command;
 pub mod commands;
 pub mod crash;
 pub mod docx;
+pub mod economics;
 pub mod feedback;
 pub mod folders;
 pub mod help;

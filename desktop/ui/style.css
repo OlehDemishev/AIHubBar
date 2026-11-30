@@ -785,3 +785,19 @@ button.skills-file:hover { background: var(--line); border: none; }
 @media (prefers-color-scheme: dark) {
   .severity-critical { --sev: #ff6961; } .severity-high { --sev: #ff9f0a; } .severity-medium { --sev: #ffd60a; } .severity-low { --sev: #a1a1a6; } .severity-info { --sev: #8e8e93; }
 }
+
+/* «Экономика AI» */
+body.economics-window { margin: 0; padding: 14px 18px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; }
+.economics-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.economics-toolbar .spacer { flex: 1; }
+.economics-toolbar input[type=search] { min-width: 180px; }
+.economics-check { display: inline-flex; align-items: center; gap: 4px; }
+.economics-size { margin: 8px 0; font-size: 12px; }
+.economics-table-box { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.economics-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.economics-table th { position: sticky; top: 0; background: var(--bg, Canvas); text-align: left; padding: 6px 8px; cursor: pointer; white-space: nowrap; border-bottom: 1px solid var(--line); user-select: none; }
+.economics-table th.sorted::after { content: " ▲"; }
+.economics-table th.sorted[data-down="1"]::after { content: " ▼"; }
+.economics-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.economics-table .number { text-align: right; font-variant-numeric: tabular-nums; }
+.economics-notes p { font-size: 11px; margin: 6px 0 0; }
