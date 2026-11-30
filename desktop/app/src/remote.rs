@@ -69,6 +69,11 @@ struct Inner {
     upgraded: HashSet<String>,
     /// Requests already announced by a notification.
     notified: HashSet<String>,
+    /// Sessions there already told that their context is nearly full («machine/session»).
+    context_notified: HashSet<String>,
+    /// «Агент мог застрять» for the sessions there; an agent busy with a command of its own (the helper's `busy`) is not
+    /// quiet, however long.
+    stuck: claudepult_core::stuck::StuckWatch,
     generation: u64,
 }
 
@@ -131,10 +136,58 @@ fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32,
 impl Remote {
     pub fn start(&self, app: AppHandle) {
         let this = self.clone();
-        std::thread::spawn(move || loop {
-            this.sync(&app);
-            std::thread::sleep(Duration::from_secs(1));
+        std::thread::spawn(move || {
+            for tick in 0u64.. {
+                this.sync(&app);
+                // Quiet is a matter of time, not of a new line: looked at every few seconds, as for this computer.
+                if tick % 3 == 0 {
+                    this.announce_stuck(&app);
+                }
+                std::thread::sleep(Duration::from_secs(1));
+            }
         });
+    }
+
+    /// «Агент мог застрять» for sessions there, and once per session «Контекст почти заполнен».
+    fn announce_stuck(&self, app: &AppHandle) {
+        let list = machines(app);
+        let shown = self.shown(&list);
+        if shown.is_empty() && self.inner.lock().unwrap().context_notified.is_empty() {
+            return;
+        }
+        let texts = strings(app);
+        let sessions: Vec<(Session, State)> = shown.iter().map(|(_, session, state, _)| (session.clone(), *state)).collect();
+        let alerts = self.inner.lock().unwrap().stuck.evaluate(&sessions, Utc::now());
+        for alert in alerts {
+            let Some((machine, session, _, entry)) = shown.iter().find(|(_, s, _, _)| s.id == alert.session_id) else { continue };
+            if entry.busy == Some(true) && matches!(alert.reason, claudepult_core::stuck::Reason::Quiet { .. }) {
+                continue;
+            }
+            eprintln!("remote session {} on {} may be stuck", session.id, machine.host);
+            let title = format!("{} · {}", claudepult_core::stuck::title(&texts, session), machine.title());
+            let _ = app.notification().builder().title(title).body(claudepult_core::stuck::body(&texts, &alert.reason)).show();
+        }
+        let mut told = Vec::new();
+        {
+            let mut inner = self.inner.lock().unwrap();
+            for (machine, session, state, entry) in &shown {
+                let key = format!("{}/{}", machine.id, session.id);
+                let full = *state != State::Ended && entry.context.is_some_and(|part| part >= claudepult_core::token_usage::CONTEXT_NOTIFY_AT);
+                if full && inner.context_notified.insert(key) {
+                    told.push((machine.title(), session.display_project(), entry.context.unwrap_or_default()));
+                }
+            }
+            inner.context_notified.retain(|key| shown.iter().any(|(m, s, _, _)| key == &format!("{}/{}", m.id, s.id)));
+        }
+        for (computer, project, context) in told {
+            let percent = ((context * 100.0).round() as i64).to_string();
+            let _ = app
+                .notification()
+                .builder()
+                .title(texts.format("Контекст почти заполнен — %@", &[&format!("{project} · {computer}")]))
+                .body(texts.format("≈ %lld %%: скоро Claude сожмёт историю. Если задача большая — лучше начать новую сессию с кратким итогом.", &[&percent]))
+                .show();
+        }
     }
 
     /// Follows the list in Settings: streams for the computers that are on, none for the rest.
@@ -397,6 +450,31 @@ impl Remote {
         Ok(())
     }
 
+    /// The connected computers with somewhere to start an agent, in the order of Settings.
+    pub fn startable(&self, list: &[Machine]) -> Vec<StartRow> {
+        let inner = self.inner.lock().unwrap();
+        list.iter()
+            .enumerate()
+            .filter_map(|(index, machine)| {
+                let snapshot = inner.snapshots.get(&machine.id)?;
+                let agents: Vec<&'static str> = remote::STARTABLE.into_iter().filter(|agent| if *agent == "claude" { snapshot.agents.claude } else { snapshot.agents.codex }).collect();
+                (machine.is_on && inner.links.get(&machine.id) == Some(&Link::Connected) && !snapshot.projects.is_empty() && !agents.is_empty()).then(|| StartRow {
+                    machine_id: machine.id.clone(),
+                    title: machine.title(),
+                    color: color_index(machine, index),
+                    projects: snapshot.projects.clone(),
+                    agents,
+                })
+            })
+            .collect()
+    }
+
+    /// The folder is one that computer offered: nothing else goes into the command there.
+    fn offers(&self, machine_id: &str, folder: &str) -> bool {
+        let inner = self.inner.lock().unwrap();
+        inner.snapshots.get(machine_id).is_some_and(|snapshot| snapshot.projects.iter().any(|project| project.path == folder))
+    }
+
     /// The session's folder there, for «Терминал».
     pub fn folder(&self, machine_id: &str, session_id: &str) -> Option<String> {
         let inner = self.inner.lock().unwrap();
@@ -424,6 +502,48 @@ fn stop(inner: &mut Inner, id: &str) -> bool {
         }
         None => false,
     }
+}
+
+/// «Новая сессия на другом компьютере»: a computer, its folders and the agents it has.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartRow {
+    machine_id: String,
+    title: String,
+    color: usize,
+    projects: Vec<remote::Project>,
+    agents: Vec<&'static str>,
+}
+
+/// The Mac's six computer colours (`MachineColor`): the one picked on the Mac, else by its place in Settings.
+pub const COLORS: usize = 6;
+
+pub fn color_index(machine: &Machine, place: usize) -> usize {
+    match machine.color {
+        Some(picked) => picked.rem_euclid(COLORS as i64) as usize,
+        None => place % COLORS,
+    }
+}
+
+#[tauri::command]
+pub fn remote_startable(app: AppHandle) -> Vec<StartRow> {
+    app.state::<Remote>().startable(&machines(&app))
+}
+
+/// A new agent there: a terminal here opens `ssh -t` in the folder and starts it in the person's login shell there (so
+/// it is found on the PATH their own terminal has), after unlocking a Mac's login keychain if it is locked.
+#[tauri::command]
+pub fn remote_start(app: AppHandle, machine_id: String, folder: String, agent: String) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or("unknown computer")?;
+    if !remote::STARTABLE.contains(&agent.as_str()) || !app.state::<Remote>().offers(&machine_id, &folder) {
+        return Err("not offered".into());
+    }
+    eprintln!("start {agent} on {}", machine.host);
+    let target = remote::terminal_remote(&folder, Some(&remote::with_keychain(&texts, &agent)));
+    let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
+    claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+        .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
 // MARK: - Settings
@@ -529,7 +649,7 @@ pub fn remote_terminal(app: AppHandle, machine_id: String, session_id: String) -
     let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or("unknown computer")?;
     let folder = app.state::<Remote>().folder(&machine_id, &session_id).unwrap_or_default();
     let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
-    let target = remote::terminal_remote(&folder);
+    let target = remote::terminal_remote(&folder, None);
     claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
         .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
