@@ -8,6 +8,8 @@ struct ComputersWindow: View {
     @Environment(AppRequests.self) private var requests
     @Environment(MobilePhones.self) private var phones
     @State private var pairsPhone = false
+    /// Inside the main window: this Mac's card first (the agreed mock-up), and no window-sized minimum.
+    var embedded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,7 +30,20 @@ struct ComputersWindow: View {
             if MobileFeature.isOn, !phones.phones.isEmpty {
                 PhonesSection().padding([.horizontal, .top], 16)
             }
-            if settings.remoteMachines.isEmpty {
+            if embedded {
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ThisMacCard()
+                        ForEach(settings.remoteMachines) { ComputerCard(machine: $0) }
+                        if settings.remoteMachines.isEmpty {
+                            Text("«Добавить компьютер…» найдёт Mac в сети и подключит его за пару шагов.")
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(16)
+                }
+            } else if settings.remoteMachines.isEmpty {
                 ContentUnavailableView {
                     Label("Других компьютеров пока нет", systemImage: "desktopcomputer")
                 } description: {
@@ -46,7 +61,7 @@ struct ComputersWindow: View {
                 }
             }
         }
-        .frame(minWidth: 560, minHeight: 420)
+        .frame(minWidth: embedded ? 0 : 560, minHeight: embedded ? 0 : 420)
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
     }
 
@@ -253,5 +268,75 @@ private struct ComputerCard: View {
             }
             bringing = nil
         }
+    }
+}
+
+/// This Mac in «Компьютеры» of the main window: its agents, what runs on it, its projects, «Фоновая задача…».
+struct ThisMacCard: View {
+    @Environment(AIServiceStore.self) private var services
+    @Environment(SessionStore.self) private var sessions
+    @Environment(RunStore.self) private var runs
+    @Environment(ProjectStore.self) private var store
+    @Environment(QuickPromptController.self) private var quickPrompt
+
+    private var agents: [String] {
+        [(AgentKind.claudeCode, "Claude Code"), (.codex, "Codex"), (.copilot, "Copilot"), (.gemini, "Gemini")]
+            .compactMap { kind, name in
+                guard let info = services.agents[kind] else { return nil }
+                return ThisMacCard.shortVersion(info.version).map { "\(name) \($0)" } ?? name
+            }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "desktopcomputer").font(.title3).foregroundStyle(Design.computer(0))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: Host.current().localizedName ?? "Mac").font(.headline)
+                    Text("этот Mac · главный").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                StateChip(state: .done, title: String(localized: "на связи"))
+            }
+            if !agents.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(agents, id: \.self) { agent in
+                        Text(verbatim: agent)
+                            .font(.caption)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(RoundedRectangle(cornerRadius: Design.Radius.small).fill(Color.primary.opacity(0.06)))
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                stat(sessions.items.filter { $0.session.machine == nil && $0.state != .ended }.count, String(localized: "сессии"))
+                stat(runs.running.count, String(localized: "в фоне"))
+                stat(store.projects.count, String(localized: "проектов"))
+            }
+            Button("Фоновая задача…") { quickPrompt.show() }
+        }
+        .padding(14)
+        .padding(.leading, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.04)))
+        .overlay(alignment: .leading) { Capsule().fill(Design.computer(0)).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
+    }
+
+    /// «2.1.330» out of «codex-cli 0.166.0-alpha.5.1» or «GitHub Copilot CLI 1.0.105.»: the first dotted number.
+    static func shortVersion(_ version: String?) -> String? {
+        guard let version, let match = version.firstMatch(of: /[0-9]+(\.[0-9]+)+/) else { return nil }
+        return String(match.output.0)
+    }
+
+    private func stat(_ value: Int, _ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: "\(value)").font(.title3.weight(.semibold))
+            Text(verbatim: title).font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Design.Radius.medium).fill(Color.primary.opacity(0.05)))
     }
 }

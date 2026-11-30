@@ -180,17 +180,11 @@ struct MainWindow: View {
     @ViewBuilder private func detail(_ section: MainSection) -> some View {
         switch section {
         case .computers:
-            ComputersWindow()
+            ComputersWindow(embedded: true)
         case .economics:
             EconomicsWindow(embedded: true)
         case .limits:
-            ScrollView {
-                LimitsView()
-                    .frame(maxWidth: 560)
-                    .padding(20)
-                    .frame(maxWidth: .infinity)
-            }
-            .navigationTitle(section.title)
+            MainLimitsView()
         case .sessions:
             MainSessionsView()
         case .skills:
