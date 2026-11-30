@@ -306,6 +306,11 @@ pub fn encode_powershell(script: &str) -> String {
     base64(&bytes)
 }
 
+/// Base64 for other crates (a file's bytes in a JSON payload).
+pub fn base64_text(bytes: &[u8]) -> String {
+    base64(bytes)
+}
+
 pub(crate) fn base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
