@@ -161,6 +161,9 @@ struct MobileRelayTests {
 
     @Test func relaySetting() {
         #expect(Mobile.RelaySetting.usable("") == nil)
+        #expect(Mobile.RelaySetting.resolved(nil) == "https://aihubbar-relay.oleh-demishev.workers.dev")
+        #expect(Mobile.RelaySetting.resolved("") == nil)
+        #expect(Mobile.RelaySetting.resolved("https://relay.example.com/") == "https://relay.example.com")
         #expect(Mobile.RelaySetting.usable(" https://relay.example.com/ ") == "https://relay.example.com")
         #expect(Mobile.RelaySetting.usable("http://relay.example.com") == nil)
         #expect(Mobile.RelaySetting.usable("http://192.168.1.20:8787") == nil)
