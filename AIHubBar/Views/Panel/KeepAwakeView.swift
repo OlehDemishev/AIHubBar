@@ -15,7 +15,7 @@ struct KeepAwakeView: View {
             HStack(spacing: 6) {
                 BlockTitle(block: .keepAwake, title: "Не спать")
                 Image(systemName: keepAwake.reason == nil ? "cup.and.saucer" : "cup.and.saucer.fill")
-                    .foregroundStyle(keepAwake.reason == nil ? Color.secondary : Color.orange)
+                    .foregroundStyle(keepAwake.reason == nil ? Color.secondary : Design.State.waiting.tint.color)
                     .scaledFont(.caption)
                     .help(KeepAwakeText.status(keepAwake.reason))
                 Spacer()
