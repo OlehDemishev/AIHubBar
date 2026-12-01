@@ -346,8 +346,8 @@ pub async fn review_run(app: AppHandle, id: String) -> Result<(), String> {
 
 #[derive(Serialize)]
 pub struct LogEntry {
-    kind: &'static str,
-    text: String,
+    pub(crate) kind: &'static str,
+    pub(crate) text: String,
 }
 
 /// The run's log as readable lines: what Claude said, the tools it used, the result (the last 60).

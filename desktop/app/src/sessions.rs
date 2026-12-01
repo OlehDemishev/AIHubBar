@@ -160,7 +160,7 @@ pub fn stop() {
 }
 
 /// How full the session's context is, from its journal; None without one.
-fn context_of(session: &Session) -> Option<f64> {
+pub(crate) fn context_of(session: &Session) -> Option<f64> {
     token_usage::context_fraction(Path::new(session.transcript_path.as_deref()?))
 }
 

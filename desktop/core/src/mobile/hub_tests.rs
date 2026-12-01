@@ -509,3 +509,54 @@ fn lan_addresses_fit_the_qr_code() {
     assert!(addresses.len() <= 4);
     assert!(addresses.iter().all(|a| super::pairing::is_lan_address(a) && a.ends_with(":47321")), "{addresses:?}");
 }
+
+/// A handler whose state changes between calls, as the app's does.
+struct Counting(std::sync::Mutex<(super::state::Sent, i64)>);
+
+impl super::hub::HubHandler for Counting {
+    fn state(&self, _pairing: &super::store::PairingRecord) -> Out {
+        let mut inner = self.0.lock().unwrap();
+        let n = inner.1;
+        inner.0.state(vec![("sessions", vec![("s".into(), Out::object(vec![("id", Out::str("s")), ("n", Out::Integer(n))]))])])
+    }
+
+    fn answer(&self, _c: &super::messages::HubCommand, _m: &Message, _p: &super::store::PairingRecord) -> Option<(MessageType, Out)> {
+        None
+    }
+
+    fn patch(&self) -> Option<Out> {
+        let mut inner = self.0.lock().unwrap();
+        if !inner.0.has_state() {
+            return None;
+        }
+        inner.1 += 1;
+        let n = inner.1;
+        inner.0.patch(vec![("sessions", vec![("s".into(), Out::object(vec![("id", Out::str("s")), ("n", Out::Integer(n))]))])])
+    }
+}
+
+#[test]
+fn patches_go_to_every_connected_phone_after_a_state() {
+    let fixture = Fixture::new();
+    let (events, clock) = (fixture.events.clone(), fixture.clock.clone());
+    let mut hub = Hub::new(
+        fixture.identity.clone(),
+        fixture.store(),
+        Box::new(Counting(Default::default())),
+        fixture.info.clone(),
+        Box::new(move || clock.load(Ordering::Relaxed)),
+        Box::new(move |event| events.lock().unwrap().push(event)),
+    );
+    let (mut phone, socket) = pair(&mut hub, &fixture);
+    assert!(hub.has_connections());
+    assert!(hub.handler().patch().is_none(), "no patch before a state");
+    hub.received(&phone.frame("sync", sync_body(), None, fixture.now()), &dynamic(&socket));
+    let state = phone.open(socket.sent().last().unwrap());
+    assert_eq!((state.t, state.b["rev"].as_i64()), (MessageType::State, Some(1)));
+    let body = hub.handler().patch().unwrap();
+    hub.broadcast(MessageType::Patch, body);
+    let patch = phone.open(socket.sent().last().unwrap());
+    assert_eq!(patch.t, MessageType::Patch);
+    assert_eq!((patch.b["rev"].as_i64(), patch.b["base"].as_i64()), (Some(2), Some(1)));
+    assert_eq!(patch.b["ops"][0]["v"]["n"].as_i64(), Some(1));
+}

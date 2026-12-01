@@ -1,0 +1,338 @@
+//! What the phone sees of this computer (SPEC-mobile «Hub → phone»; the Mac's `MobileAppState.swift`, its static
+//! part): the state's collections built from the app's data, patches of what changed, and the answers to commands.
+
+use chrono::{DateTime, Utc};
+
+use super::encoding::{hex, Out};
+use super::sodium;
+use crate::approvals::Request;
+use crate::runs::Run;
+use crate::sessions::{Session, State};
+
+/// One collection's items: id → the item's JSON.
+pub type Collection = Vec<(String, Out)>;
+
+pub const COLLECTION_NAMES: [&str; 6] = ["computers", "sessions", "requests", "runs", "limits", "hub"];
+
+/// A project's key on the wire: a short hash of its folder, the same on every start.
+pub fn project_key(path: &str) -> String {
+    hex(&sodium::hash(8, path.as_bytes(), None))
+}
+
+/// The protocol's agent for a session's `agent` (the hook's name for it; none is Claude Code).
+pub fn agent(name: Option<&str>) -> &'static str {
+    match name.unwrap_or("claude") {
+        n if n.contains("codex") => "codex",
+        n if n.contains("copilot") => "copilot",
+        n if n.contains("gemini") => "gemini",
+        n if n.contains("cursor") => "cursor",
+        n if n.contains("claude") => "claude",
+        _ => "other",
+    }
+}
+
+pub fn seconds(date: DateTime<Utc>) -> Out {
+    Out::Integer(date.timestamp())
+}
+
+fn optional(text: Option<String>) -> Out {
+    text.map(Out::String).unwrap_or(Out::Null)
+}
+
+fn prefix(text: &str, limit: usize) -> String {
+    text.chars().take(limit).collect()
+}
+
+/// At most `limit` characters, one line.
+pub fn cut(text: &str, limit: usize) -> String {
+    let line = text.lines().collect::<Vec<_>>().join(" ");
+    if line.chars().count() > limit { format!("{}…", prefix(&line, limit)) } else { line }
+}
+
+/// One decimal, as the phone shows it.
+fn tenth(value: f64) -> Out {
+    Out::Number((value * 10.0).round() / 10.0)
+}
+
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str) -> Out {
+    let state = match state {
+        State::Running | State::Unknown => "running",
+        State::Waiting => "waiting",
+        State::Done => "done",
+        State::Ended => "ended",
+        State::Error => "error",
+    };
+    let doing = session.last_tool.as_ref().map(|tool| {
+        let target = session.last_target.as_deref().map(|t| t.rsplit(['/', '\\']).next().unwrap_or(t).to_owned());
+        [Some(tool.clone()), target].into_iter().flatten().collect::<Vec<_>>().join(" ")
+    });
+    Out::object(vec![
+        ("id", Out::str(&session.id)),
+        ("computer", Out::str(computer)),
+        ("agent", Out::str(agent(session.agent.as_deref()))),
+        ("project", Out::str(prefix(&session.display_project(), 128))),
+        ("worktree", optional(session.worktree_name().map(|w| prefix(&w, 128)))),
+        ("state", Out::str(state)),
+        ("task", optional(session.task.as_deref().map(|t| cut(t, 200)))),
+        ("doing", optional(doing.map(|d| cut(&d, 200)))),
+        ("context_percent", context.map(|part| tenth(part * 100.0)).unwrap_or(Out::Null)),
+        ("started_at", session.started_at.map(seconds).unwrap_or(Out::Null)),
+        ("updated_at", seconds(session.updated_at)),
+    ])
+}
+
+pub fn request(request: &Request, agent: &str, computer: &str, wait_seconds: i64) -> Out {
+    let created = request.created.floor() as i64;
+    Out::object(vec![
+        ("id", Out::str(&request.id)),
+        ("session", Out::str(&request.session_id)),
+        ("computer", Out::str(computer)),
+        ("agent", Out::str(agent)),
+        ("project", optional(request.project.as_deref().map(|p| prefix(p, 128)))),
+        ("tool", Out::str(prefix(if request.tool.is_empty() { "?" } else { &request.tool }, 64))),
+        ("summary", Out::str(cut(&request.summary, 200))),
+        ("created_at", Out::Integer(created)),
+        ("expires_at", Out::Integer(created + wait_seconds)),
+    ])
+}
+
+pub fn run(run: &Run, computer: &str, cost: Option<f64>) -> Out {
+    let pr = run.pull_request_url.clone().filter(|url| url.starts_with("https://") && url.len() <= 500);
+    let state = serde_json::to_value(run.state).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| "running".into());
+    Out::object(vec![
+        ("id", Out::str(&run.id)),
+        ("computer", Out::str(computer)),
+        ("agent", Out::str(if run.is_codex() { "codex" } else { "claude" })),
+        ("project", Out::str(prefix(&run.project, 128))),
+        ("title", optional((!run.command_title.is_empty()).then(|| prefix(&run.command_title, 128)))),
+        ("task", Out::str(cut(&run.task, 200))),
+        ("state", Out::str(state)),
+        ("paused_by_limit", Out::Bool(run.is_paused())),
+        ("started_at", seconds(run.started_at)),
+        ("finished_at", run.finished_at.map(seconds).unwrap_or(Out::Null)),
+        ("summary", optional(run.summary.as_deref().map(|s| cut(s, 200)))),
+        ("branch", optional(run.worktree_branch.as_deref().map(|b| prefix(b, 200)))),
+        ("branch_pending", Out::Bool(false)),
+        ("pr", optional(pr)),
+        ("tokens", run.usage.as_ref().map(|u| Out::Integer(u.tokens() as i64)).unwrap_or(Out::Null)),
+        ("cost_usd", cost.map(|c| Out::Number((c * 100.0).round() / 100.0)).unwrap_or(Out::Null)),
+    ])
+}
+
+pub struct Limit<'a> {
+    pub id: &'a str,
+    pub service: &'a str,
+    pub window: &'a str,
+    pub title: &'a str,
+    pub percent: Option<f64>,
+    pub resets_at: Option<DateTime<Utc>>,
+    pub runs_out_at: Option<DateTime<Utc>>,
+    pub read_at: Option<DateTime<Utc>>,
+    pub error: Option<&'a str>,
+}
+
+pub fn limit(limit: &Limit) -> Out {
+    Out::object(vec![
+        ("id", Out::str(limit.id)),
+        ("service", Out::str(prefix(limit.service, 64))),
+        ("window", Out::str(prefix(limit.window, 64))),
+        ("title", Out::str(prefix(limit.title, 128))),
+        ("used_percent", limit.percent.map(|p| tenth(p.clamp(0.0, 150.0))).unwrap_or(Out::Null)),
+        ("resets_at", limit.resets_at.map(seconds).unwrap_or(Out::Null)),
+        ("runs_out_at", limit.runs_out_at.map(seconds).unwrap_or(Out::Null)),
+        ("read_at", limit.read_at.map(seconds).unwrap_or(Out::Null)),
+        ("stale", Out::Bool(false)),
+        ("error", optional(limit.error.map(|e| cut(e, 200)))),
+    ])
+}
+
+/// Free space in steps of 100 MB: the exact count moves all the time.
+pub fn hub(free_bytes: Option<u64>, tasks_allowed: bool) -> Out {
+    Out::object(vec![
+        ("id", Out::str("hub")),
+        ("free_bytes", free_bytes.map(|b| Out::Integer((b / 100_000_000 * 100_000_000) as i64)).unwrap_or(Out::Null)),
+        ("tasks_allowed", Out::Bool(tasks_allowed)),
+    ])
+}
+
+// Patches
+
+fn collection<'a>(all: &'a [(&'static str, Collection)], name: &str) -> &'a [(String, Out)] {
+    all.iter().find(|(n, _)| *n == name).map(|(_, c)| c.as_slice()).unwrap_or(&[])
+}
+
+pub type Collections = Vec<(&'static str, Collection)>;
+
+/// The ops that turn `old` into `new`, collection by collection: changed or new items `put`, gone ones `del`.
+pub fn diff(old: &Collections, new: &Collections) -> Vec<Out> {
+    let mut ops = Vec::new();
+    for name in COLLECTION_NAMES {
+        let before: Vec<(&str, String)> = collection(old, name).iter().map(|(id, v)| (id.as_str(), v.text())).collect();
+        let after = collection(new, name);
+        for (id, value) in after {
+            if before.iter().find(|(b, _)| b == id).map(|(_, text)| text) != Some(&value.text()) {
+                ops.push(Out::object(vec![("op", Out::str("put")), ("c", Out::str(name)), ("v", value.clone())]));
+            }
+        }
+        let mut gone: Vec<&str> = before.iter().map(|(id, _)| *id).filter(|id| !after.iter().any(|(a, _)| a == id)).collect();
+        gone.sort_unstable();
+        gone.dedup();
+        for id in gone {
+            ops.push(Out::object(vec![("op", Out::str("del")), ("c", Out::str(name)), ("id", Out::str(id))]));
+        }
+    }
+    ops
+}
+
+pub fn state_body(rev: i64, collections: &Collections) -> Out {
+    Out::object(vec![
+        ("rev", Out::Integer(rev)),
+        (
+            "c",
+            Out::Object(COLLECTION_NAMES.iter().map(|name| (name.to_string(), Out::Array(collection(collections, name).iter().map(|(_, v)| v.clone()).collect()))).collect()),
+        ),
+    ])
+}
+
+/// The state and patches the phones were sent: one numbering for every phone.
+#[derive(Default)]
+pub struct Sent {
+    rev: i64,
+    collections: Collections,
+}
+
+impl Sent {
+    /// Whether a state went out yet: patches only follow one.
+    pub fn has_state(&self) -> bool {
+        !self.collections.is_empty()
+    }
+
+    /// The `state` body for `now`, a new revision when it changed.
+    pub fn state(&mut self, now: Collections) -> Out {
+        if self.collections.is_empty() || !diff(&self.collections, &now).is_empty() {
+            self.rev += 1;
+            self.collections = now;
+        }
+        state_body(self.rev, &self.collections)
+    }
+
+    /// A `patch` body when something changed since the last state or patch; None otherwise (or before any state).
+    pub fn patch(&mut self, now: Collections) -> Option<Out> {
+        if self.collections.is_empty() {
+            return None;
+        }
+        let ops = diff(&self.collections, &now);
+        if ops.is_empty() {
+            return None;
+        }
+        let base = self.rev;
+        self.rev += 1;
+        self.collections = now;
+        Some(Out::object(vec![("rev", Out::Integer(self.rev)), ("base", Out::Integer(base)), ("ops", Out::Array(ops.into_iter().take(2000).collect()))]))
+    }
+}
+
+pub fn reply(ok: bool, error: Option<&str>, text: Option<&str>, id: Option<&str>) -> Out {
+    let mut fields = vec![("ok", Out::Bool(ok))];
+    if let Some(code) = error {
+        let mut details = vec![("code", Out::str(code))];
+        if let Some(text) = text {
+            details.push(("text", Out::str(prefix(text, 500))));
+        }
+        fields.push(("error", Out::object(details)));
+    }
+    if let Some(id) = id {
+        fields.push(("id", Out::str(id)));
+    }
+    Out::object(fields)
+}
+
+/// A question instead of a start (`limit`, `busy_folder`): the phone answers it by sending the task again with its
+/// choice (`when_limit`, `worktree`).
+pub fn question(kind: &str, text: &str) -> Out {
+    Out::object(vec![
+        ("ok", Out::Bool(false)),
+        ("error", Out::Null),
+        ("question", Out::object(vec![("kind", Out::str(kind)), ("text", Out::str(prefix(if text.is_empty() { "?" } else { text }, 500)))])),
+    ])
+}
+
+/// `run.log`'s answer: the log's entries after `after`, at most 200, each cut to 400 characters. Kinds: `text`,
+/// `tool`, `result`, `error`.
+pub fn run_log(id: &str, entries: &[(&str, String)], after: usize) -> Out {
+    let start = after.min(entries.len());
+    let page: Vec<&(&str, String)> = entries[start..].iter().take(200).collect();
+    let lines = page.iter().map(|(kind, text)| Out::object(vec![("kind", Out::str(*kind)), ("text", Out::str(prefix(text, 400)))])).collect();
+    Out::object(vec![
+        ("id", Out::str(id)),
+        ("after", Out::Integer(start as i64)),
+        ("lines", Out::Array(lines)),
+        ("more", Out::Bool(start + page.len() < entries.len())),
+    ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn item(id: &str, value: i64) -> (String, Out) {
+        (id.to_owned(), Out::object(vec![("id", Out::str(id)), ("n", Out::Integer(value))]))
+    }
+
+    #[test]
+    fn a_patch_puts_what_changed_and_deletes_what_went() {
+        let old: Collections = vec![("sessions", vec![item("a", 1), item("b", 1)]), ("runs", vec![item("r", 1)])];
+        let new: Collections = vec![("sessions", vec![item("a", 1), item("c", 1)]), ("runs", vec![item("r", 2)])];
+        let ops: Vec<String> = diff(&old, &new).iter().map(Out::text).collect();
+        assert_eq!(
+            ops,
+            vec![
+                r#"{"op":"put","c":"sessions","v":{"id":"c","n":1}}"#,
+                r#"{"op":"del","c":"sessions","id":"b"}"#,
+                r#"{"op":"put","c":"runs","v":{"id":"r","n":2}}"#,
+            ]
+        );
+    }
+
+    #[test]
+    fn revisions_move_only_on_change() {
+        let mut sent = Sent::default();
+        let first: Collections = vec![("sessions", vec![item("a", 1)])];
+        assert!(sent.patch(first.clone()).is_none(), "no patch before a state");
+        let state = sent.state(first.clone()).text();
+        assert!(state.starts_with(r#"{"rev":1,"c":{"computers":[],"sessions":[{"id":"a","n":1}],"requests":[]"#), "{state}");
+        assert!(sent.state(first.clone()).text().starts_with(r#"{"rev":1,"#));
+        assert!(sent.patch(first.clone()).is_none());
+        let patch = sent.patch(vec![("sessions", vec![item("a", 2)])]).unwrap().text();
+        assert_eq!(patch, r#"{"rev":2,"base":1,"ops":[{"op":"put","c":"sessions","v":{"id":"a","n":2}}]}"#);
+    }
+
+    #[test]
+    fn project_keys_are_short_and_stable() {
+        let key = project_key("C:\\Users\\Олег\\Projects\\AIHubBar");
+        assert_eq!(key.len(), 16);
+        assert_eq!(key, project_key("C:\\Users\\Олег\\Projects\\AIHubBar"));
+        assert_ne!(key, project_key("C:\\Users\\Олег\\Projects\\Other"));
+    }
+
+    #[test]
+    fn texts_are_cut_to_one_line() {
+        assert_eq!(cut("один\nдва", 200), "один два");
+        assert_eq!(cut("абвгд", 3), "абв…");
+        assert_eq!(agent(None), "claude");
+        assert_eq!(agent(Some("codex")), "codex");
+        assert_eq!(agent(Some("antigravity")), "other");
+    }
+
+    #[test]
+    fn answers_are_written_as_the_mac_writes_them() {
+        assert_eq!(reply(true, None, None, Some("run-1")).text(), r#"{"ok":true,"id":"run-1"}"#);
+        assert_eq!(reply(false, Some("failed"), Some("нет"), None).text(), r#"{"ok":false,"error":{"code":"failed","text":"нет"}}"#);
+        assert_eq!(question("limit", "Сессия на 92 %").text(), r#"{"ok":false,"error":null,"question":{"kind":"limit","text":"Сессия на 92 %"}}"#);
+        let entries: Vec<(&str, String)> = (0..250).map(|i| ("text", format!("строка {i}"))).collect();
+        let page = run_log("r", &entries, 10).text();
+        assert!(page.starts_with(r#"{"id":"r","after":10,"lines":[{"kind":"text","text":"строка 10"}"#) && page.ends_with(r#""more":true}"#), "{page}");
+        assert!(run_log("r", &entries, 900).text().ends_with(r#""after":250,"lines":[],"more":false}"#));
+        assert_eq!(hub(Some(1_234_567_890), true).text(), r#"{"id":"hub","free_bytes":1200000000,"tasks_allowed":true}"#);
+    }
+}

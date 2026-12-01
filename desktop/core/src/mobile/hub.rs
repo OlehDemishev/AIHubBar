@@ -78,6 +78,10 @@ pub trait HubHandler: Send {
     fn state(&self, pairing: &PairingRecord) -> Out;
     /// The answer to a command (`reply`, `run.log`, `economics`); None when there is none.
     fn answer(&self, command: &HubCommand, message: &Message, pairing: &PairingRecord) -> Option<(MessageType, Out)>;
+    /// A `patch` body when something changed since the last state; None by default.
+    fn patch(&self) -> Option<Out> {
+        None
+    }
 }
 
 /// Until the app's data is wired in: this computer alone, nothing to act on.
@@ -452,6 +456,26 @@ impl Hub {
     }
 
     // Sending
+
+    /// Whether any phone is connected now (patches are worth making).
+    pub fn has_connections(&self) -> bool {
+        !self.bound.is_empty()
+    }
+
+    /// The handler, for the patches the server's clock asks it for.
+    pub fn handler(&self) -> &dyn HubHandler {
+        &*self.handler
+    }
+
+    /// A message to every connected phone of every pairing (`patch`).
+    pub fn broadcast(&mut self, t: MessageType, body: Out) {
+        let mut pairings: Vec<String> = self.bound.values().map(|b| b.pairing.clone()).collect();
+        pairings.sort();
+        pairings.dedup();
+        for pairing in pairings {
+            self.send(t, body.clone(), &pairing);
+        }
+    }
 
     /// A message to the pairing's live connections (`patch`, a push of state).
     pub fn send(&mut self, t: MessageType, body: Out, pairing: &str) {
