@@ -33,6 +33,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-01 — 1.0 design D: the panel's small blocks (branch `feat/d-small-blocks`)
+
+Done: the panel's other blocks — «Ближайшее», «История буфера», «Заметки», «Быстрые команды», «Быстрые переключатели», «Не спать», «Ресурсы Mac», «Отчёты» — in D's colours: overdue, errors and the destructive buttons in D's error colour, warnings and the held «Не спать» in its waiting colour, done in its done colour, a switched-on quick toggle in D's action blue instead of the system accent. The clipboard's search a quiet field on the row colour with a magnifier instead of a bordered box. Their flat look and grey titles came with #803. No new texts.
+Checked: `scripts/check.sh` green; «Panel debug» dark, scrolled to the end (sessions, «Скиллы», «Отчёты», «Ресурсы Mac», «Не спать»); Debug defaults restored.
+Left: «Ближайшее», the clipboard, notes and quick commands are not in this profile and were not seen live.
+
 ## 2026-12-01 — one computer id for the phone, checked live with the Air (branch `chore/status-computer-id-live`)
 
 Done: nothing in the code; #795 checked live. A temporary test (not committed) built the real `MobileAppState` and `RemoteMachines` here with the Air as a worker: the Air's format 15 helper was replaced by format 16 on connect, the helper made `computer-id` there (`9178FDCF-…`, no `Mobile/hub.json` on the Air) and reported it; the phone's `computers` were this Mac (`via: self`) and the Air under that id (`via: worker`), not under its `RemoteMachine.id`; the Air's session carried the same id; `task.start` found the Air by the new id and by the old one (refused as `not_allowed` for codex, so nothing started) and answered `not_found` for an unknown id.
