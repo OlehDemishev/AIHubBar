@@ -16,11 +16,26 @@ use super::messages::{parse_message, Envelope, Quiet};
 use super::pairing::{Direction, SessionKeys};
 use super::{sodium, Failure};
 
-/// What the phone asked to be pushed (`push.prefs`).
+/// What the phone asked to be pushed (`push.prefs`; SPEC-mobile «Phone → hub»: as the Telegram bot's events and quiet
+/// hours). A kind the phone did not name is pushed. Quiet hours (`from` up to `to`, this computer's local hours, across
+/// midnight when `from` is later) hold back everything but `approval`: a request lives five minutes and waits for an
+/// answer. Held back means dropped, not sent in the morning.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PushPrefs {
     pub events: BTreeMap<String, bool>,
     pub quiet: Option<Quiet>,
+}
+
+impl PushPrefs {
+    /// Whether a push of `kind` (`approval`, `waiting`, `run`, `limit`, `stuck`) goes out at local `hour` (0…23).
+    pub fn allows(&self, kind: &str, hour: i64) -> bool {
+        if !self.events.get(kind).copied().unwrap_or(true) {
+            return false;
+        }
+        let Some(quiet) = self.quiet.filter(|_| kind != "approval") else { return true };
+        let inside = if quiet.from <= quiet.to { (quiet.from..quiet.to).contains(&hour) } else { hour >= quiet.from || hour < quiet.to };
+        !inside
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

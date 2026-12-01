@@ -417,6 +417,19 @@ impl Hub {
                 self.forget(pairing);
                 return;
             }
+            // Kept with the pairing here, since the hub is the one that pushes.
+            HubCommand::PushPrefs { events, quiet } => {
+                let prefs = super::store::PushPrefs { events: events.iter().cloned().collect(), quiet: *quiet };
+                let ok = match self.sessions.get_mut(pairing).map(|s| s.set_push(prefs)) {
+                    Some(Ok(())) => true,
+                    Some(Err(error)) => {
+                        eprintln!("Mobile: push settings could not be written: {error}");
+                        false
+                    }
+                    None => false,
+                };
+                Some((MessageType::Reply, if ok { Out::object(vec![("ok", Out::Bool(true))]) } else { error_body("failed") }))
+            }
             _ => self.sessions.get(pairing).and_then(|s| self.handler.answer(&command, message, s.record())),
         };
         if let Some((t, body)) = answer {

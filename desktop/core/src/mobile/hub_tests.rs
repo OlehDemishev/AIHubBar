@@ -560,3 +560,52 @@ fn patches_go_to_every_connected_phone_after_a_state() {
     assert_eq!((patch.b["rev"].as_i64(), patch.b["base"].as_i64()), (Some(2), Some(1)));
     assert_eq!(patch.b["ops"][0]["v"]["n"].as_i64(), Some(1));
 }
+
+// push.prefs
+
+fn prefs(events: Vec<(&str, Out)>, quiet: Out) -> Out {
+    Out::object(vec![("events", Out::object(events)), ("quiet", quiet)])
+}
+
+#[test]
+fn push_prefs_are_kept_and_answered_ok() {
+    let fixture = Fixture::new();
+    let mut hub = fixture.hub();
+    let (mut phone, socket) = pair(&mut hub, &fixture);
+    let body = prefs(vec![("run", Out::Bool(false)), ("approval", Out::Bool(true))], Out::object(vec![("from", Out::Integer(23)), ("to", Out::Integer(7))]));
+    hub.received(&phone.frame("push.prefs", body, None, fixture.now()), &dynamic(&socket));
+    let reply = phone.open(socket.sent().last().unwrap());
+    assert_eq!((reply.t, reply.b["ok"].as_bool()), (MessageType::Reply, Some(true)));
+    let kept = fixture.store().load_all().records.remove(0).push.expect("kept with the pairing");
+    assert_eq!(kept.events.get("run"), Some(&false));
+    assert_eq!(kept.quiet, Some(super::messages::Quiet { from: 23, to: 7 }));
+    // Read back after a restart.
+    assert_eq!(fixture.hub().pairings()[0].push.as_ref(), Some(&kept));
+}
+
+#[test]
+fn bad_push_prefs_are_invalid() {
+    let fixture = Fixture::new();
+    let mut hub = fixture.hub();
+    let (mut phone, socket) = pair(&mut hub, &fixture);
+    hub.received(&phone.frame("push.prefs", prefs(vec![("everything", Out::Bool(false))], Out::Null), None, fixture.now()), &dynamic(&socket));
+    assert_eq!(error_code(&phone.open(socket.sent().last().unwrap())), Some("invalid"));
+    hub.received(&phone.frame("push.prefs", prefs(vec![], Out::object(vec![("from", Out::Integer(24)), ("to", Out::Integer(7))])), None, fixture.now()), &dynamic(&socket));
+    assert_eq!(error_code(&phone.open(socket.sent().last().unwrap())), Some("invalid"));
+    assert!(fixture.store().load_all().records[0].push.is_none());
+}
+
+#[test]
+fn push_kinds_and_quiet_hours() {
+    use super::store::PushPrefs;
+    let none = PushPrefs { events: Default::default(), quiet: None };
+    assert!(["approval", "waiting", "run", "limit", "stuck"].iter().all(|kind| none.allows(kind, 3)), "a phone without prefs gets everything");
+    let off = PushPrefs { events: [("run".to_owned(), false)].into_iter().collect(), quiet: None };
+    assert!(!off.allows("run", 12) && off.allows("waiting", 12));
+    let night = PushPrefs { events: Default::default(), quiet: Some(super::messages::Quiet { from: 23, to: 7 }) };
+    assert!(!night.allows("run", 23) && !night.allows("run", 0) && !night.allows("run", 6));
+    assert!(night.allows("run", 7) && night.allows("run", 22), "half-open: 7 is out, 23 is in");
+    assert!(night.allows("approval", 2), "a request still comes in quiet hours");
+    let day = PushPrefs { events: Default::default(), quiet: Some(super::messages::Quiet { from: 9, to: 18 }) };
+    assert!(!day.allows("limit", 9) && !day.allows("limit", 17) && day.allows("limit", 18) && day.allows("limit", 8));
+}
