@@ -128,6 +128,7 @@ struct PanelSearchResults: View {
     /// The hot-key window opens a project in Terminal; the panel expands it.
     var opensInTerminal = false
     let activate: (PanelSearch.Result) -> Void
+    @Environment(\.panelTextScale) private var scale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -139,23 +140,22 @@ struct PanelSearchResults: View {
             }
             ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
                 Button { activate(result) } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: symbol(result))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 16)
-                        Text(title(result)).fontWeight(.medium).lineLimit(1)
+                    // Design D: a tile for what the result is, the chosen row on the row colour with its key.
+                    HStack(spacing: 10) {
+                        tile(result)
+                        Text(title(result)).fontWeight(.semibold).lineLimit(1)
                         Text(detail(result))
                             .scaledFont(.callout)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         if index == selected {
-                            Text(verbatim: "↵").foregroundStyle(.tertiary)
+                            KeyCaps(keys: ["↩"])
                         }
                     }
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(index == selected ? Color.accentColor.opacity(0.15) : .clear))
+                    .frame(minHeight: 34 * scale)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(index == selected ? Color.primary.opacity(0.075) : .clear))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -163,6 +163,19 @@ struct PanelSearchResults: View {
             }
         }
         .padding(4)
+    }
+
+    private func tile(_ result: PanelSearch.Result) -> GlassTile {
+        let pair: (top: Design.Pair, bottom: Design.Pair) = switch result {
+        case .session: (Design.State.running.tint, Design.State.running.tint)
+        case .project: ProjectTile.indigo
+        case .quickCommand: (Design.State.waiting.tint, Design.State.waiting.tint)
+        case .command: (Design.State.ended.tint, Design.State.ended.tint)
+        case .prompt: (Design.State.done.tint, Design.State.done.tint)
+        }
+        let dark = if case .quickCommand = result { true } else if case .prompt = result { true } else { false }
+        return GlassTile(symbol: symbol(result), top: pair.top.color.opacity(0.92), bottom: pair.bottom.color,
+                         glyph: dark ? .black.opacity(0.78) : .white, size: 22)
     }
 
     private func symbol(_ result: PanelSearch.Result) -> String {
@@ -341,16 +354,16 @@ private struct PromptProjectList: View {
             }
             ForEach(Array(projects.enumerated()), id: \.element.id) { index, project in
                 Button { choose(project) } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "folder").foregroundStyle(.secondary).frame(width: 16)
-                        Text(project.name).fontWeight(.medium).lineLimit(1)
+                    HStack(spacing: 10) {
+                        ProjectTile(health: .green, size: 22)
+                        Text(project.name).fontWeight(.semibold).lineLimit(1)
                         Text(project.branch ?? "").scaledFont(.callout).foregroundStyle(.secondary).lineLimit(1)
                         Spacer(minLength: 4)
-                        if index == 0 { Text(verbatim: "↵").foregroundStyle(.tertiary) }
+                        if index == 0 { KeyCaps(keys: ["↩"]) }
                     }
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(index == 0 ? Color.accentColor.opacity(0.15) : .clear))
+                    .padding(.vertical, 4)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(index == 0 ? Color.primary.opacity(0.075) : .clear))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
