@@ -82,21 +82,30 @@ struct MobileHubTests {
         func add(_ event: Mobile.HubEvent) { lock.withLock { _all.append(event) } }
     }
 
+    /// The hub's lines for «Журнал».
+    final class Lines: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _all: [String] = []
+        var all: [String] { lock.withLock { _all } }
+        func add(_ line: String) { lock.withLock { _all.append(line) } }
+    }
+
     struct Fixture {
         let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-hub-\(UUID().uuidString)")
         let identity = Mobile.HubIdentity(
             device: "0123456789abcdef", computer: "C0FFEE00-0000-4000-8000-000000000001", keys: .generate())
         let info = Mobile.HubInfo(name: "Mac mini", relay: "https://relay.example", app: "0.16.0")
         let events = Events()
+        let journal = Lines()
         let clock = Clock()
         var store: Mobile.PairingStore { Mobile.PairingStore(folder: folder, machine: "MAC-A") }
 
         func hub() -> MobileHub {
-            let events = events, clock = clock
+            let events = events, clock = clock, journal = journal
             return MobileHub(
                 identity: identity, store: store,
                 handler: Mobile.BasicHandler(computer: identity.computer, name: info.name), info: info,
-                now: { clock.now }, events: { events.add($0) })
+                now: { clock.now }, events: { events.add($0) }, journal: { journal.add($0) })
         }
 
         func cleanUp() {
@@ -344,6 +353,14 @@ struct MobileHubTests {
         await hub.received(try other.frame("unpair", .object([]), at: fixture.clock.now), from: otherSocket)
         #expect(otherSocket.closed?.code == 4000)
         #expect(await hub.pairings.isEmpty)
+
+        // «Журнал»: the phone by name, and which side unpaired.
+        #expect(fixture.journal.all == [
+            "Mobile: paired with «iPhone Олега» (ios)",
+            "Mobile: «iPhone Олега» unpaired on this Mac",
+            "Mobile: paired with «iPhone Олега» (ios)",
+            "Mobile: «iPhone Олега» unpaired itself",
+        ])
     }
 
     @Test func pairingFromAnotherMacIsDropped() async throws {
