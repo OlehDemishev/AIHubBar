@@ -1,16 +1,10 @@
 import Foundation
 import Observation
 
-/// Whether the phone app's side shows in this build. Hidden in releases until the phone app is out (SPEC-1.0); a Debug
-/// build, or `defaults write com.demishev.claudepult mobilePhones -bool YES`, shows it.
+/// Whether the phone app's side shows. On in every build since 0.16 (Oleh, 2026-12-01: «включи ВСЕ функции которые уже
+/// есть»); kept as a switch in case it has to be hidden again.
 enum MobileFeature {
-    static var isOn: Bool {
-        #if DEBUG
-        true
-        #else
-        UserDefaults.standard.bool(forKey: "mobilePhones")
-        #endif
-    }
+    static let isOn = true
 }
 
 /// The phones paired with this Mac, and pairing a new one (protocol README «Pairing»): the hub and its LAN server run
