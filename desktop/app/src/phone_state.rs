@@ -1,6 +1,7 @@
 //! The app's side of the phone's hub (the Mac's `MobileAppState`): the state built from this computer's sessions,
 //! permission requests, background tasks, limits and free space; patches of what changed; the commands carried out
-//! the way «Быстрый запрос» and the panel do them. This computer only for now; other computers come later.
+//! the way «Быстрый запрос», the panel and «Компьютеры» do them — for this computer and the other computers switched
+//! on in Settings.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -9,13 +10,15 @@ use chrono::{Duration, Utc};
 use claudepult_core::mobile::encoding::Out;
 use claudepult_core::mobile::hub::HubHandler;
 use claudepult_core::mobile::messages::{HubCommand, Message, MessageType, TaskStart};
-use claudepult_core::mobile::state::{self, Collections, Limit, Sent};
+use claudepult_core::mobile::state::{self, Collection, Collections, Limit, Sent};
+use claudepult_core::remote::{Machine, RemoteRun, RunState as RemoteRunState};
 use claudepult_core::mobile::store::PairingRecord;
 use claudepult_core::runs::{EntryKind, RunState};
 use claudepult_core::{hooks, paths, texts};
 use tauri::{AppHandle, Manager};
 
 use crate::limits::Limits;
+use crate::remote::Remote;
 use crate::runs::Runs;
 use crate::strings;
 
@@ -31,18 +34,35 @@ impl PhoneState {
         PhoneState { app, computer, name, sent: Mutex::default() }
     }
 
+    /// The other computers the phone sees: those switched on in Settings.
+    fn workers(&self) -> Vec<Machine> {
+        crate::remote::machines(&self.app).into_iter().filter(|m| m.is_on).collect()
+    }
+
+    /// The other computer a run belongs to, when it isn't this computer's.
+    fn worker_run(&self, run_id: &str) -> Option<(Machine, RemoteRun)> {
+        let remote = self.app.state::<Remote>();
+        self.workers().into_iter().find_map(|machine| remote.runs(&machine.id).into_iter().find(|r| r.id == run_id).map(|run| (machine, run)))
+    }
+
     fn collections(&self) -> Collections {
         let app = &self.app;
         let id = self.computer.as_str();
+        let remote = app.state::<Remote>();
+        let all_machines = crate::remote::machines(app);
+        let workers = self.workers();
+        let remote_shown = remote.shown(&workers);
         let shown = crate::sessions::shown();
-        let mut requests: Vec<_> = crate::sessions::open_requests(&shown).into_values().collect();
-        requests.sort_by(|a, b| a.created.total_cmp(&b.created));
+        // (computer, request), this computer's first, oldest first.
+        let mut requests: Vec<(String, claudepult_core::approvals::Request)> = crate::sessions::open_requests(&shown).into_values().map(|r| (id.to_owned(), r)).collect();
+        requests.extend(remote.open_requests(&workers));
+        requests.sort_by(|a, b| a.1.created.total_cmp(&b.1.created));
         let runs = app.state::<Runs>().list();
         let running = runs.iter().filter(|r| r.is_running()).count();
         let found = app.state::<crate::services::Agents>().found();
         let has = |agent: &str| found.iter().any(|f| f.id == agent);
         let projects = app.state::<crate::projects::Projects>().candidates();
-        let computers = vec![(
+        let mut computers = vec![(
             id.to_owned(),
             Out::object(vec![
                 ("id", Out::str(id)),
@@ -74,27 +94,73 @@ impl PhoneState {
                 ("last_seen", Out::Null),
             ]),
         )];
-        let sessions = shown
+        for (place, machine) in all_machines.iter().enumerate().filter(|(_, m)| m.is_on) {
+            let snapshot = remote.snapshot(&machine.id);
+            let agents = snapshot.as_ref().map(|s| s.agents.clone());
+            let running = remote.runs(&machine.id).iter().filter(|r| r.state == RemoteRunState::Running).count();
+            computers.push((
+                machine.id.clone(),
+                Out::object(vec![
+                    ("id", Out::str(&machine.id)),
+                    ("name", Out::str(machine.title().chars().take(128).collect::<String>())),
+                    // The panel's colour for it, after this computer's 0.
+                    ("color", Out::Integer(crate::remote::color_index(machine, place) as i64 + 1)),
+                    ("via", Out::str("worker")),
+                    ("online", Out::Bool(remote.connected(&machine.id))),
+                    ("agents", Out::object(vec![("claude", Out::Bool(agents.as_ref().is_some_and(|a| a.claude))), ("codex", Out::Bool(agents.as_ref().is_some_and(|a| a.codex)))])),
+                    ("background_allowed", Out::Bool(agents.as_ref().is_some_and(|a| a.background))),
+                    (
+                        "projects",
+                        Out::Array(
+                            snapshot
+                                .iter()
+                                .flat_map(|s| s.projects.iter())
+                                .take(500)
+                                .map(|p| Out::object(vec![("key", Out::str(state::project_key(&p.path))), ("name", Out::str(p.name.chars().take(128).collect::<String>()))]))
+                                .collect(),
+                        ),
+                    ),
+                    ("running_tasks", Out::Integer(running as i64)),
+                    ("last_seen", Out::Null),
+                ]),
+            ));
+        }
+        let mut sessions: Collection = shown
             .iter()
             .map(|(session, s)| {
                 let context = if *s == claudepult_core::sessions::State::Ended { None } else { crate::sessions::context_of(session) };
                 (session.id.clone(), state::session(session, *s, context, id))
             })
             .collect();
-        let agent_of = |session_id: &str| state::agent(shown.iter().find(|(s, _)| s.id == session_id).and_then(|(s, _)| s.agent.as_deref()));
+        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &machine.id))));
+        let agent_of = |session_id: &str| {
+            let local = shown.iter().find(|(s, _)| s.id == session_id).map(|(s, _)| s.agent.clone());
+            let there = || remote_shown.iter().find(|(_, s, _, _)| s.id == session_id).map(|(_, s, _, _)| s.agent.clone());
+            state::agent(local.or_else(there).flatten().as_deref())
+        };
         let requests = requests
             .iter()
-            .map(|r| (r.id.clone(), state::request(r, agent_of(&r.session_id), id, hooks::APPROVAL_WAIT_SECONDS as i64)))
+            .map(|(computer, r)| (r.id.clone(), state::request(r, agent_of(&r.session_id), computer, hooks::APPROVAL_WAIT_SECONDS as i64)))
             .collect();
-        // Finished tasks for a day, at most 50.
-        let since = Utc::now() - Duration::days(1);
-        let mut shown_runs: Vec<_> = runs.iter().filter(|r| r.is_running() || r.finished_at.unwrap_or(r.started_at) > since).collect();
-        shown_runs.sort_by(|a, b| b.started_at.cmp(&a.started_at));
-        let runs = shown_runs
-            .into_iter()
-            .take(50)
-            .map(|r| (r.id.clone(), state::run(r, id, r.usage.as_ref().and_then(|u| u.cost))))
+        // Finished tasks for a day, at most 50: this computer's and the other computers'.
+        let now = Utc::now();
+        let since = now - Duration::days(1);
+        let mut run_items: Vec<(i64, String, Out)> = runs
+            .iter()
+            .filter(|r| r.is_running() || r.finished_at.unwrap_or(r.started_at) > since)
+            .map(|r| (r.started_at.timestamp(), r.id.clone(), state::run(r, id, r.usage.as_ref().and_then(|u| u.cost))))
             .collect();
+        for machine in &workers {
+            for run in remote.runs(&machine.id) {
+                let last = run.finished.or(run.started).unwrap_or(now.timestamp() as f64);
+                if run.state == RemoteRunState::Running || last > since.timestamp() as f64 {
+                    let started = run.started.unwrap_or(now.timestamp() as f64) as i64;
+                    run_items.push((started, run.id.clone(), state::remote_run(&run, &machine.id, now)));
+                }
+            }
+        }
+        run_items.sort_by(|a, b| b.0.cmp(&a.0));
+        let runs = run_items.into_iter().take(50).map(|(_, id, value)| (id, value)).collect();
         let texts = strings(app);
         let mut limits = Vec::new();
         if let Some(snapshot) = app.state::<Limits>().snapshot() {
@@ -132,7 +198,7 @@ impl PhoneState {
     fn start(&self, task: &TaskStart, from: &str) -> Out {
         let app = &self.app;
         if task.computer != self.computer {
-            return state::reply(false, Some("not_found"), None, None);
+            return self.start_remotely(task, from);
         }
         let Some(project) = app.state::<crate::projects::Projects>().candidates().into_iter().find(|p| state::project_key(&p.path) == task.project) else {
             return state::reply(false, Some("not_found"), None, None);
@@ -174,6 +240,83 @@ impl PhoneState {
     }
 }
 
+impl PhoneState {
+    /// A task for another computer, as «Фоновая задача…» in «Компьютеры» sends it (Claude Code there).
+    fn start_remotely(&self, task: &TaskStart, from: &str) -> Out {
+        use claudepult_core::mobile::messages::Agent;
+        let remote = self.app.state::<Remote>();
+        let Some(machine) = self.workers().into_iter().find(|m| m.id == task.computer) else {
+            return state::reply(false, Some("not_found"), None, None);
+        };
+        let Some(project) = remote.snapshot(&machine.id).and_then(|s| s.projects.into_iter().find(|p| state::project_key(&p.path) == task.project)) else {
+            return state::reply(false, Some("not_found"), None, None);
+        };
+        if task.agent != Agent::Claude {
+            return state::reply(false, Some("not_allowed"), None, None);
+        }
+        if !remote.connected(&machine.id) {
+            return state::reply(false, Some("busy"), None, None);
+        }
+        match crate::remote::send_task(&self.app, &machine.id, &project.path, &task.text) {
+            Ok((id, _)) => {
+                eprintln!("Mobile: task {id} sent to {} from {from}", machine.host);
+                state::reply(true, None, None, Some(&id))
+            }
+            Err(failure) => {
+                eprintln!("Mobile: task on {} did not start: {failure}", machine.host);
+                state::reply(false, Some("failed"), Some(&failure), None)
+            }
+        }
+    }
+
+    /// «Забрать ветку»: another computer's finished run, into the project of the same name here.
+    fn fetch_branch(&self, id: &str, from: &str) -> Out {
+        let Some((machine, run)) = self.worker_run(id) else { return state::reply(false, Some("not_found"), None, None) };
+        if run.branch.is_none() || run.tidied {
+            return state::reply(false, Some("not_found"), None, None);
+        }
+        if run.state == RemoteRunState::Running {
+            return state::reply(false, Some("busy"), None, None);
+        }
+        if crate::remote::local_project(&self.app, &run).is_none() {
+            return state::reply(false, Some("not_found"), None, None);
+        }
+        match crate::remote::remote_fetch_branch(self.app.clone(), machine.id.clone(), run.id.clone()) {
+            Ok(()) => {
+                eprintln!("Mobile: branch of run {id} fetched from {from}");
+                state::reply(true, None, None, None)
+            }
+            Err(text) => state::reply(false, Some("failed"), Some(&text), None),
+        }
+    }
+
+    /// «Экономика AI»'s prices as the window keeps them (downloaded again when a day old); speeds only as last read.
+    fn economics(&self, size: &str) -> Out {
+        use claudepult_core::economics::{self, PriceList, SpeedList};
+        let now = Utc::now();
+        let prices_file = paths::data_dir().join("model-prices.json");
+        let mut prices: Option<PriceList> = economics::load(&prices_file);
+        if prices.as_ref().is_none_or(|list| economics::is_stale(&list.fetched_at, now)) {
+            if let Ok(list) = economics::refresh_prices(&prices_file, now) {
+                prices = Some(list);
+            }
+        }
+        let speeds: Option<SpeedList> = economics::load(&paths::data_dir().join("model-speeds.json"));
+        let days: Vec<claudepult_core::token_usage::UsageDay> = economics::load(&paths::data_dir().join("usage-days.json")).unwrap_or_default();
+        let price = claudepult_core::ai::price(&self.app.state::<crate::AppState>().settings.lock().unwrap().services(), "anthropic");
+        let read_at = prices.as_ref().and_then(|list| chrono::DateTime::parse_from_rfc3339(&list.fetched_at).ok()).map(|d| d.with_timezone(&Utc));
+        state::economics(
+            size,
+            &days,
+            price,
+            prices.as_ref().map(|l| l.models.as_slice()).unwrap_or(&[]),
+            &speeds.map(|s| s.speeds).unwrap_or_default(),
+            read_at,
+            now,
+        )
+    }
+}
+
 impl HubHandler for PhoneState {
     fn state(&self, _pairing: &PairingRecord) -> Out {
         let now = self.collections();
@@ -196,10 +339,15 @@ impl HubHandler for PhoneState {
         match command {
             HubCommand::ApprovalAnswer { id, allow } => {
                 let open = crate::sessions::open_requests(&crate::sessions::shown());
-                if !open.values().any(|r| &r.id == id) {
-                    return reply(false, Some("not_found"));
-                }
-                match crate::sessions::decide_request(app.clone(), id.clone(), *allow, None) {
+                let machine = if open.values().any(|r| &r.id == id) {
+                    None
+                } else {
+                    match app.state::<Remote>().open_requests(&self.workers()).into_iter().find(|(_, r)| &r.id == id) {
+                        Some((machine, _)) => Some(machine),
+                        None => return reply(false, Some("not_found")),
+                    }
+                };
+                match crate::sessions::decide_request(app.clone(), id.clone(), *allow, machine) {
                     Ok(()) => {
                         eprintln!("Mobile: permission {} from {from}", if *allow { "allowed" } else { "denied" });
                         reply(true, None)
@@ -209,10 +357,15 @@ impl HubHandler for PhoneState {
             }
             HubCommand::TaskStart(task) => Some((MessageType::Reply, self.start(task, from))),
             HubCommand::RunStop { id } => {
-                if !app.state::<Runs>().list().iter().any(|r| &r.id == id && r.state == RunState::Running) {
+                if app.state::<Runs>().list().iter().any(|r| &r.id == id && r.state == RunState::Running) {
+                    crate::runs::stop_run(app.clone(), id.clone());
+                } else if let Some((machine, run)) = self.worker_run(id).filter(|(_, run)| run.state == RemoteRunState::Running) {
+                    if let Err(text) = crate::remote::remote_stop_run(app.clone(), machine.id, run.id) {
+                        return Some((MessageType::Reply, state::reply(false, Some("failed"), Some(&text), None)));
+                    }
+                } else {
                     return reply(false, Some("not_found"));
                 }
-                crate::runs::stop_run(app.clone(), id.clone());
                 eprintln!("Mobile: background run stopped from {from}");
                 reply(true, None)
             }
@@ -222,10 +375,16 @@ impl HubHandler for PhoneState {
                 reply(true, None)
             }
             HubCommand::RunLog { id, after } => {
-                let Some(run) = app.state::<Runs>().list().into_iter().find(|r| &r.id == id) else {
+                let log = if let Some(run) = app.state::<Runs>().list().into_iter().find(|r| &r.id == id) {
+                    std::fs::read_to_string(run.log_path(&paths::runs_dir())).unwrap_or_default()
+                } else if let Some((machine, run)) = self.worker_run(id) {
+                    match crate::remote::run_log_text(app, &machine.id, &run.id) {
+                        Ok(text) => text,
+                        Err(_) => return reply(false, Some("failed")),
+                    }
+                } else {
                     return reply(false, Some("not_found"));
                 };
-                let log = std::fs::read_to_string(run.log_path(&paths::runs_dir())).unwrap_or_default();
                 let entries: Vec<(&str, String)> = claudepult_core::runs::entries(&log)
                     .into_iter()
                     .map(|(kind, text)| {
@@ -240,9 +399,9 @@ impl HubHandler for PhoneState {
                     .collect();
                 Some((MessageType::RunLog, state::run_log(id, &entries, after.unwrap_or(0).max(0) as usize)))
             }
-            // Branches are fetched from other computers' runs; this computer's runs are here already.
-            HubCommand::RunFetchBranch { .. } => reply(false, Some("not_found")),
-            HubCommand::EconomicsGet { .. } | HubCommand::PushPrefs { .. } => reply(false, Some("not_allowed")),
+            HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
+            HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
+            HubCommand::PushPrefs { .. } => reply(false, Some("not_allowed")),
             HubCommand::Hello(_) | HubCommand::Sync { .. } | HubCommand::Unpair | HubCommand::NotForHub(_) => None,
         }
     }
