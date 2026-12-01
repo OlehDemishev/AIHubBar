@@ -106,7 +106,7 @@ extension Mobile {
         let worktree: String?
     }
 
-    struct Quiet: Sendable, Equatable {
+    struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
     }
