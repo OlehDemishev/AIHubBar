@@ -96,7 +96,7 @@ struct MenuPanelView: View {
             if query.isEmpty, section != nil {
                 ScrollView {
                     SkillsSectionView(section: $section)
-                        .panelCard()
+                        .panelSection()
                         .panelGlassGroup()
                         .padding(.top, Self.scrollFade)
                 }
@@ -106,7 +106,7 @@ struct MenuPanelView: View {
                 .padding(.bottom, 8)
             } else if !query.isEmpty {
                 PanelSearchResults(results: searchResults, selected: searchSelection, activate: activate)
-                    .panelCard()
+                    .panelSection()
                     .panelGlassGroup()
                     .padding(.bottom, 8)
             } else {
@@ -199,7 +199,8 @@ struct MenuPanelView: View {
     }
 
     private var blocks: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Flat blocks (design D): their titles' own padding parts them, so less room between them than between cards.
+        VStack(alignment: .leading, spacing: 4) {
             if notifications.state == .denied {
                 notificationsHint
                     .panelCard()
@@ -224,7 +225,7 @@ struct MenuPanelView: View {
             }
             if !folded.more.isEmpty {
                 moreRow(folded.more)
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 2, reduceMotion: calm)
             }
 
@@ -651,7 +652,7 @@ struct MenuPanelView: View {
         switch kind {
         case .limits:
             LimitsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .sessions:
             let sessionRows = SessionRow.rows(sessions: sessions.items, runs: runs.runs)
@@ -659,21 +660,21 @@ struct MenuPanelView: View {
             let others = AgentThread.without(agentThreads, sessionIDs: Set(sessions.items.map(\.id)))
             if !sessionRows.isEmpty || !others.isEmpty || !sessions.resumable.isEmpty || !launcher.queued.isEmpty {
                 SessionsView(rows: sessionRows, others: others, resumable: sessions.resumable)
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             } else if hooks.status == .installed {
                 noSessions
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             } else if services.agents[.claudeCode] != nil {
                 hooksHint
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             }
         case .upcoming:
             if calendar.isActive {
                 UpcomingView()
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             }
         case .projects:
@@ -685,39 +686,39 @@ struct MenuPanelView: View {
                         .padding(.bottom, 6)
                 }
             }
-            .panelCard()
+            .panelSection()
             .revealed(isShown, step: 1, reduceMotion: calm)
         case .clipboard:
             ClipboardView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .notes:
             NotesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .quickCommands:
             QuickCommandsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .toggles:
             QuickTogglesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .keepAwake:
             KeepAwakeView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .resources:
             ResourcesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .reports:
             CommandsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 2, reduceMotion: calm)
         case .skills:
             SkillsBlockView(openSection: { id in withAnimation(calm ? nil : .snappy(duration: 0.2)) { section = .skills(id) } })
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .notch, .layout, .quickPrompt, .telegram, .versions:
             EmptyView()

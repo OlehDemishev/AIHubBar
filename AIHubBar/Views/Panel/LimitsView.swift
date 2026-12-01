@@ -42,11 +42,9 @@ struct LimitsView: View {
     @ViewBuilder
     private var hubRows: some View {
         ForEach(accounts.usages) { account in
-            Divider().padding(.vertical, 2)
             ServiceCard(usage: account)
         }
         ForEach(hub.usages.filter { $0.id != lead?.id }) { service in
-            Divider().padding(.vertical, 2)
             ServiceCard(usage: service)
         }
     }
@@ -64,7 +62,6 @@ struct LimitsView: View {
     @ViewBuilder
     private var details: some View {
         if let snapshot = usage.snapshot {
-            if lead != nil { Divider().padding(.vertical, 2) }
             ServiceCard(usage: .claude(snapshot, forecast: usage.forecast, pace: usage.pace, week: usage.weekUsage, error: usage.lastError),
                         showsTitle: !hub.limits.isEmpty || !accounts.usages.isEmpty, showsDetails: false, main: lead == nil)
             // A snapshot is kept for a day: an expired sign-in must still say so.
@@ -88,10 +85,8 @@ struct LimitsView: View {
             }
             }
         } else if usage.signedOut {
-            if lead != nil { Divider().padding(.vertical, 2) }
             signIn
         } else if let error = usage.lastError {
-            if lead != nil { Divider().padding(.vertical, 2) }
             Label("Лимиты недоступны. \(error)", systemImage: "exclamationmark.triangle")
                 .scaledFont(.caption)
                 .foregroundStyle(.orange)
@@ -239,6 +234,8 @@ private struct ServiceCard: View {
                 Text(usage.title)
                     .scaledFont(.caption, weight: .semibold)
                     .foregroundStyle(.secondary)
+                    // Services part by a little air, not by lines (design D).
+                    .padding(.top, 6)
             }
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 VStack(alignment: .leading, spacing: 8) {
@@ -251,14 +248,10 @@ private struct ServiceCard: View {
                             }
                         }
                     } else {
-                        // The big number is the main service's: the others are a glance, two limits in a row.
-                        if isMain, let main = usage.rings.first {
-                            MainLimit(window: main, pace: usage.pace, now: context.date)
-                        }
-                        if !secondary.isEmpty {
-                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top), GridItem(.flexible(), alignment: .top)],
-                                      alignment: .leading, spacing: 8) {
-                                ForEach(secondary) { SmallLimit(window: $0, now: context.date) }
+                        // Design D: every limit one dense line — name, thin bar, percentage — the main one with its pace.
+                        VStack(alignment: .leading, spacing: 7) {
+                            ForEach(Array(denseLimits.enumerated()), id: \.element.id) { index, window in
+                                DenseLimit(window: window, now: context.date, pace: isMain && index == 0 ? usage.pace : nil)
                             }
                         }
                     }
@@ -295,6 +288,8 @@ private struct ServiceCard: View {
     }
 
     private var bars: Bool { settings.limitsStyle == .bars }
+    /// With bars, every limit that has a percentage, the main one first.
+    private var denseLimits: [LimitWindow] { usage.rings + usage.bars.filter { $0.percent != nil } }
     /// Beside the main limit, two in a row: the other main limits and the bars that have a percentage.
     private var secondary: [LimitWindow] {
         Array(usage.rings.dropFirst(isMain ? 1 : 0)) + usage.bars.filter { $0.percent != nil }
@@ -333,107 +328,80 @@ private struct ServiceCard: View {
     }
 }
 
-/// One colour while all is well: the accent below half, then orange and red as for every limit.
-private func limitTint(_ percent: Double) -> Color {
-    UsageLevel(percent) == .low ? .accentColor : UsageWindow.color(for: percent)
-}
-
-/// The main limit with bars: its name and the pace, a big number, the bar, when it resets.
-private struct MainLimit: View {
-    let window: LimitWindow
-    let pace: Double?
-    let now: Date
-
-    private var percent: Double { window.percent ?? 0 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(window.title)
-                    .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 6)
-                if let pace {
-                    Text(UsageText.pace(pace))
-                        .scaledFont(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .help("Сколько процентов лимита уходит за час, по последним 30 минутам")
-                }
-            }
-            Text(UsageText.percent(percent))
-                .scaledFont(.title2, weight: .semibold)
-                .monospacedDigit()
-                .foregroundStyle(UsageLevel(percent) == .low ? Color.primary : UsageWindow.color(for: percent))
-            ProgressView(value: min(max(percent, 0), 100), total: 100)
-                .progressViewStyle(.linear)
-                .tint(limitTint(percent))
-            if let reset = UsageText.resetText(window.resetsAt, now: now) {
-                Text(reset)
-                    .scaledFont(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// A limit beside the main one: name, number, bar, and its reset when it differs from what is already said.
-private struct SmallLimit: View {
+/// A limit as design D draws it in the panel: its name, a thin bar with the even-spend mark, the percentage, and one
+/// quiet line under it — when it runs out, a spend well ahead of even, or when it resets (with the pace for the main one).
+private struct DenseLimit: View {
     let window: LimitWindow
     let now: Date
+    var pace: Double?
+    @Environment(\.panelTextScale) private var scale
 
     private var percent: Double { window.percent ?? 0 }
     private var even: Double? { window.evenSpend(now: now) }
+    private var difference: Int? { EvenSpend.difference(percent: percent, expected: even) }
+
+    /// The line under the bar, and whether it is a warning.
+    private var caption: (text: String, warns: Bool)? {
+        if let runsOut = window.runsOutAt {
+            return (String(localized: "кончится \(runsOut.formatted(.dateTime.weekday(.abbreviated).hour().minute())) при таком темпе"), true)
+        }
+        if let difference, difference >= 10 {
+            return (String(localized: "на \(difference) % быстрее ровного расхода"), true)
+        }
+        let parts = [window.showsReset ? UsageText.resetText(window.resetsAt, now: now, short: true) : nil, pace.map(UsageText.pace)]
+            .compactMap { $0 }
+        return parts.isEmpty ? nil : (parts.joined(separator: " · "), false)
+    }
+
+    private var helpText: String {
+        var parts = [window.title, UsageText.percent(percent)]
+        if let reset = UsageText.resetText(window.resetsAt, now: now) { parts.append(reset) }
+        if let difference {
+            parts.append(difference > 0 ? String(localized: "на \(difference) % быстрее ровного расхода") : String(localized: "на \(-difference) % медленнее ровного расхода"))
+        }
+        if let even { parts.append(String(localized: "Ровный расход к этому моменту: \(Int(even.rounded())) %")) }
+        if pace != nil { parts.append(String(localized: "Сколько процентов лимита уходит за час, по последним 30 минутам")) }
+        return parts.joined(separator: " · ")
+    }
 
     var body: some View {
+        // Wide enough for «запросы за день» at full size: no shrinking to fit, so every row's text is the same size.
+        let nameWidth = 116 * scale
         VStack(alignment: .leading, spacing: 2) {
-            Text(window.title)
-                .scaledFont(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text(UsageText.percent(percent))
-                .scaledFont(.callout, weight: .semibold)
-                .monospacedDigit()
-                .foregroundStyle(UsageLevel(percent) == .low ? Color.primary : UsageWindow.color(for: percent))
-            ProgressView(value: min(max(percent, 0), 100), total: 100)
-                .progressViewStyle(.linear)
-                .tint(limitTint(percent))
-                .controlSize(.mini)
-                // Where an even spend would be by now: the bar short of the mark is behind it, past it — ahead.
-                .overlay(alignment: .leading) {
-                    if let even {
-                        GeometryReader { proxy in
-                            Capsule()
-                                .fill(Color.primary.opacity(0.55))
-                                .frame(width: 1.5, height: 9)
-                                .position(x: proxy.size.width * even / 100, y: proxy.size.height / 2)
+            HStack(spacing: 10) {
+                Text(window.title)
+                    .scaledFont(size: 12.5)
+                    .lineLimit(1)
+                    .frame(width: nameWidth, alignment: .leading)
+                ThinBar(fraction: percent / 100)
+                    // Where an even spend would be by now: the bar short of the mark is behind it, past it — ahead.
+                    .overlay(alignment: .leading) {
+                        if let even {
+                            GeometryReader { proxy in
+                                Capsule()
+                                    .fill(Color.primary.opacity(0.55))
+                                    .frame(width: 1.5, height: 9)
+                                    .position(x: proxy.size.width * min(even, 100) / 100, y: proxy.size.height / 2)
+                            }
+                            .accessibilityHidden(true)
                         }
-                        .accessibilityHidden(true)
                     }
-                }
-                .help(even.map { String(localized: "Ровный расход к этому моменту: \(Int($0.rounded())) %") } ?? "")
-            if window.runsOutAt == nil, let difference = EvenSpend.difference(percent: percent, expected: even) {
-                Text(difference > 0 ? String(localized: "на \(difference) % быстрее ровного расхода") : String(localized: "на \(-difference) % медленнее ровного расхода"))
-                    .scaledFont(.caption2)
-                    .foregroundStyle(difference >= 10 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(UsageText.percent(percent))
+                    .scaledFont(size: 12.5, weight: .semibold)
+                    .monospacedDigit()
+                    .foregroundStyle(UsageLevel(percent) == .low ? Color.primary : Design.limit(percent).color)
+                    .frame(minWidth: 40 * scale, alignment: .trailing)
             }
-            if window.showsReset, let reset = UsageText.resetText(window.resetsAt, now: now, short: true) {
-                Text(reset)
+            if let caption {
+                Text(verbatim: caption.text)
                     .scaledFont(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(caption.warns ? AnyShapeStyle(Design.State.waiting.tint.color) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            if let runsOut = window.runsOutAt {
-                Text("кончится \(runsOut.formatted(.dateTime.weekday(.abbreviated).hour().minute())) при таком темпе")
-                    .scaledFont(.caption2)
-                    .foregroundStyle(.orange)
+                    .padding(.leading, nameWidth + 10)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .help(helpText)
         .accessibilityElement(children: .combine)
     }
 }

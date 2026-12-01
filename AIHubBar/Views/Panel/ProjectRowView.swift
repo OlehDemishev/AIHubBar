@@ -20,24 +20,28 @@ struct ProjectRowView: View {
 
             if isExpanded {
                 ProjectDetailsView(project: project)
-                    .padding(.leading, 30)
+                    .padding(.leading, 36)
                     .padding(.trailing, 12)
                     .padding(.bottom, 10)
                     .transition(.opacity.combined(with: .offset(y: -4)))
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: 7)
-                .fill(Color.primary.opacity(isExpanded ? 0.05 : isHovered ? 0.08 : 0))
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(isExpanded ? 0.05 : isHovered ? 0.075 : 0))
         )
         .animation(.easeOut(duration: 0.12), value: isHovered)
     }
 
     private var summary: some View {
-        HStack(spacing: 6) {
-            HealthDot(health: project.health)
+        HStack(spacing: 8) {
+            // Design D: the project's tile, its colour the project's health.
+            ProjectTile(health: project.health)
+                .help(project.health.title)
+                .accessibilityElement()
+                .accessibilityLabel(project.health.title)
             Text(project.name)
-                .fontWeight(.medium)
+                .fontWeight(.semibold)
                 .lineLimit(1)
                 .layoutPriority(1)
             if let branch = project.branch, !["main", "master"].contains(branch) {
@@ -317,18 +321,6 @@ private enum Markdown {
     static func inline(_ text: String) -> AttributedString {
         (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
-    }
-}
-
-struct HealthDot: View {
-    let health: Health
-
-    var body: some View {
-        Circle()
-            .fill(health.color)
-            .frame(width: 8, height: 8)
-            .help(health.title)
-            .accessibilityLabel(health.title)
     }
 }
 
