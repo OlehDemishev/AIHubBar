@@ -32,6 +32,11 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-01 — 1.0 design D: Settings (branch `feat/d-settings`)
+
+Done: the Settings window in D by the mock-up D-Settings: the pages on D's ground (the soft light from the top, the forms' own grey gone), each page under a large title (26 pt, tight tracking) and what is on it, without the big icon; the sidebar's «Сервисы AI» is a section with every AI on a row of its own and a dot for set up or not (the row of service tabs on top of the page is gone, a beta service keeps its «бета» badge), the icons 20 pt. The pages themselves, the search, «Назад» and a module's main switch are unchanged.
+Checked: live on the Debug build: «Что показывать» and «Основные» dark 100 %, «Claude Code» light 130 %. `scripts/check.sh` green.
+Left: the sidebar's selection is still the system accent (a SwiftUI sidebar list does not take another colour); section titles are the forms' own, not D's small capitals.
 ## 2026-11-30 — 1.0 design D: «Новая задача» (branch `feat/d-newtask`)
 
 Done: the «Новая задача» window redrawn as D's command palette: «НОВАЯ ЗАДАЧА» and the hot key on top, one big field «Что сделать?» (20 pt, up to 7 lines) with dictation, then the chips «Где · Проект · Агент · Как» — each a capsule with its value that opens its choices (a computer's colour on «Где»; on another computer «Агент» and «Как» are fixed, Claude Code in the background), under them what the choice means, «И в Codex — сравнить», the limit strip; the bar at the bottom — the files hint (or the remote step), «Ещё» (attach files, dictation, the quick prompt's settings), «Отмена esc», «Запустить ⌘↩» («Перенести и запустить» when the project is brought). The logic is unchanged: projects, computers, bringing a project, configuration files, what a project needs there, the limit question. 660 pt wide (×scale). 2 new texts in 13 languages, 1 removed.

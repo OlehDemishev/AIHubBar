@@ -164,22 +164,17 @@ struct PaneRow: View {
     var isOff = false
     /// Pale without being a module that is off: «Профили» while there is one profile.
     var isQuiet = false
-    /// The one row for all services carries their common name and icon.
-    var allServices = false
 
     var body: some View {
         HStack(spacing: 9) {
-            if allServices {
-                IconTile(symbol: "sparkles", tint: .purple, size: 22)
-            } else {
-                PaneIcon(pane: pane, size: 22)
-            }
-            Text(allServices ? String(localized: "Сервисы AI") : pane.title)
+            PaneIcon(pane: pane, size: 20)
+            Text(pane.title)
                 .scaledFont(size: 13.5)
+            if case let .service(service) = pane, service.isBeta { BetaBadge() }
             if let isSetUp {
                 Spacer(minLength: 4)
                 Circle()
-                    .fill(isSetUp ? Color.green : Color.secondary.opacity(0.35))
+                    .fill(isSetUp ? Design.State.done.tint.color : Color.secondary.opacity(0.35))
                     .frame(width: 7, height: 7)
                     .help(Self.status(isSetUp))
             }
@@ -195,7 +190,7 @@ struct PaneRow: View {
     }
 }
 
-/// The top of a pane: a big icon, its title and what's in it; a module's main switch on the right (SPEC-settings §2).
+/// The top of a pane: its title and what's in it; a module's main switch on the right (SPEC-settings §2, design D).
 struct PaneHeader: View {
     let pane: SettingsPane
     var isOn: Binding<Bool>?
@@ -219,12 +214,12 @@ struct PaneHeader: View {
                 .help(String(localized: "Назад: \(parent.title)"))
                 .keyboardShortcut("[", modifiers: .command)
             }
-            PaneIcon(pane: pane, size: 46)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(pane.title).scaledFont(size: 20, weight: .semibold)
+            VStack(alignment: .leading, spacing: 4) {
+                // Design D: a large title with tight tracking, what is on the page under it.
+                Text(pane.title).scaledFont(size: 26, weight: .semibold).tracking(-0.5)
                 Text(pane.subtitle)
                     .scaledFont(size: 13)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
