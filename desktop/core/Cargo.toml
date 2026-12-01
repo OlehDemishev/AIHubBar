@@ -34,6 +34,8 @@ getrandom = "0.2"
 base64 = "0.21"
 # The hub's WebSocket server on the local network (`mobile::lan`): plain `ws://`, every frame is sealed end to end.
 tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake"] }
+# «Привязать телефон»: the QR code as SVG.
+qrcode = { version = "=0.14.1", default-features = false, features = ["svg"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

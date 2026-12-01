@@ -12,6 +12,7 @@
       <p class="secondary" data-t="Другие Mac и серверы, куда этот компьютер входит по SSH: их сессии, фоновые задачи и проекты."></p>
     </div>
     <span class="spacer"></span>
+    <button id="pair-phone" data-t="Привязать телефон…" hidden></button>
     <button id="add" data-t="Добавить компьютер…"></button>
   </header>
   <div class="computers-empty" id="empty" hidden>
@@ -19,7 +20,17 @@
     <p class="secondary" data-t="Добавьте компьютер в Настройках: название и адрес для ssh."></p>
     <button id="add-empty" data-t="Добавить компьютер…"></button>
   </div>
+  <section class="phones" id="phones" hidden>
+    <h2 data-t="Телефоны"></h2>
+    <div id="phone-rows"></div>
+  </section>
   <div class="computer-cards" id="cards"></div>
+  <div class="skills-dialog" id="pairing" hidden>
+    <div class="skills-dialog-box pairing-box" role="dialog" aria-labelledby="pairing-title">
+      <h1 id="pairing-title" data-t="Привязать телефон"></h1>
+      <div id="pairing-body" class="pairing-body"></div>
+    </div>
+  </div>
   <script type="module">
     // «Компьютеры» (the Mac's `ComputersWindow`): a card per other computer — whether it answers, its agents, what can be
     // started there, its projects and background tasks; its colour in the panel is picked on the card.
@@ -167,6 +178,102 @@
         showing = false;
       }
     }
+
+    // «Телефоны» and «Привязать телефон» (the Mac's `PhonesSection` and `PhonePairingSheet`): the QR code, then the six
+    // digits to compare, then «Привязать» — nothing is paired without that press. Hidden until the phone app is out.
+    const pairing = document.getElementById("pairing");
+    const pairBody = document.getElementById("pairing-body");
+    const closePairing = () => {
+      pairing.hidden = true;
+      invoke("phones_cancel");
+    };
+    document.getElementById("pair-phone").onclick = () => {
+      pairing.hidden = false;
+      invoke("phones_pair");
+    };
+    pairing.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePairing();
+    });
+    const time = (ms) => new Date(ms).toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" });
+    const dateTime = (ms) => new Date(ms).toLocaleString(document.documentElement.lang, { dateStyle: "medium", timeStyle: "short" });
+    function buttons(...items) {
+      const row = element("div", "skills-dialog-buttons");
+      for (const item of items) row.append(item === "spacer" ? element("span", "spacer") : item);
+      return row;
+    }
+    const cancelButton = () => button(t("Отмена"), closePairing, "");
+    const again = (text) => [element("p", "pairing-text", text), buttons(button(t("Новый код"), () => invoke("phones_pair"), "primary"), "spacer", cancelButton())];
+    function pairingStep(step) {
+      switch (step.kind) {
+        case "idle":
+        case "starting":
+          return [element("p", "secondary pairing-text", t("Готовлю код…")), buttons("spacer", cancelButton())];
+        case "showing": {
+          const code = element("div", "pairing-qr");
+          code.innerHTML = step.qr;
+          code.setAttribute("role", "img");
+          code.setAttribute("aria-label", t("QR-код для телефона"));
+          const copy = button(t("Скопировать код"), () => navigator.clipboard.writeText(step.url), "");
+          return [
+            code,
+            element("p", "pairing-text", t("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и этот компьютер должны быть в одной сети.")),
+            element("p", "secondary pairing-text", t("Код действует до %@.", time(step.expires))),
+            element("p", "secondary pairing-text", t("Если Windows спросит, можно ли AI Hub Bar принимать подключения в частных сетях, нажмите «Разрешить»: иначе телефон не подключится.")),
+            buttons(copy, "spacer", cancelButton()),
+          ];
+        }
+        case "waiting": {
+          const accept = button(t("Привязать"), () => invoke("phones_decide", { accept: true }), "primary");
+          setTimeout(() => accept.focus());
+          return [
+            element("p", "pairing-name", t("Привязать «%@»?", step.name)),
+            element("div", "pairing-digits", `${step.digits.slice(0, 3)} ${step.digits.slice(3)}`),
+            element("p", "secondary pairing-text", t("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")),
+            buttons(button(t("Отклонить"), () => invoke("phones_decide", { accept: false }), ""), "spacer", accept),
+          ];
+        }
+        case "expired":
+          return again(t("Код истёк."));
+        case "conflict":
+          return again(t("Кто-то ещё пытается привязаться — сделайте новый код."));
+        case "paired": {
+          const done = button(t("Готово"), () => { pairing.hidden = true; }, "primary");
+          setTimeout(() => done.focus());
+          return [element("p", "pairing-done", "✓"), element("p", "pairing-text", t("Телефон «%@» привязан.", step.name)), buttons("spacer", done)];
+        }
+        case "failed":
+          return [element("p", "error pairing-text", step.text), buttons(button(t("Ещё раз"), () => invoke("phones_pair"), ""), "spacer", cancelButton())];
+        default:
+          return [];
+      }
+    }
+    function phoneRow(phone) {
+      const row = element("div", "row phone-row");
+      const icon = element("span", "phone-icon", "📱");
+      icon.setAttribute("aria-hidden", "true");
+      const text = element("div", "phone-text");
+      text.append(element("strong", "", phone.name), element("div", "secondary", t("Привязан %@", dateTime(phone.paired))));
+      const unpair = button(t("Отвязать…"), () => {
+        if (!unpair.dataset.asked) {
+          unpair.dataset.asked = "1";
+          unpair.textContent = t("Отвязать");
+          unpair.title = `${t("Отвязать «%@»?", phone.name)} ${t("Телефон перестанет видеть этот компьютер. Чтобы вернуть его, привяжите телефон снова.")}`;
+          return;
+        }
+        invoke("phones_unpair", { pairing: phone.pairing });
+      });
+      row.append(icon, text, element("span", "spacer"), unpair);
+      return row;
+    }
+    async function showPhones() {
+      const view = await invoke("phones_view");
+      document.getElementById("pair-phone").hidden = !view.on;
+      document.getElementById("phones").hidden = !view.on || view.phones.length === 0;
+      document.getElementById("phone-rows").replaceChildren(...view.phones.map(phoneRow));
+      if (!pairing.hidden) pairBody.replaceChildren(...pairingStep(view.step));
+    }
+    await showPhones();
+    window.__TAURI__.event.listen("phones-changed", showPhones);
     await show();
     window.__TAURI__.event.listen("remote-changed", show);
     window.__TAURI__.event.listen("sessions-changed", show);

@@ -17,6 +17,7 @@ mod computers;
 mod accounts;
 mod help;
 mod pair_compare;
+mod phones;
 mod crash;
 mod economics;
 mod history;
@@ -537,6 +538,7 @@ fn main() {
         .manage(Limits::new())
         .manage(Sessions::default())
         .manage(remote::Remote::default())
+        .manage(phones::Phones::default())
         .manage(Projects::default())
         .manage(Runs::default())
         .manage(commands::Jobs::default())
@@ -611,6 +613,7 @@ fn main() {
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
+            phones::phones_view, phones::phones_pair, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
             remote::remote_view, remote::remote_add, remote::remote_discover, remote::remote_add_found, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
@@ -630,6 +633,7 @@ fn main() {
             handle.state::<Sessions>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());
+            handle.state::<phones::Phones>().start(&handle);
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());
@@ -691,6 +695,7 @@ fn main() {
             RunEvent::Exit => {
                 sessions::stop();
                 app.state::<remote::Remote>().stop_all();
+                app.state::<phones::Phones>().stop();
                 app.state::<keep_awake::KeepAwake>().release();
             }
             _ => {}

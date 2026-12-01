@@ -7,6 +7,7 @@
 pub mod encoding;
 pub mod frame;
 pub mod hub;
+pub mod identity;
 pub mod lan;
 pub mod messages;
 pub mod pairing;

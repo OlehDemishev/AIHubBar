@@ -854,6 +854,19 @@ body.computers-window { margin: 0; padding: 0 0 18px; }
 .computers-head h1 { font-size: 20px; margin: 0 0 3px; }
 .computers-head p { margin: 0; }
 .computers-empty { padding: 40px 18px; text-align: center; }
+/* «Телефоны» and «Привязать телефон» in «Компьютеры». */
+.phones { margin: 16px 18px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.phones h2 { font-size: 14px; margin: 0 0 6px; }
+.phone-row { gap: 10px; padding: 4px 0; }
+.phone-icon { font-size: 18px; width: 22px; text-align: center; }
+.pairing-box { width: min(440px, 100%); align-items: stretch; text-align: center; }
+.pairing-box > .pairing-body { display: flex; flex-direction: column; gap: 10px; align-items: stretch; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.pairing-qr { align-self: center; background: #ffffff; padding: 10px; border-radius: 8px; line-height: 0; }
+.pairing-qr svg { width: 220px; height: 220px; }
+.pairing-text { margin: 0; }
+.pairing-name { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.pairing-digits { font: 600 44px ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.04em; user-select: text; }
+.pairing-done { font-size: 40px; color: #2e9e44; margin: 0; }
 .computer-cards { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 0; }
 .computer-card { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
 .computer-card::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 4px; border-radius: 2px; background: var(--mc, var(--secondary)); }
