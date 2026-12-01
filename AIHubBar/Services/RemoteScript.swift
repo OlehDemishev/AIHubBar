@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 15
+    static let format = 16
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -49,9 +49,9 @@ enum RemoteScript {
     #   prepare <folder> <key>  run one of those install steps (only commands from the helper's own table)
     #   receive-secrets <folder>  configuration files from stdin ({"files": [{"path", "data" (base64)}]}), mode 0600
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
-    import json, os, platform, re, shlex, shutil, subprocess, sys, time
+    import json, os, platform, re, shlex, shutil, subprocess, sys, time, uuid
 
-    FORMAT = 15
+    FORMAT = 16
     MARKER = "claudepult-hook"
     KEY_MARKER = "aihubbar-key:"
     GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets"}
@@ -622,13 +622,50 @@ enum RemoteScript {
         return projects, agents
 
 
+    UUID_TEXT = re.compile(r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
+    _computer = {}
+
+
+    def computer_id():
+        """This computer's one id for the phone (format 16, SPEC-mobile «Computers»): the `computer` of its own AI Hub
+        Bar's hub.json, else the one kept in `computer-id` (made here once; a hub made later on this Mac takes it)."""
+        if "value" in _computer:
+            return _computer["value"]
+        value = None
+        try:
+            with open(os.path.join(root(), "Mobile", "hub.json"), encoding="utf-8") as f:
+                found = json.load(f).get("computer")
+            if isinstance(found, str) and UUID_TEXT.fullmatch(found):
+                value = found
+        except Exception:
+            pass
+        path = os.path.join(root(), "computer-id")
+        if value is None:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    found = f.read().strip()
+                if UUID_TEXT.fullmatch(found):
+                    value = found
+            except Exception:
+                pass
+        if value is None:
+            try:
+                made = str(uuid.uuid4()).upper()
+                write_atomic(path, made + "\n")
+                value = made
+            except Exception:
+                return None
+        _computer["value"] = value
+        return value
+
+
     def snapshot(now=None):
         now = time.time() if now is None else now
         p = paths()
         found = sessions(p["sessions"], now)
         projects, agents = places(found, now)
-        return {"format": FORMAT, "sessions": found, "requests": requests(p["approvals"], now), "projects": projects, "agents": agents,
-                "runs": run_states(now)}
+        return {"format": FORMAT, "computer": computer_id(), "sessions": found, "requests": requests(p["approvals"], now),
+                "projects": projects, "agents": agents, "runs": run_states(now)}
 
 
     def watch(approvals):

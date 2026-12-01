@@ -43,6 +43,9 @@ final class RemoteMachines {
     @ObservationIgnored private var expiryWarned: [String] = UserDefaults.standard.stringArray(forKey: "remoteRunsExpiryWarned") ?? []
     private(set) var setup: [String: SetupResult] = [:]
     private(set) var settingUp: Set<String> = []
+    /// Each computer's own id as its helper last reported it (format 16), by `RemoteMachine.id`: kept across launches,
+    /// so an offline computer is still the same one on the phone (`Mobile.ComputerIDs`).
+    private(set) var computerIDs: [String: String] = UserDefaults.standard.dictionary(forKey: "remoteComputerIDs") as? [String: String] ?? [:]
 
     private let settings: AppSettings
     private let sessions: SessionStore
@@ -129,6 +132,11 @@ final class RemoteMachines {
         }
         failures[id] = 0
         links[id] = .connected
+        if let reported = snapshot.computer, computerIDs[id] != reported {
+            let known = Set(settings.remoteMachines.map(\.id))
+            computerIDs = computerIDs.filter { known.contains($0.key) }.merging([id: reported]) { $1 }
+            UserDefaults.standard.set(computerIDs, forKey: "remoteComputerIDs")
+        }
         if places[id]?.projects != snapshot.projects || places[id]?.agents != snapshot.agents {
             places[id] = (snapshot.projects, snapshot.agents)
         }

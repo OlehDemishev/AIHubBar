@@ -56,16 +56,39 @@ extension Mobile {
             try write(made)
         }
 
-        /// Made once; read back afterwards.
+        /// `~/Library/Application Support/ClaudePult/computer-id`: this computer's id as the remote helper keeps it
+        /// (`RemoteScript`, `computer_id`) when another Mac reaches this one over SSH. One computer, one id on the phone
+        /// (SPEC-mobile «Computers»): a hub made here takes it, and the installed app leaves its own there for a later
+        /// Debug hub. The helper reads the installed app's `hub.json` first.
+        static var sharedComputerFile: URL {
+            folder.deletingLastPathComponent().appending(path: "computer-id", directoryHint: .notDirectory)
+        }
+
+        /// The id in `computer-id`, when it is one.
+        static func sharedComputerID(at url: URL = sharedComputerFile) -> String? {
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            let id = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return UUID(uuidString: id) == nil ? nil : id
+        }
+
+        /// Made once (the computer id from `computer-id` when the helper made one first); read back afterwards.
         private static func ids() throws(Failure) -> Ids {
             let url = folder.appending(path: "hub.json", directoryHint: .notDirectory)
             if let data = try? Data(contentsOf: url), let ids = try? JSONDecoder().decode(Ids.self, from: data),
                isLowerHex(ids.device, count: 16), isID(ids.computer) {
+                share(ids.computer)
                 return ids
             }
-            let ids = Ids(device: hex(Libsodium.random(8)), computer: UUID().uuidString)
+            let ids = Ids(device: hex(Libsodium.random(8)), computer: sharedComputerID() ?? UUID().uuidString)
             try write(ids)
+            share(ids.computer)
             return ids
+        }
+
+        /// The installed app's id into `computer-id` when there is none yet; a Debug build never writes it.
+        private static func share(_ computer: String) {
+            guard variant.isEmpty, sharedComputerID() == nil else { return }
+            try? Data((computer + "\n").utf8).write(to: sharedComputerFile, options: .atomic)
         }
 
         private static func write(_ ids: Ids) throws(Failure) {

@@ -88,6 +88,8 @@ actor MobileHub {
     private var info: Mobile.HubInfo
     private let now: @Sendable () -> Int64
     private let events: @Sendable (Mobile.HubEvent) -> Void
+    /// Where pairing and unpairing are written: «Журнал» (`AppLog`); tests read them here.
+    private let journal: @Sendable (String) -> Void
 
     private var sessions: [String: Mobile.PairingSession] = [:]
     private var bound: [ObjectIdentifier: (connection: any MobileConnection, pairing: String)] = [:]
@@ -103,9 +105,11 @@ actor MobileHub {
         identity: Mobile.HubIdentity, store: Mobile.PairingStore, handler: any Mobile.HubHandler, info: Mobile.HubInfo,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
         relayWait: Duration = .seconds(3),
-        events: @escaping @Sendable (Mobile.HubEvent) -> Void = { _ in }
+        events: @escaping @Sendable (Mobile.HubEvent) -> Void = { _ in },
+        journal: @escaping @Sendable (String) -> Void = { AppLog.info($0) }
     ) {
         self.relayWait = relayWait
+        self.journal = journal
         self.identity = identity
         self.store = store
         self.handler = handler
@@ -216,7 +220,7 @@ actor MobileHub {
             if viaMailbox {
                 guard registered == .registered, let opened = await relay.connect(target) else {
                     AppLog.info("Mobile: pairing with \(request.name) through the relay failed: \(registered)")
-                    forget(record.pairing, quietly: true)
+                    forget(record.pairing, by: nil)
                     events(.failed(registered == .registered ? .unreachable : registered))
                     return
                 }
@@ -225,7 +229,7 @@ actor MobileHub {
                 Task { _ = await relay.connect(target) }
             }
         } else if viaMailbox {
-            forget(record.pairing, quietly: true)
+            forget(record.pairing, by: nil)
             events(.failed(.unreachable))
             return
         }
@@ -235,7 +239,7 @@ actor MobileHub {
             hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
             request: request.hash, at: now())
         send(accept, to: record.pairing, on: [line])
-        AppLog.info("Mobile: paired with \(request.name)\(viaMailbox ? " through the relay" : "")")
+        journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
         events(.paired(record))
     }
 
@@ -300,12 +304,14 @@ actor MobileHub {
     /// Removes a pairing here: the phone is told and its sockets closed.
     func unpair(_ pairing: String) {
         send(Mobile.message(Mobile.MessageType.unpair.rawValue, body: .object([]), at: now()), to: pairing)
-        forget(pairing)
+        forget(pairing, by: .mac)
     }
 
-    /// Everything of a pairing goes: here, and on the relay (which closes the phone's socket there with 4000).
-    private func forget(_ pairing: String, quietly: Bool = false) {
+    /// Everything of a pairing goes: here, and on the relay (which closes the phone's socket there with 4000). `side`:
+    /// who unpaired; nil — a pairing that was never finished, dropped without an event.
+    private func forget(_ pairing: String, by side: Mobile.Journal.Side?) {
         let target = sessions[pairing].flatMap { Mobile.RelayTarget($0.record) }
+        let name = sessions[pairing]?.record.phone.name
         for (key, entry) in bound where entry.pairing == pairing {
             if !entry.connection.isRelay {
                 entry.connection.close(code: Mobile.CloseCode.unpaired.rawValue, reason: "unpaired")
@@ -322,8 +328,12 @@ actor MobileHub {
                 await relay.disconnect(relay: target.relay)
             }
         }
-        AppLog.info("Mobile: unpaired \(pairing.prefix(8))")
-        if !quietly { events(.unpaired(pairing)) }
+        if let side {
+            journal(name.map { Mobile.Journal.unpaired($0, by: side) } ?? "Mobile: unpaired \(pairing.prefix(8))")
+            events(.unpaired(pairing))
+        } else {
+            journal(Mobile.Journal.pairingDropped(name ?? String(pairing.prefix(8))))
+        }
     }
 
     // MARK: Connections
@@ -403,7 +413,23 @@ actor MobileHub {
             send(Mobile.message(Mobile.MessageType.state.rawValue, body: state, re: message.id, at: now()),
                  to: pairing, on: [connection])
         case .unpair:
-            forget(pairing)
+            forget(pairing, by: .phone)
+        case let .pushPrefs(events, quiet):
+            // Kept with the pairing here, since the hub is the one that pushes.
+            let ok: Bool
+            do {
+                try sessions[pairing]?.setPush(Mobile.PushPrefs(events: events, quiet: quiet))
+                ok = sessions[pairing] != nil
+                if let name = sessions[pairing]?.record.phone.name {
+                    journal("Mobile: push settings set from \(Mobile.Journal.phone(name))")
+                }
+            } catch {
+                AppLog.error("Mobile: push settings could not be written: \(error)")
+                ok = false
+            }
+            send(Mobile.message(Mobile.MessageType.reply.rawValue, body: Mobile.reply(ok: ok, error: ok ? nil : "failed"),
+                                re: message.id, at: now()),
+                 to: pairing, on: [connection])
         default:
             guard let record = sessions[pairing]?.record,
                   let answer = await handler.answer(command, to: message, from: record) else { return }
@@ -442,11 +468,14 @@ actor MobileHub {
 
     // MARK: Pushes
 
-    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing.
+    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing,
+    /// unless that phone's `push.prefs` switched the kind off or it is in its quiet hours.
     func push(_ body: Mobile.PushBody) async {
         guard let relay else { return }
         let onLAN = Set(bound.values.filter { !$0.connection.isRelay }.map(\.pairing))
+        let date = Date(timeIntervalSince1970: TimeInterval(now()))
         let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) }
+            .filter { $0.record.push?.allows(body.kind, at: date) ?? true }
             .compactMap { session in Mobile.RelayTarget(session.record).map { (session.keys, $0) } }
         for (keys, target) in targets {
             guard !(await relay.isPhoneOnline(relay: target.relay)),

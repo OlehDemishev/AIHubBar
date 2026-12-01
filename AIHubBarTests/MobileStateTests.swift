@@ -109,6 +109,57 @@ struct MobileStateTests {
         #expect(gone["branch"] == .null && gone["branch_pending"] == .bool(false))
     }
 
+    @Test func workerGoesByTheComputerIDItsHelperReports() {
+        let air = RemoteMachine(id: "M-AIR", name: "Air", host: "air")
+        let linux = RemoteMachine(id: "M-LINUX", name: "", host: "box")
+        let airID = "6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90"
+        let ids = Mobile.ComputerIDs(hub: "HUB", workers: [air, linux], reported: [air.id: airID])
+        // Out to the phone: the Air under its own id; the Linux box's helper is older and reports none.
+        #expect(ids.computer(for: air.id) == airID)
+        #expect(ids.computer(for: linux.id) == linux.id)
+        // Back from the phone (`task.start`): either id finds the machine; the old one still works for a phone's old state.
+        #expect(ids.machine(for: airID) == air.id)
+        #expect(ids.machine(for: air.id) == air.id)
+        #expect(ids.machine(for: linux.id) == linux.id)
+        #expect(ids.machine(for: "HUB") == nil && ids.machine(for: "nobody") == nil)
+    }
+
+    @Test func aTakenComputerIDLeavesTheWorkerUnderItsOwnID() {
+        let a = RemoteMachine(id: "M-A", name: "A", host: "a")
+        let b = RemoteMachine(id: "M-B", name: "B", host: "b")
+        let c = RemoteMachine(id: "M-C", name: "C", host: "c")
+        let same = "6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90"
+        // A is this Mac itself; B and C are one computer under two hosts; C's id clashes with nothing.
+        let ids = Mobile.ComputerIDs(hub: "HUB", workers: [a, b, c], reported: [a.id: "HUB", b.id: same, c.id: same])
+        #expect(ids.computer(for: a.id) == a.id)
+        #expect(ids.computer(for: b.id) == same)
+        #expect(ids.computer(for: c.id) == c.id)
+        #expect(ids.machine(for: same) == b.id)
+        // A helper can't take another worker's place by reporting its id.
+        let taking = Mobile.ComputerIDs(hub: "HUB", workers: [a, b], reported: [a.id: b.id])
+        #expect(taking.computer(for: a.id) == a.id && taking.machine(for: b.id) == b.id)
+    }
+
+    @Test func helperReportsItsComputerFromFormat16() throws {
+        let id = "6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90"
+        let new = try #require(RemoteSnapshot.parse(line: Data(#"{"format":16,"computer":"\#(id)","sessions":[],"requests":[]}"#.utf8)))
+        #expect(new.computer == id)
+        let old = try #require(RemoteSnapshot.parse(line: Data(#"{"format":15,"sessions":[],"requests":[]}"#.utf8)))
+        #expect(old.computer == nil)
+        let odd = try #require(RemoteSnapshot.parse(line: Data(#"{"format":16,"computer":"../x","sessions":[],"requests":[]}"#.utf8)))
+        #expect(odd.computer == nil)
+    }
+
+    @Test func sharedComputerFileIsReadOnlyWhenItHoldsAnID() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "computer-id-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(Mobile.IdentityStore.sharedComputerID(at: url) == nil)
+        try Data("6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90\n".utf8).write(to: url)
+        #expect(Mobile.IdentityStore.sharedComputerID(at: url) == "6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90")
+        try Data("not an id".utf8).write(to: url)
+        #expect(Mobile.IdentityStore.sharedComputerID(at: url) == nil)
+    }
+
     @Test func economics() throws {
         let now = Date(timeIntervalSince1970: 1_764_460_800) // 2025-11-30
         let days = [

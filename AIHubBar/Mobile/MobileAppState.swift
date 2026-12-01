@@ -2,13 +2,43 @@ import Foundation
 
 // What the phone sees and asks of this Mac (SPEC-mobile «Hub → phone», «Phone → hub»): the state's collections built
 // from the app's stores, patches when they change, and the commands carried out the way the Telegram bot does them.
-// This Mac only for now; other computers come later.
+// The other computers it reaches over SSH come as its workers, each under its own computer id (`ComputerIDs`).
 
 extension Mobile {
     /// One collection's items: id → the item's JSON.
     typealias Collection = [(id: String, value: JSONOut)]
 
     static let collectionNames = ["computers", "sessions", "requests", "runs", "limits", "hub"]
+
+    /// One id per computer on the phone (SPEC-mobile «Computers»): a worker goes by the id its helper reports — its own
+    /// AI Hub Bar's `computer`, or one the helper keeps — so a Mac paired directly and the same Mac seen through this hub
+    /// are one computer. A worker whose helper is older and reports none (or reports an id already taken here: this
+    /// Mac's own, another worker's) stays under its `RemoteMachine.id`, as before.
+    struct ComputerIDs {
+        private var byMachine: [String: String] = [:]
+        private var byComputer: [String: String] = [:]
+
+        /// `reported`: `RemoteMachines.computerIDs`, by `RemoteMachine.id`.
+        init(hub: String, workers: [RemoteMachine], reported: [String: String]) {
+            var taken: Set<String> = [hub]
+            for machine in workers {
+                let others = workers.contains { $0.id != machine.id && $0.id == reported[machine.id] }
+                let id = reported[machine.id].flatMap { taken.contains($0) || others ? nil : $0 } ?? machine.id
+                taken.insert(id)
+                byMachine[machine.id] = id
+                byComputer[id] = machine.id
+            }
+        }
+
+        /// The id the phone knows a worker by.
+        func computer(for machineID: String) -> String { byMachine[machineID] ?? machineID }
+
+        /// The worker (`RemoteMachine.id`) a computer id from the phone points at; its `RemoteMachine.id` too, from a
+        /// phone that still has the state from before its helper reported an id.
+        func machine(for computer: String) -> String? {
+            byComputer[computer] ?? (byMachine[computer] != nil ? computer : nil)
+        }
+    }
 
     /// A project's key on the wire: a short hash of its folder, the same on every start.
     static func projectKey(_ path: String) -> String {
@@ -235,6 +265,8 @@ final class MobileAppState: Mobile.HubHandler {
     private let prices: ModelPriceStore
     /// This computer's id and name, known once the hub's identity is read.
     var computer = (id: "", name: "Mac")
+    /// Where a phone's actions are written: «Журнал» (`AppLog`); tests read them here.
+    var journal: (String) -> Void = { AppLog.info($0) }
 
     private var rev: Int64 = 0
     private var sent: [String: Mobile.Collection] = [:]
@@ -262,8 +294,13 @@ final class MobileAppState: Mobile.HubHandler {
 
     // MARK: The state
 
+    private var computerIDs: Mobile.ComputerIDs {
+        Mobile.ComputerIDs(hub: computer.id, workers: workers, reported: remote.computerIDs)
+    }
+
     func collections(now: Date = .now) -> [String: Mobile.Collection] {
         let id = computer.id
+        let ids = computerIDs
         let shown = Set(workers.map(\.id))
         let items = sessions.items.filter { $0.session.machine.map { shown.contains($0.id) } ?? true }
         let agents = Dictionary(items.map { ($0.id, Mobile.agent($0.session.agent)) }) { first, _ in first }
@@ -276,7 +313,7 @@ final class MobileAppState: Mobile.HubHandler {
             .map { ($0.startedAt, $0.id, Mobile.run($0, computer: id)) }
         for machine in workers {
             for run in remote.runs[machine.id] ?? [] where run.state == .running || (run.finished ?? run.started ?? now) > dayAgo {
-                runItems.append((run.started ?? now, run.id, Mobile.remoteRun(run, computer: machine.id, now: now)))
+                runItems.append((run.started ?? now, run.id, Mobile.remoteRun(run, computer: ids.computer(for: machine.id), now: now)))
             }
         }
         runItems.sort { $0.started > $1.started }
@@ -297,8 +334,9 @@ final class MobileAppState: Mobile.HubHandler {
         for machine in workers {
             let place = remote.places[machine.id]
             let running = (remote.runs[machine.id] ?? []).filter { $0.state == .running }.count
-            computers.append((machine.id, .object([
-                ("id", .string(machine.id)), ("name", .string(String(machine.title.prefix(128)))),
+            let key = ids.computer(for: machine.id)
+            computers.append((key, .object([
+                ("id", .string(key)), ("name", .string(String(machine.title.prefix(128)))),
                 // The panel's colour for it, after this Mac's 0.
                 ("color", .integer(Int64(MachineColor.index(for: machine.id, in: settings.remoteMachines) + 1))),
                 ("via", .string("worker")), ("online", .bool(remote.links[machine.id] == .connected)),
@@ -334,9 +372,9 @@ final class MobileAppState: Mobile.HubHandler {
             .volumeAvailableCapacityForImportantUsage
         return [
             "computers": computers,
-            "sessions": items.map { ($0.id, Mobile.session($0, computer: $0.session.machine?.id ?? id)) },
+            "sessions": items.map { ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id)) },
             "requests": requests.map {
-                ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID ?? id))
+                ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
             },
             "runs": runItems.prefix(50).map { ($0.id, $0.value) },
             "limits": limitItems,
@@ -379,6 +417,7 @@ final class MobileAppState: Mobile.HubHandler {
 
     private func pushCandidates() -> [(key: String, body: Mobile.PushBody)] {
         let id = computer.id
+        let ids = computerIDs
         let shown = Set(workers.map(\.id))
         var list: [(key: String, body: Mobile.PushBody)] = []
         let items = sessions.items.filter { $0.session.machine.map { shown.contains($0.id) } ?? true }
@@ -387,7 +426,7 @@ final class MobileAppState: Mobile.HubHandler {
             list.append(("approval|\(request.id)", Mobile.PushBody(
                 kind: .approval, title: place.map { "\(request.asksTitle) — \($0)" } ?? request.asksTitle,
                 text: [request.project, request.text].compactMap { $0 }.joined(separator: ": "),
-                computer: request.machineID ?? id, request: request.id, session: request.sessionID)))
+                computer: request.machineID.map(ids.computer(for:)) ?? id, request: request.id, session: request.sessionID)))
         }
         for item in items where item.state == .waiting && sessions.approvals[item.id] == nil {
             let session = item.session
@@ -396,7 +435,7 @@ final class MobileAppState: Mobile.HubHandler {
                 title: session.agent == .claudeCode ? String(localized: "Claude ждёт ответа — \(session.placeTitle)")
                     : String(localized: "\(session.agentName) ждёт ответа — \(session.placeTitle)"),
                 text: session.message ?? session.task ?? String(localized: "Нужно ваше решение."),
-                computer: session.machine?.id ?? id, session: item.id)))
+                computer: session.machine.map { ids.computer(for: $0.id) } ?? id, session: item.id)))
         }
         for run in runs.runs where run.state != .running {
             list.append(("run|\(run.id)", Mobile.PushBody(
@@ -433,29 +472,32 @@ final class MobileAppState: Mobile.HubHandler {
         switch command {
         case let .approvalAnswer(id, allow):
             let shown = Set(workers.map(\.id))
-            guard sessions.approvals.values.contains(where: { $0.id == id && ($0.machineID.map(shown.contains) ?? true) }) else {
+            guard let request = sessions.approvals.values.first(where: {
+                $0.id == id && ($0.machineID.map(shown.contains) ?? true)
+            }) else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
             }
             sessions.decide(requestID: id, allow: allow)
-            AppLog.info("Mobile: permission \(allow ? "allowed" : "denied") from \(from)")
+            journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .taskStart(task):
             if task.computer == computer.id { return (.reply, await start(task, from: from)) }
             return (.reply, await startRemotely(task, from: from))
         case let .runStop(id):
-            if runs.run(id: id)?.state == .running {
+            if let run = runs.run(id: id), run.state == .running {
                 runs.stop(id)
+                journal(Mobile.Journal.runStopped(id, project: run.project, from: from))
             } else if let found = worker(running: id), found.run.state == .running {
                 remote.stopRun(id, machineID: found.machine.id)
+                journal(Mobile.Journal.runStopped(id, project: found.run.project, computer: found.machine.title, from: from))
             } else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
             }
-            AppLog.info("Mobile: background run stopped from \(from)")
             return (.reply, Mobile.reply(ok: true))
         case .runStopAll:
             // As «Остановить все» in the panel: this Mac's runs.
             let count = runs.stopAll()
-            AppLog.info("Mobile: \(count) background run(s) stopped from \(from)")
+            journal(Mobile.Journal.runsStopped(count, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .runLog(id, after):
             let text: String
@@ -481,9 +523,7 @@ final class MobileAppState: Mobile.HubHandler {
                 size: size, days: usage.days, price: settings.aiServices.prices[APIProvider.anthropic.rawValue],
                 models: prices.list?.models ?? [], speeds: prices.speeds?.speeds ?? [:], readAt: prices.list?.fetchedAt,
                 now: .now))
-        case .pushPrefs:
-            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
-        case .hello, .sync, .unpair, .notForHub:
+        case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
         }
     }
@@ -512,29 +552,32 @@ final class MobileAppState: Mobile.HubHandler {
         } else {
             launcher.launch(.customTask(task.text), in: project, mode: .background, codexPath: codexPath)
         }
-        AppLog.info("Mobile: task sent to \(project.name) from \(from)")
         for _ in 0..<120 where launcher.working.contains(project.path) {
             try? await Task.sleep(for: .milliseconds(500))
         }
         let message = launcher.messages[project.path]
         if let message, launcher.pendingLimit[project.path] != nil {
+            journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
             return question("limit", message.text)
         }
         if let message, launcher.pendingConfirmation[project.path] != nil {
+            journal(Mobile.Journal.task(.asked("busy_folder"), project: project.name, from: from))
             return question("busy_folder", message.text)
         }
         if let message, message.isError {
+            journal(Mobile.Journal.task(.failed, project: project.name, from: from))
             return Mobile.reply(ok: false, error: "failed", text: message.text)
         }
         let started = runs.runs.filter { $0.projectPath == project.path && $0.startedAt >= asked.addingTimeInterval(-1) }
             .max { $0.startedAt < $1.startedAt }
+        journal(Mobile.Journal.task(.started(run: started?.id), project: project.name, from: from))
         return Mobile.reply(ok: true, id: started?.id)
     }
 
     /// A task for another computer, the way «Фоновая задача…» in «Компьютеры» sends it (Claude Code there, with this
     /// Mac's background rules).
     private func startRemotely(_ task: Mobile.TaskStart, from: String) async -> Mobile.JSONOut {
-        guard let machine = workers.first(where: { $0.id == task.computer }),
+        guard let machineID = computerIDs.machine(for: task.computer), let machine = workers.first(where: { $0.id == machineID }),
               let project = remote.places[machine.id]?.projects.first(where: { Mobile.projectKey($0.path) == task.project })
         else { return Mobile.reply(ok: false, error: "not_found") }
         guard task.agent == .claude else { return Mobile.reply(ok: false, error: "not_allowed") }
@@ -542,9 +585,10 @@ final class MobileAppState: Mobile.HubHandler {
         let sent = await RemoteMachines.sendRun(on: machine, folder: project.path, task: task.text)
         if let failure = sent.failure {
             AppLog.error("Mobile: task on \(machine.host) did not start: \(failure)")
+            journal(Mobile.Journal.task(.failed, project: project.name, computer: machine.title, from: from))
             return Mobile.reply(ok: false, error: "failed", text: failure)
         }
-        AppLog.info("Mobile: task \(sent.id) sent to \(machine.host) from \(from)")
+        journal(Mobile.Journal.task(.started(run: sent.id), project: project.name, computer: machine.title, from: from))
         return Mobile.reply(ok: true, id: sent.id)
     }
 
@@ -558,8 +602,14 @@ final class MobileAppState: Mobile.HubHandler {
             return Mobile.reply(ok: false, error: "not_found")
         }
         await remote.fetchBranch(machineID: found.machine.id, run: found.run, into: project.path)
-        AppLog.info("Mobile: branch of run \(id) fetched from \(from)")
-        switch remote.fetched[id] {
+        let state = remote.fetched[id]
+        let fetched: Bool? = switch state {
+        case .done?: true
+        case .failed?: false
+        default: nil
+        }
+        journal(Mobile.Journal.branch(id, project: project.name, computer: found.machine.title, fetched: fetched, from: from))
+        switch state {
         case .done?: return Mobile.reply(ok: true)
         case .failed(let text)?: return Mobile.reply(ok: false, error: "failed", text: text)
         default: return Mobile.reply(ok: false, error: "busy")
