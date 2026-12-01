@@ -43,6 +43,7 @@ struct AIHubBarApp: App {
             QuickSearchWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -66,6 +67,7 @@ struct AIHubBarApp: App {
             ClaudeConfigWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -76,9 +78,10 @@ struct AIHubBarApp: App {
             LimitsView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
-                .panelCard()
+                .panelSection()
                 .padding(.vertical, 10)
                 .frame(width: 420)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -89,6 +92,7 @@ struct AIHubBarApp: App {
             RunLogView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -98,6 +102,7 @@ struct AIHubBarApp: App {
             RemoteRunLogView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -107,6 +112,7 @@ struct AIHubBarApp: App {
             PairCompareWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("pair-compare")
         }
@@ -117,6 +123,7 @@ struct AIHubBarApp: App {
             VersionsWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("versions")
         }
@@ -127,6 +134,7 @@ struct AIHubBarApp: App {
             AssistantView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -136,6 +144,7 @@ struct AIHubBarApp: App {
             CalendarWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -145,6 +154,7 @@ struct AIHubBarApp: App {
             CompareView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -154,6 +164,7 @@ struct AIHubBarApp: App {
             UsageHistoryWindow()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("usage-history")
         }
@@ -194,6 +205,7 @@ struct AIHubBarApp: App {
             CleanupOutputView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("cleanup")
         }
@@ -204,6 +216,7 @@ struct AIHubBarApp: App {
             NotchSetupView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("notch-setup")
         }
@@ -215,6 +228,7 @@ struct AIHubBarApp: App {
             HelpView()
                 .appEnvironment(app)
                 .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("help")
         }
