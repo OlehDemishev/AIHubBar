@@ -139,7 +139,7 @@ enum SkillAsk {
 
     /// The search words of an answer: letters, digits, spaces and `-+.#` only, at most `maxWords`. nil when unreadable.
     static func words(from answer: String) -> [String]? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = SkillReview.root(of: answer),
               let raw = root["words"] as? [Any] else { return nil }
         var seen: Set<String> = []
         var words: [String] = []
@@ -186,7 +186,7 @@ enum SkillAsk {
 
     /// The picks of an answer: only numbers from the list, each once, at most `maxPicks`. nil when unreadable.
     static func picks(from answer: String, items: [Item]) -> [Pick]? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = SkillReview.root(of: answer),
               let raw = root["picks"] as? [Any] else { return nil }
         var seen: Set<Int> = []
         var picks: [Pick] = []
@@ -228,7 +228,7 @@ enum SkillAsk {
     /// The translations of an answer, keyed by the original text. A translation much longer than its original is not
     /// a translation and is dropped. nil when unreadable.
     static func translations(from answer: String, texts: [String]) -> [String: String]? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = SkillReview.root(of: answer),
               let raw = root["items"] as? [Any] else { return nil }
         let sent = Array(texts.prefix(maxTexts))
         var found: [String: String] = [:]
@@ -272,7 +272,7 @@ enum SkillAsk {
     /// The translated file of an answer: line breaks kept, control and invisible characters dropped. A text far longer
     /// than what was sent is not a translation. nil when unreadable.
     static func document(from answer: String, original: String) -> String? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = SkillReview.root(of: answer),
               let translated = root["text"] as? String else { return nil }
         let sent = documentPart(original)
         guard translated.count <= sent.count * 3 + 200 else { return nil }

@@ -36,6 +36,14 @@ final class RemoteMachines {
     private(set) var places: [String: (projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)] = [:]
     /// Background tasks on each computer (SPEC-remote-tasks stage 1), from its helper's last line.
     private(set) var runs: [String: [RemoteSnapshot.Run]] = [:]
+
+    /// A computer's background tasks as its card lists them: the running ones first, then the latest.
+    func sortedRuns(_ machineID: String) -> [RemoteSnapshot.Run] {
+        (runs[machineID] ?? []).sorted { a, b in
+            if (a.state == .running) != (b.state == .running) { return a.state == .running }
+            return (a.finished ?? a.started ?? .distantPast) > (b.finished ?? b.started ?? .distantPast)
+        }
+    }
     @ObservationIgnored private var runStates: [String: RemoteSnapshot.Run.State] = [:]
     /// Runs already announced, kept across launches (the last 300): a restart doesn't announce them again.
     @ObservationIgnored private var announcedRuns: [String] = UserDefaults.standard.stringArray(forKey: "remoteRunsAnnounced") ?? []
@@ -387,8 +395,7 @@ final class RemoteMachines {
 
     /// The helper's answer to `run`: nil when it started.
     nonisolated static func runFailure(exitCode: Int32, stdout: String, stderr: String) -> String? {
-        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
-        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        let object = SSHCommand.reply(stdout)
         if exitCode == 0, object?["ok"] as? Bool == true { return nil }
         if let error = object?["error"] as? String {
             if error == "claude not found" { return String(localized: "Claude Code на том компьютере не найден.") }
@@ -411,8 +418,7 @@ final class RemoteMachines {
     }
 
     nonisolated static func transferReply(exitCode: Int32, stdout: String, stderr: String) -> TransferReply {
-        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
-        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        let object = SSHCommand.reply(stdout)
         if exitCode == 0, object?["ok"] as? Bool == true, let folder = object?["folder"] as? String {
             return .done(folder: folder, viaBundle: object?["via"] as? String == "bundle")
         }
@@ -526,8 +532,7 @@ final class RemoteMachines {
 
     /// The helper's refusal to `send-branch`, in words.
     nonisolated static func sendBranchFailure(exitCode: Int32, stdout: String, stderr: String) -> String {
-        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
-        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        let object = SSHCommand.reply(stdout)
         switch object?["error"] as? String {
         case "running": return String(localized: "Задача ещё идёт: ветку можно забрать, когда она закончится.")
         case "nothing new": return String(localized: "Задача ничего не изменила — забирать нечего.")
@@ -602,8 +607,7 @@ final class RemoteMachines {
         guard let machine = machine(target.machineID) else { return nil }
         let arguments = machine.sshArguments(remote: SSHCommand.helper("run-log \(target.runID) \(offset)"))
         guard let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30)), result.exitCode == 0,
-              let line = result.stdoutText.split(whereSeparator: \.isNewline).last,
-              let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
+              let object = SSHCommand.reply(result.stdoutText),
               let next = object["offset"] as? Int, let text = object["text"] as? String else { return nil }
         return (next, text)
     }
@@ -629,8 +633,7 @@ final class RemoteMachines {
     }
 
     nonisolated static func prepareFailure(exitCode: Int32, stdout: String, stderr: String) -> String? {
-        let line = stdout.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
-        let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+        let object = SSHCommand.reply(stdout)
         if exitCode == 0, object?["ok"] as? Bool == true { return nil }
         let tail = (object?["tail"] as? String).map { lastLines($0, 3) }
         switch object?["error"] as? String {
@@ -710,7 +713,7 @@ final class RemoteMachines {
                 AppLog.info("\(items.count) configuration file(s) sent to \(machine.host)")
                 return nil
             }
-            let object = (try? JSONSerialization.jsonObject(with: Data((result.stdoutText.split(whereSeparator: \.isNewline).last ?? "").utf8))) as? [String: Any]
+            let object = SSHCommand.reply(result.stdoutText)
             switch object?["error"] as? String {
             case "too big": return String(localized: "Файлы с настройками больше 5 МБ — не отправлены.")
             case "bad path": return String(localized: "Файл \(object?["path"] as? String ?? "") нельзя положить в проект там.")

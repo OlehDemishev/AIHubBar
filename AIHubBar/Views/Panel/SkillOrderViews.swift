@@ -52,7 +52,7 @@ struct SkillOrderView: View {
 
     private func title(_ text: LocalizedStringKey, count: Int) -> some View {
         HStack(spacing: 4) {
-            Text(text).scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(text).panelCaption()
             if count > 0 { Text(verbatim: "\(count)").scaledFont(.caption2, weight: .semibold).foregroundStyle(.secondary) }
         }
     }
@@ -326,7 +326,7 @@ struct SkillSetsRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text("Наборы").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+                Text("Наборы").panelCaption()
                 FlowRow(spacing: 4) {
                     ForEach(sets, id: \.self) { name in
                         Button { Task { await skills.removeFromSet(name, skill: card.row.id) } } label: {

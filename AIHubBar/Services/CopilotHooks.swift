@@ -59,7 +59,5 @@ struct CopilotHooks {
         return true
     }
 
-    private var scriptIsCurrent: Bool {
-        (try? String(contentsOf: scriptURL, encoding: .utf8)) == HookScript.source
-    }
+    private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
 }

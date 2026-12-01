@@ -36,13 +36,10 @@ struct MainComputersView: View {
     @State private var unpairing: Mobile.PairingRecord?
     @FocusState private var searchFocused: Bool
 
-    private var thisMac: String { Host.current().localizedName ?? "Mac" }
+    private var thisMac: String { ThisMac.name }
 
     private func matches(_ texts: String?...) -> Bool {
-        let words = search.lowercased().split(separator: " ")
-        guard !words.isEmpty else { return true }
-        let text = texts.compactMap { $0 }.joined(separator: " ").lowercased()
-        return words.allSatisfy { text.contains($0) }
+        SearchWords.matches(search, in: texts)
     }
 
     private var machines: [RemoteMachine] {
@@ -379,8 +376,7 @@ private struct ActiveProjects: View {
             .prefix(6)
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Проекты, где было движение").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                    .foregroundStyle(Design.Base.secondary.color)
+                Text("Проекты, где было движение").sectionCaption()
                     .padding(.bottom, 6)
                 ForEach(Array(recent)) { project in
                     let working = sessions.items.contains { $0.session.machine == nil && $0.state == .running && $0.session.cwd.hasPrefix(project.path) }
@@ -411,7 +407,6 @@ private struct MachineDetail: View {
     let machine: RemoteMachine
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteMachines.self) private var remote
-    @Environment(ProjectStore.self) private var store
     @Environment(SessionStore.self) private var sessions
     @Environment(AppRequests.self) private var requests
     @State private var bringing: String?
@@ -420,10 +415,7 @@ private struct MachineDetail: View {
     private var link: RemoteMachines.Link? { remote.links[machine.id] }
     private var colorIndex: Int { MachineColor.index(for: machine.id, in: settings.remoteMachines) + 1 }
     private var runs: [RemoteSnapshot.Run] {
-        (remote.runs[machine.id] ?? []).sorted { a, b in
-            if (a.state == .running) != (b.state == .running) { return a.state == .running }
-            return (a.finished ?? a.started ?? .distantPast) > (b.finished ?? b.started ?? .distantPast)
-        }
+        remote.sortedRuns(machine.id)
     }
 
     var body: some View {
@@ -516,68 +508,21 @@ private struct MachineDetail: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(verbatim: text).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-            .foregroundStyle(Design.Base.secondary.color)
+        Text(verbatim: text).sectionCaption()
             .padding(.bottom, 6)
     }
 
     /// «Новая сессия», «Перенести проект» and the colour: menus, so they stay here rather than in the action bar.
     private func actionsRow(_ place: (projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> some View {
-        let missing = store.projects.filter { local in !place.projects.contains { $0.name == local.name } }
-        return HStack(spacing: 8) {
-            Menu("Новая сессия") {
-                ForEach(place.projects, id: \.path) { project in
-                    if place.agents.claude && place.agents.codex {
-                        Menu {
-                            Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: "claude") } label: { Text(verbatim: "Claude Code") }
-                            Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: "codex") } label: { Text(verbatim: "Codex") }
-                        } label: { Text(verbatim: project.name) }
-                    } else {
-                        Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: place.agents.claude ? "claude" : "codex") } label: {
-                            Text(verbatim: project.name)
-                        }
-                    }
-                }
-            }
-            .fixedSize()
-            .disabled(!(place.agents.claude || place.agents.codex) || place.projects.isEmpty)
-            .help(String(localized: "Терминал откроет ssh в выбранной папке и запустит агента там"))
-            Menu("Перенести проект") {
-                ForEach(missing) { project in
-                    Button { bring(project) } label: { Text(verbatim: project.name) }
-                }
-            }
-            .fixedSize()
-            .disabled(missing.isEmpty || bringing != nil)
-            .help(String(localized: "Проект с этого Mac — с GitHub, а если там нет доступа, отсюда со всеми ветками, в папку Projects там"))
+        HStack(spacing: 8) {
+            NewRemoteSessionMenu(machine: machine, projects: place.projects, agents: place.agents)
+            BringProjectMenu(machine: machine, there: place.projects, bringing: $bringing, note: $bringNote)
             Menu("Цвет") {
-                ForEach(MachineColor.palette.indices, id: \.self) { index in
-                    Button {
-                        if let at = settings.remoteMachines.firstIndex(where: { $0.id == machine.id }) { settings.remoteMachines[at].color = index }
-                    } label: {
-                        if MachineColor.index(for: machine.id, in: settings.remoteMachines) == index {
-                            Label(MachineColor.names[index], systemImage: "checkmark")
-                        } else {
-                            Text(MachineColor.names[index])
-                        }
-                    }
-                }
+                MachineColorItems(machine: machine)
             }
             .fixedSize()
             .help(String(localized: "Цвет компьютера в панели"))
             if bringing != nil { ProgressView().controlSize(.small) }
-        }
-    }
-
-    private func bring(_ project: Project) {
-        bringing = project.path
-        bringNote = (String(localized: "Переношу «\(project.name)»…"), false)
-        Task {
-            switch await remote.transfer(machineID: machine.id, project: project.path) {
-            case let .success(folder): bringNote = (String(localized: "«\(project.name)» перенесён: \(PathText.tilde(folder))."), false)
-            case let .failure(error): bringNote = (error.message, true)
-            }
-            bringing = nil
         }
     }
 }

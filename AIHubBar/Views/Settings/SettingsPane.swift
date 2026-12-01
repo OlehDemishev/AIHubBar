@@ -38,8 +38,6 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         }
     }
 
-    var isService: Bool { if case .service = self { true } else { false } }
-
     /// The page this one opens from and goes back to; nil for a page with a row of its own in the sidebar.
     var parent: SettingsPane? {
         switch self {

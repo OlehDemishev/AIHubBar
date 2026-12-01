@@ -234,7 +234,7 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
     /// Tolerant: unknown elements are dropped, missing kinds are added switched off.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let decoded = (try? c.decodeIfPresent([Lossy<MenuBarElement>].self, forKey: .elements))?.compactMap(\.value) ?? []
+        let decoded: [MenuBarElement] = c.lossyArray(.elements)
         var elements: [MenuBarElement] = []
         for element in decoded where !elements.contains(where: { $0.kind == element.kind }) { elements.append(element) }
         for kind in MenuBarElement.Kind.allCases where !elements.contains(where: { $0.kind == kind }) {
@@ -245,7 +245,7 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         smallText = (try? c.decodeIfPresent(Bool.self, forKey: .smallText)) ?? false
         colored = (try? c.decodeIfPresent(Bool.self, forKey: .colored)) ?? true
         preset = (try? c.decodeIfPresent(Preset.self, forKey: .preset)) ?? .custom
-        dividers = (try? c.decodeIfPresent([Lossy<Divider>].self, forKey: .dividers))?.compactMap(\.value) ?? []
+        dividers = c.lossyArray(.dividers)
         look = (try? c.decodeIfPresent(Look.self, forKey: .look)) ?? .plain
     }
 
@@ -259,11 +259,6 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         if !dividers.isEmpty { try c.encode(dividers, forKey: .dividers) }
         if look != .plain { try c.encode(look, forKey: .look) }
     }
-}
-
-private struct Lossy<Value: Decodable>: Decodable {
-    var value: Value?
-    init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
 }
 
 struct MenuBarElement: Codable, Equatable, Hashable, Identifiable, Sendable {
@@ -299,8 +294,6 @@ struct MenuBarElement: Codable, Equatable, Hashable, Identifiable, Sendable {
             case .otherAI: String(localized: "Другие AI: Codex, Copilot, Gemini…")
             }
         }
-
-        var isGauge: Bool { [.session, .week, .modelWeek, .cpu, .memory, .otherAI].contains(self) }
 
         /// For the order chips in Settings.
         var shortTitle: String {

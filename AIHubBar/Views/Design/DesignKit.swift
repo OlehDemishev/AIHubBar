@@ -256,8 +256,7 @@ struct DetailTile<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                .foregroundStyle(Design.Base.secondary.color)
+            Text(title).sectionCaption()
             content()
         }
         .padding(.horizontal, 12)
@@ -299,6 +298,32 @@ extension View {
             }
             .ignoresSafeArea()
         }
+    }
+
+    /// A small grey title in capitals over a figure or a part of a page in the main window: «КОНТЕКСТ».
+    func sectionCaption() -> some View {
+        scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
+            .foregroundStyle(Design.Base.secondary.color)
+    }
+
+    /// The same in the panel and its sheets, in the system's caption size.
+    func panelCaption() -> some View {
+        scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+    }
+
+    /// A card on the section's ground with a hairline edge and a stripe of `stripe` down its leading side.
+    func stripedCard(_ stripe: Color) -> some View {
+        padding(14)
+            .padding(.leading, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
+            .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
+            .overlay(alignment: .leading) { Capsule().fill(stripe).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
+    }
+
+    /// A panel row's ground: lit under the pointer, a little while `held` (its project is open).
+    func panelRowHover(_ isHovered: Bool, held: Bool = false) -> some View {
+        background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(held ? 0.05 : isHovered ? 0.075 : 0)))
     }
 
     /// A status dot that glows while the thing is alive.

@@ -280,12 +280,4 @@ final class TelegramRelay {
         AppLog.info("Telegram relay: this Mac registered")
         return key
     }
-
-    /// The Worker forgot this Mac (or it was unpaired for good): a new key next time.
-    func forgetDevice() async {
-        stop()
-        await APIKeyStore.delete(account: Self.keychainAccount)
-        chat = nil
-        bot = nil
-    }
 }

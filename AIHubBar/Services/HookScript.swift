@@ -13,6 +13,11 @@ enum HookScript {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
     }
 
+    /// Whether the file there is the script this version ships.
+    static func isCurrent(at url: URL) -> Bool {
+        (try? String(contentsOf: url, encoding: .utf8)) == source
+    }
+
     static let source = #"""
     #!/usr/bin/python3
     # AI Hub Bar hook, format 7. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,

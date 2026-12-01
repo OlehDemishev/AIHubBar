@@ -83,9 +83,7 @@ struct HookInstaller {
         return true
     }
 
-    private var scriptIsCurrent: Bool {
-        (try? String(contentsOf: scriptURL, encoding: .utf8)) == HookScript.source
-    }
+    private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
 
     /// `checkTimeouts: false` — only whether our command is there for every event (enough to keep the script current).
     /// `events` and `timeout` are Claude's unless given (Codex's hooks.json has the same shape, `CodexHooks`).
@@ -193,9 +191,7 @@ struct HookInstaller {
         }
     }
 
-    static func singleQuote(_ text: String) -> String {
-        "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    }
+    static func singleQuote(_ text: String) -> String { SSHCommand.quote(text) }
 }
 
 /// A JSON settings file of an agent that AI Hub Bar merges its hooks into (`~/.claude/settings.json`,

@@ -200,7 +200,8 @@ struct LatestEntry: Decodable, Sendable {
 
 // MARK: - Tolerant decoding helpers
 
-private struct Lossy<Value: Decodable>: Decodable {
+/// An array's element that may fail to decode without failing the array: `value` is nil then.
+struct Lossy<Value: Decodable>: Decodable {
     var value: Value?
 
     init(from decoder: Decoder) throws {

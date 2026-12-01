@@ -77,7 +77,6 @@ private struct ComputerCard: View {
     let machine: RemoteMachine
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteMachines.self) private var remote
-    @Environment(ProjectStore.self) private var store
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(AppRequests.self) private var requests
     @State private var bringing: String?
@@ -90,10 +89,7 @@ private struct ComputerCard: View {
     private var link: RemoteMachines.Link? { remote.links[machine.id] }
     private var color: Color { MachineColor.color(for: machine.id, in: settings.remoteMachines) }
     private var runs: [RemoteSnapshot.Run] {
-        (remote.runs[machine.id] ?? []).sorted { a, b in
-            if (a.state == .running) != (b.state == .running) { return a.state == .running }
-            return (a.finished ?? a.started ?? .distantPast) > (b.finished ?? b.started ?? .distantPast)
-        }
+        remote.sortedRuns(machine.id)
     }
 
     var body: some View {
@@ -157,28 +153,13 @@ private struct ComputerCard: View {
                 }
             }
         }
-        .padding(14)
-        .padding(.leading, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
-        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
-        .overlay(alignment: .leading) { Capsule().fill(color).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
+        .stripedCard(color)
     }
 
     private var header: some View {
         HStack(spacing: 8) {
             Menu {
-                ForEach(MachineColor.palette.indices, id: \.self) { index in
-                    Button {
-                        if let at = settings.remoteMachines.firstIndex(where: { $0.id == machine.id }) { settings.remoteMachines[at].color = index }
-                    } label: {
-                        if MachineColor.index(for: machine.id, in: settings.remoteMachines) == index {
-                            Label(MachineColor.names[index], systemImage: "checkmark")
-                        } else {
-                            Text(MachineColor.names[index])
-                        }
-                    }
-                }
+                MachineColorItems(machine: machine)
             } label: {
                 // The label on the image itself: on the menu it was lost after the first pick.
                 Image(systemName: "desktopcomputer")
@@ -227,49 +208,13 @@ private struct ComputerCard: View {
     }
 
     private func actions(_ place: (projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> some View {
-        let missing = store.projects.filter { local in !place.projects.contains { $0.name == local.name } }
-        return HStack(spacing: 8) {
-            Menu("Новая сессия") {
-                ForEach(place.projects, id: \.path) { project in
-                    if place.agents.claude && place.agents.codex {
-                        Menu {
-                            Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: "claude") } label: { Text(verbatim: "Claude Code") }
-                            Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: "codex") } label: { Text(verbatim: "Codex") }
-                        } label: { Text(verbatim: project.name) }
-                    } else {
-                        Button { SessionActions.startRemotely(on: machine, folder: project.path, agent: place.agents.claude ? "claude" : "codex") } label: {
-                            Text(verbatim: project.name)
-                        }
-                    }
-                }
-            }
-            .fixedSize()
-            .disabled(!(place.agents.claude || place.agents.codex) || place.projects.isEmpty)
-            .help(String(localized: "Терминал откроет ssh в выбранной папке и запустит агента там"))
+        HStack(spacing: 8) {
+            NewRemoteSessionMenu(machine: machine, projects: place.projects, agents: place.agents)
             Button("Фоновая задача…") { quickPrompt.show(computer: machine.id) }
                 .disabled(!place.agents.claude)
                 .help(String(localized: "«Быстрый запрос» сразу с этим компьютером"))
-            Menu("Перенести проект") {
-                ForEach(missing) { project in
-                    Button { bring(project) } label: { Text(verbatim: project.name) }
-                }
-            }
-            .fixedSize()
-            .disabled(missing.isEmpty || bringing != nil)
-            .help(String(localized: "Проект с этого Mac — с GitHub, а если там нет доступа, отсюда со всеми ветками, в папку Projects там"))
+            BringProjectMenu(machine: machine, there: place.projects, bringing: $bringing, note: $bringNote)
             if bringing != nil { ProgressView().controlSize(.small) }
-        }
-    }
-
-    private func bring(_ project: Project) {
-        bringing = project.path
-        bringNote = (String(localized: "Переношу «\(project.name)»…"), false)
-        Task {
-            switch await remote.transfer(machineID: machine.id, project: project.path) {
-            case let .success(folder): bringNote = (String(localized: "«\(project.name)» перенесён: \(PathText.tilde(folder))."), false)
-            case let .failure(error): bringNote = (error.message, true)
-            }
-            bringing = nil
         }
     }
 }
@@ -295,7 +240,7 @@ struct ThisMacCard: View {
             HStack(spacing: 10) {
                 Image(systemName: "desktopcomputer").scaledFont(.title3).foregroundStyle(Design.computer(0))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: Host.current().localizedName ?? "Mac").scaledFont(.headline)
+                    Text(verbatim: ThisMac.name).scaledFont(.headline)
                     Text("этот Mac · главный").scaledFont(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -319,12 +264,7 @@ struct ThisMacCard: View {
             }
             Button("Фоновая задача…") { quickPrompt.show() }
         }
-        .padding(14)
-        .padding(.leading, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Design.Radius.large).fill(Design.Base.card.color))
-        .overlay(RoundedRectangle(cornerRadius: Design.Radius.large).strokeBorder(Design.Base.separator.color.opacity(0.6)))
-        .overlay(alignment: .leading) { Capsule().fill(Design.computer(0)).frame(width: 4).padding(.vertical, 12).padding(.leading, 4) }
+        .stripedCard(Design.computer(0))
     }
 
     /// «2.1.330» out of «codex-cli 0.166.0-alpha.5.1» or «GitHub Copilot CLI 1.0.105.»: the first dotted number.

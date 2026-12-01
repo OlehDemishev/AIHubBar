@@ -58,7 +58,7 @@ final class MobilePhones {
         self.store = store
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         info = Mobile.HubInfo(
-            name: Host.current().localizedName ?? "Mac", relay: Mobile.RelaySetting.url ?? Mobile.noRelayURL, app: version)
+            name: ThisMac.name, relay: Mobile.RelaySetting.url ?? Mobile.noRelayURL, app: version)
     }
 
     /// At launch: phones paired earlier get their server back.

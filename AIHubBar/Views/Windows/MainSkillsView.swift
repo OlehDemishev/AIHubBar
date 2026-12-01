@@ -116,10 +116,7 @@ struct MainSkillsView: View {
     @Environment(\.panelTextScale) private var scale
 
     private func matches(_ texts: String?...) -> Bool {
-        let words = search.lowercased().split(separator: " ")
-        guard !words.isEmpty else { return true }
-        let text = texts.compactMap { $0 }.joined(separator: " ").lowercased()
-        return words.allSatisfy { text.contains($0) }
+        SearchWords.matches(search, in: texts)
     }
 
     var body: some View {
@@ -353,8 +350,7 @@ struct MainSkillsView: View {
         let canSwitchOff = order.unused.filter { $0.copies.contains { $0.scope == "user" } }
         let unusedTokens = MainSkills.unusedTokens(unused: canSwitchOff, context: order.context)
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Контекст каждой сессии").scaledFont(size: 11, weight: .semibold)
-                .textCase(.uppercase).tracking(0.6).foregroundStyle(Design.Base.secondary.color)
+            Text("Контекст каждой сессии").sectionCaption()
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: "≈\(total)").scaledFont(size: 30, weight: .semibold).monospacedDigit()
                 Text("токенов").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)

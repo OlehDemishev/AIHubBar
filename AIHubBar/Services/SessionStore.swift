@@ -28,7 +28,6 @@ final class SessionStore {
     var approvalsEnabled: () -> Bool = { true }
 
     var waitingCount: Int { items.filter { $0.state == .waiting }.count }
-    var activeItems: [Item] { items }
 
     /// Sessions and requests of other computers (`RemoteMachines`), as their last snapshots have them.
     private var remoteEntries: [RemoteSnapshot.Entry] = []

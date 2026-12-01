@@ -106,7 +106,7 @@ struct MainWindow: View {
                 }
             }
             Section {
-                computerRow(name: Host.current().localizedName ?? "Mac", note: String(localized: "этот"), color: Design.computer(0))
+                computerRow(name: ThisMac.name, note: String(localized: "этот"), color: Design.computer(0))
                     .tag("computer:self")
                 ForEach(settings.remoteMachines.filter(\.isOn)) { machine in
                     computerRow(
@@ -157,8 +157,7 @@ struct MainWindow: View {
             Button { selected = MainSection.limits.rawValue } label: {
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Сессия Claude").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                            .foregroundStyle(Design.Base.secondary.color)
+                        Text("Сессия Claude").sectionCaption()
                         Spacer()
                         Text(verbatim: "\(Int(session.utilization.rounded())) %")
                             .scaledFont(size: 13, weight: .semibold).monospacedDigit()

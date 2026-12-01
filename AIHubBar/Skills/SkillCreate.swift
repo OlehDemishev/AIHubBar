@@ -61,7 +61,7 @@ extension SkillAsk {
     /// The model's skill, made safe to write: a valid folder name, a one-line description, instructions without
     /// hidden characters or a header of their own. nil when unreadable or empty.
     static func draft(from answer: String) -> DraftAnswer? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] else { return nil }
+        guard let root = SkillReview.root(of: answer) else { return nil }
         if let reason = (root["refused"] as? String).flatMap({ clean($0, limit: maxWhy) }) { return .refused(reason) }
         guard let name = (root["name"] as? String).flatMap(skillName),
               let description = (root["description"] as? String).flatMap({ clean($0, limit: maxDraftDescription) }),

@@ -170,9 +170,6 @@ enum ProjectSource: Codable, Equatable, Sendable {
         }
     }
 
-    /// Sources the panel can list.
-    var isShownInPanel: Bool { self != .none }
-
     /// The projects folder, `~`-form.
     var folder: String? {
         switch self {
