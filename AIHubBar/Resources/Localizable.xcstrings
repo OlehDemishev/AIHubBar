@@ -232091,6 +232091,310 @@
           }
         }
       }
+    },
+    "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и этот компьютер должны быть в одной сети.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open AI Hub Bar on the phone: “Computers” → “Pair a Computer”, and point the camera at the code. The phone and this computer must be on the same network."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Telefon und dieser Computer müssen im selben Netzwerk sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre AI Hub Bar en el teléfono: «Ordenadores» → «Vincular un ordenador» y apunta la cámara al código. El teléfono y este ordenador deben estar en la misma red."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez AI Hub Bar sur le téléphone : « Ordinateurs » → « Associer un ordinateur », puis visez le code avec l’appareil photo. Le téléphone et cet ordinateur doivent être sur le même réseau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri AI Hub Bar sul telefono: «Computer» → «Abbina un computer» e inquadra il codice con la fotocamera. Il telefono e questo computer devono essere sulla stessa rete."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o AI Hub Bar no celular: “Computadores” → “Vincular um computador” e aponte a câmera para o código. O celular e este computador precisam estar na mesma rede."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz AI Hub Bar na telefonie: „Komputery” → „Sparuj komputer” i skieruj aparat na kod. Telefon i ten komputer muszą być w tej samej sieci."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон і цей комп’ютер мають бути в одній мережі."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電話で AI Hub Bar を開き、「コンピュータ」→「コンピュータをペアリング」でカメラをコードに向けてください。電話とこのコンピュータは同じネットワークにある必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 AI Hub Bar를 열고 “컴퓨터” → “컴퓨터 연결”에서 카메라를 코드에 맞추세요. 휴대폰과 이 컴퓨터는 같은 네트워크에 있어야 합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka AI Hub Bar di ponsel: “Komputer” → “Pasangkan Komputer”, lalu arahkan kamera ke kode. Ponsel dan komputer ini harus berada di jaringan yang sama."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح AI Hub Bar على الهاتف: «الحواسيب» ← «إقران حاسوب»، ثم وجّه الكاميرا نحو الرمز. يجب أن يكون الهاتف وهذا الحاسوب على الشبكة نفسها."
+          }
+        }
+      }
+    },
+    "Телефон перестанет видеть этот компьютер. Чтобы вернуть его, привяжите телефон снова.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The phone will no longer see this computer. To bring it back, pair the phone again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Telefon sieht diesen Computer dann nicht mehr. Um ihn zurückzuholen, koppeln Sie das Telefon erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono dejará de ver este ordenador. Para recuperarlo, vuelve a vincular el teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléphone ne verra plus cet ordinateur. Pour le retrouver, associez à nouveau le téléphone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il telefono non vedrà più questo computer. Per riaverlo, associa di nuovo il telefono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O telefone deixará de ver este computador. Para trazê-lo de volta, vincule o telefone novamente."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon przestanie widzieć ten komputer. Aby go przywrócić, połącz telefon ponownie."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон перестане бачити цей комп’ютер. Щоб повернути його, прив’яжіть телефон знову."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンからこのコンピュータが見えなくなります。元に戻すには、スマートフォンをもう一度ペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 이 컴퓨터가 더 이상 보이지 않습니다. 다시 보려면 휴대폰을 다시 연결하세요."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel tidak akan melihat komputer ini lagi. Untuk mengembalikannya, tautkan ponsel lagi."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يرى الهاتف هذا الحاسوب بعد الآن. لإعادته، اربط الهاتف من جديد."
+          }
+        }
+      }
+    },
+    "Не получилось прочитать ключ для телефонов в Диспетчере учётных данных Windows.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the key for phones in Windows Credential Manager."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schlüssel für Telefone konnte in der Windows-Anmeldeinformationsverwaltung nicht gelesen werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la clave para teléfonos en el Administrador de credenciales de Windows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire la clé pour les téléphones dans le Gestionnaire d’identification de Windows."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere la chiave per i telefoni in Gestione credenziali di Windows."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a chave para telefones no Gerenciador de Credenciais do Windows."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać klucza dla telefonów w Menedżerze poświadczeń systemu Windows."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати ключ для телефонів у Диспетчері облікових даних Windows."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows 資格情報マネージャーからスマートフォン用の鍵を読み取れませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows 자격 증명 관리자에서 휴대폰용 키를 읽지 못했습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat membaca kunci untuk ponsel di Pengelola Kredensial Windows."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة مفتاح الهواتف من مدير بيانات الاعتماد في Windows."
+          }
+        }
+      }
+    },
+    "Если Windows спросит, можно ли AI Hub Bar принимать подключения в частных сетях, нажмите «Разрешить»: иначе телефон не подключится.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Windows asks whether AI Hub Bar may accept connections on private networks, click “Allow”: otherwise the phone can’t connect."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Windows fragt, ob AI Hub Bar Verbindungen in privaten Netzwerken annehmen darf, klicken Sie auf „Zulassen“ – sonst kann sich das Telefon nicht verbinden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Windows pregunta si AI Hub Bar puede aceptar conexiones en redes privadas, pulsa «Permitir»: si no, el teléfono no podrá conectarse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Windows demande si AI Hub Bar peut accepter des connexions sur les réseaux privés, cliquez sur « Autoriser » : sinon le téléphone ne pourra pas se connecter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se Windows chiede se AI Hub Bar può accettare connessioni sulle reti private, fai clic su «Consenti»: altrimenti il telefono non si collegherà."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o Windows perguntar se o AI Hub Bar pode aceitar conexões em redes privadas, clique em “Permitir”: caso contrário, o telefone não conseguirá se conectar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli Windows zapyta, czy AI Hub Bar może przyjmować połączenia w sieciach prywatnych, kliknij „Zezwól”: inaczej telefon się nie połączy."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо Windows запитає, чи може AI Hub Bar приймати підключення в приватних мережах, натисніть «Дозволити»: інакше телефон не підключиться."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows が AI Hub Bar にプライベート ネットワークでの接続を許可するか尋ねたら、「許可」をクリックしてください。許可しないとスマートフォンは接続できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows가 AI Hub Bar의 개인 네트워크 연결 허용 여부를 물으면 ‘허용’을 누르세요. 그렇지 않으면 휴대폰이 연결되지 않습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika Windows bertanya apakah AI Hub Bar boleh menerima koneksi di jaringan pribadi, klik “Izinkan”: jika tidak, ponsel tidak bisa terhubung."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا سأل Windows هل يُسمح لـ AI Hub Bar بقبول الاتصالات على الشبكات الخاصة، فانقر «السماح»: وإلا فلن يتمكن الهاتف من الاتصال."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

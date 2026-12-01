@@ -92,6 +92,8 @@ pub struct Settings {
     /// already (once ever each), the Mac's `newComputerHintAt` / `newComputerHintShown`.
     pub new_computer_hint_at: i64,
     pub new_computer_hint_shown: Vec<String>,
+    /// «Привязать телефон» in a release build, until the phone app is out (the Mac's `mobilePhones` default).
+    pub mobile_phones: bool,
     /// Configuration files ticked per «machine|project here» (paths only, never their content), the Mac's
     /// `remoteSecretChoices`.
     pub remote_secret_choices: std::collections::BTreeMap<String, Vec<String>>,
@@ -162,6 +164,7 @@ impl Default for Settings {
             remote_runs_expiry_warned: Vec::new(),
             new_computer_hint_at: 0,
             new_computer_hint_shown: Vec::new(),
+            mobile_phones: false,
             remote_secret_choices: Default::default(),
             quick_toggles: None,
             hub_disabled: Vec::new(),
@@ -248,6 +251,7 @@ impl Settings {
             remote_secret_choices: value.get("remote_secret_choices").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default(),
             remote_runs_expiry_warned: value.get("remote_runs_expiry_warned").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             new_computer_hint_at: value.get("new_computer_hint_at").and_then(Value::as_i64).unwrap_or(0),
+            mobile_phones: value.get("mobile_phones").and_then(Value::as_bool).unwrap_or(false),
             new_computer_hint_shown: value.get("new_computer_hint_shown").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_disabled: value.get("hub_disabled").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_gemini_quota: value.get("hub_gemini_quota").and_then(Value::as_bool).unwrap_or(false),
