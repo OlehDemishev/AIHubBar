@@ -68,10 +68,12 @@ struct PanelSearchField: View {
     var onCancel: (() -> Void)?
     /// ↑ and ↓ in the field: -1 or 1.
     var onMove: ((Int) -> Void)?
+    /// Design D's top bar of the panel: larger, without the field's own pill — the bar around it is the field.
+    var isBar = false
     let onSubmit: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: isBar ? 10 : 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
             TextField(placeholder ?? String(localized: "Найти проект, сессию, команду…"), text: $query)
@@ -92,17 +94,30 @@ struct PanelSearchField: View {
                     .help("Очистить поиск (Esc)")
             }
         }
-        .scaledFont(.callout)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.07)))
-        .padding(.horizontal, 8)
+        .modifier(SearchFieldLook(isBar: isBar))
     }
 
     private func move(_ step: Int) -> KeyPress.Result {
         guard let onMove else { return .ignored }
         onMove(step)
         return .handled
+    }
+}
+
+private struct SearchFieldLook: ViewModifier {
+    let isBar: Bool
+
+    func body(content: Content) -> some View {
+        if isBar {
+            content.scaledFont(size: 14)
+        } else {
+            content
+                .scaledFont(.callout)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.07)))
+                .padding(.horizontal, 8)
+        }
     }
 }
 

@@ -32,6 +32,11 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-01 — 1.0 design D: the panel (branch `feat/d-panel`)
+
+Done: the menu bar panel's frame in D by the mock-up D-Panel: on top the search across the panel (14 pt, no pill of its own) with «Пульт» beside it and a hairline under them; at the bottom a bar with the account and plan, the profile and «Скиллы» chips and the panel's buttons, «Новая задача (⌘N)» among them (opens the quick prompt). The blocks themselves (limits, sessions, projects…) keep their cards and order; the search window ⌃⌥C keeps its own field. 1 new text in 13 languages.
+Checked: live in the Debug build's «Panel debug» window (opened with `debug-panel`; the installed release app only logs that name): dark 100 % top and bottom, light 130 % bottom. `scripts/check.sh` green.
+Left: the menu bar panel itself not opened live (the status item does not answer an AX press); the blocks inside still in their own look — D for them (dense rows with tiles) is a separate step.
 ## 2026-12-01 — 1.0 design D: Settings (branch `feat/d-settings`)
 
 Done: the Settings window in D by the mock-up D-Settings: the pages on D's ground (the soft light from the top, the forms' own grey gone), each page under a large title (26 pt, tight tracking) and what is on it, without the big icon; the sidebar's «Сервисы AI» is a section with every AI on a row of its own and a dot for set up or not (the row of service tabs on top of the page is gone, a beta service keeps its «бета» badge), the icons 20 pt. The pages themselves, the search, «Назад» and a module's main switch are unchanged.
