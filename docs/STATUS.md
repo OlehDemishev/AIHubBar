@@ -40,6 +40,17 @@ Left: not seen with a real second computer (Needs Oleh). The Mac's «Привя�
 
 
 
+
+## 2026-12-01 — 1.0 design D: the panel (branch `feat/d-panel`)
+
+Done: the menu bar panel's frame in D by the mock-up D-Panel: on top the search across the panel (14 pt, no pill of its own) with «Пульт» beside it and a hairline under them; at the bottom a bar with the account and plan, the profile and «Скиллы» chips and the panel's buttons, «Новая задача (⌘N)» among them (opens the quick prompt). The blocks themselves (limits, sessions, projects…) keep their cards and order; the search window ⌃⌥C keeps its own field. 1 new text in 13 languages.
+Checked: live in the Debug build's «Panel debug» window (opened with `debug-panel`; the installed release app only logs that name): dark 100 % top and bottom, light 130 % bottom. `scripts/check.sh` green.
+Left: the menu bar panel itself not opened live (the status item does not answer an AX press); the blocks inside still in their own look — D for them (dense rows with tiles) is a separate step.
+## 2026-12-01 — 1.0 design D: Settings (branch `feat/d-settings`)
+
+Done: the Settings window in D by the mock-up D-Settings: the pages on D's ground (the soft light from the top, the forms' own grey gone), each page under a large title (26 pt, tight tracking) and what is on it, without the big icon; the sidebar's «Сервисы AI» is a section with every AI on a row of its own and a dot for set up or not (the row of service tabs on top of the page is gone, a beta service keeps its «бета» badge), the icons 20 pt. The pages themselves, the search, «Назад» and a module's main switch are unchanged.
+Checked: live on the Debug build: «Что показывать» and «Основные» dark 100 %, «Claude Code» light 130 %. `scripts/check.sh` green.
+Left: the sidebar's selection is still the system accent (a SwiftUI sidebar list does not take another colour); section titles are the forms' own, not D's small capitals.
 ## 2026-11-30 — 1.0 design D: «Новая задача» (branch `feat/d-newtask`)
 
 Done: the «Новая задача» window redrawn as D's command palette: «НОВАЯ ЗАДАЧА» and the hot key on top, one big field «Что сделать?» (20 pt, up to 7 lines) with dictation, then the chips «Где · Проект · Агент · Как» — each a capsule with its value that opens its choices (a computer's colour on «Где»; on another computer «Агент» and «Как» are fixed, Claude Code in the background), under them what the choice means, «И в Codex — сравнить», the limit strip; the bar at the bottom — the files hint (or the remote step), «Ещё» (attach files, dictation, the quick prompt's settings), «Отмена esc», «Запустить ⌘↩» («Перенести и запустить» when the project is brought). The logic is unchanged: projects, computers, bringing a project, configuration files, what a project needs there, the limit question. 660 pt wide (×scale). 2 new texts in 13 languages, 1 removed.
