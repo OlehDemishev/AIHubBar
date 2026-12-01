@@ -611,7 +611,7 @@ fn main() {
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
-            remote::remote_view, remote::remote_add, remote::remote_update, remote::remote_remove, remote::remote_install,
+            remote::remote_view, remote::remote_add, remote::remote_discover, remote::remote_add_found, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
             remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
@@ -629,6 +629,7 @@ fn main() {
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());
+            remote::schedule_new_computer_hint(handle.clone());
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());

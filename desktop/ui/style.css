@@ -98,6 +98,9 @@ select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid 
 .remote-machine .row input.name { flex: none; width: 120px; }
 .remote-machine .row input.host { flex: 1; min-width: 0; }
 .remote-machine p { margin: 2px 0 4px; }
+#remote-nearby { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+#remote-nearby p { margin: 4px 0; }
+#remote-nearby .row.nearby { padding: 2px 0; }
 .remote-machine .link { margin: 0; }
 .remote-machine .link.connected { color: #248a3d; }
 .remote-machine .link.offline, .remote-machine .link.needsSetup, .remote-machine .warning { color: #c77700; }

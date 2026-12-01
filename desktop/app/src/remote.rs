@@ -6,6 +6,7 @@
 use crate::{strings, AppState};
 use chrono::Utc;
 use claudepult_core::approvals::{self, Request};
+use claudepult_core::discovery;
 use claudepult_core::i18n::Strings;
 use claudepult_core::remote::{self, Machine, SetupResult, Snapshot};
 use claudepult_core::sessions::{self, Session, State};
@@ -1128,6 +1129,70 @@ pub fn remote_update(app: AppHandle, id: String, name: String, host: String, is_
     });
     app.state::<Remote>().sync(&app);
     remote_view(app)
+}
+
+/// «В этой сети» in Settings (the Mac wizard's list): computers that announce SSH and `~/.ssh/config`'s hosts, the
+/// added ones left out. A few seconds' look, off the main thread.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Nearby {
+    found: Vec<discovery::Found>,
+    config_hosts: Vec<String>,
+    problem: Option<String>,
+}
+
+#[tauri::command]
+pub async fn remote_discover(app: AppHandle) -> Nearby {
+    let list = machines(&app);
+    let look = tauri::async_runtime::spawn_blocking(|| discovery::look(Duration::from_secs(4))).await;
+    let (found, problem) = match look {
+        Ok(Ok(found)) => (found, None),
+        Ok(Err(problem)) => (Vec::new(), Some(problem)),
+        Err(error) => (Vec::new(), Some(error.to_string())),
+    };
+    Nearby {
+        found: discovery::unknown(&found, &list),
+        config_hosts: discovery::unknown_config_hosts(&discovery::read_config_hosts(), &list),
+        problem,
+    }
+}
+
+/// A computer from «В этой сети» added: its name and the address it announces; the user there is typed in front.
+#[tauri::command]
+pub fn remote_add_found(app: AppHandle, name: String, host: String) -> Vec<MachineRow> {
+    crate::save(&app, |settings| settings.remote_machines.push(Machine { name, host, ..Machine::new() }));
+    app.state::<Remote>().sync(&app);
+    remote_view(app)
+}
+
+/// «В сети есть …» (the Mac's `NewComputerHint`): ninety seconds after the start, at most once a day and only when a
+/// computer is added already, twenty seconds' look; a computer that takes SSH and is none of the added ones is named
+/// once, ever, in a notification.
+pub fn schedule_new_computer_hint(app: AppHandle) {
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(90));
+        let now = Utc::now().timestamp();
+        let (list, last, shown) = {
+            let state = app.state::<AppState>();
+            let settings = state.settings.lock().unwrap();
+            (settings.remote_machines.clone(), settings.new_computer_hint_at, settings.new_computer_hint_shown.clone())
+        };
+        if list.is_empty() || now - last < 86_400 {
+            return;
+        }
+        crate::save(&app, |settings| settings.new_computer_hint_at = now);
+        let Ok(found) = discovery::look(Duration::from_secs(20)) else { return };
+        let Some(new) = discovery::unknown(&found, &list).into_iter().find(|f| !shown.contains(&f.name)) else { return };
+        crate::save(&app, |settings| {
+            settings.new_computer_hint_shown.push(new.name.clone());
+            settings.new_computer_hint_shown.sort();
+        });
+        eprintln!("A computer in the network not added yet: {}", new.name);
+        let texts = strings(&app);
+        let title = texts.format("В сети есть «%@»", &[&new.name]);
+        let body = texts.t("Его можно добавить в AI Hub Bar: сессии того компьютера появятся в панели, туда можно отправлять задачи.");
+        let _ = app.notification().builder().title(&title).body(body).show();
+    });
 }
 
 /// Gone from the list; what «Установить» put there is removed too when it answers.

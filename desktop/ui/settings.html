@@ -430,6 +430,11 @@
           <h2><span data-t="Сессии на других компьютерах"></span> <span class="badge" id="remote-beta"></span></h2>
           <div id="remote-rows"></div>
           <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button> <button id="remote-window" data-t="Окно «Компьютеры»…" hidden></button></p>
+          <p class="secondary" id="remote-user-hint" data-t="Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы»." hidden></p>
+          <div id="remote-nearby">
+            <div class="row"><strong data-t="В этой сети"></strong> <button id="remote-nearby-again" data-t="Обновить" hidden></button></div>
+            <div id="remote-nearby-rows"></div>
+          </div>
           <p class="secondary" data-t="Другой Mac, сервер или виртуальная машина на Linux, куда этот компьютер входит по SSH по ключу, без пароля (проверьте один раз в терминале: ssh user@host). «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить»."></p>
         </section>
         <section class="card" id="claude-accounts" data-service="claude">
@@ -1398,6 +1403,49 @@
       showRemote(await invoke("remote_add"));
       document.querySelector("#remote-rows .remote-machine:last-child .name")?.focus();
     };
+    // «В этой сети» (the Mac wizard's list): computers announcing SSH, then ~/.ssh/config's hosts, the added ones left
+    // out. One that is picked comes with the address it announces; the user there goes in front of it («user@»).
+    async function lookNearby() {
+      const rows = document.getElementById("remote-nearby-rows");
+      const again = document.getElementById("remote-nearby-again");
+      again.hidden = true;
+      rows.replaceChildren(Object.assign(document.createElement("p"), { className: "secondary", textContent: t("Ищу компьютеры с включённым «Удалённым входом»…") }));
+      const nearby = await invoke("remote_discover");
+      const line = (title, detail, add) => {
+        const row = Object.assign(document.createElement("div"), { className: "row nearby" });
+        const label = document.createElement("span");
+        label.append(title);
+        if (detail) label.append(" ", Object.assign(document.createElement("span"), { className: "secondary", textContent: detail }));
+        const button = Object.assign(document.createElement("button"), { textContent: t("Добавить") });
+        button.onclick = add;
+        row.append(label, button);
+        return row;
+      };
+      const added = async (name, host, needsUser) => {
+        showRemote(await invoke("remote_add_found", { name, host }));
+        document.getElementById("remote-user-hint").hidden = !needsUser;
+        const field = document.querySelector("#remote-rows .remote-machine:last-child .host");
+        if (field && needsUser) {
+          field.focus();
+          field.setSelectionRange(0, 0);
+        }
+        lookNearby();
+      };
+      const list = [];
+      for (const found of nearby.found) list.push(line(found.name, found.host, () => added(found.name, found.host, true)));
+      if (nearby.configHosts.length) {
+        list.push(Object.assign(document.createElement("p"), { className: "secondary", textContent: "~/.ssh/config" }));
+        for (const host of nearby.configHosts) list.push(line(host, "", () => added(host, host, false)));
+      }
+      if (!nearby.found.length) {
+        list.unshift(Object.assign(document.createElement("p"), { className: "secondary", textContent: t("На том Mac включите «Удалённый вход»: Системные настройки → «Основные» → «Общий доступ».") }));
+        if (nearby.problem) list.splice(1, 0, Object.assign(document.createElement("p"), { className: "secondary", textContent: nearby.problem }));
+      }
+      rows.replaceChildren(...list);
+      again.hidden = false;
+    }
+    document.getElementById("remote-nearby-again").onclick = lookNearby;
+    lookNearby();
     showRemote(await invoke("remote_view"));
     window.__TAURI__.event.listen("remote-changed", async () => {
       // Not while a field is being typed in: the rows are built anew.
