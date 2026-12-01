@@ -31,7 +31,7 @@ struct SkillAIReviewBox: View {
                 ask
             }
             if let review, !isReviewing { result(review) }
-            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.failure).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,7 +54,7 @@ struct SkillAIReviewBox: View {
                 .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if available == nil {
                 Text("Нужен Claude Code на этом Mac или ключ Anthropic в Настройках → «Сервисы AI».")
-                    .scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
                 Spacer()
@@ -71,7 +71,7 @@ struct SkillAIReviewBox: View {
         VStack(alignment: .leading, spacing: 5) {
             Text(verbatim: Self.meta(review)).scaledFont(.caption2).foregroundStyle(.secondary)
             if !review.valid {
-                Text("Ответ модели не удалось прочитать, поэтому он считается «Проверить».").scaledFont(.caption2).foregroundStyle(.orange)
+                Text("Ответ модели не удалось прочитать, поэтому он считается «Проверить».").scaledFont(.caption2).foregroundStyle(.attention)
             }
             if review.incomplete {
                 Text("Модель видела не все файлы: часть не текст или не поместилась.").scaledFont(.caption2).foregroundStyle(.secondary)

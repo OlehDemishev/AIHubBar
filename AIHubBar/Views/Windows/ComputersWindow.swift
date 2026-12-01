@@ -104,7 +104,7 @@ private struct ComputerCard: View {
                 if let bringNote {
                     Text(verbatim: bringNote.text)
                         .scaledFont(.callout)
-                        .foregroundStyle(bringNote.failed ? .red : .secondary)
+                        .foregroundStyle(bringNote.failed ? .failure : .secondary)
                         .textSelection(.enabled)
                 }
                 if !place.projects.isEmpty {
@@ -180,7 +180,7 @@ private struct ComputerCard: View {
             if let link {
                 Text(link.title)
                     .scaledFont(.callout)
-                    .foregroundStyle(link == .connected ? .green : link == .connecting ? .secondary : .orange)
+                    .foregroundStyle(link == .connected ? .success : link == .connecting ? .secondary : .attention)
             }
         }
     }

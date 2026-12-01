@@ -56,7 +56,7 @@ struct SessionSection: View {
         Section {
             IconRow("Отслеживание сессий", systemImage: "link") {
                 Text(hooks.status.title)
-                    .foregroundStyle(hooks.status == .installed ? .green : hooks.status == .outdated ? .orange : .secondary)
+                    .foregroundStyle(hooks.status == .installed ? .success : hooks.status == .outdated ? .attention : .secondary)
             }
             HStack {
                 // «Обновить» only when something is out of date: installed hooks need nothing.
@@ -70,7 +70,7 @@ struct SessionSection: View {
             if let message = hooks.message {
                 Text(message)
                     .font(.callout)
-                    .foregroundStyle(hooks.isError ? .red : .secondary)
+                    .foregroundStyle(hooks.isError ? .failure : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromClaudePult)
@@ -105,7 +105,7 @@ struct BackgroundRunsSection: View {
             if settings.telegramForBackground, !hasTelegram {
                 Text("Telegram не настроен (модуль «Telegram») — будет только уведомление macOS.")
                     .font(.callout)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
             }
         } header: {
             Text("Фоновые задачи")

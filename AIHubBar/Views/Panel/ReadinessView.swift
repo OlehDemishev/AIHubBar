@@ -29,8 +29,8 @@ struct ReadinessList: View {
 
     private func icon(_ state: ReadinessItem.State) -> some View {
         let (name, color): (String, Color) = switch state {
-        case .done: ("checkmark.circle.fill", .green)
-        case .todo: ("exclamationmark.circle.fill", .orange)
+        case .done: ("checkmark.circle.fill", .success)
+        case .todo: ("exclamationmark.circle.fill", .attention)
         case .optional: ("circle.dashed", .secondary)
         }
         return Image(systemName: name).foregroundStyle(color)
@@ -55,7 +55,7 @@ struct ReadinessSection: View {
         VStack(alignment: .leading, spacing: 8) {
             if collapsesWhenReady, Readiness.isReady(items), !expanded {
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
                     Text("Всё готово")
                     Button("Подробнее") { expanded = true }
                         .buttonStyle(.link)
@@ -65,7 +65,7 @@ struct ReadinessSection: View {
                 if hooks.isError, let message = hooks.message {
                     Label(message, systemImage: "exclamationmark.triangle")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Проверить снова", action: refresh)

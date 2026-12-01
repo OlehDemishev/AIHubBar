@@ -95,8 +95,8 @@ struct SkillManageBox: View {
             }
             if let update, plan == nil { updateBox(update) }
             if let plan { SkillPlanView(plan: plan, busy: busy, confirm: { acknowledged in Task { await carryOut(plan, acknowledged) } }, cancel: { self.plan = nil }) }
-            if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true) }
-            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.success).fixedSize(horizontal: false, vertical: true) }
+            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.failure).fixedSize(horizontal: false, vertical: true) }
         }
         .onChange(of: card.row.id) {
             plan = nil
@@ -111,7 +111,7 @@ struct SkillManageBox: View {
                 Text(verbatim: place.agent.title).scaledFont(.caption, weight: .medium)
                 Text(place.scope == "project" ? String(localized: "проект \(place.project ?? "")") : SkillCardView.scope(place.scope))
                     .scaledFont(.caption2).foregroundStyle(.secondary)
-                if !place.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.orange) }
+                if !place.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
                 Spacer(minLength: 4)
                 // Several agents reading one folder share it: its switches are shown once.
                 if place.scope == "user", isFirstOfFolder {
@@ -166,7 +166,7 @@ struct SkillManageBox: View {
             Text(verbatim: String(localized: "Источник: \(update.origin.hasPrefix("https://github.com/") ? String(update.origin.dropFirst("https://github.com/".count)).replacingOccurrences(of: "#", with: "/") : PathText.tilde(update.origin))")).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             if update.edited {
                 Text("Установленную копию меняли вручную: обновление заменит эти правки (прежняя копия останется в резервных).")
-                    .scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
             SkillDiffView(installPath: update.installPath)
         }
@@ -236,7 +236,7 @@ struct SkillPlanView: View {
                 Text("Эту папку читают и: \(plan.alsoSeenBy.map(\.title).joined(separator: ", "))").scaledFont(.caption2).foregroundStyle(.secondary)
             }
             if plan.changed {
-                Text("Папка изменилась после прошлой проверки — ниже результат новой.").scaledFont(.caption2).foregroundStyle(.orange)
+                Text("Папка изменилась после прошлой проверки — ниже результат новой.").scaledFont(.caption2).foregroundStyle(.attention)
             }
             HStack(spacing: 6) {
                 SkillVerdictBadge(verdict: plan.verdict)
@@ -257,7 +257,7 @@ struct SkillPlanView: View {
                     .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let blocked = plan.blocked {
-                Text(SkillRefusalText.text(SkillCatalog.Refusal(code: blocked))).scaledFont(.caption).foregroundStyle(.orange)
+                Text(SkillRefusalText.text(SkillCatalog.Refusal(code: blocked))).scaledFont(.caption).foregroundStyle(.attention)
                 HStack { Spacer(); Button("Закрыть", action: cancel) }.controlSize(.small)
             } else {
                 if plan.needsAck {
@@ -341,7 +341,7 @@ struct SkillDiffView: View {
                                 .monospaced()
                                 .foregroundStyle(line.kind == .gap ? Color.secondary : Color.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(line.kind == .added ? Color.green.opacity(0.15) : line.kind == .removed ? Color.red.opacity(0.15) : .clear)
+                                .background(line.kind == .added ? Color.success.opacity(0.15) : line.kind == .removed ? Color.failure.opacity(0.15) : .clear)
                         }
                     }
                     .textSelection(.enabled)
@@ -398,7 +398,7 @@ struct SkillJournalView: View {
                             Text(row.actionTitle).scaledFont(.caption, weight: .medium)
                             Text(verbatim: row.name).scaledFont(.caption)
                             if let verdict = row.verdict { SkillVerdictBadge(verdict: verdict) }
-                            if row.acknowledged { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.orange).help(String(localized: "Установлен после прочтения находок")) }
+                            if row.acknowledged { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.attention).help(String(localized: "Установлен после прочтения находок")) }
                         }
                         Text(verbatim: Self.line(row)).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
@@ -416,7 +416,7 @@ struct SkillJournalView: View {
                     }
                 }
             }
-            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.red) }
+            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.failure) }
         }
         .task(id: skills.marksVersion) { rows = await skills.journal() }
     }
@@ -445,7 +445,7 @@ struct SkillChangesView: View {
             ForEach(events.prefix(30)) { event in
                 Button { if let id = event.skillID { openSkill(id) } } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Image(systemName: Self.symbol(event.event)).foregroundStyle(event.verdict == .dangerous ? Color.red : Color.secondary)
+                        Image(systemName: Self.symbol(event.event)).foregroundStyle(event.verdict == .dangerous ? Color.failure : Color.secondary)
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) {
                                 Text(Self.title(event.event)).scaledFont(.caption, weight: event.seen ? .regular : .semibold)

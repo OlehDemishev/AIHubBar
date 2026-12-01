@@ -140,8 +140,8 @@ struct BetaBadge: View {
             .scaledFont(.caption2, weight: .semibold)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
-            .foregroundStyle(.orange)
-            .background(.orange.opacity(0.15), in: Capsule())
+            .foregroundStyle(.attention)
+            .background(.attention.opacity(0.15), in: Capsule())
             .help("Бета: уже работает, но проверено меньше остального. Напишите, если что-то не так.")
     }
 }

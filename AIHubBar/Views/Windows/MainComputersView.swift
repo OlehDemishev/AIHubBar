@@ -77,7 +77,7 @@ struct MainComputersView: View {
             }
             HStack(spacing: 0) {
                 list
-                    .frame(width: 400 * min(scale, 1.15))
+                    .frame(width: Design.sidePane * min(scale, 1.15))
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     detail
@@ -234,7 +234,7 @@ struct MainComputersView: View {
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             if let note = phones.relayNote(for: phone.pairing) {
-                Text(verbatim: note).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: note).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

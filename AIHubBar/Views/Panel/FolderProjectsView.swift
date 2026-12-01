@@ -22,14 +22,14 @@ struct FolderProjectsView: View {
             if let error = store.lastError {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .scaledFont(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .padding(.horizontal, 8)
                     .padding(.top, 4)
             }
             if let goal = mode?.wordGoal, goal > 0, let words = store.wordsToday {
                 HStack(spacing: 6) {
                     Image(systemName: words >= goal ? "checkmark.circle.fill" : "pencil.line")
-                        .foregroundStyle(words >= goal ? Color.green : Color.secondary)
+                        .foregroundStyle(words >= goal ? Color.success : Color.secondary)
                     Text("Слов сегодня: \(words) из \(goal)")
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
@@ -39,7 +39,7 @@ struct FolderProjectsView: View {
                             .foregroundStyle(.secondary)
                     }
                     ProgressView(value: Double(min(words, goal)), total: Double(goal))
-                        .tint(words >= goal ? .green : .accentColor)
+                        .tint(words >= goal ? .success : .accentColor)
                         .frame(maxWidth: 90)
                         .accessibilityHidden(true)
                     Spacer(minLength: 0)
@@ -96,7 +96,7 @@ struct FolderProjectsView: View {
                     Button("Отмена") { isCreating = false; newName = ""; createError = nil }
                 }
                 if let createError {
-                    Text(createError).scaledFont(.caption).foregroundStyle(.red)
+                    Text(createError).scaledFont(.caption).foregroundStyle(.failure)
                 }
             }
             .controlSize(.small)
@@ -208,7 +208,7 @@ private struct FolderProjectRow: View {
                             Text(line.joined(separator: " · ")).foregroundStyle(.secondary)
                         }
                         if let overdue {
-                            Text(overdue).foregroundStyle(.red).layoutPriority(1)
+                            Text(overdue).foregroundStyle(.failure).layoutPriority(1)
                         }
                     }
                     .scaledFont(.caption)

@@ -50,7 +50,7 @@ struct UsageHistoryWindow: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let exportError {
-                Text(exportError).font(.caption).foregroundStyle(.orange)
+                Text(exportError).font(.caption).foregroundStyle(.attention)
             }
         }
         .padding(20)
@@ -121,7 +121,7 @@ struct UsageHistoryWindow: View {
         if let ratio = SubscriptionValue.ratio(monthlyCost: SubscriptionValue.monthly(cost: cost, periodDays: period), plan: settings.claudePlanPrice) {
             Text(SubscriptionValue.verdict(ratio))
                 .font(.caption)
-                .foregroundStyle(ratio >= 1 ? Color.secondary : Color.orange)
+                .foregroundStyle(ratio >= 1 ? Color.secondary : Color.attention)
                 .help("Расход за период по вашей цене API, приведённый к 30 дням, против цены подписки")
         }
     }

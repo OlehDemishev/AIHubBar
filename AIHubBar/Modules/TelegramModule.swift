@@ -86,7 +86,7 @@ struct TelegramBotSection: View {
                 .help("Прислать в чат главное меню бота")
             } label: {
                 Label(stateText, systemImage: bot.isReading ? "checkmark.circle" : "circle.dashed")
-                    .foregroundStyle(bot.conflict ? .orange : .secondary)
+                    .foregroundStyle(bot.conflict ? .attention : .secondary)
             }
             if let status = bot.status {
                 Text(status).font(.caption).foregroundStyle(.secondary)

@@ -38,7 +38,7 @@ struct PairCompareWindow: View {
                         // On its own row: next to the footer's buttons it was cut after two lines (seen live 2026-11-20).
                         Label { Text(verbatim: keepError) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.attention)
                             .fixedSize(horizontal: false, vertical: true)
                             .textSelection(.enabled)
                     }
@@ -74,11 +74,11 @@ struct PairCompareWindow: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     if run.discarded == true, let merged = run.mergedInto {
-                        Text("влит в \(merged), папка убрана").foregroundStyle(.green)
+                        Text("влит в \(merged), папка убрана").foregroundStyle(.success)
                     } else if run.discarded == true {
-                        Text("удалён").foregroundStyle(.orange)
+                        Text("удалён").foregroundStyle(.attention)
                     } else if let merged = run.mergedInto {
-                        Text("влит в \(merged)").foregroundStyle(.green)
+                        Text("влит в \(merged)").foregroundStyle(.success)
                     } else {
                         Text(run.state.title).foregroundStyle(run.state.color)
                     }
@@ -112,8 +112,8 @@ struct PairCompareWindow: View {
                                         .accessibilityLabel(common.contains(file.path) ? Text("Этот файл изменили оба") : Text(verbatim: ""))
                                     Text(file.path).lineLimit(1).truncationMode(.middle)
                                     Spacer(minLength: 4)
-                                    if let added = file.added, added > 0 { Text(verbatim: "+\(added)").foregroundStyle(.green) }
-                                    if let removed = file.removed, removed > 0 { Text(verbatim: "−\(removed)").foregroundStyle(.red) }
+                                    if let added = file.added, added > 0 { Text(verbatim: "+\(added)").foregroundStyle(.success) }
+                                    if let removed = file.removed, removed > 0 { Text(verbatim: "−\(removed)").foregroundStyle(.failure) }
                                 }
                                 .font(.caption.monospaced())
                                 .contentShape(Rectangle())
@@ -256,8 +256,8 @@ struct PairCompareWindow: View {
 
     private func color(_ kind: PairCompare.DiffLine.Kind) -> Color {
         switch kind {
-        case .added: .green
-        case .removed: .red
+        case .added: .success
+        case .removed: .failure
         case .hunk: .secondary
         case .file, .context: .primary
         }

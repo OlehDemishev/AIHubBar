@@ -142,7 +142,7 @@ private struct BatchRow: View {
         HStack(spacing: 5) {
             if batch.isFinished {
                 Image(systemName: failed.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(failed.isEmpty ? .green : .orange)
+                    .foregroundStyle(failed.isEmpty ? .success : .attention)
             } else if batch.runningIndex != nil {
                 ProgressView().controlSize(.mini)
             } else {

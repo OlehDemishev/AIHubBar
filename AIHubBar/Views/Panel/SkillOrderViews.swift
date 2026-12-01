@@ -71,7 +71,7 @@ struct SkillOrderView: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Text(verbatim: group.name).scaledFont(.callout, weight: .medium)
-                if showsVersions { Text("версий: \(group.versions)").scaledFont(.caption2).foregroundStyle(.orange) }
+                if showsVersions { Text("версий: \(group.versions)").scaledFont(.caption2).foregroundStyle(.attention) }
             }
             ForEach(group.copies) { copy in copyRow(copy) }
         }
@@ -87,7 +87,7 @@ struct SkillOrderView: View {
                 Text(verbatim: PathText.tilde(copy.installPath)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 4)
-            if !copy.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.orange) }
+            if !copy.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
             if copy.scope == "user", copy.isEnabled {
                 Button("Выключить") { Task { await switchOff([copy]) } }.controlSize(.small).scaledFont(.caption)
             }
@@ -153,7 +153,7 @@ struct SkillOrderView: View {
             }
             Text("Скиллы, описания которых обещают одно и то же: агент может взять не тот или загрузить оба для одной задачи. Ищет ваша модель по названиям и описаниям.")
                 .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if let overlapFailure { Text(verbatim: overlapFailure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            if let overlapFailure { Text(verbatim: overlapFailure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
             if let groups = overlapGroups {
                 if groups.isEmpty { Text("Пересечений не нашлось.").scaledFont(.caption).foregroundStyle(.secondary) }
                 ForEach(groups.filter { $0.skills.contains { matches($0.name) } }) { overlapView($0) }
@@ -212,7 +212,7 @@ struct SkillOrderView: View {
                     if let used = cost.lastUsed {
                         Text("запускался \(used, format: .relative(presentation: .named))")
                     } else {
-                        Text("в журналах не запускался").foregroundStyle(.orange)
+                        Text("в журналах не запускался").foregroundStyle(.attention)
                     }
                 }
                 .scaledFont(.caption2)

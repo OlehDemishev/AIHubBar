@@ -34,7 +34,7 @@ struct CalendarWindow: View {
                 grid
             }
             if let error = exportError ?? store.lastError {
-                Text(error).font(.caption).foregroundStyle(.orange).padding(6)
+                Text(error).font(.caption).foregroundStyle(.attention).padding(6)
             }
         }
         .frame(minWidth: 700, minHeight: 480)
@@ -182,7 +182,7 @@ private struct DayCell: View {
     let tall: Bool
     let colorIndex: (CalendarEntry) -> Int
 
-    private static let palette: [Color] = [.blue, .purple, .orange, .teal, .pink, .green, .indigo, .brown]
+    private static let palette: [Color] = [.activity, .purple, .attention, .teal, .pink, .success, .indigo, .brown]
 
     var body: some View {
         let isToday = Calendar.current.isDateInToday(day)

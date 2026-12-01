@@ -129,7 +129,7 @@ struct SessionsView: View {
                 if waiting > 0 {
                     Text("ждут ответа: \(waiting)")
                         .scaledFont(.caption, weight: .medium)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                 }
                 Spacer(minLength: 0)
                 // One task has its own stop button in its row; this is for stopping several at once.
@@ -245,7 +245,7 @@ struct SessionsView: View {
                 if waitingThere > 0 {
                     Text("ждут ответа: \(waitingThere)")
                         .scaledFont(.caption, weight: .medium)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                 }
                 Spacer(minLength: 0)
                 if !remote.startable.isEmpty { startRemote }
@@ -413,7 +413,7 @@ struct RemoteRunRow: View {
             case let .failed(message)?:
                 Text(verbatim: message)
                     .scaledFont(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .lineLimit(3)
                     .padding(.leading, 20)
             case nil:
@@ -427,7 +427,7 @@ struct RemoteRunRow: View {
             if confirmingTidy {
                 HStack(spacing: 6) {
                     Text("Убрать без ветки? Изменения задачи пропадут.")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                     Button("Убрать", role: .destructive, action: tidy)
                     Button("Отмена") { confirmingTidy = false }
                 }
@@ -437,7 +437,7 @@ struct RemoteRunRow: View {
             } else if let tidyFailure {
                 Text(verbatim: tidyFailure)
                     .scaledFont(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .padding(.leading, 20)
             }
         }
@@ -484,10 +484,11 @@ struct RemoteRunRow: View {
 /// Each other computer's colour in the panel: picked by its place in Settings, never orange, red or green (the
 /// states' colours), the same for a computer while the list doesn't change.
 enum MachineColor {
-    static let palette: [Color] = [.teal, .purple, .pink, .indigo, .cyan, .brown]
+    /// The design's colours after this Mac's own (`Design.computers`): what the main window draws and the phone gets.
+    static let palette: [Color] = (1...6).map { Design.computer($0) }
     static var names: [String] {
-        [String(localized: "Бирюзовый"), String(localized: "Фиолетовый"), String(localized: "Розовый"),
-         String(localized: "Индиго"), String(localized: "Голубой"), String(localized: "Коричневый")]
+        [String(localized: "Бирюзовый"), String(localized: "Розовый"), String(localized: "Фиолетовый"),
+         String(localized: "Голубой"), String(localized: "Коричневый"), String(localized: "Оливковый")]
     }
 
     /// The one picked in «Компьютеры», else by its place in Settings.
@@ -516,7 +517,7 @@ extension SessionsView {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.red))
+                        .background(Capsule().fill(Color.failure))
                 }
                 .help("Нажмите ещё раз, чтобы остановить все фоновые задачи и пакеты. Запуски в очереди останутся.")
             } else {
@@ -529,7 +530,7 @@ extension SessionsView {
                 } label: {
                     Label("Остановить все фоновые задачи", systemImage: "stop.circle").labelStyle(.iconOnly)
                 }
-                .foregroundStyle(.red)
+                .foregroundStyle(.failure)
                 .help("Остановить все фоновые задачи")
             }
         }
@@ -613,7 +614,7 @@ private struct AgentThreadRow: View {
             if let context = thread.context, context >= ContextUsage.warnAt {
                 Text("контекст \(Int((context * 100).rounded())) %")
                     .scaledFont(.caption)
-                    .foregroundStyle(context >= ContextUsage.notifyAt ? .red : .orange)
+                    .foregroundStyle(context >= ContextUsage.notifyAt ? .failure : .attention)
             }
             Text(RelativeTime.ago(thread.updatedAt))
                 .scaledFont(.caption)
@@ -743,7 +744,7 @@ private struct SessionRowView: View {
                 if let context = row.context, context >= ContextUsage.warnAt {
                     Text("контекст \(Int((context * 100).rounded())) %")
                         .scaledFont(.caption)
-                        .foregroundStyle(context >= ContextUsage.notifyAt ? .red : .orange)
+                        .foregroundStyle(context >= ContextUsage.notifyAt ? .failure : .attention)
                         .fixedSize()
                         .help("Насколько заполнен контекст сессии (по журналу Claude Code). Ближе к 100 %, Claude сжимает историю и часть деталей теряется.")
                 }
@@ -754,7 +755,7 @@ private struct SessionRowView: View {
                         if let quiet = quietMinutes(now: context.date) {
                             Text("тихо \(quiet) мин")
                                 .scaledFont(.callout)
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(.attention)
                                 .help("Claude давно ничего не делал: возможно, сессия зависла или ждёт чего-то вне AI Hub Bar")
                         } else {
                             Text(DurationText.short(from: startedAt, to: row.endedAt ?? context.date))
@@ -781,7 +782,7 @@ private struct SessionRowView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(request.text)
                         .scaledFont(.callout, design: .monospaced)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                         .lineLimit(Self.requestLines)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -799,7 +800,7 @@ private struct SessionRowView: View {
             } else if let message = row.message, row.state == .waiting || row.state == .error {
                 Text(message)
                     .scaledFont(.callout)
-                    .foregroundStyle(row.state == .waiting ? .orange : .red)
+                    .foregroundStyle(row.state == .waiting ? .attention : .failure)
                     .lineLimit(2)
                     .padding(.leading, 28)
             }
@@ -936,12 +937,12 @@ private struct SessionRowView: View {
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(Capsule().fill(Color.red))
+                                .background(Capsule().fill(Color.failure))
                         }
                         .help("Нажмите ещё раз, чтобы остановить задачу")
                     } else {
                         Button { askToStop() } label: { Label("Остановить", systemImage: "stop.circle").labelStyle(.iconOnly) }
-                            .foregroundStyle(.red)
+                            .foregroundStyle(.failure)
                             .help("Остановить")
                     }
                 }
@@ -979,10 +980,10 @@ private struct SessionChangesView: View {
                                     .truncationMode(.head)
                                 Spacer(minLength: 8)
                                 if file.isNew {
-                                    Text("новый").foregroundStyle(.green)
+                                    Text("новый").foregroundStyle(.success)
                                 } else if let added = file.added, let removed = file.removed {
-                                    Text("+\(added)").foregroundStyle(.green)
-                                    Text("−\(removed)").foregroundStyle(.red)
+                                    Text("+\(added)").foregroundStyle(.success)
+                                    Text("−\(removed)").foregroundStyle(.failure)
                                 } else {
                                     Text("двоичный").foregroundStyle(.secondary)
                                 }
@@ -1061,11 +1062,11 @@ extension Session.State {
 
     var color: Color {
         switch self {
-        case .running: .blue
-        case .waiting: .orange
-        case .done: .green
+        case .running: .activity
+        case .waiting: .attention
+        case .done: .success
         case .ended, .unknown: .secondary
-        case .error: .red
+        case .error: .failure
         }
     }
 }

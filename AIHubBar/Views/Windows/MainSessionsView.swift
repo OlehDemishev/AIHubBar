@@ -190,7 +190,7 @@ struct MainSessionsView: View {
                         .frame(minWidth: 360, maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                     SessionInspector(row: chosen, now: now)
-                        .frame(width: 360 * min(scale, 1.15))
+                        .frame(width: Design.sidePane * min(scale, 1.15))
                 }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }

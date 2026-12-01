@@ -32,9 +32,9 @@ extension UsageLevel {
     /// bar's AppKit drawing has the same in `MenuBarRenderer.color`.
     var color: Color {
         switch self {
-        case .low: .green
-        case .medium: .orange
-        case .high: .red
+        case .low: .success
+        case .medium: .attention
+        case .high: .failure
         }
     }
 }

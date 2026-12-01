@@ -10,7 +10,7 @@ struct HubSection: View {
             ForEach(HubLimit.Source.allCases) { source in
                 LabeledContent(source.title) {
                     Text(hub.statusText(source))
-                        .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.orange)
+                        .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.attention)
                 }
             }
             HStack {
@@ -49,7 +49,7 @@ struct HubSourceRow: View {
                 Spacer()
                 Text(hub.statusText(source))
                     .scaledFont(.caption)
-                    .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.orange)
+                    .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.attention)
             }
             Text("Нужно: \(source.requirement)")
                 .scaledFont(.caption)
@@ -90,7 +90,7 @@ struct HubSourceRow: View {
                     .help("Токен берётся из базы настроек Cursor только для запроса расхода и нигде не сохраняется")
             }
             if let error {
-                Text(error).scaledFont(.caption).foregroundStyle(.orange)
+                Text(error).scaledFont(.caption).foregroundStyle(.attention)
             }
         }
         .padding(.vertical, 2)

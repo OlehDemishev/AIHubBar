@@ -40,7 +40,7 @@ struct SkillCreateView: View {
                 .controlSize(.small)
                 .disabled(skills.creating || request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
             Text("Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.")
                 .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }

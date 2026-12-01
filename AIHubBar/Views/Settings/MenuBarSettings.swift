@@ -121,7 +121,7 @@ struct MenuBarSettings: View {
                 Label("Строка широкая (\(Int(width)) pt): на MacBook с вырезом её может закрыть вырез или скрыть система.",
                       systemImage: "exclamationmark.triangle")
                     .scaledFont(.callout)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
             } else if !sample {
                 Text("Так строка выглядит сейчас. Пустые элементы (0, нет данных) не показываются, их разделители тоже.")
                     .scaledFont(.callout)

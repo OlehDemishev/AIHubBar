@@ -85,7 +85,7 @@ struct KeepAwakeSection: View {
                 .disabled(lidBusy)
             }
             if let lidError {
-                Text(lidError).foregroundStyle(.red).scaledFont(.caption)
+                Text(lidError).foregroundStyle(.failure).scaledFont(.caption)
             }
             if sleepOffNow && !keepAwake.lidHeld {
                 Text("Сейчас сон уже отключён другим приложением или командой pmset — AI Hub Bar его не трогает.")

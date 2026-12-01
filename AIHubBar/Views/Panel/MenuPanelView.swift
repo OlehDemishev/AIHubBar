@@ -363,7 +363,7 @@ struct MenuPanelView: View {
         HStack(spacing: 8) {
             Image(systemName: "sparkle")
                 .scaledFont(.title3)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
                 .symbolEffect(.bounce, options: .nonRepeating, value: calm ? false : isShown)
             Text(verbatim: accountName ?? "AI Hub Bar")
                 .scaledFont(.headline)
@@ -374,10 +374,10 @@ struct MenuPanelView: View {
                     .scaledFont(.caption, weight: .medium)
                     .lineLimit(1)
                     .fixedSize()
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.orange.opacity(0.14)))
+                    .background(Capsule().fill(Color.attention.opacity(0.14)))
                     .help(String(localized: "Тариф Claude"))
             }
             profileChip
@@ -463,7 +463,7 @@ struct MenuPanelView: View {
                 AppLog.info("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel's header")
             } label: {
                 Image(systemName: muted ? "bell.slash.fill" : "bell")
-                    .foregroundStyle(muted ? Color.orange : Color.primary)
+                    .foregroundStyle(muted ? Color.attention : Color.primary)
             }
             .help(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram — пока не включите снова"))
             .accessibilityLabel(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram"))
@@ -530,7 +530,7 @@ struct MenuPanelView: View {
                     .padding(.vertical, 2)
                     .background(Capsule().fill(open ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.07)))
                     .overlay(alignment: .topTrailing) {
-                        if skills.hasAlert { Circle().fill(.red).frame(width: 6, height: 6).offset(x: 1, y: -1) }
+                        if skills.hasAlert { Circle().fill(.failure).frame(width: 6, height: 6).offset(x: 1, y: -1) }
                     }
                     .contentShape(Capsule())
             }
@@ -580,7 +580,7 @@ struct MenuPanelView: View {
     private var notificationsHint: some View {
         HStack(spacing: 8) {
             Image(systemName: "bell.slash.fill")
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
             Text("Уведомления AI Hub Bar выключены в macOS — «ждёт ответа», итоги задач и лимиты не приходят.")
                 .scaledFont(.caption)
                 .fixedSize(horizontal: false, vertical: true)
@@ -739,7 +739,7 @@ struct MenuPanelView: View {
             if red > 0 {
                 Text("с проблемами: \(red)")
                     .scaledFont(.caption, weight: .medium)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.failure)
             }
         }
         .padding(.horizontal, 10)
@@ -760,7 +760,7 @@ struct MenuPanelView: View {
         if let error = store.lastError, store.report != nil {
             Label(error, systemImage: "exclamationmark.triangle")
                 .scaledFont(.caption)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
                 .padding(.horizontal, 10)
                 .padding(.top, 8)
         }

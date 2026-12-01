@@ -320,7 +320,7 @@ private struct TildeFolderField: View {
                 Text(path)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .foregroundStyle(FileManager.default.fileExists(atPath: PathText.expand(path)) ? .primary : Color.red)
+                    .foregroundStyle(FileManager.default.fileExists(atPath: PathText.expand(path)) ? .primary : Color.failure)
                     .help(FileManager.default.fileExists(atPath: PathText.expand(path)) ? PathText.expand(path) : String(localized: "Папки нет на этом Mac — выберите свою"))
                 Button("Выбрать…") {
                     let panel = NSOpenPanel()

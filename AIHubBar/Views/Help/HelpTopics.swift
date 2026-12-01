@@ -64,7 +64,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
 
     var tint: Color {
         switch self {
-        case .start, .menuBar, .panel, .modules: .blue
+        case .start, .menuBar, .panel, .modules: .activity
         case .limits, .sessions, .computers, .services: ModuleGroup.ai.tint
         case .projects, .calendar, .reports: ModuleGroup.work.tint
         case .notch, .layout, .utilities: ModuleGroup.mac.tint

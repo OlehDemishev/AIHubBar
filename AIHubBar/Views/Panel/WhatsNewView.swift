@@ -28,7 +28,7 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles").foregroundStyle(.orange)
+                Image(systemName: "sparkles").foregroundStyle(.attention)
                 Text("Что нового").scaledFont(.callout, weight: .semibold)
                 Spacer(minLength: 0)
             }
