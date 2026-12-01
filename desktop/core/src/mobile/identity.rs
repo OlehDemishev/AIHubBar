@@ -66,7 +66,8 @@ fn pair_of(text: &str) -> Result<KeyPair, Failure> {
     sodium::from_base64url(text).and_then(|secret| KeyPair::from_secret_key(&secret)).ok_or(Failure::KeyUnreadable)
 }
 
-fn is_uuid(text: &str) -> bool {
+/// A UUID as AI Hub Bar and the helper make them (any case).
+pub fn is_uuid(text: &str) -> bool {
     let parts: Vec<&str> = text.split('-').collect();
     parts.len() == 5
         && parts.iter().zip([8, 4, 4, 4, 12]).all(|(part, length)| part.len() == length && part.bytes().all(|c| c.is_ascii_hexdigit()))

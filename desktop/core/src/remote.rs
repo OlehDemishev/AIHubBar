@@ -809,6 +809,9 @@ pub struct Snapshot {
     pub projects: Vec<Project>,
     pub agents: Agents,
     pub runs: Vec<RemoteRun>,
+    /// That computer's own id (format 16): its AI Hub Bar's `computer`, else one its helper keeps — the phone sees it
+    /// as the same computer whether paired with it or through this one. None from an older helper; only a UUID.
+    pub computer: Option<String>,
 }
 
 impl Snapshot {
@@ -844,7 +847,8 @@ impl Snapshot {
         let agent = |key: &str| value.get("agents").and_then(|agents| agents.get(key)).and_then(Value::as_bool) == Some(true);
         let agents = Agents { claude: agent("claude"), codex: agent("codex"), background: agent("background") };
         let runs = list("runs").iter().filter_map(RemoteRun::parse).collect();
-        Some(Snapshot { format, sessions, requests, projects, agents, runs })
+        let computer = value.get("computer").and_then(Value::as_str).filter(|id| crate::mobile::identity::is_uuid(id)).map(str::to_owned);
+        Some(Snapshot { format, sessions, requests, projects, agents, runs, computer })
     }
 
     /// Only for sessions this same computer reported: it cannot ask in the name of another one's session.
@@ -856,6 +860,17 @@ impl Snapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_snapshot_names_its_computer_only_by_a_uuid() {
+        let id = "C0FFEE00-0000-4000-8000-000000000001";
+        let with = Snapshot::parse(&format!(r#"{{"format":16,"computer":"{id}","sessions":[],"requests":[],"projects":[],"agents":{{}},"runs":[]}}"#)).unwrap();
+        assert_eq!(with.computer.as_deref(), Some(id));
+        let odd = Snapshot::parse(r#"{"format":16,"computer":"../x","sessions":[]}"#).unwrap();
+        assert_eq!(odd.computer, None);
+        let older = Snapshot::parse(r#"{"format":15,"sessions":[]}"#).unwrap();
+        assert_eq!(older.computer, None);
+    }
 
     #[test]
     fn hosts() {

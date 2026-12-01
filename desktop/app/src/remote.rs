@@ -277,6 +277,7 @@ impl Remote {
             return;
         }
         inner.failures.insert(id.to_owned(), 0);
+        let reported = snapshot.computer.clone();
         let linked = inner.links.insert(id.to_owned(), Link::Connected) != Some(Link::Connected);
         let fresh = inner.snapshots.get(id) != Some(&snapshot);
         if fresh {
@@ -284,6 +285,16 @@ impl Remote {
         }
         let runs = inner.snapshots.get(id).map(|s| s.runs.clone()).unwrap_or_default();
         drop(inner);
+        if let Some(reported) = reported {
+            let known = app.state::<AppState>().settings.lock().unwrap().remote_computer_ids.get(id) == Some(&reported);
+            if !known {
+                crate::save(app, |settings| {
+                    let machines: Vec<String> = settings.remote_machines.iter().map(|m| m.id.clone()).collect();
+                    settings.remote_computer_ids.retain(|machine, _| machines.contains(machine));
+                    settings.remote_computer_ids.insert(id.to_owned(), reported.clone());
+                });
+            }
+        }
         self.announce_runs(app, id, &runs);
         if fresh {
             self.announce(app);
