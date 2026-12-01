@@ -1,16 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Whether the 1.0 main window shows in this build. Hidden in releases until its sections are done (SPEC-1.0); a Debug
-/// build, or `defaults write com.demishev.claudepult mainWindow -bool YES`, shows it.
+/// Whether the 1.0 main window shows. On in every build since 0.16 (Oleh, 2026-12-01: «включи ВСЕ функции которые уже
+/// есть»); kept as a switch in case it has to be hidden again.
 enum MainWindowFeature {
-    static var isOn: Bool {
-        #if DEBUG
-        true
-        #else
-        UserDefaults.standard.bool(forKey: "mainWindow")
-        #endif
-    }
+    static let isOn = true
 }
 
 /// The main window's sections (SPEC-1.0 «What 1.0 is», the mock-ups agreed 2026-11-30).

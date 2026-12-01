@@ -6,14 +6,14 @@ import SwiftUI
 /// `docs/release-notes/` and goes to the release page and Sparkle's window (scripts/release.sh).
 enum WhatsNew {
     /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
-    static let version = "0.15"
+    static let version = "0.16"
 
     static var items: [String] {
-        [String(localized: "Скиллы можно искать своими словами: «Найти по смыслу с AI» под поиском, а кнопка «Скиллы» в карточке проекта подбирает их под проект."),
-         String(localized: "«Открытые источники» (глобус в разделе «Скиллы»): около 900 репозиториев со скиллами, поиск без скачивания."),
-         String(localized: "Описания скиллов переводятся на ваш язык вашей моделью — по кнопке или сразу (Настройки → «Скиллы»)."),
-         String(localized: "«Экономика AI»: цены моделей рядом и сколько стоили бы ваши 30 дней — в меню «Ещё» и под лимитами."),
-         String(localized: "«Остановить все» для фоновых задач и сессии на других компьютерах по SSH (бета, Настройки → «Сессии агентов»).")]
+        [String(localized: "Новый вид — графит и стекло: панель, настройки и все окна. Размер текста и строк — Настройки → «Внешний вид» → «Масштаб интерфейса»."),
+         String(localized: "«Пульт» — AI Hub Bar в своём окне: сессии и задачи, компьютеры, лимиты, экономика и скиллы. Кнопка «Пульт» — рядом с поиском панели."),
+         String(localized: "«Где выполнить» в «Быстром запросе»: задача уходит в фон на другой Mac или сервер — проект переносится туда сам, итог приходит уведомлением, ветку можно забрать сюда."),
+         String(localized: "«Привязать телефон…» в окне «Компьютеры»: приложение AI Hub Bar для iPhone, iPad и Android (выходит отдельно) видит сессии, задачи и лимиты этого Mac и отвечает на запросы разрешений."),
+         String(localized: "Скиллы: «Создать скилл» своими словами, «Похожие скиллы» и сколько каждый скилл добавляет к каждой сессии («Порядок»).")]
     }
 
     /// Shown to whoever already had a profile and has not seen this version's card. A new person has nothing to compare

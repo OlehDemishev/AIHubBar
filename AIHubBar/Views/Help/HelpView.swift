@@ -22,7 +22,7 @@ struct HelpView: View {
                 }
             }
             .searchable(text: $query, placement: .sidebar, prompt: Text("Поиск по справке"))
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
+            .navigationSplitViewColumnWidth(min: 230, ideal: 250)
             .safeAreaInset(edge: .bottom) { FeedbackFooter() }
             .onChange(of: query) {
                 // The first match opens as you type, so search reads like «go to».

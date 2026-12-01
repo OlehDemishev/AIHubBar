@@ -30,8 +30,8 @@ final class DemoTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(data.breakdowns[.week]).projects.isEmpty)
         XCTAssertGreaterThan(data.days.count, 20)
         XCTAssertEqual(data.hubLimits.map(\.source), [.codex, .copilot, .antigravity])
-        XCTAssertEqual(data.sessions.map(\.state), [.waiting, .running, .running, .done])
-        XCTAssertEqual(data.sessions.map(\.session.agent), [.claudeCode, .claudeCode, .codex, .claudeCode])
+        XCTAssertEqual(data.sessions.map(\.state), [.waiting, .running, .running, .done, .running])
+        XCTAssertEqual(data.sessions.map(\.session.agent), [.claudeCode, .claudeCode, .codex, .claudeCode, .claudeCode])
         XCTAssertEqual(data.approvals.keys.sorted(), ["demo-session-1"])
         XCTAssertEqual(data.runs.map(\.state), [.running, .succeeded, .succeeded, .succeeded])
         XCTAssertEqual(PairCompare.sides("demo-pair-1", runs: data.runs)?.map(\.agentTitle), [AgentKind.claudeCode.title, AgentKind.codex.title])
@@ -53,6 +53,20 @@ final class DemoTests: XCTestCase {
         XCTAssertEqual(main?.hubSource, .codex)
         XCTAssertEqual(main?.firstLimit?.percent, 57)
         XCTAssertEqual(data.sessions.first?.session.agent, .codex)
+    }
+
+    /// 0.16: another computer — a session there and two background tasks, one with its branch waiting to be fetched.
+    func testAnotherComputerHasASessionAndTasks() throws {
+        let data = DemoData.make(scene: .standard, now: now)
+        let remote = data.sessions.filter { $0.session.machine != nil }
+        XCTAssertEqual(remote.map(\.session.machine?.id), [DemoData.remoteMachine.id])
+        XCTAssertEqual(remote.first?.session.machine?.name, "Mac Studio")
+        XCTAssertEqual(data.remoteRuns.map(\.state), [.running, .succeeded])
+        XCTAssertEqual(data.remoteRuns.map(\.pending), [false, true])
+        XCTAssertEqual(data.remoteRuns.map(\.project), ["atlas-api", "atlas-api"])
+        XCTAssertTrue(RemoteMachine.isValidHost(DemoData.remoteMachine.host))
+        // Outside the demo copy ssh stays ssh.
+        XCTAssertEqual(SSHCommand.executable, "/usr/bin/ssh")
     }
 
     func testTheDataIsTheSameOnEveryStart() {
