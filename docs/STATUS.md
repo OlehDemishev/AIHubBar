@@ -32,6 +32,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-01 — 1.0 design D: Settings (branch `feat/d-settings`)
+
+Done: the Settings window in D by the mock-up D-Settings: the pages on D's ground (the soft light from the top, the forms' own grey gone), each page under a large title (26 pt, tight tracking) and what is on it, without the big icon; the sidebar's «Сервисы AI» is a section with every AI on a row of its own and a dot for set up or not (the row of service tabs on top of the page is gone, a beta service keeps its «бета» badge), the icons 20 pt. The pages themselves, the search, «Назад» and a module's main switch are unchanged.
+Checked: live on the Debug build: «Что показывать» and «Основные» dark 100 %, «Claude Code» light 130 %. `scripts/check.sh` green.
+Left: the sidebar's selection is still the system accent (a SwiftUI sidebar list does not take another colour); section titles are the forms' own, not D's small capitals.
+
 ## 2026-12-01 — Mobile: relay client follow-ups from the protocol review (branch `fix/mobile-relay-followups`)
 
 Done: the review of #786 (merge yes) left these, all in `AIHubBar/Mobile/`. A removal on the relay that failed (relay away, 5xx, token not loaded) is kept in `Mobile/relay-removals.json` and tried again — the device registered first — 30 s doubling to an hour and at the next start (also with no phone left), until 204 / 404; before, a failed `DELETE` left the pairing on the relay, so a phone that unpaired there never got 4000 and its socket kept the pairing alive. «Привязать» on the LAN waits at most 3 s for the relay before `pair.accept` (it waited up to 10–20 s on an unreachable relay); the registration goes on in the background and the pairing's socket registers it when it can. A relay socket closed within 10 s of opening (4005 from another copy of this hub) keeps the pause growing instead of starting over at 1 s. 429 (64 pairings) stops that pairing's socket like 409 and shows «На ретрансляторе слишком много телефонов этого Mac…» on the phone (the existing text). `collapse` is keyed by a subkey derived from hub_tx, not hub_tx itself. No new texts.
