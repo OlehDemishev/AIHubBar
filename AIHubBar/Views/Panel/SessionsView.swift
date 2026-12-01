@@ -443,7 +443,7 @@ struct RemoteRunRow: View {
         }
         .padding(.horizontal, 8)
         .densityPadding(4)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(isHovered ? 0.06 : 0)))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(isHovered ? 0.075 : 0)))
         .overlay(alignment: .leading) { Capsule().fill(inCard ? Color.clear : color).frame(width: 3).padding(.vertical, 3) }
         .contentShape(Rectangle())
         .onHover { isHovered = $0; if !$0 { confirmingStop = false } }
@@ -568,7 +568,7 @@ private struct ResumableSessionRow: View {
         }
         .padding(.horizontal, 8)
         .densityPadding(4)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(isHovered ? 0.06 : 0)))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(isHovered ? 0.075 : 0)))
         .contentShape(Rectangle())
         .onTapGesture { SessionActions.resume(session, claudePath: settings.claudePath) }
         .onHover { isHovered = $0 }
@@ -622,7 +622,7 @@ private struct AgentThreadRow: View {
         // The same frame as Claude's rows.
         .padding(.horizontal, 8)
         .densityPadding(4)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(isHovered ? 0.06 : 0)))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(isHovered ? 0.075 : 0)))
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
         .onHover { isHovered = $0 }
