@@ -154,20 +154,23 @@ struct SessionsView: View {
                     Button {
                         withAnimation(panelCalm ? nil : .snappy(duration: 0.2)) { showsResumable.toggle() }
                     } label: {
+                        // A part of the list, titled like the blocks (design D): grey, the arrow after the words.
                         HStack(spacing: 4) {
-                            Image(systemName: "chevron.right")
-                                .rotationEffect(.degrees(showsResumable ? 90 : 0))
-                            .flipsForRightToLeftLayoutDirection(true)
                             Text("Недавно завершённые")
+                                .scaledFont(size: 11.5, weight: .semibold)
+                            Image(systemName: "chevron.right")
+                                .scaledFont(size: 8.5, weight: .bold)
+                                .rotationEffect(.degrees(showsResumable ? 90 : 0))
+                                .flipsForRightToLeftLayoutDirection(true)
                             Spacer()
                         }
-                        .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
+                    .padding(.top, 8)
+                    .padding(.bottom, 2)
                     if showsResumable {
                         ForEach(resumable) { session in
                             ResumableSessionRow(session: session)
@@ -225,16 +228,17 @@ struct SessionsView: View {
                     withAnimation(panelCalm ? nil : .snappy(duration: 0.2)) { remoteCollapsed.toggle() }
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "chevron.right")
-                            .rotationEffect(.degrees(remoteCollapsed ? 0 : 90))
-                            .flipsForRightToLeftLayoutDirection(true)
                         Text("На других компьютерах")
                         if remoteCollapsed, remoteItemCount > 0 {
                             Text(verbatim: "\(remoteItemCount)").monospacedDigit()
                         }
+                        Image(systemName: "chevron.right")
+                            .scaledFont(size: 8.5, weight: .bold)
+                            .rotationEffect(.degrees(remoteCollapsed ? 0 : 90))
+                            .flipsForRightToLeftLayoutDirection(true)
                     }
-                    .scaledFont(.caption, weight: .medium)
-                    .foregroundStyle(.secondary)
+                    .scaledFont(size: 11.5, weight: .semibold)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -347,13 +351,12 @@ struct RemoteRunRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol.name)
-                    .foregroundStyle(symbol.color)
-                    .frame(width: 14)
+            HStack(spacing: 8) {
+                StateMark(state: MainState.of(run), symbol: run.state == .running ? "moon.zzz.fill" : nil)
+                    .accessibilityElement()
                     .accessibilityLabel(symbol.title)
                     .help(symbol.title)
-                Text(verbatim: run.project).fontWeight(.medium).lineLimit(1).layoutPriority(1)
+                Text(verbatim: run.project).fontWeight(.semibold).lineLimit(1).layoutPriority(1)
                 if !inCard {
                     Label(computer, systemImage: "network")
                         .scaledFont(.callout)
@@ -539,15 +542,16 @@ extension SessionsView {
 private struct ResumableSessionRow: View {
     let session: Session
     @Environment(AppSettings.self) private var settings
+    @Environment(\.panelTextScale) private var scale
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Image(systemName: "arrow.uturn.backward")
                 .foregroundStyle(.secondary)
-                .frame(width: 14)
+                .frame(width: 20 * scale)
             Text(session.displayProject)
-                .fontWeight(.medium)
+                .fontWeight(.semibold)
                 .lineLimit(1)
                 .layoutPriority(1)
             if let task = session.task {
@@ -583,12 +587,12 @@ private struct AgentThreadRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
+            StateMark(state: thread.isWaiting ? .waiting : thread.isWorking ? .running : .ended)
             Image(systemName: ServiceTab(agent: thread.agent).icon)
                 .foregroundStyle(.secondary)
-                .frame(width: 14)
             Text(thread.project)
-                .fontWeight(.medium)
+                .fontWeight(.semibold)
                 .lineLimit(1)
                 .layoutPriority(1)
             Text(thread.title.isEmpty ? thread.agent.title : thread.title)
@@ -689,15 +693,15 @@ private struct SessionRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                Image(systemName: paused ? "pause.circle.fill" : inBackground ? "moon.zzz.fill" : row.state.symbol)
-                    .foregroundStyle(paused ? Color.orange : row.state.color)
+            HStack(spacing: 8) {
+                // Design D: a dot while nothing is asked of you, a tile when something is.
+                StateMark(state: paused ? .stuck : row.state.design, symbol: paused ? "pause.fill" : inBackground ? "moon.zzz.fill" : nil)
                     .modifier(SteppedPulse(isActive: row.state == .running && !paused && !reduceMotion && panelIsShown))
-                    .frame(width: 14)
+                    .accessibilityElement()
                     .accessibilityLabel(paused ? String(localized: "на паузе до сброса лимита") : inBackground ? String(localized: "в фоне") : row.state.title)
                     .help(paused ? String(localized: "на паузе до сброса лимита") : inBackground ? String(localized: "в фоне") : row.state.title)
                 Text(row.project)
-                    .fontWeight(.medium)
+                    .fontWeight(.semibold)
                     .lineLimit(1)
                     .layoutPriority(1)
                 if let agent = row.session?.agent, agent != .claudeCode {
@@ -790,21 +794,21 @@ private struct SessionRowView: View {
                     .disabled(!requestArmed)
                 }
                 .controlSize(.small)
-                .padding(.leading, 20)
+                .padding(.leading, 28)
                 .help(request.text)
             } else if let message = row.message, row.state == .waiting || row.state == .error {
                 Text(message)
                     .scaledFont(.callout)
                     .foregroundStyle(row.state == .waiting ? .orange : .red)
                     .lineLimit(2)
-                    .padding(.leading, 20)
+                    .padding(.leading, 28)
             }
         }
         .padding(.horizontal, 8)
         .densityPadding(4)
         .background(
-            RoundedRectangle(cornerRadius: 7)
-                .fill(row.state == .waiting ? Color.orange.opacity(0.14) : Color.primary.opacity(isHovered ? 0.06 : 0))
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(row.state == .waiting ? Design.State.waiting.tint.color.opacity(0.14) : Color.primary.opacity(isHovered ? 0.075 : 0))
         )
         .overlay(alignment: .leading) {
             if let machineColor {
