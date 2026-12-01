@@ -429,7 +429,7 @@
         <section class="card" id="remote-machines" data-service="claude">
           <h2><span data-t="Сессии на других компьютерах"></span> <span class="badge" id="remote-beta"></span></h2>
           <div id="remote-rows"></div>
-          <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button></p>
+          <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button> <button id="remote-window" data-t="Окно «Компьютеры»…" hidden></button></p>
           <p class="secondary" data-t="Другой Mac, сервер или виртуальная машина на Linux, куда этот компьютер входит по SSH по ключу, без пароля (проверьте один раз в терминале: ssh user@host). «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить»."></p>
         </section>
         <section class="card" id="claude-accounts" data-service="claude">
@@ -1336,7 +1336,9 @@
     // «Сессии на других компьютерах» (beta, the Mac's `RemoteMachinesSection`): a name and the ssh address, the switch,
     // removing in two clicks; under them the connection's state, «Подключиться снова», «Установить» and what it did.
     document.getElementById("remote-beta").textContent = t("бета").toUpperCase();
+    document.getElementById("remote-window").onclick = () => invoke("open_computers");
     function showRemote(list) {
+      document.getElementById("remote-window").hidden = list.length === 0;
       document.getElementById("remote-rows").replaceChildren(...list.map((machine) => {
         const box = Object.assign(document.createElement("div"), { className: "remote-machine" });
         const row = Object.assign(document.createElement("div"), { className: "row" });

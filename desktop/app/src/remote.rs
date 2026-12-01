@@ -521,6 +521,11 @@ impl Remote {
             .collect()
     }
 
+    /// What that computer showed last, while it is connected.
+    pub fn snapshot(&self, machine_id: &str) -> Option<Snapshot> {
+        self.inner.lock().unwrap().snapshots.get(machine_id).cloned()
+    }
+
     /// The runs there, in the order the helper gave them.
     pub fn runs(&self, machine_id: &str) -> Vec<remote::RemoteRun> {
         self.inner.lock().unwrap().snapshots.get(machine_id).map(|s| s.runs.clone()).unwrap_or_default()
@@ -1059,6 +1064,21 @@ pub struct MachineRow {
     setup: Option<SetupResult>,
     /// Claude Code can run unattended there; None while not connected.
     background: Option<bool>,
+}
+
+impl MachineRow {
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+    pub fn link(&self) -> Option<&'static str> {
+        self.link
+    }
+    pub fn link_title(&self) -> Option<String> {
+        self.link_title.clone()
+    }
+    pub fn reason(&self) -> Option<String> {
+        self.reason.clone()
+    }
 }
 
 #[tauri::command]

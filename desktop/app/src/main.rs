@@ -13,6 +13,7 @@ mod changes;
 mod claude_config;
 mod clipboard;
 mod commands;
+mod computers;
 mod accounts;
 mod help;
 mod pair_compare;
@@ -244,6 +245,7 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         &MenuItem::with_id(app, "settings", texts.t("Настройки…"), true, None::<&str>)?,
         &MenuItem::with_id(app, "skills", skills::menu_title(app), true, None::<&str>)?,
         &MenuItem::with_id(app, "economics", texts.t("Экономика AI…"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "computers", texts.t("Компьютеры…"), true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "quit", texts.t("Выйти из AI Hub Bar"), true, None::<&str>)?,
     ])
@@ -281,6 +283,7 @@ fn run_command(app: &AppHandle, name: &str) -> bool {
         "help" => help::show(app),
         "skills" => skills::show(app),
         "economics" => economics::show(app),
+        "computers" => computers::show(app),
         _ => return false,
     }
     true
@@ -612,7 +615,8 @@ fn main() {
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
             remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
-            remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets
+            remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets,
+            computers::open_computers, computers::computers_view, computers::set_computer_color, computers::quick_prompt_on
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.

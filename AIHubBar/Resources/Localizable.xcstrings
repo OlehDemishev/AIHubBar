@@ -230495,6 +230495,310 @@
           }
         }
       }
+    },
+    "Компьютеры…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computers…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenadores…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordinateurs…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computadores…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputery…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютери…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحواسيب…"
+          }
+        }
+      }
+    },
+    "Другие Mac и серверы, куда этот компьютер входит по SSH: их сессии, фоновые задачи и проекты.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Macs and servers this computer signs in to over SSH: their sessions, background tasks and projects."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Macs und Server, bei denen sich dieser Computer per SSH anmeldet: ihre Sitzungen, Hintergrundaufgaben und Projekte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros Mac y servidores en los que este ordenador entra por SSH: sus sesiones, tareas en segundo plano y proyectos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres Mac et serveurs auxquels cet ordinateur se connecte en SSH : leurs sessions, tâches en arrière-plan et projets."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri Mac e server a cui questo computer accede via SSH: le loro sessioni, attività in background e progetti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros Macs e servidores em que este computador entra por SSH: suas sessões, tarefas em segundo plano e projetos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne Maki i serwery, do których ten komputer loguje się przez SSH: ich sesje, zadania w tle i projekty."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інші Mac і сервери, куди цей комп’ютер входить по SSH: їхні сесії, фонові завдання та проєкти."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータが SSH で接続する他の Mac とサーバー: そのセッション、バックグラウンドタスク、プロジェクト。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터가 SSH로 접속하는 다른 Mac과 서버: 그 세션, 백그라운드 작업, 프로젝트."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac dan server lain yang dimasuki komputer ini lewat SSH: sesi, tugas latar belakang, dan proyeknya."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزة Mac والخوادم الأخرى التي يدخل إليها هذا الحاسوب عبر SSH: جلساتها ومهامها في الخلفية ومشاريعها."
+          }
+        }
+      }
+    },
+    "Добавьте компьютер в Настройках: название и адрес для ssh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a computer in Settings: a name and an ssh address."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie in den Einstellungen einen Computer hinzu: einen Namen und eine SSH-Adresse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un ordenador en Ajustes: un nombre y una dirección ssh."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un ordinateur dans les Réglages : un nom et une adresse ssh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un computer nelle Impostazioni: un nome e un indirizzo ssh."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione um computador nos Ajustes: um nome e um endereço ssh."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj komputer w Ustawieniach: nazwę i adres ssh."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте комп’ютер у Налаштуваннях: назву та адресу для ssh."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でコンピュータを追加してください: 名前と ssh のアドレス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정에서 컴퓨터를 추가하세요: 이름과 ssh 주소."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan komputer di Pengaturan: nama dan alamat ssh."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف حاسوبًا في الإعدادات: اسمًا وعنوانًا لـ ssh."
+          }
+        }
+      }
+    },
+    "Проект с этого компьютера — с GitHub, а если там нет доступа, отсюда со всеми ветками, в папку Projects там": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project from this computer — from GitHub, or, without access there, from here with all its branches, into the Projects folder there"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Projekt von diesem Computer – von GitHub oder, ohne Zugriff dort, von hier mit allen Branches, in den Ordner Projects dort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un proyecto de este ordenador: desde GitHub o, si allí no hay acceso, desde aquí con todas sus ramas, a la carpeta Projects de allí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un projet de cet ordinateur — depuis GitHub ou, sans accès là-bas, d’ici avec toutes ses branches, dans le dossier Projects là-bas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un progetto di questo computer — da GitHub o, senza accesso lì, da qui con tutti i branch, nella cartella Projects lì"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um projeto deste computador — do GitHub ou, sem acesso lá, daqui com todos os branches, na pasta Projects de lá"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt z tego komputera — z GitHuba, a bez dostępu tam stąd ze wszystkimi gałęziami, do folderu Projects tam"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт із цього комп’ютера — з GitHub, а якщо там немає доступу, звідси з усіма гілками, у теку Projects там"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータのプロジェクト — GitHub から、アクセスがなければここからすべてのブランチごと、向こうの Projects フォルダへ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터의 프로젝트 — GitHub에서, 그곳에 접근 권한이 없으면 여기서 모든 브랜치와 함께, 그곳의 Projects 폴더로"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyek dari komputer ini — dari GitHub, atau tanpa akses di sana, dari sini beserta semua branch-nya, ke folder Projects di sana"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروع من هذا الحاسوب — من GitHub، أو دون وصول هناك، من هنا بكل فروعه، إلى مجلد Projects هناك"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
