@@ -32,6 +32,8 @@ crypto_box = { version = "=0.9.1", features = ["seal"] }
 blake2b_simd = "=1.0.3"
 getrandom = "0.2"
 base64 = "0.21"
+# The hub's WebSocket server on the local network (`mobile::lan`): plain `ws://`, every frame is sealed end to end.
+tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
