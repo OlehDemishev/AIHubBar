@@ -115,43 +115,31 @@ struct QuickPromptWindow: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
-            VStack(alignment: .leading, spacing: 14) {
-                taskField
+            taskField
+            chips
+                .padding(.horizontal, 18)
+                .padding(.bottom, 12)
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            VStack(alignment: .leading, spacing: 12) {
                 if store.projects.isEmpty {
                     Label("Нет git-проектов: укажите папку с проектами в профиле — Настройки → «Профили».", systemImage: "folder.badge.questionmark")
                         .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
-                }
-                if !remoteComputers.isEmpty {
-                    formRow("Где") {
-                        let items = [ChoiceBar.Item(id: "", title: Self.thisMacName, note: String(localized: "этот"), color: Design.computer(0))]
-                            + remoteComputers.map { ChoiceBar.Item(id: $0.machine.id, title: name($0.machine), note: nil,
-                                                                   color: Design.computer(MachineColor.index(for: $0.machine.id, in: settings.remoteMachines) + 1)) }
-                        // Side by side while they fit; more computers go in a menu.
-                        if items.count <= 3 {
-                            ChoiceBar(selection: $computer, items: items)
-                        } else {
-                            Picker("Где выполнить", selection: $computer) {
-                                ForEach(items) { Text(verbatim: $0.title).tag($0.id) }
-                            }
-                            .labelsHidden()
-                            .fixedSize()
-                        }
-                    }
-                    .help(String(localized: "Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"))
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 if let place {
-                    remoteForm(place)
+                    remoteDetails(place)
                 } else {
-                    localForm
+                    localDetails
                 }
+                answer
             }
-            .padding(16)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
             footer
         }
-        .frame(width: 540 * scale)
-        .background(Design.Base.card.color)
+        .frame(width: 660 * scale)
+        .background(Design.Base.window.color)
         .dropDestination(for: URL.self) { urls, _ in
             let joined = QuickPrompt.adding(urls, to: files)
             guard joined != files else { return false }
@@ -204,7 +192,7 @@ struct QuickPromptWindow: View {
         }
     }
 
-    // MARK: Parts (the mock-up agreed 2026-11-30: «Новая задача»)
+    // MARK: Parts (design D, 2026-11-30: a command palette — the big field, the chips, the limit, the bar with keys)
 
     private static var thisMacName: String { Host.current().localizedName ?? "Mac" }
 
@@ -215,26 +203,19 @@ struct QuickPromptWindow: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text("Новая задача").scaledFont(.headline)
+            Text("Новая задача")
+                .scaledFont(size: 11, weight: .semibold)
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(Design.Base.secondary.color)
             Spacer()
             if settings.quickPrompt.hotKey != .off {
-                Text("\(settings.quickPrompt.hotKey.title) из любой программы").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("\(settings.quickPrompt.hotKey.title) из любой программы").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
-            Button {
-                SettingsRoute.open(module: .quickPrompt)
-                requests.openWindow(.settings)
-                dismiss()
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .buttonStyle(.borderless)
-            .help("Настройки быстрого запроса")
-            .accessibilityLabel("Настройки быстрого запроса")
         }
         // Right under the row of the window's buttons (its title bar is hidden).
-        .padding(.horizontal, 16)
-        .padding(.top, 2)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
 
     /// Opened before the projects were read (right after launch): one is picked once they are there.
@@ -245,48 +226,40 @@ struct QuickPromptWindow: View {
         frontPath = quickPrompt.front.flatMap { QuickPrompt.frontProject(candidates, front: $0) }
     }
 
+    private func dictate() {
+        // macOS' own dictation, into the field: no microphone permission of the app's own.
+        focused = true
+        Task { @MainActor in NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil) }
+    }
+
     private var taskField: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Что сделать?").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
-            TextField("", text: $text, axis: .vertical)
-                .lineLimit(3...8)
-                .textFieldStyle(.plain)
-                .scaledFont(.body)
-                .padding(.vertical, 9)
-                .padding(.leading, 11)
-                .padding(.trailing, 34)
-                .background(RoundedRectangle(cornerRadius: 9).fill(Design.Base.card.color))
-                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(focused ? Design.Base.action.color : Design.Base.separator.color, lineWidth: focused ? 2 : 1))
-                .overlay(alignment: .topTrailing) {
-                    Button {
-                        // macOS' own dictation, into the field: no microphone permission of the app's own.
-                        focused = true
-                        Task { @MainActor in NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil) }
-                    } label: {
-                        Image(systemName: "mic")
-                    }
-                    .buttonStyle(.borderless)
-                    .padding(8)
-                    .help("Диктовка macOS: говорите — текст появится в поле. Включается в Системных настройках → «Клавиатура».")
-                    .accessibilityLabel("Диктовка")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                TextField("Что сделать?", text: $text, axis: .vertical)
+                    .lineLimit(1...7)
+                    .textFieldStyle(.plain)
+                    .scaledFont(size: 20)
+                    .focused($focused)
+                    .accessibilityLabel("Задача")
+                    .onChange(of: store.projects.count) { pickLoadedProject() }
+                Button(action: dictate) {
+                    Image(systemName: "mic").scaledFont(size: 15, weight: .medium).foregroundStyle(Design.Base.secondary.color)
                 }
-                .focused($focused)
-                .accessibilityLabel("Задача")
-                .onChange(of: store.projects.count) { pickLoadedProject() }
-            if files.isEmpty {
-                Text("Файлы и снимки экрана можно перетащить в это окно — агент получит их пути.")
-                    .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
+                .buttonStyle(.borderless)
+                .padding(.top, 3)
+                .help("Диктовка macOS: говорите — текст появится в поле. Включается в Системных настройках → «Клавиатура».")
+                .accessibilityLabel("Диктовка")
+            }
+            if !files.isEmpty {
                 FlowRow {
                     ForEach(files, id: \.self) { file in
                         HStack(spacing: 4) {
-                            Image(systemName: "paperclip").foregroundStyle(.secondary)
+                            Image(systemName: "paperclip").foregroundStyle(Design.Base.secondary.color)
                             Text(file.lastPathComponent).lineLimit(1).truncationMode(.middle).help(file.path)
                             Button {
                                 files.removeAll { $0 == file }
                             } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(Design.Base.secondary.color)
                             }
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Убрать файл")
@@ -295,58 +268,104 @@ struct QuickPromptWindow: View {
                         .padding(.leading, 8)
                         .padding(.trailing, 4)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Design.Base.separator.color.opacity(0.4)))
+                        .background(Capsule().fill(Design.Base.text.color.opacity(0.06)))
                     }
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 14)
+    }
+
+    // MARK: The chips: «Где · Проект · Агент · Как»
+
+    @ViewBuilder private var chips: some View {
+        FlowRow {
+            if !remoteComputers.isEmpty { whereChip }
+            if let place {
+                remoteProjectChip(place)
+                TaskChip(label: "Агент", value: AgentKind.claudeCode.title, isMenu: false) { EmptyView() }
+                TaskChip(label: "Как", value: LaunchMode.background.title, isMenu: false) { EmptyView() }
+            } else {
+                TaskChip(label: "Проект", value: project?.name ?? "—", isMenu: !store.projects.isEmpty) {
+                    Picker("Проект", selection: $projectPath) {
+                        ForEach(store.projects) { Text($0.name).tag(Optional($0.path)) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                TaskChip(label: "Агент", value: agent.title, isMenu: agents.count > 1) {
+                    Picker("Агент", selection: $agent) {
+                        ForEach(agents, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                let modes = QuickPrompt.modes(for: agent)
+                TaskChip(label: "Как", value: mode.title, isMenu: modes.count > 1) {
+                    Picker("Как", selection: $mode) {
+                        ForEach(modes, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
                 }
             }
         }
     }
 
-    /// A row of the form: its label in a column of its own, then the control.
-    private func formRow(_ label: LocalizedStringKey, alignment: VerticalAlignment = .center, @ViewBuilder content: () -> some View) -> some View {
-        HStack(alignment: alignment, spacing: 12) {
-            Text(label)
-                .scaledFont(.caption, weight: .semibold)
-                .foregroundStyle(.secondary)
-                .frame(width: 64, alignment: .leading)
-                .padding(.top, alignment == .top ? 6 : 0)
-            content()
-            Spacer(minLength: 0)
+    private var whereChip: some View {
+        let items = [(id: "", title: Self.thisMacName + " · " + String(localized: "этот"), color: Design.computer(0))]
+            + remoteComputers.map { (id: $0.machine.id, title: name($0.machine),
+                                     color: Design.computer(MachineColor.index(for: $0.machine.id, in: settings.remoteMachines) + 1)) }
+        let chosen = items.first { $0.id == computer } ?? items[0]
+        return TaskChip(label: "Где", value: chosen.id.isEmpty ? Self.thisMacName : chosen.title, dot: chosen.color) {
+            Picker("Где выполнить", selection: $computer) {
+                ForEach(items, id: \.id) { Text(verbatim: $0.title).tag($0.id) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+        .help(String(localized: "Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"))
+    }
+
+    private func remoteProjectChip(_ place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> some View {
+        let value: String = switch remoteTarget {
+        case let .there(path)?: URL(fileURLWithPath: path).lastPathComponent
+        case let .bring(path)?: URL(fileURLWithPath: path).lastPathComponent
+        case nil: "—"
+        }
+        return TaskChip(label: "Проект", value: value) {
+            Picker("Проект", selection: $remoteTarget) {
+                Section("На «\(name(place.machine))»") {
+                    ForEach(place.projects, id: \.path) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.there($0.path))) }
+                }
+                let missing = missing(on: place)
+                if !missing.isEmpty {
+                    Section("Перенести с этого Mac") {
+                        ForEach(missing) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.bring($0.path))) }
+                    }
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
         }
     }
 
-    @ViewBuilder private var localForm: some View {
-        formRow("Проект") {
-            Picker("Проект", selection: $projectPath) {
-                ForEach(store.projects) { Text($0.name).tag(Optional($0.path)) }
-            }
-            .labelsHidden()
-            .fixedSize()
-            .disabled(store.projects.isEmpty)
-            if let project {
-                Text(projectNote(project)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-        formRow("Агент") {
-            // Agents' full names don't fit side by side: a menu.
-            Picker("Агент", selection: $agent) {
-                ForEach(agents, id: \.self) { Text($0.title).tag($0) }
-            }
-            .labelsHidden()
-            .fixedSize()
-        }
-        formRow("Как", alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                ChoiceBar(selection: $mode, items: QuickPrompt.modes(for: agent).map { ChoiceBar.Item(id: $0, title: $0.title) })
-                Text(modeNote).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                if agent == .claudeCode, mode == .background, launcher.canLaunchBoth {
-                    HStack(spacing: 6) {
-                        Toggle("И в Codex — сравнить", isOn: $alsoCodex)
-                            .toggleStyle(.checkbox)
-                            .help("Ту же задачу получат Claude и Codex, каждый в своём worktree проекта; итог придёт, когда закончат оба")
-                        BetaBadge()
-                    }
-                }
+    // MARK: Under the chips: what the choice means, the limit
+
+    @ViewBuilder private var localDetails: some View {
+        let note = [project.map(projectNote) ?? "", modeNote].filter { !$0.isEmpty }.joined(separator: " · ")
+        Text(verbatim: note)
+            .scaledFont(.caption)
+            .foregroundStyle(Design.Base.secondary.color)
+            .fixedSize(horizontal: false, vertical: true)
+        if agent == .claudeCode, mode == .background, launcher.canLaunchBoth {
+            HStack(spacing: 6) {
+                Toggle("И в Codex — сравнить", isOn: $alsoCodex)
+                    .toggleStyle(.checkbox)
+                    .help("Ту же задачу получат Claude и Codex, каждый в своём worktree проекта; итог придёт, когда закончат оба")
+                BetaBadge()
             }
         }
         if let limit = limitLine {
@@ -384,22 +403,13 @@ struct QuickPromptWindow: View {
         }
     }
 
-    @ViewBuilder private func remoteForm(_ place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> some View {
-        formRow("Проект") {
-            Picker("Проект", selection: $remoteTarget) {
-                Section("На «\(name(place.machine))»") {
-                    ForEach(place.projects, id: \.path) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.there($0.path))) }
-                }
-                let missing = missing(on: place)
-                if !missing.isEmpty {
-                    Section("Перенести с этого Mac") {
-                        ForEach(missing) { Text(verbatim: $0.name).tag(Optional(RemoteTarget.bring($0.path))) }
-                    }
-                }
-            }
-            .labelsHidden()
-            .fixedSize()
+    @ViewBuilder private func remoteDetails(_ place: (machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)) -> some View {
+        HStack(spacing: 4) {
+            Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»"))
+            Text("· итог придёт уведомлением сюда")
         }
+        .scaledFont(.caption)
+        .foregroundStyle(Design.Base.secondary.color)
         if case let .bring(path)? = remoteTarget {
             Label {
                 Text("«\(URL(fileURLWithPath: path).lastPathComponent)» на «\(name(place.machine))» ещё нет: он будет скачан там с GitHub, а если доступа нет — перенесён отсюда со всеми ветками, в папку Projects.")
@@ -458,31 +468,57 @@ struct QuickPromptWindow: View {
                     .controlSize(.small)
             }
         }
-        formRow("Агент") {
-            Text(remoteStep ?? String(localized: "Claude Code в фоне на «\(name(place.machine))»")).scaledFont(.callout)
-            Text("· итог придёт уведомлением сюда").scaledFont(.caption).foregroundStyle(.secondary)
-        }
     }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            answer
-            HStack(spacing: 8) {
-                if isLaunching || sendingRemote { ProgressView().controlSize(.small) }
-                Text("⌘↩ — запустить, Esc — закрыть").scaledFont(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button("Отмена") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button(isBringing ? "Перенести и запустить" : "Запустить") { send() }
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!canSend)
+        HStack(spacing: 14) {
+            if isLaunching || sendingRemote { ProgressView().controlSize(.small) }
+            Text(verbatim: remoteStep ?? (files.isEmpty ? String(localized: "Файлы и снимки — перетащите в окно") : String(localized: "файлов: \(files.count)")))
+                .scaledFont(size: 12.5)
+                .foregroundStyle(Design.Base.secondary.color)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Menu("Ещё") {
+                Button("Прикрепить файлы…", action: attachFiles)
+                Button("Диктовка", action: dictate)
+                Divider()
+                Button("Настройки быстрого запроса") {
+                    SettingsRoute.open(module: .quickPrompt)
+                    requests.openWindow(.settings)
+                    dismiss()
+                }
             }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .scaledFont(size: 13)
+            Button { dismiss() } label: {
+                HStack(spacing: 8) {
+                    Text("Отмена").foregroundStyle(Design.Base.text.color)
+                    KeyCaps(keys: ["esc"])
+                }
+                .scaledFont(size: 13)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScale())
+            .keyboardShortcut(.cancelAction)
+            PrimaryBarButton(title: isBringing ? "Перенести и запустить" : "Запустить", keys: ["⌘", "↩"]) { send() }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(!canSend)
+                .opacity(canSend ? 1 : 0.4)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Design.Base.background.color.opacity(0.6))
-        .overlay(alignment: .top) { Divider() }
+        .frame(height: 50 * scale)
+        .background(Design.Base.text.color.opacity(0.02))
+        .overlay(alignment: .top) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
+    }
+
+    private func attachFiles() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        guard panel.runModal() == .OK else { return }
+        files = QuickPrompt.adding(panel.urls, to: files)
+        focused = true
     }
 
     /// How the request went, and the launcher's questions («Запустить всё равно», the limit).
@@ -633,6 +669,54 @@ struct QuickPromptWindow: View {
         guard let path = sentPath else { return }
         let asks = launcher.pendingConfirmation[path] != nil || launcher.pendingLimit[path] != nil
         if !asks, launcher.messages[path]?.isError != true { dismiss() }
+    }
+}
+
+/// A chip of «Новая задача» (design D): what the task gets — «Где», «Проект», «Агент», «Как» — and its value; a click
+/// opens the choices.
+private struct TaskChip<Choices: View>: View {
+    let label: LocalizedStringKey
+    let value: String
+    var dot: Color?
+    var isMenu = true
+    @ViewBuilder var choices: () -> Choices
+    @Environment(\.panelTextScale) private var scale
+
+    var body: some View {
+        if isMenu {
+            Menu { choices() } label: { face }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel(Text(label))
+                .accessibilityValue(Text(verbatim: value))
+        } else {
+            face
+                .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var face: some View {
+        HStack(spacing: 6) {
+            Text(label).foregroundStyle(Design.Base.secondary.color)
+            if let dot {
+                Circle().fill(dot).frame(width: 7 * scale, height: 7 * scale).accessibilityHidden(true)
+            }
+            Text(verbatim: value).fontWeight(.semibold).foregroundStyle(Design.Base.text.color).lineLimit(1)
+            if isMenu {
+                Image(systemName: "chevron.up.chevron.down")
+                    .scaledFont(size: 9, weight: .semibold)
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .accessibilityHidden(true)
+            }
+        }
+        .scaledFont(size: 12.5)
+        .padding(.horizontal, 10)
+        .frame(height: 28 * scale)
+        .background(Capsule().fill(Design.Base.text.color.opacity(0.06)))
+        .overlay(Capsule().strokeBorder(Design.Base.separator.color.opacity(0.8)))
+        .contentShape(Capsule())
     }
 }
 
