@@ -14,6 +14,8 @@ struct SkillOrderView: View {
     var showSet: (String) -> Void
     /// The main window shows «Похожие» on a tab of its own.
     var parts: Parts = .all
+    /// The main window's search: only the skills whose names have every word. The actions still see them all.
+    var filter = ""
     @State private var order = SkillStore.Order()
     @State private var confirmsAllUnused = false
     @State private var showsAllContext = false
@@ -24,10 +26,10 @@ struct SkillOrderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if parts != .overlaps {
-                section("Конфликты имён", hint: "Разные скиллы под одним именем включены для одного агента: он может взять любой из них.", groups: order.conflicts, empty: "Конфликтов нет.") { group in
+                section("Конфликты имён", hint: "Разные скиллы под одним именем включены для одного агента: он может взять любой из них.", groups: order.conflicts.filter { matches($0.name) }, empty: "Конфликтов нет.") { group in
                     groupView(group, showsVersions: true)
                 }
-                section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates, empty: "Копий нет.") { group in
+                section("Копии", hint: "Один и тот же скилл лежит в нескольких папках: каждую копию придётся обновлять отдельно.", groups: order.duplicates.filter { matches($0.name) }, empty: "Копий нет.") { group in
                     groupView(group, showsVersions: false)
                 }
                 contextSection
@@ -41,6 +43,11 @@ struct SkillOrderView: View {
         }
         .task(id: "\(skills.lastUpdated?.timeIntervalSince1970 ?? 0)-\(skills.marksVersion)") { order = await skills.order() }
         .task { modelAvailable = await SkillReviewer.available() }
+    }
+
+    private func matches(_ name: String) -> Bool {
+        let words = filter.lowercased().split(separator: " ")
+        return words.allSatisfy { name.lowercased().contains($0) }
     }
 
     private func title(_ text: LocalizedStringKey, count: Int) -> some View {
@@ -93,7 +100,8 @@ struct SkillOrderView: View {
 
     private var contextSection: some View {
         let total = order.context.reduce(0) { $0 + $1.tokens }
-        let shown = showsAllContext ? order.context : Array(order.context.prefix(Self.contextRows))
+        let context = order.context.filter { matches($0.name) }
+        let shown = showsAllContext || !filter.isEmpty ? context : Array(context.prefix(Self.contextRows))
         return VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
                 title("Контекст в каждой сессии", count: 0)
@@ -104,7 +112,7 @@ struct SkillOrderView: View {
                 .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if order.context.isEmpty { Text("Включённых скиллов нет.").scaledFont(.caption).foregroundStyle(.secondary) }
             ForEach(shown) { contextRow($0, total: total) }
-            if order.context.count > Self.contextRows {
+            if filter.isEmpty, order.context.count > Self.contextRows {
                 Button(showsAllContext ? String(localized: "Свернуть") : String(localized: "Показать все: \(order.context.count)")) { showsAllContext.toggle() }
                     .buttonStyle(.borderless)
                     .foregroundStyle(Color.accentColor)
@@ -148,7 +156,7 @@ struct SkillOrderView: View {
             if let overlapFailure { Text(verbatim: overlapFailure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
             if let groups = overlapGroups {
                 if groups.isEmpty { Text("Пересечений не нашлось.").scaledFont(.caption).foregroundStyle(.secondary) }
-                ForEach(groups) { overlapView($0) }
+                ForEach(groups.filter { $0.skills.contains { matches($0.name) } }) { overlapView($0) }
                 if !groups.isEmpty {
                     Text("Ответ модели: проверьте сами, прежде чем выключать.").scaledFont(.caption2).foregroundStyle(.secondary)
                 }
@@ -237,7 +245,7 @@ struct SkillOrderView: View {
         let switchable = order.unused.flatMap(\.copies).filter { $0.scope == "user" }
         return VStack(alignment: .leading, spacing: 5) {
             HStack {
-                title("Не использовались 30 дней", count: order.unused.count)
+                title("Не использовались 30 дней", count: order.unused.filter { matches($0.name) }.count)
                 Spacer(minLength: 4)
                 if !switchable.isEmpty {
                     if confirmsAllUnused {
@@ -256,7 +264,7 @@ struct SkillOrderView: View {
             Text("По журналам Claude Code и Codex. Выключенный скилл переезжает в соседнюю папку «.disabled» и возвращается одним нажатием.")
                 .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if order.unused.isEmpty { Text("Все включённые скиллы запускались.").scaledFont(.caption).foregroundStyle(.secondary) }
-            ForEach(order.unused) { groupView($0, showsVersions: false) }
+            ForEach(order.unused.filter { matches($0.name) }) { groupView($0, showsVersions: false) }
         }
     }
 

@@ -32,6 +32,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-01 — 1.0 design D: the search in every «Скиллы» tab, the Economics table at larger scales (branch `feat/d-tails`)
+
+Done: «Найти скилл…» now narrows «Порядок» (name conflicts, copies, what each skill costs every session, never called), «Похожие» (the groups with a matching skill) and «Для проекта» (the projects by name or folder), not only «Установлены»; the actions there («Выключить все…», «Найти с AI») still see every skill. The Economics table's columns grow with «Масштаб интерфейса», so at 130 % the headers are no longer cut (the narrow columns scroll sideways as before).
+Checked: live on the Debug build: «Порядок» with «animate» typed — only its copies, its cost and its never-called line; Economics light 130 % — every header whole. `scripts/check.sh` green.
+Left: nothing of this step.
+
 ## 2026-12-01 — 1.0 design D: the panel (branch `feat/d-panel`)
 
 Done: the menu bar panel's frame in D by the mock-up D-Panel: on top the search across the panel (14 pt, no pill of its own) with «Пульт» beside it and a hairline under them; at the bottom a bar with the account and plan, the profile and «Скиллы» chips and the panel's buttons, «Новая задача (⌘N)» among them (opens the quick prompt). The blocks themselves (limits, sessions, projects…) keep their cards and order; the search window ⌃⌥C keeps its own field. 1 new text in 13 languages.
