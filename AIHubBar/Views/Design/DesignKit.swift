@@ -364,3 +364,30 @@ extension Session.State {
         }
     }
 }
+
+extension View {
+    /// A window of its own in design D (logs, versions, calendar, help…): the section's ground under it, its lists,
+    /// forms and text views without their system backgrounds so they lie on that ground.
+    func designWindow() -> some View {
+        scrollContentBackground(.hidden)
+            .groupBoxStyle(DesignGroupBoxStyle())
+            .sectionBackground()
+    }
+}
+
+/// A group box in design D: its title small and grey over a card with a hairline edge.
+struct DesignGroupBoxStyle: GroupBoxStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            configuration.label
+                .scaledFont(size: 11.5, weight: .semibold)
+                .foregroundStyle(Design.Base.secondary.color)
+                .padding(.leading, 4)
+            configuration.content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: Design.Radius.large, style: .continuous).fill(Design.Base.card.color))
+                .overlay(RoundedRectangle(cornerRadius: Design.Radius.large, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+        }
+    }
+}
