@@ -32,7 +32,6 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
-<<<<<<< HEAD
 ## 2026-12-01 — Windows: the «Компьютеры» window (branch `feat/desktop-computers-window`)
 
 Done: the Mac's #736 (stage 4) on Windows — `app/src/computers.rs`, `ui/computers.html`. A card per computer in Settings, with the computer's colour as a strip: a colour menu (the Mac's six, saved as the Mac's `color`, so the panel's label and the computer lines follow), the name, the address, «в фоне: N», the connection's state. Switched off: «Выключен в Настройках…». Connected: ✓/– Claude Code and Codex (with hints), «фоновые задачи разрешены» or «Разрешить фоновые задачи…»; «Новая сессия» (a folder there and the agent — a terminal with ssh there), «Фоновая задача…» (Quick Prompt opens with that computer chosen), «Перенести проект» (one of this computer's projects that computer lacks — «Переношу «…»…» then «…перенесён: …» or why not); «Проекты: N» (folders shown with `~`); «Фоновые задачи» — running first, then the newest, five and «Показать все (N)». Offline: ssh's words and «Подключиться снова»; no helper: «Открыть Настройки…». It opens from the tray menu («Компьютеры…»), the «На других компьютерах» heading in the panel (now a link) and «Окно «Компьютеры»…» in Settings. Four new texts (Windows versions of the Mac's «этот Mac» ones, the tray item, the empty window), 12 translations each; the colour names come from the Mac's catalog.
@@ -40,7 +39,7 @@ Checked: `python scripts/strings.py --check`; `cargo test --workspace --no-fail-
 Left: not seen with a real second computer (Needs Oleh). The Mac's «Привязать телефон…» belongs to 1.0's mobile app and is not here.
 
 
-=======
+
 ## 2026-11-30 — 1.0 design D: «Новая задача» (branch `feat/d-newtask`)
 
 Done: the «Новая задача» window redrawn as D's command palette: «НОВАЯ ЗАДАЧА» and the hot key on top, one big field «Что сделать?» (20 pt, up to 7 lines) with dictation, then the chips «Где · Проект · Агент · Как» — each a capsule with its value that opens its choices (a computer's colour on «Где»; on another computer «Агент» and «Как» are fixed, Claude Code in the background), under them what the choice means, «И в Codex — сравнить», the limit strip; the bar at the bottom — the files hint (or the remote step), «Ещё» (attach files, dictation, the quick prompt's settings), «Отмена esc», «Запустить ⌘↩» («Перенести и запустить» when the project is brought). The logic is unchanged: projects, computers, bringing a project, configuration files, what a project needs there, the limit question. 660 pt wide (×scale). 2 new texts in 13 languages, 1 removed.
@@ -51,7 +50,6 @@ Left: «Ещё» has no ⌘K (a SwiftUI menu can't be opened from a key); Settin
 Done: «Скиллы» in the main window in D: the search bar «Найти скилл…» filters the list, the tabs (Установлены / Порядок / Похожие / Для проекта) sit in it as a segmented bar, «Установлено N» and «Создать скилл ⌘N»; «Установлены» is one dense list — «Требует внимания» (dangerous, blocked, name conflicts, changed outside the catalog, updates; each opens where it is handled), «Используются за 7 дней» with a tile per source (own, Claude account, project, built in; a shield for a dangerous one), runs and a chip, «Не вызывались 30 дней» with «Выключить»; on the right «Контекст каждой сессии» — the total, the bar, the dearest three and the rest, «Выключив невызываемые (N), вы вернёте ≈X токенов в каждую сессию», links to «Похожие…», «Порядок…», «Для проекта…»; the action bar «Выключить невызываемые: N» and «Найти в каталоге ⌘F». The catalog, a skill's card and «Создать» are still the panel's own views shown in place. 8 new texts in 13 languages, 6 old removed. `MainSkillsTests`: what the never-called skills cost, the tile.
 Checked: live on the Debug build, dark 100 % and light 130 %, «Установлены» and «Порядок»: 27 installed, 7 used this week, 11 never called (10 of them switchable), ≈3554 tokens per session. Found and fixed: the bar counted copies (20) while the hint counted skills (11) — both now count the skills that can be switched off. `scripts/check.sh` green.
 Left: the search filters only «Установлены» (not «Порядок», «Похожие», «Для проекта»); «Новая задача» in D next.
->>>>>>> origin/main
 
 ## 2026-12-01 — Mobile: the hub honours the phone's `push.prefs` (branch `feat/mobile-push-prefs`)
 
