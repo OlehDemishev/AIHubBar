@@ -228,27 +228,27 @@ struct EconomicsWindow: View {
                 .lineLimit(1)
                 .help(row.price.model)
             }
-            .width(min: 150, ideal: 180)
+            .width(min: 150 * scale, ideal: 180 * scale)
             TableColumn("Провайдер", value: \.providerTitle) { row in
                 Text(verbatim: row.providerTitle)
             }
-            .width(min: 90, ideal: 100, max: 150)
+            .width(min: 90 * scale, ideal: 100 * scale, max: 150 * scale)
             TableColumn("Ввод, $/млн", value: \.input) { row in
                 Text(verbatim: ModelPriceRow.perMillion(row.input)).monospacedDigit()
             }
-            .width(min: 84, ideal: 84, max: 110)
+            .width(min: 84 * scale, ideal: 84 * scale, max: 110 * scale)
             TableColumn("Вывод, $/млн", value: \.output) { row in
                 Text(verbatim: ModelPriceRow.perMillion(row.output)).monospacedDigit()
             }
-            .width(min: 88, ideal: 88, max: 110)
+            .width(min: 88 * scale, ideal: 88 * scale, max: 110 * scale)
             TableColumn("Контекст", value: \.context) { row in
                 Text(verbatim: ModelPriceRow.contextText(row.context)).monospacedDigit()
             }
-            .width(min: 64, ideal: 64, max: 96)
+            .width(min: 64 * scale, ideal: 64 * scale, max: 96 * scale)
             TableColumn("Цена задачи", value: \.taskCost) { row in
                 Text(verbatim: ModelPriceRow.money(row.taskCost)).monospacedDigit().fontWeight(.semibold)
             }
-            .width(min: 96, ideal: 96, max: 124)
+            .width(min: 96 * scale, ideal: 96 * scale, max: 124 * scale)
             TableColumn("Время задачи", value: \.taskSeconds) { row in
                 HStack(spacing: 2) {
                     Text(verbatim: ModelPriceRow.durationText(row.taskSeconds)).monospacedDigit()
@@ -258,11 +258,11 @@ struct EconomicsWindow: View {
                     String(localized: "Токенов в секунду: \(Int(speed.tokensPerSecond.rounded())), первый токен через \(speed.latency.formatted(.number.precision(.fractionLength(1)))) с")
                 } ?? "")
             }
-            .width(min: 96, ideal: 96, max: 124)
+            .width(min: 96 * scale, ideal: 96 * scale, max: 124 * scale)
             TableColumn("Ваши 30 дней", value: \.monthCost) { row in
                 Text(verbatim: row.monthCost > 0 ? ModelPriceRow.money(row.monthCost) : "—").monospacedDigit()
             }
-            .width(min: 108, ideal: 108, max: 130)
+            .width(min: 108 * scale, ideal: 108 * scale, max: 130 * scale)
         }
         .overlay {
             if rows.isEmpty { ContentUnavailableView("Ничего не найдено", systemImage: "magnifyingglass") }
