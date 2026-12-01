@@ -98,7 +98,7 @@ pub struct Remote {
     inner: Arc<Mutex<Inner>>,
 }
 
-fn machines(app: &AppHandle) -> Vec<Machine> {
+pub(crate) fn machines(app: &AppHandle) -> Vec<Machine> {
     app.state::<AppState>().settings.lock().unwrap().remote_machines.clone()
 }
 
@@ -523,6 +523,11 @@ impl Remote {
     }
 
     /// What that computer showed last, while it is connected.
+    /// Whether the computer answers now.
+    pub fn connected(&self, machine_id: &str) -> bool {
+        self.inner.lock().unwrap().links.get(machine_id) == Some(&Link::Connected)
+    }
+
     pub fn snapshot(&self, machine_id: &str) -> Option<Snapshot> {
         self.inner.lock().unwrap().snapshots.get(machine_id).cloned()
     }
@@ -646,6 +651,12 @@ fn open_there(texts: &Strings, machine: &Machine, folder: &str, command: Option<
 /// background rules; the run's id is also its session's id. The answer to show, or why it didn't start.
 #[tauri::command(async)]
 pub fn remote_send_task(app: AppHandle, machine_id: String, folder: String, task: String) -> Result<String, String> {
+    send_task(&app, &machine_id, &folder, &task).map(|(_, message)| message)
+}
+
+/// The task sent: its run's id and what to say, or why it didn't start.
+pub(crate) fn send_task(app: &AppHandle, machine_id: &str, folder: &str, task: &str) -> Result<(String, String), String> {
+    let (app, machine_id, folder) = (app.clone(), machine_id.to_owned(), folder.to_owned());
     let texts = strings(&app);
     let machine = machine(&app, &machine_id).filter(|m| remote::is_valid_host(&m.host)).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
     let remote_state = app.state::<Remote>();
@@ -669,7 +680,8 @@ pub fn remote_send_task(app: AppHandle, machine_id: String, folder: String, task
     }
     eprintln!("background task {id} sent to {}", machine.host);
     remote_state.sync(&app);
-    Ok("🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&machine.title(), &project.name]))
+    let message = "🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&machine.title(), &project.name]);
+    Ok((id, message))
 }
 
 /// Brings a project of this computer to another one (SPEC-remote-tasks stage 2): cloned there from its remote when that
@@ -947,11 +959,22 @@ pub fn remote_stop_run(app: AppHandle, machine_id: String, run_id: String) -> Re
 pub fn remote_run_log(app: AppHandle, machine_id: String, run_id: String) -> Result<Vec<crate::runs::LogEntry>, String> {
     let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
     let run = app.state::<Remote>().runs(&machine_id).into_iter().find(|r| r.id == run_id).ok_or("unknown run")?;
+    Ok(crate::runs::log_entries(&log_text(&machine, &run)?))
+}
+
+/// The end of a run's log there (256 KB at most).
+fn log_text(machine: &Machine, run: &remote::RemoteRun) -> Result<String, String> {
     let offset = run.log_size.saturating_sub(256 * 1024);
-    let (code, stdout, stderr) = helper_call(&machine, &format!("run-log {} {offset}", run.id), "", Duration::from_secs(30))?;
+    let (code, stdout, stderr) = helper_call(machine, &format!("run-log {} {offset}", run.id), "", Duration::from_secs(30))?;
     let reply = stdout.lines().last().and_then(|line| serde_json::from_str::<serde_json::Value>(line).ok());
-    let text = reply.as_ref().and_then(|r| r.get("text")).and_then(serde_json::Value::as_str).ok_or_else(|| remote::reason(&stderr, code))?;
-    Ok(crate::runs::log_entries(text))
+    reply.as_ref().and_then(|r| r.get("text")).and_then(serde_json::Value::as_str).map(str::to_owned).ok_or_else(|| remote::reason(&stderr, code))
+}
+
+/// A run's log there as text, for the phone's «Журнал».
+pub(crate) fn run_log_text(app: &AppHandle, machine_id: &str, run_id: &str) -> Result<String, String> {
+    let machine = machine(app, machine_id).ok_or("unknown computer")?;
+    let run = app.state::<Remote>().runs(machine_id).into_iter().find(|r| r.id == run_id).ok_or("unknown run")?;
+    log_text(&machine, &run)
 }
 
 /// The project here a run's branch can come back to: the one of the same name, when the run is over and its branch

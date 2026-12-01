@@ -119,6 +119,89 @@ pub fn run(run: &Run, computer: &str, cost: Option<f64>) -> Out {
     ])
 }
 
+/// Another computer's background task, as its helper reports it.
+pub fn remote_run(run: &crate::remote::RemoteRun, computer: &str, now: DateTime<Utc>) -> Out {
+    use crate::remote::RunState as Remote;
+    let state = match run.state {
+        Remote::Running => "running",
+        Remote::Succeeded => "succeeded",
+        Remote::Failed => "failed",
+        Remote::Stopped => "stopped",
+    };
+    let at = |seconds: f64| Out::Integer(seconds.floor() as i64);
+    Out::object(vec![
+        ("id", Out::str(&run.id)),
+        ("computer", Out::str(computer)),
+        ("agent", Out::str("claude")),
+        ("project", Out::str(prefix(&run.project(), 128))),
+        ("title", Out::Null),
+        ("task", Out::str(cut(run.task.as_deref().unwrap_or(""), 200))),
+        ("state", Out::str(state)),
+        ("paused_by_limit", Out::Bool(false)),
+        ("started_at", run.started.or(run.finished).map(at).unwrap_or_else(|| seconds(now))),
+        ("finished_at", run.finished.map(at).unwrap_or(Out::Null)),
+        ("summary", optional(run.summary.as_deref().map(|s| cut(s, 200)))),
+        ("branch", optional(if run.tidied { None } else { run.branch.as_deref().map(|b| prefix(b, 200)) })),
+        ("branch_pending", Out::Bool(run.pending && !run.tidied)),
+        ("pr", Out::Null),
+        ("tokens", Out::Null),
+        ("cost_usd", run.cost.map(|c| Out::Number((c.max(0.0) * 100.0).round() / 100.0)).unwrap_or(Out::Null)),
+    ])
+}
+
+/// `economics`: the last 30 days of Claude Code tokens (priced with the Anthropic API price from Settings, as the
+/// limits' history does; without one, no days) and the 20 models cheapest for the task, released in the last year, as
+/// «Экономика AI» shows them. `size`: `question`, `task` or `feature`.
+pub fn economics(size: &str, days: &[crate::token_usage::UsageDay], price: Option<(f64, f64)>, models: &[crate::economics::ModelPrice], speeds: &std::collections::HashMap<String, crate::economics::ModelSpeed>, read_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> Out {
+    use crate::economics::{rows, TaskSize, TaskTokens};
+    let task_size = match size {
+        "question" => TaskSize::Question,
+        "feature" => TaskSize::Large,
+        _ => TaskSize::Task,
+    };
+    let mut recent = crate::token_usage::recent(days, 30, now);
+    recent.sort_by(|a, b| a.day.cmp(&b.day));
+    let day_items = price
+        .map(|price| {
+            recent
+                .iter()
+                .map(|day| {
+                    Out::object(vec![
+                        ("day", Out::str(&day.day)),
+                        ("model", Out::str("claude-code")),
+                        ("tokens", Out::Integer(day.tokens() as i64)),
+                        ("cost_usd", Out::Number((day.cost(price) * 100.0).round() / 100.0)),
+                    ])
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let since = (now - chrono::Duration::days(365)).format("%Y-%m-%d").to_string();
+    let mut found = rows(models, task_size, &TaskTokens::of(&recent), None, "", Some(&since), speeds);
+    found.sort_by(|a, b| a.task_cost.total_cmp(&b.task_cost));
+    let model_items = found
+        .iter()
+        .take(20)
+        .map(|row| {
+            Out::object(vec![
+                ("id", Out::str(prefix(&row.price.id(), 200))),
+                ("name", Out::str(prefix(&row.price.name, 128))),
+                ("provider", Out::str(prefix(&row.price.provider, 64))),
+                // A question costs fractions of a cent, a month hundreds of dollars.
+                ("task_cost_usd", Out::Number((row.task_cost.max(0.0) * 100_000.0).round() / 100_000.0)),
+                ("month_cost_usd", Out::Number((row.month_cost.max(0.0) * 100.0).round() / 100.0)),
+                ("task_seconds", row.task_seconds.filter(|s| s.is_finite()).map(|s| Out::Number(s.round())).unwrap_or(Out::Null)),
+            ])
+        })
+        .collect();
+    Out::object(vec![
+        ("size", Out::str(size)),
+        ("days", Out::Array(day_items)),
+        ("models", Out::Array(model_items)),
+        ("read_at", read_at.map(seconds).unwrap_or(Out::Null)),
+    ])
+}
+
 pub struct Limit<'a> {
     pub id: &'a str,
     pub service: &'a str,
@@ -322,6 +405,57 @@ mod tests {
         assert_eq!(agent(None), "claude");
         assert_eq!(agent(Some("codex")), "codex");
         assert_eq!(agent(Some("antigravity")), "other");
+    }
+
+    fn remote(state: crate::remote::RunState, tidied: bool) -> crate::remote::RemoteRun {
+        crate::remote::RemoteRun {
+            id: "11111111-2222-4333-8444-555555555555".into(),
+            folder: "/Users/o/Projects/Cantero".into(),
+            branch: Some("cb/fix-header".into()),
+            started: Some(1_764_420_000.4),
+            finished: Some(1_764_420_600.0),
+            state,
+            summary: Some("Готово
+два".into()),
+            cost: Some(0.4567),
+            log_size: 10,
+            task: Some("Почини шапку".into()),
+            tidied,
+            pending: true,
+            expires: None,
+            workdir: None,
+        }
+    }
+
+    #[test]
+    fn other_computers_runs_are_written_as_the_mac_writes_them() {
+        let now = DateTime::from_timestamp(1_764_421_000, 0).unwrap();
+        let run = remote_run(&remote(crate::remote::RunState::Succeeded, false), "m1", now).text();
+        assert_eq!(
+            run,
+            r#"{"id":"11111111-2222-4333-8444-555555555555","computer":"m1","agent":"claude","project":"Cantero","title":null,"task":"Почини шапку","state":"succeeded","paused_by_limit":false,"started_at":1764420000,"finished_at":1764420600,"summary":"Готово два","branch":"cb/fix-header","branch_pending":true,"pr":null,"tokens":null,"cost_usd":0.46}"#
+        );
+        let tidied = remote_run(&remote(crate::remote::RunState::Stopped, true), "m1", now).text();
+        assert!(tidied.contains(r#""branch":null,"branch_pending":false"#), "{tidied}");
+    }
+
+    fn model(name: &str, input: f64, released: &str) -> crate::economics::ModelPrice {
+        serde_json::from_value(serde_json::json!({"provider": "openai", "model": name, "name": name, "input": input, "output": input * 4.0, "released": released})).unwrap()
+    }
+
+    #[test]
+    fn economics_lists_the_cheapest_recent_models_and_prices_days_only_with_a_price() {
+        let now = DateTime::from_timestamp(1_764_421_000, 0).unwrap();
+        let mut models: Vec<_> = (0..25).map(|i| model(&format!("m{i:02}"), 10.0 - i as f64 * 0.1, "2026-06-01")).collect();
+        models.push(model("old-cheap", 0.01, "2020-01-01"));
+        let day = crate::token_usage::UsageDay { day: "2025-11-28".into(), input: 1_000_000, output: 100_000, ..Default::default() };
+        let speeds = Default::default();
+        let without = economics("question", std::slice::from_ref(&day), None, &models, &speeds, None, now).text();
+        assert!(without.starts_with(r#"{"size":"question","days":[],"models":[{"id":"openai/m24""#), "{without}");
+        assert!(!without.contains("old-cheap") && without.matches(r#""provider":"openai""#).count() == 20);
+        let priced = economics("feature", &[day], Some((3.0, 15.0)), &models, &speeds, Some(now), now).text();
+        assert!(priced.contains(r#"{"day":"2025-11-28","model":"claude-code","tokens":1100000,"cost_usd":4.5}"#), "{priced}");
+        assert!(priced.ends_with(r#""read_at":1764421000}"#));
     }
 
     #[test]
