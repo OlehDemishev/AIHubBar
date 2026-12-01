@@ -23,6 +23,9 @@ struct PhonesSection: View {
                             Text("Привязан \(Date(timeIntervalSince1970: TimeInterval(phone.paired)).formatted(date: .abbreviated, time: .shortened))")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
+                            if let note = phones.relayNote(for: phone.pairing) {
+                                Text(verbatim: note).font(.callout).foregroundStyle(.orange)
+                            }
                         }
                         Spacer()
                         Button("Отвязать…") { unpairing = phone }
@@ -85,7 +88,9 @@ struct PhonePairingSheet: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(.white))
                         .accessibilityLabel(String(localized: "QR-код для телефона"))
                 }
-                Text("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети.")
+                Text(phones.usesRelay
+                     ? String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.")
+                     : String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети."))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Код действует до \(expires.formatted(date: .omitted, time: .shortened)).")

@@ -1,9 +1,22 @@
 import Foundation
 
-/// One connection the hub talks over: a LAN WebSocket now, the relay's later. Text messages only.
+/// One connection the hub talks over: a LAN WebSocket or a pairing's socket on the relay. Text messages only.
 protocol MobileConnection: AnyObject, Sendable {
     func send(_ text: String)
     func close(code: UInt16, reason: String)
+    /// A pairing's socket on the relay (`MobileRelayLine`), not one on the LAN.
+    var isRelay: Bool { get }
+}
+
+extension MobileConnection {
+    var isRelay: Bool { false }
+}
+
+/// A pairing request that came through the relay's mailbox (README «Pairing through the relay»): there is no socket to
+/// answer on. `pair.accept` goes on the pairing's relay socket after the press; a refusal goes nowhere.
+final class MobileMailbox: MobileConnection {
+    func send(_ text: String) {}
+    func close(code: UInt16, reason: String) {}
 }
 
 extension Mobile {
@@ -45,6 +58,8 @@ extension Mobile {
         /// A second request for one code: «Кто-то ещё пытается привязаться — сделайте новый код».
         case conflict
         case paired(PairingRecord)
+        /// After the press, the pairing could not be made: through the relay only, and the relay refused or was away.
+        case failed(RelayRegistration)
         case unpaired(String)
         /// Pairings dropped because their file could not be trusted.
         case lost([String])
@@ -67,7 +82,7 @@ extension Mobile {
 /// requests and the press, frames opened through each pairing's window, `hello`, `sync`, commands checked for time,
 /// rate and shape before the handler sees them, `unpair`.
 actor MobileHub {
-    private let identity: Mobile.HubIdentity
+    private var identity: Mobile.HubIdentity
     private let store: Mobile.PairingStore
     private let handler: any Mobile.HubHandler
     private var info: Mobile.HubInfo
@@ -79,12 +94,18 @@ actor MobileHub {
     private var code: Mobile.OpenCode?
     private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
     private var commandTimes: [String: [Int64]] = [:]
+    private var relay: (any MobileRelayRoute)?
+    /// How long «Привязать» on the LAN waits for the relay before `pair.accept` (README «Relay»: an unreachable relay
+    /// doesn't hold the LAN up; the registration goes on in the background).
+    private let relayWait: Duration
 
     init(
         identity: Mobile.HubIdentity, store: Mobile.PairingStore, handler: any Mobile.HubHandler, info: Mobile.HubInfo,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
+        relayWait: Duration = .seconds(3),
         events: @escaping @Sendable (Mobile.HubEvent) -> Void = { _ in }
     ) {
+        self.relayWait = relayWait
         self.identity = identity
         self.store = store
         self.handler = handler
@@ -114,6 +135,32 @@ actor MobileHub {
         self.info = info
     }
 
+    /// The relay to use from now on (nil: the LAN only); every kept pairing gets its socket there.
+    func attach(relay: (any MobileRelayRoute)?) {
+        self.relay = relay
+        guard let relay else { return }
+        for target in sessions.values.compactMap({ Mobile.RelayTarget($0.record) }) {
+            Task { _ = await relay.connect(target) }
+        }
+    }
+
+    /// The relay took a new device id for this Mac (its id was taken there): every new code carries it.
+    func setDevice(_ device: String) {
+        identity = Mobile.HubIdentity(device: device, computer: identity.computer, keys: identity.keys)
+    }
+
+    /// The open code's rendezvous mailbox, read while the code is open — also while a request waits for the press, so
+    /// a second one there is a `conflict` as on the LAN.
+    var openRendezvous: String? {
+        guard let code, !code.dead else { return nil }
+        return code.expires >= now() ? code.rendezvous : nil
+    }
+
+    /// A pairing request read from the relay's mailbox.
+    func mailboxRequest(_ sealed: String) {
+        pairRequest(sealed, from: MobileMailbox())
+    }
+
     // MARK: Pairing
 
     /// A new code (any earlier one and its waiting request are dropped); returns what the QR code says.
@@ -130,8 +177,10 @@ actor MobileHub {
         code = nil
     }
 
-    /// The person's answer to the waiting request: «Привязать» or not.
-    func decide(_ accept: Bool) {
+    /// The person's answer to the waiting request: «Привязать» or not. After «Привязать» the pairing is registered on
+    /// the relay before `pair.accept` goes out on any route (README «Relay»): on the LAN the hub answers even when the
+    /// relay is away (and registers it in the background); a request from the mailbox needs the relay.
+    func decide(_ accept: Bool) async {
         guard let waiting = pending, let open = code else { return }
         pending = nil
         events(.pending(nil))
@@ -146,7 +195,8 @@ actor MobileHub {
             phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
                          model: request.model, app: request.app),
             phoneKey: Libsodium.base64URL(request.phoneKey), tx: Libsodium.base64URL(keys.tx),
-            rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow())
+            rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow(),
+            relay: open.relayID(for: request))
         do {
             try store.save(record)
         } catch {
@@ -157,12 +207,35 @@ actor MobileHub {
         guard let session = Mobile.PairingSession(record: record, store: store) else { return }
         sessions[record.pairing] = session
         code = nil
-        bound[ObjectIdentifier(waiting.connection)] = (waiting.connection, record.pairing)
+        let viaMailbox = waiting.connection is MobileMailbox
+        var line = waiting.connection
+        if let relay, let target = Mobile.RelayTarget(record) {
+            // Through the mailbox the relay is the only route, so its answer is waited for; on the LAN only briefly.
+            let registered = viaMailbox ? await relay.register(target)
+                : await Mobile.first(within: relayWait, otherwise: .unreachable) { await relay.register(target) }
+            if viaMailbox {
+                guard registered == .registered, let opened = await relay.connect(target) else {
+                    AppLog.info("Mobile: pairing with \(request.name) through the relay failed: \(registered)")
+                    forget(record.pairing, quietly: true)
+                    events(.failed(registered == .registered ? .unreachable : registered))
+                    return
+                }
+                line = opened
+            } else if registered != .taken, registered != .full {
+                Task { _ = await relay.connect(target) }
+            }
+        } else if viaMailbox {
+            forget(record.pairing, quietly: true)
+            events(.failed(.unreachable))
+            return
+        }
+        guard sessions[record.pairing] != nil else { return } // unpaired while the relay answered
+        bound[ObjectIdentifier(line)] = (line, record.pairing)
         let accept = Mobile.pairAccept(
             hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
             request: request.hash, at: now())
-        send(accept, to: record.pairing, on: [waiting.connection])
-        AppLog.info("Mobile: paired with \(request.name)")
+        send(accept, to: record.pairing, on: [line])
+        AppLog.info("Mobile: paired with \(request.name)\(viaMailbox ? " through the relay" : "")")
         events(.paired(record))
     }
 
@@ -230,16 +303,27 @@ actor MobileHub {
         forget(pairing)
     }
 
-    private func forget(_ pairing: String) {
+    /// Everything of a pairing goes: here, and on the relay (which closes the phone's socket there with 4000).
+    private func forget(_ pairing: String, quietly: Bool = false) {
+        let target = sessions[pairing].flatMap { Mobile.RelayTarget($0.record) }
         for (key, entry) in bound where entry.pairing == pairing {
-            entry.connection.close(code: Mobile.CloseCode.unpaired.rawValue, reason: "unpaired")
+            if !entry.connection.isRelay {
+                entry.connection.close(code: Mobile.CloseCode.unpaired.rawValue, reason: "unpaired")
+            }
             bound[key] = nil
         }
         sessions[pairing] = nil
         commandTimes[pairing] = nil
         store.remove(pairing)
+        if let relay, let target {
+            // A moment for a sealed `unpair` just sent on the relay socket to leave before the relay drops the pairing.
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                await relay.disconnect(relay: target.relay)
+            }
+        }
         AppLog.info("Mobile: unpaired \(pairing.prefix(8))")
-        events(.unpaired(pairing))
+        if !quietly { events(.unpaired(pairing)) }
     }
 
     // MARK: Connections
@@ -356,6 +440,23 @@ actor MobileHub {
 
     // MARK: Sending
 
+    // MARK: Pushes
+
+    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing.
+    func push(_ body: Mobile.PushBody) async {
+        guard let relay else { return }
+        let onLAN = Set(bound.values.filter { !$0.connection.isRelay }.map(\.pairing))
+        let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) }
+            .compactMap { session in Mobile.RelayTarget(session.record).map { (session.keys, $0) } }
+        for (keys, target) in targets {
+            guard !(await relay.isPhoneOnline(relay: target.relay)),
+                  let message = Mobile.pushMessage(body, at: now()),
+                  let sealed = try? Mobile.sealPush(keys: keys, message: message) else { continue }
+            let collapse = Mobile.pushCollapse(keys: keys, kind: body.kind, subject: body.subject)
+            await relay.push(relay: target.relay, kind: body.kind, collapse: collapse, sealed: sealed)
+        }
+    }
+
     /// Whether any phone is connected now (patches are worth making).
     var hasConnections: Bool {
         !bound.isEmpty
@@ -386,6 +487,41 @@ actor MobileHub {
                 AppLog.error("Mobile: a frame's counter could not be written: \(error)")
                 return
             }
+        }
+    }
+}
+
+extension Mobile {
+    /// `work`'s answer if it comes within `within`, else `otherwise`; `work` goes on either way.
+    static func first<T: Sendable>(
+        within: Duration, otherwise: T, _ work: @escaping @Sendable () async -> T
+    ) async -> T {
+        let once = Once<T>()
+        return await withCheckedContinuation { continuation in
+            once.set(continuation)
+            Task { once.resume(await work()) }
+            Task {
+                try? await Task.sleep(for: within)
+                once.resume(otherwise)
+            }
+        }
+    }
+
+    /// Resumes a continuation once, whichever side comes first; later answers are dropped.
+    private final class Once<T: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<T, Never>?
+
+        func set(_ continuation: CheckedContinuation<T, Never>) {
+            lock.withLock { self.continuation = continuation }
+        }
+
+        func resume(_ value: T) {
+            let waiting: CheckedContinuation<T, Never>? = lock.withLock {
+                defer { continuation = nil }
+                return continuation
+            }
+            waiting?.resume(returning: value)
         }
     }
 }

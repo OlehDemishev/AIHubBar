@@ -24,6 +24,9 @@ extension Mobile {
         /// The next `q` the hub sends; on disk before a frame with it goes out (README «Frames»).
         var next: Int64
         var window: ReplayWindow
+        /// The pairing's address on the relay (`Mobile.relayID`), kept from the press on since the code's secret is
+        /// forgotten; nil for a pairing made before the relay client (LAN only, pair again for the relay).
+        var relay: String?
 
         var keys: SessionKeys? {
             guard let tx = Libsodium.fromBase64URL(tx), let rx = Libsodium.fromBase64URL(rx),
