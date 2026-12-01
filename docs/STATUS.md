@@ -33,6 +33,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-01 — one computer id for the phone, checked live with the Air (branch `chore/status-computer-id-live`)
+
+Done: nothing in the code; #795 checked live. A temporary test (not committed) built the real `MobileAppState` and `RemoteMachines` here with the Air as a worker: the Air's format 15 helper was replaced by format 16 on connect, the helper made `computer-id` there (`9178FDCF-…`, no `Mobile/hub.json` on the Air) and reported it; the phone's `computers` were this Mac (`via: self`) and the Air under that id (`via: worker`), not under its `RemoteMachine.id`; the Air's session carried the same id; `task.start` found the Air by the new id and by the old one (refused as `not_allowed` for codex, so nothing started) and answered `not_found` for an unknown id.
+Checked: the live test above against the real Air; `remoteComputerIDs` removed from the Debug defaults afterwards.
+Left: the Air's helper is format 16 now; the Air as a hub of its own taking `computer-id` is not seen live (its 0.15.1 has no such code; it comes with 0.16). An old Debug copy of another session (from the deleted `d-skills` worktree) still runs here and watches the Air.
+
 ## 2026-12-01 — Windows: the hub's side of the mobile protocol (branch `feat/desktop-mobile-protocol`)
 
 Done: the first of three steps that make a Windows (or Linux) computer a hub the phone controls, as the Mac's #753: `desktop/core/src/mobile/` — `sodium` (libsodium's constructions in pure Rust: `x25519-dalek`, `chacha20poly1305`, `crypto_box` with `seal`, `blake2b_simd`, `base64`, pinned), `encoding` (hex, name limits, JSON in as JavaScript reads it, JSON out as `JSON.stringify` writes it), `frame` (padding buckets, sealing with the counter, opening, the 256-counter replay window, `FrameReceiver` writing the window before handing on), `pairing` (the QR URL, rendezvous, proof, SAS, pairing and relay ids, `pair.request`, one request per code, `crypto_kx` session keys mixed with the code's secret), `messages` (the envelope, every body the phone sends checked, command freshness, `pair.accept` / `pair.reject` / error replies), `store` (a file per pairing in `%LOCALAPPDATA%\ClaudePult\Mobile\Pairings`, flushed and renamed, held to `MachineGuid`; `PairingSession`). Not wired to anything yet. DECISIONS.md «Mobile protocol on Windows and Linux».
