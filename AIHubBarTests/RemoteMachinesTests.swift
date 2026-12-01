@@ -281,6 +281,26 @@ struct RemoteScriptTests {
         #expect(snapshot.requests.map(\.id) == ["open"])
     }
 
+    @Test func snapshotReportsThisComputersOwnID() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install()
+        func reported() async throws -> String? {
+            let result = try await h.python([RemoteScript.helperPath, "snapshot"])
+            return try #require(RemoteSnapshot.parse(line: Data(result.stdoutText.utf8))).computer
+        }
+        // No AI Hub Bar there: an id the helper makes once and keeps in `computer-id`, the same on every run.
+        let kept = try #require(try await reported())
+        #expect(try String(contentsOf: h.root.appending(path: "computer-id"), encoding: .utf8)
+            .trimmingCharacters(in: .whitespacesAndNewlines) == kept)
+        #expect(try await reported() == kept)
+        // Its own AI Hub Bar's hub id wins: the computer is the same one the phone sees when paired with it.
+        let hub = "6F1C1B8E-2D4A-4C1E-9B7A-0E5D3C2B1A90"
+        try FileManager.default.createDirectory(at: h.root.appending(path: "Mobile"), withIntermediateDirectories: true)
+        try Data(#"{"device":"0011223344556677","computer":"\#(hub)"}"#.utf8).write(to: h.root.appending(path: "Mobile/hub.json"))
+        #expect(try await reported() == hub)
+    }
+
     @Test func decideWritesTheAnswerTheHookWaitsFor() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.home) }
