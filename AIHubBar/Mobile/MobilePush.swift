@@ -20,6 +20,25 @@ extension Mobile {
         }
     }
 
+    /// A pairing's `push.prefs` (SPEC-mobile «Phone → hub»: as the Telegram bot's events and quiet hours). A kind the
+    /// phone did not name is pushed. Quiet hours (`from` up to `to`, the Mac's local hours, across midnight when `from`
+    /// is later) hold back everything but `approval`: a request lives five minutes and waits for an answer, as Telegram's
+    /// requests still come in its quiet hours. Held back means dropped, not sent in the morning.
+    struct PushPrefs: Codable, Sendable, Equatable {
+        var events: [String: Bool]
+        var quiet: Quiet?
+
+        func allows(_ kind: PushBody.Kind, at date: Date, calendar: Calendar = .current) -> Bool {
+            guard events[kind.rawValue] ?? true else { return false }
+            guard kind != .approval, let quiet else { return true }
+            let hour = Int64(calendar.component(.hour, from: date))
+            let inside = quiet.from <= quiet.to
+                ? (quiet.from..<quiet.to).contains(hour)
+                : hour >= quiet.from || hour < quiet.to
+            return !inside
+        }
+    }
+
     /// The body of a `push` message (schema `body:push`).
     struct PushBody: Sendable, Equatable {
         enum Kind: String, Sendable, CaseIterable {

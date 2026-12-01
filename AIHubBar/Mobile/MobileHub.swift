@@ -404,6 +404,19 @@ actor MobileHub {
                  to: pairing, on: [connection])
         case .unpair:
             forget(pairing)
+        case let .pushPrefs(events, quiet):
+            // Kept with the pairing here, since the hub is the one that pushes.
+            let ok: Bool
+            do {
+                try sessions[pairing]?.setPush(Mobile.PushPrefs(events: events, quiet: quiet))
+                ok = sessions[pairing] != nil
+            } catch {
+                AppLog.error("Mobile: push settings could not be written: \(error)")
+                ok = false
+            }
+            send(Mobile.message(Mobile.MessageType.reply.rawValue, body: Mobile.reply(ok: ok, error: ok ? nil : "failed"),
+                                re: message.id, at: now()),
+                 to: pairing, on: [connection])
         default:
             guard let record = sessions[pairing]?.record,
                   let answer = await handler.answer(command, to: message, from: record) else { return }
@@ -442,11 +455,14 @@ actor MobileHub {
 
     // MARK: Pushes
 
-    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing.
+    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing,
+    /// unless that phone's `push.prefs` switched the kind off or it is in its quiet hours.
     func push(_ body: Mobile.PushBody) async {
         guard let relay else { return }
         let onLAN = Set(bound.values.filter { !$0.connection.isRelay }.map(\.pairing))
+        let date = Date(timeIntervalSince1970: TimeInterval(now()))
         let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) }
+            .filter { $0.record.push?.allows(body.kind, at: date) ?? true }
             .compactMap { session in Mobile.RelayTarget(session.record).map { (session.keys, $0) } }
         for (keys, target) in targets {
             guard !(await relay.isPhoneOnline(relay: target.relay)),
