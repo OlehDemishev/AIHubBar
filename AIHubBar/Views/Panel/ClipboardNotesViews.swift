@@ -46,9 +46,15 @@ struct ClipboardView: View {
                     Text("Пока пусто: скопируйте что-нибудь. Пароли из менеджеров паролей не запоминаются.")
                         .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    TextField("Поиск", text: $query)
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.small)
+                    // Design D: a quiet field on the row colour instead of a bordered box.
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Поиск", text: $query).textFieldStyle(.plain)
+                    }
+                    .scaledFont(.caption)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.06)))
                     ForEach(shown) { item in row(item) }
                     if shown.isEmpty {
                         Text("Ничего не найдено").scaledFont(.caption).foregroundStyle(.secondary)
@@ -63,7 +69,7 @@ struct ClipboardView: View {
     private func row(_ item: ClipItem) -> some View {
         HStack(spacing: 6) {
             Image(systemName: item.kind == .files ? "doc" : (item.pinned ? "pin.fill" : "doc.on.clipboard"))
-                .foregroundStyle(item.pinned ? Color.orange : .secondary)
+                .foregroundStyle(item.pinned ? Design.State.waiting.tint.color : .secondary)
                 .frame(width: 14)
                 .help(item.pinned ? String(localized: "Закреплено") : item.kind == .files ? String(localized: "Скопированные файлы") : String(localized: "Скопированный текст"))
             Button {
@@ -82,7 +88,7 @@ struct ClipboardView: View {
             .buttonStyle(.plain)
             .help(String(localized: "Скопировать") + (item.sourceApp.map { " · \($0)" } ?? ""))
             if copied == item.id {
-                Text("скопировано").foregroundStyle(.green)
+                Text("скопировано").foregroundStyle(Design.State.done.tint.color)
             } else {
                 Text(RelativeTime.ago(item.date, now: .now)).foregroundStyle(.secondary)
             }
@@ -136,7 +142,7 @@ struct NotesView: View {
                 if let error = notes.lastError {
                     Label("Не сохранено: \(error)", systemImage: "exclamationmark.triangle")
                         .scaledFont(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Design.State.waiting.tint.color)
                 }
                 if confirmingTrash, let name = notes.selected {
                     HStack(spacing: 6) {

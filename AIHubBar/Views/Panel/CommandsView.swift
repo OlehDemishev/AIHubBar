@@ -46,7 +46,7 @@ struct CommandsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } icon: {
                         Image(systemName: result.isError ? "exclamationmark.triangle.fill" : "checkmark.circle")
-                            .foregroundStyle(result.isError ? .red : .green)
+                            .foregroundStyle(result.isError ? Design.State.error.tint.color : Design.State.done.tint.color)
                     }
                     Spacer(minLength: 4)
                     Button { commands.dismissResult(of: command) } label: {
@@ -73,7 +73,7 @@ struct CommandsView: View {
             let low = bytes < CommandStore.lowDiskBytes
             Label("Свободно \(CommandStore.diskText(bytes))", systemImage: low ? "exclamationmark.triangle.fill" : "internaldrive")
                 .scaledFont(.caption, weight: low ? .semibold : .regular)
-                .foregroundStyle(low ? .orange : .secondary)
+                .foregroundStyle(low ? Design.State.waiting.tint.color : .secondary)
                 .help(low ? String(localized: "Меньше 20 ГБ — стоит запустить очистку") : String(localized: "Свободное место на диске"))
         }
     }
@@ -103,7 +103,7 @@ struct CommandsView: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .tint(command == .cleanupRun ? .red : nil)
+        .tint(command == .cleanupRun ? Design.State.error.tint.color : nil)
         .disabled(isRunning)
         .help(command.help)
     }
@@ -119,13 +119,13 @@ struct CommandsView: View {
                     confirmCleanup = false
                     commands.run(.cleanupRun)
                 }
-                .tint(.red)
+                .tint(Design.State.error.tint.color)
                 .buttonStyle(.borderedProminent)
             }
             .controlSize(.small)
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.red.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 6).fill(Design.State.error.tint.color.opacity(0.08)))
     }
 
     private func showCleanupOutput() {

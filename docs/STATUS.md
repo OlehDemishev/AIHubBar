@@ -33,6 +33,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-01 — 1.0 design D: the panel's small blocks (branch `feat/d-small-blocks`)
+
+Done: the panel's other blocks — «Ближайшее», «История буфера», «Заметки», «Быстрые команды», «Быстрые переключатели», «Не спать», «Ресурсы Mac», «Отчёты» — in D's colours: overdue, errors and the destructive buttons in D's error colour, warnings and the held «Не спать» in its waiting colour, done in its done colour, a switched-on quick toggle in D's action blue instead of the system accent. The clipboard's search a quiet field on the row colour with a magnifier instead of a bordered box. Their flat look and grey titles came with #803. No new texts.
+Checked: `scripts/check.sh` green; «Panel debug» dark, scrolled to the end (sessions, «Скиллы», «Отчёты», «Ресурсы Mac», «Не спать»); Debug defaults restored.
+Left: «Ближайшее», the clipboard, notes and quick commands are not in this profile and were not seen live.
+
 ## 2026-12-01 — 1.0 design D: the stand-alone windows (branch `feat/d-windows`)
 
 Done: the windows of their own in D: «История расхода», «Версии», «Справка», «Календарь», «Сравнение», the run logs (this Mac and another computer), «Claude и Codex: сравнение», «Помощник», «Claude Code: инструкции и MCP», «Очистка сборок», «Остров у чёлки», the widget's «Лимиты» and the search window ⌃⌥C. `designWindow()`: the section's ground with its light from the top, lists, forms and text views without their system backgrounds, group boxes as D cards (a small grey title over a card with a hairline edge, `DesignGroupBoxStyle`). The lists of «Версии» and of the instruction files on the sidebar colour. The search window: the field is the top bar (14 pt, 52 pt tall, no pill), the results a dense list under a hairline, 560 pt wide with the scale. «Лимиты» from the widget: the panel's flat block. No new texts.
