@@ -18,7 +18,7 @@ struct DemoData {
     /// The release this data was last brought up to date for; the same value as `WhatsNew.version`, and a test keeps
     /// the two equal. A release with news changes `WhatsNew.version`, the test fails, and whoever makes the release
     /// adds what the new version should show here (docs/RELEASE.md → «Demo») before raising this.
-    static let version = "0.15"
+    static let version = "0.16"
 
     /// Sample skills for the «Скиллы» block and section (0.14), written into the copy's own home: two safe ones, one to
     /// review, one dangerous. Harmless by design: every address is example.com and nothing here does real work.
@@ -40,6 +40,8 @@ struct DemoData {
     var sessions: [SessionStore.Item] = []
     var approvals: [String: ApprovalRequest] = [:]
     var runs: [BackgroundRun] = []
+    /// 0.16: background tasks on the other computer (`remoteMachine`), as its helper would report them.
+    var remoteRuns: [RemoteSnapshot.Run] = []
     var report: ProjectsReport?
     /// `~/.claude.json` of the copy's home: the name and plan in the panel's header. nil — no Claude on this Mac.
     var claudeIdentity: Data?
@@ -64,6 +66,7 @@ struct DemoData {
         data.hubLimits = hubLimits(scene: scene, now: now)
         data.addSessions(mainAgent: hasClaude ? .claudeCode : .codex, now: now)
         data.runs = runs(now: now)
+        data.addRemote(mainAgent: hasClaude ? .claudeCode : .codex, now: now)
         data.report = report(now: now)
         return data
     }
@@ -204,6 +207,49 @@ struct DemoData {
                 id: "demo-approval-1", sessionID: waiting.id, project: waiting.project, tool: "Bash",
                 summary: "npm run migrate -- --env staging", created: now.timeIntervalSince1970 - 20, pid: nil
             )
+        }
+    }
+
+    // MARK: - Another computer (0.16)
+
+    /// The other computer of the demo. Only shown: the copy never runs `ssh` (`SSHCommand.executable`), and
+    /// `RemoteMachines` is given its state instead of connecting.
+    static let remoteMachine = RemoteMachine(id: "demo-machine-1", name: "Mac Studio", host: "alex@mac-studio.example")
+    static let remoteProjects = [
+        RemoteSnapshot.Project(path: "/Users/alex/Projects/atlas-api", name: "atlas-api"),
+        RemoteSnapshot.Project(path: "/Users/alex/Projects/atlas-ml", name: "atlas-ml"),
+    ]
+
+    /// A session there in «На других компьютерах», and two background tasks: one working, one done with its branch
+    /// waiting to be fetched.
+    private mutating func addRemote(mainAgent: AgentKind, now: Date) {
+        func iso(_ secondsAgo: Double) -> String {
+            now.addingTimeInterval(-secondsAgo).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+        }
+        let folder = "/Users/alex/Projects/atlas-ml"
+        if var session = Self.session([
+            "session_id": "demo-remote-session-1", "cwd": folder, "project": "atlas-ml", "project_path": folder,
+            "state": "running", "agent": mainAgent.rawValue, "term_program": "Apple_Terminal",
+            "started_at": iso(47 * 60), "updated_at": iso(6), "prompt_at": iso(5 * 60),
+            "first_prompt": "Train the ranking model on the new data", "last_prompt": "Compare the new model with last week's",
+            "last_tool": "Bash", "last_target": "python evaluate.py --baseline last-week", "last_tool_at": iso(6),
+        ]) {
+            session.machine = SessionMachine(id: Self.remoteMachine.id, name: Self.remoteMachine.title, host: Self.remoteMachine.host)
+            sessions.append(SessionStore.Item(session: session, state: .running, context: 0.36, busy: true))
+        }
+        let since1970 = now.timeIntervalSince1970
+        let runs: [[String: Any]] = [
+            ["id": "demo-remote-run-1", "folder": "/Users/alex/Projects/atlas-api", "branch": "perf/slow-queries",
+             "started": since1970 - 9 * 60, "state": "running", "task": "Find the slow queries in the reports endpoint and fix them",
+             "log_size": 2_400],
+            ["id": "demo-remote-run-2", "folder": "/Users/alex/Projects/atlas-api", "branch": "docs/api-reference",
+             "started": since1970 - 52 * 60, "finished": since1970 - 31 * 60, "state": "succeeded",
+             "task": "Write the API reference for the public endpoints",
+             "summary": "Wrote docs/api.md for 14 endpoints with examples; nothing else changed.", "cost": 0.68,
+             "log_size": 18_000, "pending": true, "expires": since1970 + 7 * 86_400],
+        ]
+        remoteRuns = runs.compactMap { fields in
+            (try? JSONSerialization.data(withJSONObject: fields)).flatMap { try? JSONDecoder().decode(RemoteSnapshot.Run.self, from: $0) }
         }
     }
 

@@ -85,6 +85,8 @@ final class RemoteMachines {
     }
 
     func sync() {
+        // The demo copy shows its computer as given (`showDemo`) and never connects.
+        guard !DemoMode.isActive else { return }
         let wanted = isActive() ? settings.remoteMachines.filter { $0.isOn && RemoteMachine.isValidHost($0.host) } : []
         let approvals = settings.approvalsFromClaudePult
         for (id, _) in streams where !wanted.contains(where: { $0.id == id && Self.key($0, approvals) == started[id] }) {
@@ -102,7 +104,15 @@ final class RemoteMachines {
 
     private static func key(_ machine: RemoteMachine, _ approvals: Bool) -> String { "\(machine.host)|\(approvals)" }
 
+    /// The demo copy (`DemoMode`): a computer as if its helper had just reported, with no ssh and no notifications.
+    func showDemo(machineID id: String, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents, runs: [RemoteSnapshot.Run]) {
+        links[id] = .connected
+        places[id] = (projects, agents)
+        self.runs[id] = runs
+    }
+
     private func connect(_ machine: RemoteMachine, approvals: Bool) {
+        guard !DemoMode.isActive else { return }
         let id = machine.id
         if links[id] != .connected { links[id] = .connecting }
         started[id] = Self.key(machine, approvals)
