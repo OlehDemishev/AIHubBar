@@ -179,36 +179,42 @@ struct BlockTitle: View {
     var foldable = true
     @AppStorage(StorageKey.collapsedBlocks) private var collapsedRaw = ""
     @Environment(\.panelTextScale) private var scale
+    @Environment(\.panelGlass) private var glass
+    @State private var isHovered = false
 
     var body: some View {
         let collapsed = PanelBlock.collapsed(in: collapsedRaw).contains(block)
         Button {
             withAnimation(panelCalm ? nil : .snappy(duration: 0.2)) { collapsedRaw = PanelBlock.toggling(block, in: collapsedRaw) }
         } label: {
+            // Design D: a small grey title over the rows; the fold arrow after it, shown on hover and while folded.
             HStack(spacing: 4) {
+                Text(title)
+                    .scaledFont(size: 11.5, weight: .semibold)
                 Image(systemName: "chevron.right")
-                    .scaledFont(.caption2, weight: .semibold)
+                    .scaledFont(size: 8.5, weight: .bold)
                     .rotationEffect(.degrees(collapsed ? 0 : 90))
                     .flipsForRightToLeftLayoutDirection(true)
-                    .opacity(foldable ? 1 : 0)
-                Text(title)
-                    .scaledFont(.callout, weight: .semibold)
+                    .opacity(foldable && (collapsed || isHovered) ? 1 : 0)
             }
-            // Tall enough for whatever stands beside a title: folded cards come out the same height.
+            // Tall enough for whatever stands beside a title: folded blocks come out the same height.
             .frame(minHeight: max(20, 16 * scale))
-            // Grey disappears on glass over a bright window and on a dark card.
-            .foregroundStyle(Color.primary.opacity(0.85))
+            // Grey disappears on glass over a bright window: there the title stays near the text's colour.
+            .foregroundStyle(glass ? Color.primary.opacity(0.75) : Design.Base.secondary.color)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!foldable)
+        .onHover { isHovered = $0 }
         .help(collapsed ? String(localized: "Развернуть") : String(localized: "Свернуть"))
     }
 }
 
-/// The panel's blocks sit on rounded cards (design variant A, 2026-10-30) instead of between dividers.
-/// With the glass background they become glass tiles, like Control Center's.
+/// A notice in the panel (no notifications, no profile, «Что нового»…) sits on a soft rounded card.
+/// With the glass background it becomes a glass tile, like Control Center's.
+/// The blocks themselves lie flat on the panel under their titles (design D, 2026-12-01): `panelSection()`.
 private struct PanelCard: ViewModifier {
+    var flat = false
     @Environment(\.panelGlass) private var glass
 
     func body(content: Content) -> some View {
@@ -219,6 +225,10 @@ private struct PanelCard: ViewModifier {
                 // A tint of the window colour keeps text readable over whatever is behind the panel.
                 .glassEffect(.regular.tint(Color(nsColor: .windowBackgroundColor).opacity(0.45)), in: shape)
                 .padding(.horizontal, 8)
+        } else if flat {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 6)
         } else {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,6 +253,8 @@ private struct PanelGlassGroup: ViewModifier {
 
 extension View {
     func panelCard() -> some View { modifier(PanelCard()) }
+    /// A block of the panel: flat under its title, a glass tile on glass.
+    func panelSection() -> some View { modifier(PanelCard(flat: true)) }
     func panelGlassGroup() -> some View { modifier(PanelGlassGroup()) }
 }
 
