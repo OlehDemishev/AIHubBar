@@ -238,6 +238,46 @@ pub fn hub(free_bytes: Option<u64>, tasks_allowed: bool) -> Out {
     ])
 }
 
+/// One id per computer on the phone (SPEC-mobile «Computers»): another computer goes by the id its helper reports —
+/// its own AI Hub Bar's `computer`, or one the helper keeps — so a computer paired directly and the same one seen through
+/// this hub are one computer. One whose helper is older and reports none (or reports an id already taken here: this
+/// computer's own, another one's) stays under its id from Settings.
+#[derive(Debug, Default)]
+pub struct ComputerIds {
+    by_machine: Vec<(String, String)>,
+}
+
+impl ComputerIds {
+    /// `machines`: the other computers' ids from Settings; `reported`: (machine id, computer id) as their helpers last
+    /// said.
+    pub fn new(hub: &str, machines: &[String], reported: &std::collections::BTreeMap<String, String>) -> ComputerIds {
+        let mut taken = vec![hub.to_owned()];
+        let mut by_machine = Vec::new();
+        for machine in machines {
+            let others = machines.iter().any(|other| other != machine && Some(other) == reported.get(machine));
+            let id = reported.get(machine).filter(|id| !taken.contains(id) && !others).cloned().unwrap_or_else(|| machine.clone());
+            taken.push(id.clone());
+            by_machine.push((machine.clone(), id));
+        }
+        ComputerIds { by_machine }
+    }
+
+    /// The id the phone knows a computer by.
+    pub fn computer(&self, machine: &str) -> String {
+        self.by_machine.iter().find(|(m, _)| m == machine).map(|(_, id)| id.clone()).unwrap_or_else(|| machine.to_owned())
+    }
+
+    /// The computer (its id from Settings) a computer id from the phone points at; its Settings id too, from a phone
+    /// that still has the state from before its helper reported an id.
+    pub fn machine(&self, computer: &str) -> Option<String> {
+        self.by_machine
+            .iter()
+            .find(|(_, id)| id == computer)
+            .or_else(|| self.by_machine.iter().find(|(m, _)| m == computer))
+            .map(|(m, _)| m.clone())
+    }
+}
+
 // Patches
 
 fn collection<'a>(all: &'a [(&'static str, Collection)], name: &str) -> &'a [(String, Out)] {
@@ -456,6 +496,27 @@ mod tests {
         let priced = economics("feature", &[day], Some((3.0, 15.0)), &models, &speeds, Some(now), now).text();
         assert!(priced.contains(r#"{"day":"2025-11-28","model":"claude-code","tokens":1100000,"cost_usd":4.5}"#), "{priced}");
         assert!(priced.ends_with(r#""read_at":1764421000}"#));
+    }
+
+    #[test]
+    fn each_computer_has_one_id_on_the_phone() {
+        let machines: Vec<String> = ["m-air", "m-mini", "m-old", "m-dup"].map(String::from).to_vec();
+        let reported: std::collections::BTreeMap<String, String> = [
+            ("m-air", "AAAAAAAA-0000-4000-8000-000000000001"),
+            ("m-mini", "HUB"),
+            ("m-dup", "AAAAAAAA-0000-4000-8000-000000000001"),
+        ]
+        .into_iter()
+        .map(|(a, b)| (a.to_owned(), b.to_owned()))
+        .collect();
+        let ids = ComputerIds::new("HUB", &machines, &reported);
+        assert_eq!(ids.computer("m-air"), "AAAAAAAA-0000-4000-8000-000000000001");
+        assert_eq!(ids.computer("m-mini"), "m-mini", "this hub's own id is not taken");
+        assert_eq!(ids.computer("m-old"), "m-old", "an older helper reports none");
+        assert_eq!(ids.computer("m-dup"), "m-dup", "an id already taken stays with the first");
+        assert_eq!(ids.machine("AAAAAAAA-0000-4000-8000-000000000001").as_deref(), Some("m-air"));
+        assert_eq!(ids.machine("m-air").as_deref(), Some("m-air"), "the old id still reaches it");
+        assert_eq!(ids.machine("nobody"), None);
     }
 
     #[test]

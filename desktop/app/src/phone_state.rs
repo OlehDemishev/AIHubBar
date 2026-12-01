@@ -10,7 +10,7 @@ use chrono::{Duration, Utc};
 use claudepult_core::mobile::encoding::Out;
 use claudepult_core::mobile::hub::HubHandler;
 use claudepult_core::mobile::messages::{HubCommand, Message, MessageType, TaskStart};
-use claudepult_core::mobile::state::{self, Collection, Collections, Limit, Sent};
+use claudepult_core::mobile::state::{self, Collection, Collections, ComputerIds, Limit, Sent};
 use claudepult_core::remote::{Machine, RemoteRun, RunState as RemoteRunState};
 use claudepult_core::mobile::store::PairingRecord;
 use claudepult_core::runs::{EntryKind, RunState};
@@ -45,9 +45,17 @@ impl PhoneState {
         self.workers().into_iter().find_map(|machine| remote.runs(&machine.id).into_iter().find(|r| r.id == run_id).map(|run| (machine, run)))
     }
 
+    /// The phone's id for each other computer (`ComputerIds`).
+    fn ids(&self) -> ComputerIds {
+        let machines: Vec<String> = self.workers().into_iter().map(|m| m.id).collect();
+        let reported = self.app.state::<crate::AppState>().settings.lock().unwrap().remote_computer_ids.clone();
+        ComputerIds::new(&self.computer, &machines, &reported)
+    }
+
     fn collections(&self) -> Collections {
         let app = &self.app;
         let id = self.computer.as_str();
+        let ids = self.ids();
         let remote = app.state::<Remote>();
         let all_machines = crate::remote::machines(app);
         let workers = self.workers();
@@ -55,7 +63,7 @@ impl PhoneState {
         let shown = crate::sessions::shown();
         // (computer, request), this computer's first, oldest first.
         let mut requests: Vec<(String, claudepult_core::approvals::Request)> = crate::sessions::open_requests(&shown).into_values().map(|r| (id.to_owned(), r)).collect();
-        requests.extend(remote.open_requests(&workers));
+        requests.extend(remote.open_requests(&workers).into_iter().map(|(machine, r)| (ids.computer(&machine), r)));
         requests.sort_by(|a, b| a.1.created.total_cmp(&b.1.created));
         let runs = app.state::<Runs>().list();
         let running = runs.iter().filter(|r| r.is_running()).count();
@@ -98,10 +106,11 @@ impl PhoneState {
             let snapshot = remote.snapshot(&machine.id);
             let agents = snapshot.as_ref().map(|s| s.agents.clone());
             let running = remote.runs(&machine.id).iter().filter(|r| r.state == RemoteRunState::Running).count();
+            let key = ids.computer(&machine.id);
             computers.push((
-                machine.id.clone(),
+                key.clone(),
                 Out::object(vec![
-                    ("id", Out::str(&machine.id)),
+                    ("id", Out::str(&key)),
                     ("name", Out::str(machine.title().chars().take(128).collect::<String>())),
                     // The panel's colour for it, after this computer's 0.
                     ("color", Out::Integer(crate::remote::color_index(machine, place) as i64 + 1)),
@@ -132,7 +141,7 @@ impl PhoneState {
                 (session.id.clone(), state::session(session, *s, context, id))
             })
             .collect();
-        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &machine.id))));
+        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id)))));
         let agent_of = |session_id: &str| {
             let local = shown.iter().find(|(s, _)| s.id == session_id).map(|(s, _)| s.agent.clone());
             let there = || remote_shown.iter().find(|(_, s, _, _)| s.id == session_id).map(|(_, s, _, _)| s.agent.clone());
@@ -155,7 +164,7 @@ impl PhoneState {
                 let last = run.finished.or(run.started).unwrap_or(now.timestamp() as f64);
                 if run.state == RemoteRunState::Running || last > since.timestamp() as f64 {
                     let started = run.started.unwrap_or(now.timestamp() as f64) as i64;
-                    run_items.push((started, run.id.clone(), state::remote_run(&run, &machine.id, now)));
+                    run_items.push((started, run.id.clone(), state::remote_run(&run, &ids.computer(&machine.id), now)));
                 }
             }
         }
@@ -245,7 +254,8 @@ impl PhoneState {
     fn start_remotely(&self, task: &TaskStart, from: &str) -> Out {
         use claudepult_core::mobile::messages::Agent;
         let remote = self.app.state::<Remote>();
-        let Some(machine) = self.workers().into_iter().find(|m| m.id == task.computer) else {
+        let machine_id = self.ids().machine(&task.computer);
+        let Some(machine) = self.workers().into_iter().find(|m| Some(&m.id) == machine_id.as_ref()) else {
             return state::reply(false, Some("not_found"), None, None);
         };
         let Some(project) = remote.snapshot(&machine.id).and_then(|s| s.projects.into_iter().find(|p| state::project_key(&p.path) == task.project)) else {
