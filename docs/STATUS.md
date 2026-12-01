@@ -33,6 +33,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-01 — one computer id for the phone, checked live with the Air (branch `chore/status-computer-id-live`)
+
+Done: nothing in the code; #795 checked live. A temporary test (not committed) built the real `MobileAppState` and `RemoteMachines` here with the Air as a worker: the Air's format 15 helper was replaced by format 16 on connect, the helper made `computer-id` there (`9178FDCF-…`, no `Mobile/hub.json` on the Air) and reported it; the phone's `computers` were this Mac (`via: self`) and the Air under that id (`via: worker`), not under its `RemoteMachine.id`; the Air's session carried the same id; `task.start` found the Air by the new id and by the old one (refused as `not_allowed` for codex, so nothing started) and answered `not_found` for an unknown id.
+Checked: the live test above against the real Air; `remoteComputerIDs` removed from the Debug defaults afterwards.
+Left: the Air's helper is format 16 now; the Air as a hub of its own taking `computer-id` is not seen live (its 0.15.1 has no such code; it comes with 0.16). An old Debug copy of another session (from the deleted `d-skills` worktree) still runs here and watches the Air.
+
 ## 2026-12-01 — Windows: computers found in the network, «В сети есть …» (branch `feat/desktop-ssh-discovery`)
 
 Done: the last piece of Mac 0.15 for Windows, the SSH wizard's Bonjour list and `NewComputerHint`. `core::discovery`: on Windows the system's own mDNS (`DnsServiceBrowse` for `_ssh._tcp.local`, so the DNS Client service listens and the firewall asks nothing); the host comes from the SRV record a Mac sends with its answer (`DnsServiceResolve` never answered for a Mac in a live try); on Linux `avahi-browse -rpt`. `~/.ssh/config`'s hosts, the added computers left out by address or name (`unknown`). Settings → «Сессии на других компьютерах»: «В этой сети» under the rows — a four-second look on open, «Обновить», «Добавить» per computer (its announced name and address; the host field gets the cursor in front for «user@» and the hint about the user there), `~/.ssh/config`'s hosts, else «На том Mac включите «Удалённый вход»…». The hint: 90 s after the start, at most once a day and only with a computer added, a 20-s look; a computer none of the added ones is named once, ever, in a notification «В сети есть «…»» (settings `new_computer_hint_at`, `new_computer_hint_shown`). All texts the Mac's, no new ones.
