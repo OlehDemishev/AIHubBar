@@ -15,14 +15,14 @@
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, the limits as dense lines and search in D; next — the stand-alone windows, then the phone (Air)
-- mobile protocol, the hub's next pieces (Swift, `AIHubBar/Mobile/`): the relay URL into Settings (or built in) once the relay is deployed; a `stuck` push; after 429 (64 pairings on the relay) a pairing's relay socket stays off until the app restarts, even once other phones are unpaired; relay removals pending for an earlier relay URL stay in `relay-removals.json` (only the current URL's are retried)
+- mobile protocol, the hub's next pieces (Swift, `AIHubBar/Mobile/`): a `stuck` push; after 429 (64 pairings on the relay) a pairing's relay socket stays off until the app restarts, even once other phones are unpaired; relay removals pending for an earlier relay URL stay in `relay-removals.json` (only the current URL's are retried)
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
 - 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
-- mobile relay: deploy AIHubBar-mobile `relay/` (Cloudflare account, APNs key, Firebase project) — until then the Mac is LAN only; then its URL for the Mac (`defaults write com.demishev.claudepult mobileRelayURL https://…`, later built in)
+- mobile relay: deployed 2026-12-01 (https://aihubbar-relay.oleh-demishev.workers.dev), built into the Mac as the default; left for real pushes and Pro: the APNs key, a Firebase project (FCM), RevenueCat — as `wrangler secret put` on the relay (AIHubBar-mobile relay/README.md «At deploy»)
 - Telegram: the bot answers 401 (log 2026-11-27, 2026-11-29 05:20) — its token in AI Hub Bar's Settings needs a look; then `/run` can be tried
 - claude.ai/settings/claude-code: revoke the Air's tokens from the failed tries on 2026-11-29, keep the newest
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
@@ -32,6 +32,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-01 — Mobile: the deployed relay is the Mac's default (branch `feat/mobile-relay-default`)
+
+Done: AIHubBar-mobile's relay is deployed (its PR #18: `https://aihubbar-relay.oleh-demishev.workers.dev`, device registration limited per IP; PRs #12–#17 there merged on Oleh's word the same day). `Mobile.RelaySetting` takes it when `mobileRelayURL` is not set; a set value still wins, and an empty one means the LAN only.
+Checked: `scripts/check.sh` green (new expectations in `MobileRelayTests`: unset → the built-in relay, empty → none, a set one used). The relay itself: a device registered and its token checked with curl.
+Left: no pushes or Pro yet (no APNs / FCM / RevenueCat secrets on the relay); the real iPhone and the Xiaomi next, against a Debug build of main.
 
 ## 2026-12-01 — 1.0 design D: the panel's limits and search (branch `feat/d-panel-rest`)
 
