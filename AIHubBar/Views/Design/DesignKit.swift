@@ -306,3 +306,61 @@ extension View {
         shadow(color: on ? color.opacity(0.7) : .clear, radius: on ? 5 : 0)
     }
 }
+
+/// A row's state in the panel's dense lists (design D): a dot — glowing while it works — when nothing is asked of
+/// the person, a tile when something is (waiting, an error, stuck).
+struct StateMark: View {
+    let state: Design.State
+    /// A tile with this symbol instead of the dot: a background run, a paused one.
+    var symbol: String?
+    var size: CGFloat = 20
+    @Environment(\.panelTextScale) private var scale
+
+    var body: some View {
+        if let symbol {
+            GlassTile(symbol: symbol, top: state.tint.color.opacity(0.92), bottom: state.tint.color,
+                      glyph: state == .waiting || state == .done ? .black.opacity(0.78) : .white, size: size)
+        } else if [.waiting, .error, .stuck].contains(state) {
+            GlassTile.state(state, size: size)
+        } else {
+            Circle()
+                .fill(state.tint.color)
+                .frame(width: 7 * scale, height: 7 * scale)
+                .shadow(color: state == .running ? state.tint.color.opacity(0.7) : .clear, radius: 4)
+                .frame(width: size * scale, height: size * scale)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A project's tile in the panel (design D): a folder, indigo while all is well, the state's colour when not.
+struct ProjectTile: View {
+    let health: Health
+    var size: CGFloat = 20
+
+    var body: some View {
+        switch health {
+        case .green: GlassTile(symbol: "folder.fill", top: Self.indigo.top.color, bottom: Self.indigo.bottom.color, size: size)
+        case .yellow: GlassTile(symbol: "folder.fill", top: Design.State.waiting.tint.color.opacity(0.92), bottom: Design.State.waiting.tint.color,
+                                glyph: .black.opacity(0.78), size: size)
+        case .red: GlassTile(symbol: "exclamationmark", top: Design.State.error.tint.color.opacity(0.92), bottom: Design.State.error.tint.color, size: size)
+        case .unknown: GlassTile(symbol: "folder.fill", top: Design.State.ended.tint.color.opacity(0.92), bottom: Design.State.ended.tint.color, size: size)
+        }
+    }
+
+    /// The mock-up's project tile, #A3A0FF over #5E5CE6.
+    static let indigo = (top: Design.Pair(light: "#8A87F5", dark: "#A3A0FF"), bottom: Design.Pair(light: "#4B49D1", dark: "#5E5CE6"))
+}
+
+extension Session.State {
+    /// The design's state for a session's row.
+    var design: Design.State {
+        switch self {
+        case .running: .running
+        case .waiting: .waiting
+        case .done: .done
+        case .ended, .unknown: .ended
+        case .error: .error
+        }
+    }
+}
