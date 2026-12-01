@@ -16,6 +16,7 @@ pub mod clipboard;
 pub mod command;
 pub mod commands;
 pub mod crash;
+pub mod discovery;
 pub mod docx;
 pub mod economics;
 pub mod feedback;
