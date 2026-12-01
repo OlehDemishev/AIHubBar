@@ -178,8 +178,8 @@ private struct FolderProjectRow: View {
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: 7)
-                .fill(Color.primary.opacity(isExpanded && isChecked == nil ? 0.05 : isHovered ? 0.08 : 0))
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(isExpanded && isChecked == nil ? 0.05 : isHovered ? 0.075 : 0))
         )
         .animation(.easeOut(duration: 0.12), value: isHovered)
     }
@@ -197,7 +197,7 @@ private struct FolderProjectRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(project.name)
-                        .fontWeight(.medium)
+                        .fontWeight(.semibold)
                         .lineLimit(1)
                     Spacer(minLength: 6)
                     if let stage = project.card.stage {
