@@ -237,6 +237,9 @@ struct QuickSearchWindow: View {
     @FocusState private var focused: Bool
     /// A saved prompt was chosen: the list is now projects to run it in.
     @State private var prompt: SavedPrompt?
+    @Environment(\.panelTextScale) private var scale
+
+    private var hairline: some View { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
 
     private var promptProjects: [Project] {
         let query = query.trimmingCharacters(in: .whitespaces)
@@ -261,24 +264,32 @@ struct QuickSearchWindow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Design D: the field is the window's top bar, the results a dense list under a hairline.
+        VStack(alignment: .leading, spacing: 0) {
             if let prompt {
                 PanelSearchField(query: $query, focused: $focused, placeholder: String(localized: "Проект для «\(prompt.title)»…"),
-                                 onCancel: { self.prompt = nil }) {
+                                 onCancel: { self.prompt = nil }, isBar: true) {
                     if let first = promptProjects.first { run(prompt, in: first) }
                 }
+                .padding(.horizontal, 16)
+                .frame(height: 52 * scale)
+                hairline
                 PromptProjectList(projects: Array(promptProjects.prefix(PanelSearch.limit))) { run(prompt, in: $0) }
+                    .padding(.vertical, 4)
             } else {
-                PanelSearchField(query: $query, focused: $focused, onCancel: { dismiss() }, onMove: move) {
+                PanelSearchField(query: $query, focused: $focused, onCancel: { dismiss() }, onMove: move, isBar: true) {
                     if results.indices.contains(selection) { activate(results[selection]) }
                 }
+                .padding(.horizontal, 16)
+                .frame(height: 52 * scale)
                 if !query.isEmpty {
+                    hairline
                     PanelSearchResults(results: results, selected: selection, opensInTerminal: true, activate: activate)
+                        .padding(.vertical, 4)
                 }
             }
         }
-        .padding(.vertical, 10)
-        .frame(width: 460)
+        .frame(width: 560 * scale)
         .onAppear {
             query = ""
             prompt = nil

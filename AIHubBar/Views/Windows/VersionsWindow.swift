@@ -137,6 +137,8 @@ struct VersionsWindow: View {
                     row(version).tag(version.id)
                 }
                 .frame(width: 250)
+                // Design D: the list on the sidebar colour, as the main window's.
+                .background(Design.Base.sidebar.color)
                 .accessibilityLabel("Версии")
                 Divider()
                 if let version {

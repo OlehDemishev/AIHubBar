@@ -90,6 +90,9 @@ private struct InstructionsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .padding(8)
+            // Design D: the file list on the sidebar colour, as the main window's.
+            .background(Design.Base.sidebar.color)
             .frame(minWidth: 220, idealWidth: 250, maxWidth: 320)
 
             VStack(alignment: .leading, spacing: 6) {
