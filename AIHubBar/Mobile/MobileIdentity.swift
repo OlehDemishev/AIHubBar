@@ -12,9 +12,6 @@ extension Mobile {
             .appending(path: "ClaudePult/Mobile\(variant)", directoryHint: .isDirectory)
     }
 
-    /// The relay's base URL for the QR code. The relay doesn't exist yet: the phone uses the LAN address until it does.
-    static let relayURL = "https://aihubbar-relay.workers.dev"
-
     /// The hub's long-term key and ids (README «Keys»): the secret key in the login Keychain (through
     /// `/usr/bin/security`, like every secret of the app), the device and computer ids in `hub.json`.
     enum IdentityStore {
@@ -52,21 +49,56 @@ extension Mobile {
             return HubIdentity(device: made.device, computer: made.computer, keys: keys)
         }
 
-        /// Made once; read back afterwards.
+        /// The relay had this Mac's device id already (409): the new one it took, kept for every later code.
+        static func replaceDevice(_ device: String) throws(Failure) {
+            var made = try ids()
+            made.device = device
+            try write(made)
+        }
+
+        /// `~/Library/Application Support/ClaudePult/computer-id`: this computer's id as the remote helper keeps it
+        /// (`RemoteScript`, `computer_id`) when another Mac reaches this one over SSH. One computer, one id on the phone
+        /// (SPEC-mobile «Computers»): a hub made here takes it, and the installed app leaves its own there for a later
+        /// Debug hub. The helper reads the installed app's `hub.json` first.
+        static var sharedComputerFile: URL {
+            folder.deletingLastPathComponent().appending(path: "computer-id", directoryHint: .notDirectory)
+        }
+
+        /// The id in `computer-id`, when it is one.
+        static func sharedComputerID(at url: URL = sharedComputerFile) -> String? {
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            let id = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return UUID(uuidString: id) == nil ? nil : id
+        }
+
+        /// Made once (the computer id from `computer-id` when the helper made one first); read back afterwards.
         private static func ids() throws(Failure) -> Ids {
             let url = folder.appending(path: "hub.json", directoryHint: .notDirectory)
             if let data = try? Data(contentsOf: url), let ids = try? JSONDecoder().decode(Ids.self, from: data),
                isLowerHex(ids.device, count: 16), isID(ids.computer) {
+                share(ids.computer)
                 return ids
             }
-            let ids = Ids(device: hex(Libsodium.random(8)), computer: UUID().uuidString)
+            let ids = Ids(device: hex(Libsodium.random(8)), computer: sharedComputerID() ?? UUID().uuidString)
+            try write(ids)
+            share(ids.computer)
+            return ids
+        }
+
+        /// The installed app's id into `computer-id` when there is none yet; a Debug build never writes it.
+        private static func share(_ computer: String) {
+            guard variant.isEmpty, sharedComputerID() == nil else { return }
+            try? Data((computer + "\n").utf8).write(to: sharedComputerFile, options: .atomic)
+        }
+
+        private static func write(_ ids: Ids) throws(Failure) {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try JSONEncoder().encode(ids).write(to: url, options: .atomic)
+                try JSONEncoder().encode(ids).write(
+                    to: folder.appending(path: "hub.json", directoryHint: .notDirectory), options: .atomic)
             } catch {
                 throw .write
             }
-            return ids
         }
     }
 }

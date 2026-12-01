@@ -24,6 +24,11 @@ extension Mobile {
         /// The next `q` the hub sends; on disk before a frame with it goes out (README «Frames»).
         var next: Int64
         var window: ReplayWindow
+        /// The pairing's address on the relay (`Mobile.relayID`), kept from the press on since the code's secret is
+        /// forgotten; nil for a pairing made before the relay client (LAN only, pair again for the relay).
+        var relay: String?
+        /// What the phone asked to be pushed (`push.prefs`); nil until it asks — then everything is pushed.
+        var push: PushPrefs?
 
         var keys: SessionKeys? {
             guard let tx = Libsodium.fromBase64URL(tx), let rx = Libsodium.fromBase64URL(rx),
@@ -172,6 +177,14 @@ extension Mobile {
             let message = try receiver.receive(json)
             record.window = receiver.window
             return try Mobile.parseMessage(message)
+        }
+
+        /// The phone's `push.prefs`, on disk before it counts.
+        mutating func setPush(_ prefs: PushPrefs) throws {
+            var next = record
+            next.push = prefs
+            try store?.save(next)
+            record = next
         }
     }
 }

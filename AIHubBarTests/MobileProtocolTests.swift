@@ -448,7 +448,7 @@ struct MobileProtocolTests {
 
     @Test func validMessages() throws {
         let cases = try #require(at("messages", "valid").array)
-        #expect(cases.count == 22)
+        #expect(cases.count == 24)
         for item in cases {
             let fields = try #require(item.object)
             let bytes = try JSONSerialization.data(withJSONObject: foundation(item))
@@ -470,12 +470,12 @@ struct MobileProtocolTests {
 
     /// What the phone sends the hub (README «Messages», the table).
     private func phoneSends(_ t: Mobile.MessageType) -> Bool {
-        ![.pairAccept, .pairReject, .state, .patch, .reply, .economics].contains(t)
+        ![.pairAccept, .pairReject, .state, .patch, .reply, .economics, .push].contains(t)
     }
 
     @Test func invalidMessages() throws {
         let cases = try #require(at("messages", "invalid").array)
-        #expect(cases.count == 11)
+        #expect(cases.count == 13)
         var checkedBodies = 0
         for item in cases {
             let fields = try #require(item.object)

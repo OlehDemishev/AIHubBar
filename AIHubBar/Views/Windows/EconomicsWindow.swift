@@ -16,6 +16,10 @@ struct EconomicsWindow: View {
     /// Off shows everything the providers still sell, a few years back.
     @State private var recentOnly = true
     @State private var sortOrder = [KeyPathComparator(\ModelPriceRow.taskCost)]
+    /// The model chosen in the table (the main window shows it on the right).
+    @State private var selectedID: ModelPriceRow.ID?
+    @FocusState private var searchFocused: Bool
+    @Environment(\.panelTextScale) private var scale
 
     private var month: TaskTokens { TaskTokens.of(UsageDays.recent(usage.days, count: 30)) }
 
@@ -29,20 +33,7 @@ struct EconomicsWindow: View {
 
     var body: some View {
         if embedded {
-            // Inside the main window: a header like the other sections', on the design's base colour.
-            VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Экономика").scaledFont(.title2, weight: .semibold)
-                    Text("Сколько стоила бы одна задача и ваш месяц работы с каждой моделью по цене её API.")
-                        .scaledFont(.caption).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                Divider()
-                content
-            }
-            .background(Design.Base.background.color)
+            pult
         } else {
             content
         }
@@ -67,6 +58,112 @@ struct EconomicsWindow: View {
         .padding(20)
         .frame(minWidth: embedded ? 0 : 990, minHeight: embedded ? 0 : 420)
         .task { await prices.refreshIfStale() }
+    }
+
+    // MARK: Variant D (the main window)
+
+    /// «Экономика» in the main window, variant D: the search bar with the task's size and the provider, the sortable
+    /// table, the chosen model on the right, «Обновить цены» with its key at the bottom.
+    private var pult: some View {
+        let all = rows
+        let chosen = all.first { $0.id == selectedID } ?? all.first
+        return VStack(spacing: 0) {
+            SectionSearchBar(prompt: "Найти модель или провайдера…", text: $search, focus: $searchFocused) {
+                ChoiceBar(selection: $size, items: TaskSize.allCases.map { ChoiceBar.Item(id: $0, title: $0.title) })
+                Picker("Провайдер", selection: $provider) {
+                    Text("Все провайдеры").tag("")
+                    Divider()
+                    ForEach(ModelPriceParser.sources, id: \.id) { Text(verbatim: $0.provider.title).tag($0.provider.rawValue) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            HStack(spacing: 0) {
+                Group {
+                    if prices.list == nil { empty } else { table.scrollContentBackground(.hidden) }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                ScrollView {
+                    modelDetail(chosen)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 22)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(width: 380 * min(scale, 1.15))
+                .background(Design.Base.text.color.opacity(0.015))
+            }
+            ActionBar(note: barNote, actions: [
+                BarAction(id: "years", title: recentOnly ? String(localized: "Показать все годы") : String(localized: "Только за последний год"),
+                          keys: ["⌘", "Y"], shortcut: KeyboardShortcut("y", modifiers: .command)) { recentOnly.toggle() },
+                BarAction(id: "refresh", title: prices.isLoading || prices.isLoadingSpeeds ? String(localized: "Обновляю…") : String(localized: "Обновить цены"),
+                          keys: ["⌘", "R"], shortcut: KeyboardShortcut("r", modifiers: .command), isMain: true) {
+                    guard !(prices.isLoading || prices.isLoadingSpeeds) else { return }
+                    Task { await prices.refresh(); await prices.refreshSpeeds() }
+                },
+            ])
+        }
+        .background {
+            Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
+        }
+        .sectionBackground()
+        .task { await prices.refreshIfStale() }
+    }
+
+    private var barNote: String {
+        let models = String(localized: "моделей: \(rows.count)")
+        guard let list = prices.list else { return models }
+        return models + " · " + String(localized: "цены models.dev, \(list.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+    }
+
+    @ViewBuilder private func modelDetail(_ row: ModelPriceRow?) -> some View {
+        if let row {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: row.providerTitle).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
+                        .foregroundStyle(Design.Base.secondary.color)
+                    Text(verbatim: row.price.name).scaledFont(size: 22, weight: .semibold).tracking(-0.4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: row.price.model).scaledFont(size: 12, design: .monospaced).foregroundStyle(Design.Base.secondary.color)
+                        .textSelection(.enabled)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Ваши 30 дней по цене API").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
+                        .foregroundStyle(Design.Base.secondary.color)
+                    Text(verbatim: row.monthCost > 0 ? ModelPriceRow.money(row.monthCost) : "—")
+                        .scaledFont(size: 32, weight: .semibold).tracking(-0.8).monospacedDigit()
+                    Text("та же работа, что вы сделали в Claude Code за месяц, по прейскуранту этой модели")
+                        .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    DetailTile(title: "Цена задачи") { figure(ModelPriceRow.money(row.taskCost)) }
+                    DetailTile(title: "Время задачи") { figure(ModelPriceRow.durationText(row.taskSeconds)) }
+                    DetailTile(title: "Ввод, $/млн") { figure(ModelPriceRow.perMillion(row.input)) }
+                    DetailTile(title: "Вывод, $/млн") { figure(ModelPriceRow.perMillion(row.output)) }
+                    DetailTile(title: "Контекст") { figure(ModelPriceRow.contextText(row.context)) }
+                    DetailTile(title: "Выпущена") { figure(row.released.isEmpty ? "—" : row.released) }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Как считали").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
+                        .foregroundStyle(Design.Base.secondary.color)
+                    Text(sizeNote)
+                    footer
+                }
+                .scaledFont(size: 11.5)
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            ContentUnavailableView("Ничего не найдено", systemImage: "magnifyingglass").padding(.top, 80)
+        }
+    }
+
+    private func figure(_ text: String) -> some View {
+        Text(verbatim: text).scaledFont(size: 17, weight: .semibold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private var controls: some View {
@@ -122,7 +219,7 @@ struct EconomicsWindow: View {
     }
 
     private var table: some View {
-        Table(rows, sortOrder: $sortOrder) {
+        Table(rows, selection: $selectedID, sortOrder: $sortOrder) {
             TableColumn("Модель", value: \.name) { row in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: row.price.name)

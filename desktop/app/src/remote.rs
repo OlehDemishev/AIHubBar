@@ -11,7 +11,7 @@ use claudepult_core::remote::{self, Machine, SetupResult, Snapshot};
 use claudepult_core::sessions::{self, Session, State};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -122,38 +122,7 @@ fn run_ssh(arguments: &[String], input: &str, timeout: Duration) -> Result<(i32,
 
 /// The same with stdout as bytes: a git bundle.
 fn run_ssh_bytes(arguments: &[String], input: &[u8], timeout: Duration) -> Result<(i32, Vec<u8>, String), String> {
-    let mut child = ssh(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
-    let mut stdin = child.stdin.take();
-    let input = input.to_vec();
-    std::thread::spawn(move || {
-        if let Some(stdin) = stdin.as_mut() {
-            let _ = stdin.write_all(&input);
-        }
-        // Closed: the helper reads to the end.
-        drop(stdin);
-    });
-    let reader = |mut pipe: Box<dyn Read + Send>| {
-        std::thread::spawn(move || {
-            let mut bytes = Vec::new();
-            let _ = pipe.read_to_end(&mut bytes);
-            bytes
-        })
-    };
-    let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?));
-    let stderr = reader(Box::new(child.stderr.take().ok_or("no stderr")?));
-    let started = Instant::now();
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) if started.elapsed() < timeout => std::thread::sleep(Duration::from_millis(50)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err("ssh: timeout".into());
-            }
-        }
-    };
-    Ok((status.code().unwrap_or(-1), stdout.join().unwrap_or_default(), String::from_utf8_lossy(&stderr.join().unwrap_or_default()).into_owned()))
+    remote::ssh_run(arguments, input, timeout)
 }
 
 impl Remote {
@@ -834,6 +803,85 @@ pub fn remote_prepare(app: AppHandle, machine_id: String, folder: String, key: S
     }
 }
 
+/// The project here a folder there belongs to: the one being brought, or the one of the same name.
+fn local_for(app: &AppHandle, project: &str) -> Option<claudepult_core::quick_prompt::Candidate> {
+    let candidates = app.state::<crate::projects::Projects>().candidates();
+    let name = project.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or(project).to_owned();
+    candidates.iter().find(|c| c.path == project).cloned().or_else(|| candidates.into_iter().find(|c| c.name == name))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SecretFiles {
+    /// The project here they are read from.
+    project: String,
+    files: Vec<String>,
+    /// Ticked last time for this project and computer.
+    ticked: Vec<String>,
+}
+
+/// «Файлы с настройками»: what the project here has that git doesn't carry and looks like configuration. `project` is
+/// this computer's project, or a folder there (then the project here of the same name).
+#[tauri::command(async)]
+pub fn remote_secret_files(app: AppHandle, machine_id: String, project: String) -> Option<SecretFiles> {
+    let local = local_for(&app, &project)?;
+    let git = claudepult_core::command::find("git")?;
+    let files = remote::secret_candidates(&git, std::path::Path::new(&local.path));
+    if files.is_empty() {
+        return None;
+    }
+    let chosen = app.state::<AppState>().settings.lock().unwrap().remote_secret_choices.get(&format!("{machine_id}|{}", local.path)).cloned().unwrap_or_default();
+    Some(SecretFiles { ticked: chosen.into_iter().filter(|f| files.contains(f)).collect(), project: local.path, files })
+}
+
+#[tauri::command]
+pub fn remote_set_secret_choice(app: AppHandle, machine_id: String, project: String, files: Vec<String>) {
+    let key = format!("{machine_id}|{project}");
+    crate::save(&app, |settings| {
+        if files.is_empty() {
+            settings.remote_secret_choices.remove(&key);
+        } else {
+            let mut files = files;
+            files.sort();
+            files.dedup();
+            settings.remote_secret_choices.insert(key, files);
+        }
+    });
+}
+
+/// Sends the ticked files of the project here into the project there (`receive-secrets`, mode 0600 there). Only files
+/// the list offers; why not, when they didn't go.
+#[tauri::command(async)]
+pub fn remote_send_secrets(app: AppHandle, machine_id: String, project: String, folder: String, files: Vec<String>) -> Result<(), String> {
+    let texts = strings(&app);
+    let machine = machine(&app, &machine_id).ok_or_else(|| texts.t("Этого компьютера больше нет в списке.").to_owned())?;
+    if !app.state::<Remote>().offers(&machine_id, &folder) {
+        return Err("not offered".into());
+    }
+    let local = local_for(&app, &project).ok_or("not a project here")?;
+    let git = claudepult_core::command::find("git").ok_or("git")?;
+    let offered = remote::secret_candidates(&git, std::path::Path::new(&local.path));
+    let mut items = Vec::new();
+    let mut files = files;
+    files.sort();
+    for path in files.iter().filter(|f| offered.contains(f)) {
+        let data = std::fs::read(std::path::Path::new(&local.path).join(path)).map_err(|_| texts.format("Не удалось прочитать %@ здесь.", &[path]))?;
+        items.push(serde_json::json!({"path": path, "data": claudepult_core::launch::base64_text(&data)}));
+    }
+    if items.is_empty() {
+        return Ok(());
+    }
+    let payload = serde_json::json!({"files": items}).to_string();
+    let (code, stdout, stderr) = helper_call(&machine, &format!("receive-secrets {}", remote::quote(&folder)), &payload, Duration::from_secs(120))?;
+    match remote::secrets_failure(&texts, code, &stdout, &stderr) {
+        Some(failure) => Err(failure),
+        None => {
+            eprintln!("{} configuration file(s) sent to {}", items.len(), machine.host);
+            Ok(())
+        }
+    }
+}
+
 /// Whether a project here has changes not in a commit: those stay here (the computer gets the last commit).
 #[tauri::command(async)]
 pub fn project_uncommitted(app: AppHandle, project: String) -> bool {
@@ -842,6 +890,36 @@ pub fn project_uncommitted(app: AppHandle, project: String) -> bool {
     let mut command = claudepult_core::command::command(&git);
     command.arg("-C").arg(&local.path).args(["status", "--porcelain"]);
     claudepult_core::command::run(command, Duration::from_secs(10)).is_some_and(|o| o.ok() && !o.stdout.trim().is_empty())
+}
+
+/// `/run <computer> <project> <task>` from Telegram (stage 3): the answer for the chat, in words.
+pub fn run_from_telegram(app: &AppHandle, text: &str) -> String {
+    let texts = strings(app);
+    let list: Vec<Machine> = machines(app).into_iter().filter(|m| m.is_on).collect();
+    let remote_state = app.state::<Remote>();
+    let projects: HashMap<String, Vec<remote::Project>> = {
+        let inner = remote_state.inner.lock().unwrap();
+        list.iter()
+            .filter(|m| inner.links.get(&m.id) == Some(&Link::Connected))
+            .filter_map(|m| inner.snapshots.get(&m.id).map(|s| (m.id.clone(), s.projects.clone())))
+            .collect()
+    };
+    let (machine_id, project, task) = match remote::run_request(&texts, text, &list, &projects) {
+        remote::RunRequest::Refused(why) => return why,
+        remote::RunRequest::Run { machine_id, project, task } => (machine_id, project, task),
+    };
+    let Some(machine) = list.iter().find(|m| m.id == machine_id) else { return texts.t("Этого компьютера больше нет в списке.").to_owned() };
+    let computer = machine.title();
+    if remote_state.background(&machine_id) != Some(true) {
+        return texts.format("На «%@» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.", &[&computer]);
+    }
+    let (id, failure) = remote::send_run(&texts, machine, &project.path, &task);
+    if let Some(failure) = failure {
+        eprintln!("background task on {} did not start from Telegram: {failure}", machine.host);
+        return texts.format("Не запустилась на «%@»: %@", &[&computer, &failure]);
+    }
+    eprintln!("background task {id} sent to {} from Telegram", machine.host);
+    "🚀 ".to_owned() + &texts.format("Задача ушла на «%@», проект %@. Итог придёт, когда она закончится.", &[&computer, &project.name])
 }
 
 /// «Остановить» on a run there.

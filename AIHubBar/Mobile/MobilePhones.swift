@@ -33,8 +33,24 @@ final class MobilePhones {
 
     private(set) var phones: [Mobile.PairingRecord] = []
     private(set) var step: Step = .idle
+    /// Pairings the relay won't keep (another hub has them, or this Mac has 64 there): pairing id → why. Their phone
+    /// reaches this Mac on the LAN only.
+    private(set) var relayProblems: [String: Mobile.RelayProblem] = [:]
+
+    /// The note for a phone whose pairing the relay won't keep; nil when there is none.
+    func relayNote(for pairing: String) -> String? {
+        switch relayProblems[pairing] {
+        case .taken?: String(localized: "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до Mac. Привяжите телефон заново.")
+        case .full?: String(localized: "На ретрансляторе слишком много телефонов этого Mac. Отвяжите лишние и попробуйте снова.")
+        case nil: nil
+        }
+    }
+    /// Whether a relay is set (`Mobile.RelaySetting`): a phone off the LAN can pair and reach this Mac.
+    var usesRelay: Bool { info.relay != Mobile.noRelayURL }
 
     @ObservationIgnored private var hub: MobileHub?
+    @ObservationIgnored private var relay: MobileRelay?
+    @ObservationIgnored private var relayAttached = false
     @ObservationIgnored private var server: MobileLANServer?
     @ObservationIgnored private var port: UInt16 = 0
     @ObservationIgnored private var expiry: Task<Void, Never>?
@@ -47,13 +63,22 @@ final class MobilePhones {
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        info = Mobile.HubInfo(name: Host.current().localizedName ?? "Mac", relay: Mobile.relayURL, app: version)
+        info = Mobile.HubInfo(
+            name: Host.current().localizedName ?? "Mac", relay: Mobile.RelaySetting.url ?? Mobile.noRelayURL, app: version)
     }
 
     /// At launch: phones paired earlier get their server back.
     func start() {
-        guard MobileFeature.isOn, !store.isEmpty else { return }
-        Task { _ = try? await running() }
+        guard MobileFeature.isOn else { return }
+        if !store.isEmpty {
+            Task { _ = try? await running() }
+        } else if usesRelay, Mobile.RelayRemovals.standard.hasPending {
+            // No phone left, but the relay hasn't confirmed removing the last one: tried again without the server.
+            Task {
+                guard let identity = try? await Mobile.IdentityStore.load() else { return }
+                await madeRelay(identity).retryRemovals()
+            }
+        }
     }
 
     // MARK: Pairing
@@ -63,8 +88,12 @@ final class MobilePhones {
         Task {
             do {
                 let hub = try await running()
+                // The hub's id is in every code, so it is registered on the relay first (README «Relay»); a relay
+                // that doesn't answer doesn't hold the code up.
+                await relay?.ensureDevice()
                 let url = try await hub.newCode(lan: Mobile.lanAddresses(port: port))
                 show(url)
+                await relay?.watchRendezvous()
             } catch {
                 step = .failed(Self.describe(error))
             }
@@ -108,6 +137,13 @@ final class MobilePhones {
             events: { [weak self] event in Task { @MainActor in self?.handle(event) } })
         self.hub = hub
         phones = await hub.pairings
+        if usesRelay, !relayAttached {
+            relayAttached = true
+            let relay = madeRelay(identity)
+            await relay.attach(hub)
+            await hub.attach(relay: relay)
+            await relay.retryRemovals()
+        }
         let bonjour = (name: info.name, hubID: identity.device)
         do {
             let server = try MobileLANServer(hub: hub, port: Mobile.lanPort, bonjour: bonjour)
@@ -131,6 +167,10 @@ final class MobilePhones {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 guard let self, self.server != nil else { continue }
+                // A phone away from the Mac hears of a request, a waiting session, a finished task through a push.
+                for push in self.appState?.pushEvents() ?? [] {
+                    await hub.push(push)
+                }
                 guard await hub.hasConnections, let body = self.appState?.patch() else { continue }
                 await hub.broadcast(.patch, body: body)
             }
@@ -169,14 +209,53 @@ final class MobilePhones {
         case .paired(let record):
             step = .paired(record.phone.name)
             refresh()
+        case .failed(let reason):
+            step = .failed(Self.describe(reason))
         case .unpaired, .lost:
             refresh()
         }
     }
 
+    /// The relay client, made once.
+    private func madeRelay(_ identity: Mobile.HubIdentity) -> MobileRelay {
+        if let relay { return relay }
+        let made = MobileRelay(
+            url: info.relay, device: identity.device,
+            problems: { [weak self] problem in Task { @MainActor in self?.relayProblem(problem) } },
+            newDevice: { [weak self] device in
+                try? Mobile.IdentityStore.replaceDevice(device)
+                await self?.setHubDevice(device)
+            })
+        relay = made
+        return made
+    }
+
+    private func setHubDevice(_ device: String) async {
+        await hub?.setDevice(device)
+    }
+
+    private func relayProblem(_ problem: Mobile.RelayProblem) {
+        switch problem {
+        case .taken(let pairing), .full(let pairing): relayProblems[pairing] = problem
+        }
+    }
+
+    private static func describe(_ reason: Mobile.RelayRegistration) -> String {
+        switch reason {
+        case .taken: String(localized: "Ретранслятор не принял эту привязку. Сделайте новый код.")
+        case .full: String(localized: "На ретрансляторе слишком много телефонов этого Mac. Отвяжите лишние и попробуйте снова.")
+        case .registered, .unreachable:
+            String(localized: "Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и Mac.")
+        }
+    }
+
     private func refresh() {
         guard let hub else { return }
-        Task { phones = await hub.pairings }
+        Task {
+            phones = await hub.pairings
+            let kept = Set(phones.map(\.pairing))
+            relayProblems = relayProblems.filter { kept.contains($0.key) }
+        }
     }
 
     private static func describe(_ error: any Error) -> String {

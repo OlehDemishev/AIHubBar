@@ -28993,6 +28993,82 @@
         }
       }
     },
+    "Ваши 30 дней по цене API": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your 30 days at API prices"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші 30 днів за ціною API"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine 30 Tage zu API-Preisen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos 30 jours au prix de l’API"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus 30 días al precio de la API"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi 30 giorni al prezzo dell’API"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus 30 dias no preço da API"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje 30 dni po cenie API"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 価格での 30 日分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 가격 기준 30일"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيامك الـ 30 بسعر API"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 hari Anda dengan harga API"
+          }
+        }
+      }
+    },
     "Ввод, $/млн": {
       "localizations": {
         "ar": {
@@ -39110,6 +39186,82 @@
         }
       }
     },
+    "Выключив невызываемые (%lld), вы вернёте ≈%lld токенов в каждую сессию.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch off the never-called ones (%lld) to get back ≈%lld tokens in every session."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкнувши невикликані (%lld), ви повернете ≈%lld токенів у кожну сесію."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalten Sie die nie aufgerufenen (%lld) aus, um in jeder Sitzung ≈%lld Tokens zurückzugewinnen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez ceux jamais appelés (%lld) pour récupérer ≈%lld jetons dans chaque session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva los que nunca se usan (%lld) y recuperarás ≈%lld tokens en cada sesión."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivando quelli mai chiamati (%lld) recuperi ≈%lld token in ogni sessione."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desligue os nunca chamados (%lld) para recuperar ≈%lld tokens em cada sessão."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłączając nieużywane (%lld), odzyskasz ≈%lld tokenów w każdej sesji."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼び出されていないもの（%lld）をオフにすると、各セッションで約%lldトークン戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "호출되지 않은 스킬(%lld)을 끄면 세션마다 약 %lld 토큰을 되찾습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف غير المستدعاة (%lld) لتستعيد ≈%lld رمزًا في كل جلسة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan yang tidak pernah dipanggil (%lld) untuk mendapatkan kembali ≈%lld token di setiap sesi."
+          }
+        }
+      }
+    },
     "Выключите направление, и слова с этой раскладки на ту больше не исправляются сами. Двойной Shift и ⌥⇧ работают всегда.": {
       "localizations": {
         "ar": {
@@ -39870,6 +40022,82 @@
         }
       }
     },
+    "Выключить невызываемые: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch off never-called: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкнути невикликані: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie aufgerufene ausschalten: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les inutilisés : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar los no usados: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva i mai chiamati: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desligar os não chamados: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłącz nieużywane: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用をオフ: %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "호출 안 된 스킬 끄기: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف غير المستدعاة: %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan yang tak dipanggil: %lld"
+          }
+        }
+      }
+    },
     "Выключить отслеживание": {
       "localizations": {
         "ar": {
@@ -40398,6 +40626,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виконати одну команду в кількох проєктах — по черзі, зараз або вночі"
+          }
+        }
+      }
+    },
+    "Выпущена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Released"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Випущена"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erschienen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilasciato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lançado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wydany"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "출시"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilis"
           }
         }
       }
@@ -63979,6 +64283,82 @@
         }
       }
     },
+    "Как считали": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it was counted"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як рахували"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So wurde gerechnet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment c’est calculé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se calculó"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come è calcolato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como foi calculado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak liczono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計算方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계산 방법"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف حُسب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara menghitung"
+          }
+        }
+      }
+    },
     "Как часто": {
       "localizations": {
         "ar": {
@@ -79806,6 +80186,82 @@
         }
       }
     },
+    "На ретрансляторе слишком много телефонов этого Mac. Отвяжите лишние и попробуйте снова.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لدى جهاز Mac هذا هواتف كثيرة جدًا على المُرحِّل. ألغِ إقران ما لا تحتاجه وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac hat zu viele Telefone auf dem Relay. Entkopple nicht benötigte und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac has too many phones on the relay. Unpair the ones you don’t need and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac tiene demasiados teléfonos en el relé. Desvincula los que no necesites e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac a trop de téléphones sur le relais. Dissociez ceux dont vous n’avez pas besoin et réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini memiliki terlalu banyak ponsel di relay. Lepaskan yang tidak diperlukan dan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac ha troppi telefoni sul relay. Disabbina quelli che non ti servono e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac のリレー上の電話が多すぎます。不要な電話のペアリングを解除して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 릴레이에 휴대폰이 너무 많습니다. 필요 없는 휴대폰의 연결을 해제하고 다시 시도하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac ma zbyt wiele telefonów na przekaźniku. Rozparuj niepotrzebne i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac tem celulares demais no relay. Desvincule os que não precisa e tente de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На ретрансляторі забагато телефонів цього Mac. Від’єднайте зайві й спробуйте знову."
+          }
+        }
+      }
+    },
     "На странице «Что показывать» оставьте только нужное — остальное выключится вместе с фоновой работой.": {
       "localizations": {
         "ar": {
@@ -83382,6 +83838,82 @@
         }
       }
     },
+    "Найти в каталоге": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find in catalog"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти в каталозі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Katalog suchen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher dans le catalogue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en el catálogo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca nel catalogo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar no catálogo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukaj w katalogu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カタログで探す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카탈로그에서 찾기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث في الكتالوج"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari di katalog"
+          }
+        }
+      }
+    },
     "Найти заново": {
       "localizations": {
         "ar": {
@@ -83530,6 +84062,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайти джерела…"
+          }
+        }
+      }
+    },
+    "Найти модель или провайдера…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a model or provider…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти модель або провайдера…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell oder Anbieter suchen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un modèle ou un fournisseur…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar modelo o proveedor…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca modello o fornitore…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar modelo ou provedor…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znajdź model lub dostawcę…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルやプロバイダを検索…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 또는 제공자 찾기…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن نموذج أو مزوّد…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari model atau penyedia…"
           }
         }
       }
@@ -83758,6 +84366,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "البحث بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Найти скилл…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a skill…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти скил…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill suchen…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un skill…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar un skill…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca uno skill…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar uma skill…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znajdź skill…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキルを検索…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 찾기…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن مهارة…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari skill…"
           }
         }
       }
@@ -106295,6 +106979,82 @@
         }
       }
     },
+    "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح AI Hub Bar على الهاتف: «الحواسيب» ← «إقران حاسوب»، ثم وجّه الكاميرا نحو الرمز. سيجد الهاتف جهاز Mac على الشبكة نفسها أو عبر المُرحِّل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Das Telefon findet den Mac im selben Netzwerk oder über das Relay."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open AI Hub Bar on the phone: “Computers” → “Pair a Computer”, and point the camera at the code. The phone finds the Mac on the same network or through the relay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre AI Hub Bar en el teléfono: «Ordenadores» → «Vincular un ordenador» y apunta la cámara al código. El teléfono encuentra el Mac en la misma red o a través del relé."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez AI Hub Bar sur le téléphone : « Ordinateurs » → « Associer un ordinateur », puis visez le code avec l’appareil photo. Le téléphone trouve le Mac sur le même réseau ou via le relais."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka AI Hub Bar di ponsel: “Komputer” → “Pasangkan Komputer”, lalu arahkan kamera ke kode. Ponsel menemukan Mac di jaringan yang sama atau melalui relay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri AI Hub Bar sul telefono: «Computer» → «Abbina un computer» e inquadra il codice con la fotocamera. Il telefono trova il Mac sulla stessa rete o tramite il relay."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電話で AI Hub Bar を開き、「コンピュータ」→「コンピュータをペアリング」でカメラをコードに向けてください。電話は同じネットワーク上またはリレー経由で Mac を見つけます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 AI Hub Bar를 열고 “컴퓨터” → “컴퓨터 연결”에서 카메라를 코드에 맞추세요. 휴대폰은 같은 네트워크에서 또는 릴레이를 통해 Mac을 찾습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz AI Hub Bar na telefonie: „Komputery” → „Sparuj komputer” i skieruj aparat na kod. Telefon znajdzie Maca w tej samej sieci lub przez przekaźnik."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o AI Hub Bar no celular: “Computadores” → “Vincular um computador” e aponte a câmera para o código. O celular encontra o Mac na mesma rede ou pelo relay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон знайде Mac у тій самій мережі або через ретранслятор."
+          }
+        }
+      }
+    },
     "Откройте Настройки → «Что показывать» → «Строка меню».": {
       "localizations": {
         "ar": {
@@ -123418,6 +124178,82 @@
         }
       }
     },
+    "Показать все годы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all years"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати всі роки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Jahre zeigen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher toutes les années"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todos los años"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra tutti gli anni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todos os anos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż wszystkie lata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての年を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 연도 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض كل السنوات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan semua tahun"
+          }
+        }
+      }
+    },
     "Показать все: %lld": {
       "localizations": {
         "ar": {
@@ -126610,6 +127446,82 @@
         }
       }
     },
+    "Порядок…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Order…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порядок…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnung…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordre…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orden…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordine…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordem…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porządek…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترتيب…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urutan…"
+          }
+        }
+      }
+    },
     "После обновления вверху панели один раз появляется карточка с тем, что изменилось; «Понятно» её убирает.": {
       "localizations": {
         "ar": {
@@ -127670,6 +128582,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "مهارات متشابهة"
+          }
+        }
+      }
+    },
+    "Похожие…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожі…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similaires…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similares…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simili…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semelhantes…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podobne…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "類似…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비슷한 스킬…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتشابهة…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serupa…"
           }
         }
       }
@@ -139552,6 +140540,234 @@
         }
       }
     },
+    "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до Mac. Привяжите телефон заново.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشغل إقران آخر هذا المكان على المُرحِّل: خارج هذه الشبكة لن يصل الهاتف إلى جهاز Mac. أقرن الهاتف من جديد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon den Mac nicht. Kopple das Telefon erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another pairing holds this place on the relay: away from this network the phone can’t reach the Mac. Pair the phone again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra vinculación ocupa este lugar en el relé: fuera de esta red el teléfono no llegará al Mac. Vuelve a vincular el teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre association occupe cette place sur le relais : hors de ce réseau, le téléphone ne peut pas joindre le Mac. Associez à nouveau le téléphone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemasangan lain menempati tempat ini di relay: di luar jaringan ini ponsel tidak dapat menjangkau Mac. Pasangkan ponsel lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro abbinamento occupa questo posto sul relay: fuori da questa rete il telefono non raggiunge il Mac. Abbina di nuovo il telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リレー上のこの場所は別のペアリングが使用中です。このネットワークの外では電話から Mac に届きません。電話をもう一度ペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴레이의 이 자리를 다른 연결이 쓰고 있습니다. 이 네트워크 밖에서는 휴대폰이 Mac에 닿지 않습니다. 휴대폰을 다시 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To miejsce na przekaźniku zajmuje inne parowanie: poza tą siecią telefon nie połączy się z Makiem. Sparuj telefon ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro vínculo ocupa este lugar no relay: fora desta rede o celular não alcança o Mac. Vincule o celular de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретранслятор зайнятий іншим під’єднанням: поза цією мережею телефон не достукається до Mac. Під’єднайте телефон знову."
+          }
+        }
+      }
+    },
+    "Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и Mac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المُرحِّل لا يستجيب. حاول مرة أخرى، أو أقرن الهاتف على الشبكة نفسها التي عليها جهاز Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Relay antwortet nicht. Versuche es erneut oder kopple das Telefon im selben Netzwerk wie den Mac."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay isn’t responding. Try again, or pair the phone on the same network as the Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El relé no responde. Inténtalo de nuevo o vincula el teléfono en la misma red que el Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le relais ne répond pas. Réessayez, ou associez le téléphone sur le même réseau que le Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relay tidak merespons. Coba lagi, atau pasangkan ponsel di jaringan yang sama dengan Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il relay non risponde. Riprova oppure abbina il telefono sulla stessa rete del Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リレーが応答しません。もう一度試すか、Mac と同じネットワークで電話をペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴레이가 응답하지 않습니다. 다시 시도하거나 Mac과 같은 네트워크에서 휴대폰을 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przekaźnik nie odpowiada. Spróbuj ponownie lub sparuj telefon w tej samej sieci co Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relay não está respondendo. Tente de novo ou vincule o celular na mesma rede do Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретранслятор не відповідає. Спробуйте ще раз або під’єднайте телефон у тій самій мережі, що й Mac."
+          }
+        }
+      }
+    },
+    "Ретранслятор не принял эту привязку. Сделайте новый код.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل المُرحِّل هذا الإقران. أنشئ رمزًا جديدًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Relay hat diese Kopplung nicht angenommen. Erstelle einen neuen Code."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay didn’t accept this pairing. Make a new code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El relé no aceptó esta vinculación. Crea un código nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le relais n’a pas accepté cette association. Créez un nouveau code."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relay tidak menerima pemasangan ini. Buat kode baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il relay non ha accettato questo abbinamento. Crea un nuovo codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リレーがこのペアリングを受け付けませんでした。新しいコードを作成してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴레이가 이 연결을 받아들이지 않았습니다. 새 코드를 만드세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przekaźnik nie przyjął tego parowania. Utwórz nowy kod."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relay não aceitou este vínculo. Crie um novo código."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретранслятор не прийняв це під’єднання. Зробіть новий код."
+          }
+        }
+      }
+    },
     "Риск": {
       "localizations": {
         "ar": {
@@ -149067,6 +150283,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скіли"
+          }
+        }
+      }
+    },
+    "Скиллы Claude Code, Codex, Cursor и Gemini CLI в одном списке, с проверкой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Cursor and Gemini CLI skills in one list, checked"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скили Claude Code, Codex, Cursor і Gemini CLI в одному списку, з перевіркою"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills von Claude Code, Codex, Cursor und Gemini CLI in einer Liste, geprüft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les skills de Claude Code, Codex, Cursor et Gemini CLI dans une liste, vérifiés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills de Claude Code, Codex, Cursor y Gemini CLI en una lista, revisados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli skill di Claude Code, Codex, Cursor e Gemini CLI in un unico elenco, verificati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills do Claude Code, Codex, Cursor e Gemini CLI numa lista, verificadas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skille Claude Code, Codex, Cursor i Gemini CLI na jednej liście, sprawdzone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Codex、Cursor、Gemini CLI のスキルを一覧で、チェック付き"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Cursor, Gemini CLI 스킬을 한 목록에서 검사와 함께"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهارات Claude Code وCodex وCursor وGemini CLI في قائمة واحدة، مع الفحص"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill Claude Code, Codex, Cursor, dan Gemini CLI dalam satu daftar, diperiksa"
           }
         }
       }
@@ -172044,6 +173336,82 @@
         }
       }
     },
+    "Установлено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлено"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instaladas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstalowane"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치됨"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المثبتة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terpasang"
+          }
+        }
+      }
+    },
     "Устарело — откройте меню заново": {
       "localizations": {
         "ar": {
@@ -193381,6 +194749,82 @@
         }
       }
     },
+    "моделей: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "моделей: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modèles : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelos: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelli: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modelos: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modeli: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデル: %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النماذج: %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "model: %lld"
+          }
+        }
+      }
+    },
     "на %lld %% быстрее ровного расхода": {
       "localizations": {
         "ar": {
@@ -202596,6 +204040,82 @@
         }
       }
     },
+    "та же работа, что вы сделали в Claude Code за месяц, по прейскуранту этой модели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the same work you did in Claude Code this month, at this model’s list price"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "та сама робота, що ви зробили в Claude Code за місяць, за прайсом цієї моделі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dieselbe Arbeit wie dein Monat in Claude Code, zum Listenpreis dieses Modells"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le même travail que votre mois dans Claude Code, au tarif de ce modèle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el mismo trabajo que hiciste en Claude Code este mes, a la tarifa de este modelo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lo stesso lavoro del tuo mese in Claude Code, al listino di questo modello"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o mesmo trabalho que você fez no Claude Code no mês, pela tabela deste modelo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ta sama praca, którą wykonałeś w Claude Code w miesiąc, według cennika tego modelu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code で今月行ったのと同じ作業を、このモデルの定価で"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 달 Claude Code에서 한 작업과 같은 양을 이 모델의 정가로"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمل نفسه الذي أنجزته في Claude Code خلال الشهر، بسعر هذا النموذج"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pekerjaan yang sama yang Anda lakukan di Claude Code bulan ini, dengan harga model ini"
+          }
+        }
+      }
+    },
     "тариф": {
       "localizations": {
         "ar": {
@@ -204569,6 +206089,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "хуки.md"
+          }
+        }
+      }
+    },
+    "цены models.dev, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev prices, %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ціни models.dev, %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise von models.dev, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prix models.dev, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "precios de models.dev, %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prezzi models.dev, %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "preços models.dev, %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ceny models.dev, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev の価格、%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "models.dev 가격, %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسعار models.dev، %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "harga models.dev, %@"
           }
         }
       }
@@ -223720,82 +225316,6 @@
         }
       }
     },
-    "Всё в порядке.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All good."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Усе гаразд."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles in Ordnung."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout va bien."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo en orden."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutto a posto."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tudo certo."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wszystko w porządku."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "問題ありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모두 정상입니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل شيء على ما يرام."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semua baik."
-          }
-        }
-      }
-    },
     "Для проекта": {
       "localizations": {
         "en": {
@@ -224252,82 +225772,6 @@
         }
       }
     },
-    "Найти в каталоге…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find in Catalog…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Знайти в каталозі…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Katalog suchen …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chercher dans le catalogue…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar en el catálogo…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerca nel catalogo…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar no catálogo…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szukaj w katalogu…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カタログで探す…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카탈로그에서 찾기…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "البحث في الكتالوج…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cari di Katalog…"
-          }
-        }
-      }
-    },
     "Не вызывались 30 дней · %lld": {
       "localizations": {
         "en": {
@@ -224632,82 +226076,6 @@
         }
       }
     },
-    "Проверяю папки скиллов…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking the skill folders…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перевіряю теки скілів…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill-Ordner werden geprüft …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification des dossiers de skills…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisando las carpetas de skills…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controllo delle cartelle delle skill…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificando as pastas de skills…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sprawdzam foldery skilli…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルフォルダを確認中…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬 폴더 확인 중…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ فحص مجلدات المهارات…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memeriksa folder skill…"
-          }
-        }
-      }
-    },
     "Скиллы для проекта": {
       "localizations": {
         "en": {
@@ -224780,82 +226148,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skill untuk Proyek"
-          }
-        }
-      }
-    },
-    "Создать скилл…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Create Skill…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити скіл…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill erstellen …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer un skill…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear skill…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea skill…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar skill…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwórz skill…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキルを作成…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬 만들기…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إنشاء مهارة…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buat Skill…"
           }
         }
       }
@@ -225012,82 +226304,6 @@
         }
       }
     },
-    "Установлено: %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installed: %lld"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Встановлено: %lld"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installiert: %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installés : %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instalados: %lld"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installate: %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instaladas: %lld"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zainstalowane: %lld"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "インストール済み: %lld"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설치됨: %lld"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مثبّتة: %lld"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terpasang: %lld"
-          }
-        }
-      }
-    },
     "Установлены": {
       "localizations": {
         "en": {
@@ -225160,82 +226376,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terpasang"
-          }
-        }
-      }
-    },
-    "Что выключить…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What to switch off…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Що вимкнути…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was abschalten …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quoi désactiver…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué desactivar…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cosa disattivare…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que desativar…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Co wyłączyć…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "何をオフにするか…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "끌 항목…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما الذي يُعطَّل…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apa yang dimatikan…"
           }
         }
       }
@@ -225768,82 +226908,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "≈%lld token"
-          }
-        }
-      }
-    },
-    "Сколько стоила бы одна задача и ваш месяц работы с каждой моделью по цене её API.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What one task and your month of work would cost with each model at its API price."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скільки коштувала б одна задача й ваш місяць роботи з кожною моделлю за ціною її API."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was eine Aufgabe und dein Arbeitsmonat mit jedem Modell zum Preis seiner API kosten würden."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce que coûteraient une tâche et votre mois de travail avec chaque modèle au prix de son API."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuánto costarían una tarea y tu mes de trabajo con cada modelo al precio de su API."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quanto costerebbero un’attività e il tuo mese di lavoro con ogni modello al prezzo della sua API."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quanto custariam uma tarefa e o seu mês de trabalho com cada modelo pelo preço da API dele."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ile kosztowałoby jedno zadanie i twój miesiąc pracy z każdym modelem po cenie jego API."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "各モデルの API 価格で、1 つのタスクとあなたの 1 か月分の作業がいくらになるか。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "각 모델의 API 가격으로 작업 하나와 한 달 작업에 드는 비용입니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كم ستكلّف مهمة واحدة وشهر عملك مع كل نموذج بسعر واجهته البرمجية."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berapa biaya satu tugas dan sebulan kerja Anda dengan tiap model menurut harga API-nya."
           }
         }
       }
@@ -230030,6 +231094,164 @@
           "stringUnit": {
             "state": "translated",
             "value": "saat reset %@ ≈ %lld%%"
+          }
+        }
+      }
+    },
+    "На «%@» нет проекта «%@». Есть: %@. Проект с этого компьютера переносится из «Быстрого запроса».": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%1$@» нет проекта «%2$@». Есть: %3$@. Проект с этого компьютера переносится из «Быстрого запроса»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” has no project “%@”. There: %@. A project from this computer is brought there from Quick Prompt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ gibt es kein Projekt „%@“. Vorhanden: %@. Ein Projekt von diesem Computer wird über „Schnellanfrage“ übertragen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» no hay ningún proyecto «%@». Hay: %@. Un proyecto de este ordenador se lleva desde «Petición rápida»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas de projet « %@ ». Il y a : %@. Un projet de cet ordinateur se transfère depuis « Requête rapide »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» non c’è il progetto «%@». Ci sono: %@. Un progetto di questo computer si porta da «Richiesta rapida»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%@” não há projeto “%@”. Há: %@. Um projeto deste computador é levado pela “Solicitação rápida”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” nie ma projektu „%@”. Są: %@. Projekt z tego komputera przenosi się z „Szybkiego zapytania”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» немає проєкту «%@». Є: %@. Проєкт із цього комп’ютера переноситься зі «Швидкого запиту»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」にプロジェクト「%@」はありません。あるのは: %@。このコンピュータのプロジェクトは「クイック依頼」から転送します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에 «%@» 프로젝트가 없습니다. 있는 것: %@. 이 컴퓨터의 프로젝트는 “빠른 요청”에서 옮깁니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di “%@” tidak ada proyek “%@”. Yang ada: %@. Proyek dari komputer ini dipindahkan lewat “Permintaan cepat”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد مشروع «%2$@» على «%1$@». الموجود: %3$@. يُنقل مشروع من هذا الحاسوب عبر «الطلب السريع»."
+          }
+        }
+      }
+    },
+    "На «%@» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background tasks aren’t allowed on “%@” yet: “Allow background tasks…” in Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ sind Hintergrundaufgaben noch nicht erlaubt: „Hintergrundaufgaben erlauben …“ in den Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» aún no se permiten tareas en segundo plano: «Permitir tareas en segundo plano…» en Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tâches en arrière-plan ne sont pas encore autorisées sur « %@ » : « Autoriser les tâches en arrière-plan… » dans les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» le attività in background non sono ancora consentite: «Consenti attività in background…» nelle Impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “%@” as tarefas em segundo plano ainda não estão permitidas: “Permitir tarefas em segundo plano…” nos Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” zadania w tle nie są jeszcze dozwolone: „Zezwól na zadania w tle…” w Ustawieniach."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» фонові завдання ще не дозволено: «Дозволити фонові завдання…» в Налаштуваннях."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」ではまだバックグラウンドタスクが許可されていません: 設定で「バックグラウンドタスクを許可…」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»에서는 아직 백그라운드 작업이 허용되지 않았습니다: 설정의 “백그라운드 작업 허용…”."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang belum diizinkan di “%@”: “Izinkan tugas latar belakang…” di Pengaturan."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُسمح بالمهام في الخلفية على «%@» بعد: «السماح بالمهام في الخلفية…» في الإعدادات."
           }
         }
       }

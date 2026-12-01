@@ -18,6 +18,8 @@ extension Mobile {
         case economics
         case pushPrefs = "push.prefs"
         case unpair
+        /// Hub → phone, only sealed inside a push (README «Push»), never on a socket.
+        case push
 
         /// What changes something on a computer: refused when its `at` is far from now (README «Commands»).
         var isCommand: Bool {
@@ -104,7 +106,7 @@ extension Mobile {
         let worktree: String?
     }
 
-    struct Quiet: Sendable, Equatable {
+    struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
     }
@@ -216,7 +218,7 @@ extension Mobile {
             return .pushPrefs(events: prefs, quiet: quiet)
         case .unpair:
             return .unpair
-        case .pairAccept, .pairReject, .state, .patch, .reply, .economics:
+        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .push:
             return .notForHub(message.t)
         }
     }
