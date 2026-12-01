@@ -365,13 +365,13 @@ private struct DenseLimit: View {
     }
 
     var body: some View {
-        let nameWidth = 104 * scale
+        // Wide enough for «запросы за день» at full size: no shrinking to fit, so every row's text is the same size.
+        let nameWidth = 116 * scale
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
                 Text(window.title)
                     .scaledFont(size: 12.5)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
                     .frame(width: nameWidth, alignment: .leading)
                 ThinBar(fraction: percent / 100)
                     // Where an even spend would be by now: the bar short of the mark is behind it, past it — ahead.
@@ -397,7 +397,6 @@ private struct DenseLimit: View {
                     .scaledFont(.caption2)
                     .foregroundStyle(caption.warns ? AnyShapeStyle(Design.State.waiting.tint.color) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
                     .padding(.leading, nameWidth + 10)
             }
         }
