@@ -414,7 +414,7 @@ struct MainSkillsView: View {
     // MARK: Порядок, Похожие
 
     private func orderTab(_ parts: SkillOrderView.Parts) -> some View {
-        SkillOrderView(openSkill: { catalog = .skills($0) }, showSet: { _ in catalog = .skills(nil) }, parts: parts)
+        SkillOrderView(openSkill: { catalog = .skills($0) }, showSet: { _ in catalog = .skills(nil) }, parts: parts, filter: search)
             .frame(maxWidth: 720, alignment: .leading)
             .card()
     }
@@ -434,7 +434,7 @@ struct MainSkillsView: View {
                 Text("В папке проектов пусто: её можно выбрать в Настройках → «Профили».")
                     .scaledFont(.callout).foregroundStyle(.secondary).padding(14)
             }
-            ForEach(projects, id: \.path) { project in
+            ForEach(projects.filter { matches($0.name, PathText.tilde($0.path)) }, id: \.path) { project in
                 Divider()
                 HStack(spacing: 12) {
                     Image(systemName: "folder").foregroundStyle(.secondary).accessibilityHidden(true)
