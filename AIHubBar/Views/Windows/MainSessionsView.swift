@@ -190,7 +190,7 @@ struct MainSessionsView: View {
                         .frame(minWidth: 360, maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                     SessionInspector(row: chosen, now: now)
-                        .frame(width: 400 * min(scale, 1.15))
+                        .frame(width: 360 * min(scale, 1.15))
                 }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
@@ -356,8 +356,12 @@ private struct PultSessionRow: View {
 
     /// The name in bold, then the rest in one line that ends in «…» when it runs out of room (separate pieces each
     /// squeezed to a few points showed broken letters at large scales).
-    private func nameLine(_ name: String, mono: String?, rest: String) -> some View {
+    /// `branch` is the worktree, quieter than the rest; `mono` is a command, the only thing in the fixed-width font.
+    private func nameLine(_ name: String, branch: String? = nil, mono: String? = nil, rest: String) -> some View {
         var text = Text(verbatim: name).fontWeight(.semibold).foregroundColor(Design.Base.text.color)
+        if let branch, !branch.isEmpty {
+            text = text + Text(verbatim: " / " + branch).foregroundColor(Design.Base.secondary.color.opacity(0.7))
+        }
         if let mono, !mono.isEmpty {
             text = text + Text(verbatim: "  " + mono).font(.system(size: (12 * scale).rounded(), design: .monospaced))
                 .foregroundColor(Design.Base.secondary.color)
@@ -366,26 +370,44 @@ private struct PultSessionRow: View {
         return text.lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Another computer's name on its colour; nothing for this Mac, which most rows are.
+    @ViewBuilder private var computer: some View {
+        // Its own width, up to the tag's limit: the tag alone would take the whole limit from the text beside it.
+        if row.colorIndex != 0 { ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize() }
+    }
+
+    /// The trailing columns, the same width in every row so the figures and the times stand under each other.
+    private func metric(_ text: String, tint: Color? = nil, help: String? = nil) -> some View {
+        Text(verbatim: text).scaledFont(size: 12, weight: tint == nil ? .regular : .medium).monospacedDigit()
+            .foregroundStyle(tint ?? Design.Base.secondary.color)
+            .lineLimit(1)
+            .frame(width: 64 * scale, alignment: .trailing)
+            .help(help ?? "")
+    }
+
+    private func time(_ text: String) -> some View {
+        Text(verbatim: text).scaledFont(size: 12).monospacedDigit()
+            .foregroundStyle(Design.Base.secondary.color)
+            .lineLimit(1)
+            .frame(width: 88 * scale, alignment: .trailing)
+    }
+
     var body: some View {
         ListRowFrame(isSelected: isSelected) {
             switch row.kind {
             case .request(let request):
                 GlassTile.state(.waiting)
                 nameLine(request.project ?? request.tool, mono: request.summary.isEmpty ? request.tool : request.summary, rest: "")
-                ComputerTag(name: row.computer, colorIndex: row.colorIndex)
-                Text("\(minutesLeft(request)) мин").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                computer
+                Text("\(minutesLeft(request)) мин").scaledFont(size: 12).monospacedDigit().foregroundStyle(Design.Base.secondary.color)
+                    .frame(width: 88 * scale, alignment: .trailing)
             case .session(let item):
                 let state = MainState.of(item, now: now)
                 GlassTile.state(state)
-                nameLine(item.session.displayProject, mono: item.session.worktreeName, rest: subtitle(item))
-                ComputerTag(name: row.computer, colorIndex: row.colorIndex)
-                if let context = item.context {
-                    Text(verbatim: "\(Int((context * 100).rounded())) %").scaledFont(size: 12).monospacedDigit()
-                        .foregroundStyle(Design.Base.secondary.color)
-                        .help(String(localized: "Контекст"))
-                }
-                Text(verbatim: RelativeTime.ago(item.session.updatedAt, now: now)).scaledFont(size: 12)
-                    .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
+                nameLine(item.session.displayProject, branch: item.session.worktreeName, rest: subtitle(item))
+                computer
+                metric(item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "", help: item.context == nil ? nil : String(localized: "Контекст"))
+                time(RelativeTime.ago(item.session.updatedAt, now: now))
             case .run(let run):
                 runCells(project: run.project, task: run.task, state: MainState.of(run), paused: run.isPaused,
                          date: run.finishedAt ?? run.startedAt)
@@ -398,12 +420,10 @@ private struct PultSessionRow: View {
 
     @ViewBuilder private func runCells(project: String, task: String, state: Design.State, paused: Bool, date: Date) -> some View {
         GlassTile(symbol: "moon.zzz.fill", top: Color(white: 0.32), bottom: Color(white: 0.2))
-        nameLine(project, mono: nil, rest: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
-        ComputerTag(name: row.computer, colorIndex: row.colorIndex)
-        Text(verbatim: paused ? String(localized: "на паузе") : MainState.title(state))
-            .scaledFont(size: 12, weight: .medium).foregroundStyle(state.tint.color)
-        Text(verbatim: RelativeTime.ago(date, now: now)).scaledFont(size: 12)
-            .foregroundStyle(Design.Base.secondary.color).frame(minWidth: 52, alignment: .trailing)
+        nameLine(project, rest: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
+        computer
+        metric(paused ? String(localized: "на паузе") : MainState.title(state), tint: state.tint.color)
+        time(RelativeTime.ago(date, now: now))
     }
 
     private func subtitle(_ item: SessionStore.Item) -> String {

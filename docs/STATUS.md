@@ -22,6 +22,7 @@
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
+- the look: judge the sample screen «Сессии и задачи» (draft PR on `feat/main-sessions-rows`, captures in the session of 2026-12-01) — go on with the other screens this way or not; merge #818 (refactor) first
 - found by the 2026-12-01 audit, not changed — fix or leave: an unreadable `~/.claude/settings.json` is taken as empty and written back with one key (`ClaudeConfig.swift`, `readJSON … ?? [:]`; the hook installer refuses instead); one mistyped field in a saved computer empties the whole list (`RemoteMachine.init(from:)`); a failed `PRAGMA user_version` is swallowed inside a skills migration (`SQLiteDB.swift`); «restore» of a skill skips the path check the other actions make (`SkillManage.swift`); Telegram approvals log «failed» on every long-poll timeout
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
@@ -36,6 +37,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-01 — Main window: aligned rows in «Сессии и задачи», a sample for the look (branch `feat/main-sessions-rows`)
+
+Done: the first screen of the look pass, for Oleh to judge before the others. In the list's rows the trailing columns (context or state word, time) have one width, so they stand under each other; this Mac's rows carry no computer tag and another computer's tag takes only its own width; the worktree is quiet text after the project («atlas-web / mac-refactor») and the fixed-width font is left for commands; the inspector is 360 pt (was 400). Texts that showed 10–15 letters now show 30–40 at the default window size.
+Checked: `scripts/check.sh` green; live in the demo copy (`scripts/demo.sh --debug --no-build --lang ru --open main`), dark, before and after captures shown to Oleh. Not looked at: light theme, «Масштаб интерфейса» above 100 %, other languages.
+Left: Oleh's word on the sample; then the same pass over «Компьютеры», «Лимиты», «Скиллы», and the panel's move from system colours to the tokens (header → Next). Stacked on `chore/mac-refactor` (#818).
 
 ## 2026-12-01 — Mac refactor after the audit: shared pieces instead of copies (branch `chore/mac-refactor`)
 
