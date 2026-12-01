@@ -523,9 +523,7 @@ final class MobileAppState: Mobile.HubHandler {
                 size: size, days: usage.days, price: settings.aiServices.prices[APIProvider.anthropic.rawValue],
                 models: prices.list?.models ?? [], speeds: prices.speeds?.speeds ?? [:], readAt: prices.list?.fetchedAt,
                 now: .now))
-        case .pushPrefs:
-            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
-        case .hello, .sync, .unpair, .notForHub:
+        case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
         }
     }
