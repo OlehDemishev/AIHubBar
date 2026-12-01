@@ -231331,6 +231331,462 @@
           }
         }
       }
+    },
+    "Другой компьютер или сервер по SSH: его сессии рядом с вашими, а задачи можно отправить туда — он работает, этот компьютер свободен.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another computer or server over SSH: its sessions next to yours, and tasks can go there — it works, this computer stays free."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein anderer Computer oder Server per SSH: seine Sitzungen neben Ihren, und Aufgaben können dorthin gehen – er arbeitet, dieser Computer bleibt frei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro ordenador o servidor por SSH: sus sesiones junto a las tuyas, y las tareas pueden ir allí: él trabaja, este ordenador queda libre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre ordinateur ou serveur en SSH : ses sessions à côté des vôtres, et les tâches peuvent y aller — il travaille, cet ordinateur reste libre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro computer o server via SSH: le sue sessioni accanto alle tue, e le attività possono andare lì — lui lavora, questo computer resta libero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro computador ou servidor por SSH: as sessões dele ao lado das suas, e as tarefas podem ir para lá — ele trabalha, este computador fica livre."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inny komputer lub serwer przez SSH: jego sesje obok twoich, a zadania można tam wysłać — on pracuje, ten komputer jest wolny."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший комп’ютер або сервер через SSH: його сесії поруч із вашими, а завдання можна відправити туди — він працює, цей комп’ютер вільний."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH でつながる別のコンピュータやサーバー: そのセッションをあなたのものと並べて表示し、タスクを送れます — 向こうが働き、このコンピュータは空いたままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH로 연결된 다른 컴퓨터나 서버: 그 세션이 내 세션 옆에 보이고, 작업을 그곳으로 보낼 수 있습니다 — 그쪽이 일하고 이 컴퓨터는 자유롭습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer atau server lain lewat SSH: sesinya di samping sesi Anda, dan tugas bisa dikirim ke sana — ia bekerja, komputer ini tetap bebas."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاسوب أو خادم آخر عبر SSH: جلساته بجانب جلساتك، ويمكن إرسال المهام إليه — هو يعمل وهذا الحاسوب يبقى متفرغًا."
+          }
+        }
+      }
+    },
+    "На том компьютере включите вход по SSH и добавьте туда ключ этого компьютера (~/.ssh/authorized_keys).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On that computer, turn on SSH sign-in and add this computer’s key there (~/.ssh/authorized_keys)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalten Sie auf jenem Computer die SSH-Anmeldung ein und fügen Sie dort den Schlüssel dieses Computers hinzu (~/.ssh/authorized_keys)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ese ordenador, activa el acceso por SSH y añade allí la clave de este ordenador (~/.ssh/authorized_keys)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur cet ordinateur, activez la connexion SSH et ajoutez-y la clé de cet ordinateur-ci (~/.ssh/authorized_keys)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel computer attiva l’accesso SSH e aggiungi lì la chiave di questo computer (~/.ssh/authorized_keys)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naquele computador, ative a entrada por SSH e adicione lá a chave deste computador (~/.ssh/authorized_keys)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze włącz logowanie przez SSH i dodaj tam klucz tego komputera (~/.ssh/authorized_keys)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері увімкніть вхід по SSH і додайте туди ключ цього комп’ютера (~/.ssh/authorized_keys)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータで SSH ログインを有効にし、このコンピュータの鍵を追加します (~/.ssh/authorized_keys)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터에서 SSH 로그인을 켜고 이 컴퓨터의 키를 추가하세요 (~/.ssh/authorized_keys)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer itu, aktifkan masuk lewat SSH dan tambahkan kunci komputer ini ke sana (~/.ssh/authorized_keys)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على ذلك الحاسوب، فعّل الدخول عبر SSH وأضف إليه مفتاح هذا الحاسوب (~/.ssh/authorized_keys)."
+          }
+        }
+      }
+    },
+    "Здесь: Настройки → «Сервисы AI» → Claude → «Сессии на других компьютерах»: название, адрес для ssh, «Установить».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here: Settings → “AI Services” → Claude → “Sessions on Other Computers”: a name, the ssh address, “Install”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier: Einstellungen → „KI-Dienste“ → Claude → „Sitzungen auf anderen Computern“: Name, SSH-Adresse, „Installieren“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí: Ajustes → «Servicios de IA» → Claude → «Sesiones en otros ordenadores»: un nombre, la dirección ssh, «Instalar»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici : Réglages → « Services d’IA » → Claude → « Sessions sur d’autres ordinateurs » : un nom, l’adresse ssh, « Installer »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui: Impostazioni → «Servizi AI» → Claude → «Sessioni su altri computer»: un nome, l’indirizzo ssh, «Installa»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui: Ajustes → “Serviços de IA” → Claude → “Sessões em outros computadores”: um nome, o endereço ssh, “Instalar”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutaj: Ustawienia → „Usługi AI” → Claude → „Sesje na innych komputerach”: nazwa, adres ssh, „Zainstaluj”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут: Налаштування → «Сервіси AI» → Claude → «Сесії на інших комп’ютерах»: назва, адреса для ssh, «Встановити»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで: 設定 → 「AI サービス」→ Claude →「他のコンピュータのセッション」: 名前、ssh のアドレス、「インストール」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서: 설정 → «AI 서비스» → Claude → «다른 컴퓨터의 세션»: 이름, ssh 주소, «설치»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di sini: Pengaturan → “Layanan AI” → Claude → “Sesi di komputer lain”: nama, alamat ssh, “Pasang”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنا: الإعدادات ← «خدمات الذكاء الاصطناعي» ← Claude ← «الجلسات على حواسيب أخرى»: اسم وعنوان ssh و«تثبيت»."
+          }
+        }
+      }
+    },
+    "Если проекта там нет, «Перенести с этого компьютера»: тот компьютер скачает его с GitHub, а без доступа проект придёт отсюда со всеми ветками. Незакоммиченное остаётся здесь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the project isn’t there, “Bring from this computer”: that computer downloads it from GitHub, or without access the project comes from here with all its branches. Uncommitted work stays here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn das Projekt dort fehlt: „Von diesem Computer übertragen“ – jener Computer lädt es von GitHub, ohne Zugriff kommt es von hier mit allen Branches. Nicht Committetes bleibt hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el proyecto no está allí, «Llevar desde este ordenador»: ese ordenador lo descarga de GitHub o, sin acceso, el proyecto llega desde aquí con todas sus ramas. Lo no confirmado se queda aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si le projet n’y est pas, « Transférer depuis cet ordinateur » : l’autre ordinateur le télécharge depuis GitHub ou, sans accès, le projet part d’ici avec toutes ses branches. Ce qui n’est pas commité reste ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il progetto non c’è, «Porta da questo computer»: quel computer lo scarica da GitHub o, senza accesso, il progetto arriva da qui con tutti i branch. Ciò che non è nel commit resta qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o projeto não estiver lá, “Levar deste computador”: aquele computador baixa do GitHub ou, sem acesso, o projeto vai daqui com todos os branches. O que não tem commit fica aqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli projektu tam nie ma, „Przenieś z tego komputera”: tamten komputer pobierze go z GitHuba, a bez dostępu projekt przyjdzie stąd ze wszystkimi gałęziami. Niezacommitowane zostaje tutaj."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо проєкту там немає, «Перенести з цього комп’ютера»: той комп’ютер завантажить його з GitHub, а без доступу проєкт прийде звідси з усіма гілками. Незакомічене залишається тут."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そこにプロジェクトがなければ「このコンピュータから転送」: 向こうが GitHub からダウンロードし、アクセスがなければここからすべてのブランチごと届きます。コミットされていない変更はここに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트가 그곳에 없으면 «이 컴퓨터에서 옮기기»: 그 컴퓨터가 GitHub에서 내려받고, 접근 권한이 없으면 여기서 모든 브랜치와 함께 옵니다. 커밋하지 않은 것은 여기 남습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika proyek tidak ada di sana, “Pindahkan dari komputer ini”: komputer itu mengunduhnya dari GitHub, atau tanpa akses proyek datang dari sini beserta semua branch. Yang belum di-commit tetap di sini."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن لم يكن المشروع هناك، «النقل من هذا الحاسوب»: ينزّله ذلك الحاسوب من GitHub، أو دون وصول يأتي المشروع من هنا بكل فروعه. ما لم يُودَع يبقى هنا."
+          }
+        }
+      }
+    },
+    "Карточка на каждый компьютер: связь, агенты, проекты, задачи, «Новая сессия», «Фоновая задача…», «Перенести проект», цвет. Открывается из меню значка в трее, заголовка «На других компьютерах» в панели и из Настроек.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A card per computer: connection, agents, projects, tasks, “New session”, “Background task…”, “Bring a project”, colour. Opens from the tray icon’s menu, the “On other computers” heading in the panel and from Settings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Karte pro Computer: Verbindung, Agenten, Projekte, Aufgaben, „Neue Sitzung“, „Hintergrundaufgabe …“, „Projekt übertragen“, Farbe. Öffnet sich über das Menü des Tray-Symbols, die Überschrift „Auf anderen Computern“ im Panel und über die Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarjeta por ordenador: conexión, agentes, proyectos, tareas, «Nueva sesión», «Tarea en segundo plano…», «Llevar un proyecto», color. Se abre desde el menú del icono de la bandeja, el título «En otros ordenadores» del panel y desde Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une carte par ordinateur : connexion, agents, projets, tâches, « Nouvelle session », « Tâche en arrière-plan… », « Transférer un projet », couleur. S’ouvre depuis le menu de l’icône de la zone de notification, le titre « Sur d’autres ordinateurs » du panneau et depuis les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una scheda per computer: connessione, agenti, progetti, attività, «Nuova sessione», «Attività in background…», «Porta un progetto», colore. Si apre dal menu dell’icona nella barra di sistema, dal titolo «Su altri computer» nel pannello e dalle Impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão por computador: conexão, agentes, projetos, tarefas, “Nova sessão”, “Tarefa em segundo plano…”, “Levar um projeto”, cor. Abre pelo menu do ícone na bandeja, pelo título “Em outros computadores” no painel e pelos Ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta na każdy komputer: połączenie, agenci, projekty, zadania, „Nowa sesja”, „Zadanie w tle…”, „Przenieś projekt”, kolor. Otwiera się z menu ikony w zasobniku, nagłówka „Na innych komputerach” w panelu i z Ustawień."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картка на кожен комп’ютер: зв’язок, агенти, проєкти, завдання, «Нова сесія», «Фонове завдання…», «Перенести проєкт», колір. Відкривається з меню значка в треї, заголовка «На інших комп’ютерах» у панелі та з Налаштувань."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータごとのカード: 接続、エージェント、プロジェクト、タスク、「新しいセッション」「バックグラウンドタスク…」「プロジェクトを転送」、色。トレイアイコンのメニュー、パネルの「他のコンピュータ」見出し、設定から開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터마다 카드: 연결, 에이전트, 프로젝트, 작업, «새 세션», «백그라운드 작업…», «프로젝트 옮기기», 색. 트레이 아이콘 메뉴, 패널의 «다른 컴퓨터» 제목, 설정에서 열립니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu kartu per komputer: koneksi, agen, proyek, tugas, “Sesi baru”, “Tugas latar belakang…”, “Pindahkan proyek”, warna. Dibuka dari menu ikon di baki sistem, judul “Di komputer lain” di panel, dan dari Pengaturan."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة لكل حاسوب: الاتصال والوكلاء والمشاريع والمهام و«جلسة جديدة» و«مهمة في الخلفية…» و«نقل مشروع» واللون. تُفتح من قائمة أيقونة شريط المهام وعنوان «على حواسيب أخرى» في اللوحة ومن الإعدادات."
+          }
+        }
+      }
+    },
+    "Только ssh с вашими ключами; пароль AI Hub Bar не хранит. Токен Claude для фоновых задач лежит только на том компьютере.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only ssh with your keys; AI Hub Bar keeps no password. Claude’s token for background tasks stays on that computer only."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur SSH mit Ihren Schlüsseln; AI Hub Bar speichert kein Passwort. Claudes Token für Hintergrundaufgaben liegt nur auf jenem Computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo ssh con tus claves; AI Hub Bar no guarda contraseñas. El token de Claude para tareas en segundo plano solo está en ese ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement ssh avec vos clés ; AI Hub Bar ne garde aucun mot de passe. Le jeton Claude des tâches en arrière-plan reste sur cet ordinateur seulement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo ssh con le tue chiavi; AI Hub Bar non conserva password. Il token di Claude per le attività in background resta solo su quel computer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só ssh com as suas chaves; o AI Hub Bar não guarda senhas. O token do Claude para tarefas em segundo plano fica só naquele computador."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko ssh z twoimi kluczami; AI Hub Bar nie przechowuje haseł. Token Claude do zadań w tle leży tylko na tamtym komputerze."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише ssh з вашими ключами; пароль AI Hub Bar не зберігає. Токен Claude для фонових завдань лежить лише на тому комп’ютері."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使うのはあなたの鍵での ssh だけ。AI Hub Bar はパスワードを保存しません。バックグラウンドタスク用の Claude のトークンはそのコンピュータにだけあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 키로 하는 ssh만 사용합니다. AI Hub Bar는 암호를 저장하지 않습니다. 백그라운드 작업용 Claude 토큰은 그 컴퓨터에만 있습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya ssh dengan kunci Anda; AI Hub Bar tidak menyimpan kata sandi. Token Claude untuk tugas latar belakang hanya ada di komputer itu."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh بمفاتيحك فقط؛ لا يحفظ AI Hub Bar أي كلمة مرور. رمز Claude للمهام في الخلفية موجود على ذلك الحاسوب فقط."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
