@@ -40,4 +40,20 @@ struct MainSkillsTests {
         #expect(shares.map(\.tokens) == [50, 30, 10, 10])
         #expect(MainSkills.shares(Array(context.prefix(2))).map(\.name) == ["a", "b"])
     }
+
+    @Test func unusedTokensCountOnlyTheNeverCalled() {
+        let context = [cost(1, "a", tokens: 50), cost(2, "b", tokens: 30), cost(3, "c", tokens: 20)]
+        let unused = [SkillCatalog.Group(kind: "skill", name: "b", copies: [copy(2, scope: "user")]),
+                      SkillCatalog.Group(kind: "skill", name: "c", copies: [copy(3, scope: "user")]),
+                      SkillCatalog.Group(kind: "skill", name: "gone", copies: [])]
+        #expect(MainSkills.unusedTokens(unused: unused, context: context) == 50)
+        #expect(MainSkills.unusedTokens(unused: [], context: context) == 0)
+    }
+
+    @Test func dangerousRowGetsTheShield() {
+        let row = MainSkillRow(name: "x", description: "", source: .own, uses: 1, skillID: 1, chip: .dangerous)
+        #expect(MainSkills.tile(row).symbol == "exclamationmark.shield.fill")
+        let own = MainSkillRow(name: "y", description: "", source: .own, uses: 1, skillID: 2, chip: nil)
+        #expect(MainSkills.tile(own).symbol == "person.fill")
+    }
 }
