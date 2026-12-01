@@ -36,6 +36,7 @@
 
 Done: the Mac's help topic «Другие компьютеры» (#739) in Windows help, after «Сессии агентов»: what it is, how to start (SSH sign-in by key on that computer, the computer in Settings → «Сервисы AI» → Claude, «Разрешить фоновые задачи…», where tasks are sent from) and nine facts — sessions there, background tasks there, bringing a project, what a project needs and configuration files, the result («Забрать ветку», the log, «Продолжить в Терминале»), the tidying of worktrees there, the «Компьютеры» window, Claude through MCP and Telegram `/run`, security. «Открыть в настройках» leads to «Сервисы AI». Six texts are Windows versions of the Mac's (no «Mac», no setup wizard, no app key, the tray instead of «Ещё»), 12 translations each; the rest come from the Mac's catalog.
 Checked: `python scripts/strings.py --check`; `cargo test --workspace --no-fail-fast` — green except `ipc_roundtrip` (the installed app runs); the help test now expects the topic in its place and checks its texts carry no Mac-only words.
+On the way (in #792): the Mac's helper went to format 16 (a computer id for the phone) on main, `remote_sources.py --check` turned main's desktop CI red as it should, and the copy and `remote::FORMAT` were brought to 16 — Windows ignores the new `computer` field.
 Left: the help window itself not looked at with the new topic (the same page renders every topic).
 
 ## 2026-12-01 — Windows: the «Компьютеры» window (branch `feat/desktop-computers-window`)
