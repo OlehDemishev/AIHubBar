@@ -32,6 +32,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-01 — 1.0 design D: the search in every «Скиллы» tab, the Economics table at larger scales (branch `feat/d-tails`)
+
+Done: «Найти скилл…» now narrows «Порядок» (name conflicts, copies, what each skill costs every session, never called), «Похожие» (the groups with a matching skill) and «Для проекта» (the projects by name or folder), not only «Установлены»; the actions there («Выключить все…», «Найти с AI») still see every skill. The Economics table's columns grow with «Масштаб интерфейса», so at 130 % the headers are no longer cut (the narrow columns scroll sideways as before).
+Checked: live on the Debug build: «Порядок» with «animate» typed — only its copies, its cost and its never-called line; Economics light 130 % — every header whole. `scripts/check.sh` green.
+Left: nothing of this step.
+
 ## 2026-11-30 — 1.0 design D: «Скиллы» (branch `feat/d-skills`)
 
 Done: «Скиллы» in the main window in D: the search bar «Найти скилл…» filters the list, the tabs (Установлены / Порядок / Похожие / Для проекта) sit in it as a segmented bar, «Установлено N» and «Создать скилл ⌘N»; «Установлены» is one dense list — «Требует внимания» (dangerous, blocked, name conflicts, changed outside the catalog, updates; each opens where it is handled), «Используются за 7 дней» with a tile per source (own, Claude account, project, built in; a shield for a dangerous one), runs and a chip, «Не вызывались 30 дней» with «Выключить»; on the right «Контекст каждой сессии» — the total, the bar, the dearest three and the rest, «Выключив невызываемые (N), вы вернёте ≈X токенов в каждую сессию», links to «Похожие…», «Порядок…», «Для проекта…»; the action bar «Выключить невызываемые: N» and «Найти в каталоге ⌘F». The catalog, a skill's card and «Создать» are still the panel's own views shown in place. 8 new texts in 13 languages, 6 old removed. `MainSkillsTests`: what the never-called skills cost, the tile.
