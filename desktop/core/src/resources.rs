@@ -136,15 +136,9 @@ impl Sampler {
 
     /// The disk the system is on: `%SystemDrive%` on Windows, `/` elsewhere.
     fn system_disk(&mut self) -> (u64, u64) {
-        let Some(disks) = self.disks.as_mut() else { return (0, 0) };
-        disks.refresh(true);
-        let root = if cfg!(windows) { format!("{}\\", std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into())) } else { "/".into() };
-        disks
-            .iter()
-            .find(|d| d.mount_point().to_string_lossy().eq_ignore_ascii_case(&root))
-            .map(|d| (d.available_space(), d.total_space()))
-            .unwrap_or((0, 0))
+        system_disk_of(self.disks.as_mut())
     }
+
 
     /// The programs using the most processor since the last call, a program's processes summed. The first call
     /// primes and returns nothing.
@@ -177,6 +171,24 @@ fn top(by_name: HashMap<String, f64>, limit: usize) -> Vec<ProcessUsage> {
 
 /// The system's own low memory signal when it has one (Windows); else less than 5 % free is critical. Over 90 %
 /// used is «повышено».
+fn system_disk_of(disks: Option<&mut Disks>) -> (u64, u64) {
+    let Some(disks) = disks else { return (0, 0) };
+    disks.refresh(true);
+    let root = if cfg!(windows) { format!("{}\\", std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into())) } else { "/".into() };
+    disks
+        .iter()
+        .find(|d| d.mount_point().to_string_lossy().eq_ignore_ascii_case(&root))
+        .map(|d| (d.available_space(), d.total_space()))
+        .unwrap_or((0, 0))
+}
+
+/// Free bytes on the system's disk, read now (the phone's `hub.free_bytes`); None when it can't be read.
+pub fn system_disk_free() -> Option<u64> {
+    let mut disks = Disks::new_with_refreshed_list().ok();
+    let (free, total) = system_disk_of(disks.as_mut());
+    (total > 0).then_some(free)
+}
+
 pub fn pressure(system_low: Option<bool>, available: u64, total: u64) -> Pressure {
     let free = if total == 0 { 1.0 } else { available as f64 / total as f64 };
     match system_low {

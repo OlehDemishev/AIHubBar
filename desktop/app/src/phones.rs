@@ -5,7 +5,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use claudepult_core::mobile::hub::{BasicHandler, Hub, HubEvent, HubInfo};
+use claudepult_core::mobile::hub::{Hub, HubEvent, HubInfo};
+use claudepult_core::mobile::messages::MessageType;
 use claudepult_core::mobile::identity::{self, Failure};
 use claudepult_core::mobile::lan::{lan_addresses, LanServer, LAN_PORT};
 use claudepult_core::mobile::pairing::CODE_LIFETIME;
@@ -135,7 +136,7 @@ impl Phones {
                 let hub = Hub::new(
                     identity.clone(),
                     PairingStore::standard(),
-                    Box::new(BasicHandler { computer: identity.computer.clone(), name: info.name.clone() }),
+                    Box::new(crate::phone_state::PhoneState::new(app.clone(), identity.computer.clone(), info.name.clone())),
                     info,
                     Hub::system_clock(),
                     Box::new(move |event| handle(&inner, &events_app, event)),
@@ -145,6 +146,8 @@ impl Phones {
                 let mut inner = self.inner.lock().unwrap();
                 inner.phones = phones;
                 inner.hub = Some(hub.clone());
+                drop(inner);
+                self.start_patches(&hub);
                 hub
             }
         };
@@ -157,6 +160,25 @@ impl Phones {
         drop(inner);
         changed(app);
         Ok(hub)
+    }
+
+    /// Changes go to the connected phones as patches, at most once a second.
+    fn start_patches(&self, hub: &Arc<Mutex<Hub>>) {
+        let (inner, hub) = (self.inner.clone(), Arc::downgrade(hub));
+        std::thread::spawn(move || loop {
+            std::thread::sleep(Duration::from_secs(1));
+            let Some(hub) = hub.upgrade() else { return };
+            if inner.lock().unwrap().server.is_none() {
+                continue;
+            }
+            let mut hub = hub.lock().unwrap();
+            if !hub.has_connections() {
+                continue;
+            }
+            if let Some(body) = hub.handler().patch() {
+                hub.broadcast(MessageType::Patch, body);
+            }
+        });
     }
 
     fn hub(&self) -> Option<Arc<Mutex<Hub>>> {

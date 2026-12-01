@@ -12,6 +12,7 @@ pub mod lan;
 pub mod messages;
 pub mod pairing;
 pub mod sodium;
+pub mod state;
 pub mod store;
 
 #[cfg(test)]
