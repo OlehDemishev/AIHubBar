@@ -21,6 +21,8 @@ const KIND: &str = "quickPrompt";
 #[derive(Default)]
 pub struct QuickPrompt {
     front: Mutex<Option<String>>,
+    /// «Фоновая задача…» in «Компьютеры»: the computer to choose when the window opens (taken once).
+    pub computer: Mutex<Option<String>>,
     registered: Mutex<Option<Shortcut>>,
 }
 
@@ -120,6 +122,8 @@ pub struct AgentChoice {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Start {
+    /// A computer to choose at once, from «Компьютеры».
+    computer: Option<String>,
     projects: Vec<Choice>,
     project: Option<String>,
     agents: Vec<AgentChoice>,
@@ -146,7 +150,8 @@ pub fn quick_prompt_start(app: AppHandle) -> Start {
             agents.push(agent(found.id, kind.title.to_owned()));
         }
     }
-    Start { projects: candidates.into_iter().map(|c| Choice { id: c.path, name: c.name }).collect(), project, agents }
+    let computer = app.state::<QuickPrompt>().computer.lock().unwrap().take();
+    Start { computer, projects: candidates.into_iter().map(|c| Choice { id: c.path, name: c.name }).collect(), project, agents }
 }
 
 #[derive(Serialize, Default)]

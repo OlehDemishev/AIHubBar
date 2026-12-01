@@ -844,3 +844,30 @@ body.economics-window { margin: 0; padding: 14px 18px; display: flex; flex-direc
 .economics-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .economics-table .number { text-align: right; font-variant-numeric: tabular-nums; }
 .economics-notes p { font-size: 11px; margin: 6px 0 0; }
+
+/* «Компьютеры» */
+body.computers-window { margin: 0; padding: 0 0 18px; }
+.computers-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.computers-head h1 { font-size: 20px; margin: 0 0 3px; }
+.computers-head p { margin: 0; }
+.computers-empty { padding: 40px 18px; text-align: center; }
+.computer-cards { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 0; }
+.computer-card { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+.computer-card::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 4px; border-radius: 2px; background: var(--mc, var(--secondary)); }
+.computer-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.computer-card-head .computer-host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.computer-colour { color: var(--mc); max-width: 9em; }
+.computer-link.connected { color: #248a3d; }
+.computer-link.offline, .computer-link.needsSetup { color: #c77700; }
+.computer-agents, .computer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.computer-actions select { max-width: 14em; }
+.computer-project { display: flex; gap: 8px; padding: 1px 0 1px 14px; }
+.computer-project .name { font-weight: 500; }
+.computer-card p { margin: 0; }
+.computer-reason { user-select: text; }
+@media (prefers-color-scheme: dark) { .computer-link.connected { color: #30d158; } .computer-link.offline, .computer-link.needsSetup { color: #ff9f0a; } }
+.computer-card-head > * { white-space: nowrap; flex: none; }
+.computer-card-head > .computer-host { flex: 0 1 auto; min-width: 2em; }
+.computer-card-head > .spacer { flex: 1; }
+.computers-head button { white-space: nowrap; flex: none; }
+.computer-card > button, .computer-card > .link { align-self: flex-start; }

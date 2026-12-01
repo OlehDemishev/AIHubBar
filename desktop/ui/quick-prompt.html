@@ -283,7 +283,7 @@
       places = (await invoke("remote_startable").catch(() => [])).filter((p) => p.agents.includes("claude"));
       document.getElementById("where-row").hidden = places.length === 0;
       where.replaceChildren(new Option(t("Этот компьютер"), ""), ...places.map((p) => new Option(p.title, p.machineId)));
-      where.value = "";
+      where.value = places.some((p) => p.machineId === start.computer) ? start.computer : "";
       showWhere();
       task.focus();
     }

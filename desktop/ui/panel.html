@@ -791,7 +791,12 @@
           if (row.machineColor !== null) machine.classList.add(`mc-${row.machineColor}`);
           // «Терминал»: ssh into the session's folder there, in a terminal window here.
           if (!row.remoteRun) item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
-          if (row === firstRemote) before.push(element("div", "secondary remote-title", t("На других компьютерах")));
+          if (row === firstRemote) {
+            const title = element("button", "link remote-title", t("На других компьютерах"));
+            title.title = t("Компьютеры: состояние, проекты, задачи");
+            title.onclick = () => invoke("open_computers");
+            before.push(title);
+          }
           if (computers.length > 1 && firstOf.get(row.machineId) === row) {
             const head = element("div", "secondary computer-title");
             const dot = element("span", `computer-dot mc-${row.machineColor ?? 0}`);

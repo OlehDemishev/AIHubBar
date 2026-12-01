@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="computers-window">
+  <header class="computers-head">
+    <div>
+      <h1 data-t="Компьютеры"></h1>
+      <p class="secondary" data-t="Другие Mac и серверы, куда этот компьютер входит по SSH: их сессии, фоновые задачи и проекты."></p>
+    </div>
+    <span class="spacer"></span>
+    <button id="add" data-t="Добавить компьютер…"></button>
+  </header>
+  <div class="computers-empty" id="empty" hidden>
+    <h2 data-t="Других компьютеров пока нет"></h2>
+    <p class="secondary" data-t="Добавьте компьютер в Настройках: название и адрес для ssh."></p>
+    <button id="add-empty" data-t="Добавить компьютер…"></button>
+  </div>
+  <div class="computer-cards" id="cards"></div>
+  <script type="module">
+    // «Компьютеры» (the Mac's `ComputersWindow`): a card per other computer — whether it answers, its agents, what can be
+    // started there, its projects and background tasks; its colour in the panel is picked on the card.
+    import { loadTexts, invoke, t } from "./app.js";
+    await loadTexts();
+    const element = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text !== undefined ? { textContent: text } : {});
+    const button = (title, onclick, className = "small") => Object.assign(element("button", className, title), { onclick });
+    const colours = [t("Бирюзовый"), t("Фиолетовый"), t("Розовый"), t("Индиго"), t("Голубой"), t("Коричневый")];
+    // Per card: the projects and all runs opened, what a «Перенести проект» did, an error of an action.
+    const open = { projects: new Set(), runs: new Set() };
+    const notes = new Map();
+    const SHOWN_RUNS = 5;
+
+    const openSettings = () => invoke("open_settings", { page: "services" });
+    document.getElementById("add").onclick = openSettings;
+    document.getElementById("add-empty").onclick = openSettings;
+
+    function header(card) {
+      const head = element("div", "computer-card-head");
+      const colour = element("select", `computer-colour mc-${card.color}`);
+      colour.title = t("Цвет компьютера в панели");
+      colour.setAttribute("aria-label", t("Цвет компьютера в панели"));
+      colour.append(...colours.map((name, index) => Object.assign(new Option("● " + name, String(index)), { selected: index === card.color })));
+      colour.onchange = async () => { await invoke("set_computer_color", { id: card.id, color: Number(colour.value) }); show(); };
+      head.append(colour, element("strong", "computer-name", card.title), element("span", "secondary computer-host", card.host), element("span", "spacer"));
+      if (card.running > 0) head.append(element("span", "secondary", t("в фоне: %lld", card.running)));
+      if (card.linkTitle) head.append(element("span", `computer-link ${card.link ?? ""}`, card.linkTitle));
+      return head;
+    }
+
+    function agents(card) {
+      const line = element("div", "computer-agents");
+      for (const [name, present] of [["Claude Code", card.agents.claude], ["Codex", card.agents.codex]]) {
+        const mark = element("span", present ? "" : "secondary", (present ? "✓ " : "– ") + name);
+        mark.title = present ? t("%@ есть на этом компьютере", name) : t("%@ там не найден", name);
+        line.append(mark);
+      }
+      if (card.agents.claude) {
+        if (card.agents.background) line.append(element("span", "secondary", "✓ " + t("фоновые задачи разрешены")));
+        else line.append(button(t("Разрешить фоновые задачи…"), () => invoke("remote_allow_background", { machineId: card.id })));
+      }
+      return line;
+    }
+
+    function actions(card) {
+      const line = element("div", "computer-actions");
+      // «Новая сессия»: a folder there, then the agent when it has both; a terminal opens ssh there.
+      const session = element("select");
+      session.title = t("Терминал откроет ssh в выбранной папке и запустит агента там");
+      session.append(Object.assign(new Option(t("Новая сессия"), ""), { disabled: true, selected: true }));
+      const kinds = [card.agents.claude && "claude", card.agents.codex && "codex"].filter(Boolean);
+      for (const project of card.projects) {
+        for (const agent of kinds) {
+          const label = kinds.length > 1 ? `${project.name} · ${agent === "claude" ? "Claude Code" : "Codex"}` : project.name;
+          session.append(new Option(label, JSON.stringify([project.path, agent])));
+        }
+      }
+      session.disabled = kinds.length === 0 || card.projects.length === 0;
+      session.onchange = () => {
+        const [folder, agent] = JSON.parse(session.value);
+        session.selectedIndex = 0;
+        invoke("remote_start", { machineId: card.id, folder, agent }).catch((problem) => { notes.set(card.id, [String(problem), true]); show(); });
+      };
+      const task = button(t("Фоновая задача…"), () => invoke("quick_prompt_on", { id: card.id }), "");
+      task.title = t("«Быстрый запрос» сразу с этим компьютером");
+      task.disabled = !card.agents.claude;
+      // «Перенести проект»: one of this computer's projects that computer lacks.
+      const bring = element("select");
+      bring.title = t("Проект с этого компьютера — с GitHub, а если там нет доступа, отсюда со всеми ветками, в папку Projects там");
+      bring.append(Object.assign(new Option(t("Перенести проект"), ""), { disabled: true, selected: true }), ...card.missing.map((p) => new Option(p.name, p.path)));
+      bring.disabled = card.missing.length === 0 || notes.get(card.id)?.[2];
+      bring.onchange = async () => {
+        const project = card.missing.find((p) => p.path === bring.value);
+        notes.set(card.id, [t("Переношу «%@»…", project.name), false, true]);
+        show();
+        try {
+          const folder = await invoke("remote_bring_project", { machineId: card.id, project: project.path });
+          notes.set(card.id, [t("«%@» перенесён: %@.", project.name, folder), false]);
+        } catch (problem) {
+          notes.set(card.id, [String(problem), true]);
+        }
+        show();
+      };
+      line.append(session, task, bring);
+      return line;
+    }
+
+    function card(card) {
+      const box = element("section", `computer-card mc-${card.color}`);
+      box.append(header(card));
+      if (!card.isOn) {
+        box.append(element("p", "secondary", t("Выключен в Настройках: его сессии и задачи не показываются.")));
+      } else if (card.link === "connected" && card.agents) {
+        box.append(agents(card), actions(card));
+        const note = notes.get(card.id);
+        if (note) box.append(element("p", note[1] ? "error" : "secondary", note[0]));
+        if (card.projects.length) {
+          const details = element("details");
+          details.open = open.projects.has(card.id);
+          details.ontoggle = () => { if (details.open) open.projects.add(card.id); else open.projects.delete(card.id); };
+          details.append(element("summary", "", t("Проекты: %lld", card.projects.length)));
+          for (const project of card.projects) {
+            const line = element("div", "computer-project");
+            line.append(element("span", "name", project.name), element("span", "secondary", project.shown));
+            details.append(line);
+          }
+          box.append(details);
+        }
+        if (card.runs.length) {
+          box.append(element("strong", "computer-runs-title", t("Фоновые задачи")));
+          const all = open.runs.has(card.id);
+          for (const run of all ? card.runs : card.runs.slice(0, SHOWN_RUNS)) {
+            const line = element("div", `session ${run.state}`);
+            line.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary detail"></span><span class="secondary"></span>`;
+            line.querySelector(".project").textContent = run.project;
+            line.querySelector(".detail").textContent = run.detail ?? "";
+            line.lastElementChild.textContent = run.stateTitle;
+            line.title = `${run.project} · ${run.stateTitle}${run.detail ? " · " + run.detail : ""}`;
+            box.append(line);
+          }
+          if (card.runs.length > SHOWN_RUNS) {
+            box.append(button(all ? t("Свернуть") : t("Показать все (%lld)", card.runs.length), () => { if (all) open.runs.delete(card.id); else open.runs.add(card.id); show(); }, "link"));
+          }
+        }
+      } else if (card.link === "offline") {
+        if (card.reason) box.append(element("p", "secondary computer-reason", card.reason));
+        box.append(button(t("Подключиться снова"), async () => { await invoke("remote_reconnect", { id: card.id }); show(); }));
+      } else if (card.link === "needsSetup") {
+        box.append(element("p", "secondary", t("Помощника AI Hub Bar там нет: «Установить» в Настройках.")), button(t("Открыть Настройки…"), openSettings));
+      } else {
+        box.append(element("p", "secondary", t("Подключаюсь…")));
+      }
+      return box;
+    }
+
+    let showing = false;
+    async function show() {
+      if (showing) return;
+      showing = true;
+      try {
+        const cards = await invoke("computers_view");
+        document.getElementById("empty").hidden = cards.length > 0;
+        document.getElementById("cards").replaceChildren(...cards.map(card));
+      } finally {
+        showing = false;
+      }
+    }
+    await show();
+    window.__TAURI__.event.listen("remote-changed", show);
+    window.__TAURI__.event.listen("sessions-changed", show);
+    window.addEventListener("focus", show);
+  </script>
+</body>
+</html>
