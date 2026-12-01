@@ -489,6 +489,19 @@ struct SkillsSectionView: View {
                 skills.opensOrder = false
                 showsOrder = true
             }
+            if skills.opensCreate {
+                skills.opensCreate = false
+                showsCreate = true
+            }
+        }
+        // The main window's «Создать скилл…» while the section is already shown.
+        .onChange(of: skills.opensCreate) {
+            guard skills.opensCreate else { return }
+            skills.opensCreate = false
+            showsOrder = false
+            showsIndex = false
+            showsJournal = false
+            showsCreate = true
         }
         .task(id: chosen) {
             card = nil
@@ -911,7 +924,7 @@ private struct SkillRowView: View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(hovered ? Color.primary.opacity(0.06) : .clear))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(hovered ? Color.primary.opacity(0.075) : .clear))
         .onHover { hovered = $0 }
     }
 }

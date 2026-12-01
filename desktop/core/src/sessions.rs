@@ -82,8 +82,13 @@ fn text(value: &Value, key: &str) -> Option<String> {
 
 impl Session {
     pub fn parse(json: &str) -> Option<Session> {
-        let value: Value = serde_json::from_str(json).ok()?;
-        let id = text(&value, "session_id")?;
+        Session::from_value(&serde_json::from_str(json).ok()?)
+    }
+
+    /// A record already read: another computer's, from its helper's line (`remote::Snapshot`).
+    pub fn from_value(value: &Value) -> Option<Session> {
+        let value = value.as_object().map(|_| value)?;
+        let id = text(value, "session_id")?;
         let updated_at = text(&value, "updated_at")
             .and_then(|u| DateTime::parse_from_rfc3339(&u).ok())
             .map(|d| d.with_timezone(&Utc))
@@ -169,9 +174,25 @@ pub fn is_visible(session: &Session, alive: Option<bool>, now: DateTime<Utc>) ->
     }
 }
 
-/// Waiting first, then running, then the rest; the newest first within a group.
+/// The Mac's order since 2026-11-29 (Oleh: «последние сессии сверху»): requests waiting for an answer first — the oldest
+/// first, a new one joins below — then everything else by its last turn, newest on top. A turn is the person's last
+/// prompt (or the start): the agent's own steps don't move a row, so a button isn't swapped under the pointer.
 pub fn sort(sessions: &mut [(Session, State)]) {
-    sessions.sort_by(|a, b| a.1.cmp(&b.1).then(b.0.updated_at.cmp(&a.0.updated_at)));
+    sessions.sort_by(|a, b| {
+        let (a_waits, b_waits) = (a.1 == State::Waiting, b.1 == State::Waiting);
+        if a_waits != b_waits {
+            return b_waits.cmp(&a_waits);
+        }
+        if a_waits && a.0.updated_at != b.0.updated_at {
+            return a.0.updated_at.cmp(&b.0.updated_at);
+        }
+        last_turn(&b.0).cmp(&last_turn(&a.0)).then_with(|| a.0.id.cmp(&b.0.id))
+    });
+}
+
+/// When the person last gave the session work: their last prompt, else its start, else its last update.
+pub fn last_turn(session: &Session) -> DateTime<Utc> {
+    session.prompt_at.or(session.started_at).unwrap_or(session.updated_at)
 }
 
 /// The sessions to show, read from the folder. `alive` tells whether a process still runs (None: unknown).
@@ -270,6 +291,19 @@ mod tests {
         let shown = load(&dir, now, |_| None);
         let order: Vec<String> = shown.iter().map(|(s, _)| s.id.clone()).collect();
         assert_eq!(order, ["waiting-30", "running-1", "running-2", "done-5"]);
+        // The person's last prompt orders the rest, whatever their state; the agent's own steps don't.
+        let mut sessions: Vec<(Session, State)> = ["done-1", "running-2", "waiting-3", "waiting-9"]
+            .iter()
+            .map(|id| {
+                let (state, ago) = id.split_once('-').unwrap();
+                let mut session = Session::parse(&session(state, ago.parse().unwrap(), now)).unwrap();
+                session.prompt_at = Some(now - Duration::minutes(if state == "done" { 40 } else { 10 }));
+                (session, State::parse(Some(state)))
+            })
+            .collect();
+        sort(&mut sessions);
+        let order: Vec<&str> = sessions.iter().map(|(s, _)| s.id.as_str()).collect();
+        assert_eq!(order, ["waiting-9", "waiting-3", "running-2", "done-1"]);
         assert!(!dir.join("e.json").exists(), "older than a week: deleted");
         std::fs::remove_dir_all(dir).unwrap();
     }

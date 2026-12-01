@@ -2,6 +2,87 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-01 — Mobile protocol on Windows and Linux
+
+The hub's side of mobile protocol v1 for `desktop/` (SPEC-1.0 «The computers»), ported from `AIHubBar/Mobile/` into `desktop/core/src/mobile/`.
+
+- **Pure-Rust crypto, not libsodium.** Building libsodium's C on Windows (MSVC) and Linux adds a toolchain step to every build; the RustCrypto crates do the same constructions — X25519 and `crypto_kx` (BLAKE2b-512 of the shared point and both keys), keyed BLAKE2b (`blake2b_simd`), XChaCha20-Poly1305 IETF, `crypto_box_seal` (`crypto_box` with `seal`), `sodium_pad`, base64url without padding — and the Mac's vectors file (`AIHubBarTests/Fixtures/mobile-protocol-v1.json`, read by the Rust tests in place, not copied) proves every byte: keys from seeds, the QR URL, SAS, session keys, all frames. Pinned to exact versions like `sysinfo`. An all-zero X25519 result is refused as libsodium does, also for a sealed request's ephemeral key.
+- **Pairings are files, as on the Mac.** `%LOCALAPPDATA%\ClaudePult\Mobile\Pairings` (a debug build `Mobile-debug`), one file per pairing, written to a temporary file, flushed (`FlushFileBuffers`) and renamed before a message is handed on or a frame goes out; each file holds this computer's `MachineGuid` (Linux `/etc/machine-id`), so a copy on another computer reads as lost and the phone pairs again. `%LOCALAPPDATA%` doesn't roam and only the user can read it; on Linux the files are 0600.
+
+## 2026-11-30 — 1.0: design D replaces the first mock-ups
+
+Oleh: the first mock-ups all looked the same; he wants a modern, «дорогой» design people want to use. Three directions were drawn on the same screen and he chose **D** («D, переделай всё»), a hybrid of a graphite «витрина» and a keyboard-first tool after Raycast's principles (not its look).
+
+- **Layout of every section**: the system sidebar (translucent: the glass of the mock-ups), a search bar across the top with the section's figures and its one main button, a dense list of rows (a state tile, the name, what it does, the computer's tag, a figure, the time), the chosen item on the right, an action bar at the bottom with each action's keys.
+- **Tokens v2** (`docs/design/tokens.json`, `Design`): D's surfaces in both themes, brighter state colours for dark, the main button dark on light and light on dark; the phone takes the same file.
+- **Keyboard first**: ⌘1–⌘5 sections, ⌘K find, ⌘N new task, ⌘↩ / ⌘⌫ answer a request; rows move with ↑ ↓.
+- **Honest data only**: where the mock-up showed an agent's step-by-step feed, the app shows Claude's own plan (its todo list) and «Сейчас» — there is no tool history per session to show.
+
+## 2026-11-30 — 1.0: «Скиллы» in the main window reuse the panel's views
+
+- **«Установлены» is new, by the mock-up**: the skills the agents ran in 7 days (`SkillStore.used`) with their
+  descriptions, where they come from and one chip each (dangerous, an update, a name conflict, built in, else what they
+  cost every session), the ones not called for 30 days with «Выключить», what the switched-on skills cost every Claude
+  Code session (the three dearest and the rest on one bar) and «Требует внимания» from the catalog's summary.
+- **The rest is the panel's own code, not a copy**: «Порядок» and «Похожие» are `SkillOrderView` split by `parts`; the
+  catalog, a skill's card, «Создать» and a project's picks are `SkillsSectionView` shown in place of the tabs
+  («Назад» returns). One place to fix the Skills Catalog; the panel's narrow layout inside a 720-point card is the
+  price until the catalog is redrawn.
+
+## 2026-11-30 — 1.0: how the main window opens, and the Dock
+
+Oleh chose 2026-11-30 («Настройка, пока открыт»): AI Hub Bar stays a menu bar app first, and the main window opens
+the way any app's does.
+
+- **Opening the app again opens the main window**: a double click in Applications, Spotlight, Launchpad or a click on
+  the Dock icon while it runs all reach `applicationShouldHandleReopen`, which opens it. A cold start opens nothing
+  (launch at login would pop a window up every morning).
+- **«Значок в Dock»** (Settings → «Основные» → «Пульт»): «Пока открыт пульт» by default — what it was, nothing changes
+  for people who had the app — or «Всегда», in the Dock and ⌘Tab all the time. `DockPresence` keeps the activation
+  policy in step with the setting and the window.
+- **A key of its own, off by default** (Settings → «Клавиши» → «Открывать пульт»: ⌃⌥O or ⌥⌘O): a new global key
+  should not appear in everyone's apps unasked. It counts among the app's own keys, so a quick command can't take it.
+
+## 2026-11-30 — 1.0: the design tokens and the main window
+
+The mock-ups were agreed with Oleh on 2026-11-30 («Нравится, дальше»): https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS
+(five sections, the panel, the phone, the tokens).
+
+- **Tokens in one file both sides read**: `docs/design/tokens.json` — a colour per computer (8; this Mac the first),
+  the six states with their chip colours (always shown with their word), the limit bar's three colours, the base
+  colours, type sizes for the Mac and the phone, radii, spacing; each colour with a light and a dark value.
+  `Design` (`AIHubBar/Views/Design/DesignTokens.swift`) is the same in Swift and `DesignTokensTests` keeps the two
+  equal and checks text contrast (4.5:1). The phone app takes the JSON file.
+- **The main window is its own app while it is open**: `NSApp.setActivationPolicy(.regular)` on appear, `.accessory`
+  when it closes, so it is in the Dock and ⌘Tab only then; a click on the Dock icon opens it again. Opened from the
+  panel's header («Открыть пульт») or `--app-command main`.
+- **Hidden in releases until its sections are done** (`MainWindowFeature`: Debug builds, or the `mainWindow` default),
+  like the phone's side.
+- **Sections come one PR at a time.** The first holds «Компьютеры» and «Экономика» as they are (the window-sized
+  minimum width is dropped inside the main window: it pushed the sidebar off the left edge) and the panel's limits;
+  «Сессии и задачи» and «Скиллы» say they are coming. The panel's colours (`MachineColor`) stay as they are until the
+  panel is redrawn.
+
+## 2026-11-30 — Mobile protocol: the hub on the local network
+
+The transport is the one in AIHubBar-mobile's PR #5 («Same network», written on the Air with a stand-in hub):
+`ws://<host:port>/v1`, the pairing request and the frames on one socket, close codes 4000–4004.
+
+- **One file per pairing** (`Mobile.PairingStore`, replacing the replay-window-only store): the phone, the session keys,
+  the next counter to send and the replay window are written together, so they can never disagree. Same folder rules
+  as before (`Application Support/ClaudePult/Mobile/Pairings`, out of Time Machine, 0600, full flush, this Mac's
+  hardware UUID); a file that can't be trusted is deleted at start and the phone pairs again.
+- **The counter is on disk before the frame exists**, and each connection gets its own frame, so no counter goes out
+  twice.
+- **Checked before the handler**: the body's shape (`reply invalid`), the command's time (`reply expired`), 30
+  commands a minute per pairing (`reply rate_limited`); a refused frame is dropped without an answer.
+- **Network.framework** (`NWListener` with WebSocket): it doesn't hand over the request's path, so every path is
+  served. Port 47321 (the stand-in's), so the address the phone kept from the QR code stays right after a restart.
+  The QR's `l` gets this Mac's IPv4 addresses on `en*`/`bridge*` and its `.local` name, at most 4; IPv6 link-local
+  needs a zone the protocol's address pattern doesn't allow. At most 32 open sockets.
+- **The hub's relay device id is made here** (16 random hex) until the relay exists; the relay's registration has to
+  accept it, or the hub re-announces itself in `hello`.
+
 ## 2026-11-29 — Mobile protocol on the Mac
 
 The hub's side of mobile protocol v1 (the wire is in the private repository AIHubBar-mobile, `protocol/README.md`) is
@@ -25,6 +106,13 @@ The hub's side of mobile protocol v1 (the wire is in the private repository AIHu
 - **Bodies are checked by the side that receives them.** The hub checks the bodies the phone sends (`hello`, `sync`, the
   commands, `run.log`, `economics.get`, `push.prefs`) against the schema; the bodies only the hub sends are the phone's
   to check. A phone that sends one of those is ignored.
+- **The relay (2026-11-30).** The hub's relay token is a login Keychain item (`mobile-relay`, JSON of URL, device id,
+  token) like every secret of the app — the same ad-hoc limit as above; a lost token only means registering again. The
+  pairing's relay id is kept in its pairing file, since the code's secret is forgotten after the press. The relay URL is
+  a `defaults` key with no default until a relay is deployed; `https://` only, `http://localhost` / `127.0.0.1` in Debug
+  builds only, so a release can never send the token or frames over plain http. Pushes come from changes the hub sees
+  in the app's state (a new request, a waiting session, a finished task, a limit threshold), not from `Notifier`, so the
+  Mac's own notifications stay as they are.
 
 ## 2026-11-27 — AI Hub Bar as an MCP server: read-only, over stdio, from files
 

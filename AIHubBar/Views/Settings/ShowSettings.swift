@@ -27,7 +27,7 @@ struct ShowSettings: View {
                         heading(String(localized: "Блоки панели"), columns: true)
                         card(blocks, draggable: true)
                         Text("Перетащите блок на другой, чтобы поменять порядок, или нажмите ⌃ / ⌄")
-                            .font(.system(size: 12))
+                            .scaledFont(size: 12)
                             .foregroundStyle(.secondary)
                     }
                     let rest = rest
@@ -88,7 +88,7 @@ struct ShowSettings: View {
 
     private func heading(_ title: String, columns: Bool) -> some View {
         HStack(spacing: 0) {
-            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+            Text(title).scaledFont(size: 13, weight: .semibold).foregroundStyle(.secondary)
             Spacer(minLength: 4)
             if columns {
                 Text("Панель").frame(width: ShowRow.column)
@@ -96,7 +96,7 @@ struct ShowSettings: View {
                 Color.clear.frame(width: ShowRow.trailing, height: 1)
             }
         }
-        .font(.system(size: 11))
+        .scaledFont(size: 11)
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
@@ -210,7 +210,7 @@ private struct ShowRow: View {
                 Button(action: open) {
                     HStack(spacing: 6) {
                         Text(kind.title)
-                            .font(.system(size: 14))
+                            .scaledFont(size: 14)
                             .lineLimit(1)
                         if kind.isBeta || kind.hasBetaMark { BetaBadge() }
                     }
@@ -233,14 +233,14 @@ private struct ShowRow: View {
                             .disabled(!canMoveDown)
                             .help("Ниже")
                     }
-                    .font(.system(size: 9, weight: .semibold))
+                    .scaledFont(size: 9, weight: .semibold)
                     .buttonStyle(.borderless)
                 }
                 Spacer(minLength: 0)
                 Button(action: open) {
                     Label(String(localized: "Открыть настройки модуля"), systemImage: "chevron.forward")
                         .labelStyle(.iconOnly)
-                        .font(.system(size: 12, weight: .semibold))
+                        .scaledFont(size: 12, weight: .semibold)
                         .foregroundStyle(.tertiary)
                         .frame(width: 18, height: 26)
                         .contentShape(Rectangle())
@@ -278,13 +278,13 @@ private struct ShowRow: View {
         } else if let action = ModuleSwitch.enableAction(kind, modes: modes) {
             Button(action: action.run) {
                 Text(kind == .projects ? String(localized: "Нужен источник проектов") : String(localized: "Включить в профиле"))
-                    .font(.system(size: 12))
+                    .scaledFont(size: 12)
             }
             .buttonStyle(.link)
             .help(action.title)
         } else if !draggable {
             Text(kind.tagline)
-                .font(.system(size: 12))
+                .scaledFont(size: 12)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }

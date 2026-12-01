@@ -62,6 +62,29 @@ enum OpenPanelHotKey: String, CaseIterable, Sendable {
     }
 }
 
+/// The global shortcut that opens the main window, «пульт» (1.0). Off by default: it is a new key in every app.
+enum MainWindowHotKey: String, CaseIterable, Sendable {
+    case off, controlOptionO, optionCommandO
+
+    var title: String {
+        switch self {
+        case .off: String(localized: "Выключено")
+        case .controlOptionO: "⌃⌥O"
+        case .optionCommandO: "⌥⌘O"
+        }
+    }
+
+    var keyCode: UInt32 { self == .off ? 0 : UInt32(kVK_ANSI_O) }
+
+    var modifiers: UInt32 {
+        switch self {
+        case .off: 0
+        case .controlOptionO: UInt32(controlKey | optionKey)
+        case .optionCommandO: UInt32(optionKey | cmdKey)
+        }
+    }
+}
+
 /// Opens the panel by clicking the app's own menu bar item. `MenuBarExtra` has no call for it, and `performClick` and
 /// the item's action do nothing (tried 2026-10-30): only a real click does, and posting one needs the Accessibility
 /// permission. Without it the search window opens instead. The pointer goes back to where it was.
@@ -123,8 +146,11 @@ enum GlobalHotKey {
     static var quickPromptAction: (() -> Void)?
 
     private static let signature: OSType = 0x4350_5554
-    private enum ID: UInt32 { case panel = 1, allow, deny, quickPrompt, openPanel }
+    private enum ID: UInt32 { case panel = 1, allow, deny, quickPrompt, openPanel, mainWindow }
     private static var openPanelReference: EventHotKeyRef?
+    private static var mainWindowReference: EventHotKeyRef?
+    /// The main window's key: opens it.
+    static var mainWindowAction: (() -> Void)?
 
     static func register(_ key: PanelHotKey) {
         if let reference {
@@ -151,6 +177,18 @@ enum GlobalHotKey {
         installHandler()
         openPanelReference = add(key.keyCode, key.modifiers, .openPanel)
         AppLog.info(openPanelReference != nil ? "Panel hot key \(key.rawValue) registered" : "Panel hot key \(key.rawValue) not registered (another app may use it)")
+    }
+
+    /// The key that opens the main window; `.off` unregisters it.
+    static func registerMainWindow(_ key: MainWindowHotKey) {
+        if let mainWindowReference {
+            UnregisterEventHotKey(mainWindowReference)
+            self.mainWindowReference = nil
+        }
+        guard key != .off else { return }
+        installHandler()
+        mainWindowReference = add(key.keyCode, key.modifiers, .mainWindow)
+        AppLog.info(mainWindowReference != nil ? "Main window hot key \(key.rawValue) registered" : "Main window hot key \(key.rawValue) not registered (another app may use it)")
     }
 
     /// ⌃⌥Y and ⌃⌥N while the person has them on; off unregisters both.
@@ -251,6 +289,7 @@ enum GlobalHotKey {
                     case .deny: GlobalHotKey.islandAction?(false)
                     case .quickPrompt: GlobalHotKey.quickPromptAction?()
                     case .openPanel: PanelOpener.toggle()
+                    case .mainWindow: GlobalHotKey.mainWindowAction?()
                     default: GlobalHotKey.action?()
                     }
                 }

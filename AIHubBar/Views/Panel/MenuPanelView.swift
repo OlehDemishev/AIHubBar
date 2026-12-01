@@ -26,6 +26,7 @@ struct MenuPanelView: View {
     @Environment(LaunchController.self) private var launcher
     @Environment(LayoutSwitcher.self) private var layoutSwitcher
     @Environment(SkillStore.self) private var skills
+    @Environment(QuickPromptController.self) private var quickPrompt
 
     /// Drives the entrance animation; reset when the panel closes so it replays on every open.
     @State private var isShown = false
@@ -49,8 +50,8 @@ struct MenuPanelView: View {
     @AppStorage(StorageKey.whatsNewSeen) private var whatsNewSeen = ""
     @FocusState private var searchFocused: Bool
 
-    /// Header, search and a margin under the panel, at the normal text size.
-    private static let pinnedHeight: CGFloat = 76
+    /// The search bar, the bottom bar and a margin under the panel, at the normal text size.
+    private static let pinnedHeight: CGFloat = 96
     /// Most of the 8 pt above the first card (the search keeps 2), where scrolled cards fade out.
     private static let scrollFade: CGFloat = 6
     /// Under the header and the search on glass: the cards' own colour (white in light, dark grey in dark).
@@ -76,16 +77,8 @@ struct MenuPanelView: View {
         let scale = settings.panelTextSize.scale
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                header
+                topBar
                     .revealed(isShown, step: 0, reduceMotion: calm)
-
-                PanelSearchField(query: $query, focused: $searchFocused, onCancel: { if section != nil { section = nil } else { PanelOpener.close() } }, onMove: moveSelection) {
-                    let results = searchResults
-                    if results.indices.contains(searchSelection) { activate(results[searchSelection]) }
-                }
-                .onChange(of: query) { searchSelection = 0 }
-                .padding(.bottom, query.isEmpty ? 2 : 8)
-                .revealed(isShown, step: 0, reduceMotion: calm)
             }
             // Clear glass under dark text or light text over the opposite window can't be read: the cards' tint here too.
             // The colour of the cards rather than the window's grey, fading out at the bottom: no slab with an edge.
@@ -103,7 +96,7 @@ struct MenuPanelView: View {
             if query.isEmpty, section != nil {
                 ScrollView {
                     SkillsSectionView(section: $section)
-                        .panelCard()
+                        .panelSection()
                         .panelGlassGroup()
                         .padding(.top, Self.scrollFade)
                 }
@@ -113,7 +106,7 @@ struct MenuPanelView: View {
                 .padding(.bottom, 8)
             } else if !query.isEmpty {
                 PanelSearchResults(results: searchResults, selected: searchSelection, activate: activate)
-                    .panelCard()
+                    .panelSection()
                     .panelGlassGroup()
                     .padding(.bottom, 8)
             } else {
@@ -144,6 +137,8 @@ struct MenuPanelView: View {
                     }
                 }
             }
+            footer
+                .revealed(isShown, step: 0, reduceMotion: calm)
         }
         // Larger text needs a wider panel, otherwise most lines would truncate.
         .frame(width: (settings.panelWidth.points * max(1, scale)).rounded())
@@ -204,7 +199,8 @@ struct MenuPanelView: View {
     }
 
     private var blocks: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Flat blocks (design D): their titles' own padding parts them, so less room between them than between cards.
+        VStack(alignment: .leading, spacing: 4) {
             if notifications.state == .denied {
                 notificationsHint
                     .panelCard()
@@ -229,7 +225,7 @@ struct MenuPanelView: View {
             }
             if !folded.more.isEmpty {
                 moreRow(folded.more)
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 2, reduceMotion: calm)
             }
 
@@ -331,7 +327,39 @@ struct MenuPanelView: View {
         }
     }
 
-    private var header: some View {
+    /// Design D's top: the search across the panel and «Пульт» beside it, a hairline under them.
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            PanelSearchField(query: $query, focused: $searchFocused, onCancel: { if section != nil { section = nil } else { PanelOpener.close() } },
+                             onMove: moveSelection, isBar: true) {
+                let results = searchResults
+                if results.indices.contains(searchSelection) { activate(results[searchSelection]) }
+            }
+            .onChange(of: query) { searchSelection = 0 }
+            if MainWindowFeature.isOn {
+                Button {
+                    NSApp.activate()
+                    openWindow(.main)
+                } label: {
+                    Label("Пульт", systemImage: "sidebar.left")
+                        .scaledFont(size: 12)
+                        .padding(.horizontal, 8)
+                        .frame(height: 26)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.07)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScale())
+                .help("Открыть пульт")
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 46 * settings.panelTextSize.scale)
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1) }
+        .padding(.bottom, 2)
+    }
+
+    /// Design D's bottom bar: whose limits these are, the profile and «Скиллы», the panel's buttons and «Новая задача ⌘N».
+    private var footer: some View {
         HStack(spacing: 8) {
             Image(systemName: "sparkle")
                 .scaledFont(.title3)
@@ -360,8 +388,10 @@ struct MenuPanelView: View {
                 // Grey disappears on clear glass over a bright window.
                 .foregroundStyle(drawsGlass ? AnyShapeStyle(Color.primary.opacity(0.75)) : AnyShapeStyle(.secondary))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .frame(height: 40 * settings.panelTextSize.scale)
+        .background(Color.primary.opacity(0.02))
+        .overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1) }
     }
 
     /// The account and its plan stand in the header while the limits are shown: they say whose limits these are.
@@ -438,6 +468,9 @@ struct MenuPanelView: View {
             .help(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram — пока не включите снова"))
             .accessibilityLabel(muted ? String(localized: "Включить уведомления в Telegram") : String(localized: "Выключить уведомления в Telegram"))
         }
+        Button { quickPrompt.show() } label: { Label("Новая задача (⌘N)", systemImage: "square.and.pencil").labelStyle(.iconOnly) }
+            .help("Новая задача (⌘N)")
+            .keyboardShortcut("n", modifiers: .command)
         // Settings, help and quit were three menu-like rows at the bottom; as icons they no longer outweigh the content.
         Button { openSettings() } label: { Label("Настройки… (⌘,)", systemImage: "gearshape").labelStyle(.iconOnly) }
         .help("Настройки… (⌘,)")
@@ -619,7 +652,7 @@ struct MenuPanelView: View {
         switch kind {
         case .limits:
             LimitsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .sessions:
             let sessionRows = SessionRow.rows(sessions: sessions.items, runs: runs.runs)
@@ -627,21 +660,21 @@ struct MenuPanelView: View {
             let others = AgentThread.without(agentThreads, sessionIDs: Set(sessions.items.map(\.id)))
             if !sessionRows.isEmpty || !others.isEmpty || !sessions.resumable.isEmpty || !launcher.queued.isEmpty {
                 SessionsView(rows: sessionRows, others: others, resumable: sessions.resumable)
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             } else if hooks.status == .installed {
                 noSessions
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             } else if services.agents[.claudeCode] != nil {
                 hooksHint
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             }
         case .upcoming:
             if calendar.isActive {
                 UpcomingView()
-                    .panelCard()
+                    .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
             }
         case .projects:
@@ -653,39 +686,39 @@ struct MenuPanelView: View {
                         .padding(.bottom, 6)
                 }
             }
-            .panelCard()
+            .panelSection()
             .revealed(isShown, step: 1, reduceMotion: calm)
         case .clipboard:
             ClipboardView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .notes:
             NotesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .quickCommands:
             QuickCommandsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .toggles:
             QuickTogglesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .keepAwake:
             KeepAwakeView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .resources:
             ResourcesView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .reports:
             CommandsView()
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 2, reduceMotion: calm)
         case .skills:
             SkillsBlockView(openSection: { id in withAnimation(calm ? nil : .snappy(duration: 0.2)) { section = .skills(id) } })
-                .panelCard()
+                .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
         case .notch, .layout, .quickPrompt, .telegram, .versions:
             EmptyView()

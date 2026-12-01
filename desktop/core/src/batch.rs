@@ -218,6 +218,14 @@ pub fn cancel(batches: &mut Vec<Batch>, id: &str) {
     }
 }
 
+/// «Остановить все»: every batch keeps only the project it is working on; one that has not begun goes away.
+pub fn cancel_all(batches: &mut Vec<Batch>) {
+    let ids: Vec<String> = batches.iter().map(|b| b.id.clone()).collect();
+    for id in ids {
+        cancel(batches, &id);
+    }
+}
+
 /// «Убрать»: a finished batch leaves the list.
 pub fn dismiss(batches: &mut Vec<Batch>, id: &str) {
     batches.retain(|b| !(b.id == id && b.is_finished()));
@@ -261,6 +269,15 @@ mod tests {
 
     fn texts() -> Strings {
         Strings::from_json("{}")
+    }
+
+    #[test]
+    fn stop_all_keeps_only_the_projects_at_work() {
+        let now = Utc::now();
+        let mut batches = vec![batch("claude-code", now, &[State::Done, State::Running, State::Waiting]), batch("api:openai", now, &[State::Waiting, State::Waiting])];
+        cancel_all(&mut batches);
+        assert_eq!(batches.len(), 1, "a batch that has not begun goes away");
+        assert_eq!(batches[0].items.iter().map(|i| i.state).collect::<Vec<_>>(), [State::Done, State::Running]);
     }
 
     fn batch(service: &str, start: DateTime<Utc>, states: &[State]) -> Batch {

@@ -67,7 +67,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .general: String(localized: "Запуск, уведомления, Telegram и обновления")
         case .modes: String(localized: "Наборы проектов, модулей и команд")
         case .show: String(localized: "Блоки панели, строка меню и их порядок")
-        case .appearance: String(localized: "Тема, фон и размер текста панели")
+        case .appearance: String(localized: "Тема, фон и масштаб интерфейса")
         case .menuBar: String(localized: "Что показывать рядом со значком")
         case .shortcuts: String(localized: "Все сочетания клавиш в одном месте")
         case let .module(kind): kind.summary
@@ -115,6 +115,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
              String(localized: "Журнал"), String(localized: "Обновления"),
              String(localized: "Обратная связь"), String(localized: "Сообщить о проблеме…"), String(localized: "Предложить идею…"),
              String(localized: "Бета-версии")]
+                + (MainWindowFeature.isOn ? [String(localized: "Значок в Dock"), String(localized: "Пульт")] : [])
         case .modes:
             [String(localized: "Проекты"), String(localized: "Общие команды")]
         case .show:
@@ -123,12 +124,13 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case let .module(kind):
             kind.keywords + NotificationKind.of(kind).map(\.title)
         case .appearance:
-            [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Размер текста"),
+            [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Масштаб интерфейса"),
              String(localized: "Ширина"), String(localized: "Плотность строк")]
         case .menuBar:
             MenuBarElement.Kind.allCases.map(\.title)
         case .shortcuts:
             [String(localized: "Сочетание клавиш"), String(localized: "Открывать поиск с клавиатуры"), String(localized: "Быстрый запрос")]
+                + (MainWindowFeature.isOn ? [String(localized: "Открывать пульт")] : [])
         case let .service(service):
             service.agents.map(\.title) + service.providers.map(\.title) + service.hubSources.map(\.title)
                 + (service == .claude ? [String(localized: "Путь к claude"), String(localized: "Свои промпты"),
@@ -162,22 +164,17 @@ struct PaneRow: View {
     var isOff = false
     /// Pale without being a module that is off: «Профили» while there is one profile.
     var isQuiet = false
-    /// The one row for all services carries their common name and icon.
-    var allServices = false
 
     var body: some View {
         HStack(spacing: 9) {
-            if allServices {
-                IconTile(symbol: "sparkles", tint: .purple, size: 22)
-            } else {
-                PaneIcon(pane: pane, size: 22)
-            }
-            Text(allServices ? String(localized: "Сервисы AI") : pane.title)
-                .font(.system(size: 13.5))
+            PaneIcon(pane: pane, size: 20)
+            Text(pane.title)
+                .scaledFont(size: 13.5)
+            if case let .service(service) = pane, service.isBeta { BetaBadge() }
             if let isSetUp {
                 Spacer(minLength: 4)
                 Circle()
-                    .fill(isSetUp ? Color.green : Color.secondary.opacity(0.35))
+                    .fill(isSetUp ? Design.State.done.tint.color : Color.secondary.opacity(0.35))
                     .frame(width: 7, height: 7)
                     .help(Self.status(isSetUp))
             }
@@ -193,7 +190,7 @@ struct PaneRow: View {
     }
 }
 
-/// The top of a pane: a big icon, its title and what's in it; a module's main switch on the right (SPEC-settings §2).
+/// The top of a pane: its title and what's in it; a module's main switch on the right (SPEC-settings §2, design D).
 struct PaneHeader: View {
     let pane: SettingsPane
     var isOn: Binding<Bool>?
@@ -207,7 +204,7 @@ struct PaneHeader: View {
                 Button(action: back) {
                     Label(String(localized: "Назад: \(parent.title)"), systemImage: "chevron.backward")
                         .labelStyle(.iconOnly)
-                        .font(.system(size: 14, weight: .semibold))
+                        .scaledFont(size: 14, weight: .semibold)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(Color.secondary.opacity(0.12)))
                         .contentShape(Circle())
@@ -217,12 +214,12 @@ struct PaneHeader: View {
                 .help(String(localized: "Назад: \(parent.title)"))
                 .keyboardShortcut("[", modifiers: .command)
             }
-            PaneIcon(pane: pane, size: 46)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(pane.title).font(.system(size: 20, weight: .semibold))
+            VStack(alignment: .leading, spacing: 4) {
+                // Design D: a large title with tight tracking, what is on the page under it.
+                Text(pane.title).scaledFont(size: 26, weight: .semibold).tracking(-0.5)
                 Text(pane.subtitle)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
+                    .scaledFont(size: 13)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }

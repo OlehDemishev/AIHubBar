@@ -16,7 +16,7 @@ struct UpcomingView: View {
                 if collapsed, !entries.isEmpty {
                     Text(verbatim: "\(entries.count)")
                         .scaledFont(.caption)
-                        .foregroundStyle(entries.contains { $0.isOverdue() } ? .red : .secondary)
+                        .foregroundStyle(entries.contains { $0.isOverdue() } ? Design.State.error.tint.color : .secondary)
                 }
                 Spacer()
                 Button("Календарь") {
@@ -39,14 +39,14 @@ struct UpcomingView: View {
                         HStack(spacing: 6) {
                             Image(systemName: entry.kind.symbol)
                                 .frame(width: 14)
-                                .foregroundStyle(entry.isOverdue() ? .red : .secondary)
+                                .foregroundStyle(entry.isOverdue() ? Design.State.error.tint.color : .secondary)
                             Text(entry.title).lineLimit(1)
                             if let detail = entry.detail, !detail.isEmpty {
                                 Text(detail).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 4)
                             Text(CalendarText.relative(entry.date, hasTime: entry.hasTime))
-                                .foregroundStyle(entry.isOverdue() ? .red : .secondary)
+                                .foregroundStyle(entry.isOverdue() ? Design.State.error.tint.color : .secondary)
                                 .lineLimit(1)
                         }
                         .scaledFont(.caption)

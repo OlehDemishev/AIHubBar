@@ -70,7 +70,7 @@ struct QuickCommandsView: View {
                     if let result = tools.results[command.id] {
                         Label("\(command.title): \(result.text)", systemImage: result.isError ? "exclamationmark.triangle.fill" : "checkmark.circle")
                             .scaledFont(.caption)
-                            .foregroundStyle(result.isError ? .orange : .secondary)
+                            .foregroundStyle(result.isError ? Design.State.waiting.tint.color : .secondary)
                             .lineLimit(2)
                     }
                 }
@@ -132,7 +132,7 @@ struct QuickTogglesView: View {
                             tools.perform(toggle)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.red)
+                        .tint(Design.State.error.tint.color)
                     }
                     .controlSize(.small)
                 }
@@ -140,7 +140,7 @@ struct QuickTogglesView: View {
                     if let result = tools.results[toggle.rawValue] {
                         Label(result.text, systemImage: result.isError ? "exclamationmark.triangle.fill" : "checkmark.circle")
                             .scaledFont(.caption)
-                            .foregroundStyle(result.isError ? .orange : .secondary)
+                            .foregroundStyle(result.isError ? Design.State.waiting.tint.color : .secondary)
                             .lineLimit(2)
                     }
                 }
@@ -179,8 +179,8 @@ private struct QuickToggleTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-            .fill(isOn ? Color.accentColor.opacity(0.22) : Color.primary.opacity(0.07)))
-        .foregroundStyle(isOn ? Color.accentColor : .primary)
+            .fill(isOn ? Design.Base.action.color.opacity(0.22) : Color.primary.opacity(0.07)))
+        .foregroundStyle(isOn ? Design.Base.action.color : .primary)
         .contentShape(Rectangle())
     }
 }

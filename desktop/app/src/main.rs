@@ -13,10 +13,13 @@ mod changes;
 mod claude_config;
 mod clipboard;
 mod commands;
+mod computers;
 mod accounts;
 mod help;
 mod pair_compare;
+mod phones;
 mod crash;
+mod economics;
 mod history;
 mod skills;
 mod versions;
@@ -32,6 +35,7 @@ mod projects;
 mod queue;
 mod quick_prompt;
 mod quick_commands;
+mod remote;
 mod command_hot_keys;
 mod runs;
 mod services;
@@ -241,6 +245,8 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         &MenuItem::with_id(app, "panel", texts.t("Открыть панель"), true, None::<&str>)?,
         &MenuItem::with_id(app, "settings", texts.t("Настройки…"), true, None::<&str>)?,
         &MenuItem::with_id(app, "skills", skills::menu_title(app), true, None::<&str>)?,
+        &MenuItem::with_id(app, "economics", texts.t("Экономика AI…"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "computers", texts.t("Компьютеры…"), true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "quit", texts.t("Выйти из AI Hub Bar"), true, None::<&str>)?,
     ])
@@ -277,6 +283,8 @@ fn run_command(app: &AppHandle, name: &str) -> bool {
         "search" => search::show(app),
         "help" => help::show(app),
         "skills" => skills::show(app),
+        "economics" => economics::show(app),
+        "computers" => computers::show(app),
         _ => return false,
     }
     true
@@ -529,6 +537,8 @@ fn main() {
         .plugin(quick_prompt::plugin())
         .manage(Limits::new())
         .manage(Sessions::default())
+        .manage(remote::Remote::default())
+        .manage(phones::Phones::default())
         .manage(Projects::default())
         .manage(Runs::default())
         .manage(commands::Jobs::default())
@@ -573,7 +583,7 @@ fn main() {
             calendar::open_calendar, calendar::calendar_view, calendar::export_calendar, local_servers::project_servers, local_servers::open_local_server, local_servers::stop_local_server, calendar::reread_calendar, calendar::move_calendar_entry,
             calendar::add_calendar_date, assistant::open_assistant, assistant::assistant_start, assistant::assistant_look,
             assistant::assistant_choose_folder, assistant::assistant_apply_folder, assistant::assistant_finish,
-            runs::stop_run, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
+            runs::stop_run, runs::stop_all_runs, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
             telegram::telegram_view, telegram::telegram_save_token, telegram::telegram_remove_token, telegram::telegram_bind,
             telegram::telegram_cancel_binding, telegram::telegram_set_chat, telegram::telegram_test, telegram::set_telegram_event,
             telegram::set_telegram_answers, telegram::set_telegram_requests,
@@ -583,7 +593,7 @@ fn main() {
             pair_compare::open_pair_compare, pair_compare::pair_view, pair_compare::pair_file_diff, pair_compare::pair_between_diff,
             pair_compare::pair_action, pair_compare::pair_open_folder, help::open_help, help::help_view, crash::crash_reports_asked, crash::set_crash_reports_asked, versions::open_versions, versions::versions_view, versions::version_compare, versions::version_restore,
             versions::version_questions, versions::version_open_file, versions::versions_settings, versions::set_versions_settings, versions::clear_versions, versions::open_versions_folder, help::open_feedback, accounts::claude_accounts, accounts::add_claude_account, accounts::rename_claude_account,
-            accounts::remove_claude_account, accounts::sign_in_claude_account, accounts::refresh_claude_accounts, skills::open_skills, skills::skills_texts, skills::skills_refresh, skills::skills_search, skills::skills_card, skills::skills_preview, skills::skills_show_folder, skills::skills_add_folder, skills::skills_forget, skills::skills_plan_install, skills::skills_install, skills::skills_remove, skills::skills_set_enabled, skills::skills_journal, skills::skills_restore, skills::skills_updates, skills::skills_plan_update, skills::skills_update, skills::skills_sources, skills::skills_add_source, skills::skills_check_sources, skills::skills_remove_source, skills::skills_open_source, skills::skills_index, skills::skills_refresh_index, skills::skills_search_github, skills::skills_open_repo, skills::skills_github_state, skills::skills_github_sign_in, skills::skills_github_sign_out, skills::skills_github_new_token, skills::skills_ask, skills::skills_translations, skills::skills_translate, skills::skills_translate_document, skills::skills_projects, skills::skills_for_project, skills::open_skills_for_project, skills::skills_take_pending_project, skills::skills_create, skills::skills_overlaps, skills::skills_order, skills::skills_review_state, skills::skills_review, history::open_history, history::day_summary_settings, history::set_day_summary, history::send_day_summary, history::history_view, history::set_plan_price, history::export_history,
+            accounts::remove_claude_account, accounts::sign_in_claude_account, accounts::refresh_claude_accounts, skills::open_skills, economics::open_economics, economics::economics_view, economics::economics_speeds, skills::skills_texts, skills::skills_refresh, skills::skills_search, skills::skills_card, skills::skills_preview, skills::skills_show_folder, skills::skills_add_folder, skills::skills_forget, skills::skills_plan_install, skills::skills_install, skills::skills_remove, skills::skills_set_enabled, skills::skills_journal, skills::skills_restore, skills::skills_updates, skills::skills_plan_update, skills::skills_update, skills::skills_sources, skills::skills_add_source, skills::skills_check_sources, skills::skills_remove_source, skills::skills_open_source, skills::skills_index, skills::skills_refresh_index, skills::skills_search_github, skills::skills_open_repo, skills::skills_github_state, skills::skills_github_sign_in, skills::skills_github_sign_out, skills::skills_github_new_token, skills::skills_ask, skills::skills_translations, skills::skills_translate, skills::skills_translate_document, skills::skills_projects, skills::skills_for_project, skills::open_skills_for_project, skills::skills_take_pending_project, skills::skills_create, skills::skills_overlaps, skills::skills_order, skills::skills_sets, skills::skills_sets_of, skills::skills_add_to_set, skills::skills_remove_from_set, skills::skills_delete_set, skills::skills_switch_set, skills::skills_export, skills::skills_compare, skills::skills_review_state, skills::skills_review, history::open_history, history::day_summary_settings, history::set_day_summary, history::send_day_summary, history::history_view, history::set_plan_price, history::export_history,
             updates::updates_view, updates::set_updates_daily, updates::check_updates, updates::install_update,
             pull_request_alerts, set_pull_request_alerts, profiles::projects_folder, profiles::choose_projects_folder,
             profiles::reset_projects_folder, profiles::profiles_view, profiles::select_profile, profiles::add_profile, profiles::profile_templates,
@@ -602,7 +612,14 @@ fn main() {
             hub::main_service, hub::set_main_service, limits::tray_styles, limits::set_tray_style, quick_prompt::quick_prompt_start, quick_prompt::quick_prompt_send,
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
-            profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import
+            profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
+            phones::phones_view, phones::phones_pair, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
+            remote::remote_view, remote::remote_add, remote::remote_discover, remote::remote_add_found, remote::remote_update, remote::remote_remove, remote::remote_install,
+            remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
+            remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
+            remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
+            remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets,
+            computers::open_computers, computers::computers_view, computers::set_computer_color, computers::quick_prompt_on
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.
@@ -614,6 +631,9 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
+            handle.state::<remote::Remote>().start(handle.clone());
+            remote::schedule_new_computer_hint(handle.clone());
+            handle.state::<phones::Phones>().start(&handle);
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());
@@ -674,6 +694,8 @@ fn main() {
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
             RunEvent::Exit => {
                 sessions::stop();
+                app.state::<remote::Remote>().stop_all();
+                app.state::<phones::Phones>().stop();
                 app.state::<keep_awake::KeepAwake>().release();
             }
             _ => {}

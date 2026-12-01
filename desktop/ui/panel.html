@@ -67,11 +67,20 @@
         <div id="spend-rows"></div>
         <p class="secondary" id="spend-top" hidden></p>
         <button class="link" id="open-history" data-t="История расхода…"></button>
+        <button class="link" id="open-economics" data-t="Экономика AI…"></button>
         <p class="secondary spend-note" data-t="Оценка по журналам Claude Code, а не точный расход лимита. Доли учитывают цену токенов (вывод ×5, чтение кэша ×0,1); токены — без чтения кэша."></p>
       </details>
     </section>
     <section class="card sessions">
-      <h2 data-t="Сессии Claude Code"></h2>
+      <div class="sessions-head">
+        <h2 data-t="Сессии Claude Code"></h2>
+        <span class="sessions-actions">
+          <button class="small stop-all" id="stop-all" data-t-title="Остановить все фоновые задачи" hidden></button>
+          <button class="small" id="start-remote" data-t-title="Новая сессия на другом компьютере: Терминал откроет ssh в выбранной папке и запустит агента там" hidden>＋</button>
+        </span>
+      </div>
+      <div class="start-remote" id="start-remote-box" hidden></div>
+      <p class="error" id="start-remote-error" hidden></p>
       <div id="session-rows"></div>
       <details id="resumable" hidden>
         <summary class="secondary" data-t="Недавно завершённые"></summary>
@@ -483,12 +492,13 @@
       };
       box.addEventListener("toggle", load);
       document.getElementById("open-history").onclick = () => invoke("open_history");
+      document.getElementById("open-economics").onclick = () => invoke("open_economics");
       window.__TAURI__.event.listen("limits-changed", load);
     }
 
     // A permission request under its session: what is asked and «Разрешить» / «Отклонить», as in the Mac panel.
-    // Claude's own dialog is on screen too; the first answer applies.
-    function request(view) {
+    // Claude's own dialog is on screen too; the first answer applies. `machine` — a request on another computer.
+    function request(view, machine) {
       const box = document.createElement("div");
       box.className = "request";
       box.innerHTML = `<span class="secondary text"></span><button class="allow"></button><button class="deny"></button><p class="error" hidden></p>`;
@@ -501,7 +511,7 @@
         button.onclick = async () => {
           buttons.forEach((b) => (b.disabled = true));
           try {
-            await invoke("decide_request", { id: view.id, allow: index === 0 });
+            await invoke("decide_request", { id: view.id, allow: index === 0, machine: machine ?? null });
           } catch (error) {
             const message = box.querySelector(".error");
             message.textContent = String(error);
@@ -518,7 +528,7 @@
     const confirmStop = new Set();
     // «Изменения: файлов: 3 +120 −8» under a session or run: a click lists the files, a click on a file opens it.
     const openChanges = new Set();
-    function changesOf(id, changes) {
+    function changesOf(id, changes, machine) {
       const toggle = element("button", "link changes-toggle", t("Изменения: %@", changes.summary));
       toggle.onclick = () => { if (openChanges.has(id)) openChanges.delete(id); else openChanges.add(id); showSessions(); };
       if (!openChanges.has(id)) return [toggle];
@@ -535,10 +545,19 @@
         line.append(element("span", "path", "‎" + file.path));
         if (file.note) line.append(element("span", file.isNew ? "added" : "secondary", file.note));
         if (file.added) line.append(element("span", "added", file.added), element("span", "removed", file.removed));
-        line.onclick = () => invoke("open_changed", { folder: changes.folder, path: file.path }).catch(() => {});
+        if (machine) {
+          line.disabled = true;
+          line.title = file.path;
+        } else {
+          line.onclick = () => invoke("open_changed", { folder: changes.folder, path: file.path }).catch(() => {});
+        }
         files.append(line);
       }
       if (changes.more > 0) list.append(element("div", "secondary", `+ ${changes.more}`));
+      if (machine) {
+        list.append(element("div", "secondary", t("На компьютере «%@»: файлы там, отсюда их не открыть.", machine)));
+        return [toggle, list];
+      }
       const foot = element("div", "changes-foot");
       const folder = element("span", "secondary path", changes.folder);
       folder.title = changes.folder;
@@ -584,6 +603,8 @@
         showSessions();
       }));
       if (run.pullRequest) line.append(button("PR", () => invoke("open_link", { url: run.pullRequest })));
+      // What a finished task used, at API prices: on a subscription nothing is charged for it.
+      if (run.usage) line.append(Object.assign(element("span", "secondary run-usage", run.usage), { title: t("Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.") }));
       if (run.changes) line.append(Object.assign(button(t("Что изменилось"), () => invoke("open_versions", { path: run.changes[0], before: run.changes[1] })), { title: t("Тексты проекта до этой задачи и сейчас") }));
       const parts = [line];
       if (runErrors.has(run.id)) parts.push(element("div", "error", runErrors.get(run.id)));
@@ -604,16 +625,140 @@
       return parts;
     }
 
+    // A background task on another computer (SPEC-remote-tasks stage 1), under its row.
+    const tidyAsked = new Set();
+    function remoteRunControls(run, machineId, computer) {
+      const line = element("div", "run-controls");
+      const key = machineId + "/" + run.id;
+      if (run.running) {
+        const asking = confirmStop.has(key);
+        line.append(action(asking ? t("Остановить?") : t("Остановить"), () => {
+          if (confirmStop.has(key)) {
+            confirmStop.delete(key);
+            invoke("remote_stop_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); showSessions(); });
+          } else {
+            confirmStop.add(key);
+            setTimeout(() => { confirmStop.delete(key); showSessions(); }, 4000);
+          }
+          showSessions();
+        }));
+      }
+      line.append(action(t("Журнал"), () => {
+        if (openLogs.has(key)) openLogs.delete(key); else openLogs.add(key);
+        showSessions();
+      }));
+      if (run.canContinue) line.append(action(t("Продолжить в Терминале"), () => invoke("remote_continue_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); showSessions(); })));
+      // «Забрать ветку»: into the project of the same name here; the row says how it went.
+      if (run.fetchInto) {
+        const fetch = action(t("Забрать ветку"), () => { invoke("remote_fetch_branch", { machineId, runId: run.id }).catch(() => {}).finally(showSessions); showSessions(); });
+        fetch.title = t("Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «%@» на этом компьютере", run.fetchInto);
+        line.append(fetch);
+      }
+      // «Убрать с …»: at once when nothing would be lost, else asked in the row first.
+      if (run.canTidy && !tidyAsked.has(key)) {
+        line.append(action(run.untaken ? t("Убрать с «%@», не забирая ветку…", computer) : t("Убрать с «%@»", computer), () => {
+          if (run.untaken) { tidyAsked.add(key); showSessions(); return; }
+          invoke("remote_tidy_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); }).finally(showSessions);
+        }));
+      }
+      if (run.cost) line.append(element("span", "secondary run-usage", run.cost));
+      const parts = [line];
+      if (run.fetchState) parts.push(element("div", run.fetchState[0] === "failed" ? "warning fetch-state" : "secondary fetch-state", run.fetchState[1]));
+      else if (run.pendingUntil) {
+        const day = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { day: "numeric", month: "short" }).format(new Date(run.pendingUntil * 1000));
+        parts.push(element("div", "secondary fetch-state", t("Ветка не забрана — там до %@", day)));
+      }
+      if (tidyAsked.has(key)) {
+        const ask = element("div", "run-controls tidy-ask");
+        ask.append(element("span", "warning", t("Убрать без ветки? Изменения задачи пропадут.")),
+          action(t("Убрать"), () => { tidyAsked.delete(key); invoke("remote_tidy_run", { machineId, runId: run.id }).catch((problem) => { runErrors.set(key, String(problem)); }).finally(showSessions); }),
+          action(t("Отмена"), () => { tidyAsked.delete(key); showSessions(); }));
+        parts.push(ask);
+      }
+      if (runErrors.has(key)) parts.push(element("div", "error", runErrors.get(key)));
+      if (openLogs.has(key)) {
+        const log = element("div", "run-log", "…");
+        invoke("remote_run_log", { machineId, runId: run.id }).then((entries) => {
+          log.replaceChildren(...entries.map((entry) => element("div", `entry ${entry.kind}`, entry.text)));
+          log.scrollTop = log.scrollHeight;
+        }, (problem) => { log.textContent = String(problem); });
+        parts.push(log);
+      }
+      return parts;
+    }
+
     // Sessions, as the Mac panel lists them: state, project, what it waits for or does, the task list's progress.
+    // «Остановить все»: from two running background tasks on; the first click asks, the second stops them all.
+    let confirmStopAll = false;
+    function showStopAll(running) {
+      const button = document.getElementById("stop-all");
+      button.hidden = running < 2;
+      button.textContent = confirmStopAll ? t("Остановить все?") : t("Остановить все");
+      button.onclick = () => {
+        if (confirmStopAll) {
+          confirmStopAll = false;
+          invoke("stop_all_runs").finally(showSessions);
+        } else {
+          confirmStopAll = true;
+          setTimeout(() => { confirmStopAll = false; showSessions(); }, 4000);
+        }
+        showStopAll(running);
+      };
+    }
+
+    // «Новая сессия на другом компьютере» (the Mac's «+» menu): a computer, then a folder there, then the agent when it
+    // has both; a terminal here opens ssh in that folder and starts the agent there.
+    let startOpen = false;
+    async function showStartRemote() {
+      const places = await invoke("remote_startable");
+      const button = document.getElementById("start-remote");
+      const box = document.getElementById("start-remote-box");
+      button.hidden = places.length === 0;
+      button.setAttribute("aria-label", t("Новая сессия на другом компьютере"));
+      button.setAttribute("aria-expanded", String(startOpen && places.length > 0));
+      button.onclick = () => { startOpen = !startOpen; showStartRemote(); };
+      box.hidden = !startOpen || places.length === 0;
+      if (box.hidden) return;
+      const error = document.getElementById("start-remote-error");
+      const start = (place, project, agent) => {
+        error.hidden = true;
+        invoke("remote_start", { machineId: place.machineId, folder: project.path, agent }).then(() => { startOpen = false; showStartRemote(); }, (problem) => { error.hidden = false; error.textContent = String(problem); });
+      };
+      box.replaceChildren(...places.map((place) => {
+        const group = element("div", "start-place");
+        const head = element("div", "computer-title");
+        const dot = element("span", `computer-dot mc-${place.color}`);
+        dot.setAttribute("aria-hidden", "true");
+        head.append(dot, element("strong", "", place.title));
+        group.append(head);
+        for (const project of place.projects) {
+          const line = element("div", "start-project");
+          const name = element("span", "name", project.name);
+          name.title = project.path;
+          line.append(name);
+          for (const agent of place.agents) line.append(action(agent === "claude" ? "Claude Code" : "Codex", () => start(place, project, agent)));
+          group.append(line);
+        }
+        return group;
+      }));
+    }
+
     async function showSessions() {
       const view = await invoke("sessions_view");
+      showStopAll(view.runningRuns);
+      showStartRemote();
       const rows = document.getElementById("session-rows");
       (window.searchData ??= {}).sessions = view.rows.map((row) => ({ id: row.id, name: row.project, detail: row.detail ?? "" }));
+      // The other computers' sessions come after this computer's, under «На других компьютерах»; with several
+      // computers, each has a line of its own: its colour, its name, how many sessions.
+      const firstRemote = view.rows.find((row) => row.machineId);
+      const computers = [...new Set(view.rows.filter((row) => row.machineId).map((row) => row.machineId))];
+      const firstOf = new Map(computers.map((id) => [id, view.rows.find((row) => row.machineId === id)]));
       rows.replaceChildren(...view.rows.flatMap((row) => {
         const item = document.createElement("div");
         item.className = `session ${row.state}`;
         item.dataset.search = row.id;
-        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
+        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary machine" hidden></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
         item.querySelector(".project").textContent = row.project;
         if (row.context) {
           const context = item.querySelector(".context");
@@ -636,10 +781,33 @@
         }
         item.querySelector(".detail").textContent = row.detail ?? row.stateTitle;
         item.querySelector(".progress").textContent = row.progress ?? "";
-        item.title = `${row.project}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
-        const extra = row.run ? runControls(row.run) : [];
-        if (row.changes) extra.push(...changesOf(row.id, row.changes));
-        return [item, ...extra, ...(row.request ? [request(row.request)] : [])];
+        item.title = `${row.project}${row.machine ? " · " + row.machine : ""}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
+        const before = [];
+        if (row.machineId) {
+          const machine = item.querySelector(".machine");
+          machine.textContent = "🖧 " + row.machine;
+          machine.title = t("Сессия на другом компьютере, по SSH");
+          machine.hidden = false;
+          if (row.machineColor !== null) machine.classList.add(`mc-${row.machineColor}`);
+          // «Терминал»: ssh into the session's folder there, in a terminal window here.
+          if (!row.remoteRun) item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
+          if (row === firstRemote) {
+            const title = element("button", "link remote-title", t("На других компьютерах"));
+            title.title = t("Компьютеры: состояние, проекты, задачи");
+            title.onclick = () => invoke("open_computers");
+            before.push(title);
+          }
+          if (computers.length > 1 && firstOf.get(row.machineId) === row) {
+            const head = element("div", "secondary computer-title");
+            const dot = element("span", `computer-dot mc-${row.machineColor ?? 0}`);
+            dot.setAttribute("aria-hidden", "true");
+            head.append(dot, element("span", "", `${row.machine} · ${view.rows.filter((r) => r.machineId === row.machineId).length}`));
+            before.push(head);
+          }
+        }
+        const extra = row.run ? runControls(row.run) : row.remoteRun ? remoteRunControls(row.remoteRun, row.machineId, row.machine) : [];
+        if (row.changes) extra.push(...changesOf(row.id, row.changes, row.machine));
+        return [...before, item, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));
       // «Недавно завершённые»: a click continues the session in a terminal (`claude --resume`).
       const finished = document.getElementById("resumable");

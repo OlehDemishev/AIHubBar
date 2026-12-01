@@ -272,6 +272,32 @@ pub fn run(args: &[String]) -> ExitCode {
         }
         // «Порядок» as the window shows it: the agents' logs read since the last time, then conflicts, copies, unused
         // skills and the context every Claude Code session carries. Nothing is changed.
+        // The export with hashes, the Mac's format, to the console; and what changed since an earlier one.
+        [command, rest @ ..] if command.as_str() == "export" || command.as_str() == "compare" => {
+            let answer = (|| -> skill_catalog::Result<serde_json::Value> {
+                use skill_catalog::order;
+                let roots = roots();
+                let mut db = skill_catalog::open(&Roots::database(paths::skills_db()))?;
+                skill_catalog::refresh_installed(&mut db, &roots, &skill_catalog::now())?;
+                let home = roots.home.to_string_lossy().into_owned();
+                if command.as_str() == "export" {
+                    return Ok(serde_json::to_value(order::export(&db, &home, &skill_catalog::now())?)?);
+                }
+                let file = rest.first().ok_or("a file is needed")?;
+                let old = order::read_export(&std::fs::read(file.as_str())?)?;
+                Ok(serde_json::to_value(order::compare(&db, &old, &home, &skill_catalog::now())?)?)
+            })();
+            match answer {
+                Ok(value) => {
+                    println!("{}", serde_json::to_string_pretty(&value).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         [command] if command.as_str() == "order" => {
             let answer = (|| -> skill_catalog::Result<serde_json::Value> {
                 use skill_catalog::order;

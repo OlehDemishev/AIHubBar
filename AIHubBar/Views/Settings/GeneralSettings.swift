@@ -18,15 +18,28 @@ struct GeneralSettings: View {
                     set: { loginItem.setEnabled($0) }
                 ))
                 if let message = loginItem.state.message {
-                    Text(message).font(.callout).foregroundStyle(.secondary)
+                    Text(message).scaledFont(.callout).foregroundStyle(.secondary)
                 }
                 if loginItem.state == .requiresApproval {
                     Button("Открыть «Объекты входа»") { loginItem.openSystemSettings() }
                 }
                 if let error = loginItem.lastError {
-                    Text("Ошибка: \(error)").font(.callout).foregroundStyle(.red)
+                    Text("Ошибка: \(error)").scaledFont(.callout).foregroundStyle(.red)
                 }
                 LanguagePicker()
+            }
+
+            if MainWindowFeature.isOn {
+                Section {
+                    Picker("Значок в Dock", systemImage: "dock.rectangle", selection: $settings.dockIcon) {
+                        ForEach(DockIcon.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: settings.dockIcon) { DockPresence.update() }
+                } header: {
+                    Text("Пульт")
+                } footer: {
+                    Footnote(text: String(localized: "Пульт — большое окно AI Hub Bar. Открывается кнопкой в панели, двойным щелчком по AI Hub Bar в «Программах», через Spotlight или Launchpad, щелчком по значку в Dock и своей клавишей на вкладке «Клавиши»."))
+                }
             }
 
             Section {
@@ -148,7 +161,7 @@ struct LanguagePicker: View {
         }
         if needsRelaunch {
             HStack {
-                Text("Язык сменится после перезапуска.").font(.callout).foregroundStyle(.secondary)
+                Text("Язык сменится после перезапуска.").scaledFont(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Перезапустить") { Relaunch.now() }
             }

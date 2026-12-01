@@ -31,6 +31,15 @@ pub fn delete(provider: &str) -> io::Result<()> {
     imp::delete(&target(provider))
 }
 
+/// Another secret of the app under its own credential name (the phones' hub key, `mobile::identity`).
+pub fn read_credential(name: &str) -> Option<String> {
+    imp::read(name).filter(|value| !value.is_empty())
+}
+
+pub fn save_credential(name: &str, value: &str) -> io::Result<()> {
+    imp::save(name, value)
+}
+
 #[cfg(windows)]
 mod imp {
     use std::io;

@@ -14,9 +14,23 @@
   <textarea id="task" rows="4" data-t-placeholder="Что сделать?"></textarea>
   <div class="qp-files" id="files"></div>
   <p class="secondary" id="no-projects" data-t="Нет git-проектов: укажите папку с проектами в профиле — Настройки → «Профили»." hidden></p>
+  <div class="quick-prompt-row" id="where-row" hidden>
+    <label data-t-title="Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда"><span data-t="Где выполнить"></span> <select id="where"></select></label>
+  </div>
   <div class="quick-prompt-row">
     <label><span data-t="Проект"></span> <select id="project"></select></label>
-    <label><span data-t="Агент"></span> <select id="agent"></select></label>
+    <label id="agent-label"><span data-t="Агент"></span> <select id="agent"></select></label>
+  </div>
+  <p class="secondary qp-bring" id="bring-note" hidden></p>
+  <details class="qp-secrets" id="secrets" hidden>
+    <summary id="secrets-title" data-t-title="Файлы проекта, которых нет в git и которые похожи на настройки: .env, ключи, GoogleService-Info.plist…"></summary>
+    <div id="secrets-files"></div>
+    <p class="secondary" id="secrets-note"></p>
+  </details>
+  <div class="qp-needs" id="needs" hidden></div>
+  <div class="quick-prompt-row" id="no-background" hidden>
+    <span class="secondary" id="no-background-text"></span>
+    <button class="small" id="allow-background" data-t="Разрешить…"></button>
   </div>
   <div class="quick-prompt-row">
     <span class="segmented" id="modes">
@@ -40,6 +54,13 @@
     const project = document.getElementById("project");
     const agent = document.getElementById("agent");
     let start = null;
+    // The other computers a task can go to (connected, with folders and Claude Code), and the one chosen ("" — here).
+    let places = [];
+    const where = document.getElementById("where");
+    const place = () => places.find((p) => p.machineId === where.value);
+    // Projects of this computer already brought there in this window: «path here» → «folder there».
+    const brought = new Map();
+    const bringing = () => project.value.startsWith("bring:") ? project.value.slice(6) : null;
     let mode = "background";
     let sending = false;
     // Files dropped on the window: their paths go to the agent with the task (the Mac's «Файлы и снимки экрана»).
@@ -84,7 +105,161 @@
       showSend();
     }
     function showSend() {
-      document.getElementById("send").disabled = sending || !task.value.trim() || !project.value;
+      const there = place();
+      document.getElementById("send").disabled = sending || !task.value.trim() || !project.value || (there && !there.background);
+    }
+    // Here: this computer's projects, agents and modes. There: that computer's folders, Claude Code in the background.
+    function showWhere() {
+      const there = place();
+      document.getElementById("agent-label").hidden = Boolean(there);
+      document.getElementById("modes").hidden = Boolean(there);
+      document.getElementById("files").hidden = Boolean(there);
+      if (there) {
+        const names = new Set(there.projects.map((p) => p.name));
+        const theirs = document.createElement("optgroup");
+        theirs.label = t("На «%@»", there.title);
+        theirs.append(...there.projects.map((p) => new Option(p.name, "there:" + p.path)));
+        const missing = start.projects.filter((p) => !names.has(p.name));
+        const ours = document.createElement("optgroup");
+        ours.label = t("Перенести с этого компьютера");
+        ours.append(...missing.map((p) => new Option(p.name, "bring:" + p.id)));
+        project.replaceChildren(theirs, ...(missing.length ? [ours] : []));
+        project.value = there.projects[0] ? "there:" + there.projects[0].path : missing[0] ? "bring:" + missing[0].id : "";
+        project.disabled = project.options.length === 0;
+        document.getElementById("no-projects").hidden = true;
+        document.getElementById("hint").textContent = t("Другой компьютер: задача уйдёт туда в фон — Claude Code с правами фоновых задач; итог придёт уведомлением сюда");
+        document.getElementById("no-background").hidden = there.background;
+        document.getElementById("no-background-text").textContent = t("На «%@» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", there.title);
+      } else {
+        project.replaceChildren(...start.projects.map((p) => new Option(p.name, p.id)));
+        project.value = start.project ?? start.projects[0]?.id ?? "";
+        project.disabled = start.projects.length === 0;
+        document.getElementById("no-projects").hidden = start.projects.length > 0;
+        document.getElementById("no-background").hidden = true;
+        showModes();
+      }
+      showBring();
+      loadNeeds();
+      loadSecrets();
+      showSend();
+    }
+    // «Файлы с настройками»: ignored files of the project here that look like configuration, ticked one by one and
+    // remembered per project and computer; the ticked ones go there before each task.
+    let secrets = null;
+    const localProject = () => {
+      if (!place()) return null;
+      return bringing() ?? (project.value.startsWith("there:") ? project.value.slice(6) : null);
+    };
+    async function loadSecrets() {
+      const there = place();
+      const local = localProject();
+      secrets = null;
+      showSecrets();
+      if (!there || !local) return;
+      const asked = project.value;
+      const found = await invoke("remote_secret_files", { machineId: there.machineId, project: local }).catch(() => null);
+      if (project.value === asked) { secrets = found; showSecrets(); }
+    }
+    function showSecrets() {
+      const box = document.getElementById("secrets");
+      box.hidden = !secrets;
+      if (!secrets) return;
+      document.getElementById("secrets-title").textContent = "🔑 " + t("Файлы с настройками: %lld из %lld", secrets.ticked.length, secrets.files.length);
+      document.getElementById("secrets-note").textContent = t("Отмеченные уходят на «%@» перед каждой задачей и запоминаются для этого проекта; там их читаете только вы.", place().title);
+      document.getElementById("secrets-files").replaceChildren(...secrets.files.map((file) => {
+        const label = document.createElement("label");
+        label.className = "qp-secret";
+        const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: secrets.ticked.includes(file) });
+        box.onchange = () => {
+          secrets.ticked = box.checked ? [...secrets.ticked, file] : secrets.ticked.filter((f) => f !== file);
+          invoke("remote_set_secret_choice", { machineId: place().machineId, project: secrets.project, files: secrets.ticked });
+          showSecrets();
+        };
+        label.append(box, Object.assign(document.createElement("code"), { textContent: file }));
+        return label;
+      }));
+    }
+
+    // «Перед работой на …»: install steps the project's files call for there, missing tools, node's version; «Установить»
+    // runs the steps one by one there (only the helper's own commands), then looks again.
+    let needs = null;
+    let installing = null;
+    let installFailure = null;
+    const folderThere = () => {
+      if (!place()) return null;
+      if (project.value.startsWith("there:")) return project.value.slice(6);
+      return brought.get(bringing()) ?? null;
+    };
+    async function loadNeeds() {
+      const there = place();
+      const folder = folderThere();
+      needs = null;
+      installFailure = null;
+      showNeeds();
+      if (!there || !folder) return;
+      const asked = project.value;
+      const found = await invoke("remote_needs", { machineId: there.machineId, folder }).catch(() => null);
+      if (project.value === asked) { needs = found; showNeeds(); }
+      return found;
+    }
+    function showNeeds() {
+      const box = document.getElementById("needs");
+      box.hidden = !needs;
+      if (!needs) return;
+      const rows = needs.steps.map((step) => {
+        const row = document.createElement("div");
+        row.className = "qp-need";
+        const mark = Object.assign(document.createElement("span"), { textContent: installing === step.key ? "…" : step.toolFound ? "↓" : "⚠" });
+        mark.setAttribute("aria-hidden", "true");
+        const command = Object.assign(document.createElement("code"), { textContent: step.command });
+        const why = Object.assign(document.createElement("span"), { className: "secondary", textContent: step.why });
+        row.append(mark, command, why);
+        if (step.missing) row.append(Object.assign(document.createElement("span"), { className: "warning", textContent: step.missing }));
+        return row;
+      });
+      const title = Object.assign(document.createElement("strong"), { textContent: "🔧 " + needs.title });
+      const warnings = needs.warnings.map((text) => Object.assign(document.createElement("div"), { className: "warning", textContent: "⚠ " + text }));
+      const parts = [title, ...rows, ...warnings];
+      if (installFailure) parts.push(Object.assign(document.createElement("pre"), { className: "error qp-need-failure", textContent: installFailure }));
+      if (needs.canInstall) {
+        const install = Object.assign(document.createElement("button"), { className: "small", textContent: t("Установить"), disabled: installing !== null });
+        install.title = t("Команды выше выполнятся там по очереди; ничего другого не запускается");
+        install.onclick = installNeeds;
+        parts.push(install);
+      }
+      box.replaceChildren(...parts);
+    }
+    async function installNeeds() {
+      const there = place();
+      const folder = folderThere();
+      if (!there || !folder || !needs) return;
+      installFailure = null;
+      for (const step of needs.steps.filter((s) => s.toolFound)) {
+        installing = step.key;
+        showNeeds();
+        try {
+          await invoke("remote_prepare", { machineId: there.machineId, folder, key: step.key });
+        } catch (problem) {
+          installFailure = String(problem);
+          break;
+        }
+      }
+      installing = null;
+      const failure = installFailure;
+      await loadNeeds();
+      installFailure = failure;
+      showNeeds();
+    }
+
+    // A project brought from here: where it goes, and that uncommitted changes stay here.
+    async function showBring() {
+      const note = document.getElementById("bring-note");
+      const path = place() ? bringing() : null;
+      note.hidden = !path || brought.has(path);
+      if (note.hidden) return;
+      const name = start.projects.find((p) => p.id === path)?.name ?? "";
+      note.textContent = t("«%@» на «%@» ещё нет: он будет скачан там с GitHub, а если доступа нет — перенесён отсюда со всеми ветками, в папку Projects.", name, place().title);
+      if (await invoke("project_uncommitted", { project: path }).catch(() => false)) note.textContent += " " + t("Незакоммиченные изменения остаются здесь: там будет последний коммит.");
     }
     function answer(text, error = false, confirm = false) {
       const box = document.getElementById("answer");
@@ -102,14 +277,14 @@
       showFiles();
       sending = false;
       answer(null);
-      project.replaceChildren(...start.projects.map((p) => new Option(p.name, p.id)));
-      project.value = start.project ?? start.projects[0]?.id ?? "";
-      project.disabled = start.projects.length === 0;
-      document.getElementById("no-projects").hidden = start.projects.length > 0;
       agent.replaceChildren(...start.agents.map((a) => new Option(a.name, a.id)));
       agent.value = "claude-code";
       mode = chosen().startMode;
-      showModes();
+      places = (await invoke("remote_startable").catch(() => [])).filter((p) => p.agents.includes("claude"));
+      document.getElementById("where-row").hidden = places.length === 0;
+      where.replaceChildren(new Option(t("Этот компьютер"), ""), ...places.map((p) => new Option(p.title, p.machineId)));
+      where.value = places.some((p) => p.machineId === start.computer) ? start.computer : "";
+      showWhere();
       task.focus();
     }
 
@@ -118,6 +293,41 @@
       sending = true;
       showSend();
       answer(null);
+      const there = place();
+      if (there) {
+        try {
+          let folder = project.value.startsWith("there:") ? project.value.slice(6) : null;
+          const path = bringing();
+          if (path) {
+            folder = brought.get(path);
+            if (!folder) {
+              answer(t("Переношу проект на «%@»…", there.title));
+              folder = await invoke("remote_bring_project", { machineId: there.machineId, project: path });
+              // Sent again (the run refused), it is not brought twice.
+              brought.set(path, folder);
+              showBring();
+              // A project just brought: what it needs is shown first, the task waits for «Запустить» again.
+              if (await loadNeeds()) {
+                answer(null);
+                sending = false;
+                showSend();
+                return;
+              }
+            }
+          }
+          if (secrets && secrets.ticked.length) {
+            answer(t("Отправляю файлы с настройками…"));
+            await invoke("remote_send_secrets", { machineId: there.machineId, project: secrets.project, folder, files: secrets.ticked });
+          }
+          answer(await invoke("remote_send_task", { machineId: there.machineId, folder, task: task.value }));
+          setTimeout(() => invoke("close_quick_prompt"), 2500);
+        } catch (problem) {
+          answer(String(problem), true);
+        }
+        sending = false;
+        showSend();
+        return;
+      }
       const reply = await invoke("quick_prompt_send", { text: task.value, project: project.value, agent: agent.value, mode, allowBusy, files });
       sending = false;
       showSend();
@@ -131,7 +341,9 @@
     }
 
     agent.onchange = () => { mode = chosen().startMode; showModes(); };
-    project.onchange = showSend;
+    where.onchange = showWhere;
+    document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
+    project.onchange = () => { showBring(); loadNeeds(); loadSecrets(); showSend(); };
     task.oninput = showSend;
     for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
     document.getElementById("send").onclick = () => send();

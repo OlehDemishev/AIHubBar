@@ -56,6 +56,7 @@ final class AppContainer {
     let hub: HubLimitsStore
     let claudeAccounts: ClaudeAccountsStore
     let sessionChanges = SessionChangesStore()
+    let phones = MobilePhones()
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -302,6 +303,13 @@ final class AppContainer {
             SettingsRoute.open(module: .layout)
             requests.openWindow(.settings)
         }
+        if MainWindowFeature.isOn {
+            AppDelegate.reopen = { [requests] in requests.openWindow(.main) }
+            GlobalHotKey.mainWindowAction = { [requests] in requests.openWindow(.main) }
+            DockPresence.setting = { [settings] in settings.dockIcon }
+            // Once the app has started: `NSApp` doesn't exist yet here.
+            Task { @MainActor in DockPresence.update() }
+        }
         AppDelegate.openFile = { url in
             modes.prepareImport(from: url)
             SettingsRoute.open(.modes)
@@ -336,11 +344,16 @@ final class AppContainer {
                 hub.start()
                 claudeAccounts.start()
                 telegramBot.start()
+                phones.appState = MobileAppState(
+                    settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
+                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                phones.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
                 GlobalHotKey.register(settings.panelHotKey)
                 GlobalHotKey.registerOpenPanel(settings.openPanelHotKey)
+                if MainWindowFeature.isOn { GlobalHotKey.registerMainWindow(settings.mainWindowHotKey) }
                 GlobalHotKey.registerIsland(settings.notch.hotKeys)
             }
             monitor.start()
@@ -511,6 +524,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.hub)
             .environment(app.claudeAccounts)
             .environment(app.sessionChanges)
+            .environment(app.phones)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)

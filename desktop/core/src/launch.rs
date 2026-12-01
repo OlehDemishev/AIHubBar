@@ -251,13 +251,53 @@ pub fn one_line(text: &str) -> String {
 }
 
 /// What PowerShell runs in the new window: into the folder, then Claude with its prompt.
+///
+/// Windows PowerShell 5 hands a program its arguments without escaping their double quotes, so `say "x y"` reaches it
+/// split and without them (checked 2026-11-30, and a remote command for `ssh` has them). Such arguments go as one
+/// command line written here the C runtime's way, which `Start-Process` passes on untouched.
 pub fn powershell_script(folder: &Path, program: &Path, args: &[&str]) -> String {
-    let mut script = format!("Set-Location -LiteralPath {}; & {}", ps_quote(&folder.to_string_lossy()), ps_quote(&program.to_string_lossy()));
+    let folder = ps_quote(&folder.to_string_lossy());
+    if args.iter().any(|arg| arg.contains('"')) {
+        let line = args.iter().map(|arg| command_line_arg(arg)).collect::<Vec<_>>().join(" ");
+        return format!(
+            "Set-Location -LiteralPath {folder}; Start-Process -FilePath {} -ArgumentList {} -WorkingDirectory {folder} -NoNewWindow -Wait",
+            ps_quote(&program.to_string_lossy()),
+            ps_quote(&line)
+        );
+    }
+    let mut script = format!("Set-Location -LiteralPath {folder}; & {}", ps_quote(&program.to_string_lossy()));
     for arg in args {
         script.push(' ');
         script.push_str(&ps_quote(arg));
     }
     script
+}
+
+/// One argument of a Windows command line, as the C runtime reads it back (the rule of `std::process::Command`).
+pub fn command_line_arg(arg: &str) -> String {
+    if !arg.is_empty() && !arg.contains([' ', '\t', '\n', '\u{b}', '"']) {
+        return arg.to_owned();
+    }
+    let mut out = String::from('"');
+    let mut slashes = 0;
+    for c in arg.chars() {
+        match c {
+            '\\' => slashes += 1,
+            '"' => {
+                out.extend(std::iter::repeat_n('\\', slashes * 2 + 1));
+                out.push('"');
+                slashes = 0;
+            }
+            _ => {
+                out.extend(std::iter::repeat_n('\\', slashes));
+                out.push(c);
+                slashes = 0;
+            }
+        }
+    }
+    out.extend(std::iter::repeat_n('\\', slashes * 2));
+    out.push('"');
+    out
 }
 
 /// `-EncodedCommand`'s form: the script in UTF-16LE, in base64.
@@ -266,7 +306,12 @@ pub fn encode_powershell(script: &str) -> String {
     base64(&bytes)
 }
 
-fn base64(bytes: &[u8]) -> String {
+/// Base64 for other crates (a file's bytes in a JSON payload).
+pub fn base64_text(bytes: &[u8]) -> String {
+    base64(bytes)
+}
+
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
@@ -400,9 +445,18 @@ mod tests {
         assert_eq!(encode_powershell("ls"), "bABzAA==");
         assert_eq!(one_line("one\r\ntwo\n\n three"), "one two three");
         assert_eq!(
-            powershell_script(Path::new(r"C:\Users\O'Neil\shop"), Path::new(r"C:\bin\claude.exe"), &["it's \"done\""]),
-            r#"Set-Location -LiteralPath 'C:\Users\O''Neil\shop'; & 'C:\bin\claude.exe' 'it''s "done"'"#
+            powershell_script(Path::new(r"C:\Users\O'Neil\shop"), Path::new(r"C:\bin\claude.exe"), &["it's done", "--resume"]),
+            r#"Set-Location -LiteralPath 'C:\Users\O''Neil\shop'; & 'C:\bin\claude.exe' 'it''s done' '--resume'"#
         );
+        assert_eq!(
+            powershell_script(Path::new(r"C:\P"), Path::new(r"C:\bin\ssh.exe"), &["-t", "x=\"$a b\"; it's"]),
+            r#"Set-Location -LiteralPath 'C:\P'; Start-Process -FilePath 'C:\bin\ssh.exe' -ArgumentList '-t "x=\"$a b\"; it''s"' -WorkingDirectory 'C:\P' -NoNewWindow -Wait"#
+        );
+        assert_eq!(command_line_arg("plain"), "plain");
+        assert_eq!(command_line_arg(""), r#""""#);
+        assert_eq!(command_line_arg(r#"a\"b"#), r#""a\\\"b""#);
+        assert_eq!(command_line_arg(r"ends\ "), r#""ends\ ""#);
+        assert_eq!(command_line_arg(r"tail\ x\"), r#""tail\ x\\""#);
         assert_eq!(shell_line(Path::new("/bin/claude"), &["it's"]), r#"'/bin/claude' 'it'\''s'; exec "${SHELL:-sh}""#);
     }
 
@@ -478,6 +532,26 @@ mod tests {
         assert!(output.ok());
         // cmd prints in the console's code page: only the Latin end of the name is compared.
         assert!(output.stdout.trim().ends_with(&format!("O'Neil {}", std::process::id())), "{}", output.stdout);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    /// Arguments with double quotes reach the program whole through Windows PowerShell 5 (`Start-Process`): a real
+    /// Python prints what it got.
+    #[cfg(windows)]
+    #[test]
+    fn powershell_keeps_quotes_in_arguments() {
+        let works = |path: &PathBuf| std::process::Command::new(path).arg("--version").output().is_ok_and(|o| o.status.success());
+        let Some(python) = ["python", "python3"].into_iter().filter_map(command::find).find(works) else { return };
+        let folder = std::env::temp_dir().join(format!("Проект quotes {}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let cases = ["-c", "import json, sys; print(json.dumps(sys.argv[1:]))", r#"say "x y" and "z""#, r#""both ends""#, "Готово: «тест» \"кавычки\"", r"slash\ ", "while read -r m; do t=\"$t$m\"; done"];
+        let script = powershell_script(&folder, &python, &cases);
+        let mut command = command::command(Path::new("powershell.exe"));
+        command.args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &encode_powershell(&script)]);
+        let output = command::run(command, Duration::from_secs(60)).unwrap();
+        assert!(output.ok(), "{script}");
+        let got: Vec<String> = serde_json::from_str(output.stdout.trim().lines().last().unwrap_or("")).expect(&output.stdout);
+        assert_eq!(got, &cases[2..]);
         std::fs::remove_dir_all(folder).unwrap();
     }
 }

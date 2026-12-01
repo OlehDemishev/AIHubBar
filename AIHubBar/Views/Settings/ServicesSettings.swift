@@ -73,43 +73,6 @@ enum ServiceTab: String, CaseIterable, Sendable {
     }
 }
 
-/// The services in a row on top of «Сервисы AI»: one page for all of them, the chosen one below. A green dot — something
-/// of the service works here.
-struct ServiceTabsBar: View {
-    let selection: ServiceTab
-    let isSetUp: (ServiceTab) -> Bool
-    let select: (ServiceTab) -> Void
-
-    var body: some View {
-        FlowLayout(spacing: 6) {
-            ForEach(ServiceTab.allCases, id: \.self) { service in
-                let chosen = service == selection
-                let ready = isSetUp(service)
-                Button { select(service) } label: {
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(ready ? Color.green : Color.secondary.opacity(0.35))
-                            .frame(width: 7, height: 7)
-                        Text(service.title)
-                            .font(.system(size: 13, weight: chosen ? .semibold : .regular))
-                        if service.isBeta { BetaBadge() }
-                    }
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 5)
-                    .foregroundStyle(chosen ? Color.accentColor : .primary)
-                    .background(Capsule().fill(chosen ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.08)))
-                    .overlay(Capsule().strokeBorder(chosen ? Color.accentColor.opacity(0.5) : Color.secondary.opacity(0.2), lineWidth: 0.5))
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .help(PaneRow.status(ready))
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-                .accessibilityValue(PaneRow.status(ready))
-            }
-        }
-    }
-}
-
 /// Settings → «Сервисы AI» → one AI (SPEC-ai-services §4): everything that belongs to it — the agent, its limits,
 /// its API access and, for Claude Code, all of Claude Code's options.
 struct ServicePage: View {
@@ -283,7 +246,7 @@ private struct AgentStatesSection: View {
                 }
             }
             if let message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
             }
         } header: {
             Text(header)
@@ -336,7 +299,7 @@ private struct AntigravityQuotaSection: View {
                 }
             }
             if let message {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
             }
         } header: {
             Text("Квота Antigravity")
@@ -484,11 +447,11 @@ private struct AgentRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(kind.title)
                 Text(info == nil ? kind.install : String(localized: "Вход: \(kind.login)"))
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                 if let note = kind.note {
-                    Text(note).font(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
+                    Text(note).scaledFont(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -555,12 +518,12 @@ private struct ProviderRow: View {
                     }
                     .frame(maxWidth: 260)
                 } else if let model = settings.aiServices.model(provider) {
-                    Text(model).font(.caption).foregroundStyle(.secondary)
+                    Text(model).scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
             .controlSize(.small)
             if let error {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(error).scaledFont(.caption).foregroundStyle(.red)
             }
         }
         .padding(.vertical, 2)
@@ -572,9 +535,9 @@ private struct ProviderRow: View {
         } else if let check = services.checks[provider] {
             Label(check.text, systemImage: check.isOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .foregroundStyle(check.isOK ? .green : .orange)
-                .font(.caption)
+                .scaledFont(.caption)
         } else if services.hasKey.contains(provider) {
-            Text("ключ сохранён").font(.caption).foregroundStyle(.secondary)
+            Text("ключ сохранён").scaledFont(.caption).foregroundStyle(.secondary)
         }
     }
 

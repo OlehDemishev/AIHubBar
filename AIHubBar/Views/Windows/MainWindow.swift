@@ -1,0 +1,203 @@
+import AppKit
+import SwiftUI
+
+/// Whether the 1.0 main window shows in this build. Hidden in releases until its sections are done (SPEC-1.0); a Debug
+/// build, or `defaults write com.demishev.claudepult mainWindow -bool YES`, shows it.
+enum MainWindowFeature {
+    static var isOn: Bool {
+        #if DEBUG
+        true
+        #else
+        UserDefaults.standard.bool(forKey: "mainWindow")
+        #endif
+    }
+}
+
+/// The main window's sections (SPEC-1.0 «What 1.0 is», the mock-ups agreed 2026-11-30).
+enum MainSection: String, CaseIterable, Identifiable {
+    case sessions, computers, limits, economics, skills
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .sessions: String(localized: "Сессии и задачи")
+        case .computers: String(localized: "Компьютеры")
+        case .limits: String(localized: "Лимиты")
+        case .economics: String(localized: "Экономика")
+        case .skills: String(localized: "Скиллы")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .sessions: "rectangle.stack"
+        case .computers: "desktopcomputer"
+        case .limits: "gauge.with.dots.needle.33percent"
+        case .economics: "chart.bar"
+        case .skills: "star"
+        }
+    }
+}
+
+/// «Пульт»: an app window of its own — in the Dock and ⌘Tab while it is open — with the sections in a sidebar. The
+/// menu bar panel stays the quick look.
+struct MainWindow: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(SessionStore.self) private var sessions
+    @Environment(UsageStore.self) private var usage
+    @Environment(MobilePhones.self) private var phones
+    /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
+    /// the row clicked is highlighted; they all show «Компьютеры»).
+    @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
+    @Environment(\.panelTextScale) private var scale
+
+    private var current: MainSection {
+        MainSection(rawValue: selected) ?? (selected.contains(":") ? .computers : .sessions)
+    }
+
+    private var selection: Binding<String?> {
+        Binding(get: { selected }, set: { selected = $0 ?? MainSection.sessions.rawValue })
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            sidebar
+                .navigationSplitViewColumnWidth(min: 210 * scale, ideal: 232 * scale, max: 300 * scale)
+        } detail: {
+            detail(current)
+        }
+        .frame(minWidth: 860, minHeight: 560)
+        .background(Design.Base.window.color)
+        .background {
+            // ⌘1–⌘5: the sections, from anywhere in the window.
+            ForEach(Array(MainSection.allCases.enumerated()), id: \.element) { index, item in
+                Button("") { selected = item.rawValue }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                    .hidden()
+            }
+        }
+        .onAppear {
+            // An app of its own while the window is open: the Dock, ⌘Tab, its menus.
+            DockPresence.windowOpen = true
+            NSApp.activate()
+        }
+        .onDisappear { DockPresence.windowOpen = false }
+    }
+
+    private var sidebar: some View {
+        List(selection: selection) {
+            Section {
+                ForEach(MainSection.allCases) { item in
+                    Label {
+                        HStack {
+                            Text(item.title).scaledFont(.body)
+                            Spacer()
+                            if item == .sessions, sessions.waitingCount > 0 {
+                                Text(verbatim: "\(sessions.waitingCount)")
+                                    .scaledFont(.caption, weight: .semibold)
+                                    .foregroundStyle(Design.State.waiting.chipText.color)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 1)
+                                    .background(Capsule().fill(Design.State.waiting.chip.color))
+                                    .accessibilityLabel(String(localized: "ждут вас: \(sessions.waitingCount)"))
+                            } else if let index = MainSection.allCases.firstIndex(of: item) {
+                                KeyCap(key: "⌘\(index + 1)")
+                            }
+                        }
+                    } icon: {
+                        Image(systemName: item.symbol).scaledFont(.body)
+                    }
+                    .tag(item.rawValue)
+                }
+            }
+            Section {
+                computerRow(name: Host.current().localizedName ?? "Mac", note: String(localized: "этот"), color: Design.computer(0))
+                    .tag("computer:self")
+                ForEach(settings.remoteMachines.filter(\.isOn)) { machine in
+                    computerRow(
+                        name: machine.title, note: nil,
+                        color: Design.computer(MachineColor.index(for: machine.id, in: settings.remoteMachines) + 1))
+                        .tag("computer:\(machine.id)")
+                }
+                if MobileFeature.isOn {
+                    ForEach(phones.phones, id: \.pairing) { phone in
+                        Label {
+                            HStack {
+                                Text(verbatim: phone.phone.name).scaledFont(.body)
+                                Spacer()
+                                Text("телефон").scaledFont(.caption).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(.secondary)
+                        }
+                        .tag("phone:\(phone.pairing)")
+                    }
+                }
+            } header: {
+                Text("Компьютеры").scaledFont(.subheadline, weight: .semibold)
+            }
+        }
+        .listStyle(.sidebar)
+        // The system sidebar keeps macOS's own row size; rows grow with «Масштаб интерфейса» through their fonts.
+        .environment(\.defaultMinListRowHeight, 28 * scale)
+        .safeAreaInset(edge: .bottom) { limitsCard.padding(10) }
+    }
+
+    private func computerRow(name: String, note: String?, color: Color) -> some View {
+        Label {
+            HStack {
+                Text(verbatim: name).scaledFont(.body).lineLimit(1)
+                Spacer()
+                if let note { Text(verbatim: note).scaledFont(.caption).foregroundStyle(.secondary) }
+            }
+        } icon: {
+            Circle().fill(color).frame(width: 8 * scale, height: 8 * scale)
+        }
+    }
+
+    /// Claude's session at the foot of the sidebar (variant D): its percent in the limit colour, the bar, the reset
+    /// and the week. A click opens «Лимиты».
+    @ViewBuilder private var limitsCard: some View {
+        if let snapshot = usage.snapshot, let session = snapshot.session {
+            Button { selected = MainSection.limits.rawValue } label: {
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Сессия Claude").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
+                            .foregroundStyle(Design.Base.secondary.color)
+                        Spacer()
+                        Text(verbatim: "\(Int(session.utilization.rounded())) %")
+                            .scaledFont(size: 13, weight: .semibold).monospacedDigit()
+                            .foregroundStyle(session.utilization > 50 ? Design.limit(session.utilization).color : Design.Base.text.color)
+                    }
+                    ThinBar(fraction: session.utilization / 100)
+                    Text(verbatim: [UsageText.resetText(session.resetsAt, now: .now),
+                                    snapshot.week.map { String(localized: "неделя \(Int($0.utilization.rounded())) %") }]
+                        .compactMap { $0 }.joined(separator: " · "))
+                        .scaledFont(size: 11.5)
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder private func detail(_ section: MainSection) -> some View {
+        switch section {
+        case .computers:
+            MainComputersView()
+        case .economics:
+            EconomicsWindow(embedded: true)
+        case .limits:
+            MainLimitsView()
+        case .sessions:
+            MainSessionsView()
+        case .skills: MainSkillsView()
+        }
+    }
+}

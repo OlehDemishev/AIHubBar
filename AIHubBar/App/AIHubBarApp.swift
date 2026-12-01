@@ -28,6 +28,7 @@ struct AIHubBarApp: App {
         MenuBarExtra {
             MenuPanelView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
         } label: {
             MenuBarLabel(state: MenuBarState(config: (app.notchIsland.takesMenuBarSummary ? app.modes.menuBar.iconOnly : app.modes.menuBar)
                                                 .without(app.modes.silencedModules),
@@ -41,6 +42,8 @@ struct AIHubBarApp: App {
         Window("Поиск", id: WindowID.search.rawValue) {
             QuickSearchWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -48,9 +51,10 @@ struct AIHubBarApp: App {
         .windowResizability(.contentSize)
         .defaultPosition(.center)
 
-        Window("Быстрый запрос", id: WindowID.quickPrompt.rawValue) {
+        Window("Новая задача", id: WindowID.quickPrompt.rawValue) {
             QuickPromptWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("quick-prompt")
         }
@@ -62,6 +66,8 @@ struct AIHubBarApp: App {
         Window(String(localized: "Claude Code: инструкции и MCP"), id: WindowID.claudeConfig.rawValue) {
             ClaudeConfigWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -71,9 +77,11 @@ struct AIHubBarApp: App {
         Window("Лимиты", id: WindowID.limits.rawValue) {
             LimitsView()
                 .appEnvironment(app)
-                .panelCard()
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .panelSection()
                 .padding(.vertical, 10)
                 .frame(width: 420)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -83,6 +91,8 @@ struct AIHubBarApp: App {
         Window("Журнал фоновой задачи", id: WindowID.runLog.rawValue) {
             RunLogView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -91,6 +101,8 @@ struct AIHubBarApp: App {
         Window("Журнал задачи на другом компьютере", id: WindowID.remoteRunLog.rawValue) {
             RemoteRunLogView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -99,6 +111,8 @@ struct AIHubBarApp: App {
         Window("Claude и Codex: сравнение", id: WindowID.pairCompare.rawValue) {
             PairCompareWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("pair-compare")
         }
@@ -108,6 +122,8 @@ struct AIHubBarApp: App {
         Window("Версии", id: WindowID.versions.rawValue) {
             VersionsWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("versions")
         }
@@ -117,6 +133,8 @@ struct AIHubBarApp: App {
         Window("Помощник", id: WindowID.assistant.rawValue) {
             AssistantView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -125,6 +143,8 @@ struct AIHubBarApp: App {
         Window("Календарь", id: WindowID.calendar.rawValue) {
             CalendarWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -133,6 +153,8 @@ struct AIHubBarApp: App {
         Window("Сравнение", id: WindowID.compare.rawValue) {
             CompareView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
         }
         .handlesExternalEvents(matching: [])
@@ -141,6 +163,8 @@ struct AIHubBarApp: App {
         Window("История расхода", id: WindowID.usageHistory.rawValue) {
             UsageHistoryWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("usage-history")
         }
@@ -150,15 +174,27 @@ struct AIHubBarApp: App {
         Window("Экономика AI", id: WindowID.economics.rawValue) {
             EconomicsWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("economics")
         }
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 900, height: 640)
 
+        Window(Text(verbatim: "AI Hub Bar"), id: WindowID.main.rawValue) {
+            MainWindow()
+                .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+                .debugSnapshot("main")
+        }
+        .handlesExternalEvents(matching: [])
+        .defaultSize(width: 1180, height: 760)
+
         Window("Компьютеры", id: WindowID.computers.rawValue) {
             ComputersWindow()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("computers")
         }
@@ -168,6 +204,8 @@ struct AIHubBarApp: App {
         Window("Очистка сборок", id: WindowID.cleanupOutput.rawValue) {
             CleanupOutputView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("cleanup")
         }
@@ -177,6 +215,8 @@ struct AIHubBarApp: App {
         Window("Остров у чёлки", id: WindowID.notchSetup.rawValue) {
             NotchSetupView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("notch-setup")
         }
@@ -187,6 +227,8 @@ struct AIHubBarApp: App {
         Window("Справка", id: WindowID.help.rawValue) {
             HelpView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
                 .preferredColorScheme(app.settings.panelTheme.colorScheme)
                 .debugSnapshot("help")
         }
@@ -207,6 +249,7 @@ struct AIHubBarApp: App {
         Settings {
             SettingsView()
                 .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
         }
         .windowResizability(.contentMinSize)
     }
@@ -236,6 +279,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var openFile: ((URL) -> Void)?
     @MainActor static var openLink: ((URL) -> Void)?
     @MainActor static var willTerminate: (() -> Void)?
+    /// A click on the Dock icon, or AI Hub Bar opened again from Finder, Spotlight or Launchpad while it runs: the main
+    /// window.
+    @MainActor static var reopen: (() -> Void)?
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainActor.assumeIsolated { Self.reopen?() }
+        return true
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { Self.willTerminate?() }

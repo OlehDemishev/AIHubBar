@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="economics-window">
+  <header class="economics-toolbar">
+    <select id="size" data-t-title="Размер задачи">
+      <option value="question" data-t="Вопрос"></option>
+      <option value="task" data-t="Задача агента" selected></option>
+      <option value="large" data-t="Большая задача"></option>
+    </select>
+    <select id="provider" data-t-title="Провайдер"></select>
+    <input type="search" id="search" data-t-placeholder="Поиск модели" autocomplete="off" spellcheck="false">
+    <label class="economics-check" data-t-title="Скрыть модели, выпущенные больше года назад"><input type="checkbox" id="recent" checked> <span data-t="Только за последний год"></span></label>
+    <span class="spacer"></span>
+    <button id="refresh" data-t="Обновить цены"></button>
+  </header>
+  <p class="secondary economics-size" id="size-note"></p>
+  <p class="secondary" id="state" hidden></p>
+  <div class="economics-table-box" id="table-box" hidden>
+    <table class="economics-table">
+      <thead>
+        <tr>
+          <th data-sort="name" data-t="Модель"></th>
+          <th data-sort="providerTitle" data-t="Провайдер"></th>
+          <th data-sort="input" class="number" data-t="Ввод, $/млн"></th>
+          <th data-sort="output" class="number" data-t="Вывод, $/млн"></th>
+          <th data-sort="context" class="number" data-t="Контекст"></th>
+          <th data-sort="taskCost" class="number" data-t="Цена задачи"></th>
+          <th data-sort="taskSeconds" class="number" data-t="Время задачи"></th>
+          <th data-sort="monthCost" class="number" data-t="Ваши 30 дней"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <footer class="economics-notes">
+    <p class="secondary" id="prices-note" hidden></p>
+    <p class="secondary" id="speed-note" hidden></p>
+    <p class="secondary" id="key-note" hidden><span data-t="Чтобы увидеть «Время задачи», добавьте свой ключ OpenRouter: он нужен только для чтения статистики скорости и денег не тратит."></span> <button class="link" id="add-key" data-t="Добавить ключ…"></button></p>
+    <p class="secondary" data-t="«Ваши 30 дней» — ваши токены Claude Code за последние 30 дней по ценам каждой модели: сколько стоил бы тот же объём работы."></p>
+  </footer>
+
+  <script type="module">
+    // «Экономика AI» (`app/src/economics.rs`): a model's name and a provider's title come from models.dev — shown
+    // through `textContent` only.
+    import { loadTexts, invoke, t } from "./app.js";
+    const ui = await loadTexts();
+    const lang = ui.lang || "ru";
+    const id = (name) => document.getElementById(name);
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    document.title = t("Экономика AI");
+
+    let view = null;
+    let sort = null;      // { key, down }
+    let asking = 0;
+    let speedsAsked = false;
+
+    const currency = (digits) => new Intl.NumberFormat(lang, { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits });
+    // Small sums keep their cents: a question costs fractions of a cent, a month — hundreds of dollars.
+    function money(dollars) {
+      const digits = dollars >= 100 ? 0 : dollars >= 1 ? 2 : dollars >= 0.01 ? 3 : 4;
+      return currency(digits).format(dollars);
+    }
+    function perMillion(dollars) {
+      return new Intl.NumberFormat(lang, { style: "currency", currency: "USD", minimumFractionDigits: dollars < 1 ? 2 : 0, maximumFractionDigits: dollars < 1 ? 3 : 2 }).format(dollars);
+    }
+    function tokens(count) {
+      return count ? new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(count) : "—";
+    }
+    const unit = (value, name) => new Intl.NumberFormat(lang, { style: "unit", unit: name, unitDisplay: "short" }).format(value);
+    // «≈ 5 мин», «≈ 21 с», «≈ 1 ч 5 мин»; «—» when unknown.
+    function duration(seconds) {
+      if (seconds == null || !isFinite(seconds)) return "—";
+      if (seconds < 60) return "≈ " + unit(Math.max(1, Math.round(seconds)), "second");
+      const minutes = Math.round(seconds / 60);
+      if (minutes < 60) return "≈ " + unit(minutes, "minute");
+      return "≈ " + unit(Math.floor(minutes / 60), "hour") + " " + unit(minutes % 60, "minute");
+    }
+    const number = (value) => new Intl.NumberFormat(lang).format(value);
+    const when = (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+
+    function sizeNote() {
+      if (!view) return;
+      const task = view.task;
+      const title = id("size").selectedOptions[0].textContent;
+      id("size-note").textContent = task.cacheRead || task.cacheWrite
+        ? t("«%@» — это %@ токенов нового ввода, %@ чтения кэша, %@ записи кэша и %@ вывода. Оценка, а не замер: агент перечитывает контекст на каждом шаге.", title, number(task.input), number(task.cacheRead), number(task.cacheWrite), number(task.output))
+        : t("«%@» — это %@ токенов ввода и %@ вывода. Оценка, а не замер.", title, number(task.input), number(task.output));
+    }
+
+    function renderProviders() {
+      const select = id("provider");
+      if (select.options.length) return;
+      const all = el("option", "", t("Все провайдеры"));
+      all.value = "";
+      select.append(all);
+      for (const provider of view.providers) {
+        const option = el("option", "", provider.title);
+        option.value = provider.id;
+        select.append(option);
+      }
+    }
+
+    function sortValue(row, key) {
+      if (key === "taskSeconds") return row.taskSeconds ?? Infinity;
+      if (key === "context") return row.context ?? 0;
+      return row[key];
+    }
+
+    function renderRows() {
+      let rows = view.rows.slice();
+      if (sort) {
+        rows.sort((a, b) => {
+          const x = sortValue(a, sort.key), y = sortValue(b, sort.key);
+          const order = typeof x === "string" ? x.localeCompare(y, lang) : x - y;
+          return sort.down ? -order : order;
+        });
+      }
+      for (const head of document.querySelectorAll("th[data-sort]")) {
+        head.classList.toggle("sorted", sort?.key === head.dataset.sort);
+        head.dataset.down = sort?.key === head.dataset.sort && sort.down ? "1" : "";
+      }
+      id("rows").replaceChildren(...rows.map((row) => {
+        const line = el("tr");
+        const name = el("td", "", row.name);
+        name.title = row.model;
+        const time = el("td", "number", duration(row.taskSeconds) + (row.speed && !row.speed.ownProvider ? " *" : ""));
+        if (row.speed) time.title = t("Токенов в секунду: %lld, первый токен через %@ с", Math.round(row.speed.tokensPerSecond), new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(row.speed.latency));
+        line.append(name, el("td", "", row.providerTitle), el("td", "number", perMillion(row.input)), el("td", "number", perMillion(row.output)),
+          el("td", "number", tokens(row.context)), el("td", "number", money(row.taskCost)), time, el("td", "number", row.monthCost ? money(row.monthCost) : "—"));
+        return line;
+      }));
+    }
+
+    function render() {
+      renderProviders();
+      sizeNote();
+      const hasPrices = Boolean(view.pricesAt);
+      id("table-box").hidden = !hasPrices || view.rows.length === 0;
+      id("state").hidden = hasPrices && view.rows.length > 0;
+      id("state").textContent = !hasPrices ? `${t("Цены не загружены")}. ${t("Проверьте соединение и нажмите «Обновить цены».")}` : t("Ничего не найдено");
+      id("prices-note").hidden = !hasPrices;
+      if (hasPrices) id("prices-note").textContent = t("Цены — из открытого списка models.dev, загружены %@. Это прейскурант прямого доступа к API провайдера: скидки, пакетный режим и наценка за длинный контекст не учтены.", when(view.pricesAt));
+      id("speed-note").hidden = !view.speedsAt;
+      if (view.speedsAt) id("speed-note").textContent = t("«Время задачи» — сколько модель отвечает на все запросы этой задачи (запросов: %lld): по медианной скорости и задержке её собственного API в OpenRouter за последние 30 минут, загружено %@. Работа инструментов и ваши паузы не учтены. * — своего API в OpenRouter нет, медиана других хостингов.", view.steps, when(view.speedsAt));
+      id("key-note").hidden = view.hasKey;
+      renderRows();
+    }
+
+    async function load(refresh) {
+      const mine = ++asking;
+      if (!view || refresh) {
+        id("state").hidden = false;
+        id("state").textContent = t("Загружаю цены…");
+        id("refresh").disabled = true;
+      }
+      try {
+        const answer = await invoke("economics_view", { size: id("size").value, provider: id("provider").value || null, search: id("search").value, recent: id("recent").checked, refresh });
+        if (mine !== asking) return;
+        view = answer;
+        render();
+      } catch (error) {
+        id("state").hidden = false;
+        id("state").textContent = String(error);
+      }
+      id("refresh").disabled = false;
+      // «Время задачи»: asked once a window, when the key is there and the figures are a day old.
+      if (view?.speedsStale && !speedsAsked) {
+        speedsAsked = true;
+        try {
+          if (await invoke("economics_speeds")) await load(false);
+        } catch (error) {
+          console.warn("speeds:", error);
+        }
+      }
+    }
+
+    for (const head of document.querySelectorAll("th[data-sort]")) {
+      head.onclick = () => {
+        const key = head.dataset.sort;
+        sort = sort?.key === key ? { key, down: !sort.down } : { key, down: false };
+        renderRows();
+      };
+    }
+    let typing = 0;
+    id("search").oninput = () => { clearTimeout(typing); typing = setTimeout(() => load(false), 150); };
+    for (const name of ["size", "provider", "recent"]) id(name).onchange = () => load(false);
+    id("refresh").onclick = () => load(true);
+    id("add-key").onclick = () => invoke("open_settings", { page: "services" });
+    await load(false);
+  </script>
+</body>
+</html>

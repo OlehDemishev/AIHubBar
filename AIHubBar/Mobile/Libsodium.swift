@@ -51,6 +51,15 @@ enum Libsodium {
         return (pk, sk)
     }
 
+    /// The X25519 public key of a secret key (`crypto_scalarmult_base`).
+    static func publicKey(secretKey: [UInt8]) -> [UInt8]? {
+        start()
+        guard secretKey.count == keyBytes else { return nil }
+        var out = [UInt8](repeating: 0, count: keyBytes)
+        guard crypto_scalarmult_base(&out, secretKey) == 0 else { return nil }
+        return out
+    }
+
     /// X25519. `nil` when a key has the wrong length or the result is all zero (a low-order point).
     static func scalarMult(secretKey: [UInt8], publicKey: [UInt8]) -> [UInt8]? {
         start()

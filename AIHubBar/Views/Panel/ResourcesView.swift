@@ -74,7 +74,7 @@ struct ResourcesView: View {
                 GridRow {
                     label(String(localized: "Батарея"))
                     Text(batteryText(battery))
-                        .foregroundStyle(!battery.onAC && battery.percent < ResourceAlerts.batteryLow ? .red : .primary)
+                        .foregroundStyle(!battery.onAC && battery.percent < ResourceAlerts.batteryLow ? Design.State.error.tint.color : .primary)
                         .gridCellColumns(2)
                 }
                 .scaledFont(.caption)
@@ -100,7 +100,7 @@ struct ResourcesView: View {
             HStack(spacing: 4) {
                 Text(UsageText.percent(value)).monospacedDigit().fontWeight(.semibold)
                 if let warning {
-                    Text(warning).foregroundStyle(.orange)
+                    Text(warning).foregroundStyle(Design.State.waiting.tint.color)
                 } else if let detail {
                     Text(detail).foregroundStyle(.secondary)
                 }

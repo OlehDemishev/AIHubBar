@@ -250,8 +250,11 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
     var projects: [Project] = []
     var agents = Agents()
     var runs: [Run] = []
+    /// That computer's own id (format 16): its AI Hub Bar's `computer` from `hub.json`, else one its helper keeps — the
+    /// phone sees it as the same computer whether paired with it or through this Mac. nil from an older helper.
+    var computer: String?
 
-    private enum CodingKeys: String, CodingKey { case format, sessions, requests, projects, agents, runs }
+    private enum CodingKeys: String, CodingKey { case format, sessions, requests, projects, agents, runs, computer }
 
     init(format: Int = RemoteScript.format, sessions: [Entry] = [], requests: [ApprovalRequest] = [], projects: [Project] = [], agents: Agents = Agents()) {
         self.format = format
@@ -273,6 +276,8 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
             .prefix(40).map { $0 }
         agents = (try? c.decodeIfPresent(Agents.self, forKey: .agents)) ?? Agents()
         runs = ((try? c.decodeIfPresent([Lossy<Run>].self, forKey: .runs)) ?? []).compactMap(\.value)
+        // Only a UUID, as AI Hub Bar and the helper make them: it goes to the phone as an id.
+        computer = (try? c.decodeIfPresent(String.self, forKey: .computer)).flatMap { $0 }.flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     }
 
     private struct Lossy<Value: Decodable>: Decodable {

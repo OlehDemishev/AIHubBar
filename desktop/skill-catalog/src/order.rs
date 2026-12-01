@@ -12,6 +12,21 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
+pub(crate) const SETS_MIGRATION: &str = "
+-- Named sets of skills, switched on and off together. Members by kind and name, so a set follows its skills through
+-- updates.
+CREATE TABLE skill_sets (
+    name        TEXT PRIMARY KEY COLLATE NOCASE,
+    created_at  TEXT NOT NULL
+);
+CREATE TABLE skill_set_members (
+    set_name  TEXT NOT NULL REFERENCES skill_sets(name) ON DELETE CASCADE,
+    kind      TEXT NOT NULL,
+    name      TEXT NOT NULL,
+    PRIMARY KEY (set_name, kind, name)
+);
+";
+
 pub(crate) const MIGRATION: &str = "
 -- Which skills the agents used, read from their session logs; each log is read from where it was left.
 CREATE TABLE skill_uses (
@@ -360,6 +375,230 @@ pub fn context_costs(db: &Connection, agent: &str) -> Result<Vec<ContextCost>> {
     Ok(costs)
 }
 
+// MARK: - Sets
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkillSet {
+    pub name: String,
+    pub members: i64,
+    /// The person's own places of its skills that are switched on, and all of them.
+    pub on: usize,
+    pub places: usize,
+}
+
+pub fn sets(db: &Connection) -> Result<Vec<SkillSet>> {
+    let rows: Vec<(String, i64)> = db.prepare("SELECT s.name, (SELECT count(*) FROM skill_set_members m WHERE m.set_name = s.name) FROM skill_sets s ORDER BY s.name COLLATE NOCASE")?.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+    let mut found = Vec::new();
+    for (name, members) in rows {
+        let places = set_places(db, &name)?;
+        found.push(SkillSet { on: places.iter().filter(|copy| copy.enabled).count(), places: places.len(), name, members });
+    }
+    Ok(found)
+}
+
+/// The sets a skill is in, by its kind and name.
+pub fn sets_of(db: &Connection, id: i64) -> Result<Vec<String>> {
+    let Some((kind, name)) = db.query_row("SELECT kind, name FROM skills WHERE id = ?1", params![id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).optional()? else { return Ok(Vec::new()) };
+    Ok(db.prepare("SELECT set_name FROM skill_set_members WHERE kind = ?1 AND name = ?2 ORDER BY set_name COLLATE NOCASE")?.query_map(params![kind, name], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?)
+}
+
+/// Puts a skill into a set, making the set when it is new. A set's name is at most 80 characters.
+pub fn add_to_set(db: &mut Connection, set: &str, id: i64, now: &str) -> Result<()> {
+    let title: String = set.trim().chars().take(80).collect();
+    if title.is_empty() {
+        return Err("name".into());
+    }
+    let (kind, name): (String, String) = db.query_row("SELECT kind, name FROM skills WHERE id = ?1", params![id], |row| Ok((row.get(0)?, row.get(1)?))).optional()?.ok_or("missing")?;
+    let transaction = db.transaction()?;
+    transaction.execute("INSERT OR IGNORE INTO skill_sets (name, created_at) VALUES (?1, ?2)", params![title, now])?;
+    let stored: String = transaction.query_row("SELECT name FROM skill_sets WHERE name = ?1", params![title], |row| row.get(0))?;
+    transaction.execute("INSERT OR IGNORE INTO skill_set_members (set_name, kind, name) VALUES (?1, ?2, ?3)", params![stored, kind, name])?;
+    transaction.commit()?;
+    Ok(())
+}
+
+pub fn remove_from_set(db: &Connection, set: &str, id: i64) -> Result<()> {
+    if let Some((kind, name)) = db.query_row("SELECT kind, name FROM skills WHERE id = ?1", params![id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).optional()? {
+        db.execute("DELETE FROM skill_set_members WHERE set_name = ?1 AND kind = ?2 AND name = ?3", params![set, kind, name])?;
+    }
+    Ok(())
+}
+
+pub fn delete_set(db: &mut Connection, set: &str) -> Result<()> {
+    let transaction = db.transaction()?;
+    transaction.execute("DELETE FROM skill_set_members WHERE set_name = ?1", params![set])?;
+    transaction.execute("DELETE FROM skill_sets WHERE name = ?1", params![set])?;
+    transaction.commit()?;
+    Ok(())
+}
+
+/// The person's own places of a set's skills: what «включить набор» and «выключить набор» move.
+pub fn set_places(db: &Connection, set: &str) -> Result<Vec<Copy>> {
+    let members: HashSet<(String, String)> = db.prepare("SELECT kind, name FROM skill_set_members WHERE set_name = ?1")?.query_map(params![set], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?.to_lowercase())))?.collect::<rusqlite::Result<_>>()?;
+    Ok(groups(db)?.into_iter().filter(|group| members.contains(&(group.kind.clone(), group.name.to_lowercase()))).flat_map(|group| group.copies).filter(|copy| copy.scope == "user").collect())
+}
+
+/// Switches every skill of a set on or off in the person's own folders. Each move is a step of the journal; a place
+/// already in that state is left alone. Returns how many were moved.
+pub fn set_enabled(db: &mut Connection, env: crate::Env, set: &str, on: bool) -> Result<usize> {
+    let mut moved = 0;
+    for copy in set_places(db, set)? {
+        if copy.enabled != on {
+            crate::manage::set_enabled(db, env, &copy.install_path, on)?;
+            moved += 1;
+        }
+    }
+    Ok(moved)
+}
+
+// MARK: - Export with hashes
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportFile {
+    pub path: String,
+    /// SHA-256 of the file's bytes; empty for a link.
+    pub sha256: String,
+    pub size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportSkill {
+    pub kind: String,
+    pub name: String,
+    pub install_path: String,
+    pub agents: Vec<String>,
+    pub scope: String,
+    pub enabled: bool,
+    pub content_hash: String,
+    pub verdict: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_verdict: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+    #[serde(default)]
+    pub files: Vec<ExportFile>,
+}
+
+/// The Mac's export format: `aihubbar-skills`, version 1, so an export made on one computer can be compared on another.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Export {
+    pub format: String,
+    pub version: u32,
+    pub exported_at: String,
+    pub scanner_version: u32,
+    pub skills: Vec<ExportSkill>,
+}
+
+/// A path under the home folder as `~` and the rest, so the file can be shared without the account name.
+fn home_relative(path: &str, home: &str) -> String {
+    let home = home.trim_end_matches(['/', '\\']);
+    match path.strip_prefix(home) {
+        Some(rest) if rest.starts_with(['/', '\\']) => format!("~{rest}"),
+        _ => path.to_owned(),
+    }
+}
+
+/// Every installed skill with its files' hashes.
+pub fn export(db: &Connection, home: &str, now: &str) -> Result<Export> {
+    let mut skills = Vec::new();
+    for group in groups(db)? {
+        for copy in &group.copies {
+            let license: Option<String> = db.query_row("SELECT license FROM skills WHERE id = ?1", params![copy.skill_id], |row| row.get(0)).optional()?.flatten();
+            let files = skill_scanner::read_folder(Path::new(&copy.install_path), skill_scanner::Limits::default()).map(|files| files.files).unwrap_or_default();
+            skills.push(ExportSkill {
+                kind: group.kind.clone(),
+                name: group.name.clone(),
+                install_path: home_relative(&copy.install_path, home),
+                agents: copy.agents.clone(),
+                scope: copy.scope.clone(),
+                enabled: copy.enabled,
+                content_hash: copy.content_hash.clone(),
+                verdict: copy.verdict.clone(),
+                ai_verdict: crate::review::remembered_verdict(db, &copy.content_hash)?,
+                license,
+                files: files
+                    .iter()
+                    .map(|file| ExportFile { path: file.path.clone(), sha256: if file.symlink.is_none() { file.digest.iter().map(|b| format!("{b:02x}")).collect() } else { String::new() }, size: file.size, link: file.symlink.clone() })
+                    .collect(),
+            });
+        }
+    }
+    Ok(Export { format: "aihubbar-skills".into(), version: 1, exported_at: now.to_owned(), scanner_version: skill_scanner::SCANNER_VERSION, skills })
+}
+
+/// An export of even thousands of skills stays far below this; a bigger file is not one.
+const EXPORT_LIMIT: usize = 20 * 1024 * 1024;
+
+pub fn read_export(bytes: &[u8]) -> Result<Export> {
+    if bytes.len() > EXPORT_LIMIT {
+        return Err("format".into());
+    }
+    let export: Export = serde_json::from_slice(bytes).map_err(|_| "format")?;
+    if export.format != "aihubbar-skills" {
+        return Err("format".into());
+    }
+    Ok(export)
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Changed {
+    pub name: String,
+    pub install_path: String,
+    /// The files that differ.
+    pub files: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Comparison {
+    /// The same place, other content.
+    pub changed: Vec<Changed>,
+    /// In the export, gone now.
+    pub missing: Vec<(String, String)>,
+    /// Installed now, not in the export.
+    pub added: Vec<(String, String)>,
+    pub unchanged: usize,
+    pub exported_at: String,
+}
+
+/// Checks what is installed now against an earlier export: which skills changed (and which of their files), which are
+/// gone, which are new.
+pub fn compare(db: &Connection, old: &Export, home: &str, now: &str) -> Result<Comparison> {
+    let current = export(db, home, now)?;
+    let before: HashMap<&String, &ExportSkill> = old.skills.iter().map(|skill| (&skill.install_path, skill)).collect();
+    let after: HashSet<&String> = current.skills.iter().map(|skill| &skill.install_path).collect();
+    let mut result = Comparison { exported_at: old.exported_at.clone(), ..Comparison::default() };
+    for skill in &current.skills {
+        let Some(previous) = before.get(&skill.install_path) else {
+            result.added.push((skill.name.clone(), skill.install_path.clone()));
+            continue;
+        };
+        if previous.content_hash == skill.content_hash {
+            result.unchanged += 1;
+            continue;
+        }
+        let old_files: HashMap<&String, &String> = previous.files.iter().map(|file| (&file.path, &file.sha256)).collect();
+        let new_files: HashMap<&String, &String> = skill.files.iter().map(|file| (&file.path, &file.sha256)).collect();
+        let mut differing: Vec<String> = old_files.keys().chain(new_files.keys()).filter(|path| old_files.get(*path) != new_files.get(*path)).map(|path| (*path).clone()).collect();
+        differing.sort();
+        differing.dedup();
+        result.changed.push(Changed { name: skill.name.clone(), install_path: skill.install_path.clone(), files: differing });
+    }
+    for skill in &old.skills {
+        if !after.contains(&skill.install_path) {
+            result.missing.push((skill.name.clone(), skill.install_path.clone()));
+        }
+    }
+    Ok(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -400,6 +639,70 @@ mod tests {
         let builtin: i64 = db.query_row("SELECT count(*) FROM skill_builtins WHERE name = 'dataviz'", [], |row| row.get(0)).unwrap();
         assert_eq!(builtin, 1);
         assert_eq!(read_usage(&mut db, &roots, std::time::SystemTime::now() + std::time::Duration::from_secs(3600)).unwrap(), 0, "logs older than `since` are not opened");
+    }
+
+    #[test]
+    fn sets_switch_their_own_places_and_follow_names() {
+        let home = Scratch::new("sets");
+        home.skill(".claude/skills", "pdf");
+        home.skill(".claude/skills", "docx");
+        home.skill(".claude/skills/synced/acct", "account-skill");
+        let mut db = crate::open_in_memory().unwrap();
+        let roots = Roots::under(&home.0);
+        crate::refresh_installed(&mut db, &roots, "now").unwrap();
+        let id = |db: &Connection, name: &str| -> i64 { db.query_row("SELECT id FROM skills WHERE name = ?1", [name], |row| row.get(0)).unwrap() };
+        let (pdf, docx, account) = (id(&db, "pdf"), id(&db, "docx"), id(&db, "account-skill"));
+        add_to_set(&mut db, " Documents ", pdf, "now").unwrap();
+        add_to_set(&mut db, "documents", docx, "now").unwrap();
+        add_to_set(&mut db, "documents", account, "now").unwrap();
+        assert_eq!(add_to_set(&mut db, "  ", pdf, "now").unwrap_err().to_string(), "name");
+        let listed = sets(&db).unwrap();
+        assert_eq!((listed.len(), listed[0].name.as_str(), listed[0].members, listed[0].places), (1, "Documents", 3, 2), "one set whatever the case; the account's skill has no place of the person's");
+        assert_eq!(sets_of(&db, pdf).unwrap(), ["Documents"]);
+
+        let backups = home.0.join(".aihubbar-skills/backups");
+        let env = crate::Env { roots: &roots, backups: &backups, now: "later" };
+        assert_eq!(set_enabled(&mut db, env, "Documents", false).unwrap(), 2);
+        assert!(!home.0.join(".claude/skills/pdf").exists() && home.0.join(".claude/skills.disabled/pdf").is_dir());
+        assert_eq!(sets(&db).unwrap()[0].on, 0);
+        assert_eq!(set_enabled(&mut db, env, "Documents", false).unwrap(), 0, "a place already off is left alone");
+        assert_eq!(set_enabled(&mut db, env, "Documents", true).unwrap(), 2);
+        // A skill moved off and on is a new row of the catalog; the window always passes the id it shows now.
+        let docx = id(&db, "docx");
+        remove_from_set(&db, "Documents", docx).unwrap();
+        assert_eq!(sets(&db).unwrap()[0].members, 2);
+        delete_set(&mut db, "Documents").unwrap();
+        assert!(sets(&db).unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_export_is_compared_with_what_is_there_now() {
+        let home = Scratch::new("export");
+        home.skill(".claude/skills", "pdf");
+        home.skill(".claude/skills", "docx");
+        let mut db = crate::open_in_memory().unwrap();
+        let roots = Roots::under(&home.0);
+        crate::refresh_installed(&mut db, &roots, "now").unwrap();
+        let home_text = home.0.to_string_lossy().into_owned();
+        let exported = export(&db, &home_text, "2026-11-30T10:00:00Z").unwrap();
+        assert_eq!((exported.format.as_str(), exported.version, exported.skills.len()), ("aihubbar-skills", 1, 2));
+        assert!(exported.skills.iter().all(|skill| skill.install_path.starts_with('~')), "no account name in the file");
+        assert_eq!(exported.skills[0].files[0].sha256.len(), 64);
+        let text = serde_json::to_string(&exported).unwrap();
+        assert!(text.contains("\"installPath\"") && text.contains("\"contentHash\"") && text.contains("\"exportedAt\""), "the Mac's field names");
+        let read = read_export(text.as_bytes()).unwrap();
+        assert_eq!(read, exported);
+        assert_eq!(read_export(b"{\"format\": \"other\", \"version\": 1, \"exportedAt\": \"x\", \"scannerVersion\": 4, \"skills\": []}").unwrap_err().to_string(), "format");
+
+        home.write(".claude/skills/pdf/extra.md", "new file");
+        std::fs::remove_dir_all(home.0.join(".claude/skills/docx")).unwrap();
+        home.skill(".claude/skills", "notes");
+        crate::refresh_installed(&mut db, &roots, "later").unwrap();
+        let result = compare(&db, &read, &home_text, "later").unwrap();
+        assert_eq!(result.changed.iter().map(|c| (c.name.as_str(), c.files.clone())).collect::<Vec<_>>(), [("pdf", vec!["extra.md".to_owned()])]);
+        assert_eq!(result.missing.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["docx"]);
+        assert_eq!(result.added.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["notes"]);
+        assert_eq!(result.unchanged, 0);
     }
 
     #[test]

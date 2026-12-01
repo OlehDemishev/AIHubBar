@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Settings window like System Settings (SPEC-settings §2): a sidebar with search — the app's areas, the modules by
-/// section (AI, Работа, Mac) and «Сервисы AI» with a page per AI; the chosen page on the right under its header.
-/// One window size for every page.
+/// Settings window like System Settings (SPEC-settings §2), drawn in design D (2026-11-30): a sidebar with search —
+/// the app's areas and «Сервисы AI», one row per AI with whether it is set up; the chosen page on the right under its
+/// large title, on D's ground. One window size for every page.
 struct SettingsView: View {
     static let size = CGSize(width: 940, height: 700)
     /// The window can grow; below this the module tiles and the menu bar editor get cramped.
@@ -14,8 +14,6 @@ struct SettingsView: View {
     @Environment(HubLimitsStore.self) private var hub
     @Environment(ProfileStore.self) private var modes
     @AppStorage(StorageKey.settingsPage) private var pane: SettingsPane = .general
-    /// The service «Сервисы AI» opens on: the last one looked at.
-    @State private var lastService = ServiceTab.claude
     @State private var query = ""
 
     init() {
@@ -29,7 +27,13 @@ struct SettingsView: View {
             List(selection: Binding(get: { selected }, set: { if let new = $0 { select(new) } })) {
                 if query.isEmpty {
                     ForEach(sidebar, id: \.self) { pane in
-                        PaneRow(pane: pane, isOff: !isOn(pane), isQuiet: pane == .modes && modes.modes.count < 2, allServices: pane.isService)
+                        PaneRow(pane: pane, isOff: !isOn(pane), isQuiet: pane == .modes && modes.modes.count < 2)
+                    }
+                    // Design D: every AI on a row of its own, with whether it is set up.
+                    Section("Сервисы AI") {
+                        ForEach(SettingsPane.services, id: \.self) { pane in
+                            PaneRow(pane: pane, isSetUp: isSetUp(pane))
+                        }
                     }
                 } else {
                     ForEach(SettingsPane.areas.filter { $0.matches(query) }, id: \.self) { pane in
@@ -59,8 +63,6 @@ struct SettingsView: View {
                 }
             }
             .searchable(text: $query, placement: .sidebar, prompt: Text("Поиск"))
-            .onAppear { remember(pane) }
-            .onChange(of: pane) { remember(pane) }
             // The column width alone is not kept on macOS 27: the sidebar came up 144 pt wide and cut the names to
             // «Внешний…», «Строка ме…». The content's own minimum holds it.
             .frame(minWidth: 230)
@@ -69,20 +71,17 @@ struct SettingsView: View {
         } detail: {
             VStack(alignment: .leading, spacing: 0) {
                 PaneHeader(pane: pane, isOn: mainSwitch, back: pane.parent.map { parent in { select(parent) } })
-                    .padding(.horizontal, 24)
-                    .padding(.top, 18)
-                    .padding(.bottom, 8)
-                if case let .service(service) = pane {
-                    ServiceTabsBar(selection: service, isSetUp: { isSetUp(.service($0)) ?? false }) { select(.service($0)) }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 4)
-                }
+                    .padding(.horizontal, 32)
+                    .padding(.top, 22)
+                    .padding(.bottom, 6)
                 page
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .font(.system(size: 13.5))
+                    .scrollContentBackground(.hidden)
+                    .scaledFont(size: 13.5)
                     .labelStyle(SettingsRowLabelStyle())
             }
             .navigationTitle(pane.title)
+            .sectionBackground()
         }
         .modifier(NoWindowToolbar())
         // The Settings scene makes a fixed-size window; this one may grow (SPEC-settings §2).
@@ -96,22 +95,16 @@ struct SettingsView: View {
         .debugSnapshot("settings")
     }
 
-    /// The sidebar without a search: seven rows. The modules' pages and «Строка меню» open from «Что показывать».
+    /// The sidebar without a search: the app's areas, then «Сервисы AI» one by one. The modules' pages and
+    /// «Строка меню» open from «Что показывать».
     private var sidebar: [SettingsPane] {
-        var rows: [SettingsPane] = [.general, .show, .appearance, servicesRow]
+        var rows: [SettingsPane] = [.general, .show, .appearance]
         if isAvailable(.notch) { rows.append(.module(.notch)) }
         return rows + [.modes, .shortcuts]
     }
 
-    /// One row for every service: it stands for the service on screen, else for the last one looked at.
-    private var servicesRow: SettingsPane { pane.isService ? pane : .service(lastService) }
-
     /// The row the page on screen belongs to.
     private var selected: SettingsPane { query.isEmpty ? pane.parent ?? pane : pane }
-
-    private func remember(_ pane: SettingsPane) {
-        if case let .service(service) = pane { lastService = service }
-    }
 
     private var foundModules: [SettingsPane] {
         ModuleDefinition.all.map(\.kind).filter(isAvailable).map(SettingsPane.module).filter { $0.matches(query) }

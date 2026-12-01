@@ -82,16 +82,21 @@ impl Sessions {
             let changed = *this.seen.lock().unwrap() != seen;
             if changed {
                 *this.seen.lock().unwrap() = seen;
-                let waiting = shown.iter().any(|(_, state)| *state == State::Waiting);
-                if this.attention.swap(waiting, Ordering::Relaxed) != waiting {
-                    app.state::<Limits>().update_tray(&app);
-                }
+                this.update_attention(&app);
                 this.announce(&app, &open);
                 this.announce_full_context(&app, &shown);
                 let _ = app.emit("sessions-changed", ());
             }
             std::thread::sleep(std::time::Duration::from_secs(3));
         });
+    }
+
+    /// The tray icon's dot: a session here or on another computer waits for an answer.
+    pub fn update_attention(&self, app: &AppHandle) {
+        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app);
+        if self.attention.swap(waiting, Ordering::Relaxed) != waiting {
+            app.state::<Limits>().update_tray(app);
+        }
     }
 
     /// «Агент мог застрять»: a working session quiet for twenty minutes, or one running the same command again and
@@ -189,6 +194,12 @@ pub struct SessionRow {
     run: Option<RunRow>,
     /// «Изменения: файлов: 3 +120 −8» — what it changed in its folder, by git.
     changes: Option<crate::changes::ChangesRow>,
+    /// A background run on another computer: «Остановить», «Журнал», «Продолжить в Терминале».
+    remote_run: Option<RemoteRunRow>,
+    /// Another computer's session (over SSH): that computer's name, its id in Settings and its colour (`remote::COLORS`).
+    machine: Option<String>,
+    machine_id: Option<String>,
+    machine_color: Option<usize>,
 }
 
 #[derive(Serialize)]
@@ -207,6 +218,26 @@ pub struct RunRow {
     pull_request: Option<String>,
     /// «Что изменилось»: the project and the start (RFC 3339) of a finished run that has a version before it.
     changes: Option<(String, String)>,
+    /// «1,2 млн токенов · ≈ $1.70 по ценам API»: what a finished run used.
+    usage: Option<String>,
+}
+
+/// Small sums keep their cents: a short task costs a fraction of a cent, a long one dollars.
+fn money(dollars: f64) -> String {
+    let digits = if dollars >= 100.0 { 0 } else if dollars >= 1.0 { 2 } else if dollars >= 0.01 { 3 } else { 4 };
+    format!("${dollars:.digits$}")
+}
+
+/// What a finished run used, in the panel's words. On a subscription nothing is charged: the sum says what the same work
+/// costs through the API. Codex names no cost, so the person's OpenAI price counts for it.
+fn usage_line(texts: &claudepult_core::i18n::Strings, run: &Run, services: &serde_json::Value) -> Option<String> {
+    let usage = run.usage.as_ref()?;
+    let tokens = texts.format("%@ токенов", &[&token_usage::tokens_text(usage.tokens(), texts)]);
+    let price = claudepult_core::ai::price(services, if run.is_codex() { "openai" } else { "anthropic" });
+    Some(match usage.cost_at(price).filter(|cost| *cost > 0.0) {
+        Some(cost) => format!("{tokens} · {}", texts.format("≈ %@ по ценам API", &[&money(cost)])),
+        None => tokens,
+    })
 }
 
 /// A Codex run's thread: saved when it ended, else from its log's first lines while it works.
@@ -258,6 +289,8 @@ pub struct SessionsView {
     resumable: Vec<ResumableRow>,
     rows: Vec<SessionRow>,
     hooks: &'static str,
+    /// Background tasks running now, paused ones included: «Остановить все» from two on.
+    running_runs: usize,
 }
 
 #[tauri::command]
@@ -290,15 +323,20 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
             run: None,
             changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
+            remote_run: None,
+            machine: None,
+            machine_id: None,
+            machine_color: None,
             }
         })
         .collect();
     // Background runs: on their hook session's row (same id), or a row of their own while they run and for a while after.
     let now = Utc::now();
     let has_codex = app.state::<crate::services::Agents>().found().iter().any(|agent| agent.id == "codex");
+    let services = app.state::<crate::AppState>().settings.lock().unwrap().services();
     for run in &runs {
         let review = run.can_review(&runs).then(|| if run.reviewer_is_codex() { "Codex" } else { "Claude Code" }).filter(|reviewer| *reviewer != "Codex" || has_codex);
-        let row = RunRow { id: run.id.clone(), running: run.is_running(), paused: run.is_paused(), handover: has_codex && run.can_hand_over(), review, compare: claudepult_core::pair_compare::partner(run, &runs).map(Run::agent_title), pull_request: run.pull_request_url.clone(), changes: None };
+        let row = RunRow { id: run.id.clone(), running: run.is_running(), paused: run.is_paused(), handover: has_codex && run.can_hand_over(), review, compare: claudepult_core::pair_compare::partner(run, &runs).map(Run::agent_title), pull_request: run.pull_request_url.clone(), changes: None, usage: (!run.is_running()).then(|| usage_line(&texts, run, &services)).flatten() };
         let row = RunRow { changes: (!run.is_running() && crate::versions::has_before(&app, std::path::Path::new(&run.project_path), run.started_at)).then(|| (run.project_path.clone(), run.started_at.to_rfc3339())), ..row };
         // Codex's hook names its session by Codex's thread, not by the run.
         let thread = run.is_codex().then(|| codex_thread(run)).flatten();
@@ -335,9 +373,14 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 request: None,
                 run: Some(row),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
+                remote_run: None,
+                machine: None,
+                machine_id: None,
+                machine_color: None,
             });
         }
     }
+    rows.extend(remote_rows(&app, &texts));
     let resumable = sessions::load_resumable(&paths::sessions_dir(), now, process::is_alive)
         .into_iter()
         .map(|session| {
@@ -354,7 +397,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             }
         })
         .collect();
-    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))) }
+    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count() }
 }
 
 /// A click on a finished session: `claude --resume <id>` in a terminal window in its folder. Only sessions the list
@@ -368,12 +411,148 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
     claudepult_core::launch::open_in_terminal(Path::new(&session.cwd), &claude, &["--resume", &session.id]).map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
-/// «Разрешить» / «Отклонить» from the panel. An error leaves the request open: answer again or in Claude.
-#[tauri::command]
-pub fn decide_request(app: AppHandle, id: String, allow: bool) -> Result<(), String> {
-    approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?;
+/// «Разрешить» / «Отклонить» from the panel; `machine` — a request on another computer, answered over SSH. An error
+/// leaves the request open: answer again or in the agent.
+#[tauri::command(async)]
+pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<String>) -> Result<(), String> {
+    match machine {
+        Some(machine) => app.state::<crate::remote::Remote>().decide(&app, &machine, &id, allow)?,
+        None => approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?,
+    }
     let _ = app.emit("sessions-changed", ());
     Ok(())
+}
+
+/// The other computers' sessions (`remote.rs`), after this computer's, each marked with its computer.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteRunRow {
+    id: String,
+    running: bool,
+    /// Finished with its folder still there: its session can go on in a terminal.
+    can_continue: bool,
+    /// «$0.42»: what it cost, as Claude reported.
+    cost: Option<String>,
+    /// «Забрать ветку»: the project here of the same name it would come into.
+    fetch_into: Option<String>,
+    /// What «Забрать ветку» did: `fetching`, `done` or `failed`, and its words.
+    fetch_state: Option<(&'static str, String)>,
+    /// Its changes were never fetched: the worktree there goes at this time (seconds since 1970).
+    pending_until: Option<f64>,
+    /// «Убрать с …»: finished with a branch there not removed yet; `untaken` — asked first, its changes would go.
+    can_tidy: bool,
+    untaken: bool,
+}
+
+fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
+    let mut rows = remote_session_rows(app, texts);
+    let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
+    let remote = app.state::<crate::remote::Remote>();
+    for (place, machine) in list.iter().enumerate() {
+        let color = crate::remote::color_index(machine, place);
+        for run in remote.runs(&machine.id) {
+            use claudepult_core::remote::RunState as R;
+            let (state, title) = match run.state {
+                R::Running => (State::Running, texts.t("в фоне").to_owned()),
+                R::Succeeded => (State::Done, texts.t("готово").to_owned()),
+                R::Failed => (State::Error, texts.t("ошибка").to_owned()),
+                R::Stopped => (State::Ended, texts.t("остановлено").to_owned()),
+            };
+            let running = run.state == R::Running;
+            let row = SessionRow {
+                id: run.id.clone(),
+                project: run.project(),
+                worktree: run.branch.clone(),
+                state: state_key(state),
+                state_title: title,
+                detail: if running { run.task.clone() } else { run.summary.clone().filter(|s| !s.trim().is_empty()).or(run.task.clone()) },
+                progress: None,
+                context: None,
+                context_full: false,
+                quiet: None,
+                request: None,
+                run: None,
+                changes: None,
+                remote_run: Some({
+                    let fetch = remote.fetch_state(&machine.id, &run.id);
+                    let fetched = matches!(fetch, Some(crate::remote::FetchState::Done(..)));
+                    RemoteRunRow {
+                        id: run.id.clone(),
+                        running,
+                        can_continue: !running && run.workdir.is_some(),
+                        cost: run.cost.filter(|c| *c > 0.0).map(money),
+                        fetch_into: crate::remote::local_project(app, &run).filter(|_| fetch.is_none() || matches!(fetch, Some(crate::remote::FetchState::Failed(_)))).map(|p| p.name),
+                        fetch_state: fetch.map(|state| match state {
+                            crate::remote::FetchState::Fetching => ("fetching", texts.t("Забираю ветку…").to_owned()),
+                            crate::remote::FetchState::Done(branch, project) => ("done", texts.format("Ветка %@ — в «%@» на этом компьютере", &[&branch, &project])),
+                            crate::remote::FetchState::Failed(why) => ("failed", why),
+                        }),
+                        pending_until: run.expires.filter(|_| run.pending && !fetched),
+                        can_tidy: !running && run.branch.is_some() && !run.tidied,
+                        untaken: run.pending && !fetched,
+                    }
+                }),
+                machine_color: Some(color),
+                machine: Some(machine.title()),
+                machine_id: Some(machine.id.clone()),
+            };
+            // Its session (the same id) is the run: one row, the run's, with the session's request if it asks.
+            match rows.iter().position(|r| r.machine_id.as_deref() == Some(machine.id.as_str()) && r.id == run.id) {
+                Some(index) => {
+                    let request = rows[index].request.take();
+                    rows[index] = SessionRow { request, ..row };
+                }
+                None => {
+                    // After that computer's sessions.
+                    let at = rows.iter().rposition(|r| r.machine_id.as_deref() == Some(machine.id.as_str())).map_or(rows.len(), |i| i + 1);
+                    rows.insert(at, row);
+                }
+            }
+        }
+    }
+    rows
+}
+
+fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
+    let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
+    let remote = app.state::<crate::remote::Remote>();
+    let mut open: HashMap<(String, String), Request> =
+        remote.open_requests(&list).into_iter().map(|(machine, request)| ((machine, request.session_id.clone()), request)).collect();
+    remote
+        .shown(&list)
+        .into_iter()
+        .map(|(machine, session, state, entry)| {
+            let context = if state == State::Ended { None } else { entry.context.filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
+            SessionRow {
+                context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+                context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+                // Busy with a command of its own there: not quiet, however long.
+                quiet: (entry.busy != Some(true))
+                    .then(|| claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()))
+                    .flatten()
+                    .map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
+                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.asks_title(texts), text: r.text(), id: r.id }),
+                id: session.id.clone(),
+                project: session.display_project(),
+                worktree: session.worktree_name(),
+                state: state_key(state),
+                state_title: state.title(texts),
+                detail: match state {
+                    State::Waiting => session.message.clone(),
+                    State::Running => session.action_text(texts),
+                    _ => None,
+                },
+                progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
+                run: None,
+                // Read there by its helper; its files are there, so the list is to read, not to open.
+                changes: entry.changes.as_ref().filter(|changes| !changes.files.is_empty() && state != State::Ended).map(|changes| crate::changes::row(texts, "", changes)),
+                remote_run: None,
+                machine_color: list.iter().position(|m| m.id == machine.id).map(|place| crate::remote::color_index(&machine, place)),
+                machine: Some(machine.title()),
+                machine_id: Some(machine.id),
+            }
+        })
+        .collect()
 }
 
 // MARK: - Hooks
