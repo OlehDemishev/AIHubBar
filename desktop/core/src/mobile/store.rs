@@ -1,0 +1,284 @@
+//! What the hub keeps of each pairing and how (the Mac's `MobileStore.swift`): one file per pairing, so the keys, the
+//! next counter to send and the replay window are always written together; written to a temporary file, flushed to
+//! the disk and renamed before anything acts on it. Each file holds this computer's id, so a copy on another computer
+//! reads as lost: a lost pairing is dropped and the phone pairs again.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use super::encoding::is_lower_hex;
+use super::frame::{seal_frame, FrameReceiver, ReplayWindow};
+use super::messages::{parse_message, Envelope, Quiet};
+use super::pairing::{Direction, SessionKeys};
+use super::{sodium, Failure};
+
+/// What the phone asked to be pushed (`push.prefs`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PushPrefs {
+    pub events: BTreeMap<String, bool>,
+    pub quiet: Option<Quiet>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Phone {
+    pub device: String,
+    pub name: String,
+    pub platform: String,
+    pub model: String,
+    pub app: String,
+}
+
+/// One pairing as the hub keeps it; the field names are the Mac's.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PairingRecord {
+    pub pairing: String,
+    pub phone: Phone,
+    /// base64url, as on the wire.
+    pub phone_key: String,
+    pub tx: String,
+    pub rx: String,
+    /// Seconds since 1970.
+    pub paired: i64,
+    /// The next `q` the hub sends; on disk before a frame with it goes out.
+    pub next: i64,
+    pub window: ReplayWindow,
+    /// The pairing's address on the relay, kept from the press on since the code's secret is forgotten.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay: Option<String>,
+    /// What the phone asked to be pushed; None until it asks — then everything is pushed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub push: Option<PushPrefs>,
+}
+
+impl PairingRecord {
+    pub fn keys(&self) -> Option<SessionKeys> {
+        let tx = sodium::from_base64url(&self.tx).filter(|k| k.len() == sodium::KEY_BYTES)?;
+        let rx = sodium::from_base64url(&self.rx).filter(|k| k.len() == sodium::KEY_BYTES)?;
+        Some(SessionKeys { pairing: self.pairing.clone(), tx, rx, sends: Direction::HubToPhone })
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct File {
+    machine: String,
+    record: PairingRecord,
+}
+
+#[derive(Debug, Clone)]
+pub struct PairingStore {
+    pub folder: PathBuf,
+    pub machine: String,
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub struct Loaded {
+    pub records: Vec<PairingRecord>,
+    pub lost: Vec<String>,
+}
+
+impl PairingStore {
+    pub fn new(folder: PathBuf, machine: String) -> PairingStore {
+        PairingStore { folder, machine }
+    }
+
+    /// `…\ClaudePult\Mobile\Pairings` (a debug build `Mobile-debug`, so trying it never touches the installed app's
+    /// phones), held to this computer's id.
+    pub fn standard() -> PairingStore {
+        PairingStore::new(super::folder().join("Pairings"), machine_id().unwrap_or_else(|| "unknown".into()))
+    }
+
+    fn file(&self, pairing: &str) -> Option<PathBuf> {
+        is_lower_hex(pairing, 32).then(|| self.folder.join(format!("{pairing}.json")))
+    }
+
+    fn names(&self) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(&self.folder)
+            .map(|entries| entries.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect())
+            .unwrap_or_default();
+        names.retain(|name| name.ends_with(".json") && !name.starts_with('.'));
+        names.sort();
+        names
+    }
+
+    /// Whether any pairing file is there, without reading one.
+    pub fn is_empty(&self) -> bool {
+        self.names().is_empty()
+    }
+
+    /// Every pairing kept here. Files that can't be trusted — unreadable, from another computer, misnamed — are
+    /// removed and their ids returned as `lost`.
+    pub fn load_all(&self) -> Loaded {
+        let mut loaded = Loaded::default();
+        for name in self.names() {
+            let pairing = name.trim_end_matches(".json").to_owned();
+            let path = self.folder.join(&name);
+            let saved = fs::read(&path).ok().and_then(|bytes| serde_json::from_slice::<File>(&bytes).ok());
+            match saved {
+                Some(file) if file.machine == self.machine && file.record.pairing == pairing && file.record.keys().is_some() => {
+                    loaded.records.push(file.record)
+                }
+                _ => {
+                    let _ = fs::remove_file(&path);
+                    loaded.lost.push(pairing);
+                }
+            }
+        }
+        loaded
+    }
+
+    /// Writes the record and flushes it to the disk before returning.
+    pub fn save(&self, record: &PairingRecord) -> Result<(), String> {
+        let path = self.file(&record.pairing).ok_or("bad pairing id")?;
+        let data = serde_json::to_vec(&File { machine: self.machine.clone(), record: record.clone() }).map_err(|e| e.to_string())?;
+        fs::create_dir_all(&self.folder).map_err(|e| e.to_string())?;
+        let temporary = self.folder.join(format!(".{}.tmp", record.pairing));
+        let written = (|| -> std::io::Result<()> {
+            let mut file = open_private(&temporary)?;
+            file.write_all(&data)?;
+            file.sync_all()
+        })();
+        if let Err(error) = written {
+            let _ = fs::remove_file(&temporary);
+            return Err(error.to_string());
+        }
+        fs::rename(&temporary, &path).map_err(|e| e.to_string())?;
+        sync_folder(&self.folder);
+        Ok(())
+    }
+
+    pub fn remove(&self, pairing: &str) {
+        if let Some(path) = self.file(pairing) {
+            let _ = fs::remove_file(path);
+        }
+    }
+}
+
+#[cfg(unix)]
+fn open_private(path: &Path) -> std::io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)
+}
+
+/// `%LOCALAPPDATA%` is the user's own: other users can't read it.
+#[cfg(not(unix))]
+fn open_private(path: &Path) -> std::io::Result<fs::File> {
+    fs::OpenOptions::new().write(true).create(true).truncate(true).open(path)
+}
+
+#[cfg(unix)]
+fn sync_folder(folder: &Path) {
+    if let Ok(dir) = fs::File::open(folder) {
+        let _ = dir.sync_all();
+    }
+}
+
+#[cfg(not(unix))]
+fn sync_folder(_folder: &Path) {}
+
+/// This computer's id, the same for every user and different on another computer: Windows' `MachineGuid`, Linux'
+/// `machine-id`, the Mac's `IOPlatformUUID`.
+pub fn machine_id() -> Option<String> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RRF_SUBKEY_WOW6464KEY};
+        let wide = |text: &str| text.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+        let mut buffer = [0u16; 128];
+        let mut size = (buffer.len() * 2) as u32;
+        let status = unsafe {
+            RegGetValueW(
+                HKEY_LOCAL_MACHINE,
+                wide("SOFTWARE\\Microsoft\\Cryptography").as_ptr(),
+                wide("MachineGuid").as_ptr(),
+                RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY,
+                std::ptr::null_mut(),
+                buffer.as_mut_ptr().cast(),
+                &mut size,
+            )
+        };
+        if status != 0 {
+            return None;
+        }
+        let length = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
+        Some(String::from_utf16_lossy(&buffer[..length])).filter(|id| !id.trim().is_empty())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let output = std::process::Command::new("/usr/sbin/ioreg").args(["-rd1", "-c", "IOPlatformExpertDevice"]).output().ok()?;
+        let text = String::from_utf8_lossy(&output.stdout);
+        let line = text.lines().find(|l| l.contains("IOPlatformUUID"))?;
+        line.rsplit('"').nth(1).map(str::to_owned)
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        ["/etc/machine-id", "/var/lib/dbus/machine-id"]
+            .iter()
+            .find_map(|path| fs::read_to_string(path).ok())
+            .map(|text| text.trim().to_owned())
+            .filter(|id| !id.is_empty())
+    }
+}
+
+/// One pairing after the handshake: seals with the counter on disk first, opens through the replay window on disk
+/// first. The transport only moves the frames' text.
+pub struct PairingSession {
+    record: PairingRecord,
+    pub keys: SessionKeys,
+    pub store: Option<PairingStore>,
+}
+
+impl PairingSession {
+    /// `store` None: nothing kept (a `pair.reject` sealed for a phone that is not paired).
+    pub fn new(record: PairingRecord, store: Option<PairingStore>) -> Option<PairingSession> {
+        let keys = record.keys()?;
+        Some(PairingSession { record, keys, store })
+    }
+
+    pub fn record(&self) -> &PairingRecord {
+        &self.record
+    }
+
+    /// The frame's JSON text for one message's bytes; the next counter is on disk before the frame exists.
+    pub fn seal(&mut self, message: &[u8]) -> Result<String, Failure> {
+        let mut next = self.record.clone();
+        next.next += 1;
+        if let Some(store) = &self.store {
+            store.save(&next).map_err(Failure::Store)?;
+        }
+        let frame = seal_frame(&self.keys, self.record.next, message, None)?;
+        self.record = next;
+        Ok(frame.json())
+    }
+
+    /// Opens a frame (a refusal, or the store's failure: then nothing is handed on).
+    pub fn open(&mut self, json: &[u8]) -> Result<Envelope, Failure> {
+        let current = self.record.clone();
+        let store = self.store.clone();
+        let mut receiver = FrameReceiver::new(self.keys.clone(), self.record.window.clone(), |window: &ReplayWindow| {
+            let mut next = current.clone();
+            next.window = window.clone();
+            match &store {
+                Some(store) => store.save(&next),
+                None => Ok(()),
+            }
+        });
+        let message = receiver.receive(json)?;
+        self.record.window = receiver.window().clone();
+        Ok(parse_message(&message)?)
+    }
+
+    /// The phone's `push.prefs`, on disk before it counts.
+    pub fn set_push(&mut self, prefs: PushPrefs) -> Result<(), String> {
+        let mut next = self.record.clone();
+        next.push = Some(prefs);
+        if let Some(store) = &self.store {
+            store.save(&next)?;
+        }
+        self.record = next;
+        Ok(())
+    }
+}

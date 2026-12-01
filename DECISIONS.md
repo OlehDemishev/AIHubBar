@@ -2,6 +2,13 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-01 — Mobile protocol on Windows and Linux
+
+The hub's side of mobile protocol v1 for `desktop/` (SPEC-1.0 «The computers»), ported from `AIHubBar/Mobile/` into `desktop/core/src/mobile/`.
+
+- **Pure-Rust crypto, not libsodium.** Building libsodium's C on Windows (MSVC) and Linux adds a toolchain step to every build; the RustCrypto crates do the same constructions — X25519 and `crypto_kx` (BLAKE2b-512 of the shared point and both keys), keyed BLAKE2b (`blake2b_simd`), XChaCha20-Poly1305 IETF, `crypto_box_seal` (`crypto_box` with `seal`), `sodium_pad`, base64url without padding — and the Mac's vectors file (`AIHubBarTests/Fixtures/mobile-protocol-v1.json`, read by the Rust tests in place, not copied) proves every byte: keys from seeds, the QR URL, SAS, session keys, all frames. Pinned to exact versions like `sysinfo`. An all-zero X25519 result is refused as libsodium does, also for a sealed request's ephemeral key.
+- **Pairings are files, as on the Mac.** `%LOCALAPPDATA%\ClaudePult\Mobile\Pairings` (a debug build `Mobile-debug`), one file per pairing, written to a temporary file, flushed (`FlushFileBuffers`) and renamed before a message is handed on or a frame goes out; each file holds this computer's `MachineGuid` (Linux `/etc/machine-id`), so a copy on another computer reads as lost and the phone pairs again. `%LOCALAPPDATA%` doesn't roam and only the user can read it; on Linux the files are 0600.
+
 ## 2026-11-30 — 1.0: design D replaces the first mock-ups
 
 Oleh: the first mock-ups all looked the same; he wants a modern, «дорогой» design people want to use. Three directions were drawn on the same screen and he chose **D** («D, переделай всё»), a hybrid of a graphite «витрина» and a keyboard-first tool after Raycast's principles (not its look).

@@ -23,6 +23,15 @@ miniz_oxide = { version = "0.8", features = ["with-alloc"] }
 # «Ресурсы компьютера»: processor, memory, disks, network and processes on every system. Pinned: 0.40.1 was three
 # weeks old when added (2026-11-18).
 sysinfo = { version = "=0.40.1", default-features = false, features = ["system", "disk", "network", "gpu"] }
+# The mobile protocol (`mobile`): libsodium's constructions in pure Rust, checked byte for byte against the protocol's
+# test vectors (`AIHubBarTests/Fixtures/mobile-protocol-v1.json`) — X25519 and `crypto_kx`, keyed BLAKE2b,
+# XChaCha20-Poly1305, `crypto_box_seal`. Pinned like `sysinfo`.
+x25519-dalek = { version = "=2.0.1", features = ["static_secrets"] }
+chacha20poly1305 = "=0.10.1"
+crypto_box = { version = "=0.9.1", features = ["seal"] }
+blake2b_simd = "=1.0.3"
+getrandom = "0.2"
+base64 = "0.21"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

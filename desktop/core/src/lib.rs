@@ -32,6 +32,7 @@ pub mod keys;
 pub mod launch;
 pub mod local_servers;
 pub mod mcp;
+pub mod mobile;
 pub mod notes;
 pub mod pair_compare;
 pub mod paths;
