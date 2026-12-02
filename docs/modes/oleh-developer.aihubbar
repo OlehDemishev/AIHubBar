@@ -162,7 +162,7 @@
     "aae3b197-6012-47c4-a715-506e9ba29903"
   ],
   "exportedAt" : "2026-10-30T01:44:43Z",
-  "format" : "claudepult-settings",
+  "format" : "aihubbar-settings",
   "general" : {
     "backgroundTimeLimitMinutes" : 90,
     "limitAlertsToTelegram" : true,

@@ -196,9 +196,9 @@ final class NotificationPermission {
         }
     }
 
-    /// System Settings → Notifications → ClaudePult.
+    /// System Settings → Notifications → AI Hub Bar.
     static func openSystemSettings() {
-        let id = Bundle.main.bundleIdentifier ?? "com.demishev.claudepult"
+        let id = Bundle.main.bundleIdentifier ?? "com.demishev.aihubbar"
         if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
             NSWorkspace.shared.open(url)
         }
@@ -206,7 +206,7 @@ final class NotificationPermission {
 }
 
 /// macOS notifications. The permission is checked before every notification (not cached), so turning
-/// notifications on in System Settings takes effect without restarting ClaudePult.
+/// notifications on in System Settings takes effect without restarting AI Hub Bar.
 @MainActor
 enum Notifier {
     /// «Проверить» in Settings: a notification whose click opens the help window.

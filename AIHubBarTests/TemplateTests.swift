@@ -14,7 +14,7 @@ struct GitScannerTests {
     }
 
     @Test func scansReposLikeReportPy() async throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-git-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-git-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let repo = root.appending(path: "Alpha")
         try FileManager.default.createDirectory(at: repo.appending(path: "docs"), withIntermediateDirectories: true)
@@ -98,7 +98,7 @@ struct ProfileTemplateTests {
     }
 
     @Test func addsAModeFromATemplate() throws {
-        let name = "claudepult-templates-\(UUID().uuidString)"
+        let name = "aihubbar-templates-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

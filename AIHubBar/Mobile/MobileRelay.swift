@@ -6,7 +6,7 @@ import Foundation
 
 extension Mobile {
     /// The relay the hub uses: AI Hub Bar's own (AIHubBar-mobile `relay/`, deployed 2026-12-01) unless
-    /// `defaults write com.demishev.claudepult mobileRelayURL …` names another; an empty value means the LAN only.
+    /// `defaults write com.demishev.aihubbar mobileRelayURL …` names another; an empty value means the LAN only.
     /// `https://` only; a Debug build may also use a relay run on this Mac (`http://localhost:8787`, `wrangler dev`).
     /// Never plain http to anything else.
     enum RelaySetting {

@@ -10,7 +10,7 @@ struct NotchLiveActivityTests {
         let dir = FileManager.default.temporaryDirectory.appending(path: "live-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let script = dir.appending(path: "claudepult-hook.py")
+        let script = dir.appending(path: "aihubbar-hook.py")
         try HookScript.write(to: script)
         for event in events {
             let base: [String: Any] = ["session_id": "s-1", "cwd": "/Users/me/Projects/Ambo", "transcript_path": "/t.jsonl"]

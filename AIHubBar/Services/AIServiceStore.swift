@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// API keys in the login Keychain, service «ClaudePult API key», account = provider. Written and read with Apple's
+/// API keys in the login Keychain, service «AI Hub Bar API key», account = provider. Written and read with Apple's
 /// `security` tool, like the Claude Code token: its Keychain permission survives AI Hub Bar rebuilds. The key goes
 /// to `security` on stdin, never as an argument (arguments are visible to other processes), and is never logged.
 enum APIKeyStore {
-    static let service = "ClaudePult API key"
+    static let service = "AI Hub Bar API key"
 
     enum KeyError: LocalizedError, Equatable {
         case invalid
@@ -48,7 +48,34 @@ enum APIKeyStore {
         AppLog.info("Key saved for \(account)")
     }
 
+    /// A key stored before 1.0 under «ClaudePult API key» is moved to the new service the first time it is read.
     static func read(account: String) async -> String? {
+        if let key = await find(service: service, account: account) { return key }
+        guard let key = await find(service: LegacyNames.keychainService, account: account) else { return nil }
+        if (try? await save(key, account: account, label: account)) != nil {
+            await remove(service: LegacyNames.keychainService, account: account)
+            AppLog.info("Key for \(account) moved from the ClaudePult Keychain item")
+        }
+        return key
+    }
+
+    static func exists(account: String) async -> Bool {
+        for name in [service, LegacyNames.keychainService] {
+            guard let result = try? await ProcessRunner.run(
+                "/usr/bin/security", ["find-generic-password", "-s", name, "-a", account], timeout: .seconds(20)
+            ) else { continue }
+            if result.exitCode == 0 { return true }
+        }
+        return false
+    }
+
+    static func delete(account: String) async {
+        await remove(service: service, account: account)
+        await remove(service: LegacyNames.keychainService, account: account)
+        AppLog.info("Key deleted for \(account)")
+    }
+
+    private static func find(service: String, account: String) async -> String? {
         guard let result = try? await ProcessRunner.run(
             "/usr/bin/security", ["find-generic-password", "-s", service, "-a", account, "-w"], timeout: .seconds(120)
         ), result.exitCode == 0 else { return nil }
@@ -56,18 +83,10 @@ enum APIKeyStore {
         return key.isEmpty ? nil : key
     }
 
-    static func exists(account: String) async -> Bool {
-        guard let result = try? await ProcessRunner.run(
-            "/usr/bin/security", ["find-generic-password", "-s", service, "-a", account], timeout: .seconds(20)
-        ) else { return false }
-        return result.exitCode == 0
-    }
-
-    static func delete(account: String) async {
+    private static func remove(service: String, account: String) async {
         _ = try? await ProcessRunner.run(
             "/usr/bin/security", ["delete-generic-password", "-s", service, "-a", account], timeout: .seconds(20)
         )
-        AppLog.info("Key deleted for \(account)")
     }
 }
 

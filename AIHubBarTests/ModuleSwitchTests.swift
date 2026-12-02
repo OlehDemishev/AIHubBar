@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct ModuleSwitchTests {
     private func store() throws -> (ProfileStore, AppSettings, URL) {
-        let name = "claudepult-switch-\(UUID().uuidString)"
+        let name = "aihubbar-switch-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
@@ -167,7 +167,7 @@ struct FootnoteTests {
 @MainActor
 struct ModuleEnableTests {
     @Test func calendarButtonBringsInUpcoming() throws {
-        let name = "claudepult-enable-\(UUID().uuidString)"
+        let name = "aihubbar-enable-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)

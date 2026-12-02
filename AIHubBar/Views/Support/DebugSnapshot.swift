@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Developer aid: saves a PNG of the panel window each time it opens, to ~/Library/Logs/ClaudePult/panel.png.
+/// Developer aid: saves a PNG of the panel window each time it opens, to ~/Library/Logs/AI Hub Bar/panel.png.
 /// The app's windows are hidden from screen-capture automation, so this is how the panel is checked visually.
-/// Enable: `defaults write com.demishev.claudepult DebugPanelSnapshot -bool YES`;
-/// optionally expand one project on open: `defaults write com.demishev.claudepult DebugPanelExpand <name>`.
+/// Enable: `defaults write com.demishev.aihubbar DebugPanelSnapshot -bool YES`;
+/// optionally expand one project on open: `defaults write com.demishev.aihubbar DebugPanelExpand <name>`.
 enum DebugSnapshot {
     static let defaultsKey = "DebugPanelSnapshot"
     static let fileURL = AppLog.directory.appending(path: "panel.png")
@@ -83,7 +83,7 @@ struct WindowReader: NSViewRepresentable {
 }
 
 extension View {
-    /// Debug-only: saves a PNG of the hosting window to ~/Library/Logs/ClaudePult/<name>.png once it is shown.
+    /// Debug-only: saves a PNG of the hosting window to ~/Library/Logs/AI Hub Bar/<name>.png once it is shown.
     func debugSnapshot(_ name: String) -> some View {
         background(WindowReader { window in
             guard DebugSnapshot.isEnabled, let window else { return }

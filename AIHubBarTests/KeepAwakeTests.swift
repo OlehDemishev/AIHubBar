@@ -66,7 +66,7 @@ struct KeepAwakeTests {
 @MainActor
 struct KeepAwakeControllerTests {
     @Test func nothingWithoutTheModule() {
-        let name = "claudepult-keepawake-\(UUID().uuidString)"
+        let name = "aihubbar-keepawake-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let controller = KeepAwakeController(settings: AppSettings(defaults: defaults), defaults: defaults)
@@ -76,7 +76,7 @@ struct KeepAwakeControllerTests {
     }
 
     @Test func theDisplayIsHeldOnlyWithItsSwitch() {
-        let name = "claudepult-keepawake-\(UUID().uuidString)"
+        let name = "aihubbar-keepawake-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

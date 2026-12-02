@@ -99,7 +99,7 @@ struct UtilitiesTemplateTests {
     }
 
     @Test func addingItFromSettingsInstallsItsModules() throws {
-        let name = "claudepult-utilities-\(UUID().uuidString)"
+        let name = "aihubbar-utilities-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

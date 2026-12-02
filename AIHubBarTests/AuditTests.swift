@@ -51,7 +51,7 @@ struct AuditTests {
     @Test func arabicIsLaidOutRightToLeft() {
         #expect(RightToLeftLayout.isNeeded(language: "ar"))
         #expect(!RightToLeftLayout.isNeeded(language: "ru") && !RightToLeftLayout.isNeeded(language: "ja"))
-        let name = "claudepult-rtl-\(UUID().uuidString)"
+        let name = "aihubbar-rtl-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let before = defaults.volatileDomain(forName: UserDefaults.argumentDomain)

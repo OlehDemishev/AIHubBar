@@ -58,7 +58,7 @@ struct EnglishContentTests {
     }
 
     @Test func cardAndPlanFilesUnderEitherName() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-en-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-en-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root.appending(path: "Coffee"), withIntermediateDirectories: true)
         try "# Coffee\nStage: script\nDeadline: 2026-11-05\nMain file: script.md\n".write(to: root.appending(path: "Coffee/project.md"), atomically: true, encoding: .utf8)

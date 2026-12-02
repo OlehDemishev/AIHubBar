@@ -19,6 +19,10 @@ final class HookController {
     private var installer: HookInstaller { .live(projectsDirectory: settings.projectsDirectory) }
 
     func refresh() {
+        let projects = settings.projectsDirectory
+        if (try? installer.moveOffLegacyName()) == true { AppLog.info("Claude hooks moved off the ClaudePult name") }
+        if (try? CodexHooks.live(projectsDirectory: projects).moveOffLegacyName()) == true { AppLog.info("Codex hooks moved off the ClaudePult name") }
+        if (try? CopilotHooks.live(projectsDirectory: projects).moveOffLegacyName()) == true { AppLog.info("Copilot hooks moved off the ClaudePult name") }
         if (try? installer.updateScriptIfNeeded()) == true { AppLog.info("Hook script updated to this version") }
         if (try? CopilotHooks.live(projectsDirectory: settings.projectsDirectory).updateScriptIfNeeded()) == true {
             AppLog.info("Hook script updated to this version (Copilot)")

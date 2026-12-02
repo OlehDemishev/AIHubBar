@@ -77,7 +77,7 @@ enum RelayMessage {
 @Observable
 final class TelegramRelay {
     /// The Worker's address (relay/telegram/README.md). A Mac can be pointed elsewhere with
-    /// `defaults write com.demishev.claudepult telegramRelayURL https://…`.
+    /// `defaults write com.demishev.aihubbar telegramRelayURL https://…`.
     static let defaultURL = "https://aihubbar-telegram.oleh-demishev.workers.dev"
     static let keychainAccount = "telegram-relay"
 

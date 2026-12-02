@@ -94,9 +94,9 @@ struct RemoteMachineTests {
     }
 
     @Test func setupResultInWords() {
-        let done = RemoteMachines.setupResult(exitCode: 0, stdout: #"{"format": 1, "hook": "installed", "backup": "settings.json.claudepult-backup-1", "claude": true}"# + "\n", stderr: "")
+        let done = RemoteMachines.setupResult(exitCode: 0, stdout: #"{"format": 1, "hook": "installed", "backup": "settings.json.aihubbar-backup-1", "claude": true}"# + "\n", stderr: "")
         #expect(!done.isError)
-        #expect(done.text.contains("settings.json.claudepult-backup-1"))
+        #expect(done.text.contains("settings.json.aihubbar-backup-1"))
         let failed = RemoteMachines.setupResult(exitCode: 0, stdout: #"{"format": 1, "error": "the root is not a JSON object"}"#, stderr: "")
         #expect(failed == .init(isError: true, text: "the root is not a JSON object"))
         #expect(RemoteMachines.setupResult(exitCode: 127, stdout: "", stderr: "bash: python3: command not found").isError)
@@ -153,7 +153,7 @@ struct RemoteScriptTests {
     private struct Harness {
         let home: URL
         /// Where the helper keeps its files on this Mac (`root()` in the script).
-        var root: URL { home.appending(path: "Library/Application Support/ClaudePult") }
+        var root: URL { home.appending(path: "Library/Application Support/AI Hub Bar") }
         var settings: URL { home.appending(path: ".claude/settings.json") }
 
         init() throws { home = try tempHome() }
@@ -201,15 +201,15 @@ struct RemoteScriptTests {
 
         let reply = try await h.install()
         #expect(reply["hook"] as? String == "installed")
-        #expect((reply["backup"] as? String)?.hasPrefix("settings.json.claudepult-backup-") == true)
+        #expect((reply["backup"] as? String)?.hasPrefix("settings.json.aihubbar-backup-") == true)
         let settings = try h.readSettings()
         #expect(settings["model"] as? String == "opus")
-        let command = "'\(h.root.path)/hooks/claudepult-hook.py' --sessions-dir '\(h.root.path)/sessions'"
+        let command = "'\(h.root.path)/hooks/aihubbar-hook.py' --sessions-dir '\(h.root.path)/sessions'"
         // The same entries the app writes on this Mac: this Mac's own check reads them as installed.
         #expect(HookInstaller.status(of: settings, expectedCommand: command) == .installed)
         let stop = try #require((settings["hooks"] as? [String: Any])?["Stop"] as? [[String: Any]])
         #expect(stop.count == 2)
-        #expect(try String(contentsOf: h.root.appending(path: "hooks/claudepult-hook.py"), encoding: .utf8) == HookScript.source)
+        #expect(try String(contentsOf: h.root.appending(path: "hooks/aihubbar-hook.py"), encoding: .utf8) == HookScript.source)
         #expect(FileManager.default.isExecutableFile(atPath: h.home.appending(path: RemoteScript.helperPath).path))
 
         // A second install changes nothing and makes no second backup.
@@ -221,7 +221,7 @@ struct RemoteScriptTests {
     @Test func aComputerWithItsOwnAIHubBarKeepsItsHook() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.home) }
-        let own = HookInstaller.merged([:], command: "'/Users/x/Library/Application Support/ClaudePult/hooks/claudepult-hook.py' --projects-dir '/P'")
+        let own = HookInstaller.merged([:], command: "'/Users/x/Library/Application Support/AI Hub Bar/hooks/aihubbar-hook.py' --projects-dir '/P'")
         try FileManager.default.createDirectory(at: h.settings.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: own).write(to: h.settings)
 
@@ -250,7 +250,7 @@ struct RemoteScriptTests {
         _ = try await h.install()
         _ = try await h.helper(["uninstall"])
         #expect(try h.readSettings().isEmpty)
-        #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "hooks/claudepult-hook.py").path))
+        #expect(!FileManager.default.fileExists(atPath: h.root.appending(path: "hooks/aihubbar-hook.py").path))
         #expect(!FileManager.default.fileExists(atPath: h.home.appending(path: RemoteScript.helperPath).path))
     }
 
@@ -505,7 +505,7 @@ extension RemoteScriptTests {
         let hooks = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: codex)) as? [String: Any])["hooks"] as? [String: Any]
         let stop = try #require(hooks?["Stop"] as? [[String: Any]]).flatMap { ($0["hooks"] as? [[String: Any]]) ?? [] }.compactMap { $0["command"] as? String }
         #expect(stop.contains("say done"), "their hook stays")
-        #expect(stop.contains { $0.contains("--agent codex") && $0.contains("claudepult-hook.py") })
+        #expect(stop.contains { $0.contains("--agent codex") && $0.contains("aihubbar-hook.py") })
         #expect(Set((hooks ?? [:]).keys).isSuperset(of: CodexHooks.events))
         let copilotFile = h.home.appending(path: ".copilot/hooks/aihubbar.json")
         let copilot = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: copilotFile)) as? [String: Any])
@@ -514,7 +514,7 @@ extension RemoteScriptTests {
         #expect((copilotHooks["Stop"]?.first?["bash"] as? String)?.contains("--agent copilot") == true)
 
         // The same hook writes a Codex session the stream then carries, with whose it is.
-        let hook = h.root.appending(path: "hooks/claudepult-hook.py")
+        let hook = h.root.appending(path: "hooks/aihubbar-hook.py")
         let payload = #"{"session_id": "cx1", "cwd": "/srv/app", "hook_event_name": "UserPromptSubmit", "prompt": "fix it"}"#
         _ = try await h.python([hook.path, "--agent", "codex", "--sessions-dir", h.root.appending(path: "sessions").path], input: payload)
         let snapshot = try #require(RemoteSnapshot.parse(line: Data(try await h.python([RemoteScript.helperPath, "snapshot"]).stdoutText.utf8)))
@@ -523,7 +523,7 @@ extension RemoteScriptTests {
         // Removing the computer takes ours out of both and leaves theirs.
         _ = try await h.helper(["uninstall"])
         let after = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: codex)) as? [String: Any])
-        #expect(String(data: try JSONSerialization.data(withJSONObject: after), encoding: .utf8)?.contains("claudepult-hook") == false)
+        #expect(String(data: try JSONSerialization.data(withJSONObject: after), encoding: .utf8)?.contains("aihubbar-hook") == false)
         #expect(String(data: try JSONSerialization.data(withJSONObject: after), encoding: .utf8)?.contains("say done") == true)
         #expect(!FileManager.default.fileExists(atPath: copilotFile.path))
     }

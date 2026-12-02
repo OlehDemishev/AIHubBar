@@ -152,7 +152,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact("⌃⌥B", String(localized: "Открыть панель из любого приложения. Сочетание — в Настройках → «Клавиши» → «Открывать панель».")),
                 HelpFact(String(localized: "Обновления"), String(localized: "AI Hub Bar сам проверяет новые версии и в окне обновления показывает, что изменилось (Настройки → «Основные» → «Обновления»). «Бета-версии» — получать сборки раньше остальных.")),
                 HelpFact(String(localized: "Что нового"), String(localized: "После обновления вверху панели один раз появляется карточка с тем, что изменилось; «Понятно» её убирает.")),
-                HelpFact(String(localized: "Профили"), String(localized: "Если включено больше одного профиля, вверху панели — переключатель. Профили настраиваются в Настройках → «Профили»; все настройки сохраняются в файл .claudepult (Основные → «Экспорт настроек…»), двойной клик по такому файлу — импорт."), symbol: "square.stack.3d.up"),
+                HelpFact(String(localized: "Профили"), String(localized: "Если включено больше одного профиля, вверху панели — переключатель. Профили настраиваются в Настройках → «Профили»; все настройки сохраняются в файл .aihubbar (Основные → «Экспорт настроек…»), двойной клик по такому файлу — импорт."), symbol: "square.stack.3d.up"),
             ])]
         case .menuBar:
             [HelpSection(facts: [
@@ -318,7 +318,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact("--services · --services limits", String(localized: "Найденные агенты и ключи; лимиты других AI.")),
                 HelpFact("--app-command help|settings|assistant|usage-history|economics|quick-prompt", String(localized: "Открыть окно в запущенном приложении.")),
                 HelpFact("--mcp", String(localized: "MCP-сервер: агент сам спрашивает лимиты, сессии и фоновые задачи, а на других компьютерах может запустить задачу (run_task — с вашего согласия). Подключить к Claude Code: claude mcp add --scope user aihubbar -- \"/Applications/AI Hub Bar.app/Contents/MacOS/AIHubBar\" --mcp (путь — где лежит приложение).")),
-                HelpFact(String(localized: "--export-settings <файл.claudepult>"), String(localized: "Сохранить все настройки в файл.")),
+                HelpFact(String(localized: "--export-settings <файл.aihubbar>"), String(localized: "Сохранить все настройки в файл.")),
             ], monospaced: true)]
         }
     }

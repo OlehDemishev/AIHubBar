@@ -121,7 +121,7 @@ enum AgentExtras {
             (events[event] as? [[String: Any]] ?? []).flatMap { group in
                 (group["hooks"] as? [[String: Any]] ?? []).compactMap { hook in
                     (hook["command"] as? String).map {
-                        AgentHook(agent: agent, event: event, command: $0, isOurs: $0.contains(HookInstaller.marker))
+                        AgentHook(agent: agent, event: event, command: $0, isOurs: LegacyNames.isOurHook($0))
                     }
                 }
             }

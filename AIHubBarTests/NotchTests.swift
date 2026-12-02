@@ -59,7 +59,7 @@ struct NotchModuleTests {
 
     @MainActor
     @Test func installingDoesNotTouchThePanel() throws {
-        let name = "claudepult-notch-\(UUID().uuidString)"
+        let name = "aihubbar-notch-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

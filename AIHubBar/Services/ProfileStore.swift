@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// Everything that goes into an exported `*.claudepult` file (SPEC-modes §12): all settings, or one mode.
+/// Everything that goes into an exported `*.aihubbar` file (SPEC-modes §12): all settings, or one mode.
 /// Never contains keys, tokens, logs or session data.
 struct SettingsBundle: Codable, Equatable, Sendable {
-    static let settingsFormat = "claudepult-settings"
-    static let modeFormat = "claudepult-mode"
+    static let settingsFormat = "aihubbar-settings"
+    static let modeFormat = "aihubbar-mode"
 
     struct General: Codable, Equatable, Sendable {
         var claudePath: String?
@@ -428,8 +428,12 @@ final class ProfileStore {
     }
 
     static func decodeBundle(_ data: Data) -> SettingsBundle? {
-        guard let bundle = try? decoder.decode(SettingsBundle.self, from: data),
-              [SettingsBundle.settingsFormat, SettingsBundle.modeFormat].contains(bundle.format),
+        guard var bundle = try? decoder.decode(SettingsBundle.self, from: data) else { return nil }
+        // A file exported before 1.0 says `claudepult-settings` / `claudepult-mode`.
+        if let current = [SettingsBundle.settingsFormat, SettingsBundle.modeFormat].first(where: { LegacyNames.format($0) == bundle.format }) {
+            bundle.format = current
+        }
+        guard [SettingsBundle.settingsFormat, SettingsBundle.modeFormat].contains(bundle.format),
               !bundle.modes.isEmpty else { return nil }
         return sanitized(bundle)
     }
@@ -528,7 +532,7 @@ final class ProfileStore {
         AppLog.info("Settings import (\(style == .replace ? "replace" : "add")): \(bundle.modes.count) mode(s)")
     }
 
-    /// A `*.claudepult` file opened from Finder or the command line.
+    /// A `*.aihubbar` file opened from Finder or the command line.
     func prepareImport(from url: URL) {
         guard let data = try? Data(contentsOf: url), let bundle = Self.decodeBundle(data) else {
             lastMessage = String(localized: "Не удалось прочитать «\(url.lastPathComponent)»: это не файл настроек AI Hub Bar.")

@@ -38,7 +38,7 @@ struct HookInstaller {
         "PostToolUse", "Stop", "StopFailure", "SessionEnd",
     ]
     /// Recognises our entries regardless of path or arguments.
-    static let marker = "claudepult-hook"
+    static let marker = "aihubbar-hook"
     static let timeoutSeconds = 5
 
     /// PermissionRequest waits for an answer from AI Hub Bar (`ApprovalFiles.waitSeconds`); the rest are instant.
@@ -84,6 +84,22 @@ struct HookInstaller {
     }
 
     private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
+
+    /// Entries installed before 1.0 run `…/ClaudePult/hooks/claudepult-hook.py`; they are rewritten to this version's
+    /// command once, with a backup as for any install. Returns whether they were.
+    @discardableResult
+    func moveOffLegacyName() throws -> Bool {
+        guard let settings = try? file.read(), Self.hasLegacyEntries(settings) else { return false }
+        try install()
+        return true
+    }
+
+    /// Any of our entries still under the old name.
+    static func hasLegacyEntries(_ settings: [String: Any]) -> Bool {
+        (settings["hooks"] as? [String: Any] ?? [:]).values.contains { value in
+            ourCommands(in: value).contains { $0.contains(LegacyNames.hookMarker) }
+        }
+    }
 
     /// `checkTimeouts: false` — only whether our command is there for every event (enough to keep the script current).
     /// `events` and `timeout` are Claude's unless given (Codex's hooks.json has the same shape, `CodexHooks`).
@@ -170,7 +186,7 @@ struct HookInstaller {
     }
 
     private static func isOurs(_ entry: Any) -> Bool {
-        ((entry as? [String: Any])?["command"] as? String)?.contains(marker) == true
+        ((entry as? [String: Any])?["command"] as? String).map(LegacyNames.isOurHook) == true
     }
 
     private static func ourCommands(in value: Any?) -> [String] {
@@ -217,7 +233,7 @@ struct HookJSONFile {
         }
     }
 
-    /// A copy next to the file, `<name>.claudepult-backup-<time>`; nil when there is no file yet.
+    /// A copy next to the file, `<name>.aihubbar-backup-<time>`; nil when there is no file yet.
     func backup() throws -> URL? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         // Local time, never overwriting an earlier backup (two changes within a second get -2, -3, …).
@@ -226,7 +242,7 @@ struct HookJSONFile {
             timeZone: .current, calendar: Calendar(identifier: .gregorian)
         ))
         let folder = url.deletingLastPathComponent()
-        let name = "\(url.lastPathComponent).claudepult-backup-\(stamp)"
+        let name = "\(url.lastPathComponent).aihubbar-backup-\(stamp)"
         var backup = folder.appending(path: name)
         var counter = 2
         while FileManager.default.fileExists(atPath: backup.path) {

@@ -41,7 +41,7 @@
               "name" : "Neuigkeiten"
             },
             {
-              "detail" : "Sind mehrere Profile aktiv, steht oben im Panel ein Umschalter. Profile werden unter Einstellungen → „Profile“ eingerichtet; alle Einstellungen lassen sich in eine .claudepult-Datei speichern (Allgemein → „Einstellungen exportieren…“); ein Doppelklick auf eine solche Datei importiert sie.",
+              "detail" : "Sind mehrere Profile aktiv, steht oben im Panel ein Umschalter. Profile werden unter Einstellungen → „Profile“ eingerichtet; alle Einstellungen lassen sich in eine .aihubbar-Datei speichern (Allgemein → „Einstellungen exportieren…“); ein Doppelklick auf eine solche Datei importiert sie.",
               "name" : "Profile"
             }
           ],
@@ -825,7 +825,7 @@
             },
             {
               "detail" : "Alle Einstellungen in eine Datei sichern.",
-              "name" : "--export-settings <Datei.claudepult>"
+              "name" : "--export-settings <Datei.aihubbar>"
             }
           ],
           "monospaced" : true,

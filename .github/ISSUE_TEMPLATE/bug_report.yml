@@ -42,5 +42,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: Optional. The app log is in ~/Library/Logs/ClaudePult. Remove anything private before pasting.
+      description: Optional. The app log is in ~/Library/Logs/AI Hub Bar. Remove anything private before pasting.
       render: text

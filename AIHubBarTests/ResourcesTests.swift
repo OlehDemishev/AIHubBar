@@ -91,7 +91,7 @@ struct ResourcesTests {
 @MainActor
 struct OptionalModuleTests {
     private func store() -> (ProfileStore, AppSettings, URL) {
-        let name = "claudepult-optional-\(UUID().uuidString)"
+        let name = "aihubbar-optional-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)

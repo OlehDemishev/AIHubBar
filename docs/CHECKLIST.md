@@ -4,7 +4,7 @@ Every scenario of docs/specs/SPEC.md with how it was checked. «Auto» = unit te
 
 Rows describe the app as it was on the day of the check. Names changed since: «Режимы» → «Профили» (2026-10-30), ClaudePult → AI Hub Bar (2026-10-30), Settings rebuilt around modules (2026-11-02, docs/specs/SPEC-settings.md); a profile's modules and panel order are now the profile's own, so rows naming a fixed list are history.
 
-Panel snapshots: `defaults write com.demishev.claudepult DebugPanelSnapshot -bool YES` saves `~/Library/Logs/ClaudePult/panel.png` (and `help.png`, `cleanup.png`) each time the window shows; turn off with `defaults delete com.demishev.claudepult DebugPanelSnapshot`.
+Panel snapshots: `defaults write com.demishev.aihubbar DebugPanelSnapshot -bool YES` saves `~/Library/Logs/AI Hub Bar/panel.png` (and `help.png`, `cleanup.png`) each time the window shows; turn off with `defaults delete com.demishev.aihubbar DebugPanelSnapshot`.
 
 ## Menu bar and panel (§2.1)
 
@@ -97,8 +97,8 @@ Panel snapshots: `defaults write com.demishev.claudepult DebugPanelSnapshot -boo
 | First start: current settings become «Разработчик — Олег», nothing changes | Auto + Live (`--modes`, settings unchanged) |
 | Duplicate, enable, order, delete, last mode protected | Auto |
 | Switcher in the panel with 2+ modes, switching applies folders/launch mode | Auto; **Oleh: duplicate the mode in Settings → Режимы and look** |
-| Export all settings / one mode; no home path, no secrets | Auto + Live (`docs/modes/oleh-developer.claudepult`) |
-| Import «Заменить» / «Добавить», tolerant to newer files | Auto; **Oleh: double-click a .claudepult file** |
+| Export all settings / one mode; no home path, no secrets | Auto + Live (`docs/modes/oleh-developer.aihubbar`) |
+| Import «Заменить» / «Добавить», tolerant to newer files | Auto; **Oleh: double-click a .aihubbar file** |
 
 ## Menu bar builder (SPEC-modes §9.2)
 
@@ -303,7 +303,7 @@ Panel snapshots: `defaults write com.demishev.claudepult DebugPanelSnapshot -boo
 | A mode's modules follow its blocks: limits, sessions, upcoming (calendar on), projects (a source), reports (`_daily-report`); hidden blocks stay hidden; a kind keeps its place | Auto (`ProfileModuleTests`) |
 | Mode files and state from before profiles are rewritten with modules and the installed list; the next start reads the same | Auto + live (Oleh's mode: limits, sessions, projects, reports) |
 | Modules a newer version knows are skipped, not an error | Auto |
-| `.claudepult` export is version 2 with modules and installed; version 1 files still import and get modules | Auto |
+| `.aihubbar` export is version 2 with modules and installed; version 1 files still import and get modules | Auto |
 | The panel looks the same | Live (installed, nothing reads modules yet) |
 
 ## Profiles stage 2: panel from modules, Profiles and Modules tabs (SPEC-profiles §9.2, 2026-10-30)

@@ -226,8 +226,8 @@ final class AppSettings {
     }
 
     /// Answer Claude Code's permission requests from notifications and the panel (`ApprovalFiles`).
-    var approvalsFromClaudePult: Bool {
-        didSet { defaults.set(approvalsFromClaudePult, forKey: Keys.approvalsFromClaudePult) }
+    var approvalsFromApp: Bool {
+        didSet { defaults.set(approvalsFromApp, forKey: Keys.approvalsFromApp) }
     }
 
     var clipboardExcludedApps: [String] {
@@ -412,7 +412,7 @@ final class AppSettings {
         resourceAlerts = defaults.bool(Keys.resourceAlerts, default: true)
         clipboardLimit = defaults.positiveInt(Keys.clipboardLimit, default: 50)
         clipboardRemember = defaults.bool(forKey: Keys.clipboardRemember)
-        approvalsFromClaudePult = defaults.bool(Keys.approvalsFromClaudePult, default: true)
+        approvalsFromApp = defaults.bool(Keys.approvalsFromApp, default: true)
         telegramApprovals = defaults.bool(forKey: Keys.telegramApprovals)
         pullRequestAlerts = defaults.bool(Keys.pullRequestAlerts, default: true)
         nightStartHour = defaults.int(Keys.nightStartHour, default: 1)
@@ -423,7 +423,7 @@ final class AppSettings {
         pullRequestAlertsToTelegram = defaults.bool(forKey: Keys.pullRequestAlertsToTelegram)
         telegramApprovalsChatID = defaults.string(forKey: Keys.telegramApprovalsChatID) ?? ""
         clipboardExcludedApps = defaults.stringArray(forKey: Keys.clipboardExcludedApps) ?? ClipboardPolicy.defaultExcludedApps
-        notesFolder = defaults.string(forKey: Keys.notesFolder) ?? "~/Documents/ClaudePult Notes"
+        notesFolder = defaults.string(forKey: Keys.notesFolder) ?? "~/Documents/AI Hub Bar Notes"
         quickCommands = defaults.decoded([QuickCommand].self, forKey: Keys.quickCommands) ?? QuickCommand.examples
         claudeAccounts = defaults.decoded([ClaudeAccount].self, forKey: Keys.claudeAccounts) ?? []
         remoteMachines = RemoteMachine.saved(in: defaults, forKey: Keys.remoteMachines)
@@ -494,7 +494,8 @@ final class AppSettings {
         static let resourceAlerts = "resourceAlerts"
         static let clipboardLimit = "clipboardLimit"
         static let clipboardRemember = "clipboardRemember"
-        static let approvalsFromClaudePult = "approvalsFromClaudePult"
+        /// The stored name predates the rename (not shown anywhere).
+        static let approvalsFromApp = "approvalsFromClaudePult"
         static let telegramApprovals = "telegramApprovals"
         static let pullRequestAlerts = "pullRequestAlerts"
         static let panelHotKey = "panelHotKey"

@@ -263,7 +263,7 @@ final class UsageStore {
         saveDays()
         UsageFile.write(fresh)
         saveSnapshot(fresh)
-        WidgetCenter.shared.reloadTimelines(ofKind: "ClaudePultUsage")
+        WidgetCenter.shared.reloadTimelines(ofKind: "AIHubBarUsage")
 
         if let session = fresh.session {
             history.append(UsagePoint(date: fresh.fetchedAt, session: session.utilization, sessionResetsAt: session.resetsAt))

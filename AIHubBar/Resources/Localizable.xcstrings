@@ -5775,78 +5775,78 @@
         }
       }
     },
-    "--export-settings <файл.claudepult>": {
+    "--export-settings <файл.aihubbar>": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <ملف.claudepult>"
+            "value": "--export-settings <ملف.aihubbar>"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <Datei.claudepult>"
+            "value": "--export-settings <Datei.aihubbar>"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <file.claudepult>"
+            "value": "--export-settings <file.aihubbar>"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <archivo.claudepult>"
+            "value": "--export-settings <archivo.aihubbar>"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <fichier.claudepult>"
+            "value": "--export-settings <fichier.aihubbar>"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <berkas.claudepult>"
+            "value": "--export-settings <berkas.aihubbar>"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <file.claudepult>"
+            "value": "--export-settings <file.aihubbar>"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <ファイル.claudepult>"
+            "value": "--export-settings <ファイル.aihubbar>"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <파일.claudepult>"
+            "value": "--export-settings <파일.aihubbar>"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <plik.claudepult>"
+            "value": "--export-settings <plik.aihubbar>"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <arquivo.claudepult>"
+            "value": "--export-settings <arquivo.aihubbar>"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "--export-settings <файл.claudepult>"
+            "value": "--export-settings <файл.aihubbar>"
           }
         }
       }
@@ -20766,78 +20766,78 @@
         }
       }
     },
-    "Без монитора и питания закрытый Mac засыпает всегда, это может отменить только pmset от имени администратора. «Разрешить…» один раз спрашивает пароль и добавляет правило /etc/sudoers.d/claudepult: только команды pmset -a disablesleep 0 и 1. Пока держит правило «Не спать», сон выключен; потом и при выходе из AI Hub Bar — включается обратно. На батарее ниже 20 % — тоже включается. Закрытый Mac греется: не кладите его в сумку.": {
+    "Без монитора и питания закрытый Mac засыпает всегда, это может отменить только pmset от имени администратора. «Разрешить…» один раз спрашивает пароль и добавляет правило /etc/sudoers.d/aihubbar: только команды pmset -a disablesleep 0 и 1. Пока держит правило «Не спать», сон выключен; потом и при выходе из AI Hub Bar — включается обратно. На батарее ниже 20 % — тоже включается. Закрытый Mac греется: не кладите его в сумку.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "دون شاشة وطاقة يدخل Mac المغلق في السكون دائمًا، ولا يغيّر ذلك إلا pmset بصلاحيات المسؤول. «السماح…» يطلب كلمة المرور مرة واحدة ويضيف القاعدة /etc/sudoers.d/claudepult: فقط الأمرين pmset -a disablesleep 0 و 1. ما دامت قاعدة «البقاء مستيقظًا» سارية يبقى السكون معطلًا، وبعدها وعند إنهاء AI Hub Bar يعود. ويعود أيضًا حين تنخفض البطارية عن 20%. يسخن Mac المغلق: لا تضعه في حقيبة."
+            "value": "دون شاشة وطاقة يدخل Mac المغلق في السكون دائمًا، ولا يغيّر ذلك إلا pmset بصلاحيات المسؤول. «السماح…» يطلب كلمة المرور مرة واحدة ويضيف القاعدة /etc/sudoers.d/aihubbar: فقط الأمرين pmset -a disablesleep 0 و 1. ما دامت قاعدة «البقاء مستيقظًا» سارية يبقى السكون معطلًا، وبعدها وعند إنهاء AI Hub Bar يعود. ويعود أيضًا حين تنخفض البطارية عن 20%. يسخن Mac المغلق: لا تضعه في حقيبة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Monitor und Strom schläft ein geschlossener Mac immer; nur pmset als Administrator kann das ändern. „Erlauben…“ fragt einmal nach dem Passwort und legt die Regel /etc/sudoers.d/claudepult an: nur die Befehle pmset -a disablesleep 0 und 1. Solange eine „Wach bleiben“-Regel greift, ist der Ruhezustand aus; danach und beim Beenden von AI Hub Bar wieder an. Ebenso bei Akku unter 20%. Ein geschlossener Mac wird warm: nicht in die Tasche stecken."
+            "value": "Ohne Monitor und Strom schläft ein geschlossener Mac immer; nur pmset als Administrator kann das ändern. „Erlauben…“ fragt einmal nach dem Passwort und legt die Regel /etc/sudoers.d/aihubbar an: nur die Befehle pmset -a disablesleep 0 und 1. Solange eine „Wach bleiben“-Regel greift, ist der Ruhezustand aus; danach und beim Beenden von AI Hub Bar wieder an. Ebenso bei Akku unter 20%. Ein geschlossener Mac wird warm: nicht in die Tasche stecken."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Without a display and power, a closed Mac always sleeps; only pmset run as administrator can change that. “Allow…” asks for the password once and adds the rule /etc/sudoers.d/claudepult: only the commands pmset -a disablesleep 0 and 1. While a “Keep Awake” rule holds, sleep is off; afterwards, and when AI Hub Bar quits, it is turned back on. Also back on when the battery drops below 20%. A closed Mac gets warm: don’t put it in a bag."
+            "value": "Without a display and power, a closed Mac always sleeps; only pmset run as administrator can change that. “Allow…” asks for the password once and adds the rule /etc/sudoers.d/aihubbar: only the commands pmset -a disablesleep 0 and 1. While a “Keep Awake” rule holds, sleep is off; afterwards, and when AI Hub Bar quits, it is turned back on. Also back on when the battery drops below 20%. A closed Mac gets warm: don’t put it in a bag."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin pantalla ni corriente, un Mac cerrado siempre duerme; solo pmset como administrador puede cambiarlo. «Permitir…» pide la contraseña una vez y añade la regla /etc/sudoers.d/claudepult: solo los comandos pmset -a disablesleep 0 y 1. Mientras una regla de «No dormir» lo mantiene, el reposo está desactivado; después, y al salir de AI Hub Bar, se reactiva. También se reactiva con la batería por debajo del 20%. Un Mac cerrado se calienta: no lo metas en una bolsa."
+            "value": "Sin pantalla ni corriente, un Mac cerrado siempre duerme; solo pmset como administrador puede cambiarlo. «Permitir…» pide la contraseña una vez y añade la regla /etc/sudoers.d/aihubbar: solo los comandos pmset -a disablesleep 0 y 1. Mientras una regla de «No dormir» lo mantiene, el reposo está desactivado; después, y al salir de AI Hub Bar, se reactiva. También se reactiva con la batería por debajo del 20%. Un Mac cerrado se calienta: no lo metas en una bolsa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans écran ni alimentation, un Mac fermé se met toujours en veille ; seul pmset en administrateur peut l’empêcher. « Autoriser… » demande le mot de passe une fois et ajoute la règle /etc/sudoers.d/claudepult : uniquement les commandes pmset -a disablesleep 0 et 1. Tant qu’une règle « Rester éveillé » tient, la veille est désactivée ; ensuite, et à la fermeture d’AI Hub Bar, elle est rétablie. Elle l’est aussi quand la batterie passe sous 20 %. Un Mac fermé chauffe : ne le mettez pas dans un sac."
+            "value": "Sans écran ni alimentation, un Mac fermé se met toujours en veille ; seul pmset en administrateur peut l’empêcher. « Autoriser… » demande le mot de passe une fois et ajoute la règle /etc/sudoers.d/aihubbar : uniquement les commandes pmset -a disablesleep 0 et 1. Tant qu’une règle « Rester éveillé » tient, la veille est désactivée ; ensuite, et à la fermeture d’AI Hub Bar, elle est rétablie. Elle l’est aussi quand la batterie passe sous 20 %. Un Mac fermé chauffe : ne le mettez pas dans un sac."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tanpa monitor dan daya, Mac yang ditutup selalu tidur; hanya pmset sebagai administrator yang bisa mengubahnya. “Izinkan…” meminta kata sandi sekali dan menambahkan aturan /etc/sudoers.d/claudepult: hanya perintah pmset -a disablesleep 0 dan 1. Selama aturan “Tetap terjaga” berlaku, tidur dimatikan; setelahnya dan saat AI Hub Bar ditutup, dinyalakan kembali. Juga saat baterai di bawah 20%. Mac yang ditutup menjadi hangat: jangan masukkan ke tas."
+            "value": "Tanpa monitor dan daya, Mac yang ditutup selalu tidur; hanya pmset sebagai administrator yang bisa mengubahnya. “Izinkan…” meminta kata sandi sekali dan menambahkan aturan /etc/sudoers.d/aihubbar: hanya perintah pmset -a disablesleep 0 dan 1. Selama aturan “Tetap terjaga” berlaku, tidur dimatikan; setelahnya dan saat AI Hub Bar ditutup, dinyalakan kembali. Juga saat baterai di bawah 20%. Mac yang ditutup menjadi hangat: jangan masukkan ke tas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senza monitor e alimentazione un Mac chiuso va sempre in stop; solo pmset come amministratore può cambiarlo. «Consenti…» chiede la password una volta e aggiunge la regola /etc/sudoers.d/claudepult: solo i comandi pmset -a disablesleep 0 e 1. Finché una regola di «Resta sveglio» tiene, lo stop è disattivato; poi, e quando AI Hub Bar si chiude, torna attivo. Torna attivo anche con la batteria sotto il 20%. Un Mac chiuso si scalda: non metterlo in borsa."
+            "value": "Senza monitor e alimentazione un Mac chiuso va sempre in stop; solo pmset come amministratore può cambiarlo. «Consenti…» chiede la password una volta e aggiunge la regola /etc/sudoers.d/aihubbar: solo i comandi pmset -a disablesleep 0 e 1. Finché una regola di «Resta sveglio» tiene, lo stop è disattivato; poi, e quando AI Hub Bar si chiude, torna attivo. Torna attivo anche con la batteria sotto il 20%. Un Mac chiuso si scalda: non metterlo in borsa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "モニタと電源がないと、閉じた Mac は必ずスリープします。これを変えられるのは管理者として実行する pmset だけです。「許可…」はパスワードを一度だけ求め、/etc/sudoers.d/claudepult にルールを追加します（pmset -a disablesleep 0 と 1 のみ）。「スリープしない」のルールが有効な間はスリープしません。終わったときと AI Hub Bar を終了したときに元に戻します。バッテリーが 20% を下回ったときも戻します。閉じた Mac は熱くなるので、バッグに入れないでください。"
+            "value": "モニタと電源がないと、閉じた Mac は必ずスリープします。これを変えられるのは管理者として実行する pmset だけです。「許可…」はパスワードを一度だけ求め、/etc/sudoers.d/aihubbar にルールを追加します（pmset -a disablesleep 0 と 1 のみ）。「スリープしない」のルールが有効な間はスリープしません。終わったときと AI Hub Bar を終了したときに元に戻します。バッテリーが 20% を下回ったときも戻します。閉じた Mac は熱くなるので、バッグに入れないでください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모니터와 전원이 없으면 닫힌 Mac은 항상 잠자기에 들어가며, 관리자 권한의 pmset만 이를 바꿀 수 있습니다. «허용…»은 암호를 한 번 묻고 /etc/sudoers.d/claudepult 규칙을 추가합니다(pmset -a disablesleep 0과 1 명령만). «잠자기 방지» 규칙이 유지되는 동안 잠자기가 꺼지고, 끝나거나 AI Hub Bar를 종료하면 다시 켜집니다. 배터리가 20% 아래로 떨어져도 다시 켜집니다. 닫힌 Mac은 뜨거워지니 가방에 넣지 마세요."
+            "value": "모니터와 전원이 없으면 닫힌 Mac은 항상 잠자기에 들어가며, 관리자 권한의 pmset만 이를 바꿀 수 있습니다. «허용…»은 암호를 한 번 묻고 /etc/sudoers.d/aihubbar 규칙을 추가합니다(pmset -a disablesleep 0과 1 명령만). «잠자기 방지» 규칙이 유지되는 동안 잠자기가 꺼지고, 끝나거나 AI Hub Bar를 종료하면 다시 켜집니다. 배터리가 20% 아래로 떨어져도 다시 켜집니다. 닫힌 Mac은 뜨거워지니 가방에 넣지 마세요."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bez monitora i zasilania zamknięty Mac zawsze usypia; zmienić to może tylko pmset jako administrator. „Zezwól…” raz pyta o hasło i dodaje regułę /etc/sudoers.d/claudepult: tylko polecenia pmset -a disablesleep 0 i 1. Dopóki działa reguła „Bez usypiania”, usypianie jest wyłączone; potem i przy zamknięciu AI Hub Bar wraca. Wraca też przy baterii poniżej 20%. Zamknięty Mac się nagrzewa: nie wkładaj go do torby."
+            "value": "Bez monitora i zasilania zamknięty Mac zawsze usypia; zmienić to może tylko pmset jako administrator. „Zezwól…” raz pyta o hasło i dodaje regułę /etc/sudoers.d/aihubbar: tylko polecenia pmset -a disablesleep 0 i 1. Dopóki działa reguła „Bez usypiania”, usypianie jest wyłączone; potem i przy zamknięciu AI Hub Bar wraca. Wraca też przy baterii poniżej 20%. Zamknięty Mac się nagrzewa: nie wkładaj go do torby."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem monitor e energia, um Mac fechado sempre dorme; só o pmset como administrador muda isso. “Permitir…” pede a senha uma vez e adiciona a regra /etc/sudoers.d/claudepult: apenas os comandos pmset -a disablesleep 0 e 1. Enquanto uma regra de “Não dormir” segura, o repouso fica desligado; depois, e ao sair do AI Hub Bar, volta. Também volta com a bateria abaixo de 20%. Um Mac fechado esquenta: não o coloque numa bolsa."
+            "value": "Sem monitor e energia, um Mac fechado sempre dorme; só o pmset como administrador muda isso. “Permitir…” pede a senha uma vez e adiciona a regra /etc/sudoers.d/aihubbar: apenas os comandos pmset -a disablesleep 0 e 1. Enquanto uma regra de “Não dormir” segura, o repouso fica desligado; depois, e ao sair do AI Hub Bar, volta. Também volta com a bateria abaixo de 20%. Um Mac fechado esquenta: não o coloque numa bolsa."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без монітора й живлення закритий Mac завжди засинає, змінити це може лише pmset від імені адміністратора. «Дозволити…» один раз питає пароль і додає правило /etc/sudoers.d/claudepult: лише команди pmset -a disablesleep 0 і 1. Поки тримає правило «Не спати», сон вимкнено; потім і при виході з AI Hub Bar — вмикається знову. На батареї нижче 20% — теж. Закритий Mac гріється: не кладіть його в сумку."
+            "value": "Без монітора й живлення закритий Mac завжди засинає, змінити це може лише pmset від імені адміністратора. «Дозволити…» один раз питає пароль і додає правило /etc/sudoers.d/aihubbar: лише команди pmset -a disablesleep 0 і 1. Поки тримає правило «Не спати», сон вимкнено; потім і при виході з AI Hub Bar — вмикається знову. На батареї нижче 20% — теж. Закритий Mac гріється: не кладіть його в сумку."
           }
         }
       }
@@ -43518,78 +43518,78 @@
         }
       }
     },
-    "Данные — с того же адреса, что использует Claude Code (токен читается из связки ключей «Claude Code-credentials» и нигде не сохраняется). Уведомление — один раз на окно сессии/недели при пересечении порога и когда лимит восстановился. Значения пишутся в ~/Library/Application Support/ClaudePult/usage.json.": {
+    "Данные — с того же адреса, что использует Claude Code (токен читается из связки ключей «Claude Code-credentials» и нигде не сохраняется). Уведомление — один раз на окно сессии/недели при пересечении порога и когда лимит восстановился. Значения пишутся в ~/Library/Application Support/AI Hub Bar/usage.json.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأتي البيانات من العنوان نفسه الذي يستخدمه Claude Code (يُقرأ الرمز من عنصر سلسلة المفاتيح «Claude Code-credentials» ولا يُحفظ في أي مكان). إشعار واحد لكل نافذة جلسة/أسبوع عند تجاوز العتبة وعند عودة الحد. تُكتب القيم في ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "تأتي البيانات من العنوان نفسه الذي يستخدمه Claude Code (يُقرأ الرمز من عنصر سلسلة المفاتيح «Claude Code-credentials» ولا يُحفظ في أي مكان). إشعار واحد لكل نافذة جلسة/أسبوع عند تجاوز العتبة وعند عودة الحد. تُكتب القيم في ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Daten kommen von derselben Adresse, die Claude Code nutzt (das Token wird aus dem Schlüsselbund-Eintrag „Claude Code-credentials“ gelesen und nirgends gespeichert). Eine Mitteilung pro Sitzungs-/Wochenfenster, wenn eine Schwelle überschritten wird und wenn das Limit zurück ist. Die Werte werden in ~/Library/Application Support/ClaudePult/usage.json geschrieben."
+            "value": "Die Daten kommen von derselben Adresse, die Claude Code nutzt (das Token wird aus dem Schlüsselbund-Eintrag „Claude Code-credentials“ gelesen und nirgends gespeichert). Eine Mitteilung pro Sitzungs-/Wochenfenster, wenn eine Schwelle überschritten wird und wenn das Limit zurück ist. Die Werte werden in ~/Library/Application Support/AI Hub Bar/usage.json geschrieben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data comes from the same address Claude Code uses (the token is read from the “Claude Code-credentials” Keychain item and stored nowhere). A notification once per session/week window when a threshold is crossed and when the limit is back. Values are written to ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Data comes from the same address Claude Code uses (the token is read from the “Claude Code-credentials” Keychain item and stored nowhere). A notification once per session/week window when a threshold is crossed and when the limit is back. Values are written to ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los datos vienen de la misma dirección que usa Claude Code (el token se lee del elemento de llavero «Claude Code-credentials» y no se guarda en ningún sitio). Una notificación por ventana de sesión/semana al cruzar un umbral y cuando el límite vuelve. Los valores se escriben en ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Los datos vienen de la misma dirección que usa Claude Code (el token se lee del elemento de llavero «Claude Code-credentials» y no se guarda en ningún sitio). Una notificación por ventana de sesión/semana al cruzar un umbral y cuando el límite vuelve. Los valores se escriben en ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les données viennent de la même adresse que celle de Claude Code (le jeton est lu dans l’élément de trousseau «Claude Code-credentials» et n’est conservé nulle part). Une notification par fenêtre de session/semaine au franchissement d’un seuil et quand la limite revient. Les valeurs sont écrites dans ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Les données viennent de la même adresse que celle de Claude Code (le jeton est lu dans l’élément de trousseau «Claude Code-credentials» et n’est conservé nulle part). Une notification par fenêtre de session/semaine au franchissement d’un seuil et quand la limite revient. Les valeurs sont écrites dans ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data berasal dari alamat yang sama dengan yang dipakai Claude Code (token dibaca dari butir Rantai Kunci “Claude Code-credentials” dan tidak disimpan di mana pun). Pemberitahuan sekali per jendela sesi/minggu saat ambang terlewati dan saat batas kembali. Nilai ditulis ke ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Data berasal dari alamat yang sama dengan yang dipakai Claude Code (token dibaca dari butir Rantai Kunci “Claude Code-credentials” dan tidak disimpan di mana pun). Pemberitahuan sekali per jendela sesi/minggu saat ambang terlewati dan saat batas kembali. Nilai ditulis ke ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I dati arrivano dallo stesso indirizzo usato da Claude Code (il token viene letto dalla voce del portachiavi «Claude Code-credentials» e non viene salvato da nessuna parte). Una notifica per finestra di sessione/settimana quando si supera una soglia e quando il limite si ripristina. I valori vengono scritti in ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "I dati arrivano dallo stesso indirizzo usato da Claude Code (il token viene letto dalla voce del portachiavi «Claude Code-credentials» e non viene salvato da nessuna parte). Una notifica per finestra di sessione/settimana quando si supera una soglia e quando il limite si ripristina. I valori vengono scritti in ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "データは Claude Code と同じアドレスから取得します (トークンはキーチェーン項目「Claude Code-credentials」から読み取り、どこにも保存しません)。セッション/週の期間ごとに、しきい値を超えたときと上限が回復したときに 1 回通知します。値は ~/Library/Application Support/ClaudePult/usage.json に書き込まれます。"
+            "value": "データは Claude Code と同じアドレスから取得します (トークンはキーチェーン項目「Claude Code-credentials」から読み取り、どこにも保存しません)。セッション/週の期間ごとに、しきい値を超えたときと上限が回復したときに 1 回通知します。値は ~/Library/Application Support/AI Hub Bar/usage.json に書き込まれます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "데이터는 Claude Code가 쓰는 주소와 같은 곳에서 옵니다 (토큰은 키체인 항목 «Claude Code-credentials»에서 읽고 어디에도 저장하지 않음). 세션/주간 기간마다 기준을 넘을 때와 한도가 돌아올 때 한 번씩 알립니다. 값은 ~/Library/Application Support/ClaudePult/usage.json에 기록됩니다."
+            "value": "데이터는 Claude Code가 쓰는 주소와 같은 곳에서 옵니다 (토큰은 키체인 항목 «Claude Code-credentials»에서 읽고 어디에도 저장하지 않음). 세션/주간 기간마다 기준을 넘을 때와 한도가 돌아올 때 한 번씩 알립니다. 값은 ~/Library/Application Support/AI Hub Bar/usage.json에 기록됩니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dane pochodzą z tego samego adresu, którego używa Claude Code (token jest czytany z pozycji pęku kluczy „Claude Code-credentials” i nigdzie nie zapisywany). Powiadomienie raz na okno sesji/tygodnia po przekroczeniu progu i gdy limit wraca. Wartości są zapisywane w ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Dane pochodzą z tego samego adresu, którego używa Claude Code (token jest czytany z pozycji pęku kluczy „Claude Code-credentials” i nigdzie nie zapisywany). Powiadomienie raz na okno sesji/tygodnia po przekroczeniu progu i gdy limit wraca. Wartości są zapisywane w ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os dados vêm do mesmo endereço que o Claude Code usa (o token é lido do item das Chaves “Claude Code-credentials” e não é guardado em lugar nenhum). Uma notificação por janela de sessão/semana ao cruzar um limiar e quando o limite volta. Os valores são gravados em ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Os dados vêm do mesmo endereço que o Claude Code usa (o token é lido do item das Chaves “Claude Code-credentials” e não é guardado em lugar nenhum). Uma notificação por janela de sessão/semana ao cruzar um limiar e quando o limite volta. Os valores são gravados em ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дані — з тієї самої адреси, що й у Claude Code (токен читається із в’язки ключів «Claude Code-credentials» і ніде не зберігається). Сповіщення — один раз на вікно сесії/тижня при перетині порога і коли ліміт відновився. Значення пишуться в ~/Library/Application Support/ClaudePult/usage.json."
+            "value": "Дані — з тієї самої адреси, що й у Claude Code (токен читається із в’язки ключів «Claude Code-credentials» і ніде не зберігається). Сповіщення — один раз на вікно сесії/тижня при перетині порога і коли ліміт відновився. Значення пишуться в ~/Library/Application Support/AI Hub Bar/usage.json."
           }
         }
       }
@@ -49679,78 +49679,78 @@
         }
       }
     },
-    "Если включено больше одного профиля, вверху панели — переключатель. Профили настраиваются в Настройках → «Профили»; все настройки сохраняются в файл .claudepult (Основные → «Экспорт настроек…»), двойной клик по такому файлу — импорт.": {
+    "Если включено больше одного профиля, вверху панели — переключатель. Профили настраиваются в Настройках → «Профили»; все настройки сохраняются в файл .aihubbar (Основные → «Экспорт настроек…»), двойной клик по такому файлу — импорт.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عند تفعيل أكثر من ملف تعريف يظهر مبدّل في أعلى اللوحة. تُضبط ملفات التعريف من الإعدادات ← «ملفات التعريف»؛ ويمكن حفظ كل الإعدادات في ملف .claudepult (عام ← «تصدير الإعدادات…»)، والنقر المزدوج على هذا الملف يستورده."
+            "value": "عند تفعيل أكثر من ملف تعريف يظهر مبدّل في أعلى اللوحة. تُضبط ملفات التعريف من الإعدادات ← «ملفات التعريف»؛ ويمكن حفظ كل الإعدادات في ملف .aihubbar (عام ← «تصدير الإعدادات…»)، والنقر المزدوج على هذا الملف يستورده."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sind mehrere Profile aktiv, steht oben im Panel ein Umschalter. Profile werden unter Einstellungen → „Profile“ eingerichtet; alle Einstellungen lassen sich in eine .claudepult-Datei speichern (Allgemein → „Einstellungen exportieren…“); ein Doppelklick auf eine solche Datei importiert sie."
+            "value": "Sind mehrere Profile aktiv, steht oben im Panel ein Umschalter. Profile werden unter Einstellungen → „Profile“ eingerichtet; alle Einstellungen lassen sich in eine .aihubbar-Datei speichern (Allgemein → „Einstellungen exportieren…“); ein Doppelklick auf eine solche Datei importiert sie."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With more than one profile enabled, a switcher sits at the top of the panel. Profiles are set up in Settings → “Profiles”; all settings can be saved to a .claudepult file (General → “Export Settings…”); double-clicking such a file imports it."
+            "value": "With more than one profile enabled, a switcher sits at the top of the panel. Profiles are set up in Settings → “Profiles”; all settings can be saved to a .aihubbar file (General → “Export Settings…”); double-clicking such a file imports it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con más de un perfil activado, arriba del panel hay un selector. Los perfiles se configuran en Ajustes → «Perfiles»; todos los ajustes se guardan en un archivo .claudepult (General → «Exportar ajustes…»); un doble clic en ese archivo lo importa."
+            "value": "Con más de un perfil activado, arriba del panel hay un selector. Los perfiles se configuran en Ajustes → «Perfiles»; todos los ajustes se guardan en un archivo .aihubbar (General → «Exportar ajustes…»); un doble clic en ese archivo lo importa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec plus d’un profil activé, un sélecteur apparaît en haut du panneau. Les profils se règlent dans Réglages → «Profils» ; tous les réglages s’enregistrent dans un fichier .claudepult (Général → «Exporter les réglages…») ; un double-clic sur ce fichier l’importe."
+            "value": "Avec plus d’un profil activé, un sélecteur apparaît en haut du panneau. Les profils se règlent dans Réglages → «Profils» ; tous les réglages s’enregistrent dans un fichier .aihubbar (Général → «Exporter les réglages…») ; un double-clic sur ce fichier l’importe."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jika lebih dari satu profil aktif, ada pengalih di atas panel. Profil diatur di Pengaturan → “Profil”; semua pengaturan bisa disimpan ke berkas .claudepult (Umum → “Ekspor Pengaturan…”); klik dua kali berkas itu untuk mengimpornya."
+            "value": "Jika lebih dari satu profil aktif, ada pengalih di atas panel. Profil diatur di Pengaturan → “Profil”; semua pengaturan bisa disimpan ke berkas .aihubbar (Umum → “Ekspor Pengaturan…”); klik dua kali berkas itu untuk mengimpornya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con più di un profilo attivo, in cima al pannello c’è un selettore. I profili si configurano in Impostazioni → «Profili»; tutte le impostazioni si salvano in un file .claudepult (Generali → «Esporta impostazioni…»); un doppio clic su quel file lo importa."
+            "value": "Con più di un profilo attivo, in cima al pannello c’è un selettore. I profili si configurano in Impostazioni → «Profili»; tutte le impostazioni si salvano in un file .aihubbar (Generali → «Esporta impostazioni…»); un doppio clic su quel file lo importa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "複数のプロファイルがオンのとき、パネル上部に切り替えが表示されます。プロファイルは設定 → 「プロファイル」で設定します。すべての設定は .claudepult ファイルに保存でき (一般 → 「設定を書き出す…」)、そのファイルをダブルクリックすると読み込まれます。"
+            "value": "複数のプロファイルがオンのとき、パネル上部に切り替えが表示されます。プロファイルは設定 → 「プロファイル」で設定します。すべての設定は .aihubbar ファイルに保存でき (一般 → 「設定を書き出す…」)、そのファイルをダブルクリックすると読み込まれます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프로필이 둘 이상 켜져 있으면 패널 위에 전환기가 보입니다. 프로필은 설정 → «프로필»에서 설정합니다. 모든 설정은 .claudepult 파일로 저장할 수 있고 (일반 → «설정 내보내기…»), 그 파일을 더블 클릭하면 가져옵니다."
+            "value": "프로필이 둘 이상 켜져 있으면 패널 위에 전환기가 보입니다. 프로필은 설정 → «프로필»에서 설정합니다. 모든 설정은 .aihubbar 파일로 저장할 수 있고 (일반 → «설정 내보내기…»), 그 파일을 더블 클릭하면 가져옵니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gdy włączony jest więcej niż jeden profil, na górze panelu jest przełącznik. Profile ustawia się w Ustawieniach → „Profile”; wszystkie ustawienia można zapisać do pliku .claudepult (Ogólne → „Eksportuj ustawienia…”); dwuklik na takim pliku go importuje."
+            "value": "Gdy włączony jest więcej niż jeden profil, na górze panelu jest przełącznik. Profile ustawia się w Ustawieniach → „Profile”; wszystkie ustawienia można zapisać do pliku .aihubbar (Ogólne → „Eksportuj ustawienia…”); dwuklik na takim pliku go importuje."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Com mais de um perfil ativado, há um seletor no topo do painel. Os perfis são configurados em Ajustes → “Perfis”; todos os ajustes podem ser salvos em um arquivo .claudepult (Geral → “Exportar ajustes…”); um clique duplo nesse arquivo o importa."
+            "value": "Com mais de um perfil ativado, há um seletor no topo do painel. Os perfis são configurados em Ajustes → “Perfis”; todos os ajustes podem ser salvos em um arquivo .aihubbar (Geral → “Exportar ajustes…”); um clique duplo nesse arquivo o importa."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Якщо ввімкнено більше одного профілю, угорі панелі — перемикач. Профілі налаштовуються в Налаштуваннях → «Профілі»; усі налаштування зберігаються у файл .claudepult (Загальні → «Експорт налаштувань…»), подвійний клік по такому файлу — імпорт."
+            "value": "Якщо ввімкнено більше одного профілю, угорі панелі — перемикач. Профілі налаштовуються в Налаштуваннях → «Профілі»; усі налаштування зберігаються у файл .aihubbar (Загальні → «Експорт налаштувань…»), подвійний клік по такому файлу — імпорт."
           }
         }
       }
@@ -67171,78 +67171,78 @@
         }
       }
     },
-    "Ключ хранится только в связке ключей macOS (запись «ClaudePult API key»), не пишется в журнал и не попадает в экспорт. «Проверить» запрашивает список моделей — токены на это не тратятся. Модели по API выполняют команды проектов-папок.": {
+    "Ключ хранится только в связке ключей macOS (запись «AI Hub Bar API key»), не пишется в журнал и не попадает в экспорт. «Проверить» запрашивает список моделей — токены на это не тратятся. Модели по API выполняют команды проектов-папок.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُحفظ المفتاح في سلسلة مفاتيح macOS فقط (العنصر «ClaudePult API key»)، ولا يُكتب في السجل ولا يدخل في التصدير. «تحقّق» يطلب قائمة النماذج — دون استهلاك رموز. تنفّذ نماذج API أوامر المشاريع على شكل مجلدات."
+            "value": "يُحفظ المفتاح في سلسلة مفاتيح macOS فقط (العنصر «AI Hub Bar API key»)، ولا يُكتب في السجل ولا يدخل في التصدير. «تحقّق» يطلب قائمة النماذج — دون استهلاك رموز. تنفّذ نماذج API أوامر المشاريع على شكل مجلدات."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüssel liegt nur im macOS-Schlüsselbund (Eintrag „ClaudePult API key“), wird nie protokolliert oder exportiert. „Prüfen“ fragt die Modellliste ab — dabei werden keine Tokens verbraucht. Modelle per API führen die Befehle von Ordner-Projekten aus."
+            "value": "Der Schlüssel liegt nur im macOS-Schlüsselbund (Eintrag „AI Hub Bar API key“), wird nie protokolliert oder exportiert. „Prüfen“ fragt die Modellliste ab — dabei werden keine Tokens verbraucht. Modelle per API führen die Befehle von Ordner-Projekten aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The key is kept only in the macOS Keychain (item “ClaudePult API key”), never logged or exported. “Check” asks for the model list — no tokens are spent. Models by API run the commands of folder projects."
+            "value": "The key is kept only in the macOS Keychain (item “AI Hub Bar API key”), never logged or exported. “Check” asks for the model list — no tokens are spent. Models by API run the commands of folder projects."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clave se guarda solo en el llavero de macOS (elemento «ClaudePult API key»), nunca va al registro ni a la exportación. «Comprobar» pide la lista de modelos — no se gastan tokens. Los modelos por API ejecutan los comandos de los proyectos en carpetas."
+            "value": "La clave se guarda solo en el llavero de macOS (elemento «AI Hub Bar API key»), nunca va al registro ni a la exportación. «Comprobar» pide la lista de modelos — no se gastan tokens. Los modelos por API ejecutan los comandos de los proyectos en carpetas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé est gardée uniquement dans le trousseau macOS (élément «ClaudePult API key»), jamais écrite dans le journal ni exportée. «Vérifier» demande la liste des modèles — aucun jeton n’est consommé. Les modèles par API exécutent les commandes des projets-dossiers."
+            "value": "La clé est gardée uniquement dans le trousseau macOS (élément «AI Hub Bar API key»), jamais écrite dans le journal ni exportée. «Vérifier» demande la liste des modèles — aucun jeton n’est consommé. Les modèles par API exécutent les commandes des projets-dossiers."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci hanya disimpan di Rantai Kunci macOS (butir “ClaudePult API key”), tidak pernah dicatat atau diekspor. “Periksa” meminta daftar model — tidak ada token yang terpakai. Model lewat API menjalankan perintah proyek-folder."
+            "value": "Kunci hanya disimpan di Rantai Kunci macOS (butir “AI Hub Bar API key”), tidak pernah dicatat atau diekspor. “Periksa” meminta daftar model — tidak ada token yang terpakai. Model lewat API menjalankan perintah proyek-folder."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave resta solo nel portachiavi di macOS (voce «ClaudePult API key»), non finisce mai nel registro né nell’esportazione. «Verifica» chiede l’elenco dei modelli — non si consumano token. I modelli via API eseguono i comandi dei progetti-cartella."
+            "value": "La chiave resta solo nel portachiavi di macOS (voce «AI Hub Bar API key»), non finisce mai nel registro né nell’esportazione. «Verifica» chiede l’elenco dei modelli — non si consumano token. I modelli via API eseguono i comandi dei progetti-cartella."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーは macOS のキーチェーン (項目「ClaudePult API key」) にだけ保存され、ログにも書き出しにも含まれません。「確認」はモデルの一覧を取得するだけで、トークンは消費しません。API のモデルはフォルダー型プロジェクトのコマンドを実行します。"
+            "value": "キーは macOS のキーチェーン (項目「AI Hub Bar API key」) にだけ保存され、ログにも書き出しにも含まれません。「確認」はモデルの一覧を取得するだけで、トークンは消費しません。API のモデルはフォルダー型プロジェクトのコマンドを実行します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키는 macOS 키체인 (항목 «ClaudePult API key»)에만 저장되며 로그나 내보내기에 들어가지 않습니다. «확인»은 모델 목록만 요청하므로 토큰을 쓰지 않습니다. API 모델은 폴더 프로젝트의 명령을 실행합니다."
+            "value": "키는 macOS 키체인 (항목 «AI Hub Bar API key»)에만 저장되며 로그나 내보내기에 들어가지 않습니다. «확인»은 모델 목록만 요청하므로 토큰을 쓰지 않습니다. API 모델은 폴더 프로젝트의 명령을 실행합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz jest przechowywany tylko w pęku kluczy macOS (pozycja „ClaudePult API key”), nie trafia do dziennika ani do eksportu. „Sprawdź” pobiera listę modeli — tokeny nie są zużywane. Modele przez API wykonują polecenia projektów-folderów."
+            "value": "Klucz jest przechowywany tylko w pęku kluczy macOS (pozycja „AI Hub Bar API key”), nie trafia do dziennika ani do eksportu. „Sprawdź” pobiera listę modeli — tokeny nie są zużywane. Modele przez API wykonują polecenia projektów-folderów."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave fica só nas Chaves do macOS (item “ClaudePult API key”), nunca vai para o registro nem para a exportação. “Verificar” pede a lista de modelos — nenhum token é gasto. Os modelos por API executam os comandos dos projetos em pastas."
+            "value": "A chave fica só nas Chaves do macOS (item “AI Hub Bar API key”), nunca vai para o registro nem para a exportação. “Verificar” pede a lista de modelos — nenhum token é gasto. Os modelos por API executam os comandos dos projetos em pastas."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ зберігається лише у в’язці ключів macOS (запис «ClaudePult API key»), не пишеться в журнал і не потрапляє в експорт. «Перевірити» запитує список моделей — токени на це не витрачаються. Моделі через API виконують команди проєктів-папок."
+            "value": "Ключ зберігається лише у в’язці ключів macOS (запис «AI Hub Bar API key»), не пишеться в журнал і не потрапляє в експорт. «Перевірити» запитує список моделей — токени на це не витрачаються. Моделі через API виконують команди проєктів-папок."
           }
         }
       }
@@ -101961,78 +101961,78 @@
         }
       }
     },
-    "Один файл .claudepult: все профили, внешний вид, строка меню, пороги. Без ключей, токенов и журналов. Двойной клик по такому файлу открывает импорт. Папки проектов — на вкладке «Профили».": {
+    "Один файл .aihubbar: все профили, внешний вид, строка меню, пороги. Без ключей, токенов и журналов. Двойной клик по такому файлу открывает импорт. Папки проектов — на вкладке «Профили».": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ملف .claudepult واحد: كل ملفات التعريف والمظهر وشريط القائمة والعتبات. دون مفاتيح أو رموز أو سجلات. النقر المزدوج على هذا الملف يفتح الاستيراد. مجلدات المشاريع في علامة التبويب «ملفات التعريف»."
+            "value": "ملف .aihubbar واحد: كل ملفات التعريف والمظهر وشريط القائمة والعتبات. دون مفاتيح أو رموز أو سجلات. النقر المزدوج على هذا الملف يفتح الاستيراد. مجلدات المشاريع في علامة التبويب «ملفات التعريف»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine .claudepult-Datei: alle Profile, Darstellung, Menüleiste, Schwellen. Ohne Schlüssel, Tokens und Protokolle. Ein Doppelklick auf eine solche Datei öffnet den Import. Projektordner stehen im Tab „Profile“."
+            "value": "Eine .aihubbar-Datei: alle Profile, Darstellung, Menüleiste, Schwellen. Ohne Schlüssel, Tokens und Protokolle. Ein Doppelklick auf eine solche Datei öffnet den Import. Projektordner stehen im Tab „Profile“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One .claudepult file: all profiles, appearance, menu bar, thresholds. No keys, tokens or logs. Double-clicking such a file opens the import. Project folders are on the “Profiles” tab."
+            "value": "One .aihubbar file: all profiles, appearance, menu bar, thresholds. No keys, tokens or logs. Double-clicking such a file opens the import. Project folders are on the “Profiles” tab."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un solo archivo .claudepult: todos los perfiles, la apariencia, la barra de menús, los umbrales. Sin claves, tokens ni registros. Un doble clic en ese archivo abre la importación. Las carpetas de proyectos, en la pestaña «Perfiles»."
+            "value": "Un solo archivo .aihubbar: todos los perfiles, la apariencia, la barra de menús, los umbrales. Sin claves, tokens ni registros. Un doble clic en ese archivo abre la importación. Las carpetas de proyectos, en la pestaña «Perfiles»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un seul fichier .claudepult : tous les profils, l’apparence, la barre des menus, les seuils. Sans clés, jetons ni journaux. Un double-clic sur ce fichier ouvre l’import. Les dossiers des projets sont dans l’onglet «Profils»."
+            "value": "Un seul fichier .aihubbar : tous les profils, l’apparence, la barre des menus, les seuils. Sans clés, jetons ni journaux. Un double-clic sur ce fichier ouvre l’import. Les dossiers des projets sont dans l’onglet «Profils»."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satu berkas .claudepult: semua profil, tampilan, bar menu, ambang. Tanpa kunci, token, atau log. Klik dua kali berkas itu membuka impor. Folder proyek ada di tab “Profil”."
+            "value": "Satu berkas .aihubbar: semua profil, tampilan, bar menu, ambang. Tanpa kunci, token, atau log. Klik dua kali berkas itu membuka impor. Folder proyek ada di tab “Profil”."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un solo file .claudepult: tutti i profili, l’aspetto, la barra dei menu, le soglie. Senza chiavi, token né registri. Un doppio clic su quel file apre l’importazione. Le cartelle dei progetti sono nella scheda «Profili»."
+            "value": "Un solo file .aihubbar: tutti i profili, l’aspetto, la barra dei menu, le soglie. Senza chiavi, token né registri. Un doppio clic su quel file apre l’importazione. Le cartelle dei progetti sono nella scheda «Profili»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": ".claudepult ファイル 1 つに: すべてのプロファイル、外観、メニューバー、しきい値。キー、トークン、ログは含みません。そのファイルをダブルクリックすると読み込みが開きます。プロジェクトフォルダーは「プロファイル」タブにあります。"
+            "value": ".aihubbar ファイル 1 つに: すべてのプロファイル、外観、メニューバー、しきい値。キー、トークン、ログは含みません。そのファイルをダブルクリックすると読み込みが開きます。プロジェクトフォルダーは「プロファイル」タブにあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": ".claudepult 파일 하나: 모든 프로필, 모양, 메뉴 막대, 기준. 키, 토큰, 로그는 없습니다. 이 파일을 더블 클릭하면 가져오기가 열립니다. 프로젝트 폴더는 «프로필» 탭에 있습니다."
+            "value": ".aihubbar 파일 하나: 모든 프로필, 모양, 메뉴 막대, 기준. 키, 토큰, 로그는 없습니다. 이 파일을 더블 클릭하면 가져오기가 열립니다. 프로젝트 폴더는 «프로필» 탭에 있습니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeden plik .claudepult: wszystkie profile, wygląd, pasek menu, progi. Bez kluczy, tokenów i dzienników. Dwuklik na takim pliku otwiera import. Foldery projektów są na karcie „Profile”."
+            "value": "Jeden plik .aihubbar: wszystkie profile, wygląd, pasek menu, progi. Bez kluczy, tokenów i dzienników. Dwuklik na takim pliku otwiera import. Foldery projektów są na karcie „Profile”."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um único arquivo .claudepult: todos os perfis, a aparência, a barra de menus, os limiares. Sem chaves, tokens ou registros. Um clique duplo nesse arquivo abre a importação. As pastas de projetos ficam na aba “Perfis”."
+            "value": "Um único arquivo .aihubbar: todos os perfis, a aparência, a barra de menus, os limiares. Sem chaves, tokens ou registros. Um clique duplo nesse arquivo abre a importação. As pastas de projetos ficam na aba “Perfis”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Один файл .claudepult: усі профілі, вигляд, рядок меню, пороги. Без ключів, токенів і журналів. Подвійний клік по такому файлу відкриває імпорт. Папки проєктів — на вкладці «Профілі»."
+            "value": "Один файл .aihubbar: усі профілі, вигляд, рядок меню, пороги. Без ключів, токенів і журналів. Подвійний клік по такому файлу відкриває імпорт. Папки проєктів — на вкладці «Профілі»."
           }
         }
       }
@@ -133757,83 +133757,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проєкт один"
-          }
-        }
-      }
-    },
-    "Проект — тот, что в заголовке окна впереди, иначе прошлый. Claude Code и Codex — в фоне или в Терминале; другие агенты открываются в Терминале, задача — в буфере обмена. Из скрипта: claudepult --app-command quick-prompt.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المشروع هو الذي يظهر في عنوان النافذة الأمامية، وإلا فالأخير. يعمل Claude Code وCodex في الخلفية أو في الطرفية؛ ويُفتح الوكلاء الآخرون في الطرفية والمهمة في الحافظة. من سكربت: claudepult --app-command quick-prompt."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Projekt ist das im Titel des vorderen Fensters, sonst das letzte. Claude Code und Codex laufen im Hintergrund oder im Terminal; andere Agenten öffnen sich im Terminal, die Aufgabe liegt in der Zwischenablage. Aus einem Skript: claudepult --app-command quick-prompt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The project is the one in the front window’s title, otherwise the last one. Claude Code and Codex run in the background or in Terminal; other agents open in Terminal with the task on the clipboard. From a script: claudepult --app-command quick-prompt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El proyecto es el que aparece en el título de la ventana de delante; si no, el último. Claude Code y Codex van en segundo plano o en Terminal; los demás agentes se abren en Terminal, con la tarea en el portapapeles. Desde un script: claudepult --app-command quick-prompt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le projet est celui du titre de la fenêtre au premier plan, sinon le dernier. Claude Code et Codex tournent en arrière-plan ou dans Terminal ; les autres agents s’ouvrent dans Terminal, la tâche dans le presse-papiers. Depuis un script : claudepult --app-command quick-prompt."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proyeknya adalah yang ada di judul jendela depan, jika tidak yang terakhir. Claude Code dan Codex berjalan di latar belakang atau di Terminal; agen lain terbuka di Terminal dengan tugas di papan klip. Dari skrip: claudepult --app-command quick-prompt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il progetto è quello nel titolo della finestra in primo piano, altrimenti l’ultimo. Claude Code e Codex vanno in background o in Terminale; gli altri agenti si aprono in Terminale, con l’attività negli appunti. Da uno script: claudepult --app-command quick-prompt."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プロジェクトは前面のウインドウのタイトルにあるもの、なければ前回のものです。Claude Code と Codex はバックグラウンドかターミナルで実行され、ほかのエージェントはターミナルで開き、タスクはクリップボードに入ります。スクリプトから: claudepult --app-command quick-prompt。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "프로젝트는 앞 창의 제목에 있는 것, 아니면 지난번 것입니다. Claude Code와 Codex는 백그라운드나 터미널에서 실행되고, 다른 에이전트는 터미널에서 열리며 작업은 클립보드에 들어갑니다. 스크립트에서: claudepult --app-command quick-prompt."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Projekt to ten z tytułu okna na wierzchu, w przeciwnym razie ostatni. Claude Code i Codex działają w tle lub w Terminalu; inni agenci otwierają się w Terminalu, a zadanie trafia do schowka. Ze skryptu: claudepult --app-command quick-prompt."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O projeto é o que está no título da janela à frente, senão o último. Claude Code e Codex rodam em segundo plano ou no Terminal; os outros agentes abrem no Terminal, com a tarefa na área de transferência. De um script: claudepult --app-command quick-prompt."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проєкт — той, що в заголовку вікна попереду, інакше попередній. Claude Code і Codex — у фоні або в Терміналі; інші агенти відкриваються в Терміналі, завдання — в буфері обміну. Зі скрипта: claudepult --app-command quick-prompt."
           }
         }
       }
@@ -216488,78 +216411,78 @@
         }
       }
     },
-    "Пример: /run Air ClaudePult прогони тесты": {
+    "Пример: /run Air AIHubBar прогони тесты": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Example: /run Air ClaudePult run the tests"
+            "value": "Example: /run Air AIHubBar run the tests"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispiel: /run Air ClaudePult führe die Tests aus"
+            "value": "Beispiel: /run Air AIHubBar führe die Tests aus"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ejemplo: /run Air ClaudePult ejecuta las pruebas"
+            "value": "Ejemplo: /run Air AIHubBar ejecuta las pruebas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exemple : /run Air ClaudePult lance les tests"
+            "value": "Exemple : /run Air AIHubBar lance les tests"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esempio: /run Air ClaudePult esegui i test"
+            "value": "Esempio: /run Air AIHubBar esegui i test"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exemplo: /run Air ClaudePult rode os testes"
+            "value": "Exemplo: /run Air AIHubBar rode os testes"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przykład: /run Air ClaudePult uruchom testy"
+            "value": "Przykład: /run Air AIHubBar uruchom testy"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приклад: /run Air ClaudePult прожени тести"
+            "value": "Приклад: /run Air AIHubBar прожени тести"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "例: /run Air ClaudePult テストを実行"
+            "value": "例: /run Air AIHubBar テストを実行"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "예: /run Air ClaudePult 테스트 실행"
+            "value": "예: /run Air AIHubBar 테스트 실행"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contoh: /run Air ClaudePult jalankan tes"
+            "value": "Contoh: /run Air AIHubBar jalankan tes"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مثال: ‎/run Air ClaudePult شغّل الاختبارات"
+            "value": "مثال: ‎/run Air AIHubBar شغّل الاختبارات"
           }
         }
       }
@@ -232690,6 +232613,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оливковий"
+          }
+        }
+      }
+    },
+    "Проект — тот, что в заголовке окна впереди, иначе прошлый. Claude Code и Codex — в фоне или в Терминале; другие агенты открываются в Терминале, задача — в буфере обмена. Из скрипта: claudepult --app-command quick-prompt.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع هو الذي يظهر في عنوان النافذة الأمامية، وإلا فالأخير. يعمل Claude Code وCodex في الخلفية أو في الطرفية؛ ويُفتح الوكلاء الآخرون في الطرفية والمهمة في الحافظة. من سكربت: claudepult --app-command quick-prompt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt ist das im Titel des vorderen Fensters, sonst das letzte. Claude Code und Codex laufen im Hintergrund oder im Terminal; andere Agenten öffnen sich im Terminal, die Aufgabe liegt in der Zwischenablage. Aus einem Skript: claudepult --app-command quick-prompt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project is the one in the front window’s title, otherwise the last one. Claude Code and Codex run in the background or in Terminal; other agents open in Terminal with the task on the clipboard. From a script: claudepult --app-command quick-prompt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proyecto es el que aparece en el título de la ventana de delante; si no, el último. Claude Code y Codex van en segundo plano o en Terminal; los demás agentes se abren en Terminal, con la tarea en el portapapeles. Desde un script: claudepult --app-command quick-prompt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le projet est celui du titre de la fenêtre au premier plan, sinon le dernier. Claude Code et Codex tournent en arrière-plan ou dans Terminal ; les autres agents s’ouvrent dans Terminal, la tâche dans le presse-papiers. Depuis un script : claudepult --app-command quick-prompt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyeknya adalah yang ada di judul jendela depan, jika tidak yang terakhir. Claude Code dan Codex berjalan di latar belakang atau di Terminal; agen lain terbuka di Terminal dengan tugas di papan klip. Dari skrip: claudepult --app-command quick-prompt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il progetto è quello nel titolo della finestra in primo piano, altrimenti l’ultimo. Claude Code e Codex vanno in background o in Terminale; gli altri agenti si aprono in Terminale, con l’attività negli appunti. Da uno script: claudepult --app-command quick-prompt."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトは前面のウインドウのタイトルにあるもの、なければ前回のものです。Claude Code と Codex はバックグラウンドかターミナルで実行され、ほかのエージェントはターミナルで開き、タスクはクリップボードに入ります。スクリプトから: claudepult --app-command quick-prompt。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트는 앞 창의 제목에 있는 것, 아니면 지난번 것입니다. Claude Code와 Codex는 백그라운드나 터미널에서 실행되고, 다른 에이전트는 터미널에서 열리며 작업은 클립보드에 들어갑니다. 스크립트에서: claudepult --app-command quick-prompt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt to ten z tytułu okna na wierzchu, w przeciwnym razie ostatni. Claude Code i Codex działają w tle lub w Terminalu; inni agenci otwierają się w Terminalu, a zadanie trafia do schowka. Ze skryptu: claudepult --app-command quick-prompt."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O projeto é o que está no título da janela à frente, senão o último. Claude Code e Codex rodam em segundo plano ou no Terminal; os outros agentes abrem no Terminal, com a tarefa na área de transferência. De um script: claudepult --app-command quick-prompt."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт — той, що в заголовку вікна попереду, інакше попередній. Claude Code і Codex — у фоні або в Терміналі; інші агенти відкриваються в Терміналі, завдання — в буфері обміну. Зі скрипта: claudepult --app-command quick-prompt."
+          }
+        }
+      }
+    },
+    "Пример: /run Air ClaudePult прогони тесты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: /run Air ClaudePult run the tests"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel: /run Air ClaudePult führe die Tests aus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejemplo: /run Air ClaudePult ejecuta las pruebas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exemple : /run Air ClaudePult lance les tests"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esempio: /run Air ClaudePult esegui i test"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exemplo: /run Air ClaudePult rode os testes"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przykład: /run Air ClaudePult uruchom testy"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приклад: /run Air ClaudePult прожени тести"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例: /run Air ClaudePult テストを実行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: /run Air ClaudePult 테스트 실행"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contoh: /run Air ClaudePult jalankan tes"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثال: ‎/run Air ClaudePult شغّل الاختبارات"
           }
         }
       }
