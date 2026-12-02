@@ -426,7 +426,7 @@ final class AppSettings {
         notesFolder = defaults.string(forKey: Keys.notesFolder) ?? "~/Documents/ClaudePult Notes"
         quickCommands = defaults.decoded([QuickCommand].self, forKey: Keys.quickCommands) ?? QuickCommand.examples
         claudeAccounts = defaults.decoded([ClaudeAccount].self, forKey: Keys.claudeAccounts) ?? []
-        remoteMachines = defaults.decoded([RemoteMachine].self, forKey: Keys.remoteMachines) ?? []
+        remoteMachines = RemoteMachine.saved(in: defaults, forKey: Keys.remoteMachines)
         var toggles = defaults.stringArray(forKey: Keys.quickToggles)?.compactMap(QuickToggle.init(rawValue:)) ?? QuickToggle.allCases
         // The Telegram tile came later: a saved choice gets it once, and can drop it again.
         if !defaults.bool(forKey: Keys.telegramToggleAdded) {

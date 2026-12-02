@@ -434,15 +434,20 @@ extension SkillCatalog {
     private func installed(_ installPath: String, _ place: Place) throws -> Installed {
         let agents = try db.query("SELECT agent FROM installations WHERE install_path = ?1 AND scope = 'user' ORDER BY agent", .text(installPath)) { $0.text(0) }
         let path = URL(fileURLWithPath: installPath).standardizedFileURL
+        guard !agents.isEmpty, Self.isSkillPlace(path, place) else { throw Refusal.notYours }
+        return Installed(path: path, name: path.lastPathComponent, agents: agents)
+    }
+
+    /// Directly inside one of the agents' skills folders or the folder for switched-off ones; a group folder
+    /// (`skills/group/name`) is one level deeper.
+    private static func isSkillPlace(_ path: URL, _ place: Place) -> Bool {
         let parent = path.deletingLastPathComponent().path
         let grand = path.deletingLastPathComponent().deletingLastPathComponent().path
-        // A group folder (`skills/group/name`) is one level deeper.
         let known = place.roots.userSkillFolders.contains { folder, _ in
             let dirs = [folder.standardizedFileURL.path, SkillDiscovery.offFolder(folder).standardizedFileURL.path]
             return dirs.contains(parent) || dirs.contains(grand)
         }
-        guard !agents.isEmpty, known, path.lastPathComponent != ".." else { throw Refusal.notYours }
-        return Installed(path: path, name: path.lastPathComponent, agents: agents)
+        return known && path.lastPathComponent != ".."
     }
 
     private static func isLink(_ url: URL) -> Bool {
@@ -502,7 +507,14 @@ extension SkillCatalog {
         else { throw Refusal.missing }
         let (action, name, agent, installPath, backup, link, managedJSON, notRestored) = step
         guard notRestored, ["remove", "update", "restore"].contains(action) else { throw Refusal.state }
-        let target = URL(fileURLWithPath: installPath)
+        // The journal is a file anyone can write: what it names is put back only into a skills folder, and only
+        // from the catalog's own backups.
+        let target = URL(fileURLWithPath: installPath).standardizedFileURL
+        guard Self.isSkillPlace(target, place) else { throw Refusal.notYours }
+        if let backup {
+            let kept = URL(fileURLWithPath: backup).standardizedFileURL
+            guard kept.deletingLastPathComponent().path == place.backups.standardizedFileURL.path else { throw Refusal.notYours }
+        }
         let before = try managedJSON.map { try JSONDecoder().decode(Managed.self, from: Data($0.utf8)) }
         let there = Self.exists(target)
         var kept: URL?

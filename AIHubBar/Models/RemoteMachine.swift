@@ -35,15 +35,21 @@ struct RemoteMachine: Codable, Equatable, Identifiable, Sendable {
 extension RemoteMachine {
     private enum CodingKeys: String, CodingKey { case id, name, host, isOn, usesAppKey, color }
 
-    /// Computers saved before a field was added keep working: a missing field takes its default.
+    /// Computers saved before a field was added keep working: a missing or mistyped field takes its default.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(name: try c.decodeIfPresent(String.self, forKey: .name) ?? "",
-                  host: try c.decodeIfPresent(String.self, forKey: .host) ?? "")
-        id = try c.decodeIfPresent(String.self, forKey: .id) ?? id
-        isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? true
-        usesAppKey = try c.decodeIfPresent(Bool.self, forKey: .usesAppKey) ?? false
-        color = try c.decodeIfPresent(Int.self, forKey: .color)
+        self.init(name: (try? c.decodeIfPresent(String.self, forKey: .name)) ?? "",
+                  host: (try? c.decodeIfPresent(String.self, forKey: .host)) ?? "")
+        id = (try? c.decodeIfPresent(String.self, forKey: .id)) ?? id
+        isOn = (try? c.decodeIfPresent(Bool.self, forKey: .isOn)) ?? true
+        usesAppKey = (try? c.decodeIfPresent(Bool.self, forKey: .usesAppKey)) ?? false
+        color = (try? c.decodeIfPresent(Int.self, forKey: .color)).flatMap { $0 }
+    }
+
+    /// The saved list. A field of the wrong type takes its default and an entry that is not an object is skipped,
+    /// so one bad value never empties the whole list.
+    static func saved(in defaults: UserDefaults, forKey key: String) -> [RemoteMachine] {
+        (defaults.decoded([Lossy<RemoteMachine>].self, forKey: key) ?? []).compactMap(\.value)
     }
 }
 

@@ -255,8 +255,9 @@ final class ClaudeConfigStore {
     /// `enabledPlugins` in `~/.claude/settings.json`, with a backup of the file first.
     func setEnabled(_ plugin: AgentPlugin, _ on: Bool) {
         do {
+            let json = try Self.editable(settingsURL)
             try backup(settingsURL)
-            try writeJSON(AgentExtras.settings(readJSON(settingsURL) ?? [:], plugin: plugin.key, on: on), to: settingsURL)
+            try writeJSON(AgentExtras.settings(json, plugin: plugin.key, on: on), to: settingsURL)
             AppLog.info("Plugin «\(plugin.key)» switched \(on ? "on" : "off")")
         } catch {
             lastError = error.localizedDescription
@@ -297,7 +298,7 @@ final class ClaudeConfigStore {
             case let .project(path):
                 let url = URL(fileURLWithPath: path + "/.claude/settings.local.json")
                 try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try writeJSON(MCPConfig.settingsLocal(readJSON(url) ?? [:], disabling: server.name, !on), to: url)
+                try writeJSON(MCPConfig.settingsLocal(try Self.editable(url), disabling: server.name, !on), to: url)
             case .settings:
                 try toggleInSettings(server, on)
             case .user, .local:
@@ -312,7 +313,7 @@ final class ClaudeConfigStore {
 
     /// `~/.claude/settings.json`: the entry moves to the stash and back (a backup of the file first).
     private func toggleInSettings(_ server: MCPServer, _ on: Bool) throws {
-        var json = readJSON(settingsURL) ?? [:]
+        var json = try Self.editable(settingsURL)
         var servers = json["mcpServers"] as? [String: Any] ?? [:]
         var stash = MCPStash.load()
         if on {
@@ -371,6 +372,15 @@ final class ClaudeConfigStore {
     }
 
     // MARK: - Files
+
+    /// A settings file about to be changed and written back: no file or an empty one is an empty object, but a file
+    /// that is there and can't be read as a JSON object throws — written back, it would lose everything else in it.
+    nonisolated static func editable(_ url: URL) throws -> [String: Any] {
+        let shown = (url.path as NSString).abbreviatingWithTildeInPath
+        guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
+        do { _ = try Data(contentsOf: url) } catch { throw HookInstallError.unreadableSettings(shown, error.localizedDescription) }
+        return try HookJSONFile(url: url, shownAs: shown).read() ?? [:]
+    }
 
     private func readJSON(_ url: URL) -> [String: Any]? {
         (try? Data(contentsOf: url)).flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }

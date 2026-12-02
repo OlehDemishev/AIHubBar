@@ -28,7 +28,7 @@ enum HubMCP {
         var support: URL = SessionFiles.supportDirectory
         var now: Date = .now
         /// The other computers from AI Hub Bar's settings, and how they are reached; the tests put stand-ins here.
-        var machines: @Sendable () -> [RemoteMachine] = { UserDefaults.standard.decoded([RemoteMachine].self, forKey: "remoteMachines") ?? [] }
+        var machines: @Sendable () -> [RemoteMachine] = { RemoteMachine.saved(in: .standard, forKey: "remoteMachines") }
         var look: @Sendable (RemoteMachine) async -> RemoteSnapshot? = { await RemoteMachines.snapshot(of: $0) }
         var send: @Sendable (RemoteMachine, String, String) async -> (id: String, failure: String?) = {
             await RemoteMachines.sendRun(on: $0, folder: $1, task: $2)

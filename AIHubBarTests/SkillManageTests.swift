@@ -292,4 +292,22 @@ struct SkillManageTests {
         let long = [String](repeating: "x", count: 3000)
         #expect(SkillCatalog.lineDiff(long, long) == nil, "too long to compare line by line")
     }
+
+    @Test func theJournalPutsBackOnlyIntoASkillsFolderAndOnlyFromTheBackups() throws {
+        let world = try World()
+        let done = try world.put("counter", .claude)
+        let removed = try world.catalog.remove(done.installPath, world.place(Self.later))
+        let outside = world.home.appending(path: "Documents/counter").path
+        _ = try world.catalog.db.run("UPDATE install_log SET install_path = ?2 WHERE id = ?1", .int(Int64(removed.journalID)), .text(outside))
+        #expect(code { try world.catalog.restore(removed.journalID, world.place(Self.later)) } == "not-yours")
+        #expect(!FileManager.default.fileExists(atPath: outside))
+
+        let elsewhere = world.home.appending(path: "Documents/other")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        _ = try world.catalog.db.run("UPDATE install_log SET install_path = ?2, backup_path = ?3 WHERE id = ?1",
+                                 .int(Int64(removed.journalID)), .text(done.installPath), .text(elsewhere.path))
+        #expect(code { try world.catalog.restore(removed.journalID, world.place(Self.later)) } == "not-yours")
+        #expect(FileManager.default.fileExists(atPath: elsewhere.path), "a folder outside the backups is not moved")
+        #expect(!world.exists(".claude/skills/counter"))
+    }
 }

@@ -133,12 +133,12 @@ final class SkillCatalog {
 
     init(path: String) throws {
         db = try SQLiteDB(path: path)
-        let version = db.userVersion
+        let version = try db.userVersion
         guard version <= Self.migrations.count else { throw SQLiteDB.Failure(message: "the catalog was written by a newer version (layout \(version))") }
         for (step, sql) in Self.migrations.enumerated().dropFirst(version) {
             try db.transaction {
                 try db.execute(sql)
-                db.userVersion = step + 1
+                try db.setUserVersion(step + 1)
             }
         }
         try fillCapabilities()
