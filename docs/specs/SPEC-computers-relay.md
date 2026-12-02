@@ -1,7 +1,7 @@
 # SPEC: other computers through the relay
 
-Asked by Oleh on 2026-12-02 («надо доработать вопрос с облачным SSH» → «Через наш relay»). **A draft to agree before
-code.** Today another computer is seen only over SSH, which works only where that computer can be reached directly —
+Asked by Oleh on 2026-12-02 («надо доработать вопрос с облачным SSH» → «Через наш relay»); **agreed the same day** with
+the three decisions at the end («Да, все три»). Today another computer is seen only over SSH, which works only where that computer can be reached directly —
 in practice the same network. This spec lets one AI Hub Bar see and steer another from any network, through the
 phone's protocol and relay (SPEC-1.0.md «One protocol, one relay»), instead of SSH.
 
@@ -39,7 +39,7 @@ direction 1. Roles are per pairing: the Mac mini can be the hub of the Air's pai
 The relay already counts a device's role per pairing, so a Mac keeps its one device id there.
 
 **Both ways**: seeing each other is two pairings, one each way. Linking offers the other way in the same step
-(decision 2 below), so the person links once.
+(decision 2), so the person links once.
 
 ## Linking
 
@@ -48,7 +48,7 @@ In the «Компьютеры» window and in Settings → «Сессии на �
 
 1. **A computer already added over SSH**: one button on its card, «Связать через интернет». The controller asks the
    helper there over SSH for a fresh pairing code from that computer's AI Hub Bar and pairs with it — no code to carry
-   and, if decision 1 is yes, no six digits to compare: the SSH key already proves both computers are the person's.
+   and no six digits to compare (decision 1): the SSH key already proves both computers are the person's.
 2. **Any other computer**: on that computer «Привязать компьютер» shows the code as the phone's QR code plus
    «Скопировать ссылку» (`aihubbar://pair?…`; between one person's Macs Universal Clipboard carries it). On this one
    «Связать через интернет…» takes the link (read from the clipboard when it holds one, else pasted), both show the
@@ -88,7 +88,7 @@ Unlinking from either side, as a phone: «Отвязать» on the card; the ot
   bundle. The project must already be on that computer or on GitHub (the hub clones it, as today); configuration
   files are sent only over SSH. «Забрать ветку» through the link fetches the branch from GitHub after the hub pushed
   it; a project without a remote shows «забрать можно, когда компьютер в одной сети».
-- Who may start a task there with no click on that computer is decision 3.
+- Who may start a task there with no click on that computer follows decision 3.
 
 ## Later — stage 3
 
@@ -107,15 +107,16 @@ Unlinking from either side, as a phone: «Отвязать» on the card; the ot
 ## Order and checks
 
 The wire PR first (`AIHubBar-mobile`), then stage 1 on the Mac: linking ways 2 and 3, the controller's frames and
-replay window against the shared vectors (`MobileProtocolTests`), the section in the panel; way 1 after decision 1.
+replay window against the shared vectors (`MobileProtocolTests`), the section in the panel; then way 1.
 Each stage checked live with the Mac mini and the Air: on the same network, then the Air on the iPhone's hotspot (a
 real other network through the relay). Stage 2 after stage 1 is merged; stage 3 after both.
 
-## Decisions for Oleh
+## Decisions (Oleh, 2026-12-02: «Да, все три»)
 
-1. **An SSH-added computer linked in one click**, without the six digits and the press there? Suggested: yes — SSH
-   with AI Hub Bar's key already runs tasks there, the link gives no more.
-2. **Both ways in one step**: linking the Air from the Mac mini also lets the Air see the Mac mini? Suggested: yes,
-   asked as a tick «и наоборот», on by default.
-3. **A task from a linked computer** with no click on the computer that runs it — the same question as the phone's and
-   MCP's in the security pass (docs/SECURITY-AUDIT.md «Left»); suggested: the same answer for all three.
+1. **An SSH-added computer is linked in one click**, without the six digits and the press there: SSH with AI Hub
+   Bar's key already runs tasks there, the link gives no more.
+2. **Both ways in one step**: linking the Air from the Mac mini also lets the Air see the Mac mini — a
+   tick «и наоборот», on by default.
+3. **A task from a linked computer** with no click on the computer that runs it follows the same rule as a task from
+   the phone and from MCP `run_task`. That rule itself is still open (docs/SECURITY-AUDIT.md «Left», (1) and (2)):
+   whatever is decided there applies here too.
