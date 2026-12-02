@@ -95,7 +95,7 @@ After that the app updates itself (Settings → General → Updates). The first 
 
 ## Code signing policy
 
-Windows builds are signed through SignPath: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). What is signed, who approves it and what the installer changes: [CODE_SIGNING.md](CODE_SIGNING.md). (The application is being prepared; until then Windows builds are unsigned.)
+Windows builds are signed through SignPath: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). What is signed, who approves it and what the installer changes: [CODE_SIGNING.md](CODE_SIGNING.md). (Applied for on 2026-12-02; until it is granted, Windows builds are unsigned.)
 
 ## Build from source
 
