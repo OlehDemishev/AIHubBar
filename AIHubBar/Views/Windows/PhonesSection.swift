@@ -69,24 +69,32 @@ struct PhonePairingSheet: View {
     var forComputer = false
     /// Inside «Добавить устройство»: that sheet has the title and the edges.
     var embedded = false
+    /// The window that opens by itself when a device of the person's account asked to be linked: no code is made
+    /// here, the request is already waiting.
+    var passive = false
 
     var body: some View {
         VStack(spacing: 16) {
-            if !embedded {
+            if !embedded, !passive {
                 Text(forComputer ? String(localized: "Привязать компьютер") : String(localized: "Привязать телефон"))
                     .scaledFont(.title2, weight: .semibold)
             }
             content
-                .frame(maxWidth: .infinity, minHeight: 300)
+                .frame(maxWidth: .infinity, minHeight: passive ? 200 : 300)
         }
         .padding(embedded ? 0 : 24)
         .frame(width: embedded ? nil : 440)
-        .onAppear { phones.pairPhone() }
+        .onAppear { if !passive { phones.pairPhone() } }
         .onDisappear { phones.cancel() }
     }
 
     @ViewBuilder private var content: some View {
         switch phones.step {
+        case .idle where passive, .starting where passive, .showing where passive, .expired where passive:
+            VStack(spacing: 12) {
+                Text("Запросов на привязку нет.").foregroundStyle(Design.Base.secondary.color)
+                Button("Закрыть") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
         case .idle, .starting:
             VStack(spacing: 12) {
                 ProgressView()
@@ -157,7 +165,7 @@ struct PhonePairingSheet: View {
                 Image(systemName: "exclamationmark.triangle.fill").scaledFont(size: 36).foregroundStyle(.attention)
                 Text(verbatim: text).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Ещё раз") { phones.pairPhone() }
+                    if !passive { Button("Ещё раз") { phones.pairPhone() } }
                     Spacer()
                     closeButton
                 }

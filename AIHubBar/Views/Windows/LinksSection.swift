@@ -78,8 +78,11 @@ enum LinkText {
 /// then the six digits to compare there, where «Привязать» is pressed.
 struct LinkSheet: View {
     @Environment(MobileLinks.self) private var links
+    @Environment(MobileAccount.self) private var account
     @Environment(\.dismiss) private var dismiss
     @State private var code = ""
+    /// A computer of the person's account: asked for its code through the account as the sheet opens.
+    var knocking: Mobile.AccountDevice?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -89,7 +92,11 @@ struct LinkSheet: View {
         .padding(24)
         .frame(width: 460)
         .onAppear {
-            if let copied = MobileLinks.codeOnClipboard(NSPasteboard.general.string(forType: .string)) { code = copied }
+            if let knocking {
+                links.link(knocking: knocking, account: account)
+            } else if let copied = MobileLinks.codeOnClipboard(NSPasteboard.general.string(forType: .string)) {
+                code = copied
+            }
         }
         .onDisappear { links.cancel() }
     }

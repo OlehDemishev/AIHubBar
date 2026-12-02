@@ -2,6 +2,22 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-02 — Sign in with Apple on the Mac is the native sheet
+
+Oleh chose the system sheet (Touch ID) over a browser window for «Войти с Apple» on the Mac. It needs the
+`com.apple.developer.applesignin` entitlement, which macOS honours only with a provisioning profile inside the app —
+and the release was signed with a Developer ID certificate and no profile. So:
+
+- The profile is a file among the release keys (`developer-id.provisionprofile`, docs/RELEASE.md), not part of the
+  repository. `scripts/release-tools/sign-app.sh` embeds it and adds the entitlement only when the file is there and
+  fits; it checks the app id, the capability, the certificate and the expiry, and starts the signed app once. A wrong
+  profile stops the release: an app whose profile does not cover its signature does not start at all.
+- A Debug build (another bundle id, no profile) has no entitlement. The app asks its own signature
+  (`AccountSignIn.appleAvailable`) and says «в установленной версии» instead of failing.
+- Google goes through `ASWebAuthenticationSession` with the iOS-type OAuth client and PKCE; the client id is public by
+  design and is in the code. Both providers get the nonce `sha256("aihubbar:signin:" + relay device id)`.
+- The account is kept as an id in defaults; the device's relay token (Keychain) is what signs every call.
+
 ## 2026-12-02 — The ClaudePult names go before 1.0
 
 Oleh, asked whether the internal «ClaudePult» names go before 1.0: «Да, до 1.0». They carry Anthropic's «Claude» mark and people see them. On 2026-12-02 «claudepult» was in 357 files (1470 places): the Mac app 135 files, `desktop/` 126, docs 31.

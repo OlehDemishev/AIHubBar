@@ -1,0 +1,128 @@
+import Foundation
+import Testing
+@testable import AIHubBar
+
+/// The account's wire on the Mac (protocol README «Accounts»): the nonce asked of Apple and Google, what the relay's
+/// answers are read as, the knock's sealed code, and Google's requests.
+struct MobileAccountTests {
+    private func bytes(_ text: String) -> [UInt8] { Mobile.utf8(text) }
+
+    /// The relay computes the same: `sha256("aihubbar:signin:" + device)` in lower-case hex (`relay/src/oidc.ts`).
+    @Test func nonceNamesTheDevice() {
+        let nonce = Mobile.signInNonce(device: "0123456789abcdef")
+        // Both from `printf … | shasum -a 256`.
+        #expect(nonce == "6ebb3c85f3c3bb9b45e073a71ab05800a6dea77ec08151e4b82b39c71b556c76")
+        #expect(Mobile.signInNonce(device: "") == "84eddeb0713de457c139e0981ca515e61e7db660dad18a80bc6c86ee57065f59")
+        #expect(nonce != Mobile.signInNonce(device: "0123456789abcdee"))
+    }
+
+    @Test func signInAnswer() {
+        let good = Mobile.parseSignIn(bytes(#"{"account":"abcdefghijklmnopqrstuv","email":"a@b.c"}"#))
+        #expect(good?.account == "abcdefghijklmnopqrstuv")
+        #expect(good?.email == "a@b.c")
+        #expect(Mobile.parseSignIn(bytes(#"{"account":"abcdefghijklmnopqrstuv","email":null}"#))?.email == nil)
+        #expect(Mobile.parseSignIn(bytes(#"{"account":"short"}"#)) == nil)
+        #expect(Mobile.parseSignIn(bytes(#"{"account":"abcdefghijklmnopqrstu/"}"#)) == nil)
+    }
+
+    @Test func accountView() throws {
+        let body = #"""
+        {"account":"abcdefghijklmnopqrstuv","sign_ins":[{"provider":"apple","email":"a@b.c"},{"provider":"google","email":null}],
+         "devices":[{"device":"0123456789abcdef","platform":"macos","name":"Mac mini","added":1764420000000,"seen":1764423600000,"self":true},
+                    {"device":"fedcba9876543210","platform":"ios","name":"iPad","added":1764420000000,"seen":1764420000000,"self":false},
+                    {"device":"NOT-A-DEVICE","platform":"ios","name":"x","added":1,"seen":1,"self":false}]}
+        """#
+        let view = try #require(Mobile.parseAccount(bytes(body)))
+        #expect(view.signIns == [Mobile.AccountSignIn(provider: "apple", email: "a@b.c"),
+                                 Mobile.AccountSignIn(provider: "google", email: nil)])
+        #expect(view.devices.map(\.name) == ["Mac mini", "iPad"])
+        #expect(view.devices[0].isSelf && view.devices[0].isComputer)
+        #expect(!view.devices[1].isSelf && !view.devices[1].isComputer)
+        #expect(view.devices[0].seen == Date(timeIntervalSince1970: 1_764_423_600))
+        #expect(Mobile.parseAccount(bytes(#"{"sign_ins":[]}"#)) == nil)
+    }
+
+    @Test func deviceName() {
+        #expect(Mobile.accountName("Mac mini — Олег") == "Mac mini — Олег")
+        #expect(Mobile.accountName(" two\nlines ") == "two lines")
+        #expect(Mobile.accountName("") == "Mac")
+        #expect(Mobile.accountName(String(repeating: "я", count: 100)).utf8.count <= 128)
+    }
+
+    @Test func notices() {
+        #expect(Mobile.accountNotice(bytes(#"{"account":"knock","id":"00112233445566778899aabbccddeeff"}"#)) == "knock")
+        #expect(Mobile.accountNotice(bytes(#"{"account":"devices"}"#)) == "devices")
+        #expect(Mobile.accountNotice(bytes(#"{"relay":"presence"}"#)) == nil)
+        #expect(Mobile.accountNotice(bytes("not json")) == nil)
+    }
+
+    /// The knocked computer's code reaches the knocker alone: sealed to its fresh key, opened with it, refused for
+    /// any other key and for anything that is not a pairing code.
+    @Test func knockAnswerIsSealedToTheKnocker() throws {
+        let hub = Mobile.KeyPair.generate()
+        let code = try Mobile.OpenCode.make(
+            hubID: "fedcba9876543210", hub: hub, name: "Mac mini", relay: "https://relay.example", lan: [], now: 1_764_420_000)
+        let knocker = Libsodium.kxKeyPair(), other = Libsodium.kxKeyPair()
+
+        let knocks = Mobile.parseKnocks(bytes(#"""
+        {"knocks":[{"id":"00112233445566778899aabbccddeeff","from":"0123456789abcdef","name":"iPad","platform":"ios",
+                    "key":"\#(Libsodium.base64URL(knocker.publicKey))","at":1764420000000},
+                   {"id":"bad","from":"0123456789abcdef","name":"x","platform":"ios","key":"AAAA","at":1}]}
+        """#))
+        #expect(knocks.count == 1)
+        let knock = try #require(knocks.first)
+        #expect(knock.name == "iPad" && knock.key == knocker.publicKey)
+
+        let sealed = try #require(Mobile.sealKnockAnswer(url: code.url, key: knock.key))
+        #expect(sealed.utf8.count >= 64 && sealed.utf8.count <= 2048) // the relay's `KNOCK_SEALED`
+        #expect(Mobile.openKnockAnswer(sealed: sealed, publicKey: knocker.publicKey, secretKey: knocker.secretKey) == code.url)
+        #expect(Mobile.openKnockAnswer(sealed: sealed, publicKey: other.publicKey, secretKey: other.secretKey) == nil)
+
+        let notACode = try #require(Mobile.sealKnockAnswer(url: "https://example.com/", key: knocker.publicKey))
+        #expect(Mobile.openKnockAnswer(sealed: notACode, publicKey: knocker.publicKey, secretKey: knocker.secretKey) == nil)
+    }
+
+    // MARK: Google
+
+    /// RFC 7636, appendix B.
+    @Test func pkceChallenge() {
+        #expect(GoogleFlow.challenge(verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+            == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+    }
+
+    @Test func googleAuthorizationRequest() throws {
+        let url = try #require(GoogleFlow.authorizationURL(nonce: "n0nce", state: "st4te", challenge: "ch4llenge"))
+        #expect(url.host == "accounts.google.com")
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        func one(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        #expect(one("client_id") == GoogleFlow.clientID)
+        #expect(one("redirect_uri") == GoogleFlow.scheme + ":/oauth2redirect")
+        #expect(one("response_type") == "code")
+        #expect(one("scope") == "openid email")
+        #expect(one("code_challenge_method") == "S256")
+        #expect(one("nonce") == "n0nce" && one("state") == "st4te" && one("code_challenge") == "ch4llenge")
+        // The scheme is the client id backwards, as Google gives it to an installed app.
+        #expect(GoogleFlow.scheme.split(separator: ".").reversed().joined(separator: ".") == GoogleFlow.clientID)
+    }
+
+    @Test func googleCallback() throws {
+        func callback(_ query: String) throws -> URL { try #require(URL(string: GoogleFlow.scheme + ":/oauth2redirect?" + query)) }
+        #expect(GoogleFlow.code(from: try callback("state=st4te&code=4/abc"), state: "st4te") == "4/abc")
+        #expect(GoogleFlow.code(from: try callback("state=other&code=4/abc"), state: "st4te") == nil)
+        #expect(GoogleFlow.code(from: try callback("state=st4te&error=access_denied"), state: "st4te") == nil)
+        #expect(GoogleFlow.code(from: try #require(URL(string: "https://evil.example/?state=st4te&code=4/abc")), state: "st4te") == nil)
+    }
+
+    @Test func googleTokenRequest() throws {
+        let request = try #require(GoogleFlow.tokenRequest(code: "4/a+b", verifier: "v3rifier"))
+        #expect(request.url?.absoluteString == "https://oauth2.googleapis.com/token")
+        #expect(request.httpMethod == "POST")
+        let body = try #require(request.httpBody.flatMap { String(data: $0, encoding: .utf8) })
+        #expect(body.contains("grant_type=authorization_code"))
+        #expect(body.contains("code=4/a%2Bb"))
+        #expect(body.contains("code_verifier=v3rifier"))
+        #expect(!body.contains("client_secret"))
+        #expect(GoogleFlow.identityToken(Data(#"{"access_token":"a","id_token":"x.y.z"}"#.utf8)) == "x.y.z")
+        #expect(GoogleFlow.identityToken(Data(#"{"access_token":"a"}"#.utf8)) == nil)
+    }
+}

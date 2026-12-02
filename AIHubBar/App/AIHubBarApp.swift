@@ -123,6 +123,16 @@ struct AIHubBarApp: App {
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 820, height: 520)
 
+        Window("Привязать устройство", id: WindowID.pairRequest.rawValue) {
+            PhonePairingSheet(passive: true)
+                .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+        }
+        .handlesExternalEvents(matching: [])
+        .windowResizability(.contentSize)
+
         Window("Версии", id: WindowID.versions.rawValue) {
             VersionsWindow()
                 .appEnvironment(app)

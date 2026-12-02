@@ -98,7 +98,9 @@ struct SettingsView: View {
     /// The sidebar without a search: the app's areas, then «Сервисы AI» one by one. The modules' pages and
     /// «Строка меню» open from «Что показывать».
     private var sidebar: [SettingsPane] {
-        var rows: [SettingsPane] = [.general, .show, .appearance]
+        var rows: [SettingsPane] = [.general]
+        if MobileFeature.isOn { rows.append(.account) }
+        rows += [.show, .appearance]
         if isAvailable(.notch) { rows.append(.module(.notch)) }
         return rows + [.modes, .shortcuts]
     }
@@ -122,6 +124,7 @@ struct SettingsView: View {
         case .appearance: AppearanceSettings()
         case .menuBar: MenuBarSettings()
         case .shortcuts: ShortcutsSettings()
+        case .account: AccountSettings()
         case let .module(kind): ModulePage(kind: kind).id(kind)
         case let .service(service): ServicePage(service: service).id(service)
         }

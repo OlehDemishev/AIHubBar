@@ -18,6 +18,8 @@ enum WindowID: String, CaseIterable, Sendable {
     case versions
     case economics
     case computers
+    /// «Привязать?» for a device of the person's account that knocked (`MobileAccount`).
+    case pairRequest = "pair-request"
     /// The 1.0 main window («Пульт», `MainWindow`).
     case main
     #if DEBUG

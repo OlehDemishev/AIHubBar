@@ -51,6 +51,10 @@ final class MobilePhones {
     @ObservationIgnored private let store: Mobile.PairingStore
     @ObservationIgnored private var info: Mobile.HubInfo
     @ObservationIgnored private var ticker: Task<Void, Never>?
+    /// The open code was made for a knock (`codeForKnock`): no sheet shows it.
+    @ObservationIgnored private var forKnock = false
+    /// Opens the «Привязать?» window when a knock's request arrives; set by the app.
+    @ObservationIgnored var onKnockRequest: (() -> Void)?
     /// The app's data for the phones; set by the app once its stores exist.
     @ObservationIgnored var appState: MobileAppState?
 
@@ -78,6 +82,7 @@ final class MobilePhones {
     // MARK: Pairing
 
     func pairPhone() {
+        forKnock = false
         step = .starting
         Task {
             do {
@@ -103,6 +108,7 @@ final class MobilePhones {
     /// The sheet closed: the code goes, and the server too if no phone is paired.
     func cancel() {
         expiry?.cancel()
+        forKnock = false
         step = .idle
         guard let hub else { return }
         Task {
@@ -121,9 +127,34 @@ final class MobilePhones {
 
     /// This Mac's sign-in on the relay for its links to other computers (`MobileLinks`): the same device as the hub's;
     /// nil without a relay or when the relay doesn't answer.
-    func relayAuthForLinks() async -> Mobile.RelayAuth? {
+    func relayAuthForLinks(replacing stale: Mobile.RelayAuth? = nil) async -> Mobile.RelayAuth? {
         guard usesRelay, let identity = try? await Mobile.IdentityStore.load() else { return nil }
+        if let stale { return await madeRelay(identity).authForLinks(replacing: stale) }
         return await madeRelay(identity).authForLinks()
+    }
+
+    // MARK: A knock through the account
+
+    /// A device of the person's account asked to be linked (README «Accounts»): an ordinary one-use code, made with
+    /// no window. The request that follows opens «Привязать?» by itself (`onKnockRequest`); nothing is paired without
+    /// that press. Nil while a code of the person's own is on screen: the knock waits.
+    func codeForKnock() async -> String? {
+        switch step {
+        case .starting, .showing, .waiting: return nil
+        case .idle, .expired, .conflict, .paired, .failed: break
+        }
+        do {
+            let hub = try await running()
+            await relay?.ensureDevice()
+            let url = try await hub.newCode(lan: Mobile.lanAddresses(port: port))
+            forKnock = true
+            show(url)
+            await relay?.watchRendezvous()
+            return url
+        } catch {
+            AppLog.error("Mobile: no code for a knock: \(Self.describe(error))")
+            return nil
+        }
     }
 
     // MARK: The hub and the server
@@ -194,7 +225,8 @@ final class MobilePhones {
         expiry = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Mobile.codeLifetime))
             guard !Task.isCancelled, let self, case .showing = self.step else { return }
-            self.step = .expired
+            // A knock's code nobody used: no window is showing it, so the server goes too.
+            if self.forKnock { self.cancel() } else { self.step = .expired }
         }
     }
 
@@ -203,6 +235,7 @@ final class MobilePhones {
         case .pending(let request?):
             expiry?.cancel()
             step = .waiting(request)
+            if forKnock { onKnockRequest?() }
         case .pending(nil):
             if case .waiting = step { step = .idle }
         case .conflict:

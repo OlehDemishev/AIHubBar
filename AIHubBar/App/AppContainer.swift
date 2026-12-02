@@ -61,6 +61,7 @@ final class AppContainer {
     let phones: MobilePhones
     /// The computers this one sees through the relay (SPEC-computers-relay).
     let links: MobileLinks
+    let account: MobileAccount
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -121,6 +122,7 @@ final class AppContainer {
         let phones = MobilePhones()
         self.phones = phones
         links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
+        account = MobileAccount(phones: phones)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
         newComputerHint.schedule()
@@ -357,6 +359,8 @@ final class AppContainer {
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
                 phones.start()
                 links.start()
+                phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
+                account.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
@@ -537,6 +541,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.sessionChanges)
             .environment(app.phones)
             .environment(app.links)
+            .environment(app.account)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)
