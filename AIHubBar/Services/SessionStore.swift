@@ -34,6 +34,12 @@ final class SessionStore {
     private var remoteRequests: [ApprovalRequest] = []
     /// Set by the app: sends an answer to the computer that asked.
     var decideRemotely: (_ machineID: String, _ requestID: String, _ allow: Bool) -> Void = { _, _, _ in }
+    /// Sessions and requests of the computers linked through the relay (`MobileLinks`), under `SessionMachine` ids
+    /// that start with `Mobile.linkMachinePrefix`.
+    private var linkedEntries: [RemoteSnapshot.Entry] = []
+    private var linkedRequests: [ApprovalRequest] = []
+    /// Set by the app: sends an answer to the linked computer that asked.
+    var decideLinked: (_ machineID: String, _ requestID: String, _ allow: Bool) -> Void = { _, _, _ in }
 
     private let directory: URL
     private let approvalsDirectory: URL
@@ -88,8 +94,9 @@ final class SessionStore {
             // Read after the wait: a snapshot that came meanwhile is not lost to an older one.
             // A session of this Mac is asked for by this Mac only, whatever another computer reports.
             let here = Set(loaded.map(\.id))
-            apply(Self.merged(local: loaded, remote: remoteEntries, now: .now),
-                  requests: ApprovalFiles.bySession(requests + remoteRequests.filter { !here.contains($0.sessionID) }))
+            let others = remoteRequests + linkedRequests
+            apply(Self.merged(local: loaded, remote: remoteEntries + linkedEntries, now: .now),
+                  requests: ApprovalFiles.bySession(requests + others.filter { !here.contains($0.sessionID) }))
         }
     }
 
@@ -98,6 +105,14 @@ final class SessionStore {
         guard entries != remoteEntries || requests != remoteRequests else { return }
         remoteEntries = entries
         remoteRequests = requests
+        reload()
+    }
+
+    /// What the linked computers show now (`MobileLinks`).
+    func setLinked(entries: [RemoteSnapshot.Entry], requests: [ApprovalRequest]) {
+        guard entries != linkedEntries || requests != linkedRequests else { return }
+        linkedEntries = entries
+        linkedRequests = requests
         reload()
     }
 
@@ -145,7 +160,9 @@ final class SessionStore {
             return
         }
         let asked = approvals.values.first { $0.id == requestID }
-        if let machineID = asked?.machineID {
+        if let machineID = asked?.machineID, machineID.hasPrefix(Mobile.linkMachinePrefix) {
+            decideLinked(machineID, requestID, allow)
+        } else if let machineID = asked?.machineID {
             decideRemotely(machineID, requestID, allow)
         } else {
             guard ApprovalFiles.decide(requestID, allow: allow, in: approvalsDirectory) else { return }
@@ -448,6 +465,11 @@ enum SessionActions {
     }
 
     private static func openRemotely(_ session: Session, on machine: SessionMachine, run command: String?) {
+        // A computer seen through the relay has no ssh address here: its sessions are only looked at.
+        guard !machine.host.isEmpty, !machine.id.hasPrefix(Mobile.linkMachinePrefix) else {
+            AppLog.info("Open remote session \(session.id): \(machine.name) is linked through the relay, no ssh")
+            return
+        }
         let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: session.cwd, run: command)
         Task {
             do {
