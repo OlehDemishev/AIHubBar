@@ -485,7 +485,7 @@ final class MobileAppState: Mobile.HubHandler {
             }) else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
             }
-            sessions.decide(requestID: id, allow: allow)
+            ActionJournal.$origin.withValue(.phone(from)) { sessions.decide(requestID: id, allow: allow) }
             journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .taskStart(task):
@@ -493,10 +493,10 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, await startRemotely(task, from: from))
         case let .runStop(id):
             if let run = runs.run(id: id), run.state == .running {
-                runs.stop(id)
+                ActionJournal.$origin.withValue(.phone(from)) { runs.stop(id) }
                 journal(Mobile.Journal.runStopped(id, project: run.project, from: from))
             } else if let found = worker(running: id), found.run.state == .running {
-                remote.stopRun(id, machineID: found.machine.id)
+                ActionJournal.$origin.withValue(.phone(from)) { remote.stopRun(id, machineID: found.machine.id) }
                 journal(Mobile.Journal.runStopped(id, project: found.run.project, computer: found.machine.title, from: from))
             } else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
@@ -504,7 +504,7 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, Mobile.reply(ok: true))
         case .runStopAll:
             // As «Остановить все» in the panel: this Mac's runs.
-            let count = runs.stopAll()
+            let count = ActionJournal.$origin.withValue(.phone(from)) { runs.stopAll() }
             journal(Mobile.Journal.runsStopped(count, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .runLog(id, after):
@@ -551,14 +551,16 @@ final class MobileAppState: Mobile.HubHandler {
         default: return Mobile.reply(ok: false, error: "not_allowed")
         }
         let asked = Date()
-        if task.whenLimit == "force", launcher.pendingLimit[project.path] != nil {
-            launcher.launchDespiteLimit(in: project)
-        } else if task.whenLimit == "after_reset", launcher.pendingLimit[project.path] != nil {
-            launcher.launchAfterReset(in: project)
-        } else if task.worktree == "yes", launcher.pendingConfirmation[project.path] != nil {
-            launcher.confirmPending(in: project)
-        } else {
-            launcher.launch(.customTask(task.text), in: project, mode: .background, codexPath: codexPath)
+        ActionJournal.$origin.withValue(.phone(from)) {
+            if task.whenLimit == "force", launcher.pendingLimit[project.path] != nil {
+                launcher.launchDespiteLimit(in: project)
+            } else if task.whenLimit == "after_reset", launcher.pendingLimit[project.path] != nil {
+                launcher.launchAfterReset(in: project)
+            } else if task.worktree == "yes", launcher.pendingConfirmation[project.path] != nil {
+                launcher.confirmPending(in: project)
+            } else {
+                launcher.launch(.customTask(task.text), in: project, mode: .background, codexPath: codexPath)
+            }
         }
         for _ in 0..<120 where launcher.working.contains(project.path) {
             try? await Task.sleep(for: .milliseconds(500))
@@ -590,7 +592,7 @@ final class MobileAppState: Mobile.HubHandler {
         else { return Mobile.reply(ok: false, error: "not_found") }
         guard task.agent == .claude else { return Mobile.reply(ok: false, error: "not_allowed") }
         guard remote.links[machine.id] == .connected else { return Mobile.reply(ok: false, error: "busy") }
-        let sent = await RemoteMachines.sendRun(on: machine, folder: project.path, task: task.text)
+        let sent = await ActionJournal.$origin.withValue(.phone(from)) { await RemoteMachines.sendRun(on: machine, folder: project.path, task: task.text) }
         if let failure = sent.failure {
             AppLog.error("Mobile: task on \(machine.host) did not start: \(failure)")
             journal(Mobile.Journal.task(.failed, project: project.name, computer: machine.title, from: from))

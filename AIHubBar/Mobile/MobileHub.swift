@@ -248,6 +248,7 @@ actor MobileHub {
             request: request.hash, reverse: request.reverse.map { _ in false }, at: now())
         send(accept, to: record.pairing, on: [line])
         journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
+        ActionJournal.record(.phonePaired, title: request.name, detail: request.platform.rawValue)
         events(.paired(record))
     }
 
@@ -344,6 +345,7 @@ actor MobileHub {
         }
         if let side {
             journal(name.map { Mobile.Journal.unpaired($0, by: side) } ?? "Mobile: unpaired \(pairing.prefix(8))")
+            ActionJournal.record(.phoneUnpaired, title: name ?? String(pairing.prefix(8)), origin: side == .mac ? .mac : .phone(name ?? ""))
             events(.unpaired(pairing))
         } else {
             journal(Mobile.Journal.pairingDropped(name ?? String(pairing.prefix(8))))

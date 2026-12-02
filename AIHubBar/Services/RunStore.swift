@@ -105,6 +105,8 @@ final class RunStore {
         save(run)
         runs.insert(run, at: 0)
         AppLog.info("Background run \(id) (\(run.agent ?? "claude")) started: «\(title)» in \(folder), profile \(profile.rawValue), limit \(run.timeLimitMinutes) min")
+        ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(id)] + [reviewOf, pair].compactMap { $0.map(ActionJournal.sessionKey) },
+                             project: project, title: run.task, detail: reviewOf == nil ? run.agentTitle : "\(run.agentTitle): \(title)")
         return run
     }
 
@@ -116,6 +118,8 @@ final class RunStore {
         guard isOurs(run, pid: pid) else { finish(id: id); return }
         stopReasons[id] = reason
         AppLog.info("Background run \(id): stopping (\(reason.rawValue))")
+        ActionJournal.record(.taskStopAsked, keys: [ActionJournal.sessionKey(id)], project: run.project, title: run.task,
+                             result: reason == .timedOut ? .timedOut : nil, origin: reason == .stopped ? nil : .app)
         kill(pid, SIGTERM)
         // A stopped process only gets the signal once it runs again.
         if run.pausedAt != nil { kill(pid, SIGCONT) }
@@ -241,6 +245,8 @@ final class RunStore {
             run.summary = [run.summary, String(localized: "Файл результата не появился: \((file as NSString).lastPathComponent)")].compactMap { $0 }.joined(separator: "\n")
         }
         AppLog.info("Background run \(id) finished: \(run.state.rawValue)")
+        ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(id)], project: run.project, title: run.task,
+                             detail: run.pullRequestURL, result: ActionJournal.result(run.state), origin: .app)
         announce(&run)
         save(run)
         if let index = runs.firstIndex(where: { $0.id == id }) { runs[index] = run }

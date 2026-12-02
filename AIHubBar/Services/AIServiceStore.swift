@@ -46,6 +46,7 @@ enum APIKeyStore {
         let result = try await ProcessRunner.run("/usr/bin/security", ["-i"], input: Data(command.utf8), timeout: .seconds(60))
         guard result.exitCode == 0, !result.stderrText.contains("error") else { throw KeyError.failed(result.exitCode) }
         AppLog.info("Key saved for \(account)")
+        ActionJournal.record(.keyChanged, title: account, result: .on)
     }
 
     /// A key stored before 1.0 under «ClaudePult API key» is moved to the new service the first time it is read.
@@ -73,6 +74,7 @@ enum APIKeyStore {
         await remove(service: service, account: account)
         await remove(service: LegacyNames.keychainService, account: account)
         AppLog.info("Key deleted for \(account)")
+        ActionJournal.record(.keyChanged, title: account, result: .off)
     }
 
     private static func find(service: String, account: String) async -> String? {

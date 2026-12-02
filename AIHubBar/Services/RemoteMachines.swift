@@ -282,6 +282,8 @@ final class RemoteMachines {
             guard before == .running || (before == nil && recent) else { continue }
             announcedRuns = Array((announcedRuns + [key]).suffix(300))
             UserDefaults.standard.set(announcedRuns, forKey: "remoteRunsAnnounced")
+            ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(run.id)], project: run.project, computer: machine.title,
+                                 title: run.task.map(Session.taskTitle), result: ActionJournal.result(run.state), origin: .app)
             let message = RemoteRunMessage(run: run, computer: machine.name.isEmpty ? machine.host : machine.name)
             Notifier.post(id: "run-remote-\(run.id)", title: message.title, body: message.body)
             Telegram.notify(.backgroundResults, html: message.telegramHTML, settings: settings)
@@ -381,10 +383,19 @@ final class RemoteMachines {
         let arguments = machine.sshArguments(remote: SSHCommand.helper("run \(id) \(SSHCommand.quote(folder)) claude"))
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(60))
-            return (id, runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText))
+            let failure = runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+            journalSent(id, machine: machine, folder: folder, task: task, failure: failure)
+            return (id, failure)
         } catch {
+            journalSent(id, machine: machine, folder: folder, task: task, failure: error.localizedDescription)
             return (id, error.localizedDescription)
         }
+    }
+
+    /// «Журнал»: a task sent to another computer, or why it did not start there.
+    private nonisolated static func journalSent(_ id: String, machine: RemoteMachine, folder: String, task: String, failure: String?) {
+        ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(id)], project: (folder as NSString).lastPathComponent,
+                             computer: machine.title, title: Session.taskTitle(task), detail: failure, result: failure == nil ? nil : .failed)
     }
 
     /// One look at a computer (`snapshot`): its sessions, projects, agents and runs; nil when it doesn't answer.
@@ -741,6 +752,7 @@ final class RemoteMachines {
     func stopRun(_ runID: String, machineID: String) {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }
         let arguments = machine.sshArguments(remote: SSHCommand.helper("stop \(runID)"))
+        ActionJournal.record(.taskStopAsked, keys: [ActionJournal.sessionKey(runID)], computer: machine.title)
         Task {
             let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(20))
             if result?.exitCode != 0 {

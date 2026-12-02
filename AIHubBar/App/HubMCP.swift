@@ -315,12 +315,26 @@ enum HubMCP {
         // The agent may have taken this order from what it read: the person sees the task first (Settings → the check).
         // The names are read here: inside `wait` nothing may need the main actor, which waits for it.
         let shownComputer = name(machine), shownProject = project.name
-        switch wait({ await context.confirm(shownComputer, shownProject, task) }) {
-        case .go: break
-        case .cancelled: return ["error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."]
-        case let .refused(reason): return ["error": reason]
+        // «Журнал»: the agent's request, what the check said, and the task itself are one thread.
+        let thread = ActionJournal.agentKey(UUID().uuidString.lowercased())
+        let title = Session.taskTitle(task), check = AgentTaskCheck.saved()
+        ActionJournal.record(.agentAsked, keys: [thread], project: shownProject, computer: shownComputer, title: title,
+                             detail: FileManager.default.currentDirectoryPath, origin: .agent)
+        func decided(_ result: JournalEvent.Result, by origin: JournalEvent.Origin, _ detail: String? = nil) {
+            ActionJournal.record(.agentDecided, keys: [thread], project: shownProject, computer: shownComputer, title: title,
+                                 detail: detail, result: result, origin: origin)
         }
-        let sent = wait { await context.send(machine, project.path, task) }
+        switch wait({ await context.confirm(shownComputer, shownProject, task) }) {
+        case .go:
+            if check != .none { decided(check == .ask ? .allowed : .notCancelled, by: check == .ask ? .mac : .app) }
+        case .cancelled:
+            decided(.denied, by: .mac)
+            return ["error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."]
+        case let .refused(reason):
+            decided(.denied, by: .app, reason)
+            return ["error": reason]
+        }
+        let sent = wait { await ActionJournal.$thread.withValue([thread]) { await ActionJournal.$origin.withValue(.agent) { await context.send(machine, project.path, task) } } }
         if let failure = sent.failure { return ["error": "The task didn't start on «\(name(machine))»: \(failure)"] }
         return ["id": sent.id, "computer": name(machine), "project": project.name, "folder": project.path,
                 "next": "Follow it with task_status; the person also gets a notification on this Mac when it ends."]

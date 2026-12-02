@@ -43,7 +43,7 @@ extension TelegramBotController {
     func answer(_ requestID: String, allow: Bool, messageID: Int?) async {
         guard canAnswer, sessions.approvals.values.contains(where: { $0.id == requestID }) else { return }
         answeredHere[requestID] = allow
-        sessions.decide(requestID: requestID, allow: allow)
+        ActionJournal.$origin.withValue(.telegram) { sessions.decide(requestID: requestID, allow: allow) }
         AppLog.info("Permission \(allow ? "allowed" : "denied") from Telegram")
         // A press on 🤖 or «Подробнее»: that message shows the rest; the request's own message changes in `syncRequests`.
         if let messageID, !sentRequests.values.contains(where: { $0.message == messageID }) {

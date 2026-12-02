@@ -50,7 +50,7 @@ extension TelegramBotController {
         case let .stopRun(id):
             guard tasksAllowed else { return .failure(String(localized: "Задачи через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Задачи через общий бот».")) }
             if runs.run(id: id)?.state == .running {
-                runs.stop(id)
+                ActionJournal.$origin.withValue(.telegram) { runs.stop(id) }
                 note = String(localized: "Остановлено")
             }
         case let .log(id):
