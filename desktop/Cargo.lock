@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "claudepult-cli"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "chrono",
  "claudepult-core",
@@ -635,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "claudepult-core"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "base64 0.21.7",
  "blake2b_simd",
@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "claudepult-desktop"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "chrono",
  "claudepult-core",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "claudepult-hook"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "chrono",
  "claudepult-core",
@@ -4179,7 +4179,7 @@ checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
 name = "skill-catalog"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "chrono",
  "regex",
@@ -4194,7 +4194,7 @@ dependencies = [
 
 [[package]]
 name = "skill-scanner"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "regex",
  "serde",

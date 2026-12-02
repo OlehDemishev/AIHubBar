@@ -98087,6 +98087,386 @@
         }
       }
     },
+    "«Экономика AI…» в меню значка: цены моделей, стоимость и время задачи, ваши расходы за 30 дней.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«اقتصاديات الذكاء الاصطناعي…» في قائمة الأيقونة: أسعار النماذج، وتكلفة المهمة ووقتها، وإنفاقك خلال 30 يومًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„KI-Ökonomie …“ im Menü des Symbols: die Preise der Modelle, Kosten und Dauer einer Aufgabe, Ihre Ausgaben der letzten 30 Tage."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“AI Economics…” in the icon’s menu: the models’ prices, a task’s cost and time, your spend over 30 days."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Economía de la IA…» en el menú del icono: los precios de los modelos, el coste y el tiempo de una tarea, tu gasto de 30 días."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Économie de l’IA… » dans le menu de l’icône : les prix des modèles, le coût et la durée d’une tâche, vos dépenses sur 30 jours."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ekonomi AI…” di menu ikon: harga model, biaya dan waktu tugas, pengeluaran Anda selama 30 hari."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Economia dell’IA…» nel menu dell’icona: i prezzi dei modelli, il costo e il tempo di un’attività, la tua spesa in 30 giorni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンのメニューの「AIエコノミクス…」：モデルの価格、タスクのコストと時間、30日間の支出。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 메뉴의 “AI 경제성…”: 모델 가격, 작업의 비용과 시간, 30일간의 지출."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ekonomia AI…” w menu ikony: ceny modeli, koszt i czas zadania, Twoje wydatki z 30 dni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Economia da IA…” no menu do ícone: os preços dos modelos, o custo e o tempo de uma tarefa, seu gasto em 30 dias."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Економіка AI…» у меню значка: ціни моделей, вартість і час завдання, ваші витрати за 30 днів."
+          }
+        }
+      }
+    },
+    "«Остановить все» останавливает все фоновые задачи разом, а у законченной задачи видна её цена.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«إيقاف الكل» يوقف جميع المهام في الخلفية دفعة واحدة، والمهمة المنتهية تعرض تكلفتها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Alle stoppen“ hält alle Hintergrundaufgaben auf einmal an, und eine beendete Aufgabe zeigt ihre Kosten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Stop All” stops every background task at once, and a finished task shows what it cost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Detener todas» detiene todas las tareas en segundo plano a la vez, y una tarea terminada muestra su coste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Tout arrêter » arrête toutes les tâches en arrière-plan d’un coup, et une tâche terminée affiche son coût."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Hentikan semua” menghentikan semua tugas latar belakang sekaligus, dan tugas yang selesai menampilkan biayanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ferma tutte» ferma tutte le attività in background in una volta, e un’attività terminata mostra il suo costo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「すべて停止」はすべてのバックグラウンドタスクを一度に止め、終了したタスクにはコストが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“모두 중지”는 모든 백그라운드 작업을 한 번에 멈추고, 끝난 작업에는 비용이 표시됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Zatrzymaj wszystkie” zatrzymuje wszystkie zadania w tle naraz, a zakończone zadanie pokazuje swój koszt."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Parar todas” para todas as tarefas em segundo plano de uma vez, e uma tarefa terminada mostra o custo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Зупинити всі» зупиняє всі фонові завдання разом, а в завершеного завдання видно його вартість."
+          }
+        }
+      }
+    },
+    "Сессии на других компьютерах по SSH видны в панели, и «Разрешить» и «Отклонить» работают и для них.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسات على الحواسيب الأخرى عبر SSH تظهر في اللوحة، و«سماح» و«رفض» يعملان لها أيضًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen auf anderen Computern über SSH erscheinen im Panel, und „Erlauben“ und „Ablehnen“ funktionieren auch für sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions on other computers over SSH show in the panel, and “Allow” and “Deny” work for them too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones en otros ordenadores por SSH se ven en el panel, y «Permitir» y «Rechazar» también funcionan para ellas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions sur d’autres ordinateurs via SSH apparaissent dans le panneau, et « Autoriser » et « Refuser » fonctionnent aussi pour elles."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di komputer lain melalui SSH tampil di panel, dan “Izinkan” serta “Tolak” juga berfungsi untuknya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sessioni su altri computer via SSH compaiono nel pannello, e «Consenti» e «Rifiuta» funzionano anche per loro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH経由のほかのコンピュータのセッションがパネルに表示され、「許可」と「拒否」もそれらに使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH로 연결한 다른 컴퓨터의 세션이 패널에 표시되고, “허용”과 “거부”도 그 세션에 쓸 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje na innych komputerach przez SSH widać w panelu, a „Zezwól” i „Odrzuć” działają także dla nich."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sessões em outros computadores por SSH aparecem no painel, e “Permitir” e “Recusar” também funcionam para elas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії на інших комп’ютерах через SSH видно в панелі, а «Дозволити» й «Відхилити» працюють і для них."
+          }
+        }
+      }
+    },
+    "Фоновую задачу можно отправить на другой компьютер, а её ветку забрать сюда кнопкой «Забрать ветку».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن إرسال مهمة في الخلفية إلى حاسوب آخر، وجلب فرعها إلى هنا بزر «جلب الفرع»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Hintergrundaufgabe lässt sich an einen anderen Computer senden und ihr Branch mit „Branch holen“ hierher holen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A background task can be sent to another computer, and its branch brought here with “Fetch the branch”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarea en segundo plano se puede enviar a otro ordenador, y su rama se trae aquí con «Traer la rama»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche en arrière-plan peut être envoyée sur un autre ordinateur, et sa branche ramenée ici avec « Récupérer la branche »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang dapat dikirim ke komputer lain, dan branch-nya diambil ke sini dengan “Ambil branch”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’attività in background si può inviare a un altro computer, e il suo branch si porta qui con «Recupera il branch»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドタスクをほかのコンピュータに送り、そのブランチを「ブランチを取得」でここに取り込めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 작업을 다른 컴퓨터로 보내고, 그 브랜치를 “브랜치 가져오기”로 여기에 가져올 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie w tle można wysłać na inny komputer, a jego gałąź pobrać tutaj przyciskiem „Pobierz gałąź”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma tarefa em segundo plano pode ser enviada a outro computador, e o branch dela vem para cá com “Trazer o branch”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фонове завдання можна надіслати на інший комп’ютер, а його гілку забрати сюди кнопкою «Забрати гілку»."
+          }
+        }
+      }
+    },
+    "Окно «Компьютеры» в меню значка: карточка на каждый компьютер — связь, агенты, проекты и задачи.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافذة «أجهزة الكمبيوتر» في قائمة الأيقونة: بطاقة لكل حاسوب — الاتصال والوكلاء والمشاريع والمهام."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Fenster „Computer“ im Menü des Symbols: eine Karte je Computer — Verbindung, Agenten, Projekte und Aufgaben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Computers” window in the icon’s menu: a card for each computer — connection, agents, projects and tasks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ventana «Ordenadores» en el menú del icono: una tarjeta por ordenador — conexión, agentes, proyectos y tareas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fenêtre « Ordinateurs » dans le menu de l’icône : une carte par ordinateur — connexion, agents, projets et tâches."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela “Komputer” di menu ikon: satu kartu untuk tiap komputer — koneksi, agen, proyek, dan tugas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La finestra «Computer» nel menu dell’icona: una scheda per ogni computer — connessione, agenti, progetti e attività."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコンのメニューの「コンピュータ」ウインドウ：コンピュータごとのカードに、接続、エージェント、プロジェクト、タスク。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 메뉴의 “컴퓨터” 창: 컴퓨터마다 카드 하나 — 연결, 에이전트, 프로젝트, 작업."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okno „Komputery” w menu ikony: karta dla każdego komputera — połączenie, agenci, projekty i zadania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A janela “Computadores” no menu do ícone: um cartão para cada computador — conexão, agentes, projetos e tarefas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікно «Комп’ютери» в меню значка: картка на кожен комп’ютер — зв’язок, агенти, проєкти й завдання."
+          }
+        }
+      }
+    },
     "Нужно один раз войти с паролем от учётной записи на том компьютере. AI Hub Bar откроет Терминал — введите пароль там (при вводе он не виден). Пароль не попадает в AI Hub Bar; после входа там останется ключ AI Hub Bar, который может только показывать сессии и передавать ваши ответы.": {
       "localizations": {
         "ar": {
@@ -221212,468 +221592,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "النتيجة"
-          }
-        }
-      }
-    },
-    "«Каталог скиллов» берёт скиллы из репозиториев GitHub: «Источники» скачивают и проверяют их, «Где искать источники» подсказывает, что добавить.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يأخذ «Skills Catalog» المهارات من مستودعات GitHub: تنزّلها «Sources» وتفحصها، وتقترح «Where to find sources» ما يمكن إضافته."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der „Skill-Katalog“ holt Skills aus GitHub-Repositorys: „Quellen“ lädt und prüft sie, „Wo man Quellen findet“ schlägt vor, was sich lohnt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Skills Catalog takes skills from GitHub repositories: “Sources” downloads and checks them, “Where to find sources” suggests what to add."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El «Skills Catalog» toma habilidades de repositorios de GitHub: «Sources» las descarga y revisa, y «Where to find sources» sugiere qué añadir."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le « Skills Catalog » prend des skills dans des dépôts GitHub : « Sources » les télécharge et les vérifie, « Where to find sources » suggère quoi ajouter."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Skills Catalog” mengambil skill dari repositori GitHub: “Sources” mengunduh dan memeriksanya, “Where to find sources” menyarankan apa yang bisa ditambahkan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo «Skills Catalog» prende le skill dai repository GitHub: «Sources» le scarica e le controlla, «Where to find sources» suggerisce cosa aggiungere."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Skills Catalog」は GitHub のリポジトリからスキルを取り込みます。「Sources」がダウンロードして確認し、「Where to find sources」が追加候補を示します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Skills Catalog”가 GitHub 저장소에서 스킬을 가져옵니다. “Sources”가 내려받아 검사하고, “Where to find sources”가 추가할 만한 곳을 알려 줍니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Skills Catalog” bierze skille z repozytoriów GitHub: „Sources” pobiera je i sprawdza, a „Where to find sources” podpowiada, co dodać."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O “Skills Catalog” pega skills de repositórios do GitHub: “Sources” baixa e verifica, e “Where to find sources” sugere o que adicionar."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Каталог скілів» бере скіли з репозиторіїв GitHub: «Джерела» завантажують і перевіряють їх, «Де шукати джерела» підказує, що додати."
-          }
-        }
-      }
-    },
-    "Вход в GitHub в «Источниках» поднимает лимит с 60 до 5000 запросов в час.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تسجيل الدخول إلى GitHub في «Sources» يرفع الحد من 60 إلى 5000 طلب في الساعة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Anmeldung bei GitHub in „Quellen“ hebt das Limit von 60 auf 5000 Anfragen pro Stunde."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signing in to GitHub in “Sources” raises the limit from 60 to 5,000 requests an hour."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar sesión en GitHub desde «Sources» sube el límite de 60 a 5000 solicitudes por hora."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter à GitHub dans « Sources » fait passer la limite de 60 à 5 000 requêtes par heure."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masuk ke GitHub di “Sources” menaikkan batas dari 60 menjadi 5.000 permintaan per jam."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’accesso a GitHub in «Sources» alza il limite da 60 a 5000 richieste all’ora."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Sources」で GitHub にサインインすると、上限が 1 時間 60 件から 5000 件に上がります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Sources”에서 GitHub에 로그인하면 한도가 시간당 60건에서 5,000건으로 늘어납니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logowanie do GitHub w „Sources” podnosi limit z 60 do 5000 zapytań na godzinę."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrar no GitHub em “Sources” aumenta o limite de 60 para 5.000 requisições por hora."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вхід у GitHub у «Джерелах» піднімає ліміт із 60 до 5000 запитів на годину."
-          }
-        }
-      }
-    },
-    "«Найти по смыслу с AI» ищет скиллы по вашим словам, а описания и инструкции переводит ваша модель.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يبحث «Find by meaning with AI» عن المهارات بكلماتك، ويترجم نموذجك الأوصاف والتعليمات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Mit KI nach Bedeutung suchen“ findet Skills nach Ihren Worten, Beschreibungen und Anweisungen übersetzt Ihr Modell."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Find by meaning with AI” looks for skills in your own words, and your model translates descriptions and instructions."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Find by meaning with AI» busca habilidades con tus propias palabras, y tu modelo traduce descripciones e instrucciones."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Find by meaning with AI » cherche des skills avec vos propres mots, et votre modèle traduit descriptions et instructions."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Find by meaning with AI” mencari skill dengan kata-kata Anda sendiri, dan model Anda menerjemahkan deskripsi serta instruksi."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Find by meaning with AI» cerca le skill con le tue parole, e il tuo modello traduce descrizioni e istruzioni."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Find by meaning with AI」で自分の言葉でスキルを探せます。説明と指示はあなたのモデルが翻訳します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Find by meaning with AI”로 내 말로 스킬을 찾을 수 있고, 설명과 지침은 내 모델이 번역합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Find by meaning with AI” szuka skilli Twoimi słowami, a opisy i instrukcje tłumaczy Twój model."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Find by meaning with AI” procura skills com suas próprias palavras, e seu modelo traduz descrições e instruções."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Знайти за змістом з AI» шукає скіли за вашими словами, а описи й інструкції перекладає ваша модель."
-          }
-        }
-      }
-    },
-    "Кнопка «Скиллы» в карточке проекта подбирает скиллы под то, из чего он сделан.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "زر «المهارات» في بطاقة المشروع يختار مهارات تناسب ما صُنع منه المشروع."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Schaltfläche „Skills“ in der Projektkarte wählt Skills passend zum Aufbau des Projekts."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The “Skills” button in a project's card picks skills for what the project is made of."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El botón «Skills» de la tarjeta del proyecto elige habilidades según de qué está hecho el proyecto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le bouton « Skills » de la fiche d’un projet choisit des skills selon ce dont le projet est fait."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tombol “Skill” di kartu proyek memilih skill sesuai bahan penyusun proyek."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il pulsante «Skill» nella scheda di un progetto sceglie skill adatte a ciò di cui è fatto il progetto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プロジェクトのカードの「スキル」ボタンが、プロジェクトの構成に合うスキルを選びます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "프로젝트 카드의 “스킬” 버튼이 프로젝트 구성에 맞는 스킬을 골라 줍니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przycisk „Skille” w karcie projektu dobiera skille do tego, z czego projekt jest zrobiony."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O botão “Skills” no cartão do projeto escolhe skills de acordo com o que o projeto usa."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Кнопка «Скіли» в картці проєкту підбирає скіли під те, з чого він зроблений."
-          }
-        }
-      }
-    },
-    "«Создать…» пишет скилл по вашему описанию, «Похожие…» находит скиллы, которые берутся за одни задачи.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يكتب «Create…» مهارة من وصفك، ويجد «Similar…» المهارات التي تتولى المهام نفسها."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Erstellen…“ schreibt einen Skill nach Ihrer Beschreibung, „Ähnliche…“ findet Skills, die dieselben Aufgaben übernehmen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Create…” writes a skill from your description, “Similar…” finds skills that take on the same tasks."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Create…» escribe una habilidad a partir de tu descripción, y «Similar…» encuentra habilidades que se ocupan de las mismas tareas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Create… » écrit un skill d’après votre description, « Similar… » trouve les skills qui prennent en charge les mêmes tâches."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Create…” menulis skill dari deskripsi Anda, “Similar…” menemukan skill yang mengerjakan tugas yang sama."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Create…» scrive una skill dalla tua descrizione, «Similar…» trova le skill che si occupano degli stessi compiti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Create…」が説明からスキルを書き、「Similar…」が同じ仕事を引き受けるスキルを見つけます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Create…”는 설명대로 스킬을 쓰고, “Similar…”는 같은 일을 맡는 스킬을 찾습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Create…” pisze skill według Twojego opisu, a „Similar…” znajduje skille, które biorą się za te same zadania."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Create…” escreve uma skill a partir da sua descrição, e “Similar…” encontra skills que cuidam das mesmas tarefas."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Створити…» пише скіл за вашим описом, «Схожі…» знаходить скіли, що беруться за ті самі завдання."
-          }
-        }
-      }
-    },
-    "«Порядок» показывает, сколько контекста скиллы занимают в каждой сессии и какие не вызывались 30 дней.": {
-      "extractionState": "stale",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يعرض «Order» مقدار السياق الذي تشغله المهارات في كل جلسة وأيها لم يُستخدم منذ 30 يومًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Ordnung“ zeigt, wie viel Kontext Skills in jeder Sitzung belegen und welche 30 Tage nicht genutzt wurden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Order” shows how much context skills take in every session and which ones weren't used for 30 days."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Order» muestra cuánto contexto ocupan las habilidades en cada sesión y cuáles no se usaron en 30 días."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Order » montre combien de contexte les skills occupent dans chaque session et lesquels n’ont pas servi depuis 30 jours."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Order” menunjukkan berapa banyak konteks yang dipakai skill di setiap sesi dan mana yang tidak dipakai 30 hari."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Order» mostra quanto contesto occupano le skill in ogni sessione e quali non sono state usate da 30 giorni."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Order」は、各セッションでスキルが占めるコンテキストの量と、30 日間使われていないスキルを示します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Order”는 세션마다 스킬이 차지하는 컨텍스트와 30일 동안 쓰이지 않은 스킬을 보여 줍니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Order” pokazuje, ile kontekstu skille zajmują w każdej sesji i których nie użyto przez 30 dni."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Order” mostra quanto contexto as skills ocupam em cada sessão e quais não foram usadas em 30 dias."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Порядок» показує, скільки контексту скіли займають у кожній сесії і які не викликалися 30 днів."
           }
         }
       }
