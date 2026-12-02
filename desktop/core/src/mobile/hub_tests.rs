@@ -236,6 +236,31 @@ fn a_declined_request_is_rejected() {
     let reject = phone.open(&socket.sent()[0]);
     assert_eq!((reject.t, reject.b["reason"].as_str()), (MessageType::PairReject, Some("declined")));
     assert!(hub.pairings().is_empty() && fixture.store().load_all().records.is_empty());
+    // «Отклонить» ended the code: the same request again doesn't bring the question back.
+    let before = fixture.events().len();
+    let again = FakeConnection::new();
+    hub.received(phone.request(fixture.now()).0.as_bytes(), &dynamic(&again));
+    assert_eq!(again.closed().map(|(code, _)| code), Some(super::hub::close::PAIRING_REFUSED));
+    assert_eq!(fixture.events().len(), before);
+    assert!(!hub.is_needed());
+}
+
+/// Past 240 messages a minute a pairing is not answered at all, then again after the minute.
+#[test]
+fn a_phone_cannot_ask_without_end() {
+    let fixture = Fixture::new();
+    let mut hub = fixture.hub();
+    let (mut phone, socket) = pair(&mut hub, &fixture);
+    let sent = socket.sent().len();
+    for _ in 0..super::hub::MESSAGES_PER_MINUTE {
+        hub.received(&phone.frame("sync", sync_body(), None, fixture.now()), &dynamic(&socket));
+    }
+    assert_eq!(socket.sent().len(), sent + super::hub::MESSAGES_PER_MINUTE);
+    hub.received(&phone.frame("sync", sync_body(), None, fixture.now()), &dynamic(&socket));
+    assert_eq!(socket.sent().len(), sent + super::hub::MESSAGES_PER_MINUTE, "nothing, not even a refusal");
+    fixture.advance(61);
+    hub.received(&phone.frame("sync", sync_body(), None, fixture.now()), &dynamic(&socket));
+    assert_eq!(socket.sent().len(), sent + super::hub::MESSAGES_PER_MINUTE + 1);
 }
 
 #[test]
@@ -608,6 +633,23 @@ fn push_kinds_and_quiet_hours() {
     assert!(night.allows("approval", 2), "a request still comes in quiet hours");
     let day = PushPrefs { events: Default::default(), quiet: Some(super::messages::Quiet { from: 9, to: 18 }) };
     assert!(!day.allows("limit", 9) && !day.allows("limit", 17) && day.allows("limit", 18) && day.allows("limit", 8));
+}
+
+/// One host gets four sockets; the fifth is closed straight away.
+#[test]
+fn the_listener_keeps_four_sockets_a_host() {
+    let fixture = Fixture::new();
+    let hub = Arc::new(Mutex::new(fixture.hub()));
+    let server = LanServer::start(hub, 0, true, None).unwrap();
+    let address = format!("ws://127.0.0.1:{}", server.port());
+    let mut kept = Vec::new();
+    for _ in 0..super::lan::MAX_CONNECTIONS_PER_HOST {
+        kept.push(tungstenite::connect(&address).expect("within the limit").0);
+    }
+    assert!(tungstenite::connect(&address).is_err(), "one too many");
+    drop(kept);
+    wait_for(|| tungstenite::connect(&address).is_ok());
+    server.stop();
 }
 
 #[path = "relay_tests.rs"]
