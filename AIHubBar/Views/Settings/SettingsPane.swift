@@ -172,7 +172,7 @@ struct PaneRow: View {
             if let isSetUp {
                 Spacer(minLength: 4)
                 Circle()
-                    .fill(isSetUp ? Design.State.done.tint.color : Color.secondary.opacity(0.35))
+                    .fill(isSetUp ? Design.State.done.tint.color : Design.Base.secondary.color.opacity(0.35))
                     .frame(width: 7, height: 7)
                     .help(Self.status(isSetUp))
             }
@@ -204,7 +204,7 @@ struct PaneHeader: View {
                         .labelStyle(.iconOnly)
                         .scaledFont(size: 14, weight: .semibold)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(Color.secondary.opacity(0.12)))
+                        .background(Circle().fill(Design.Base.secondary.color.opacity(0.12)))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)

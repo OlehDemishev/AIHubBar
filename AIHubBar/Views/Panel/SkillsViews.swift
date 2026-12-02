@@ -294,12 +294,12 @@ struct SkillsBlockView: View {
                 if summary.total == 0 {
                     Text(skills.lastUpdated == nil ? "Ищу скиллы агентов…" : "Скиллов для Claude Code, Codex, Cursor и Gemini CLI не найдено.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 } else {
                     if !summary.mostUsed.isEmpty {
                         Text("Используются за 7 дней")
                             .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                         ForEach(summary.mostUsed) { used in
                             Button { openSection(used.skillID) } label: {
                                 HStack(spacing: 6) {
@@ -307,13 +307,13 @@ struct SkillsBlockView: View {
                                     Text(verbatim: used.name).lineLimit(1)
                                     if used.isBuiltIn {
                                         Text("встроен в Claude Code")
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Design.Base.secondary.color)
                                             .lineLimit(1)
                                             .help(String(localized: "Скилл встроен в сам Claude Code: своей папки у него нет, проверять в каталоге нечего."))
                                     }
                                     Spacer(minLength: 4)
                                     Text(Self.usedLine(used))
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Design.Base.secondary.color)
                                         .lineLimit(1)
                                 }
                                 .scaledFont(.caption)
@@ -331,7 +331,7 @@ struct SkillsBlockView: View {
                             Image(systemName: "chevron.right").scaledFont(.caption2, weight: .semibold)
                         }
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -404,7 +404,7 @@ struct SkillsSectionView: View {
                 if let card, card.row.id == chosen {
                     SkillCardView(card: card)
                 } else if isGone {
-                    Text("Этого скилла больше нет: его убрали или он изменился.").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text("Этого скилла больше нет: его убрали или он изменился.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 } else {
                     ProgressView().frame(maxWidth: .infinity)
                 }
@@ -459,7 +459,7 @@ struct SkillsSectionView: View {
             }
             Text("Проверка снижает риск, но не гарантирует безопасность. При проверке ничего из скилла не запускается.")
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(10)
@@ -644,10 +644,10 @@ struct SkillsSectionView: View {
                 HStack(spacing: 6) {
                     if let askingProject {
                         ProgressView().controlSize(.small)
-                        Text(verbatim: String(localized: "Подбираю скиллы для «\(askingProject)»…")).scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: String(localized: "Подбираю скиллы для «\(askingProject)»…")).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     } else if skills.asking {
                         ProgressView().controlSize(.small)
-                        Text("Спрашиваю модель…").scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text("Спрашиваю модель…").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     } else if !filters.query.trimmingCharacters(in: .whitespaces).isEmpty {
                         Button {
                             Task { await ask() }
@@ -866,7 +866,7 @@ struct SkillsSectionView: View {
         if result.rows.isEmpty {
             Text(result.total == 0 && filters == SkillCatalog.Filters() ? "Скиллов для Claude Code, Codex, Cursor и Gemini CLI не найдено." : "Ничего не подходит.")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
         } else {
@@ -893,24 +893,24 @@ private struct SkillRowView: View {
                     HStack(spacing: 6) {
                         SkillVerdictBadge(verdict: row.verdict)
                         Text(verbatim: row.name).scaledFont(.callout, weight: .medium).lineLimit(1)
-                        if row.kind == "plugin" { Text("плагин").scaledFont(.caption2).foregroundStyle(.secondary) }
+                        if row.kind == "plugin" { Text("плагин").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                         if row.isOff { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
-                        if row.isTrusted { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.secondary).help(String(localized: "Доверенный автор")) }
+                        if row.isTrusted { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).help(String(localized: "Доверенный автор")) }
                         if row.isBlocked { Text("в блок-листе").scaledFont(.caption2, weight: .semibold).foregroundStyle(.failure) }
                         if row.reports > 0 { Image(systemName: "exclamationmark.bubble").scaledFont(.caption2).foregroundStyle(.attention).help(String(localized: "Есть ваша жалоба")) }
                         if !row.note.isEmpty {
-                            Image(systemName: "note.text").scaledFont(.caption2).foregroundStyle(.secondary).help(Text(verbatim: row.note))
+                            Image(systemName: "note.text").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).help(Text(verbatim: row.note))
                         }
                         Spacer(minLength: 4)
                         if showsUses, row.uses > 0 {
-                            Text("запусков: \(row.uses)").scaledFont(.caption2).foregroundStyle(.secondary)
+                            Text("запусков: \(row.uses)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         }
                         SkillCounts(counts: row.counts)
                     }
                     if !row.description.isEmpty {
                         Text(verbatim: skills.shown(row.description))
                             .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .lineLimit(1)
                     }
                     SkillOriginBadge(row: row)
@@ -938,7 +938,7 @@ private struct SkillStarButton: View {
     var body: some View {
         Button { Task { await skills.setFavorite(id, !isFavorite) } } label: {
             Image(systemName: isFavorite ? "star.fill" : "star")
-                .foregroundStyle(isFavorite ? Color.yellow : Color.secondary)
+                .foregroundStyle(isFavorite ? Color.yellow : Design.Base.secondary.color)
                 .frame(width: 18, height: 18)
                 .contentShape(Rectangle())
         }
@@ -1049,7 +1049,7 @@ private struct SkillFilterPanel: View {
                         }
                     }
                 }
-                Text("Нажмите раз — может, ещё раз — не может.").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("Нажмите раз — может, ещё раз — не может.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             HStack(spacing: 10) {
                 Menu {
@@ -1103,7 +1103,7 @@ private struct SkillFilterPanel: View {
 
     private func group(_ title: LocalizedStringKey, @ViewBuilder _ chips: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).scaledFont(.caption2, weight: .semibold).foregroundStyle(.secondary)
+            Text(title).scaledFont(.caption2, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
             FlowRow(spacing: 4) { chips() }
         }
     }
@@ -1169,16 +1169,16 @@ struct SkillCardView: View {
                     SkillVerdictBadge(verdict: assessment.verdict)
                     SkillStarButton(id: card.row.id, isFavorite: card.row.isFavorite)
                     Spacer(minLength: 0)
-                    Text("Риск \(assessment.riskScore) из 100").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text("Риск \(assessment.riskScore) из 100").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
                 if !card.row.description.isEmpty {
-                    Text(verbatim: skills.shown(card.row.description)).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: skills.shown(card.row.description)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     SkillTranslateBar(texts: [card.row.description])
                 }
                 SkillOriginLine(row: card.row)
                 if let about = Self.about(card.row) {
                     HStack(spacing: 6) {
-                        Text(verbatim: about).scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: about).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         SkillTrustButton(row: card.row)
                     }
                 } else if SkillCatalog.authorToTrust(card.row) != nil {
@@ -1264,11 +1264,11 @@ struct SkillCardView: View {
                         HStack(spacing: 4) {
                             Circle().fill(reason.finding.severity.color).frame(width: 6, height: 6)
                             Text(SkillRuleText.title(reason.finding.rule)).scaledFont(.caption, weight: .semibold)
-                            if reason.alsoFound > 0 { Text("и ещё \(reason.alsoFound)").scaledFont(.caption2).foregroundStyle(.secondary) }
+                            if reason.alsoFound > 0 { Text("и ещё \(reason.alsoFound)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                         }
-                        Text(SkillRuleText.why(reason.finding.rule)).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(SkillRuleText.why(reason.finding.rule)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                         if !reason.finding.file.isEmpty {
-                            Text(verbatim: Self.place(reason.finding)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary)
+                            Text(verbatim: Self.place(reason.finding)).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color)
                         }
                     }
                     .contentShape(Rectangle())
@@ -1276,7 +1276,7 @@ struct SkillCardView: View {
                 .buttonStyle(.plain)
             }
             if assessment.otherFindings > 0 {
-                Text("Ещё находок: \(assessment.otherFindings) — ниже").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("Ещё находок: \(assessment.otherFindings) — ниже").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
         }
         .padding(8)
@@ -1302,14 +1302,14 @@ struct SkillCardView: View {
         return VStack(alignment: .leading, spacing: 4) {
             section("Что может скилл")
             if present.isEmpty {
-                Text("Только читает инструкции: ни сети, ни команд, ни настроек.").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Только читает инструкции: ни сети, ни команд, ни настроек.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             } else {
                 FlowRow(spacing: 6) {
                     ForEach(present, id: \.self) { capability in
                         let risky = assessment.level(capability) == .risky
                         Label(capability.title, systemImage: capability.symbol)
                             .scaledFont(.caption2, weight: risky ? .semibold : .regular)
-                            .foregroundStyle(risky ? Color.failure : Color.secondary)
+                            .foregroundStyle(risky ? Color.failure : Design.Base.secondary.color)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Capsule().fill((risky ? Color.failure : Color.primary).opacity(0.08)))
@@ -1347,7 +1347,7 @@ struct SkillCardView: View {
                 } label: {
                     HStack(spacing: 4) {
                         section("Все находки")
-                        Text(verbatim: "\(worth.count)").scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: "\(worth.count)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         Image(systemName: showsAllFindings ? "chevron.up" : "chevron.down").scaledFont(.caption2)
                     }
                     .contentShape(Rectangle())
@@ -1361,7 +1361,7 @@ struct SkillCardView: View {
                                     Text(finding.severity.title).scaledFont(.caption2, weight: .semibold).foregroundStyle(finding.severity.color)
                                     Text(SkillRuleText.title(finding.rule)).scaledFont(.caption, weight: .medium)
                                 }
-                                if !finding.file.isEmpty { Text(verbatim: Self.place(finding)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary) }
+                                if !finding.file.isEmpty { Text(verbatim: Self.place(finding)).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color) }
                                 Text(verbatim: finding.excerpt)
                                     .scaledFont(.caption2)
                                     .monospaced()
@@ -1392,7 +1392,7 @@ struct SkillCardView: View {
                             if file.findings > 0 {
                                 Text(verbatim: "\(file.findings)").scaledFont(.caption2, weight: .semibold).foregroundStyle(.attention)
                             }
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(file.size), countStyle: .file)).scaledFont(.caption2).foregroundStyle(.secondary)
+                            Text(ByteCountFormatter.string(fromByteCount: Int64(file.size), countStyle: .file)).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         }
                         .foregroundStyle(preview?.path == file.path ? Color.accentColor : Color.primary)
                         .contentShape(Rectangle())
@@ -1431,7 +1431,7 @@ private struct SkillPreviewView: View {
                     ForEach(Array(preview.lines.enumerated()), id: \.offset) { index, line in
                         let mark = preview.marks[index + 1]
                         HStack(alignment: .top, spacing: 6) {
-                            Text(verbatim: "\(index + 1)").foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
+                            Text(verbatim: "\(index + 1)").foregroundStyle(Design.Base.secondary.color).frame(width: 28, alignment: .trailing)
                             Text(verbatim: line.isEmpty ? " " : line).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .scaledFont(.caption2)
@@ -1449,7 +1449,7 @@ private struct SkillPreviewView: View {
             .onChange(of: focusLine) { if let focusLine { withAnimation { reader.scrollTo(focusLine, anchor: .center) } } }
             }
             if preview.isCut {
-                Text("Файл длиннее: показано только начало.").scaledFont(.caption2).foregroundStyle(.secondary).padding(4)
+                Text("Файл длиннее: показано только начало.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).padding(4)
             }
         }
         .background(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.1)))

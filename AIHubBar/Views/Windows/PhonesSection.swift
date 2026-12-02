@@ -15,14 +15,14 @@ struct PhonesSection: View {
                     HStack(spacing: 10) {
                         Image(systemName: phone.phone.platform == "android" ? "candybarphone" : "iphone")
                             .scaledFont(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .frame(width: 22)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: phone.phone.name).fontWeight(.medium)
                             Text("Привязан \(Date(timeIntervalSince1970: TimeInterval(phone.paired)).formatted(date: .abbreviated, time: .shortened))")
                                 .scaledFont(.callout)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Design.Base.secondary.color)
                             if let note = phones.relayNote(for: phone.pairing) {
                                 Text(verbatim: note).scaledFont(.callout).foregroundStyle(.attention)
                             }
@@ -74,7 +74,7 @@ struct PhonePairingSheet: View {
         case .idle, .starting:
             VStack(spacing: 12) {
                 ProgressView()
-                Text("Готовлю код…").foregroundStyle(.secondary)
+                Text("Готовлю код…").foregroundStyle(Design.Base.secondary.color)
                 closeButton
             }
         case let .showing(url, expires):
@@ -95,7 +95,7 @@ struct PhonePairingSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Код действует до \(expires.formatted(date: .omitted, time: .shortened)).")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                 HStack {
                     Button("Скопировать код") {
                         NSPasteboard.general.clearContents()
@@ -113,7 +113,7 @@ struct PhonePairingSheet: View {
                     .textSelection(.enabled)
                 Text("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Отклонить") { phones.decide(false) }

@@ -246,7 +246,7 @@ private struct AgentStatesSection: View {
                 }
             }
             if let message {
-                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         } header: {
             Text(header)
@@ -299,7 +299,7 @@ private struct AntigravityQuotaSection: View {
                 }
             }
             if let message {
-                Text(message).scaledFont(.caption).foregroundStyle(.secondary)
+                Text(message).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         } header: {
             Text("Квота Antigravity")
@@ -430,7 +430,7 @@ private struct AgentRow: View {
         LabeledContent {
             if let info {
                 Text(info.version ?? String(localized: "установлен"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .help(info.path)
             } else {
                 HStack(spacing: 6) {
@@ -448,7 +448,7 @@ private struct AgentRow: View {
                 Text(kind.title)
                 Text(info == nil ? kind.install : String(localized: "Вход: \(kind.login)"))
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .textSelection(.enabled)
                 if let note = kind.note {
                     Text(note).scaledFont(.caption).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
@@ -518,7 +518,7 @@ private struct ProviderRow: View {
                     }
                     .frame(maxWidth: 260)
                 } else if let model = settings.aiServices.model(provider) {
-                    Text(model).scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(model).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
             }
             .controlSize(.small)
@@ -537,7 +537,7 @@ private struct ProviderRow: View {
                 .foregroundStyle(check.isOK ? .success : .attention)
                 .scaledFont(.caption)
         } else if services.hasKey.contains(provider) {
-            Text("ключ сохранён").scaledFont(.caption).foregroundStyle(.secondary)
+            Text("ключ сохранён").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         }
     }
 

@@ -34,7 +34,7 @@ struct WhatsNewView: View {
             }
             ForEach(WhatsNew.items, id: \.self) { item in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: "•").foregroundStyle(.secondary)
+                    Text(verbatim: "•").foregroundStyle(Design.Base.secondary.color)
                     Text(verbatim: item)
                         .scaledFont(.caption)
                         .fixedSize(horizontal: false, vertical: true)

@@ -18,7 +18,7 @@ struct ClipboardView: View {
             HStack {
                 BlockTitle(block: .clipboard, title: "История буфера")
                 if !history.items.isEmpty {
-                    Text(verbatim: "\(history.items.count)").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: "\(history.items.count)").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
                 Spacer()
                 if !history.items.isEmpty {
@@ -44,11 +44,11 @@ struct ClipboardView: View {
             if !PanelBlock.collapsed(in: collapsedRaw).contains(.clipboard) {
                 if history.items.isEmpty {
                     Text("Пока пусто: скопируйте что-нибудь. Пароли из менеджеров паролей не запоминаются.")
-                        .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                 } else {
                     // Design D: a quiet field on the row colour instead of a bordered box.
                     HStack(spacing: 6) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        Image(systemName: "magnifyingglass").foregroundStyle(Design.Base.secondary.color)
                         TextField("Поиск", text: $query).textFieldStyle(.plain)
                     }
                     .scaledFont(.caption)
@@ -57,7 +57,7 @@ struct ClipboardView: View {
                     .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.06)))
                     ForEach(shown) { item in row(item) }
                     if shown.isEmpty {
-                        Text("Ничего не найдено").scaledFont(.caption).foregroundStyle(.secondary)
+                        Text("Ничего не найдено").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                     }
                 }
             }
@@ -90,7 +90,7 @@ struct ClipboardView: View {
             if copied == item.id {
                 Text("скопировано").foregroundStyle(Design.State.done.tint.color)
             } else {
-                Text(RelativeTime.ago(item.date, now: .now)).foregroundStyle(.secondary)
+                Text(RelativeTime.ago(item.date, now: .now)).foregroundStyle(Design.Base.secondary.color)
             }
             let pinTitle = item.pinned ? String(localized: "Открепить") : String(localized: "Закрепить")
             Button { history.togglePin(item) } label: {

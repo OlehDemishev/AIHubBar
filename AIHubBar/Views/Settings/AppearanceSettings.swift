@@ -72,7 +72,7 @@ struct TextSizePreview: View {
                     .font(ScaledFont.font(.body, scale: scale, weight: .medium))
                 Text("22 файла · 15 мин назад")
                     .font(ScaledFont.font(.caption, scale: scale))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
         }
     }

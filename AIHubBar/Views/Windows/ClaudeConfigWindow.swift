@@ -74,7 +74,7 @@ private struct InstructionsView: View {
                                     if !query.isEmpty {
                                         Text("\(InstructionFile.matches(config.texts[file.path] ?? "", query: query).count)")
                                             .scaledFont(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Design.Base.secondary.color)
                                     }
                                 }
                                 .tag(file.path)
@@ -87,7 +87,7 @@ private struct InstructionsView: View {
                 if shown.isEmpty {
                     Text(query.isEmpty ? String(localized: "Файлов инструкций не нашлось") : String(localized: "Нигде не встречается"))
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
             }
             .padding(8)
@@ -98,7 +98,7 @@ private struct InstructionsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let file = selected {
                     HStack {
-                        Text(file.path).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                        Text(file.path).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.head)
                         Spacer()
                         Button("Показать в Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file.path)]) }
                         Button("Открыть в редакторе") { NSWorkspace.shared.open(URL(fileURLWithPath: file.path)) }
@@ -123,7 +123,7 @@ private struct InstructionsView: View {
                     TextEditor(text: editor)
                         .scaledFont(.body, design: .monospaced)
                 } else {
-                    Text("Выберите файл слева").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Text("Выберите файл слева").foregroundStyle(Design.Base.secondary.color).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .padding(.leading, 6)
@@ -164,7 +164,7 @@ private struct MCPServersView: View {
                 Spacer()
                 Text("Выключенный сервер AI Hub Bar помнит целиком и возвращает как был. Новые настройки подхватит следующая сессия Claude.")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             .controlSize(.small)
         }
@@ -191,12 +191,12 @@ private struct MCPServerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(server.name).fontWeight(.medium)
-                    Text(server.transport).scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(server.transport).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                     if server.status == .pending {
                         Text("ждёт разрешения в Claude").scaledFont(.caption).foregroundStyle(.attention)
                     }
                 }
-                Text(server.target).scaledFont(.caption, design: .monospaced).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(server.target).scaledFont(.caption, design: .monospaced).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
                 Text(server.scope.title).scaledFont(.caption2).foregroundStyle(.tertiary)
             }
             Spacer()
@@ -253,10 +253,10 @@ private struct AgentExtrasView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
                                         Text(hook.event).fontWeight(.medium)
-                                        Text(hook.agent.title).scaledFont(.caption).foregroundStyle(.secondary)
+                                        Text(hook.agent.title).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                                         if hook.isOurs { Text("AI Hub Bar").scaledFont(.caption).foregroundStyle(.tint) }
                                     }
-                                    Text(hook.command).scaledFont(.caption, design: .monospaced).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                    Text(hook.command).scaledFont(.caption, design: .monospaced).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
                                 }
                                 .padding(.vertical, 2)
                             }
@@ -269,7 +269,7 @@ private struct AgentExtrasView: View {
                 Spacer()
                 Text("Выключенный skill переносится в папку рядом (skills.disabled) и возвращается как был. Hooks здесь только для просмотра. Изменения подхватит следующая сессия.")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             .controlSize(.small)
         }
@@ -288,10 +288,10 @@ private struct ExtraRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(title).fontWeight(.medium)
-                    if let note { Text(note).scaledFont(.caption).foregroundStyle(.secondary) }
+                    if let note { Text(note).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
                 }
                 if !detail.isEmpty {
-                    Text(detail).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(detail).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(2)
                 }
             }
             Spacer()

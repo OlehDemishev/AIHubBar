@@ -13,7 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
-- the look, what is left after the live pass (#827): greys still two ways (`.secondary` and `Design.Base.secondary`); German mixes «du» and «Sie» — a translation pass; «Сравнение», versions, the run logs and «Календарь» were seen only empty (no data in the demo copy)
+- the look, what is left after the live pass (#827): one grey for secondary text — branch `chore/one-grey`, not yet seen on the glass panel; German mixes «du» and «Sie» — a translation pass; «Сравнение», versions, the run logs and «Календарь» were seen only empty (no data in the demo copy)
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
@@ -35,6 +35,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — One grey for secondary text (branch `chore/one-grey`)
+
+Done: secondary text was grey two ways — the system's `.secondary` and the design's `Design.Base.secondary`; 430 places in 69 files under `Views/` and `Modules/` now take the design's grey (`.foregroundStyle(.secondary)` and `Color.secondary` → `Design.Base.secondary.color`). The help window's sidebar footer drew a white strip in the light theme (`.bar`) — now `.regularMaterial`.
+Checked: `scripts/check.sh` green; the panel, Settings, help, «История использования», «Скиллы» and «Помощник» looked at live in the demo copy, dark and light, before and after — no regressions, the help footer fixed in both themes.
+Left: not seen on the real menu-bar panel over glass (`panelGlass`), where a fixed grey replaces the system's vibrancy-following one. Left as they were on purpose: `.tertiary` (19), the conditional `? .primary : .secondary` forms (about 7), the notch island (always black), the help pictures and the welcome map.
 
 ## 2026-12-02 — A live pass over the look: light theme, four languages, the stand-alone windows (branch `fix/look-live-pass`)
 

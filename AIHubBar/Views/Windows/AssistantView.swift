@@ -59,7 +59,7 @@ struct AssistantView: View {
 
     private func header(_ draft: AssistantDraft) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Шаг \(draft.index + 1) из \(draft.steps.count)").scaledFont(.caption).foregroundStyle(.secondary)
+            Text("Шаг \(draft.index + 1) из \(draft.steps.count)").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             Text(draft.step.title).scaledFont(.title2, weight: .semibold)
             ProgressView(value: Double(draft.index + 1), total: Double(draft.steps.count))
         }
@@ -145,7 +145,7 @@ struct AssistantView: View {
                 .fixedSize(horizontal: false, vertical: true)
             ReadinessSection()
             Text("Всё это можно сделать и позже: в Настройках и в окне «Справка».")
-                .scaledFont(.caption).foregroundStyle(.secondary)
+                .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             ImportConfirmation()
             HStack {
                 Button("Перенести настройки из файла…") { SettingsFiles.chooseImport(into: modes) }
@@ -192,7 +192,7 @@ struct AssistantView: View {
                 Image(systemName: icon).scaledFont(.title3).frame(width: 26)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).fontWeight(.medium)
-                    Text(detail).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(detail).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Color.accentColor : .secondary)
@@ -208,7 +208,7 @@ struct AssistantView: View {
         let folder = draft.wrappedValue.mode.source.folder ?? "~/Documents"
         return VStack(alignment: .leading, spacing: 12) {
             Text(Self.templates.first { $0.id == draft.wrappedValue.templateID }?.folderHint ?? String(localized: "Папка, где каждая подпапка — проект."))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             HStack {
                 Text(folder).lineLimit(1).truncationMode(.middle)
                 Spacer()
@@ -219,7 +219,7 @@ struct AssistantView: View {
             if let analysis = draft.wrappedValue.analysis {
                 Text(analysis.text).scaledFont(.callout)
             } else if !FileManager.default.fileExists(atPath: PathText.expand(folder)) {
-                Text("Такой папки пока нет — она будет создана при «Готово».").scaledFont(.callout).foregroundStyle(.secondary)
+                Text("Такой папки пока нет — она будет создана при «Готово».").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
             }
             Picker("Проекты — это", selection: Binding(
                 get: { draft.wrappedValue.mode.source.isGit ? 0 : draft.wrappedValue.mode.source.isInbox ? 2 : 1 },
@@ -236,7 +236,7 @@ struct AssistantView: View {
             }
             .pickerStyle(.radioGroup)
             if draft.wrappedValue.analysis?.suggestsGit == true {
-                Text("Внутри git-репозитории — предлагаю источник «git-репозитории».").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Внутри git-репозитории — предлагаю источник «git-репозитории».").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         }
         .onAppear {
@@ -262,7 +262,7 @@ struct AssistantView: View {
     private func stagesStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Этапы, через которые проходит каждый проект. Этап меняется прямо из панели и записывается в проект.md.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(draft.wrappedValue.mode.stages.enumerated()), id: \.offset) { index, _ in
                 HStack {
@@ -296,7 +296,7 @@ struct AssistantView: View {
             if draft.wrappedValue.mode.metrics.contains(FolderMetric.duration.rawValue) {
                 Stepper("Темп речи: \(draft.wrappedValue.mode.wordsPerMinute) слов/мин", value: draft.mode.wordsPerMinute, in: 80...250, step: 10)
             }
-            Text("Слова считаются по главному файлу проекта (.md, .txt, .rtf, .docx).").scaledFont(.caption).foregroundStyle(.secondary)
+            Text("Слова считаются по главному файлу проекта (.md, .txt, .rtf, .docx).").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         }
     }
 
@@ -323,7 +323,7 @@ struct AssistantView: View {
     private func serviceStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Кто выполняет команды профиля. Модель по API получает только текст файла; агент (Claude Code и др.) работает с файлами в папке проекта.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             Picker("Сервис", selection: draft.mode.service) {
                 Text(AIService.claudeCode.title).tag(String?.none)
@@ -335,14 +335,14 @@ struct AssistantView: View {
                 openSettings(.service(.codex))
             }
             Text("Агенты ставятся отдельно; ключи API вставляются в Настройках → «Сервисы AI». Вернитесь сюда — список обновится.")
-                .scaledFont(.caption).foregroundStyle(.secondary)
+                .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         }
     }
 
     private func commandsStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Команды появятся у каждого проекта. «Своя задача» есть всегда. Тексты можно поправить сейчас или позже в Настройках.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             Form {
                 ForEach(draft.mode.commands) { $command in
@@ -369,7 +369,7 @@ struct AssistantView: View {
                 ForEach(PermissionProfile.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.radioGroup)
-            Text(permissionsText(draft.wrappedValue.mode.permissions)).scaledFont(.caption).foregroundStyle(.secondary)
+            Text(permissionsText(draft.wrappedValue.mode.permissions)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -386,7 +386,7 @@ struct AssistantView: View {
     private func modulesStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Что будет в панели этого профиля. Порядок и всё остальное можно поменять потом в Настройках → «Что показывать».")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(AssistantDraft.offeredModules, id: \.self) { kind in
                 Toggle(isOn: Binding(
@@ -395,7 +395,7 @@ struct AssistantView: View {
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
                         Label(kind.title, systemImage: kind.symbol).fontWeight(.medium)
-                        Text(kind.summary).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(kind.summary).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .toggleStyle(.checkbox)
@@ -404,7 +404,7 @@ struct AssistantView: View {
             }
             if !draft.wrappedValue.canChange(.upcoming) {
                 Text("«Ближайшее» берёт даты из проектов-папок: включите «Проекты» с папками.")
-                    .scaledFont(.caption).foregroundStyle(.secondary)
+                    .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         }
     }
@@ -424,7 +424,7 @@ struct AssistantView: View {
             }
             .pickerStyle(.segmented)
             Text("«Минимум» — значок и события, «Лимиты» — ещё проценты сессии и недели, «Всё» — всё, что есть. Отдельные элементы — в Настройках → «Что показывать» → «Строка меню».")
-                .scaledFont(.caption).foregroundStyle(.secondary)
+                .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             Toggle("Значок профиля вместо ✦", isOn: Binding(
                 get: { draft.wrappedValue.menuBar.element(.icon).symbol == "mode" },
@@ -449,7 +449,7 @@ struct AssistantView: View {
                 }
             }
             Text("«Готово» добавит профиль и сделает его текущим. Дальше всё правится в Настройках → «Профили».")
-                .scaledFont(.caption).foregroundStyle(.secondary)
+                .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         }
     }
 }
@@ -482,7 +482,7 @@ struct AssistantPreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Предпросмотр").scaledFont(.headline).foregroundStyle(.secondary)
+            Text("Предпросмотр").scaledFont(.headline).foregroundStyle(Design.Base.secondary.color)
             menuBar
             panel
             Spacer()
@@ -518,13 +518,13 @@ struct AssistantPreview: View {
             }
             if mode.calendar != .off, mode.source.isFolders, !draft.hiddenModules.contains(.upcoming) {
                 Divider()
-                Text("Ближайшее").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
+                Text("Ближайшее").scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
                 ForEach(sampleProjects.prefix(2)) { project in
                     HStack {
-                        Image(systemName: "flag").foregroundStyle(.secondary)
+                        Image(systemName: "flag").foregroundStyle(Design.Base.secondary.color)
                         Text(project.name)
                         Spacer()
-                        Text(project.card.deadline.map { CalendarText.relative($0, hasTime: false) } ?? "").foregroundStyle(.secondary)
+                        Text(project.card.deadline.map { CalendarText.relative($0, hasTime: false) } ?? "").foregroundStyle(Design.Base.secondary.color)
                     }
                     .scaledFont(.caption)
                 }
@@ -547,7 +547,7 @@ struct AssistantPreview: View {
                             let metrics = mode.metrics.compactMap(FolderMetric.init(rawValue:))
                                 .compactMap { $0.text(for: project, wordsPerMinute: mode.wordsPerMinute) }
                             if !metrics.isEmpty {
-                                Text(metrics.joined(separator: " · ")).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                Text(metrics.joined(separator: " · ")).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                             }
                         }
                     }
@@ -570,7 +570,7 @@ struct AssistantPreview: View {
         // Bars, as in the panel.
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).scaledFont(.caption).foregroundStyle(.secondary)
+                Text(title).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 Spacer()
                 Text(verbatim: UsageText.percent(value * 100)).scaledFont(.caption, weight: .medium).monospacedDigit()
             }
@@ -585,7 +585,7 @@ struct AssistantPreview: View {
                 Text(name).fontWeight(.medium)
                 Spacer()
             }
-            Text("\(branch) · \(detail)").scaledFont(.caption).foregroundStyle(.secondary)
+            Text("\(branch) · \(detail)").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         }
     }
 }

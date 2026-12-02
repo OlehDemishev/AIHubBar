@@ -50,7 +50,7 @@ struct KeepAwakeSection: View {
             IconRow("Пока открыты приложения", systemImage: "app.badge") {
                 HStack {
                     Text(settings.keepAwakeRules.whileApps.isEmpty ? String(localized: "нет") : settings.keepAwakeRules.whileApps.map(\.name).joined(separator: ", "))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                     Button("Выбрать…", action: chooseApps)
                     if !settings.keepAwakeRules.whileApps.isEmpty {
@@ -67,14 +67,14 @@ struct KeepAwakeSection: View {
         Section {
             if !LidSleep.hasLid {
                 Text("У этого Mac нет крышки: правило нужно только ноутбукам.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             Toggle("И с закрытой крышкой", systemImage: "laptopcomputer", isOn: $settings.keepAwakeRules.lidClosed)
                 .disabled(!keepAwake.lidInstalled || !LidSleep.hasLid)
             IconRow("Разрешение администратора", systemImage: "lock.shield") {
                 HStack {
                     Text(keepAwake.lidInstalled ? String(localized: "есть") : String(localized: "нет"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     if keepAwake.lidInstalled {
                         Button("Убрать…") { change { await keepAwake.removeLidPermission() } }
                     } else {
@@ -89,7 +89,7 @@ struct KeepAwakeSection: View {
             }
             if sleepOffNow && !keepAwake.lidHeld {
                 Text("Сейчас сон уже отключён другим приложением или командой pmset — AI Hub Bar его не трогает.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .scaledFont(.caption)
             }
         } header: {

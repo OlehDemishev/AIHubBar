@@ -74,7 +74,7 @@ struct OrderChip: View {
             .padding(.horizontal, isDivider ? 7 : 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(fill))
-            .overlay(Capsule().strokeBorder(targeted || isSelected ? Color.accentColor : Color.secondary.opacity(isDivider ? 0.35 : 0), style: StrokeStyle(lineWidth: 1, dash: isDivider && !targeted && !isSelected ? [3, 2] : [])))
+            .overlay(Capsule().strokeBorder(targeted || isSelected ? Color.accentColor : Design.Base.secondary.color.opacity(isDivider ? 0.35 : 0), style: StrokeStyle(lineWidth: 1, dash: isDivider && !targeted && !isSelected ? [3, 2] : [])))
             .contentShape(Capsule())
             .onTapGesture(perform: onTap)
             .focusable()
@@ -97,7 +97,7 @@ struct OrderChip: View {
     private var fill: Color {
         if targeted { return Color.accentColor.opacity(0.3) }
         if isSelected { return Color.accentColor.opacity(0.18) }
-        return isDivider ? .clear : Color.secondary.opacity(0.14)
+        return isDivider ? .clear : Design.Base.secondary.color.opacity(0.14)
     }
 
     @ViewBuilder private var label: some View {
@@ -134,7 +134,7 @@ struct DividerPalette: View {
                         .scaledFont(size: 13)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Capsule().strokeBorder(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                        .background(Capsule().strokeBorder(Design.Base.secondary.color.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -153,7 +153,7 @@ struct DividerGlyph: View {
     var body: some View {
         Text(verbatim: style.glyph)
             .scaledFont(size: 14, weight: .semibold, design: .monospaced)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Design.Base.secondary.color)
             .accessibilityHidden(true)
     }
 }
@@ -170,7 +170,7 @@ struct ElementPalette: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(group.title, systemImage: group.symbol)
                         .scaledFont(size: 12, weight: .medium)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     FlowLayout(spacing: 6) {
                         ForEach(group.kinds, id: \.self) { kind in
                             let on = config.element(kind).enabled
@@ -180,7 +180,7 @@ struct ElementPalette: View {
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
                                     .foregroundStyle(on ? Color.accentColor : .primary)
-                                    .background(Capsule().fill(on ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.1)))
+                                    .background(Capsule().fill(on ? Color.accentColor.opacity(0.15) : Design.Base.secondary.color.opacity(0.1)))
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -265,7 +265,7 @@ struct ElementOptions: View {
             }
             .pickerStyle(.segmented)
         case .projectsAlert, .forecast, .waiting, .running, .background, .queued, .deadline, .keepAwake:
-            Text("Своих настроек нет.").foregroundStyle(.secondary)
+            Text("Своих настроек нет.").foregroundStyle(Design.Base.secondary.color)
         }
     }
 

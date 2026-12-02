@@ -27,7 +27,7 @@ struct CalendarWindow: View {
             Divider()
             if !store.isActive {
                 Text("Календарь включается у профиля с проектами-папками: Настройки → «Профили» → «Календарь».")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 weekdayHeader
@@ -131,7 +131,7 @@ struct CalendarWindow: View {
             ForEach(days.prefix(7), id: \.self) { day in
                 Text(day.formatted(.dateTime.weekday(.abbreviated)))
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -189,7 +189,7 @@ private struct DayCell: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(day.formatted(.dateTime.day()))
                 .scaledFont(.caption, weight: isToday ? .bold : .regular)
-                .foregroundStyle(isToday ? Color.white : inMonth ? Color.primary : Color.secondary)
+                .foregroundStyle(isToday ? Color.white : inMonth ? Color.primary : Design.Base.secondary.color)
                 .padding(.horizontal, 5)
                 .background(Capsule().fill(isToday ? Color.accentColor : .clear))
             let limit = tall ? 20 : 4
@@ -197,7 +197,7 @@ private struct DayCell: View {
                 EntryChip(entry: entry, color: Self.palette[colorIndex(entry) % Self.palette.count])
             }
             if entries.count > limit {
-                Text("ещё \(entries.count - limit)").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("ещё \(entries.count - limit)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             Spacer(minLength: 0)
         }

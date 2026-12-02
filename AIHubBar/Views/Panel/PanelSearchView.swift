@@ -75,7 +75,7 @@ struct PanelSearchField: View {
     var body: some View {
         HStack(spacing: isBar ? 10 : 6) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             TextField(placeholder ?? String(localized: "Найти проект, сессию, команду…"), text: $query)
                 .textFieldStyle(.plain)
                 .focused(focused)
@@ -90,7 +90,7 @@ struct PanelSearchField: View {
             if !query.isEmpty {
                 Button { query = "" } label: { Label("Очистить поиск (Esc)", systemImage: "xmark.circle.fill").labelStyle(.iconOnly) }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .help("Очистить поиск (Esc)")
             }
         }
@@ -135,7 +135,7 @@ struct PanelSearchResults: View {
             if results.isEmpty {
                 Text("Ничего не найдено")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .padding(10)
             }
             ForEach(Array(results.enumerated()), id: \.element.id) { index, result in
@@ -146,7 +146,7 @@ struct PanelSearchResults: View {
                         Text(title(result)).fontWeight(.semibold).lineLimit(1)
                         Text(detail(result))
                             .scaledFont(.callout)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         if index == selected {
@@ -361,14 +361,14 @@ private struct PromptProjectList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if projects.isEmpty {
-                Text("Нет такого проекта").scaledFont(.callout).foregroundStyle(.secondary).padding(10)
+                Text("Нет такого проекта").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).padding(10)
             }
             ForEach(Array(projects.enumerated()), id: \.element.id) { index, project in
                 Button { choose(project) } label: {
                     HStack(spacing: 10) {
                         ProjectTile(health: .green, size: 22)
                         Text(project.name).fontWeight(.semibold).lineLimit(1)
-                        Text(project.branch ?? "").scaledFont(.callout).foregroundStyle(.secondary).lineLimit(1)
+                        Text(project.branch ?? "").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                         Spacer(minLength: 4)
                         if index == 0 { KeyCaps(keys: ["↩"]) }
                     }

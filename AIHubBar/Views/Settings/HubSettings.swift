@@ -10,7 +10,7 @@ struct HubSection: View {
             ForEach(HubLimit.Source.allCases) { source in
                 LabeledContent(source.title) {
                     Text(hub.statusText(source))
-                        .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.attention)
+                        .foregroundStyle(hub.available.contains(source) ? Design.Base.secondary.color : Color.attention)
                 }
             }
             HStack {
@@ -49,11 +49,11 @@ struct HubSourceRow: View {
                 Spacer()
                 Text(hub.statusText(source))
                     .scaledFont(.caption)
-                    .foregroundStyle(hub.available.contains(source) ? Color.secondary : Color.attention)
+                    .foregroundStyle(hub.available.contains(source) ? Design.Base.secondary.color : Color.attention)
             }
             Text("Нужно: \(source.requirement)")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             if source.keychainAccount != nil {
                 HStack {
                     if hub.savedKeys.contains(source) {

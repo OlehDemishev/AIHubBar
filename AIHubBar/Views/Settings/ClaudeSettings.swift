@@ -109,7 +109,7 @@ private struct ClaudeAccountsSection: View {
                         .frame(width: 140)
                     Text(account.configDir)
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 4)

@@ -111,7 +111,7 @@ struct RemoteMachinesSection: View {
             if case let .offline(reason) = link {
                 Text(verbatim: reason)
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }

@@ -40,7 +40,7 @@ struct ResourcesView: View {
                 } else {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.mini)
-                        Text("Считаю…").scaledFont(.caption).foregroundStyle(.secondary)
+                        Text("Считаю…").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                     }
                 }
             }
@@ -83,7 +83,7 @@ struct ResourcesView: View {
         if shows(.processes), !monitor.topProcesses.isEmpty {
             Text(monitor.topProcesses.prefix(3).map { "\($0.name) \(UsageText.percent($0.cpu))" }.joined(separator: " · "))
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .lineLimit(1)
                 .help(monitor.topProcesses.map { "\($0.name) — \(UsageText.percent($0.cpu))" }.joined(separator: "\n"))
         }
@@ -102,7 +102,7 @@ struct ResourcesView: View {
                 if let warning {
                     Text(warning).foregroundStyle(Design.State.waiting.tint.color)
                 } else if let detail {
-                    Text(detail).foregroundStyle(.secondary)
+                    Text(detail).foregroundStyle(Design.Base.secondary.color)
                 }
             }
             .lineLimit(1)
@@ -111,7 +111,7 @@ struct ResourcesView: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).foregroundStyle(.secondary).gridColumnAlignment(.leading)
+        Text(text).foregroundStyle(Design.Base.secondary.color).gridColumnAlignment(.leading)
     }
 
     private func pressureText(_ pressure: SystemSnapshot.Pressure) -> String? {

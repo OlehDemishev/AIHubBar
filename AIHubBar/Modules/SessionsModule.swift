@@ -76,7 +76,7 @@ struct SessionSection: View {
             Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromClaudePult)
             Text("Когда Claude просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». Диалог Claude при этом тоже на месте — работает тот ответ, что пришёл первым. В режиме auto Claude спрашивает редко. Если у отслеживания написано «нужно обновить», нажмите «Обновить отслеживание».")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         } header: {
             Text("Сессии Claude Code")
@@ -132,12 +132,12 @@ struct TelegramApprovalsSection: View {
             Toggle("Присылать запросы разрешений в Telegram", systemImage: "paperplane", isOn: $settings.telegramApprovals)
             if bot.handlesRequests {
                 Label("Запросы идут через бот модуля «Telegram» — отдельный бот ниже не нужен.", systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             IconRow("Токен бота", systemImage: "key") {
                 HStack {
                     if telegram.hasToken {
-                        Text(telegram.botName ?? String(localized: "сохранён в Связке ключей")).foregroundStyle(.secondary)
+                        Text(telegram.botName ?? String(localized: "сохранён в Связке ключей")).foregroundStyle(Design.Base.secondary.color)
                         Button("Удалить") { Task { await telegram.removeToken() } }
                     } else {
                         SecureField("", text: $token, prompt: Text(verbatim: "123456:ABC…"))
@@ -162,7 +162,7 @@ struct TelegramApprovalsSection: View {
                 }
                 .disabled(!telegram.hasToken || busy)
                 if let status = telegram.status {
-                    Text(status).scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(status).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
             }
         } header: {

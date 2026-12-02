@@ -29,14 +29,14 @@ struct FolderProjectsView: View {
             if let goal = mode?.wordGoal, goal > 0, let words = store.wordsToday {
                 HStack(spacing: 6) {
                     Image(systemName: words >= goal ? "checkmark.circle.fill" : "pencil.line")
-                        .foregroundStyle(words >= goal ? Color.success : Color.secondary)
+                        .foregroundStyle(words >= goal ? Color.success : Design.Base.secondary.color)
                     Text("Слов сегодня: \(words) из \(goal)")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     if store.wordStreak >= 2 {
                         Text("Дней подряд: \(store.wordStreak)")
                             .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                     }
                     ProgressView(value: Double(min(words, goal)), total: Double(goal))
                         .tint(words >= goal ? .success : .accentColor)
@@ -51,7 +51,7 @@ struct FolderProjectsView: View {
                 let root = PathText.tilde(store.rootFolder ?? "")
                 Text(store.rootFolder == nil ? String(localized: "Папка пуста.") : String(localized: "Проектов пока нет: каждая папка внутри «\(root)» — проект."))
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
             } else if store.projects.isEmpty {
@@ -205,7 +205,7 @@ private struct FolderProjectRow: View {
                 if !line.isEmpty || overdue != nil {
                     HStack(spacing: 6) {
                         if !line.isEmpty {
-                            Text(line.joined(separator: " · ")).foregroundStyle(.secondary)
+                            Text(line.joined(separator: " · ")).foregroundStyle(Design.Base.secondary.color)
                         }
                         if let overdue {
                             Text(overdue).foregroundStyle(.failure).layoutPriority(1)
@@ -225,7 +225,7 @@ private struct FolderProjectRow: View {
         VStack(alignment: .leading, spacing: 8) {
             if !stages.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Этап").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
+                    Text("Этап").scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
                     FlowLayout(spacing: 4) {
                         ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
                             Button {
@@ -241,7 +241,7 @@ private struct FolderProjectRow: View {
                 }
             }
             if let format = project.card.values[.format] ?? project.card.values[.platform] {
-                Text(format).scaledFont(.caption).foregroundStyle(.secondary)
+                Text(format).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
             HStack(spacing: 10) {
                 Button("Папка") { NSWorkspace.shared.open(URL(fileURLWithPath: project.path)) }
