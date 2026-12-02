@@ -2,6 +2,24 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-02 — The ClaudePult names go before 1.0
+
+Oleh, asked whether the internal «ClaudePult» names go before 1.0: «Да, до 1.0». They carry Anthropic's «Claude» mark and people see them. On 2026-12-02 «claudepult» was in 357 files (1470 places): the Mac app 135 files, `desktop/` 126, docs 31.
+
+- **New names, proposed** (to confirm with Oleh in the first PR): bundle id `com.demishev.aihubbar` (and `.debug`, `.widget`, `.tests`); the command `aihubbar` (Mac and Windows); settings files `.aihubbar`; data folders `AI Hub Bar` (`~/Library/Application Support`, `%LOCALAPPDATA%`), logs the same; the Rust crate `aihubbar_core`; the Keychain service «AI Hub Bar API key»; the hook `aihubbar-hook`; `/etc/sudoers.d/aihubbar`. The checkout folder `~/Projects/ClaudePult` last.
+- **What a bundle id change breaks, and must be carried over**: preferences (`com.demishev.claudepult.plist` → the new domain, copied once on first launch), Application Support and logs (moved), Keychain items (read under the old service, written under the new one), privacy permissions (Accessibility, Automation, notifications — macOS asks again; say so in the release notes), start at login, the widget's group container, the session hooks in `~/.claude/settings.json`, `~/.codex`, `~/.copilot` (rewritten to the new hook, old entries removed), the MCP server's registered name, Sparkle (the appcast must update the old app into the new id), the Homebrew cask's `zap` paths (both old and new). On Windows: the Tauri identifier and install folder, `%LOCALAPPDATA%\ClaudePult`, Credential Manager entries, the Path entry or alias, the `.claudepult` association, the updater manifest. The phone's protocol: the Mac and Windows accept the old names and the new for a while.
+- **Before the stores**: the App IDs, APNs key, push topics and the Microsoft Store identity are registered with the new names only — nothing new is registered under `claudepult`.
+- **Order**: (1) Mac and docs with the migration and tests, released as a 0.x first and seen updating a real install; (2) Windows in `desktop/` (a session on the Windows laptop), with its own migration; (3) the repository folder, scripts and CI paths. The mobile repository follows the protocol names in its own PR.
+
+## 2026-12-02 — The name stays AI Hub Bar
+
+Oleh: «Запиши AI Hub Bar». «AI Pult», chosen on 2026-12-01 with the rename postponed, is dropped.
+
+- **Why keep it.** Everything public already carries it: the repository, the releases (about 525 downloads), the Homebrew cask, the website, the SignPath Foundation application and the Microsoft Store developer account (both 2026-12-02). As a whole phrase it is distinctive enough to be found.
+- **Why decide now.** After 1.0 the App Store, Google Play and Microsoft Store pages would add reviews, search ranking and subscriptions to what a rename loses, so «later» meant «never» anyway. The Microsoft Store app name is to be reserved as «AI Hub Bar».
+- **Known downsides, accepted.** «Bar» fits the Mac's menu bar better than the main window, the phone or the Windows tray; «AI Hub» alone is generic (the Microsoft Store has its own «AI Hub» section), so listings use the full name.
+- **«ClaudePult» is a separate question.** The internal names a person still sees — the `claudepult` command, `.claudepult` files, the bundle id, `%LOCALAPPDATA%\ClaudePult` — carry Anthropic's «Claude» mark. Taking them out before 1.0 (with data migration) is suggested, not yet agreed with Oleh.
+
 ## 2026-12-01 — Mobile protocol on Windows and Linux
 
 The hub's side of mobile protocol v1 for `desktop/` (SPEC-1.0 «The computers»), ported from `AIHubBar/Mobile/` into `desktop/core/src/mobile/`.

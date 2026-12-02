@@ -203,7 +203,7 @@ actor MobileHub {
         let record = Mobile.PairingRecord(
             pairing: keys.pairing,
             phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
-                         model: request.model, app: request.app),
+                         model: request.model, app: request.app, computer: request.computer),
             phoneKey: Libsodium.base64URL(request.phoneKey), tx: Libsodium.base64URL(keys.tx),
             rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow(),
             relay: open.relayID(for: request))
@@ -241,9 +241,11 @@ actor MobileHub {
         }
         guard sessions[record.pairing] != nil else { return } // unpaired while the relay answered
         bound[ObjectIdentifier(line)] = (line, record.pairing)
+        // «и наоборот» comes with the reverse pairing (SPEC-computers-relay stage 1, part 2); until then a computer that
+        // asks for it is told no.
         let accept = Mobile.pairAccept(
             hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
-            request: request.hash, at: now())
+            request: request.hash, reverse: request.reverse.map { _ in false }, at: now())
         send(accept, to: record.pairing, on: [line])
         journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
         events(.paired(record))
@@ -265,6 +267,11 @@ actor MobileHub {
         let request: Mobile.PairRequest
         do {
             request = try open.offer(sealed, now: now())
+            // A computer pairing with itself (README «Computers as controllers»): refused, the code stays as it was.
+            if Mobile.sameComputer(request.computer, identity.computer) {
+                connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.shape.rawValue)
+                return
+            }
             code = open
         } catch .conflict {
             code = open
@@ -423,6 +430,9 @@ actor MobileHub {
                  to: pairing, on: [connection])
         case .unpair:
             forget(pairing, by: .phone)
+        case .pushPrefs where sessions[pairing]?.record.isComputer == true:
+            // A computer keeps its socket open and is never pushed to.
+            reply(error: "not_allowed", to: message, pairing: pairing, on: connection)
         case let .pushPrefs(events, quiet):
             // Kept with the pairing here, since the hub is the one that pushes.
             let ok: Bool
@@ -487,7 +497,8 @@ actor MobileHub {
         guard let relay else { return }
         let onLAN = Set(bound.values.filter { !$0.connection.isRelay }.map(\.pairing))
         let date = Date(timeIntervalSince1970: TimeInterval(now()))
-        let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) }
+        // A computer seeing this one keeps its socket open instead and is never pushed to.
+        let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) && !$0.record.isComputer }
             .filter { $0.record.push?.allows(body.kind, at: date) ?? true }
             .compactMap { session in Mobile.RelayTarget(session.record).map { (session.keys, $0) } }
         for (keys, target) in targets {

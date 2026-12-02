@@ -177,6 +177,26 @@ extension Mobile {
 
     enum Platform: String, Sendable {
         case ios, android
+        /// A computer running AI Hub Bar playing the phone's side: a controller (README «Computers as controllers»).
+        case macos, windows, linux
+
+        var isComputer: Bool {
+            switch self {
+            case .macos, .windows, .linux: true
+            case .ios, .android: false
+            }
+        }
+    }
+
+    /// The random UUID AI Hub Bar keeps per computer, as `hello.computer` and the helper report it.
+    static func isComputerID(_ text: String) -> Bool {
+        text.wholeMatch(of: /[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/) != nil
+    }
+
+    /// Computer ids are compared ignoring case (README «Computers as controllers»).
+    static func sameComputer(_ a: String?, _ b: String?) -> Bool {
+        guard let a, let b else { return false }
+        return a.lowercased() == b.lowercased()
     }
 
     /// An opened, checked `pair.request`.
@@ -190,6 +210,10 @@ extension Mobile {
         let at: Int64
         /// `hex(H16("aihb-req" ‖ sealed))`, which `pair.accept` names.
         let hash: String
+        /// A computer only (and always): its computer id.
+        var computer: String? = nil
+        /// A computer only: it will offer the reverse pairing after `pair.accept` (README «Both ways in one step»).
+        var reverse: Bool? = nil
     }
 
     /// Opens and checks a request for one of the hub's open codes (`now` in seconds): `expired`, `shape`, `size`,
@@ -214,11 +238,20 @@ extension Mobile {
               let phoneKey = request["phone_key"]?.string.flatMap(Libsodium.fromBase64URL),
               phoneKey.count == Libsodium.keyBytes,
               let given = request["proof"]?.string.flatMap(Libsodium.fromBase64URL) else { throw .shape }
+        // A computer names itself; a phone has no computer id and offers no reverse pairing.
+        let computer = request["computer"]
+        if platform.isComputer {
+            guard let id = computer?.string, isComputerID(id) else { throw .shape }
+        } else if computer != nil {
+            throw .shape
+        }
+        let reverse = request["reverse"]
+        if let reverse, reverse.bool == nil || !platform.isComputer { throw .shape }
         guard Libsodium.equal(given, proof(secret: secret, phoneKey: phoneKey)) else { throw .proof }
         _ = try hubSessionKeys(hub: hub, phoneKey: phoneKey, secret: secret) // a low-order key now, not after the press
         return PairRequest(
             phoneKey: phoneKey, device: device, name: name, platform: platform, model: model, app: app, at: at,
-            hash: requestHash(sealed: bytes))
+            hash: requestHash(sealed: bytes), computer: computer?.string, reverse: reverse?.bool)
     }
 
     /// A pairing code the hub shows, until the person presses «Привязать» (README «The six digits»): the first valid

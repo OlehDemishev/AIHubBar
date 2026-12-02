@@ -278,14 +278,17 @@ extension Mobile {
     }
 
     /// The hub's first frame after the press (direction 0, `q` 0), naming the request it answers.
+    /// `reverse`: only in answer to a computer's `reverse` (README «Both ways in one step»); nil leaves it out.
     static func pairAccept(
-        hub: String, hubName: String, computer: String, relay: String, request: String, id: String = newMessageID(),
-        at: Int64
+        hub: String, hubName: String, computer: String, relay: String, request: String, reverse: Bool? = nil,
+        id: String = newMessageID(), at: Int64
     ) -> [UInt8] {
-        message(MessageType.pairAccept.rawValue, body: .object([
+        var fields: [(String, JSONOut)] = [
             ("hub", .string(hub)), ("hub_name", .string(hubName)), ("computer", .string(computer)),
             ("protocols", .array([.integer(1)])), ("relay", .string(relay)), ("request", .string(request)),
-        ]), id: id, at: at)
+        ]
+        if let reverse { fields.append(("reverse", .bool(reverse))) }
+        return message(MessageType.pairAccept.rawValue, body: .object(fields), id: id, at: at)
     }
 
     enum RejectReason: String, Sendable {
