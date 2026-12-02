@@ -19,7 +19,7 @@ struct IconTile: View {
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: size * 0.55, weight: .medium))
+            .scaledFont(size: size * 0.55, weight: .medium)
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint.gradient))

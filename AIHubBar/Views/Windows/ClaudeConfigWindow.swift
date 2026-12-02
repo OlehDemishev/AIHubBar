@@ -65,7 +65,7 @@ private struct InstructionsView: View {
                                     Text(file.title)
                                     if config.drafts[file.path] != nil {
                                         Image(systemName: "circle.fill")
-                                            .font(.system(size: 6))
+                                            .scaledFont(size: 6)
                                             .foregroundStyle(.attention)
                                             .help("Есть несохранённые правки")
                                             .accessibilityLabel("Есть несохранённые правки")
@@ -73,7 +73,7 @@ private struct InstructionsView: View {
                                     Spacer()
                                     if !query.isEmpty {
                                         Text("\(InstructionFile.matches(config.texts[file.path] ?? "", query: query).count)")
-                                            .font(.caption)
+                                            .scaledFont(.caption)
                                             .foregroundStyle(.secondary)
                                     }
                                 }
@@ -86,7 +86,7 @@ private struct InstructionsView: View {
                 .listStyle(.sidebar)
                 if shown.isEmpty {
                     Text(query.isEmpty ? String(localized: "Файлов инструкций не нашлось") : String(localized: "Нигде не встречается"))
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -98,7 +98,7 @@ private struct InstructionsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let file = selected {
                     HStack {
-                        Text(file.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                        Text(file.path).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
                         Spacer()
                         Button("Показать в Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file.path)]) }
                         Button("Открыть в редакторе") { NSWorkspace.shared.open(URL(fileURLWithPath: file.path)) }
@@ -113,7 +113,7 @@ private struct InstructionsView: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 2) {
                                 ForEach(hits.prefix(30), id: \.line) { hit in
-                                    Text("\(hit.line): \(hit.text)").font(.caption.monospaced()).lineLimit(1)
+                                    Text("\(hit.line): \(hit.text)").scaledFont(.caption, design: .monospaced).lineLimit(1)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,7 +121,7 @@ private struct InstructionsView: View {
                         .frame(maxHeight: 90)
                     }
                     TextEditor(text: editor)
-                        .font(.body.monospaced())
+                        .scaledFont(.body, design: .monospaced)
                 } else {
                     Text("Выберите файл слева").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -163,7 +163,7 @@ private struct MCPServersView: View {
                 Button("Обновить") { config.reload() }
                 Spacer()
                 Text("Выключенный сервер AI Hub Bar помнит целиком и возвращает как был. Новые настройки подхватит следующая сессия Claude.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             }
             .controlSize(.small)
@@ -191,13 +191,13 @@ private struct MCPServerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(server.name).fontWeight(.medium)
-                    Text(server.transport).font(.caption).foregroundStyle(.secondary)
+                    Text(server.transport).scaledFont(.caption).foregroundStyle(.secondary)
                     if server.status == .pending {
-                        Text("ждёт разрешения в Claude").font(.caption).foregroundStyle(.attention)
+                        Text("ждёт разрешения в Claude").scaledFont(.caption).foregroundStyle(.attention)
                     }
                 }
-                Text(server.target).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                Text(server.scope.title).font(.caption2).foregroundStyle(.tertiary)
+                Text(server.target).scaledFont(.caption, design: .monospaced).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(server.scope.title).scaledFont(.caption2).foregroundStyle(.tertiary)
             }
             Spacer()
             if config.busy.contains(server.id) {
@@ -253,10 +253,10 @@ private struct AgentExtrasView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
                                         Text(hook.event).fontWeight(.medium)
-                                        Text(hook.agent.title).font(.caption).foregroundStyle(.secondary)
-                                        if hook.isOurs { Text("AI Hub Bar").font(.caption).foregroundStyle(.tint) }
+                                        Text(hook.agent.title).scaledFont(.caption).foregroundStyle(.secondary)
+                                        if hook.isOurs { Text("AI Hub Bar").scaledFont(.caption).foregroundStyle(.tint) }
                                     }
-                                    Text(hook.command).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                    Text(hook.command).scaledFont(.caption, design: .monospaced).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                                 }
                                 .padding(.vertical, 2)
                             }
@@ -268,7 +268,7 @@ private struct AgentExtrasView: View {
                 Button("Обновить") { config.reloadExtras() }
                 Spacer()
                 Text("Выключенный skill переносится в папку рядом (skills.disabled) и возвращается как был. Hooks здесь только для просмотра. Изменения подхватит следующая сессия.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             }
             .controlSize(.small)
@@ -288,10 +288,10 @@ private struct ExtraRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(title).fontWeight(.medium)
-                    if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
+                    if let note { Text(note).scaledFont(.caption).foregroundStyle(.secondary) }
                 }
                 if !detail.isEmpty {
-                    Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(detail).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
             Spacer()

@@ -21,11 +21,11 @@ struct RemoteRunLogView: View {
             if let run {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "\(run.project): \(run.task ?? "")")
-                        .font(.headline)
+                        .scaledFont(.headline)
                         .lineLimit(2)
                     Text([computer, run.branch.map { String(localized: "ветка \($0)") }, run.cost.map { "≈ \(ModelPriceRow.money($0))" }]
                         .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.callout)
+                        .scaledFont(.callout)
                         .foregroundStyle(.secondary)
                 }
                 .padding(12)

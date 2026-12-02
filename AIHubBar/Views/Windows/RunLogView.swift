@@ -54,7 +54,7 @@ struct RunLogView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(run.project): \(run.task)")
-                    .font(.headline)
+                    .scaledFont(.headline)
                     .lineLimit(2)
                 HStack(spacing: 8) {
                     Text(run.state.title).foregroundStyle(run.state.color)
@@ -68,7 +68,7 @@ struct RunLogView: View {
                             .help("Сколько токенов ушло на задачу и что тот же объём стоит через API. По подписке за задачу ничего не списывается.")
                     }
                 }
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
             }
             Spacer()
@@ -132,7 +132,7 @@ struct StreamLogList: View {
             Text(entry.text)
         case .tool:
             Label(entry.text, systemImage: "wrench.and.screwdriver")
-                .font(.callout.monospaced())
+                .scaledFont(.callout, design: .monospaced)
                 .foregroundStyle(.secondary)
                 .lineLimit(3)
         case .result:

@@ -34,7 +34,7 @@ struct CalendarWindow: View {
                 grid
             }
             if let error = exportError ?? store.lastError {
-                Text(error).font(.caption).foregroundStyle(.attention).padding(6)
+                Text(error).scaledFont(.caption).foregroundStyle(.attention).padding(6)
             }
         }
         .frame(minWidth: 700, minHeight: 480)
@@ -57,7 +57,7 @@ struct CalendarWindow: View {
                     .labelStyle(.iconOnly)
             }
             .help(scope == .month ? String(localized: "Следующий месяц") : String(localized: "Следующая неделя"))
-            Text(title).font(.title3.weight(.semibold))
+            Text(title).scaledFont(.title3, weight: .semibold)
             Spacer()
             Toggle("Только текущий профиль", isOn: $currentOnly)
                 .toggleStyle(.checkbox)
@@ -130,7 +130,7 @@ struct CalendarWindow: View {
         HStack(spacing: 0) {
             ForEach(days.prefix(7), id: \.self) { day in
                 Text(day.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
             }
@@ -188,7 +188,7 @@ private struct DayCell: View {
         let isToday = Calendar.current.isDateInToday(day)
         VStack(alignment: .leading, spacing: 3) {
             Text(day.formatted(.dateTime.day()))
-                .font(.caption.weight(isToday ? .bold : .regular))
+                .scaledFont(.caption, weight: isToday ? .bold : .regular)
                 .foregroundStyle(isToday ? Color.white : inMonth ? Color.primary : Color.secondary)
                 .padding(.horizontal, 5)
                 .background(Capsule().fill(isToday ? Color.accentColor : .clear))
@@ -197,7 +197,7 @@ private struct DayCell: View {
                 EntryChip(entry: entry, color: Self.palette[colorIndex(entry) % Self.palette.count])
             }
             if entries.count > limit {
-                Text("ещё \(entries.count - limit)").font(.caption2).foregroundStyle(.secondary)
+                Text("ещё \(entries.count - limit)").scaledFont(.caption2).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -216,13 +216,13 @@ private struct EntryChip: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: entry.kind.symbol).font(.system(size: 9))
+            Image(systemName: entry.kind.symbol).scaledFont(size: 9)
             if entry.hasTime {
                 Text(entry.date.formatted(date: .omitted, time: .shortened)).monospacedDigit()
             }
             Text(entry.title).lineLimit(1)
         }
-        .font(.caption2)
+        .scaledFont(.caption2)
         .padding(.horizontal, 4)
         .padding(.vertical, 1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -256,7 +256,7 @@ private struct NewEntrySheet: View {
 
     var body: some View {
         Form {
-            Text(day.formatted(date: .complete, time: .omitted)).font(.headline)
+            Text(day.formatted(date: .complete, time: .omitted)).scaledFont(.headline)
             Picker("Профиль", selection: $modeID) {
                 ForEach(calendarModes) { Text($0.name).tag($0.id) }
             }

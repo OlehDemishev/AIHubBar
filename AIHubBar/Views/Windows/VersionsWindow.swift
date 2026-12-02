@@ -125,9 +125,9 @@ struct VersionsWindow: View {
                     .labelsHidden()
                     .fixedSize()
                 } else {
-                    Text(verbatim: (shown.projectPath as NSString).lastPathComponent).font(.headline).lineLimit(1)
+                    Text(verbatim: (shown.projectPath as NSString).lastPathComponent).scaledFont(.headline).lineLimit(1)
                 }
-                Text(verbatim: PathText.tilde(shown.projectPath)).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: PathText.tilde(shown.projectPath)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -154,9 +154,9 @@ struct VersionsWindow: View {
         let differs = version.differing(from: current).count + version.added(in: current).count
         return VStack(alignment: .leading, spacing: 2) {
             Text(version.takenAt.formatted(date: .abbreviated, time: .shortened))
-            Text(verbatim: version.reason.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(verbatim: version.reason.title).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
             Text(differs == 0 ? String(localized: "как сейчас") : String(localized: "файлов с отличиями: \(differs)"))
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.tertiary)
         }
         .padding(.vertical, 2)
@@ -178,7 +178,7 @@ struct VersionsWindow: View {
             }
             if !version.skipped.isEmpty {
                 Text("Не сохранены из-за размера: \(version.skipped.joined(separator: ", "))")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
@@ -186,7 +186,7 @@ struct VersionsWindow: View {
                 Text("Версия: \(taken)").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Сейчас").frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.caption.weight(.semibold))
+            .scaledFont(.caption, weight: .semibold)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             comparison
@@ -218,7 +218,7 @@ struct VersionsWindow: View {
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.03)))
                 if cut {
                     Text("Сравнивается начало файлов: строк \(TextCompare.lineLimit).")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -235,7 +235,7 @@ struct VersionsWindow: View {
 
     private func cell(_ text: String?, tint: Color?) -> some View {
         Text(verbatim: text.map { $0.isEmpty ? " " : $0 } ?? " ")
-            .font(.callout)
+            .scaledFont(.callout)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
@@ -260,7 +260,7 @@ struct VersionsWindow: View {
         return HStack(spacing: 8) {
             if let note {
                 Label { Text(verbatim: note.text) } icon: { Image(systemName: note.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill") }
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(note.isError ? .attention : .success)
                     .lineLimit(2)
                     .textSelection(.enabled)

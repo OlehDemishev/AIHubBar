@@ -178,7 +178,7 @@ struct CompareView: View {
                     ForEach(comparison.files, id: \.path) { file in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text(file.label).font(.headline)
+                                Text(file.label).scaledFont(.headline)
                                 Spacer()
                                 if FileManager.default.fileExists(atPath: file.path) {
                                     Button("Открыть") { NSWorkspace.shared.open(URL(fileURLWithPath: file.path)) }

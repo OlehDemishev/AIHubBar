@@ -52,7 +52,7 @@ struct ClipboardSection: View {
                         HStack(spacing: 4) {
                             Text(verbatim: "\(settings.clipboardExcludedApps.count)")
                             Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.semibold))
+                                .scaledFont(.caption2, weight: .semibold)
                                 .rotationEffect(.degrees(showsApps ? 90 : 0))
                         }
                         .foregroundStyle(.secondary)

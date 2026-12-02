@@ -966,9 +966,9 @@ private struct SessionChangesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Изменения сессии").font(.headline)
+                Text("Изменения сессии").scaledFont(.headline)
                 Spacer()
-                Text(changes.summary).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                Text(changes.summary).scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
@@ -988,7 +988,7 @@ private struct SessionChangesView: View {
                                     Text("двоичный").foregroundStyle(.secondary)
                                 }
                             }
-                            .font(.callout.monospacedDigit())
+                            .scaledFont(.callout).monospacedDigit()
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -1002,11 +1002,11 @@ private struct SessionChangesView: View {
                 HStack {
                     Button("Показать папку") { NSWorkspace.shared.open(URL(fileURLWithPath: folder)) }
                     Spacer()
-                    Text(folder).font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                    Text(folder).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
                 }
                 .controlSize(.small)
             } else if let machine {
-                Text("На компьютере «\(machine)»: файлы там, отсюда их не открыть.").font(.caption2).foregroundStyle(.secondary)
+                Text("На компьютере «\(machine)»: файлы там, отсюда их не открыть.").scaledFont(.caption2).foregroundStyle(.secondary)
             }
         }
         .padding(12)
