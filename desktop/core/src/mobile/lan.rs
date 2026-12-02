@@ -25,6 +25,10 @@ pub const LAN_PORT: u16 = 47321;
 pub const SERVICE_TYPE: &str = "_aihubbar._tcp";
 /// Open sockets at once; more are closed straight away.
 pub const MAX_CONNECTIONS: usize = 32;
+/// One phone needs one socket; a few more cover a reconnect before the old one is seen closed.
+pub const MAX_CONNECTIONS_PER_HOST: usize = 4;
+/// A socket that says nothing after connecting is closed: idle ones must not fill the listener.
+pub const FIRST_MESSAGE: Duration = Duration::from_secs(15);
 
 /// The addresses for the QR code's `l`: this computer's IPv4 address on the network (the one its default route goes
 /// out of), then its `.local` name, at most 4.
@@ -97,21 +101,31 @@ impl LanServer {
         let stop = Arc::new(AtomicBool::new(false));
         let open = Arc::new(AtomicUsize::new(0));
         let ids = Arc::new(AtomicU64::new(1));
+        let hosts: Arc<Mutex<std::collections::HashMap<std::net::IpAddr, usize>>> = Arc::default();
         {
             let stop = stop.clone();
             std::thread::spawn(move || {
                 while !stop.load(Ordering::Relaxed) {
                     match listener.accept() {
-                        Ok((stream, _)) => {
-                            if open.load(Ordering::Relaxed) >= MAX_CONNECTIONS {
+                        Ok((stream, from)) => {
+                            let host = from.ip();
+                            if open.load(Ordering::Relaxed) >= MAX_CONNECTIONS || hosts.lock().unwrap().get(&host).copied().unwrap_or(0) >= MAX_CONNECTIONS_PER_HOST {
                                 drop(stream);
                                 continue;
                             }
                             open.fetch_add(1, Ordering::Relaxed);
-                            let (hub, stop, open, id) = (hub.clone(), stop.clone(), open.clone(), ids.fetch_add(1, Ordering::Relaxed));
+                            *hosts.lock().unwrap().entry(host).or_insert(0) += 1;
+                            let (hub, stop, open, hosts, id) = (hub.clone(), stop.clone(), open.clone(), hosts.clone(), ids.fetch_add(1, Ordering::Relaxed));
                             std::thread::spawn(move || {
-                                serve(stream, id, &hub, &stop);
+                                serve(stream, id, &hub, &stop, FIRST_MESSAGE);
                                 open.fetch_sub(1, Ordering::Relaxed);
+                                let mut hosts = hosts.lock().unwrap();
+                                if let Some(count) = hosts.get_mut(&host) {
+                                    *count -= 1;
+                                    if *count == 0 {
+                                        hosts.remove(&host);
+                                    }
+                                }
                             });
                         }
                         Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(50)),
@@ -151,7 +165,7 @@ fn config() -> WebSocketConfig {
 }
 
 /// One socket's thread: reads with a short timeout, sends what the hub queued in between.
-fn serve(stream: TcpStream, id: u64, hub: &Arc<Mutex<Hub>>, stop: &AtomicBool) {
+fn serve(stream: TcpStream, id: u64, hub: &Arc<Mutex<Hub>>, stop: &AtomicBool, first_message: Duration) {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_nodelay(true);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
@@ -159,14 +173,19 @@ fn serve(stream: TcpStream, id: u64, hub: &Arc<Mutex<Hub>>, stop: &AtomicBool) {
     let _ = socket.get_ref().set_read_timeout(Some(Duration::from_millis(50)));
     let (sender, receiver) = channel();
     let connection: Arc<dyn Connection> = Arc::new(LanConnection { id, out: Mutex::new(sender) });
+    let connected = std::time::Instant::now();
+    let mut heard = false;
     loop {
-        if stop.load(Ordering::Relaxed) {
+        if stop.load(Ordering::Relaxed) || (!heard && connected.elapsed() >= first_message) {
             let _ = socket.close(None);
             let _ = socket.flush();
             break;
         }
         match socket.read() {
-            Ok(Message::Text(text)) => hub.lock().unwrap().received(text.as_bytes(), &connection),
+            Ok(Message::Text(text)) => {
+                heard = true;
+                hub.lock().unwrap().received(text.as_bytes(), &connection)
+            }
             Ok(Message::Binary(_)) => connection.close(close::NOT_TEXT, "text only"),
             Ok(Message::Close(_)) => {
                 let _ = socket.flush();

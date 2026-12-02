@@ -395,7 +395,9 @@ impl RemoteRun {
         Some(RemoteRun {
             id,
             folder: text("folder")?,
-            branch: text("branch"),
+            // The helper names a run's branch itself. «Забрать ветку» writes a branch of this name into the project
+            // here, so no other name is taken from that computer: `main` would replace the person's own branch.
+            branch: text("branch").filter(|branch| is_valid_branch(branch)),
             started: number("started"),
             finished: number("finished"),
             state: match value.get("state").and_then(Value::as_str) {
@@ -623,11 +625,7 @@ pub fn secrets_failure(texts: &Strings, exit_code: i32, stdout: &str, stderr: &s
 
 /// A run's branch as the helper names it (`aihubbar/<id>`): safe to put into a refspec here.
 pub fn is_valid_branch(branch: &str) -> bool {
-    (1..=100).contains(&branch.len())
-        && branch.chars().all(|c| c.is_ascii_alphanumeric() || "._/-".contains(c))
-        && !branch.contains("..")
-        && !branch.starts_with(['-', '/', '.'])
-        && !branch.ends_with(['/', '.'])
+    branch.strip_prefix("aihubbar/").is_some_and(|id| (1..=64).contains(&id.len()) && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'))
 }
 
 /// The commits the project here has, newest first (its HEAD and up to 150 refs): the helper packs only what is beyond
@@ -769,6 +767,14 @@ pub struct Entry {
 pub struct Project {
     pub path: String,
     pub name: String,
+}
+
+impl Project {
+    /// The home folder, which the helper lists last as `~`: no repository, so a task there gets no worktree and may
+    /// edit everything in it. Picked in the app only, never by MCP `run_task` or Telegram `/run`.
+    pub fn is_home(&self) -> bool {
+        self.name == "~"
+    }
 }
 
 /// Which agents can be started there; what a helper leaves out is «not there».
@@ -1000,10 +1006,11 @@ mod tests {
         assert_eq!(says("{\"error\": \"commit failed\", \"detail\": \"no identity\"}"), "Не удалось закоммитить то, что задача оставила там: no identity");
         assert_eq!(says("{\"error\": \"disk\"}"), "Ветка не забрана: disk");
         assert_eq!(send_branch_failure(&texts, 255, "", "ssh: Connection timed out"), "Connection timed out");
-        for good in ["aihubbar/4f1c2a3b", "feature/x-1.2"] {
+        for good in ["aihubbar/4f1c2a3b", "aihubbar/4F1C-2a3b"] {
             assert!(is_valid_branch(good), "{good}");
         }
-        for bad in ["", "-x", "a..b", "a b", "a:b", "+a", "a/", "/a", ".a", "a~1", "a^"] {
+        // Only the helper's own names: «Забрать ветку» must never write over a branch of the person's.
+        for bad in ["", "main", "feature/x-1.2", "aihubbar/", "aihubbar/a/b", "aihubbar/a..b", "aihubbar/*", "refs/heads/aihubbar/a", "-x", "a..b", "a b", "a:b", "+a", "a/", "/a", ".a", "a~1", "a^"] {
             assert!(!is_valid_branch(bad), "{bad}");
         }
     }

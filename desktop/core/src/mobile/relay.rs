@@ -1015,7 +1015,8 @@ pub struct HttpApi {
 
 impl Default for HttpApi {
     fn default() -> Self {
-        HttpApi { agent: ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(Duration::from_secs(10))).build().into() }
+        // The relay answers itself: a redirect would carry the hub's token and requests to a host the relay names.
+        HttpApi { agent: ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).timeout_global(Some(Duration::from_secs(10))).build().into() }
     }
 }
 

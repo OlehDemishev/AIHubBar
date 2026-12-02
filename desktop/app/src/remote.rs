@@ -930,7 +930,8 @@ pub fn run_from_telegram(app: &AppHandle, text: &str) -> String {
         let inner = remote_state.inner.lock().unwrap();
         list.iter()
             .filter(|m| inner.links.get(&m.id) == Some(&Link::Connected))
-            .filter_map(|m| inner.snapshots.get(&m.id).map(|s| (m.id.clone(), s.projects.clone())))
+            // Not the home folder: a task there has no worktree and may edit everything in it.
+            .filter_map(|m| inner.snapshots.get(&m.id).map(|s| (m.id.clone(), s.projects.iter().filter(|p| !p.is_home()).cloned().collect())))
             .collect()
     };
     let (machine_id, project, task) = match remote::run_request(&texts, text, &list, &projects) {
