@@ -54,8 +54,9 @@ struct MenuPanelView: View {
     private static let pinnedHeight: CGFloat = 96
     /// Most of the 8 pt above the first card (the search keeps 2), where scrolled cards fade out.
     private static let scrollFade: CGFloat = 6
-    /// Under the header and the search on glass: the cards' own colour (white in light, dark grey in dark).
-    private static let headerTint = Color(nsColor: .controlBackgroundColor).opacity(0.55)
+    /// Under the search and the bottom bar on glass: the cards' own colour (white in light, dark grey in dark), dense
+    /// enough for the bar's text over a window of the opposite brightness behind the panel.
+    private static let headerTint = Color(nsColor: .controlBackgroundColor).opacity(0.78)
 
     /// The blocks scroll once the panel would pass the bottom of its screen; header and search stay.
     private var blocksMaxHeight: CGFloat {
@@ -391,6 +392,13 @@ struct MenuPanelView: View {
         .padding(.horizontal, 12)
         .frame(height: 40 * settings.panelTextSize.scale)
         .background(Color.primary.opacity(0.02))
+        // On glass the bar gets the search's tint: dark text on clear glass over a dark window can't be read.
+        .background {
+            if drawsGlass {
+                UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16, style: .continuous)
+                    .fill(Self.headerTint)
+            }
+        }
         .overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1) }
     }
 
