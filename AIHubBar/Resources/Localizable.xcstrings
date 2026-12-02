@@ -19338,78 +19338,78 @@
         }
       }
     },
-    "«Добавить компьютер…» найдёт Mac в сети и подключит его за пару шагов.": {
+    "«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«إضافة كمبيوتر…» يجد أجهزة Mac على الشبكة ويوصل أحدها في خطوات قليلة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Computer hinzufügen …“ findet Macs im Netzwerk und verbindet einen in wenigen Schritten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Add a computer…” finds Macs on the network and connects one in a couple of steps."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Añadir ordenador…» encuentra Macs en la red y conecta uno en un par de pasos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Ajouter un ordinateur… » trouve les Mac du réseau et en connecte un en quelques étapes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Tambah komputer…” menemukan Mac di jaringan dan menghubungkannya dalam beberapa langkah."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Aggiungi computer…» trova i Mac in rete e ne collega uno in un paio di passaggi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「コンピュータを追加…」でネットワーク上の Mac を見つけ、数ステップで接続できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“컴퓨터 추가…”가 네트워크의 Mac을 찾아 몇 단계로 연결합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Dodaj komputer…” znajdzie Maki w sieci i połączy jeden w kilku krokach."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Adicionar computador…” encontra Macs na rede e conecta um em poucos passos."
+            "value": "“Add a Device…” connects a phone, a tablet or another computer in a couple of steps."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Додати комп’ютер…» знайде Mac у мережі й підключить його за кілька кроків."
+            "value": "«Додати пристрій…» під’єднає телефон, планшет або інший комп’ютер за кілька кроків."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Gerät hinzufügen …“ verbindet ein Telefon, ein Tablet oder einen anderen Computer in wenigen Schritten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Ajouter un appareil… » connecte un téléphone, une tablette ou un autre ordinateur en quelques étapes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Añadir dispositivo…» conecta un teléfono, una tableta u otro ordenador en un par de pasos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Aggiungi dispositivo…» collega un telefono, un tablet o un altro computer in un paio di passaggi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Adicionar dispositivo…” conecta um celular, um tablet ou outro computador em poucos passos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Dodaj urządzenie…” połączy telefon, tablet lub inny komputer w kilku krokach."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「デバイスを追加…」で電話、タブレット、ほかのコンピュータを数ステップで接続できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“기기 추가…”로 휴대폰, 태블릿 또는 다른 컴퓨터를 몇 단계로 연결합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«إضافة جهاز…» يوصل هاتفًا أو جهازًا لوحيًا أو حاسوبًا آخر في خطوات قليلة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tambah perangkat…” menghubungkan ponsel, tablet, atau komputer lain dalam beberapa langkah."
           }
         }
       }
@@ -31433,6 +31433,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "У цій мережі"
+          }
+        }
+      }
+    },
+    "В этой сети или по адресу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On This Network or by Address"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цій мережі або за адресою"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Netzwerk oder per Adresse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce réseau ou par adresse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta red o por dirección"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questa rete o per indirizzo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesta rede ou por endereço"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W tej sieci lub po adresie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このネットワーク上、またはアドレスで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 네트워크 또는 주소로"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على هذه الشبكة أو بالعنوان"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di jaringan ini atau dengan alamat"
           }
         }
       }
@@ -52983,6 +53059,158 @@
         }
       }
     },
+    "Добавить устройство": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Device"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати пристрій"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät hinzufügen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir dispositivo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi dispositivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar dispositivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj urządzenie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 추가"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة جهاز"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah perangkat"
+          }
+        }
+      }
+    },
+    "Добавить устройство…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Device…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати пристрій…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät hinzufügen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un appareil…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir dispositivo…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi dispositivo…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar dispositivo…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj urządzenie…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスを追加…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 추가…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة جهاز…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambah perangkat…"
+          }
+        }
+      }
+    },
     "Добавить этап": {
       "localizations": {
         "ar": {
@@ -55415,6 +55643,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "جهاز Mac آخر أو خادم عبر SSH: جلساته بجوار جلساتك، ويمكن إرسال المهام إليه — هو يعمل وهذا الـMac يبقى متفرغًا."
+          }
+        }
+      }
+    },
+    "Другой Mac, сервер или Linux, куда этот Mac входит по SSH. Мастер найдёт компьютеры в сети и проведёт по шагам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another Mac, a server or a Linux machine this Mac signs in to over SSH. The wizard finds computers on the network and walks you through the steps."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший Mac, сервер або Linux, куди цей Mac входить через SSH. Майстер знайде комп’ютери в мережі й проведе по кроках."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein anderer Mac, ein Server oder ein Linux-Rechner, bei dem sich dieser Mac per SSH anmeldet. Der Assistent findet Computer im Netzwerk und führt Sie Schritt für Schritt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre Mac, un serveur ou une machine Linux où ce Mac se connecte en SSH. L’assistant trouve les ordinateurs du réseau et vous guide pas à pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro Mac, un servidor o un equipo Linux al que este Mac entra por SSH. El asistente encuentra los ordenadores de la red y te guía paso a paso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro Mac, un server o una macchina Linux a cui questo Mac accede via SSH. La procedura guidata trova i computer in rete e ti accompagna passo dopo passo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro Mac, um servidor ou uma máquina Linux em que este Mac entra por SSH. O assistente encontra os computadores na rede e guia você passo a passo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inny Mac, serwer lub Linux, do którego ten Mac loguje się przez SSH. Kreator znajdzie komputery w sieci i przeprowadzi krok po kroku."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac が SSH でログインする別の Mac、サーバ、または Linux マシン。ウィザードがネットワーク上のコンピュータを見つけ、手順を案内します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac이 SSH로 로그인하는 다른 Mac, 서버 또는 Linux 컴퓨터. 마법사가 네트워크의 컴퓨터를 찾아 단계별로 안내합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز Mac آخر أو خادم أو جهاز Linux يدخل إليه هذا الـ Mac عبر SSH. يجد المعالج الحواسيب على الشبكة ويرشدك خطوة بخطوة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac lain, server, atau mesin Linux yang dimasuki Mac ini lewat SSH. Wizard menemukan komputer di jaringan dan memandu langkah demi langkah."
           }
         }
       }
@@ -69583,6 +69887,158 @@
         }
       }
     },
+    "Из любой сети: видеть другой компьютер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Any Network: See Another Computer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З будь-якої мережі: бачити інший комп’ютер"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus jedem Netzwerk: anderen Computer sehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis n’importe quel réseau : voir un autre ordinateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde cualquier red: ver otro ordenador"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da qualsiasi rete: vedere un altro computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De qualquer rede: ver outro computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z dowolnej sieci: widzieć inny komputer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのネットワークからでも：別のコンピュータを見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어느 네트워크에서나: 다른 컴퓨터 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أي شبكة: رؤية حاسوب آخر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari jaringan mana pun: lihat komputer lain"
+          }
+        }
+      }
+    },
+    "Из любой сети: показать этот Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Any Network: Show This Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З будь-якої мережі: показати цей Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus jedem Netzwerk: diesen Mac zeigen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis n’importe quel réseau : montrer ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde cualquier red: mostrar este Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da qualsiasi rete: mostrare questo Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De qualquer rede: mostrar este Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z dowolnej sieci: pokazać tego Maca"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのネットワークからでも：この Mac を見せる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어느 네트워크에서나: 이 Mac 보여 주기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أي شبكة: إظهار هذا الـ Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari jaringan mana pun: tampilkan Mac ini"
+          }
+        }
+      }
+    },
     "Из списков": {
       "localizations": {
         "ar": {
@@ -79618,6 +80074,82 @@
         }
       }
     },
+    "Код для другого компьютера с AI Hub Bar: он будет видеть сессии этого Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A code for another computer with AI Hub Bar: it will see this Mac’s sessions."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код для іншого комп’ютера з AI Hub Bar: він бачитиме сесії цього Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Code für einen anderen Computer mit AI Hub Bar: Er sieht dann die Sitzungen dieses Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un code pour un autre ordinateur avec AI Hub Bar : il verra les sessions de ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un código para otro ordenador con AI Hub Bar: verá las sesiones de este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un codice per un altro computer con AI Hub Bar: vedrà le sessioni di questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um código para outro computador com o AI Hub Bar: ele verá as sessões deste Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod dla innego komputera z AI Hub Bar: będzie widział sesje tego Maca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar が入っている別のコンピュータ用のコード。そのコンピュータからこの Mac のセッションが見えるようになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar가 있는 다른 컴퓨터용 코드: 그 컴퓨터가 이 Mac의 세션을 보게 됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز لحاسوب آخر عليه AI Hub Bar: سيرى جلسات هذا الـ Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode untuk komputer lain dengan AI Hub Bar: komputer itu akan melihat sesi Mac ini."
+          }
+        }
+      }
+    },
     "Код или инструкции выходят в интернет. Проверьте, куда и что отправляется.": {
       "localizations": {
         "ar": {
@@ -82278,6 +82810,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Коміт зробив AI Hub Bar: зміни залишалися без коміту."
+          }
+        }
+      }
+    },
+    "Компьютер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordinateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenador"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاسوب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer"
           }
         }
       }
@@ -94250,6 +94858,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "На тому комп’ютері немає python3: без нього AI Hub Bar там не працює."
+          }
+        }
+      }
+    },
+    "На том компьютере тоже стоит AI Hub Bar. Вставьте сюда код, который он покажет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That computer runs AI Hub Bar too. Paste the code it shows here."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері теж стоїть AI Hub Bar. Вставте сюди код, який він покаже."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem anderen Computer läuft ebenfalls AI Hub Bar. Fügen Sie hier den Code ein, den er anzeigt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar est aussi installé sur cet ordinateur. Collez ici le code qu’il affiche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese ordenador también tiene AI Hub Bar. Pega aquí el código que muestre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche su quel computer c’è AI Hub Bar. Incolla qui il codice che mostra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquele computador também tem o AI Hub Bar. Cole aqui o código que ele mostrar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze też działa AI Hub Bar. Wklej tutaj kod, który pokaże."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータにも AI Hub Bar が入っています。表示されたコードをここに貼り付けてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터에도 AI Hub Bar가 있습니다. 거기에 표시되는 코드를 여기에 붙여 넣으세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على ذلك الحاسوب AI Hub Bar أيضًا. الصق هنا الرمز الذي يعرضه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer itu juga memakai AI Hub Bar. Tempel di sini kode yang ditampilkannya."
           }
         }
       }
@@ -150295,82 +150979,6 @@
         }
       }
     },
-    "Привязать компьютер…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pair a Computer…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прив’язати комп’ютер…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer koppeln …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Associer un ordinateur…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vincular un ordenador…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbina un computer…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vincular um computador…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sparuj komputer…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コンピュータをペアリング…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "컴퓨터 페어링…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إقران كمبيوتر…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasangkan Komputer…"
-          }
-        }
-      }
-    },
     "Привязать телефон": {
       "localizations": {
         "en": {
@@ -167730,82 +168338,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tautkan lewat Internet"
-          }
-        }
-      }
-    },
-    "Связать через интернет…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link over the Internet…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зв’язати через інтернет…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über das Internet verbinden …"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relier par Internet…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enlazar por internet…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collega via Internet…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar pela internet…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Połącz przez internet…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "インターネット経由でリンク…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인터넷으로 연결…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الربط عبر الإنترنت…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tautkan lewat Internet…"
           }
         }
       }
@@ -187895,6 +188427,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ponsel melihat sesi, batas, dan tugas Mac ini serta komputer lain dan menjawab permintaan. Semuanya dienkripsi di perangkat."
+          }
+        }
+      }
+    },
+    "Телефон или планшет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone or Tablet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон або планшет"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon oder Tablet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléphone ou tablette"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono o tableta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefono o tablet"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celular ou tablet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon lub tablet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電話またはタブレット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰 또는 태블릿"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هاتف أو جهاز لوحي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel atau tablet"
           }
         }
       }
@@ -208843,6 +209451,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Що робить"
+          }
+        }
+      }
+    },
+    "Что добавить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What to Add"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що додати"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was hinzufügen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quoi ajouter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué añadir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa aggiungere"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que adicionar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co dodać"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加するもの"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가할 항목"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي تريد إضافته"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang ditambahkan"
           }
         }
       }

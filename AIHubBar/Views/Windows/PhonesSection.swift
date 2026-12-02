@@ -67,16 +67,20 @@ struct PhonePairingSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// «Привязать компьютер»: the same code, copied to another computer's «Связать через интернет…» (SPEC-computers-relay).
     var forComputer = false
+    /// Inside «Добавить устройство»: that sheet has the title and the edges.
+    var embedded = false
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(forComputer ? String(localized: "Привязать компьютер") : String(localized: "Привязать телефон"))
-                .scaledFont(.title2, weight: .semibold)
+            if !embedded {
+                Text(forComputer ? String(localized: "Привязать компьютер") : String(localized: "Привязать телефон"))
+                    .scaledFont(.title2, weight: .semibold)
+            }
             content
                 .frame(maxWidth: .infinity, minHeight: 300)
         }
-        .padding(24)
-        .frame(width: 440)
+        .padding(embedded ? 0 : 24)
+        .frame(width: embedded ? nil : 440)
         .onAppear { phones.pairPhone() }
         .onDisappear { phones.cancel() }
     }

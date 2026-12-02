@@ -37,6 +37,7 @@ struct MainComputersView: View {
     @AppStorage("mainWindowSection") private var sidebarSelection = MainSection.computers.rawValue
     @State private var search = ""
     @State private var picked: ComputerPick?
+    @State private var addsDevice = false
     @State private var pairsPhone = false
     @State private var pairsComputer = false
     @State private var linksComputer = false
@@ -89,7 +90,7 @@ struct MainComputersView: View {
                 if MobileFeature.isOn {
                     BarStat(title: "Телефоны", value: "\(phones.phones.count)")
                 }
-                PrimaryBarButton(title: "Добавить компьютер", keys: ["⌘", "N"]) { openSettings() }
+                PrimaryBarButton(title: "Добавить устройство", keys: ["⌘", "N"]) { addsDevice = true }
                     .keyboardShortcut("n", modifiers: .command)
                     .padding(.leading, 4)
             }
@@ -111,6 +112,7 @@ struct MainComputersView: View {
             Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
         }
         .sectionBackground()
+        .sheet(isPresented: $addsDevice) { AddDeviceSheet() }
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
         .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
         .sheet(isPresented: $linksComputer) { LinkSheet() }
