@@ -253,6 +253,12 @@ impl Phones {
                 continue;
             }
             let mut hub = hub.lock().unwrap();
+            // A phone away from the computer hears of a request, a waiting session, a finished task through a push.
+            if hub.has_relay() {
+                for push in hub.handler().pushes() {
+                    hub.push(&push);
+                }
+            }
             if !hub.has_connections() {
                 continue;
             }

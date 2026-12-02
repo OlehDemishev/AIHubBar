@@ -36,6 +36,17 @@ pub struct Sessions {
     context_notified: Arc<Mutex<HashSet<String>>>,
     /// Sessions that went quiet or keep repeating a command (`stuck`).
     stuck: Arc<Mutex<claudepult_core::stuck::StuckWatch>>,
+    /// The latest «мог застрять» of each session still shown, for the phone's push (the Mac's `StuckWatch.Kept`).
+    stuck_alerts: Arc<Mutex<HashMap<String, StuckAlert>>>,
+}
+
+/// One «мог застрять» as the notification said it.
+#[derive(Debug, Clone)]
+pub struct StuckAlert {
+    /// Seconds since 1970.
+    pub at: i64,
+    pub title: String,
+    pub body: String,
 }
 
 /// The sessions to show; a process that is gone ends its session.
@@ -103,6 +114,8 @@ impl Sessions {
     /// again — a notification each time, as on the Mac.
     fn announce_stuck(&self, app: &AppHandle, shown: &[(Session, State)]) {
         let alerts = self.stuck.lock().unwrap().evaluate(shown, Utc::now());
+        // An alert stays while its session still works.
+        self.stuck_alerts.lock().unwrap().retain(|id, _| shown.iter().any(|(session, state)| &session.id == id && *state == State::Running));
         if alerts.is_empty() {
             return;
         }
@@ -110,8 +123,15 @@ impl Sessions {
         for alert in alerts {
             let Some((session, _)) = shown.iter().find(|(s, _)| s.id == alert.session_id) else { continue };
             eprintln!("session {} may be stuck", session.id);
-            let _ = app.notification().builder().title(claudepult_core::stuck::title(&texts, session)).body(claudepult_core::stuck::body(&texts, &alert.reason)).show();
+            let (title, body) = (claudepult_core::stuck::title(&texts, session), claudepult_core::stuck::body(&texts, &alert.reason));
+            self.stuck_alerts.lock().unwrap().insert(session.id.clone(), StuckAlert { at: Utc::now().timestamp(), title: title.clone(), body: body.clone() });
+            let _ = app.notification().builder().title(title).body(body).show();
         }
+    }
+
+    /// The alerts kept for the phone, by session id.
+    pub fn stuck_alerts(&self) -> HashMap<String, StuckAlert> {
+        self.stuck_alerts.lock().unwrap().clone()
     }
 
     /// Once per session: the context is nearly full, Claude will soon compact the conversation.

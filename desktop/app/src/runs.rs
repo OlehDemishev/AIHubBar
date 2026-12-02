@@ -253,7 +253,7 @@ pub fn outcome_text(texts: &Strings, run: &Run) -> String {
     }
 }
 
-fn notification_title(run: &Run) -> String {
+pub(crate) fn notification_title(run: &Run) -> String {
     let icon = if run.state == RunState::Succeeded { "✅" } else { "❌" };
     format!("{icon} {}: {}", project_label(run), task_start(&run.task))
 }
@@ -263,7 +263,7 @@ pub fn project_label(run: &Run) -> String {
     if run.is_codex() { format!("{} · Codex", run.project) } else { run.project.clone() }
 }
 
-fn notification_body(texts: &Strings, run: &Run) -> String {
+pub(crate) fn notification_body(texts: &Strings, run: &Run) -> String {
     [Some(outcome_text(texts, run)), run.pull_request_url.clone()].into_iter().flatten().collect::<Vec<_>>().join("\n")
 }
 

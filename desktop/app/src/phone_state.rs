@@ -10,6 +10,7 @@ use chrono::{Duration, Utc};
 use claudepult_core::mobile::encoding::Out;
 use claudepult_core::mobile::hub::HubHandler;
 use claudepult_core::mobile::messages::{HubCommand, Message, MessageType, TaskStart};
+use claudepult_core::mobile::push::{stuck_push_key, PushBody, PushKind, PushWatch};
 use claudepult_core::mobile::state::{self, Collection, Collections, ComputerIds, Limit, Sent};
 use claudepult_core::remote::{Machine, RemoteRun, RunState as RemoteRunState};
 use claudepult_core::mobile::store::PairingRecord;
@@ -27,11 +28,12 @@ pub struct PhoneState {
     computer: String,
     name: String,
     sent: Mutex<Sent>,
+    pushed: Mutex<PushWatch>,
 }
 
 impl PhoneState {
     pub fn new(app: AppHandle, computer: String, name: String) -> PhoneState {
-        PhoneState { app, computer, name, sent: Mutex::default() }
+        PhoneState { app, computer, name, sent: Mutex::default(), pushed: Mutex::default() }
     }
 
     /// The other computers the phone sees: those switched on in Settings.
@@ -202,6 +204,68 @@ impl PhoneState {
         ]
     }
 
+    /// What is worth a push now, keyed by what it is about (the Mac's `pushCandidates`): an open permission request, a
+    /// session waiting for an answer, «мог застрять», a finished background task of this computer, a Claude limit past
+    /// a threshold.
+    fn push_candidates(&self) -> Vec<(String, PushBody)> {
+        let app = &self.app;
+        let texts = strings(app);
+        let id = self.computer.as_str();
+        let ids = self.ids();
+        let workers = self.workers();
+        let remote = app.state::<Remote>();
+        let shown = crate::sessions::shown();
+        let remote_shown = remote.shown(&workers);
+        let mut list: Vec<(String, PushBody)> = Vec::new();
+        let body = |kind: PushKind, title: String, text: String, computer: &str| PushBody { kind, title, text, computer: computer.to_owned(), request: None, session: None, run: None };
+
+        let open = crate::sessions::open_requests(&shown);
+        let mut requests: Vec<(String, claudepult_core::approvals::Request)> = open.values().cloned().map(|r| (id.to_owned(), r)).collect();
+        requests.extend(remote.open_requests(&workers).into_iter().map(|(machine, r)| (ids.computer(&machine), r)));
+        for (computer, request) in &requests {
+            let place = shown.iter().find(|(s, _)| s.id == request.session_id).map(|(s, _)| s.display_project());
+            let title = match place {
+                Some(place) => format!("{} — {place}", request.asks_title(&texts)),
+                None => request.asks_title(&texts),
+            };
+            let text = [request.project.clone(), Some(request.text())].into_iter().flatten().collect::<Vec<_>>().join(": ");
+            list.push((format!("approval|{}", request.id), PushBody { request: Some(request.id.clone()), session: Some(request.session_id.clone()), ..body(PushKind::Approval, title, text, computer) }));
+        }
+
+        let asked: std::collections::HashSet<&str> = requests.iter().map(|(_, r)| r.session_id.as_str()).collect();
+        let local = shown.iter().map(|(session, state)| (id.to_owned(), session, *state));
+        let there = remote_shown.iter().map(|(machine, session, state, _)| (ids.computer(&machine.id), session, *state));
+        for (computer, session, state) in local.chain(there) {
+            if state != claudepult_core::sessions::State::Waiting || asked.contains(session.id.as_str()) {
+                continue;
+            }
+            let place = session.display_project();
+            let title = if session.agent_name() == "Claude" { texts.format("Claude ждёт ответа — %@", &[&place]) } else { texts.format("%@ ждёт ответа — %@", &[session.agent_name(), &place]) };
+            let text = session.message.clone().or(session.task.clone()).unwrap_or_else(|| texts.t("Нужно ваше решение.").to_owned());
+            list.push((format!("waiting|{}", session.id), PushBody { session: Some(session.id.clone()), ..body(PushKind::Waiting, title, text, &computer) }));
+        }
+
+        // Once per quiet stretch and per repeated command, as this computer's own notification.
+        for (session, alert) in app.state::<crate::sessions::Sessions>().stuck_alerts() {
+            list.push((stuck_push_key(&session, alert.at), PushBody { session: Some(session.clone()), ..body(PushKind::Stuck, alert.title, alert.body, id) }));
+        }
+
+        for run in app.state::<Runs>().list().iter().filter(|run| !run.is_running()) {
+            list.push((format!("run|{}", run.id), PushBody { run: Some(run.id.clone()), ..body(PushKind::Run, crate::runs::notification_title(run), crate::runs::notification_body(&texts, run), id) }));
+        }
+
+        if let Some(snapshot) = app.state::<Limits>().snapshot() {
+            let thresholds = crate::limits::thresholds(app);
+            for window in snapshot.windows.iter().filter(|w| w.key == "five_hour" || w.key == "seven_day") {
+                let Some(threshold) = thresholds.iter().copied().filter(|t| f64::from(*t) <= window.utilization).max() else { continue };
+                let period = window.resets_at.map_or("none".to_owned(), |at| (at.timestamp() / 60).to_string());
+                let title = texts.format("Лимит Claude: %@ — %@", &[&texts::window_title(&texts, window).to_lowercase(), &texts::percent(window.utilization)]);
+                list.push((format!("limit|{}|{period}|{threshold}", window.key), body(PushKind::Limit, title, texts.format("Порог %lld %%", &[&threshold.to_string()]), id)));
+            }
+        }
+        list
+    }
+
     /// `task.start` as «Быстрый запрос» starts a background task: the same limit guard and busy-folder question,
     /// which the phone answers by sending the same task with its choice.
     fn start(&self, task: &TaskStart, from: &str) -> Out {
@@ -340,6 +404,11 @@ impl HubHandler for PhoneState {
         }
         let now = self.collections();
         sent.patch(now)
+    }
+
+    fn pushes(&self) -> Vec<PushBody> {
+        let now = self.push_candidates();
+        self.pushed.lock().unwrap().changes(now)
     }
 
     fn answer(&self, command: &HubCommand, _message: &Message, pairing: &PairingRecord) -> Option<(MessageType, Out)> {
