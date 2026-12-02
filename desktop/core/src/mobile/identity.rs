@@ -95,6 +95,20 @@ fn ids(folder: &Path) -> Result<Ids, Failure> {
     Ok(ids)
 }
 
+/// The relay took a new device id for this computer (its own was taken there): kept for every later code.
+pub fn replace_device(device: &str) -> Result<(), Failure> {
+    replace_device_in(&super::folder(), device)
+}
+
+pub fn replace_device_in(folder: &Path, device: &str) -> Result<(), Failure> {
+    if !is_lower_hex(device, 16) {
+        return Err(Failure::Write("not a device id".into()));
+    }
+    let kept = ids(folder)?;
+    let next = Ids { device: device.to_owned(), computer: kept.computer };
+    fs::write(folder.join("hub.json"), serde_json::to_vec(&next).unwrap_or_default()).map_err(|e| Failure::Write(e.to_string()))
+}
+
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;

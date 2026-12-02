@@ -94,6 +94,9 @@ pub struct Settings {
     pub new_computer_hint_shown: Vec<String>,
     /// «Привязать телефон» in a release build, until the phone app is out (the Mac's `mobilePhones` default).
     pub mobile_phones: bool,
+    /// The relay for the phones (the Mac's `mobileRelayURL`): none — AI Hub Bar's own, empty — the LAN only, else an
+    /// `https://` address. Read at launch.
+    pub mobile_relay_url: Option<String>,
     /// Each other computer's own id as its helper last reported it (format 16), by its id here: kept, so an offline
     /// computer is still the same one on the phone (the Mac's `remoteComputerIDs`).
     pub remote_computer_ids: std::collections::BTreeMap<String, String>,
@@ -168,6 +171,7 @@ impl Default for Settings {
             new_computer_hint_at: 0,
             new_computer_hint_shown: Vec::new(),
             mobile_phones: false,
+            mobile_relay_url: None,
             remote_computer_ids: Default::default(),
             remote_secret_choices: Default::default(),
             quick_toggles: None,
@@ -256,6 +260,7 @@ impl Settings {
             remote_runs_expiry_warned: value.get("remote_runs_expiry_warned").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             new_computer_hint_at: value.get("new_computer_hint_at").and_then(Value::as_i64).unwrap_or(0),
             mobile_phones: value.get("mobile_phones").and_then(Value::as_bool).unwrap_or(false),
+            mobile_relay_url: value.get("mobile_relay_url").and_then(Value::as_str).map(str::to_owned),
             remote_computer_ids: value.get("remote_computer_ids").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default(),
             new_computer_hint_shown: value.get("new_computer_hint_shown").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_disabled: value.get("hub_disabled").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
