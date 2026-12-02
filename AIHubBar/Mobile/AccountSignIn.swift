@@ -3,38 +3,18 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 
-// Asking Apple or Google who the person is (docs/specs/SPEC-accounts.md «Signing in»). Both give an identity token
-// carrying this device's nonce; the relay checks it and never sees a password. Apple's is the system sheet (Touch ID);
-// Google's is its page in the system's sign-in window, with PKCE and no client secret.
+// Asking Google who the person is (docs/specs/SPEC-accounts.md «Signing in»): its page in the system's sign-in window,
+// with PKCE and no client secret, gives an identity token carrying this device's nonce; the relay checks it and never
+// sees a password. Apple is not here yet: its system sheet needs an entitlement Apple does not give to apps signed
+// with Developer ID (DECISIONS.md 2026-12-02), so on the Mac it will go through Apple's page the same way.
 
 enum AccountSignIn {
     enum Failure: Error, Equatable, Sendable {
         case cancelled
-        /// This build may not ask Apple (no «Sign in with Apple» in its signature): a Debug build, or a release signed
-        /// without the provisioning profile.
-        case unavailable
         case failed
     }
 
-    /// Whether this copy of the app is signed to use «Sign in with Apple». Asking without it only fails, so the button
-    /// says so instead.
-    static let appleAvailable: Bool = {
-        guard let task = SecTaskCreateFromSelf(nil) else { return false }
-        let value = SecTaskCopyValueForEntitlement(task, "com.apple.developer.applesignin" as CFString, nil)
-        return (value as? [String])?.isEmpty == false
-    }()
-
-    @MainActor private static var apple: AppleSignIn?
     @MainActor private static var google: GoogleSignIn?
-
-    @MainActor
-    static func appleToken(nonce: String) async -> Result<String, Failure> {
-        guard appleAvailable else { return .failure(.unavailable) }
-        let flow = AppleSignIn()
-        apple = flow
-        defer { apple = nil }
-        return await flow.token(nonce: nonce)
-    }
 
     @MainActor
     static func googleToken(nonce: String) async -> Result<String, Failure> {
@@ -48,49 +28,6 @@ enum AccountSignIn {
     @MainActor
     fileprivate static var anchor: NSWindow {
         NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible } ?? NSWindow()
-    }
-}
-
-@MainActor
-private final class AppleSignIn: NSObject, ASAuthorizationControllerDelegate,
-    ASAuthorizationControllerPresentationContextProviding {
-    private var continuation: CheckedContinuation<Result<String, AccountSignIn.Failure>, Never>?
-
-    func token(nonce: String) async -> Result<String, AccountSignIn.Failure> {
-        let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedScopes = [.email]
-        request.nonce = nonce
-        let controller = ASAuthorizationController(authorizationRequests: [request])
-        controller.delegate = self
-        controller.presentationContextProvider = self
-        return await withCheckedContinuation { continuation in
-            self.continuation = continuation
-            controller.performRequests()
-        }
-    }
-
-    private func finish(_ result: Result<String, AccountSignIn.Failure>) {
-        continuation?.resume(returning: result)
-        continuation = nil
-    }
-
-    func authorizationController(controller: ASAuthorizationController,
-                                 didCompleteWithAuthorization authorization: ASAuthorization) {
-        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
-              let token = credential.identityToken.flatMap({ String(data: $0, encoding: .utf8) }) else {
-            return finish(.failure(.failed))
-        }
-        finish(.success(token))
-    }
-
-    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: any Error) {
-        let code = (error as? ASAuthorizationError)?.code
-        if code != .canceled { AppLog.error("Account: Apple sign-in failed (\((error as NSError).code))") }
-        finish(.failure(code == .canceled ? .cancelled : .failed))
-    }
-
-    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        AccountSignIn.anchor
     }
 }
 

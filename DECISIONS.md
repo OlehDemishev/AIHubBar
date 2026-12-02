@@ -2,21 +2,24 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
-## 2026-12-02 — Sign in with Apple on the Mac is the native sheet
+## 2026-12-02 — Sign in with Apple on the Mac cannot be the native sheet
 
-Oleh chose the system sheet (Touch ID) over a browser window for «Войти с Apple» on the Mac. It needs the
-`com.apple.developer.applesignin` entitlement, which macOS honours only with a provisioning profile inside the app —
-and the release was signed with a Developer ID certificate and no profile. So:
+Oleh chose the system sheet (Touch ID) over a browser window for «Войти с Apple» on the Mac. It cannot be done for
+this app: the sheet needs the `com.apple.developer.applesignin` entitlement, and Apple gives it to Mac apps from the
+App Store and to development builds only, not to apps signed with Developer ID («Supported capabilities (macOS)»:
+Sign in with Apple — Developer ID «—»). Tried the same day: «Sign In with Apple» is on for the App ID
+`com.demishev.aihubbar`, and the Developer ID provisioning profile made for it carries push and app groups but no
+`applesignin`. An app that claims an entitlement its profile lacks is not started by macOS.
 
-- The profile is a file among the release keys (`developer-id.provisionprofile`, docs/RELEASE.md), not part of the
-  repository. `scripts/release-tools/sign-app.sh` embeds it and adds the entitlement only when the file is there and
-  fits; it checks the app id, the capability, the certificate and the expiry, and starts the signed app once. A wrong
-  profile stops the release: an app whose profile does not cover its signature does not start at all.
-- A Debug build (another bundle id, no profile) has no entitlement. The app asks its own signature
-  (`AccountSignIn.appleAvailable`) and says «в установленной версии» instead of failing.
+- On the Mac, Apple's sign-in has to go through Apple's page in the system sign-in window
+  (`ASWebAuthenticationSession`), like Google's: a Services ID at Apple, the relay as the return address. Until that
+  is made, the Apple row in Settings → «Аккаунт» says «скоро».
+- iPhone and iPad keep the native sheet: App Store builds get the entitlement.
 - Google goes through `ASWebAuthenticationSession` with the iOS-type OAuth client and PKCE; the client id is public by
-  design and is in the code. Both providers get the nonce `sha256("aihubbar:signin:" + relay device id)`.
+  design and is in the code. The nonce is `sha256("aihubbar:signin:" + relay device id)`.
 - The account is kept as an id in defaults; the device's relay token (Keychain) is what signs every call.
+- The profile «AI Hub Bar Developer ID» stays in Apple Developer unused; it is not among the release keys and
+  `sign-app.sh` is unchanged.
 
 ## 2026-12-02 — The ClaudePult names go before 1.0
 

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The person's account on this Mac (docs/specs/SPEC-accounts.md): signing in with Apple or Google, the list of the
+/// The person's account on this Mac (docs/specs/SPEC-accounts.md): signing in with Google (Apple and e-mail follow), the list of the
 /// account's devices, and linking through it. A device of the account knocks; this Mac leaves it an ordinary pairing
 /// code sealed to the knocker, and «Привязать?» with the six digits follows as for a code read from the screen.
 @MainActor
@@ -58,7 +58,8 @@ final class MobileAccount {
     // MARK: Signing in and out
 
     func signIn(_ provider: Mobile.SignInProvider) {
-        guard activity == .none, provider != .email else { return }
+        // Google only for now: Apple on the Mac waits for its web sign-in, e-mail for a sender.
+        guard activity == .none, provider == .google else { return }
         activity = .signingIn(provider)
         problem = nil
         Task {
@@ -70,14 +71,10 @@ final class MobileAccount {
                 auth = again
             }
             let nonce = Mobile.signInNonce(device: auth.device)
-            let asked = provider == .apple
-                ? await AccountSignIn.appleToken(nonce: nonce) : await AccountSignIn.googleToken(nonce: nonce)
             let token: String
-            switch asked {
+            switch await AccountSignIn.googleToken(nonce: nonce) {
             case .success(let made): token = made
             case .failure(.cancelled): return
-            case .failure(.unavailable):
-                return fail(String(localized: "Вход с Apple работает в установленной версии AI Hub Bar. В этой сборке войдите через Google."))
             case .failure(.failed):
                 return fail(String(localized: "Не получилось войти. Попробуйте ещё раз."))
             }

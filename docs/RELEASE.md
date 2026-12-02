@@ -17,7 +17,6 @@ Both commands write to `~/Library/Application Support/ClaudePult-release/`. Neit
 | File | What it is |
 |---|---|
 | `developer-id.p12` + `developer-id.pass` | The Developer ID Application certificate with its private key (`developer-id.key`, `developer-id.cer`), valid until December 2027. During a release it goes into a temporary keychain that is deleted at the end. |
-| `developer-id.provisionprofile` | Optional. The Developer ID provisioning profile of the App ID `com.demishev.aihubbar` with «Sign in with Apple» (Apple Developer → Profiles → Distribution → Developer ID, with the certificate above). With it `sign-app.sh` puts the profile into the app and signs it with `com.apple.developer.applesignin`; it first checks the profile (app id, the capability, the certificate, a month of validity left) and starts the signed app once, because macOS refuses to start an app whose profile does not cover its signature. Without the file the app is signed as before and «Войти с Apple» says it works in the installed version only. |
 | `codesign.p12` + `codesign.pass` | The old self-signed “ClaudePult Release” certificate, no longer used. |
 | `codesign.crt` | The certificate alone, public. |
 | `sparkle-ed25519.key` | The private Ed25519 key that signs updates. Its public half is `SUPublicEDKey` in `project.yml`. |
