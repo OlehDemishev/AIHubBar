@@ -83,4 +83,15 @@ final class DemoTests: XCTestCase {
         XCTAssertEqual(store.items.first?.state, .running)
         XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
     }
+
+    /// The log window reads stream events: a plain-text sample showed an empty window.
+    func testTheDemoRunsHaveLogsTheLogWindowReads() {
+        let data = DemoData.make(scene: .standard, now: now)
+        XCTAssertFalse(data.runs.isEmpty)
+        for run in data.runs {
+            let entries = StreamJSON.entries(fromLog: DemoData.log(of: run))
+            XCTAssertFalse(entries.isEmpty, run.id)
+            if run.state != .running { XCTAssertEqual(entries.last?.kind, .result, run.id) }
+        }
+    }
 }

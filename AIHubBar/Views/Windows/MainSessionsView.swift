@@ -512,7 +512,7 @@ private struct SessionInspector: View {
         let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
         VStack(alignment: .leading, spacing: 8) {
             stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
-            title("\(request.project ?? request.tool) — \(request.asksTitle.lowercased())")
+            title("\(request.project ?? request.tool) — \(request.asksTitle)")
             meta([request.tool, row.computer])
         }
         if !request.summary.isEmpty { mono(request.summary) }

@@ -307,10 +307,35 @@ struct DemoData {
     }
 
     static func log(of run: BackgroundRun) -> String {
-        let lines = run.state == .running
-            ? ["Reading package.json", "npm outdated: 7 packages behind", "Updating express 4.19 → 5.1", "Running the tests…"]
-            : ["Reading src/contact/form.ts", "Writing tests/contact-form.test.ts", "9 tests passed", run.summary ?? ""]
-        return (["Task: \(run.task)", ""] + lines).joined(separator: "\n") + "\n"
+        func line(_ event: [String: Any]) -> String {
+            (try? JSONSerialization.data(withJSONObject: event, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        }
+        func says(_ text: String) -> String {
+            line(["type": "assistant", "message": ["content": [["type": "text", "text": text]]]])
+        }
+        func uses(_ tool: String, _ key: String, _ value: String) -> String {
+            line(["type": "assistant", "message": ["content": [["type": "tool_use", "name": tool, "input": [key: value]]]]])
+        }
+        // As Claude Code writes it with `--output-format stream-json`: the log window reads these events.
+        var lines = [line(["type": "system", "subtype": "init", "cwd": run.projectPath])]
+        if run.state == .running {
+            lines += [
+                says("I'll look at what is behind first."),
+                uses("Read", "file_path", "package.json"),
+                uses("Bash", "command", "npm outdated"),
+                says("Seven packages are behind. Express goes from 4.19 to 5.1 — that one changes the router."),
+                uses("Edit", "file_path", "src/server.ts"),
+                uses("Bash", "command", "npm test"),
+            ]
+        } else {
+            lines += [
+                uses("Read", "file_path", "src/contact/form.ts"),
+                uses("Write", "file_path", "tests/contact-form.test.ts"),
+                uses("Bash", "command", "npm test"),
+                line(["type": "result", "subtype": "success", "is_error": false, "result": run.summary ?? "Done."]),
+            ]
+        }
+        return lines.joined(separator: "\n") + "\n"
     }
 
     // MARK: - Projects
