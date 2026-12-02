@@ -18,7 +18,7 @@ struct DemoData {
     /// The release this data was last brought up to date for; the same value as `WhatsNew.version`, and a test keeps
     /// the two equal. A release with news changes `WhatsNew.version`, the test fails, and whoever makes the release
     /// adds what the new version should show here (docs/RELEASE.md → «Demo») before raising this.
-    static let version = "0.16"
+    static let version = "0.17"
 
     /// Sample skills for the «Скиллы» block and section (0.14), written into the copy's own home: two safe ones, one to
     /// review, one dangerous. Harmless by design: every address is example.com and nothing here does real work.

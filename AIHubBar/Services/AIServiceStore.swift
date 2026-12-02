@@ -39,23 +39,25 @@ enum APIKeyStore {
 
     // Any secret of AI Hub Bar's: the account names it (a provider, `telegram-approvals`).
 
-    static func save(_ key: String, account: String, label: String) async throws {
+    /// `journal: false` — the app's own copy of a key it already had, nothing the person did.
+    static func save(_ key: String, account: String, label: String, journal: Bool = true) async throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isValid(key) else { throw KeyError.invalid }
         let command = "add-generic-password -U -s \"\(service)\" -a \(account) -l \"AI Hub Bar: \(label)\" -w \(key)\n"
         let result = try await ProcessRunner.run("/usr/bin/security", ["-i"], input: Data(command.utf8), timeout: .seconds(60))
         guard result.exitCode == 0, !result.stderrText.contains("error") else { throw KeyError.failed(result.exitCode) }
         AppLog.info("Key saved for \(account)")
-        ActionJournal.record(.keyChanged, title: account, result: .on)
+        if journal { ActionJournal.record(.keyChanged, title: account, result: .on) }
     }
 
-    /// A key stored before 1.0 under «ClaudePult API key» is moved to the new service the first time it is read.
+    /// A key stored before 1.0 under «ClaudePult API key» is copied to the new service the first time it is read. The
+    /// old item stays: an older AI Hub Bar on this Mac still reads it (on 2026-12-02 a build of this version beside
+    /// the installed 0.16 took its Telegram keys away). Deleting a key removes both.
     static func read(account: String) async -> String? {
         if let key = await find(service: service, account: account) { return key }
         guard let key = await find(service: LegacyNames.keychainService, account: account) else { return nil }
-        if (try? await save(key, account: account, label: account)) != nil {
-            await remove(service: LegacyNames.keychainService, account: account)
-            AppLog.info("Key for \(account) moved from the ClaudePult Keychain item")
+        if (try? await save(key, account: account, label: account, journal: false)) != nil {
+            AppLog.info("Key for \(account) copied from the ClaudePult Keychain item")
         }
         return key
     }
