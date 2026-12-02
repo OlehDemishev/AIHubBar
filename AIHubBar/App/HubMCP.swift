@@ -34,6 +34,12 @@ enum HubMCP {
             await RemoteMachines.sendRun(on: $0, folder: $1, task: $2)
         }
 
+        /// The person's check of a task before it is sent (`AgentTaskGate`): computer, project, task.
+        /// Runs off the main actor: `wait` holds the main thread until it answers.
+        var confirm: @Sendable (String, String, String) async -> AgentTaskFiles.Outcome = {
+            await AgentTaskFiles.passSaved(computer: $0, project: $1, task: $2)
+        }
+
         var sessions: URL { support.appending(path: "sessions", directoryHint: .isDirectory) }
         var runs: URL { support.appending(path: "runs", directoryHint: .isDirectory) }
         var snapshot: URL { support.appending(path: "usage-snapshot.json") }
@@ -305,6 +311,14 @@ enum HubMCP {
         guard let project = projects.first(where: { $0.name.caseInsensitiveCompare(projectName) == .orderedSame || $0.path == projectName }) else {
             return ["error": "No project «\(projectName)» on «\(name(machine))». There: " + projects.map(\.name).joined(separator: ", ")
                 + ". A project only on this Mac is brought there from AI Hub Bar's Quick Prompt («Перенести с этого Mac»)."]
+        }
+        // The agent may have taken this order from what it read: the person sees the task first (Settings → the check).
+        // The names are read here: inside `wait` nothing may need the main actor, which waits for it.
+        let shownComputer = name(machine), shownProject = project.name
+        switch wait({ await context.confirm(shownComputer, shownProject, task) }) {
+        case .go: break
+        case .cancelled: return ["error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."]
+        case let .refused(reason): return ["error": reason]
         }
         let sent = wait { await context.send(machine, project.path, task) }
         if let failure = sent.failure { return ["error": "The task didn't start on «\(name(machine))»: \(failure)"] }

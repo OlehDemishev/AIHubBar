@@ -7,7 +7,10 @@ struct ComputersWindow: View {
     @Environment(AppSettings.self) private var settings
     @Environment(AppRequests.self) private var requests
     @Environment(MobilePhones.self) private var phones
+    @Environment(MobileLinks.self) private var links
     @State private var pairsPhone = false
+    @State private var pairsComputer = false
+    @State private var linksComputer = false
     /// Inside the main window: this Mac's card first (the agreed mock-up), and no window-sized minimum.
     var embedded = false
 
@@ -21,12 +24,21 @@ struct ComputersWindow: View {
                 }
                 Spacer()
                 if MobileFeature.isOn {
-                    Button("Привязать телефон…") { pairsPhone = true }
+                    Menu("Через интернет") {
+                        Button("Связать через интернет…") { linksComputer = true }
+                        Button("Привязать компьютер…") { pairsComputer = true }
+                        Divider()
+                        Button("Привязать телефон…") { pairsPhone = true }
+                    }
+                    .fixedSize()
                 }
                 Button("Добавить компьютер…", action: openSettings)
             }
             .padding(16)
             Divider()
+            if MobileFeature.isOn, !links.links.isEmpty {
+                LinksSection().padding([.horizontal, .top], 16)
+            }
             if MobileFeature.isOn, !phones.phones.isEmpty {
                 PhonesSection().padding([.horizontal, .top], 16)
             }
@@ -65,6 +77,8 @@ struct ComputersWindow: View {
         // The design's base: white cards on grey, in both themes and both places.
         .background(Design.Base.background.color)
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
+        .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
+        .sheet(isPresented: $linksComputer) { LinkSheet() }
     }
 
     private func openSettings() {

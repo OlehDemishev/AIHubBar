@@ -75,6 +75,7 @@ final class RemoteMachines {
     }
 
     func start() {
+        Task { await AppSSHKey.protect() }
         sessions.decideRemotely = { [weak self] machineID, requestID, allow in
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
@@ -821,7 +822,8 @@ final class RemoteStream: @unchecked Sendable {
     init(arguments: [String], executable: String = SSHCommand.executable, environment: [String: String] = [:]) {
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
-        process.environment = ProcessRunner.environment().merging(environment) { $1 }
+        let ssh = executable == "/usr/bin/ssh" ? AppSSHKey.askpassEnvironment : [:]
+        process.environment = ProcessRunner.environment().merging(ssh) { $1 }.merging(environment) { $1 }
         process.standardInput = FileHandle.nullDevice
     }
 

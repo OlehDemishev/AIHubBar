@@ -41,6 +41,7 @@ struct MainWindow: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(UsageStore.self) private var usage
     @Environment(MobilePhones.self) private var phones
+    @Environment(MobileLinks.self) private var links
     /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
     /// the row clicked is highlighted; they all show «Компьютеры»).
     @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
@@ -120,15 +121,29 @@ struct MainWindow: View {
                         .tag("computer:\(machine.id)")
                 }
                 if MobileFeature.isOn {
+                    ForEach(links.links) { link in
+                        Label {
+                            HStack {
+                                Text(verbatim: link.name).scaledFont(.body).lineLimit(1)
+                                Spacer()
+                                Text("через интернет").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                            }
+                        } icon: {
+                            Image(systemName: "network").scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
+                        }
+                        .tag("link:\(link.id)")
+                    }
                     ForEach(phones.phones, id: \.pairing) { phone in
                         Label {
                             HStack {
                                 Text(verbatim: phone.phone.name).scaledFont(.body)
                                 Spacer()
-                                Text("телефон").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                                Text(phone.isComputer ? String(localized: "видит этот Mac") : String(localized: "телефон"))
+                                    .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                             }
                         } icon: {
-                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
+                            Image(systemName: phone.isComputer ? "desktopcomputer" : "iphone")
+                                .scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
                         }
                         .tag("phone:\(phone.pairing)")
                     }

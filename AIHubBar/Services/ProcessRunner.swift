@@ -62,7 +62,9 @@ enum ProcessRunner {
                 let process = Process()
                 process.executableURL = URL(fileURLWithPath: executable)
                 process.arguments = arguments
-                process.environment = environment().merging(overrides) { $1 }
+                // ssh asks for the passphrase of AI Hub Bar's own key through its script; other programs don't get it.
+                let ssh = executable == "/usr/bin/ssh" ? AppSSHKey.askpassEnvironment : [:]
+                process.environment = environment().merging(ssh) { $1 }.merging(overrides) { $1 }
                 if let currentDirectory { process.currentDirectoryURL = currentDirectory }
                 let stdout = Pipe(), stderr = Pipe()
                 process.standardOutput = stdout

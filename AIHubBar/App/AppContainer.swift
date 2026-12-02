@@ -45,6 +45,8 @@ final class AppContainer {
     let antigravityWaits: AntigravityWaitWatcher
     let telegramApprovals: TelegramApprovals
     let remoteMachines: RemoteMachines
+    /// Shows the tasks agents start through MCP, for «Отменить» or «Запустить» (`AgentTaskGate`).
+    let agentTasks = AgentTaskWatch()
     let newComputerHint: NewComputerHint
     let telegramBot: TelegramBotController
     let widgetStatus: WidgetStatusWriter
@@ -56,7 +58,9 @@ final class AppContainer {
     let hub: HubLimitsStore
     let claudeAccounts: ClaudeAccountsStore
     let sessionChanges = SessionChangesStore()
-    let phones = MobilePhones()
+    let phones: MobilePhones
+    /// The computers this one sees through the relay (SPEC-computers-relay).
+    let links: MobileLinks
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -114,6 +118,9 @@ final class AppContainer {
         let remoteMachines = RemoteMachines(settings: settings, sessions: sessions)
         remoteMachines.isActive = { [modes] in modes.isOn(.sessions) }
         self.remoteMachines = remoteMachines
+        let phones = MobilePhones()
+        self.phones = phones
+        links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
         newComputerHint.schedule()
@@ -327,6 +334,7 @@ final class AppContainer {
                 Updates.start()
                 sessions.start()
                 remoteMachines.start()
+                agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
                 widgetStatus.start { [keepAwake, widgetStatus] on in
@@ -348,6 +356,7 @@ final class AppContainer {
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
                 phones.start()
+                links.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
@@ -410,6 +419,8 @@ final class AppContainer {
                     if let session = items.first(where: { $0.id == id })?.session { SessionActions.show(session) }
                 case let .decide(requestID, allow):
                     sessions.decide(requestID: requestID, allow: allow)
+                case let .decideAgentTask(id, allow):
+                    AgentTaskFiles.decide(id, allow: allow)
                 case let .openURL(url):
                     NSWorkspace.shared.open(url)
                 case let .openRunLog(id):
@@ -525,6 +536,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.claudeAccounts)
             .environment(app.sessionChanges)
             .environment(app.phones)
+            .environment(app.links)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)

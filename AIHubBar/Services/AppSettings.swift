@@ -271,6 +271,11 @@ final class AppSettings {
         didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) }
     }
 
+    /// How a task an agent starts through MCP is checked with the person; the MCP server reads the same key.
+    var agentTaskCheck: AgentTaskCheck {
+        didSet { defaults.set(agentTaskCheck.rawValue, forKey: AgentTaskCheck.key) }
+    }
+
     var panelBackground: PanelBackground {
         didSet { defaults.set(panelBackground.rawValue, forKey: Keys.panelBackground) }
     }
@@ -382,6 +387,7 @@ final class AppSettings {
         panelDensity = .normal
         panelTheme = .system
         panelBackground = .standard
+        agentTaskCheck = .cancelWindow
         panelAnimations = true
     }
 
@@ -451,6 +457,7 @@ final class AppSettings {
         limitsStyle = defaults.value(LimitsStyle.self, forKey: Keys.limitsStyle) ?? .bars
         panelTheme = defaults.value(PanelTheme.self, forKey: Keys.panelTheme) ?? .system
         panelBackground = defaults.value(PanelBackground.self, forKey: Keys.panelBackground) ?? .standard
+        agentTaskCheck = AgentTaskCheck.saved(in: defaults)
         panelAnimations = defaults.bool(Keys.panelAnimations, default: true)
         hiddenBlocks = Set((defaults.stringArray(forKey: Keys.hiddenBlocks) ?? []).compactMap(PanelBlock.init(rawValue:)))
         hubDisabled = Set(defaults.stringArray(forKey: Keys.hubDisabled) ?? [])

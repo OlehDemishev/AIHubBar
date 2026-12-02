@@ -337,7 +337,9 @@ struct MainSessionsView: View {
 
     private func computerName(_ machineID: String?) -> String {
         guard let machineID else { return thisMac }
-        return settings.remoteMachines.first { $0.id == machineID }?.title ?? machineID
+        if let added = settings.remoteMachines.first(where: { $0.id == machineID }) { return added.title }
+        // A computer linked through the relay: the name its rows carry.
+        return sessions.items.lazy.compactMap(\.session.machine).first { $0.id == machineID }?.name ?? machineID
     }
 
     private func colorIndex(_ machineID: String?) -> Int {

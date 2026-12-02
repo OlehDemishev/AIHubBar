@@ -1,0 +1,242 @@
+import Foundation
+import Testing
+@testable import AIHubBar
+
+/// This computer as a controller of another computer's hub (SPEC-computers-relay stage 1): the request it sends, what
+/// the hub accepts from a computer, the answer it checks, and the other computer's sessions in the panel.
+struct MobileLinkTests {
+    typealias JSON = Mobile.JSON
+    typealias JSONOut = Mobile.JSONOut
+
+    private let hub = Mobile.KeyPair.generate()
+    private let now: Int64 = 1_764_420_000
+    private let hubComputer = "C0FFEE00-0000-4000-8000-000000000001"
+    private let myComputer = "B0BA0000-0000-4000-8000-000000000002"
+
+    private var me: Mobile.ControllerInfo {
+        Mobile.ControllerInfo(device: "1111222233334444", name: "MacBook Air", app: "0.17", computer: myComputer)
+    }
+
+    private func code() throws -> (open: Mobile.OpenCode, code: Mobile.PairingCode) {
+        let made = try Mobile.OpenCode.make(
+            hubID: "fedcba9876543210", hub: hub, name: "Mac mini", relay: "https://relay.example",
+            lan: ["192.168.1.20:47321"], now: now)
+        return (made.code, try Mobile.parsePairingURL(made.url))
+    }
+
+    /// A request sealed by hand, to send what the controller itself never would.
+    private func sealed(platform: String, computer: String?, reverse: JSONOut?, secret: [UInt8]) throws -> String {
+        let phone = Mobile.KeyPair.generate()
+        var fields: [(String, JSONOut)] = [
+            ("v", .integer(1)), ("t", .string("pair.request")), ("phone_key", .string(Libsodium.base64URL(phone.publicKey))),
+            ("device", .string("0123456789abcdef")), ("name", .string("x")), ("platform", .string(platform)),
+            ("model", .string("x")), ("app", .string("1")),
+            ("proof", .string(Libsodium.base64URL(Mobile.proof(secret: secret, phoneKey: phone.publicKey)))),
+            ("at", .integer(now)),
+        ]
+        if let computer { fields.append(("computer", .string(computer))) }
+        if let reverse { fields.append(("reverse", reverse)) }
+        let bytes = try #require(Libsodium.seal(JSONOut.object(fields).bytes, publicKey: hub.publicKey))
+        return Libsodium.base64URL(bytes)
+    }
+
+    // MARK: The request
+
+    @Test func hubOpensTheControllersRequest() throws {
+        let (open, code) = try code()
+        let out = try Mobile.controllerRequest(code: code, me: me, reverse: true, at: now)
+        let request = try Mobile.openPairRequest(
+            sealed: out.sealed, hub: hub, secret: open.secret, expires: open.expires, now: now + 10)
+        #expect(request.platform == .macos && request.platform.isComputer)
+        #expect(request.computer == myComputer)
+        #expect(request.reverse == true)
+        #expect(request.name == "MacBook Air" && request.device == "1111222233334444")
+        #expect(request.hash == out.hash)
+        // Both sides see the same six digits, the same relay address and keys that talk to each other.
+        #expect(out.digits == Mobile.sas(hubKey: hub.publicKey, phoneKey: request.phoneKey, secret: open.secret))
+        #expect(out.relayID == Mobile.relayID(hubKey: hub.publicKey, phoneKey: request.phoneKey, secret: open.secret))
+        let hubKeys = try Mobile.hubSessionKeys(hub: hub, phoneKey: request.phoneKey, secret: open.secret)
+        #expect(hubKeys.tx == out.keys.rx && hubKeys.rx == out.keys.tx && hubKeys.pairing == out.keys.pairing)
+        // The LAN text carries the same sealed request under the code's rendezvous.
+        let text = try #require(Mobile.parseJSON(Array(out.text.utf8)).object)
+        #expect(text["rv"]?.string == Mobile.rendezvous(secret: open.secret) && text["sealed"]?.string == out.sealed)
+    }
+
+    @Test func noReverseUnlessAsked() throws {
+        let (open, code) = try code()
+        let out = try Mobile.controllerRequest(code: code, me: me, reverse: nil, at: now)
+        let request = try Mobile.openPairRequest(
+            sealed: out.sealed, hub: hub, secret: open.secret, expires: open.expires, now: now)
+        #expect(request.reverse == nil && request.computer == myComputer)
+    }
+
+    @Test func hubRefusesRequestsOfTheWrongShape() throws {
+        let (open, _) = try code()
+        let cases: [(String, String?, JSONOut?, String)] = [
+            ("macos", nil, nil, "a computer without its id"),
+            ("windows", "not-a-uuid", nil, "a computer id that is not a UUID"),
+            ("ios", myComputer, nil, "a phone naming a computer"),
+            ("android", nil, .bool(true), "a phone asking for the reverse pairing"),
+            ("linux", myComputer, .string("yes"), "reverse that is not a bool"),
+        ]
+        for (platform, computer, reverse, why) in cases {
+            let request = try sealed(platform: platform, computer: computer, reverse: reverse, secret: open.secret)
+            #expect(throws: Mobile.Refusal.shape, "\(why)") {
+                try Mobile.openPairRequest(sealed: request, hub: hub, secret: open.secret, expires: open.expires, now: now)
+            }
+        }
+        let fine = try sealed(platform: "linux", computer: myComputer.lowercased(), reverse: .bool(false), secret: open.secret)
+        let request = try Mobile.openPairRequest(sealed: fine, hub: hub, secret: open.secret, expires: open.expires, now: now)
+        #expect(request.platform == .linux && request.reverse == false)
+    }
+
+    @Test func sameComputerIgnoresCase() {
+        #expect(Mobile.sameComputer(myComputer, myComputer.lowercased()))
+        #expect(!Mobile.sameComputer(myComputer, hubComputer))
+        #expect(!Mobile.sameComputer(nil, hubComputer))
+    }
+
+    @Test func namesAreCutToWholeCharacters() {
+        #expect(Mobile.cutToBytes(String(repeating: "я", count: 100)).utf8.count == 128)
+        #expect(Mobile.cutToBytes("  Mac\u{7}mini ") == "Macmini")
+        #expect(Mobile.cutToBytes("\u{1}") == "?")
+    }
+
+    // MARK: The answer
+
+    private func answer(_ bytes: [UInt8]) throws -> Mobile.Message {
+        guard case .known(let message) = try Mobile.parseMessage(bytes) else { throw Mobile.Refusal.shape }
+        return message
+    }
+
+    @Test func pairAcceptForThisRequest() throws {
+        let accept = try answer(Mobile.pairAccept(
+            hub: "fedcba9876543210", hubName: "Mac mini", computer: hubComputer, relay: "https://relay.example",
+            request: "abc", reverse: false, at: now))
+        #expect(try Mobile.pairAnswer(accept, requestHash: "abc") == .accepted(Mobile.PairAccept(
+            hub: "fedcba9876543210", hubName: "Mac mini", computer: hubComputer, relay: "https://relay.example",
+            reverse: false)))
+        #expect(throws: Mobile.Refusal.proof) { try Mobile.pairAnswer(accept, requestHash: "other") }
+        let reject = try answer(Mobile.pairReject(.declined, at: now))
+        #expect(try Mobile.pairAnswer(reject, requestHash: "abc") == .rejected("declined"))
+        let hello = try answer(Mobile.message("hello", body: .object([]), at: now))
+        #expect(try Mobile.pairAnswer(hello, requestHash: "abc") == nil)
+    }
+
+    // MARK: Sessions in the panel
+
+    @Test func onlyTheHubsOwnSessionsAndRequests() throws {
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer)
+        func item(_ fields: [String: JSON]) -> JSON { .object(fields) }
+        var state = MobileLinkClient.HubState(rev: 3)
+        state.collections["sessions"] = [
+            "s1": item(["id": .string("s1"), "computer": .string(hubComputer.lowercased()), "state": .string("stuck"),
+                        "updated_at": .number(Double(now)), "project": .string("ClaudePult"),
+                        "task": .string("Fix the bar"), "context_percent": .number(42)]),
+            "s2": item(["id": .string("s2"), "computer": .string(myComputer), "state": .string("running"),
+                        "updated_at": .number(Double(now))]),
+            "s3": item(["id": .string("s3"), "computer": .string(hubComputer), "state": .string("ended"),
+                        "updated_at": .number(Double(now))]),
+        ]
+        state.collections["requests"] = [
+            "r1": item(["id": .string("r1"), "session": .string("s1"), "computer": .string(hubComputer),
+                        "tool": .string("Bash"), "summary": .string("ls"), "created_at": .number(Double(now))]),
+            "r2": item(["id": .string("r2"), "session": .string("s2"), "computer": .string(myComputer),
+                        "tool": .string("Bash"), "created_at": .number(Double(now))]),
+        ]
+        let items = Mobile.linkedItems(state, hub: hubInfo)
+        #expect(items.entries.map(\.session.id) == ["s1", "s3"])
+        let first = try #require(items.entries.first)
+        #expect(first.session.state == .running && first.alive == true)
+        #expect(first.session.project == "ClaudePult" && first.session.firstPrompt == "Fix the bar")
+        #expect(first.context == 0.42)
+        #expect(first.session.machine == SessionMachine(id: "link:" + hubComputer.lowercased(), name: "Mac mini", host: ""))
+        #expect(items.entries.last?.alive == nil)
+        #expect(items.requests.map(\.id) == ["r1"])
+        #expect(items.requests.first?.machineID == Mobile.linkMachineID(hubComputer))
+    }
+
+    // MARK: Against the hub
+
+    final class Box<Value: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _value: Value
+        init(_ value: Value) { _value = value }
+        var value: Value {
+            get { lock.withLock { _value } }
+            set { lock.withLock { _value = newValue } }
+        }
+    }
+
+    private func waitFor(_ condition: () async -> Bool) async throws {
+        for _ in 0..<250 where !(await condition()) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(await condition())
+    }
+
+    @Test func hubRefusesItsOwnComputer() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let code = try Mobile.parsePairingURL(try await hub.newCode(lan: []))
+        var itself = me
+        itself.computer = fixture.identity.computer.lowercased()
+        let out = try Mobile.controllerRequest(code: code, me: itself, reverse: nil, at: fixture.clock.now)
+        let socket = MobileHubTests.FakeConnection()
+        await hub.received(Mobile.utf8(out.text), from: socket)
+        #expect(socket.closed?.code == 4003)
+        #expect(!fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } })
+    }
+
+    @Test func linksOverTheLANSocketAndSyncs() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pairWait: .seconds(20))
+        let shown = Box<String?>(nil)
+        let linking = Task { try await client.pair(url: url, reverse: true) { shown.value = $0 } }
+
+        // The hub shows the request as a computer's, with the digits the controller shows.
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        let pending = fixture.events.all.compactMap { if case .pending(let request?) = $0 { request } else { nil } }.first
+        #expect(pending?.platform == .macos && pending?.name == "MacBook Air")
+        try await waitFor { shown.value != nil }
+        #expect(pending?.digits == shown.value)
+        await hub.decide(true)
+
+        let record = try await linking.value
+        #expect(record.hub == Mobile.LinkRecord.Hub(device: "0123456789abcdef", name: "Mac mini", computer: fixture.identity.computer))
+        #expect(record.relay == "https://relay.example" && record.lan == ["127.0.0.1:\(port)"])
+        let kept = fixture.store.loadAll().records
+        #expect(kept.count == 1 && kept.first?.isComputer == true && kept.first?.phone.computer == myComputer)
+        #expect(Mobile.LinkStore(folder: folder, machine: "MAC-B").loadAll().records.map(\.pairing) == [record.pairing])
+
+        // Connected after the press: hello and sync, the hub's state, online on the LAN.
+        try await waitFor { await client.states[record.pairing]?.rev != nil }
+        let state = await client.states[record.pairing]
+        #expect(state?.online == true && state?.route == .lan)
+
+        await client.unpair(record.pairing)
+        #expect(await client.links.isEmpty)
+        try await waitFor { fixture.store.loadAll().records.isEmpty }
+        await client.stop()
+    }
+
+    @Test @MainActor func onlyAPairingCodeIsTakenFromTheClipboard() {
+        #expect(MobileLinks.codeOnClipboard("  aihubbar://pair?v=1&h=x \n") == "aihubbar://pair?v=1&h=x")
+        #expect(MobileLinks.codeOnClipboard("https://example.com") == nil)
+        #expect(MobileLinks.codeOnClipboard(nil) == nil)
+        #expect(MobileLinks.codeOnClipboard("aihubbar://pair?" + String(repeating: "a", count: 3000)) == nil)
+    }
+}

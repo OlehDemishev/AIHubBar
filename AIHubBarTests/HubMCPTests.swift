@@ -150,6 +150,22 @@ struct HubMCPTests {
         #expect((started["structuredContent"] as? [String: Any])?["id"] as? String == "new-run-1")
         #expect(sent.value == "air /Users/o/Projects/ClaudePult Run the tests", "the project's folder there, the task as asked")
 
+        // The person's check stands before the send (`AgentTaskGate`): stopped or not confirmed, nothing goes out.
+        sent.value = nil
+        let shown = SentBox()
+        context.confirm = { computer, project, task in
+            shown.value = "\(computer) / \(project) / \(task)"
+            return .cancelled
+        }
+        let stopped = try call("run_task", ["computer": "air", "project": "claudepult", "task": "Run the tests"])
+        #expect(stopped["isError"] as? Bool == true && sent.value == nil)
+        #expect(shown.value == "MacBook Air / ClaudePult / Run the tests")
+        context.confirm = { _, _, _ in .refused("not confirmed") }
+        #expect(try call("run_task", ["computer": "air", "project": "claudepult", "task": "Run the tests"])["isError"] as? Bool == true)
+        #expect(sent.value == nil)
+        context.confirm = { _, _, _ in .go }
+        sent.value = "air /Users/o/Projects/ClaudePult Run the tests" // as the first, sent task left it
+
         // Refusals are results with isError, in words an agent can act on.
         let noProject = try call("run_task", ["computer": "MacBook Air", "project": "Cantero", "task": "x"])
         #expect(noProject["isError"] as? Bool == true)
