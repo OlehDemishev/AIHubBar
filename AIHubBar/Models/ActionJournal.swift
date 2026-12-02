@@ -5,12 +5,16 @@ import Foundation
 /// The text log (`AppLog`) stays what it was — English lines for looking for a fault; this is the person's own record.
 nonisolated struct JournalEvent: Codable, Equatable, Identifiable, Sendable {
     enum Kind: String, Codable, CaseIterable, Sendable {
-        case taskStarted, taskFinished, taskStopAsked
+        case taskStarted, taskFinished, taskStopAsked, taskQueued, batchStarted
+        case sessionStarted, sessionEnded
         case agentAsked, agentDecided
         case permissionAsked, permissionAnswered
         case phonePaired, phoneUnpaired
         case computerLinked, computerUnlinked, hostKeyTrusted
         case hooksChanged, settingsImported, keyChanged
+        /// Anything else done through the app that has no kind of its own yet: its line of the text log, in English
+        /// (Oleh, 2026-12-02: the journal writes in any case, a plain entry where there are no words for it yet).
+        case other
     }
 
     /// Who did it.
@@ -49,7 +53,8 @@ nonisolated struct JournalEvent: Codable, Equatable, Identifiable, Sendable {
     var at: Date
     var kind: Kind
     var origin: Origin
-    /// What ties records into one story: `s:<session or run id>`, `agent:<id>`, `ask:<request id>`. Records that share a
+    /// What ties records into one story: `s:<session or run id>`, `agent:<id>`, `ask:<request id>`, `queue:<id>`,
+    /// `batch:<id>`. Records that share a
     /// key, directly or through others, are one thread.
     var keys: [String]
     var project: String?
@@ -84,6 +89,16 @@ nonisolated enum ActionJournal {
     static func sessionKey(_ id: String) -> String { "s:\(id)" }
     static func agentKey(_ id: String) -> String { "agent:\(id)" }
     static func askKey(_ id: String) -> String { "ask:\(id)" }
+    static func queueKey(_ id: String) -> String { "queue:\(id)" }
+    static func batchKey(_ id: String) -> String { "batch:\(id)" }
+
+    /// The session an MCP server was started by: the agent is its parent process; else the one working in its folder.
+    static func agentSession(parent: Int32 = getppid(), folder: String = FileManager.default.currentDirectoryPath,
+                             among sessions: [Session]) -> Session? {
+        let open = sessions.filter { $0.state != .ended }
+        return open.first { $0.claudePID == parent && parent > 1 }
+            ?? open.filter { $0.cwd == folder || $0.projectPath == folder }.max { $0.updatedAt < $1.updatedAt }
+    }
 
     /// One line, no invisible or direction-changing characters, cut with a mark.
     static func line(_ text: String, limit: Int = 160) -> String {
@@ -150,16 +165,26 @@ nonisolated enum ActionJournal {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         var events: [JournalEvent] = []
-        var asked: Set<String> = []
+        var once: Set<String> = []
+        var tasks: Set<String> = []
         for name in [olderName, fileName] {
             guard let data = try? Data(contentsOf: directory.appending(path: name)) else { continue }
             for line in data.split(separator: 0x0A) {
                 guard let event = try? decoder.decode(JournalEvent.self, from: line) else { continue }
-                if event.kind == .permissionAsked, let key = event.keys.first(where: { $0.hasPrefix("ask:") }), !asked.insert(key).inserted { continue }
+                let prefix: String? = switch event.kind {
+                case .permissionAsked: "ask:"
+                case .sessionStarted, .sessionEnded: "s:"
+                default: nil
+                }
+                if let prefix, let key = event.keys.first(where: { $0.hasPrefix(prefix) }),
+                   !once.insert(event.kind.rawValue + key).inserted { continue }
+                if event.kind == .taskStarted || event.kind == .taskFinished { tasks.formUnion(event.keys.filter { $0.hasPrefix("s:") }) }
                 events.append(event)
             }
         }
-        return events.sorted { $0.at < $1.at }
+        // A background task's session is the task itself: its start and end are told once, as the task's.
+        return events.filter { !(($0.kind == .sessionStarted || $0.kind == .sessionEnded) && !tasks.isDisjoint(with: $0.keys)) }
+            .sorted { $0.at < $1.at }
     }
 
     static func result(_ state: BackgroundRun.State) -> JournalEvent.Result? {

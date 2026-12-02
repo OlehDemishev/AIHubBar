@@ -74,13 +74,13 @@ final class QuickPromptController {
         let command = ClaudeCommand.customTask(text)
         if agent == .claudeCode, mode == .background, alsoCodex, launcher.canLaunchBoth {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.info("Quick prompt → Claude Code and Codex (background) in \(project.name)")
+            AppLog.action("Quick prompt → Claude Code and Codex (background) in \(project.name)")
             launcher.launchBoth(command, in: project)
             return
         }
         if agent == .claudeCode {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.info("Quick prompt → Claude Code (\(mode.rawValue)) in \(project.name)")
+            AppLog.action("Quick prompt → Claude Code (\(mode.rawValue)) in \(project.name)")
             launcher.launch(command, in: project, mode: mode)
             return
         }
@@ -90,7 +90,7 @@ final class QuickPromptController {
         }
         if agent == .codex, mode == .background {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.info("Quick prompt → Codex (background) in \(project.name)")
+            AppLog.action("Quick prompt → Codex (background) in \(project.name)")
             launcher.launch(command, in: project, mode: .background, codexPath: path)
             return
         }
@@ -102,7 +102,7 @@ final class QuickPromptController {
         Task {
             do {
                 try await TerminalLauncher.run(agent.terminalCommandLine(folder: project.path, path: path))
-                AppLog.info("Quick prompt → \(agent.binary) in Terminal: \(project.name)")
+                AppLog.action("Quick prompt → \(agent.binary) in Terminal: \(project.name)")
             } catch {
                 note = LaunchController.Message(text: error.localizedDescription, isError: true)
                 AppLog.error("Quick prompt → \(agent.binary) failed: \(error.localizedDescription)")

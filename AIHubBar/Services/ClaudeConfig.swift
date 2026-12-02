@@ -245,7 +245,7 @@ final class ClaudeConfigStore {
     func setEnabled(_ skill: AgentSkill, _ on: Bool) {
         do {
             try AgentExtras.move(skill, on: on)
-            AppLog.info("Skill «\(skill.name)» of \(skill.agent.binary) switched \(on ? "on" : "off")")
+            AppLog.action("Skill «\(skill.name)» of \(skill.agent.binary) switched \(on ? "on" : "off")")
         } catch {
             lastError = error.localizedDescription
         }
@@ -258,7 +258,7 @@ final class ClaudeConfigStore {
             let json = try Self.editable(settingsURL)
             try backup(settingsURL)
             try writeJSON(AgentExtras.settings(json, plugin: plugin.key, on: on), to: settingsURL)
-            AppLog.info("Plugin «\(plugin.key)» switched \(on ? "on" : "off")")
+            AppLog.action("Plugin «\(plugin.key)» switched \(on ? "on" : "off")")
         } catch {
             lastError = error.localizedDescription
         }
@@ -278,7 +278,7 @@ final class ClaudeConfigStore {
             try text.write(to: URL(fileURLWithPath: file.path).resolvingSymlinksInPath(), atomically: true, encoding: .utf8)
             texts[file.path] = text
             drafts[file.path] = nil
-            AppLog.info("Saved \(file.path)")
+            AppLog.action("Saved \(file.path)")
         } catch {
             lastError = error.localizedDescription
         }
@@ -304,7 +304,7 @@ final class ClaudeConfigStore {
             case .user, .local:
                 try await toggleWithCLI(server, on)
             }
-            AppLog.info("MCP «\(server.name)» (\(server.scope.key)) \(on ? "on" : "off")")
+            AppLog.action("MCP «\(server.name)» (\(server.scope.key)) \(on ? "on" : "off")")
         } catch {
             lastError = error.localizedDescription
             AppLog.error("MCP «\(server.name)» switch failed: \(error.localizedDescription)")

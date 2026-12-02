@@ -132,7 +132,10 @@ final class SessionStore {
     }
 
     private func apply(_ loaded: [Item], requests: [String: ApprovalRequest]) {
-        if loaded != items { items = loaded }
+        if loaded != items {
+            if !isDemo { Self.journal(from: items, to: loaded) }
+            items = loaded
+        }
         // A request only counts while its session still waits; answered in Claude, it is over.
         let open = requests.filter { id, _ in loaded.contains { $0.id == id && $0.state == .waiting } }
         if open != approvals {
@@ -184,6 +187,21 @@ final class SessionStore {
             ActionJournal.record(.permissionAnswered, keys: [ActionJournal.askKey(request.id), ActionJournal.sessionKey(request.sessionID)],
                                  project: request.project, computer: computerName(request), title: request.tool,
                                  result: allow ? .allowed : .denied)
+        }
+    }
+
+    /// «Журнал»: a session seen for the first time while it is open, and one seen going from open to over.
+    nonisolated static func journal(from before: [Item], to after: [Item], in directory: URL? = nil, now: Date = .now) {
+        let known = Dictionary(before.map { ($0.id, $0.state) }) { first, _ in first }
+        for item in after {
+            let session = item.session
+            func record(_ kind: JournalEvent.Kind, at: Date) {
+                ActionJournal.record(kind, keys: [ActionJournal.sessionKey(session.id)], project: session.project ?? (session.cwd as NSString).lastPathComponent,
+                                     computer: session.machine?.name, title: session.firstPrompt.map(Session.taskTitle), detail: session.agent.title,
+                                     origin: kind == .sessionStarted ? .mac : .app, in: directory, now: at)
+            }
+            if known[item.id] == nil, item.state != .ended { record(.sessionStarted, at: session.startedAt ?? now) }
+            if let was = known[item.id], was != .ended, item.state == .ended { record(.sessionEnded, at: now) }
         }
     }
 
@@ -456,7 +474,7 @@ enum SessionActions {
     static func startRemotely(on machine: RemoteMachine, folder: String, agent: String) {
         guard ["claude", "codex"].contains(agent) else { return }
         let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder, run: SSHCommand.withKeychain(agent))
-        AppLog.info("Start \(agent) on \(machine.name)")
+        AppLog.action("Start \(agent) on \(machine.name)")
         Task {
             do {
                 try await TerminalLauncher.run(commandLine)

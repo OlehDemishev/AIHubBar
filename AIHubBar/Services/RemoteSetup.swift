@@ -79,7 +79,7 @@ enum AppSSHKey {
             }
             try await APIKeyStore.save(newPassphrase(), account: keychainAccount, label: "SSH")
             try await encrypt(privateKey, askpass: askpass)
-            AppLog.info("SSH key: passphrase set, kept in the Keychain")
+            AppLog.action("SSH key: passphrase set, kept in the Keychain")
         } catch {
             AppLog.error("SSH key: no passphrase set — \(error.localizedDescription)")
         }

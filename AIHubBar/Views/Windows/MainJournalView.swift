@@ -3,7 +3,7 @@ import SwiftUI
 /// What «Журнал» says about a record, in the person's language.
 enum JournalText {
     enum Filter: String, CaseIterable, Identifiable {
-        case all, tasks, access
+        case all, tasks, access, other
 
         var id: String { rawValue }
 
@@ -12,15 +12,18 @@ enum JournalText {
             case .all: String(localized: "Всё")
             case .tasks: String(localized: "Задачи")
             case .access: String(localized: "Доступ")
+            case .other: String(localized: "Прочее")
             }
         }
 
         func takes(_ kind: JournalEvent.Kind) -> Bool {
             switch (self, kind) {
             case (.all, _): true
-            case (.tasks, .taskStarted), (.tasks, .taskFinished), (.tasks, .taskStopAsked), (.tasks, .agentAsked), (.tasks, .agentDecided): true
+            case (.tasks, .taskStarted), (.tasks, .taskFinished), (.tasks, .taskStopAsked), (.tasks, .agentAsked), (.tasks, .agentDecided),
+                 (.tasks, .taskQueued), (.tasks, .batchStarted), (.tasks, .sessionStarted), (.tasks, .sessionEnded): true
             case (.tasks, _): false
-            case (.access, _): !Filter.tasks.takes(kind)
+            case (.other, _): kind == .other
+            case (.access, _): !Filter.tasks.takes(kind) && kind != .other
             }
         }
     }
@@ -36,6 +39,11 @@ enum JournalText {
         case (.taskFinished, _): return String(localized: "Задача остановлена")
         case (.taskStopAsked, .timedOut): return String(localized: "Время задачи вышло")
         case (.taskStopAsked, _): return String(localized: "Задачу попросили остановить")
+        case (.taskQueued, _): return name.isEmpty ? String(localized: "Задача поставлена в очередь") : String(localized: "Задача «\(name)» поставлена в очередь")
+        case (.batchStarted, _): return String(localized: "Запущен пакет «\(name)»")
+        case (.sessionStarted, _): return String(localized: "Началась сессия")
+        case (.sessionEnded, _): return String(localized: "Сессия завершена")
+        case (.other, _): return event.detail ?? String(localized: "Действие в приложении")
         case (.agentAsked, _): return String(localized: "Агент попросил запустить задачу")
         case (.agentDecided, .allowed): return String(localized: "Запуск подтверждён")
         case (.agentDecided, .notCancelled): return String(localized: "Никто не отменил за \(Int(AgentTaskFiles.cancelSeconds)) с")
@@ -78,7 +86,7 @@ enum JournalText {
         switch kind {
         case .taskStarted: String(localized: "поэтому")
         case .permissionAsked: String(localized: "понадобилось")
-        case .taskFinished: String(localized: "итог")
+        case .taskFinished, .sessionEnded: String(localized: "итог")
         default: String(localized: "затем")
         }
     }
@@ -98,6 +106,10 @@ enum JournalText {
         case .taskFinished: "flag.checkered"
         case .taskStopAsked: "stop.fill"
         case .agentAsked: "sparkles"
+        case .taskQueued: "clock"
+        case .batchStarted: "square.stack.3d.up.fill"
+        case .sessionStarted, .sessionEnded: "terminal.fill"
+        case .other: "circle.dashed"
         case .agentDecided, .permissionAnswered: "hand.raised.fill"
         case .permissionAsked: "questionmark"
         case .phonePaired, .phoneUnpaired: "iphone"
@@ -118,7 +130,8 @@ enum JournalText {
         }
         switch event.kind {
         case .permissionAsked, .agentAsked: return .waiting
-        case .taskStarted: return .running
+        case .taskStarted, .sessionStarted, .batchStarted: return .running
+        case .taskQueued: return .waiting
         default: return .ended
         }
     }
@@ -335,7 +348,7 @@ private struct JournalThread: View {
 
     private func lines(_ event: JournalEvent) -> [String] {
         [[event.at.formatted(date: .abbreviated, time: .shortened), JournalText.origin(event.origin)].joined(separator: " · "),
-         JournalText.place(event), event.detail].compactMap { $0 }
+         JournalText.place(event), event.kind == .other ? nil : event.detail].compactMap { $0 }
     }
 
     private func card(_ event: JournalEvent) -> some View {

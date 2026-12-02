@@ -386,7 +386,7 @@ enum SettingsFiles {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try ProfileStore.encode(bundle).write(to: url, options: .atomic)
-            AppLog.info("Exported \(bundle.format) to \(url.lastPathComponent)")
+            AppLog.action("Exported \(bundle.format) to \(url.lastPathComponent)")
         } catch {
             AppLog.error("Export failed: \(error.localizedDescription)")
             NSAlert(error: error).runModal()

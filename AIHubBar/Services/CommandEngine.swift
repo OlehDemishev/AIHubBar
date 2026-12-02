@@ -126,7 +126,7 @@ final class CommandEngine {
         let task = CommandText.fill(template.task, context)
         var job = Job(projectPath: project.path, title: template.title, service: service.shortName(compatibleName: settings.aiServices.compatibleName),
                       resultFile: resultPath, state: .running)
-        AppLog.info("Command «\(template.title)» → \(service.id) in \(project.path) → \(name)")
+        AppLog.action("Command «\(template.title)» → \(service.id) in \(project.path) → \(name)")
         beforeRun(project.path, template.title)
 
         switch service {

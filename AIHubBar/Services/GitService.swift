@@ -61,7 +61,7 @@ enum GitService {
             FileManager.default.fileExists(atPath: path) || branches.contains(branch)
         }
         try await run(["worktree", "add", "-b", plan.branch, plan.path, baseRef], in: projectPath)
-        AppLog.info("Created worktree \(plan.path) on \(plan.branch) from \(baseRef)")
+        AppLog.action("Created worktree \(plan.path) on \(plan.branch) from \(baseRef)")
         return plan
     }
 
@@ -98,7 +98,7 @@ enum GitService {
             try await run(["worktree", "prune"], in: projectPath)
         }
         try await run(["branch", "-D", branch], in: projectPath)
-        AppLog.info("Discarded worktree \(worktreePath) and branch \(branch)")
+        AppLog.action("Discarded worktree \(worktreePath) and branch \(branch)")
     }
 
     /// The branch the project's own folder is on; nil for a detached HEAD or outside a repository.
@@ -125,7 +125,7 @@ enum GitService {
             _ = try? await run(["merge", "--abort"], in: projectPath)
             throw GitError.refused(String(localized: "Слияние остановилось на конфликтах и отменено: влейте ветку \(branch) вручную."))
         }
-        AppLog.info("Merged \(branch) into \(target) in \(projectPath)")
+        AppLog.action("Merged \(branch) into \(target) in \(projectPath)")
     }
 
     /// A merged variant's worktree and branch go away, and nothing is lost by it: refused while the branch has
@@ -144,12 +144,12 @@ enum GitService {
             try await run(["worktree", "prune"], in: projectPath)
         }
         try await run(["branch", "-d", branch], in: projectPath)
-        AppLog.info("Removed merged worktree \(worktreePath) and branch \(branch)")
+        AppLog.action("Removed merged worktree \(worktreePath) and branch \(branch)")
     }
 
     /// `git worktree remove` without `--force`: git itself refuses if anything is uncommitted.
     static func removeWorktree(_ worktreePath: String, projectPath: String) async throws {
         try await run(["worktree", "remove", worktreePath], in: projectPath)
-        AppLog.info("Removed worktree \(worktreePath)")
+        AppLog.action("Removed worktree \(worktreePath)")
     }
 }
