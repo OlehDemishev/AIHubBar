@@ -221,7 +221,7 @@ struct MainSkillsView: View {
                     .padding(.horizontal, 24)
                     .padding(.vertical, 22)
             }
-            .frame(width: 380 * min(scale, 1.15))
+            .frame(width: Design.sidePane * min(scale, 1.15))
             .background(Design.Base.text.color.opacity(0.015))
         }
     }

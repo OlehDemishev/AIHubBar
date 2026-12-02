@@ -33,9 +33,9 @@ extension SkillVerdict {
 
     var color: Color {
         switch self {
-        case .safe: .green
-        case .review: .orange
-        case .dangerous: .red
+        case .safe: .success
+        case .review: .attention
+        case .dangerous: .failure
         }
     }
 }
@@ -53,8 +53,8 @@ extension SkillSeverity {
 
     var color: Color {
         switch self {
-        case .critical: .red
-        case .high: .orange
+        case .critical: .failure
+        case .high: .attention
         case .medium: .yellow
         case .low, .info: .secondary
         }
@@ -221,10 +221,10 @@ struct SkillsBlockView: View {
                         Spacer(minLength: 0)
                     }
                     .scaledFont(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.failure)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.red.opacity(0.1)))
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.failure.opacity(0.1)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -238,10 +238,10 @@ struct SkillsBlockView: View {
                         Spacer(minLength: 0)
                     }
                     .scaledFont(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.failure)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.red.opacity(0.1)))
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.failure.opacity(0.1)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -253,7 +253,7 @@ struct SkillsBlockView: View {
                     openSection(nil)
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "exclamationmark.2").foregroundStyle(.orange)
+                        Image(systemName: "exclamationmark.2").foregroundStyle(.attention)
                         Text("Конфликты имён: \(summary.conflicts)").lineLimit(1)
                         Spacer(minLength: 0)
                     }
@@ -268,7 +268,7 @@ struct SkillsBlockView: View {
                     openSection(nil)
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "eye").foregroundStyle(.orange)
+                        Image(systemName: "eye").foregroundStyle(.attention)
                         Text("Замечено вне каталога: \(summary.unseenChanges)").lineLimit(1)
                         Spacer(minLength: 0)
                     }
@@ -676,7 +676,7 @@ struct SkillsSectionView: View {
                         projectMenu
                     }
                 }
-                if let askFailure { Text(verbatim: askFailure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                if let askFailure { Text(verbatim: askFailure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
             }
             if askPicks == nil {
                 HStack(spacing: 4) {
@@ -894,10 +894,10 @@ private struct SkillRowView: View {
                         SkillVerdictBadge(verdict: row.verdict)
                         Text(verbatim: row.name).scaledFont(.callout, weight: .medium).lineLimit(1)
                         if row.kind == "plugin" { Text("плагин").scaledFont(.caption2).foregroundStyle(.secondary) }
-                        if row.isOff { Text("выключен").scaledFont(.caption2).foregroundStyle(.orange) }
+                        if row.isOff { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
                         if row.isTrusted { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.secondary).help(String(localized: "Доверенный автор")) }
-                        if row.isBlocked { Text("в блок-листе").scaledFont(.caption2, weight: .semibold).foregroundStyle(.red) }
-                        if row.reports > 0 { Image(systemName: "exclamationmark.bubble").scaledFont(.caption2).foregroundStyle(.orange).help(String(localized: "Есть ваша жалоба")) }
+                        if row.isBlocked { Text("в блок-листе").scaledFont(.caption2, weight: .semibold).foregroundStyle(.failure) }
+                        if row.reports > 0 { Image(systemName: "exclamationmark.bubble").scaledFont(.caption2).foregroundStyle(.attention).help(String(localized: "Есть ваша жалоба")) }
                         if !row.note.isEmpty {
                             Image(systemName: "note.text").scaledFont(.caption2).foregroundStyle(.secondary).help(Text(verbatim: row.note))
                         }
@@ -963,10 +963,10 @@ private struct SkillChip: View {
                 Text(verbatim: title).strikethrough(isExcluded)
             }
             .scaledFont(.caption2, weight: isOn || isExcluded ? .semibold : .regular)
-            .foregroundStyle(isExcluded ? Color.red : isOn ? Color.accentColor : Color.primary)
+            .foregroundStyle(isExcluded ? Color.failure : isOn ? Color.accentColor : Color.primary)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
-            .background(Capsule().fill(isExcluded ? Color.red.opacity(0.12) : isOn ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.06)))
+            .background(Capsule().fill(isExcluded ? Color.failure.opacity(0.12) : isOn ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.06)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -1185,9 +1185,9 @@ struct SkillCardView: View {
                     SkillTrustButton(row: card.row)
                 }
                 if card.isMissing {
-                    Text("Папки нет или её не удаётся прочитать.").scaledFont(.caption).foregroundStyle(.red)
+                    Text("Папки нет или её не удаётся прочитать.").scaledFont(.caption).foregroundStyle(.failure)
                 } else if card.isChanged {
-                    Text("Папка изменилась после проверки. Вердикт относится к прежней версии.").scaledFont(.caption).foregroundStyle(.orange)
+                    Text("Папка изменилась после проверки. Вердикт относится к прежней версии.").scaledFont(.caption).foregroundStyle(.attention)
                 }
             }
             SkillBlockBanner(card: card)
@@ -1309,10 +1309,10 @@ struct SkillCardView: View {
                         let risky = assessment.level(capability) == .risky
                         Label(capability.title, systemImage: capability.symbol)
                             .scaledFont(.caption2, weight: risky ? .semibold : .regular)
-                            .foregroundStyle(risky ? Color.red : Color.secondary)
+                            .foregroundStyle(risky ? Color.failure : Color.secondary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill((risky ? Color.red : Color.primary).opacity(0.08)))
+                            .background(Capsule().fill((risky ? Color.failure : Color.primary).opacity(0.08)))
                     }
                 }
             }
@@ -1390,7 +1390,7 @@ struct SkillCardView: View {
                             Text(verbatim: file.path).scaledFont(.caption).monospaced().lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 4)
                             if file.findings > 0 {
-                                Text(verbatim: "\(file.findings)").scaledFont(.caption2, weight: .semibold).foregroundStyle(.orange)
+                                Text(verbatim: "\(file.findings)").scaledFont(.caption2, weight: .semibold).foregroundStyle(.attention)
                             }
                             Text(ByteCountFormatter.string(fromByteCount: Int64(file.size), countStyle: .file)).scaledFont(.caption2).foregroundStyle(.secondary)
                         }

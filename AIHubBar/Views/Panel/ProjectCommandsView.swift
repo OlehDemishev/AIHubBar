@@ -137,11 +137,11 @@ private struct JobRow: View {
             case .running, .background:
                 ProgressView().controlSize(.mini)
             case .done:
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
             case .openedInTerminal:
                 Image(systemName: "terminal").foregroundStyle(.secondary)
             case .failed:
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.attention)
             }
             Text("\(job.title) · \(job.service)").lineLimit(1)
             Spacer(minLength: 4)

@@ -512,8 +512,8 @@ struct AssistantPreview: View {
             .font(.callout)
             if !draft.hiddenModules.contains(.limits) {
                 VStack(alignment: .leading, spacing: 4) {
-                    sampleBar(String(localized: "Сессия"), 0.34, .green)
-                    sampleBar(String(localized: "Неделя"), 0.58, .orange)
+                    sampleBar(String(localized: "Сессия"), 0.34, .success)
+                    sampleBar(String(localized: "Неделя"), 0.58, .attention)
                 }
             }
             if mode.calendar != .off, mode.source.isFolders, !draft.hiddenModules.contains(.upcoming) {
@@ -533,7 +533,7 @@ struct AssistantPreview: View {
                 Divider()
                 if mode.source.isGit {
                     gitRow("my-app", branch: "main", detail: String(localized: "2 файла · PR #12 ✓"), color: .yellow)
-                    gitRow("website", branch: "feat/blog", detail: String(localized: "чисто · 3 ч назад"), color: .green)
+                    gitRow("website", branch: "feat/blog", detail: String(localized: "чисто · 3 ч назад"), color: .success)
                 } else if mode.source.isFolders {
                     ForEach(sampleProjects) { project in
                         VStack(alignment: .leading, spacing: 2) {

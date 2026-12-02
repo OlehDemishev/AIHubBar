@@ -24,7 +24,7 @@ struct GeneralSettings: View {
                     Button("Открыть «Объекты входа»") { loginItem.openSystemSettings() }
                 }
                 if let error = loginItem.lastError {
-                    Text("Ошибка: \(error)").scaledFont(.callout).foregroundStyle(.red)
+                    Text("Ошибка: \(error)").scaledFont(.callout).foregroundStyle(.failure)
                 }
                 LanguagePicker()
             }
@@ -46,7 +46,7 @@ struct GeneralSettings: View {
                 IconRow("Уведомления", systemImage: "bell") {
                     HStack(spacing: 8) {
                         Text(notificationsText)
-                            .foregroundStyle(notifications.state == .allowed ? .green : .orange)
+                            .foregroundStyle(notifications.state == .allowed ? .success : .attention)
                         if notifications.state == .notAsked {
                             Button("Разрешить") { notifications.request() }
                         } else if notifications.state == .allowed {

@@ -66,7 +66,7 @@ private struct InstructionsView: View {
                                     if config.drafts[file.path] != nil {
                                         Image(systemName: "circle.fill")
                                             .font(.system(size: 6))
-                                            .foregroundStyle(.orange)
+                                            .foregroundStyle(.attention)
                                             .help("Есть несохранённые правки")
                                             .accessibilityLabel("Есть несохранённые правки")
                                     }
@@ -193,7 +193,7 @@ private struct MCPServerRow: View {
                     Text(server.name).fontWeight(.medium)
                     Text(server.transport).font(.caption).foregroundStyle(.secondary)
                     if server.status == .pending {
-                        Text("ждёт разрешения в Claude").font(.caption).foregroundStyle(.orange)
+                        Text("ждёт разрешения в Claude").font(.caption).foregroundStyle(.attention)
                     }
                 }
                 Text(server.target).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)

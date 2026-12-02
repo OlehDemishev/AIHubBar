@@ -89,7 +89,7 @@ struct LimitsView: View {
         } else if let error = usage.lastError {
             Label("Лимиты недоступны. \(error)", systemImage: "exclamationmark.triangle")
                 .scaledFont(.caption)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
                 .fixedSize(horizontal: false, vertical: true)
         } else if lead == nil {
             HStack(spacing: 6) {
@@ -102,7 +102,7 @@ struct LimitsView: View {
             HStack(spacing: 6) {
                 Label("Сбой у Anthropic: \(outage)", systemImage: "exclamationmark.icloud")
                     .scaledFont(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Link("Подробнее", destination: ServiceStatus.page)
@@ -134,7 +134,7 @@ struct LimitsView: View {
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     Text("данные \(RelativeTime.ago(fetched, now: context.date))")
                         .scaledFont(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                 }
             }
         }
@@ -258,7 +258,7 @@ private struct ServiceCard: View {
                     ForEach(warnings, id: \.self) { line in
                         Text(line)
                             .scaledFont(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.attention)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(rows) { window in
@@ -280,7 +280,7 @@ private struct ServiceCard: View {
                 Label(usage.rings.isEmpty && usage.bars.isEmpty ? error : String(localized: "Не обновилось: \(error)"),
                       systemImage: "exclamationmark.triangle")
                     .scaledFont(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -369,7 +369,7 @@ private struct DenseLimit: View {
         let nameWidth = 116 * scale
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
-                Text(window.title)
+                Text(window.title.prefix(1).uppercased() + window.title.dropFirst())
                     .scaledFont(size: 12.5)
                     .lineLimit(1)
                     .frame(width: nameWidth, alignment: .leading)
@@ -500,7 +500,7 @@ private struct WindowRow: View {
                 if let runsOut = window.runsOutAt {
                     Text("кончится \(runsOut.formatted(.dateTime.weekday(.abbreviated).hour().minute())) при таком темпе")
                         .scaledFont(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                 }
             }
         }
@@ -603,7 +603,7 @@ struct QueuedRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "clock.arrow.circlepath").foregroundStyle(.blue)
+            Image(systemName: "clock.arrow.circlepath").foregroundStyle(.activity)
             Text("\(item.projectName): \(item.command.title) — запуск в \(item.launchAt.formatted(date: .omitted, time: .shortened))")
                 .lineLimit(2)
             Spacer()

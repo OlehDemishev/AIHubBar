@@ -49,7 +49,7 @@ struct ShortcutsSettings: View {
                         if let problem = hotKeys.problem(for: command) {
                             Label(problem.text, systemImage: problem.blocks ? "exclamationmark.triangle.fill" : "info.circle")
                                 .scaledFont(.caption)
-                                .foregroundStyle(problem.blocks ? .orange : .secondary)
+                                .foregroundStyle(problem.blocks ? .attention : .secondary)
                         }
                     }
                 } header: {

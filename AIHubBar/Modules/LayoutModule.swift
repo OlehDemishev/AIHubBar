@@ -41,13 +41,13 @@ struct LayoutSection: View {
                     Button("Дать доступ к клавиатуре…") { switcher.requestAccess() }
                 } label: {
                     Label("Нужно разрешение «Универсальный доступ»", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                 }
             }
             if let secure = switcher.secureInput {
                 VStack(alignment: .leading, spacing: 3) {
                     Label { Text(verbatim: secure.title) } icon: { Image(systemName: "lock.fill") }
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.attention)
                     Text(verbatim: secure.hint + " " + String(localized: "Пока защищённый ввод включён, macOS скрывает нажатия клавиш от всех программ, и исправлять нечего."))
                         .font(.caption)
                         .foregroundStyle(.secondary)

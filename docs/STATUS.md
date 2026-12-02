@@ -13,7 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
-- the look: the panel still draws with system colours and the main window with the design tokens (596 `.secondary` against 82 `Design.Base.secondary`; two palettes for computers, whose colour names in the menu do not match the main window's colours), 147 texts ignore «Масштаб интерфейса», 22 different font sizes — a branch for it next, one sample screen first
+- the look, what is left after `feat/main-sessions-rows`: 147 texts ignore «Масштаб интерфейса», 22 different font sizes, greys still two ways (`.secondary` and `Design.Base.secondary`), the title strip over the main window's sections
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
@@ -22,6 +22,7 @@
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
+- merge #818 (refactor), then #819 (the look, stacked on it; Oleh said yes to its sample on 2026-12-01)
 - found by the 2026-12-01 audit, not changed — fix or leave: an unreadable `~/.claude/settings.json` is taken as empty and written back with one key (`ClaudeConfig.swift`, `readJSON … ?? [:]`; the hook installer refuses instead); one mistyped field in a saved computer empties the whole list (`RemoteMachine.init(from:)`); a failed `PRAGMA user_version` is swallowed inside a skills migration (`SQLiteDB.swift`); «restore» of a skill skips the path check the other actions make (`SkillManage.swift`); Telegram approvals log «failed» on every long-poll timeout
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
@@ -36,6 +37,18 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-01 — One look for the panel and the main window's sections (branch `feat/main-sessions-rows`)
+
+Done: after Oleh's yes to the sample. One width for the narrower pane in every section of the main window (`Design.sidePane`, 380 pt; it was 360, 380 and 400). «Экономика»: no alternating stripes under the table, wider price columns. The system's orange, red, green and blue replaced by the design's state tints through `Color.attention / failure / success / activity` (209 places in 50 files; the help's drawings left as they are) — the panel showed two oranges side by side. The computers' colours in the panel and «Компьютеры» are `Design.computers` after this Mac's, as the main window and the phone already had; the «Цвет» menu's names match them (new text «Оливковый» in 13 languages; «Индиго» is unused now). A project's chips stay on one line («3 файла» broke in two), the panel's limit labels start with a capital.
+Checked: `scripts/check.sh` green (the catalog: 0 problems); live in the demo copy, dark — the five sections and the panel top to bottom, before and after; «Сессии и задачи» in light.
+Left: someone who picked a colour for a computer sees another one in the panel now (the one the main window showed already). Not looked at: «Масштаб интерфейса» above 100 %, other languages, Settings and the small windows after the colour change. Not done: 147 texts that ignore «Масштаб интерфейса», the 22 font sizes, the grey title strip «AI Hub Bar» over every section, the panel's session row (worktree before the task — an earlier decision).
+
+## 2026-12-01 — Main window: aligned rows in «Сессии и задачи», a sample for the look (branch `feat/main-sessions-rows`)
+
+Done: the first screen of the look pass, for Oleh to judge before the others. In the list's rows the trailing columns (context or state word, time) have one width, so they stand under each other; this Mac's rows carry no computer tag and another computer's tag takes only its own width; the worktree is quiet text after the project («atlas-web / mac-refactor») and the fixed-width font is left for commands; the inspector is 360 pt (was 400). Texts that showed 10–15 letters now show 30–40 at the default window size.
+Checked: `scripts/check.sh` green; live in the demo copy (`scripts/demo.sh --debug --no-build --lang ru --open main`), dark, before and after captures shown to Oleh. Not looked at: light theme, «Масштаб интерфейса» above 100 %, other languages.
+Left: Oleh's word on the sample; then the same pass over «Компьютеры», «Лимиты», «Скиллы», and the panel's move from system colours to the tokens (header → Next). Stacked on `chore/mac-refactor` (#818).
 
 ## 2026-12-01 — Mac refactor after the audit: shared pieces instead of copies (branch `chore/mac-refactor`)
 

@@ -137,10 +137,10 @@ struct StreamLogList: View {
                 .lineLimit(3)
         case .result:
             Label(entry.text, systemImage: "checkmark.seal.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(.success)
         case .error:
             Label(entry.text, systemImage: "xmark.octagon.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(.failure)
         }
     }
 }
@@ -158,9 +158,9 @@ extension BackgroundRun.State {
 
     var color: Color {
         switch self {
-        case .running: .blue
-        case .succeeded: .green
-        case .failed, .timedOut: .red
+        case .running: .activity
+        case .succeeded: .success
+        case .failed, .timedOut: .failure
         case .stopped: .secondary
         }
     }

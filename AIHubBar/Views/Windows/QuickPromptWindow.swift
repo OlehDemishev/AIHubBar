@@ -585,7 +585,7 @@ struct QuickPromptWindow: View {
             Text(message.text).fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: message.isError ? "exclamationmark.triangle.fill" : "info.circle")
-                .foregroundStyle(message.isError ? .red : .secondary)
+                .foregroundStyle(message.isError ? .failure : .secondary)
         }
         .scaledFont(.callout)
     }
@@ -738,12 +738,12 @@ private struct RemoteNeedsSection: View {
                         ProgressView().controlSize(.mini)
                     } else {
                         Image(systemName: step.toolFound ? "arrow.down.circle" : "exclamationmark.triangle")
-                            .foregroundStyle(step.toolFound ? Color.secondary : Color.orange)
+                            .foregroundStyle(step.toolFound ? Color.secondary : Color.attention)
                     }
                     Text(verbatim: step.command).scaledFont(.callout, design: .monospaced)
                     Text("по \(step.dir.isEmpty ? step.why : step.dir + "/" + step.why)").foregroundStyle(.secondary)
                     if !step.toolFound {
-                        Text("нет \(step.tool): \(step.install)").foregroundStyle(.orange).textSelection(.enabled)
+                        Text("нет \(step.tool): \(step.install)").foregroundStyle(.attention).textSelection(.enabled)
                     }
                 }
                 .scaledFont(.callout)
@@ -755,18 +755,18 @@ private struct RemoteNeedsSection: View {
                     Image(systemName: "exclamationmark.triangle")
                 }
                 .scaledFont(.callout)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
             }
             if needs.nodeMismatch, let node = needs.node {
                 Text(node.have.map { String(localized: "Проект просит node \(node.want), а там \($0).") }
                      ?? String(localized: "Проект просит node \(node.want), а node там нет."))
                     .scaledFont(.callout)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
             }
             if let failure {
                 Text(verbatim: failure)
                     .scaledFont(.caption, design: .monospaced)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.failure)
                     .lineLimit(5)
                     .textSelection(.enabled)
             }

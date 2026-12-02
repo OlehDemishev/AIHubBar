@@ -123,7 +123,7 @@ struct LimitSection: View {
                     if let summarySent {
                         Text(summarySent ? String(localized: "Отправлено") : String(localized: "Не отправилось: Telegram не настроен (модуль «Telegram») или нет связи"))
                             .font(.caption)
-                            .foregroundStyle(summarySent ? Color.secondary : Color.orange)
+                            .foregroundStyle(summarySent ? Color.secondary : Color.attention)
                     }
                 }
                 Text("Отдельным сообщением в Telegram: расход недели по проектам, самые тяжёлые сессии, сколько раз упирался в лимит, итоги фоновых задач.")
@@ -147,7 +147,7 @@ struct LimitSection: View {
                     if let daySent {
                         Text(daySent ? String(localized: "Отправлено") : String(localized: "Не отправилось"))
                             .font(.caption)
-                            .foregroundStyle(daySent ? Color.secondary : Color.orange)
+                            .foregroundStyle(daySent ? Color.secondary : Color.attention)
                     }
                 }
                 Text("Раз в день: расход по проектам за сегодня, фоновые задачи с их итогом и лимиты всех сервисов. В день без работы не приходит. То же видно в окне «История расхода».")
@@ -163,7 +163,7 @@ struct LimitSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let error = usage.lastError {
-                Text(error).font(.callout).foregroundStyle(.orange)
+                Text(error).font(.callout).foregroundStyle(.attention)
             }
         } header: {
             Text("Лимиты подписки")

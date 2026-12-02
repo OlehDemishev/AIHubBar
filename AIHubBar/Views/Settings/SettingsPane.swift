@@ -95,10 +95,10 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         switch self {
         case .general, .modes, .show, .appearance, .menuBar, .shortcuts: .gray
         case let .module(kind): kind.group.tint
-        case .service(.claude): .orange
+        case .service(.claude): .attention
         case .service(.codex): .black
         case .service(.gemini): .indigo
-        case .service(.copilot): .green
+        case .service(.copilot): .success
         case .service(.cursor): .brown
         case .service(.other): .gray
         }
@@ -242,7 +242,7 @@ extension ModuleGroup {
         switch self {
         case .ai: .purple
         case .work: .teal
-        case .mac: .orange
+        case .mac: .attention
         }
     }
 }

@@ -80,7 +80,7 @@ struct EconomicsWindow: View {
             }
             HStack(spacing: 0) {
                 Group {
-                    if prices.list == nil { empty } else { table.scrollContentBackground(.hidden) }
+                    if prices.list == nil { empty } else { table.scrollContentBackground(.hidden).alternatingRowBackgrounds(.disabled) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
@@ -90,7 +90,7 @@ struct EconomicsWindow: View {
                         .padding(.vertical, 22)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(width: 380 * min(scale, 1.15))
+                .frame(width: Design.sidePane * min(scale, 1.15))
                 .background(Design.Base.text.color.opacity(0.015))
             }
             ActionBar(note: barNote, actions: [
@@ -233,15 +233,15 @@ struct EconomicsWindow: View {
             TableColumn("Ввод, $/млн", value: \.input) { row in
                 Text(verbatim: ModelPriceRow.perMillion(row.input)).monospacedDigit()
             }
-            .width(min: 84 * scale, ideal: 84 * scale, max: 110 * scale)
+            .width(min: 96 * scale, ideal: 96 * scale, max: 120 * scale)
             TableColumn("Вывод, $/млн", value: \.output) { row in
                 Text(verbatim: ModelPriceRow.perMillion(row.output)).monospacedDigit()
             }
-            .width(min: 88 * scale, ideal: 88 * scale, max: 110 * scale)
+            .width(min: 104 * scale, ideal: 104 * scale, max: 120 * scale)
             TableColumn("Контекст", value: \.context) { row in
                 Text(verbatim: ModelPriceRow.contextText(row.context)).monospacedDigit()
             }
-            .width(min: 64 * scale, ideal: 64 * scale, max: 96 * scale)
+            .width(min: 84 * scale, ideal: 84 * scale, max: 100 * scale)
             TableColumn("Цена задачи", value: \.taskCost) { row in
                 Text(verbatim: ModelPriceRow.money(row.taskCost)).monospacedDigit().fontWeight(.semibold)
             }
@@ -283,7 +283,7 @@ struct EconomicsWindow: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let failure = prices.failure {
-                Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.orange)
+                Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.attention)
             }
             if let list = prices.list {
                 let date = list.fetchedAt.formatted(date: .abbreviated, time: .shortened)

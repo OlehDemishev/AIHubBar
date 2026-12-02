@@ -159,7 +159,7 @@ struct ClaudeActionsView: View {
                 }
                 .keyboardShortcut(.return, modifiers: .command)
                 .buttonStyle(.borderedProminent)
-                .tint(.orange)
+                .tint(.attention)
                 .disabled(task.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isWorking)
             }
             .controlSize(.small)
@@ -172,7 +172,7 @@ struct ClaudeActionsView: View {
                 Text(message.text).fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: message.isError ? "exclamationmark.triangle.fill" : "info.circle")
-                    .foregroundStyle(message.isError ? .red : .secondary)
+                    .foregroundStyle(message.isError ? .failure : .secondary)
             }
             .scaledFont(.caption)
 
@@ -236,7 +236,7 @@ struct WorktreeListView: View {
                 case .confirm:
                     Button("Отмена") { launcher.cancelWorktreeRemoval(worktree) }
                     Button("Удалить?") { launcher.removeWorktree(worktree, of: project) }
-                        .tint(.red)
+                        .tint(.failure)
                 case nil, .blocked:
                     Button {
                         launcher.removeWorktree(worktree, of: project)
@@ -249,7 +249,7 @@ struct WorktreeListView: View {
             }
             if case let .blocked(reason) = state {
                 Text(reason)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.attention)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 20)
             }

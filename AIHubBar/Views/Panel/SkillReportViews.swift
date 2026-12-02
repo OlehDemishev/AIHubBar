@@ -28,7 +28,7 @@ struct SkillBlockBanner: View {
             if card.row.isBlocked {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Image(systemName: "nosign").foregroundStyle(.red)
+                        Image(systemName: "nosign").foregroundStyle(.failure)
                         Text(block?.isThisVersion == true ? "В блок-листе: эта версия" : "В блок-листе: все версии").scaledFont(.caption, weight: .semibold)
                         Spacer(minLength: 4)
                         Button("Снять блок") { Task { await skills.unblock(card.row.id) } }.controlSize(.small)
@@ -37,11 +37,11 @@ struct SkillBlockBanner: View {
                         Text(verbatim: reason).scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Text(card.row.isInstalled ? "Каталог не установит и не обновит его. Он всё ещё установлен — выключите или уберите его ниже." : "Каталог не установит и не обновит его.")
-                        .scaledFont(.caption2).foregroundStyle(card.row.isInstalled ? Color.red : Color.secondary).fixedSize(horizontal: false, vertical: true)
+                        .scaledFont(.caption2).foregroundStyle(card.row.isInstalled ? Color.failure : Color.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.red.opacity(0.1)))
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.failure.opacity(0.1)))
             }
         }
         .task(id: "\(card.row.id)-\(card.row.isBlocked)") { block = card.row.isBlocked ? await skills.blockOf(card.row.id) : nil }
@@ -148,7 +148,7 @@ struct SkillReportBox: View {
         let repository = SkillCatalog.githubRepository(card.row.homepage)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.bubble").foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.bubble").foregroundStyle(.attention)
                 Text(report.reason.title).scaledFont(.caption, weight: .medium)
                 Text(verbatim: ISO8601DateFormatter.flexible(report.createdAt)?.formatted(date: .abbreviated, time: .shortened) ?? report.createdAt)
                     .scaledFont(.caption2).foregroundStyle(.secondary)
@@ -181,7 +181,7 @@ struct SkillReportBox: View {
             .scaledFont(.caption)
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.orange.opacity(0.07)))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.attention.opacity(0.07)))
     }
 
     private func send(_ report: SkillCatalog.Report, to place: String, url: URL) {

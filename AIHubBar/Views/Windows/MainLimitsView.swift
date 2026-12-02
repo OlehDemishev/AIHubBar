@@ -137,7 +137,7 @@ struct MainLimitsView: View {
             }
             HStack(spacing: 0) {
                 list(shown, chosen: chosen)
-                    .frame(width: 400 * min(scale, 1.15))
+                    .frame(width: Design.sidePane * min(scale, 1.15))
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     Group {

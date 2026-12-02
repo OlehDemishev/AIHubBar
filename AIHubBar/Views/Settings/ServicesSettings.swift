@@ -523,7 +523,7 @@ private struct ProviderRow: View {
             }
             .controlSize(.small)
             if let error {
-                Text(error).scaledFont(.caption).foregroundStyle(.red)
+                Text(error).scaledFont(.caption).foregroundStyle(.failure)
             }
         }
         .padding(.vertical, 2)
@@ -534,7 +534,7 @@ private struct ProviderRow: View {
             ProgressView().controlSize(.small)
         } else if let check = services.checks[provider] {
             Label(check.text, systemImage: check.isOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(check.isOK ? .green : .orange)
+                .foregroundStyle(check.isOK ? .success : .attention)
                 .scaledFont(.caption)
         } else if services.hasKey.contains(provider) {
             Text("ключ сохранён").scaledFont(.caption).foregroundStyle(.secondary)

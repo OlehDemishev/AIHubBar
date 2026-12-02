@@ -47,7 +47,7 @@ struct SkillsSourcesSection: View {
                     Button("Проверить все") { Task { await skills.checkSources() } }.disabled(!skills.checking.isEmpty)
                 }
             }
-            if let failure { Text(verbatim: failure).foregroundStyle(.red) }
+            if let failure { Text(verbatim: failure).foregroundStyle(.failure) }
         } header: {
             Text("Источники")
         } footer: {
@@ -77,7 +77,7 @@ struct SkillsSourcesSection: View {
                     .buttonStyle(.borderless)
                     .help(String(localized: "Убрать источник: его скиллы уйдут из списка, установленные копии останутся"))
             }
-            Text(verbatim: Self.line(source)).font(.caption).foregroundStyle(source.error == nil ? Color.secondary : Color.orange)
+            Text(verbatim: Self.line(source)).font(.caption).foregroundStyle(source.error == nil ? Color.secondary : Color.attention)
         }
     }
 
@@ -214,7 +214,7 @@ struct SkillsSourceFinderSheet: View {
         }
         .font(.caption).foregroundStyle(.secondary)
         ForEach(skills.unreadLists.sorted(by: { $0.key < $1.key }), id: \.key) { slug, reason in
-            Text(verbatim: "\(slug): \(SkillSourceText.failure(reason))").font(.caption).foregroundStyle(.orange)
+            Text(verbatim: "\(slug): \(SkillSourceText.failure(reason))").font(.caption).foregroundStyle(.attention)
         }
     }
 
@@ -238,7 +238,7 @@ struct SkillsSourceFinderSheet: View {
             Text("Самые популярные репозитории с этой темой. Без входа GitHub разрешает 10 поисков в минуту.")
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        if let failure { Text(verbatim: failure).font(.caption).foregroundStyle(.orange) }
+        if let failure { Text(verbatim: failure).font(.caption).foregroundStyle(.attention) }
     }
 
     private func runSearch() {
@@ -345,7 +345,7 @@ struct SkillIndexView: View {
                         .scaledFont(.caption2).foregroundStyle(.secondary)
                 }
             }
-            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.orange) }
+            if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.attention) }
         }
         .task(id: "\(query)|\(skills.indexVersion)|\(skills.sources.count)|\(skills.checking.count)") {
             try? await Task.sleep(for: .milliseconds(150))
@@ -382,7 +382,7 @@ struct SkillIndexView: View {
                 }
                 Text(verbatim: String(localized: "В списках: \(candidate.lists.count)")).scaledFont(.caption2).foregroundStyle(.tertiary)
                 if let id = entry.sourceID, let error = skills.sources.first(where: { $0.id == id })?.error {
-                    Text(verbatim: SkillSourceText.failure(error)).scaledFont(.caption2).foregroundStyle(.orange)
+                    Text(verbatim: SkillSourceText.failure(error)).scaledFont(.caption2).foregroundStyle(.attention)
                 }
             }
             Spacer(minLength: 4)
@@ -452,7 +452,7 @@ struct SkillsGitHubSection: View {
                     Button("Создать токен…") { NSWorkspace.shared.open(Self.newTokenPage) }
                         .help(String(localized: "Страница GitHub для нового токена: доступ только к публичным репозиториям, без разрешений"))
                 }
-                if let failure { Text(verbatim: failure).foregroundStyle(.red) }
+                if let failure { Text(verbatim: failure).foregroundStyle(.failure) }
             }
         } header: {
             Text("Вход в GitHub")

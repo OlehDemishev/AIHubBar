@@ -24,7 +24,7 @@ struct PhonesSection: View {
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                             if let note = phones.relayNote(for: phone.pairing) {
-                                Text(verbatim: note).font(.callout).foregroundStyle(.orange)
+                                Text(verbatim: note).font(.callout).foregroundStyle(.attention)
                             }
                         }
                         Spacer()
@@ -128,13 +128,13 @@ struct PhonePairingSheet: View {
             again(String(localized: "Кто-то ещё пытается привязаться — сделайте новый код."))
         case let .paired(name):
             VStack(spacing: 12) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(.success)
                 Text("Телефон «\(name)» привязан.")
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         case let .failed(text):
             VStack(spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 36)).foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 36)).foregroundStyle(.attention)
                 Text(verbatim: text).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Ещё раз") { phones.pairPhone() }

@@ -109,6 +109,10 @@ enum Design {
         static let onPrimary = Pair(light: "#FFFFFF", dark: "#111114")
     }
 
+    /// The narrower pane of a section — the list beside a page, or the chosen item beside a list — one width in
+    /// every section, so the divider does not jump when the section changes.
+    static let sidePane: CGFloat = 380
+
     enum Radius {
         static let small: CGFloat = 7
         static let medium: CGFloat = 10

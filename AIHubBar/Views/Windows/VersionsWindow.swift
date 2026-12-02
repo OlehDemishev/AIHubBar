@@ -207,8 +207,8 @@ struct VersionsWindow: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(visible) { row in
                             HStack(alignment: .top, spacing: 1) {
-                                cell(row.old, tint: row.isChanged ? .red : nil)
-                                cell(row.new, tint: row.isChanged ? .green : nil)
+                                cell(row.old, tint: row.isChanged ? .failure : nil)
+                                cell(row.new, tint: row.isChanged ? .success : nil)
                             }
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Self.spoken(row))
@@ -261,7 +261,7 @@ struct VersionsWindow: View {
             if let note {
                 Label { Text(verbatim: note.text) } icon: { Image(systemName: note.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill") }
                     .font(.caption)
-                    .foregroundStyle(note.isError ? .orange : .green)
+                    .foregroundStyle(note.isError ? .attention : .success)
                     .lineLimit(2)
                     .textSelection(.enabled)
             }

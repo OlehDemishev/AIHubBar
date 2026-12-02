@@ -286,6 +286,26 @@ struct ThinBar: View {
     }
 }
 
+// The state colours by what they say, for the places that used the system's orange, red, green and blue: the same
+// tints as the tiles, the chips and the limit bars (`Design.State`).
+extension Color {
+    /// Something waits for the person, or is getting close to a limit.
+    static let attention = Design.State.waiting.tint.color
+    /// An error, a danger, a limit passed.
+    static let failure = Design.State.error.tint.color
+    /// Done, in order, far from a limit.
+    static let success = Design.State.done.tint.color
+    /// Working right now.
+    static let activity = Design.State.running.tint.color
+}
+
+extension ShapeStyle where Self == Color {
+    static var attention: Color { Color.attention }
+    static var failure: Color { Color.failure }
+    static var success: Color { Color.success }
+    static var activity: Color { Color.activity }
+}
+
 extension View {
     /// A section's ground: its colour, a soft light from the top.
     func sectionBackground() -> some View {

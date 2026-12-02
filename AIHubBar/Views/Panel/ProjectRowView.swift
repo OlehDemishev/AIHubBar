@@ -67,7 +67,7 @@ struct ProjectRowView: View {
     private var badges: some View {
         if project.dirty > 0 {
             // Words, not a bare number: «22» next to a pencil says little at a glance.
-            Badge(systemImage: "pencil", text: "\(project.dirty) \(Plural.files(project.dirty))", color: .orange)
+            Badge(systemImage: "pencil", text: "\(project.dirty) \(Plural.files(project.dirty))", color: .attention)
                 .help("Незакоммиченных файлов: \(project.dirty)")
         }
         if let prs = project.openPRs, !prs.isEmpty {
@@ -129,7 +129,7 @@ private struct ProjectDetailsView: View {
                 }
                 BulletSection(title: String(localized: "Сейчас"), items: summary.now)
                 BulletSection(title: String(localized: "Дальше"), items: summary.next)
-                BulletSection(title: String(localized: "Нужно от вас"), items: summary.needs, tint: .orange)
+                BulletSection(title: String(localized: "Нужно от вас"), items: summary.needs, tint: .attention)
             } else {
                 Text(project.status == nil ? String(localized: "Нет docs/STATUS.md") : String(localized: "В STATUS.md нет шапки"))
                     .scaledFont(.callout)
@@ -205,7 +205,7 @@ private struct LocalServersView: View {
             if confirming == server.id {
                 Button("Остановить?") { stop(server) }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.failure)
             } else {
                 if let url = server.url {
                     Button {
@@ -308,7 +308,7 @@ struct ActionButton: View {
                 .scaledFont(.caption)
         }
         .buttonStyle(.bordered)
-        .tint(isProminent ? .orange : nil)
+        .tint(isProminent ? .attention : nil)
         .controlSize(.small)
     }
 }
@@ -329,8 +329,10 @@ private struct Badge: View {
     var body: some View {
         HStack(spacing: 2) {
             Image(systemName: systemImage)
-            Text(text).monospacedDigit()
+            Text(text).monospacedDigit().lineLimit(1)
         }
+        // Its own width: squeezed, «3 файла» broke into two lines inside the capsule.
+        .fixedSize()
         .scaledFont(.caption2, weight: .medium)
         .foregroundStyle(color)
         .padding(.horizontal, 5)
@@ -342,9 +344,9 @@ private struct Badge: View {
 extension Health {
     var color: Color {
         switch self {
-        case .red: .red
+        case .red: .failure
         case .yellow: .yellow
-        case .green: .green
+        case .green: .success
         case .unknown: .gray
         }
     }
@@ -362,9 +364,9 @@ extension Health {
 extension CIState {
     var color: Color {
         switch self {
-        case .ok: .green
-        case .fail: .red
-        case .pending: .orange
+        case .ok: .success
+        case .fail: .failure
+        case .pending: .attention
         case .none, .unknown: .secondary
         }
     }
@@ -391,8 +393,8 @@ extension Attention.Level {
 
     var color: Color {
         switch self {
-        case .high: .red
-        case .mid: .orange
+        case .high: .failure
+        case .mid: .attention
         case .low, .unknown: .secondary
         }
     }

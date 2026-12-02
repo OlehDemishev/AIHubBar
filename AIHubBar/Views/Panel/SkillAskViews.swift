@@ -144,7 +144,7 @@ struct SkillTranslateBar: View {
                         Spacer(minLength: 0)
                     }
                     .scaledFont(.caption)
-                    if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                    if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
                 }
             }
         }
@@ -217,7 +217,7 @@ struct SkillDocumentTranslateBar: View {
                         Spacer(minLength: 0)
                     }
                     .scaledFont(.caption)
-                    if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                    if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
                 }
             }
         }

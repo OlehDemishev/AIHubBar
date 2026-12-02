@@ -103,7 +103,7 @@ struct RemoteSetupSheet: View {
         if !model.address.isEmpty, !model.canCheck {
             Text("В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host.")
                 .scaledFont(.callout)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.attention)
         }
 
         DisclosureGroup("Нужного компьютера нет в списке?") {
@@ -226,10 +226,10 @@ struct RemoteSetupSheet: View {
         switch state {
         case .waiting: Image(systemName: "circle.dotted").foregroundStyle(.tertiary)
         case .running: ProgressView().controlSize(.small)
-        case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-        case .notice: Image(systemName: "info.circle.fill").foregroundStyle(.blue)
-        case .action: Image(systemName: "hand.point.right.fill").foregroundStyle(.orange)
-        case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+        case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
+        case .notice: Image(systemName: "info.circle.fill").foregroundStyle(.activity)
+        case .action: Image(systemName: "hand.point.right.fill").foregroundStyle(.attention)
+        case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.failure)
         }
     }
 
