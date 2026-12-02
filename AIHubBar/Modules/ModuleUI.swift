@@ -40,7 +40,7 @@ struct SketchLine: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).scaledFont(size: 10.5).foregroundStyle(.secondary).lineLimit(1)
+        Text(text).scaledFont(size: 10.5).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
     }
 }
 
@@ -54,7 +54,7 @@ struct SampleLimitBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.secondary.opacity(0.2))
+                Capsule().fill(Design.Base.secondary.color.opacity(0.2))
                 Capsule().fill(UsageLevel(value).color).frame(width: proxy.size.width * min(max(value, 0), 100) / 100)
             }
         }
@@ -68,7 +68,7 @@ struct MiniRing: View {
     var body: some View {
         HStack(spacing: 4) {
             ZStack {
-                Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 2.5)
+                Circle().stroke(Design.Base.secondary.color.opacity(0.25), lineWidth: 2.5)
                 Circle()
                     .trim(from: 0, to: min(value, 100) / 100)
                     .stroke(UsageLevel(value).color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))

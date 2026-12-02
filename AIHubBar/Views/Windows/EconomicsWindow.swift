@@ -46,7 +46,7 @@ struct EconomicsWindow: View {
                 .help("Скрыть модели, выпущенные больше года назад")
             Text(sizeNote)
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             if prices.list == nil {
                 empty
@@ -220,7 +220,7 @@ struct EconomicsWindow: View {
             TableColumn("Модель", value: \.name) { row in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: row.price.name)
-                    Text(verbatim: row.price.model).scaledFont(.caption).monospaced().foregroundStyle(.secondary)
+                    Text(verbatim: row.price.model).scaledFont(.caption).monospaced().foregroundStyle(Design.Base.secondary.color)
                 }
                 .lineLimit(1)
                 .help(row.price.model)
@@ -249,7 +249,7 @@ struct EconomicsWindow: View {
             TableColumn("Время задачи", value: \.taskSeconds) { row in
                 HStack(spacing: 2) {
                     Text(verbatim: ModelPriceRow.durationText(row.taskSeconds)).monospacedDigit()
-                    if let speed = row.speed, !speed.ownProvider { Text(verbatim: "*").foregroundStyle(.secondary) }
+                    if let speed = row.speed, !speed.ownProvider { Text(verbatim: "*").foregroundStyle(Design.Base.secondary.color) }
                 }
                 .help(row.speed.map { speed in
                     String(localized: "Токенов в секунду: \(Int(speed.tokensPerSecond.rounded())), первый токен через \(speed.latency.formatted(.number.precision(.fractionLength(1)))) с")
@@ -294,7 +294,7 @@ struct EconomicsWindow: View {
             Link(destination: ModelPriceParser.sourcePage) { Text(verbatim: "models.dev") }
         }
         .scaledFont(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Design.Base.secondary.color)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

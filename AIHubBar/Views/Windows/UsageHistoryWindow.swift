@@ -47,7 +47,7 @@ struct UsageHistoryWindow: View {
             }
             Text("Оценка по журналам Claude Code на этом Mac: токены без чтения кэша. Лимиты считает сама Anthropic, и чаты на claude.ai сюда не попадают.")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             if let exportError {
                 Text(exportError).scaledFont(.caption).foregroundStyle(.attention)
@@ -97,7 +97,7 @@ struct UsageHistoryWindow: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Стоимость").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text("Стоимость").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                     Button("Указать цену…") { openSettings(.service(.other)) }
                         .buttonStyle(.link)
                         .help("Цена токенов Anthropic: без неё стоимость не считается")
@@ -111,7 +111,7 @@ struct UsageHistoryWindow: View {
     @ViewBuilder private func planValue(cost: Double) -> some View {
         @Bindable var settings = settings
         HStack(spacing: 4) {
-            Text("Подписка, $ в месяц").scaledFont(.caption).foregroundStyle(.secondary)
+            Text("Подписка, $ в месяц").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             TextField("0", value: $settings.claudePlanPrice, format: .number.precision(.fractionLength(0...2)))
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)
@@ -121,14 +121,14 @@ struct UsageHistoryWindow: View {
         if let ratio = SubscriptionValue.ratio(monthlyCost: SubscriptionValue.monthly(cost: cost, periodDays: period), plan: settings.claudePlanPrice) {
             Text(SubscriptionValue.verdict(ratio))
                 .scaledFont(.caption)
-                .foregroundStyle(ratio >= 1 ? Color.secondary : Color.attention)
+                .foregroundStyle(ratio >= 1 ? Design.Base.secondary.color : Color.attention)
                 .help("Расход за период по вашей цене API, приведённый к 30 дням, против цены подписки")
         }
     }
 
     private func figure(_ title: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).scaledFont(.caption).foregroundStyle(.secondary)
+            Text(title).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             Text(verbatim: value).scaledFont(.title3, weight: .semibold).monospacedDigit()
         }
     }

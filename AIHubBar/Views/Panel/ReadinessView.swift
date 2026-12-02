@@ -13,7 +13,7 @@ struct ReadinessList: View {
                     icon(item.state).scaledFont(.title3).frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).fontWeight(.medium)
-                        Text(item.detail).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(item.detail).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     if let action = item.action {

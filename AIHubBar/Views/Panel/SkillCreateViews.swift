@@ -18,7 +18,7 @@ struct SkillCreateView: View {
                 Button("Отмена", action: close).buttonStyle(.borderless).scaledFont(.caption).disabled(skills.creating)
             }
             Text("Опишите своими словами, что агент должен знать или делать. Например: «перед коммитом проверяй, что в CHANGELOG есть запись о каждом изменении».")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $request)
                 .scaledFont(.callout)
                 .frame(minHeight: 70, maxHeight: 140)
@@ -29,7 +29,7 @@ struct SkillCreateView: View {
             HStack(spacing: 8) {
                 if skills.creating {
                     ProgressView().controlSize(.small)
-                    Text("Модель пишет скилл…").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("Модель пишет скилл…").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
                 Spacer(minLength: 0)
                 Button {
@@ -42,7 +42,7 @@ struct SkillCreateView: View {
             }
             if let failure { Text(verbatim: failure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
             Text("Запрос уйдёт в вашу модель: Claude Code по подписке или Anthropic API с вашим ключом. Скилл появится в каталоге черновиком, только с инструкциями, без скриптов, и пройдёт ту же проверку. Прочитайте его в карточке и установите оттуда.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.04)))

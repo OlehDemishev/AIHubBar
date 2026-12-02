@@ -234,7 +234,7 @@ struct MenuPanelView: View {
                 HStack(spacing: 8) {
                     Text("Нужно разрешение «Универсальный доступ»")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     Spacer(minLength: 4)
                     Button("Дать доступ к клавиатуре…") { layoutSwitcher.requestAccess() }
                         .controlSize(.small)
@@ -248,7 +248,7 @@ struct MenuPanelView: View {
                 HStack(spacing: 8) {
                     Text("Панель пуста")
                         .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     Spacer(minLength: 4)
                     Button("Настройки…") { openSettings(.show) }
                         .controlSize(.small)
@@ -409,13 +409,13 @@ struct MenuPanelView: View {
                 if !moreExpanded {
                     Text(verbatim: kinds.map(\.title).joined(separator: " · "))
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: moreExpanded ? "chevron.up" : "chevron.down")
                     .scaledFont(.caption2, weight: .semibold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -567,7 +567,7 @@ struct MenuPanelView: View {
                 .help("Сменить профиль")
             } else {
                 label
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Color.primary.opacity(0.07)))
@@ -598,7 +598,7 @@ struct MenuPanelView: View {
             BlockTitle(block: .sessions, title: "Сессии агентов", foldable: false)
             Text("нет активных")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10)
@@ -608,10 +608,10 @@ struct MenuPanelView: View {
     private var hooksHint: some View {
         HStack(spacing: 8) {
             Image(systemName: "bell.slash")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Text("Включите отслеживание, чтобы видеть сессии Claude.")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Spacer(minLength: 4)
             Button("Настройки…") { openSettings(.module(.sessions)) }
             .controlSize(.small)
@@ -734,7 +734,7 @@ struct MenuPanelView: View {
             if count > 0 {
                 Text(verbatim: "\(count)")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             if red > 0 {
                 Text("с проблемами: \(red)")
@@ -792,7 +792,7 @@ struct MenuPanelView: View {
                 ProgressView()
                 Text("Загружаю проекты…")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             .padding(.vertical, 32)
             .frame(maxWidth: .infinity)
@@ -833,7 +833,7 @@ private struct EmptyStateView: View {
                 .scaledFont(.headline)
             Text(message)
                 .scaledFont(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -25,7 +25,7 @@ struct SkillAIReviewBox: View {
             if isReviewing {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("Claude читает скилл. Это может занять несколько минут.").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text("Claude читает скилл. Это может занять несколько минут.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
             } else if confirming || review == nil {
                 ask
@@ -51,7 +51,7 @@ struct SkillAIReviewBox: View {
             Text(available == "api"
                  ? "Файлы скилла уйдут в Anthropic API с вашим ключом из Настроек → «Сервисы AI». Модель не получает никаких инструментов, из скилла ничего не запускается."
                  : "Файлы скилла уйдут в Claude через Claude Code по вашей подписке — без инструментов, настроек и MCP. Из скилла ничего не запускается.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             if available == nil {
                 Text("Нужен Claude Code на этом Mac или ключ Anthropic в Настройках → «Сервисы AI».")
                     .scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
@@ -69,12 +69,12 @@ struct SkillAIReviewBox: View {
 
     private func result(_ review: SkillReview.Result) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(verbatim: Self.meta(review)).scaledFont(.caption2).foregroundStyle(.secondary)
+            Text(verbatim: Self.meta(review)).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             if !review.valid {
                 Text("Ответ модели не удалось прочитать, поэтому он считается «Проверить».").scaledFont(.caption2).foregroundStyle(.attention)
             }
             if review.incomplete {
-                Text("Модель видела не все файлы: часть не текст или не поместилась.").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("Модель видела не все файлы: часть не текст или не поместилась.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             if !review.summary.isEmpty {
                 Text(verbatim: review.summary).scaledFont(.caption).fixedSize(horizontal: false, vertical: true)
@@ -86,15 +86,15 @@ struct SkillAIReviewBox: View {
                         Text(verbatim: finding.title).scaledFont(.caption, weight: .semibold)
                     }
                     if !finding.explanation.isEmpty {
-                        Text(verbatim: finding.explanation).scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: finding.explanation).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     }
                     if !finding.file.isEmpty {
-                        Text(verbatim: finding.line > 0 ? "\(finding.file):\(finding.line)" : finding.file).scaledFont(.caption2).monospaced().foregroundStyle(.secondary)
+                        Text(verbatim: finding.line > 0 ? "\(finding.file):\(finding.line)" : finding.file).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color)
                     }
                 }
             }
             Text("Ответ модели — тоже недоверенный текст: он может только сделать оценку строже, но не мягче.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
         }
     }
 

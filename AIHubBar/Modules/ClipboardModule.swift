@@ -55,7 +55,7 @@ struct ClipboardSection: View {
                                 .scaledFont(.caption2, weight: .semibold)
                                 .rotationEffect(.degrees(showsApps ? 90 : 0))
                         }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

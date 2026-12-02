@@ -39,7 +39,7 @@ struct SkillOrderView: View {
                 unusedSection
                 setsSection
             }
-            if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(.secondary) }
+            if let message { Text(verbatim: message).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
         }
         .task(id: "\(skills.lastUpdated?.timeIntervalSince1970 ?? 0)-\(skills.marksVersion)") { order = await skills.order() }
         .task { modelAvailable = await SkillReviewer.available() }
@@ -53,7 +53,7 @@ struct SkillOrderView: View {
     private func title(_ text: LocalizedStringKey, count: Int) -> some View {
         HStack(spacing: 4) {
             Text(text).panelCaption()
-            if count > 0 { Text(verbatim: "\(count)").scaledFont(.caption2, weight: .semibold).foregroundStyle(.secondary) }
+            if count > 0 { Text(verbatim: "\(count)").scaledFont(.caption2, weight: .semibold).foregroundStyle(Design.Base.secondary.color) }
         }
     }
 
@@ -61,8 +61,8 @@ struct SkillOrderView: View {
                          @ViewBuilder row: @escaping (SkillCatalog.Group) -> some View) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             title(name, count: groups.count)
-            Text(hint).scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if groups.isEmpty { Text(empty).scaledFont(.caption).foregroundStyle(.secondary) }
+            Text(hint).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            if groups.isEmpty { Text(empty).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
             ForEach(groups) { row($0) }
         }
     }
@@ -84,7 +84,7 @@ struct SkillOrderView: View {
             SkillVerdictBadge(verdict: copy.verdict)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: copy.agents.map(\.title).joined(separator: ", ")).scaledFont(.caption)
-                Text(verbatim: PathText.tilde(copy.installPath)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: PathText.tilde(copy.installPath)).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 4)
             if !copy.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
@@ -106,11 +106,11 @@ struct SkillOrderView: View {
             HStack(spacing: 4) {
                 title("Контекст в каждой сессии", count: 0)
                 Spacer(minLength: 4)
-                if total > 0 { Text("токенов: ≈\(total)").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary) }
+                if total > 0 { Text("токенов: ≈\(total)").scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color) }
             }
             Text("Claude Code кладёт в начало каждой сессии название и описание каждого включённого скилла, даже когда он не нужен. Длинное описание редко нужного скилла тратит контекст впустую: такой можно выключить или укоротить. Скиллы одного проекта здесь не считаются.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if order.context.isEmpty { Text("Включённых скиллов нет.").scaledFont(.caption).foregroundStyle(.secondary) }
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            if order.context.isEmpty { Text("Включённых скиллов нет.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
             ForEach(shown) { contextRow($0, total: total) }
             if filter.isEmpty, order.context.count > Self.contextRows {
                 Button(showsAllContext ? String(localized: "Свернуть") : String(localized: "Показать все: \(order.context.count)")) { showsAllContext.toggle() }
@@ -152,13 +152,13 @@ struct SkillOrderView: View {
                 }
             }
             Text("Скиллы, описания которых обещают одно и то же: агент может взять не тот или загрузить оба для одной задачи. Ищет ваша модель по названиям и описаниям.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             if let overlapFailure { Text(verbatim: overlapFailure).scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true) }
             if let groups = overlapGroups {
-                if groups.isEmpty { Text("Пересечений не нашлось.").scaledFont(.caption).foregroundStyle(.secondary) }
+                if groups.isEmpty { Text("Пересечений не нашлось.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
                 ForEach(groups.filter { $0.skills.contains { matches($0.name) } }) { overlapView($0) }
                 if !groups.isEmpty {
-                    Text("Ответ модели: проверьте сами, прежде чем выключать.").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("Ответ модели: проверьте сами, прежде чем выключать.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
             }
         }
@@ -169,16 +169,16 @@ struct SkillOrderView: View {
             Text(verbatim: group.why).scaledFont(.caption).fixedSize(horizontal: false, vertical: true)
             if !group.advice.isEmpty {
                 Label { Text(verbatim: group.advice) } icon: { Image(systemName: "lightbulb") }
-                    .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(group.skills) { cost in
                 let own = cost.copies.filter { $0.scope == "user" }
                 HStack(spacing: 6) {
                     Text(verbatim: cost.name).scaledFont(.callout, weight: .medium).lineLimit(1)
-                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     Spacer(minLength: 4)
                     if cost.fromAccount {
-                        Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     } else if !own.isEmpty {
                         Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small).scaledFont(.caption)
                     }
@@ -206,7 +206,7 @@ struct SkillOrderView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(verbatim: cost.name).scaledFont(.callout, weight: .medium).lineLimit(1)
-                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("токенов: ≈\(cost.tokens)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
                 Group {
                     if let used = cost.lastUsed {
@@ -216,7 +216,7 @@ struct SkillOrderView: View {
                     }
                 }
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 // A bar against the dearest one, so the heavy ones stand out at a glance.
                 GeometryReader { proxy in
                     let share = Double(cost.tokens) / Double(max(order.context.first?.tokens ?? 1, 1))
@@ -227,7 +227,7 @@ struct SkillOrderView: View {
             }
             Spacer(minLength: 4)
             if cost.fromAccount {
-                Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("из аккаунта Claude").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     .help(String(localized: "Скилл приходит из вашего аккаунта Claude: включается и выключается в настройках claude.ai, отсюда его не выключить."))
             } else if !own.isEmpty {
                 Button("Выключить") { Task { await switchOff(own) } }.controlSize(.small).scaledFont(.caption)
@@ -262,8 +262,8 @@ struct SkillOrderView: View {
             .controlSize(.small)
             .scaledFont(.caption)
             Text("По журналам Claude Code и Codex. Выключенный скилл переезжает в соседнюю папку «.disabled» и возвращается одним нажатием.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if order.unused.isEmpty { Text("Все включённые скиллы запускались.").scaledFont(.caption).foregroundStyle(.secondary) }
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            if order.unused.isEmpty { Text("Все включённые скиллы запускались.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
             ForEach(order.unused.filter { matches($0.name) }) { groupView($0, showsVersions: false) }
         }
     }
@@ -272,13 +272,13 @@ struct SkillOrderView: View {
         VStack(alignment: .leading, spacing: 5) {
             title("Наборы", count: order.sets.count)
             Text("Набор собирает скиллы под одним именем: показать их вместе, включить или выключить разом. Добавить скилл в набор можно из его карточки.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if order.sets.isEmpty { Text("Наборов пока нет.").scaledFont(.caption).foregroundStyle(.secondary) }
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            if order.sets.isEmpty { Text("Наборов пока нет.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
             ForEach(order.sets.keys.sorted { $0.lowercased() < $1.lowercased() }, id: \.self) { name in
                 HStack(spacing: 6) {
                     Image(systemName: "square.stack")
                     Text(verbatim: name).scaledFont(.callout)
-                    Text("скиллов: \(order.sets[name] ?? 0)").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("скиллов: \(order.sets[name] ?? 0)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     Spacer(minLength: 4)
                     Button("Показать") { showSet(name) }
                     Menu {
@@ -394,7 +394,7 @@ struct SkillsExportSection: View {
         Section {
             Button("Экспортировать список с хешами…", systemImage: "square.and.arrow.up", action: exportList)
             Button("Сверить с экспортом…", systemImage: "checkmark.shield", action: compare)
-            if let result { Text(verbatim: result).foregroundStyle(.secondary).textSelection(.enabled) }
+            if let result { Text(verbatim: result).foregroundStyle(Design.Base.secondary.color).textSelection(.enabled) }
         } header: {
             Text("Экспорт с хешами")
         } footer: {

@@ -30,7 +30,7 @@ struct ReportsSection: View {
     var body: some View {
         Section {
             Text("Команды _daily-report: отчёт, быстрая сводка, очистка сборок. Папка _daily-report — у профиля.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
         }
     }
 }

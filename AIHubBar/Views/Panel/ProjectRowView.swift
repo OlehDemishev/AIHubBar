@@ -44,7 +44,7 @@ struct ProjectRowView: View {
             if let branch = project.branch, !["main", "master"].contains(branch) {
                 Label(branch, systemImage: "arrow.triangle.branch")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -53,7 +53,7 @@ struct ProjectRowView: View {
             if let lastActivity = project.lastActivity {
                 Text(RelativeTime.ago(lastActivity))
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize()
             }
         }
@@ -133,7 +133,7 @@ private struct ProjectDetailsView: View {
             } else {
                 Text(project.status == nil ? String(localized: "Нет docs/STATUS.md") : String(localized: "В STATUS.md нет шапки"))
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
 
             let attention = project.attentionNotInStatus
@@ -187,7 +187,7 @@ private struct LocalServersView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Локальные серверы")
                 .scaledFont(.caption, weight: .semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             ForEach(servers) { server in
                 serverRow(server)
             }
@@ -196,9 +196,9 @@ private struct LocalServersView: View {
 
     private func serverRow(_ server: LocalServer) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "network").foregroundStyle(.secondary)
+            Image(systemName: "network").foregroundStyle(Design.Base.secondary.color)
             Text(verbatim: ":\(server.port)").monospacedDigit()
-            Text(verbatim: server.command).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+            Text(verbatim: server.command).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.tail)
                 // On the name, not on the row: a row's hint would replace the buttons' own.
                 .help(server.folder)
             Spacer(minLength: 4)
@@ -282,10 +282,10 @@ private struct PullRequestRow: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Image(systemName: "arrow.triangle.pull").foregroundStyle(pr.ci.color)
-                Text("#\(pr.number)").foregroundStyle(.secondary)
+                Text("#\(pr.number)").foregroundStyle(Design.Base.secondary.color)
                 Text(pr.title).lineLimit(1)
                 if pr.isDraft {
-                    Text("черновик").foregroundStyle(.secondary)
+                    Text("черновик").foregroundStyle(Design.Base.secondary.color)
                 }
             }
             .scaledFont(.caption)

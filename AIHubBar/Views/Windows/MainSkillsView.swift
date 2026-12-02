@@ -422,21 +422,21 @@ struct MainSkillsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Скиллы для проекта").scaledFont(.headline)
                 Text("Ваша модель подберёт скиллы из каталога под то, из чего сделан проект. В неё уходят только названия: языки, инструменты и пакеты проекта — без содержимого файлов.")
-                    .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             if projects.isEmpty {
                 Divider()
                 Text("В папке проектов пусто: её можно выбрать в Настройках → «Профили».")
-                    .scaledFont(.callout).foregroundStyle(.secondary).padding(14)
+                    .scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).padding(14)
             }
             ForEach(projects.filter { matches($0.name, PathText.tilde($0.path)) }, id: \.path) { project in
                 Divider()
                 HStack(spacing: 12) {
-                    Image(systemName: "folder").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(systemName: "folder").foregroundStyle(Design.Base.secondary.color).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: project.name).scaledFont(.body, weight: .semibold).lineLimit(1)
-                        Text(verbatim: PathText.tilde(project.path)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: PathText.tilde(project.path)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 8)
                     Button("Подобрать") {

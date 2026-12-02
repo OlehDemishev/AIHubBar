@@ -64,7 +64,7 @@ private struct FeedbackFooter: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
+        .background(.regularMaterial)
     }
 }
 
@@ -100,7 +100,7 @@ private struct HelpPage: View {
                 if topic == .commandLine {
                     Text("Команды для скриптов вызываются так: \(HelpTopic.binary) --sessions")
                         .scaledFont(size: 12, design: .monospaced)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .textSelection(.enabled)
                 }
             }
@@ -122,7 +122,7 @@ private struct HelpPage: View {
                 }
                 Text(topic.summary)
                     .scaledFont(size: 14)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
@@ -194,7 +194,7 @@ private struct FactCard: View {
                     .textSelection(.enabled)
                 Text(fact.detail)
                     .scaledFont(size: 13)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -203,7 +203,7 @@ private struct FactCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .strokeBorder(highlighted ? Color.accentColor : Color.secondary.opacity(0.18), lineWidth: highlighted ? 1.5 : 0.5))
+            .strokeBorder(highlighted ? Color.accentColor : Design.Base.secondary.color.opacity(0.18), lineWidth: highlighted ? 1.5 : 0.5))
         .accessibilityElement(children: .combine)
     }
 }

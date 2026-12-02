@@ -49,15 +49,15 @@ struct RemoteSetupSheet: View {
             if model.discovery.found.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Ищу компьютеры с включённым «Удалённым входом»…").foregroundStyle(.secondary)
+                    Text("Ищу компьютеры с включённым «Удалённым входом»…").foregroundStyle(Design.Base.secondary.color)
                 }
                 // macOS asks once, and finds nothing until it is answered.
                 Text("Если macOS спросит, можно ли AI Hub Bar находить устройства в локальной сети, нажмите «Разрешить»: без этого компьютеры в сети не найти.")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
                 if let problem = model.discovery.problem {
-                    Text(verbatim: problem).scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: problem).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
             }
             ForEach(model.discovery.found) { found in
@@ -116,10 +116,10 @@ struct RemoteSetupSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                     .foregroundStyle(selected ? Color.accentColor : .secondary)
-                Image(systemName: "desktopcomputer").foregroundStyle(.secondary)
+                Image(systemName: "desktopcomputer").foregroundStyle(Design.Base.secondary.color)
                 Text(verbatim: title)
                 if let detail {
-                    Text(verbatim: detail).foregroundStyle(.secondary).scaledFont(.callout)
+                    Text(verbatim: detail).foregroundStyle(Design.Base.secondary.color).scaledFont(.callout)
                 }
                 Spacer()
             }
@@ -136,7 +136,7 @@ struct RemoteSetupSheet: View {
             Text("На Linux: установите и включите SSH-сервер:")
             CopyableCommand(text: "sudo apt install openssh-server && sudo systemctl enable --now ssh")
             Text("Компьютер должен быть включён, не спать и быть в той же сети — или доступен по адресу из интернета.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .scaledFont(.callout)
@@ -147,12 +147,12 @@ struct RemoteSetupSheet: View {
     @ViewBuilder
     private var checks: some View {
         HStack(spacing: 6) {
-            Image(systemName: "desktopcomputer").foregroundStyle(.secondary)
+            Image(systemName: "desktopcomputer").foregroundStyle(Design.Base.secondary.color)
             let name = model.name.trimmingCharacters(in: .whitespaces)
             Text(verbatim: name.isEmpty ? model.target : name)
                 .scaledFont(.headline)
             if !name.isEmpty, name != model.target {
-                Text(verbatim: model.target).foregroundStyle(.secondary)
+                Text(verbatim: model.target).foregroundStyle(Design.Base.secondary.color)
             }
         }
         VStack(alignment: .leading, spacing: 10) {
@@ -215,7 +215,7 @@ struct RemoteSetupSheet: View {
                 if row == .login, model.waitingForTerminal {
                     Text("Когда вход в Терминале закончится, мастер продолжит сам.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
             }
         }
