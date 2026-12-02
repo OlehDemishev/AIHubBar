@@ -12,7 +12,7 @@
 
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
-- the name stays **AI Hub Bar** (Oleh, 2026-12-02; «AI Pult» dropped, DECISIONS.md); the Microsoft Store name to be reserved as «AI Hub Bar»; the internal «ClaudePult» names go before 1.0 (Oleh, 2026-12-02: «Да, до 1.0»; new names, migration and the order of three PRs in DECISIONS.md) — the Mac part done (branch `feat/drop-claudepult-mac`: bundle id `com.demishev.aihubbar`, «AI Hub Bar» folders, `*.aihubbar`, the old names carried over on first launch); next Windows (`desktop/`, a session on the laptop), then the folder, scripts and the release keys' folder
+- the name stays **AI Hub Bar** (Oleh, 2026-12-02; «AI Pult» dropped, DECISIONS.md); the Microsoft Store name to be reserved as «AI Hub Bar»; the internal «ClaudePult» names go before 1.0 (Oleh, 2026-12-02: «Да, до 1.0»; new names, migration and the order of three PRs in DECISIONS.md) — the Mac part merged (#858, not in a build: bundle id `com.demishev.aihubbar`, «AI Hub Bar» folders, `*.aihubbar`, the old names carried over on first launch); next Windows (`desktop/`, a session on the laptop), then the folder, scripts and the release keys' folder
 - journal of everything the app did (Oleh, 2026-12-02: a feed, with links between records «как Mind Map в Обсидиане», to see why a thing was done): the sample screen «Нить» is shown in chat, waiting for Oleh's word; the agent's task request is not yet shown on the phone or in Telegram
 - security: the pass over the phone's hub and other computers merged (#838); the pass over Telegram, the notch, hooks, links and imported settings merged (#841); before 1.0 still to pass: `desktop/`, and in `AIHubBar-mobile` the relay and the phone app
 - the look: the glass panel over a bright window looked at — its clear glass carries a little of the theme's ground now (#843, merged); nothing else open on the Mac
@@ -22,7 +22,7 @@
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
 - mobile protocol: the hub's `stuck` push, the relay after 429 and removals for an earlier relay merged (#825), not run against the deployed relay or a phone; next there — the phone app (AIHubBar-mobile) shows a `stuck` push and its protocol README says when it is sent
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
-- Windows: the catch-up list in Now; signing through SignPath (application sent 2026-12-02, waiting for the answer; fallback: a Microsoft Store account exists since 2026-12-02, an MSIX build would be signed by Microsoft), Telegram there untried
+- Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
 - security decisions of 2026-12-02 merged (#846, #849, #853), to look at live: the Terminal login after «Отпечаток совпадает» in the wizard; a key made before getting its passphrase at the first launch (this Mac has no app key); the notice «Задача от агента» with its 15 seconds to cancel; the phone app opening by PIN or Face ID is for the mobile session (AIHubBar-mobile)
@@ -37,9 +37,15 @@
 - MCP: added to Claude Code for ClaudePult (2026-11-29, local scope); `--scope user` makes it every project's; the computers tools come with 0.16
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
-- Windows: SignPath — application sent 2026-12-02, the answer comes by email; once granted: a project, the GitHub.com trusted build system, artifact configurations from `desktop/signpath/`, policy `release-signing`, an API token, then repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and secret `SIGNPATH_API_TOKEN`; turn on MFA on GitHub if it is off (`gh` could not read it); Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), payout and tax profiles only if paid apps go there; Telegram with a new bot, a copy of the updater key in the password manager
+- Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — STATUS after the Mac's names, SignPath declined (branch `chore/status-after-drop-mac-signpath`)
+
+Done: the header after #858 (the ClaudePult names out of the Mac app, merged). SignPath Foundation answered by email on 2026-12-02: declined — its free program wants public signs of trust (GitHub stars, forks, contributors, articles, Reddit / YouTube discussions); reapplying is welcome later, a paid plan is offered. CODE_SIGNING.md, README and the header say so; the Microsoft Store's MSIX is the next way to a signed Windows build.
+Checked: docs only.
+Left: the MSIX build (laptop session); the decision on paid SignPath or reapplying after 1.0.
 
 ## 2026-12-02 — The ClaudePult names out of the Mac app (branch `feat/drop-claudepult-mac`)
 
