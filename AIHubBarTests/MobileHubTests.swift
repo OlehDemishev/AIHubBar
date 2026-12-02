@@ -178,6 +178,39 @@ struct MobileHubTests {
         #expect(fixture.store.loadAll().records.isEmpty)
     }
 
+    /// Someone who saw the QR code sends the same request again after «Отклонить»: the question must not come back.
+    @Test func aDeclinedRequestCantBeOfferedAgain() async throws {
+        let fixture = Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let phone = try Phone(url: try await hub.newCode(lan: []))
+        let request = Mobile.utf8(try phone.request(at: fixture.clock.now).text)
+        await hub.received(request, from: FakeConnection())
+        await hub.decide(false)
+        await hub.received(request, from: FakeConnection())
+        await hub.decide(true)
+        #expect(await hub.pairings.isEmpty)
+    }
+
+    /// Not only commands: a phone app gone wrong can't ask for the state without end. Past the limit nothing is
+    /// answered, known type or not.
+    @Test func everyMessageOfAPhoneIsCounted() async throws {
+        let fixture = Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        var (phone, socket) = try await pair(hub, fixture)
+        for _ in 0..<Mobile.messagesPerMinute {
+            await hub.received(try phone.frame("future.thing", .object([]), at: fixture.clock.now), from: socket)
+        }
+        let answered = socket.sent.count
+        await hub.received(try phone.frame("future.thing", .object([]), at: fixture.clock.now), from: socket)
+        await hub.received(try phone.frame("sync", .object([("rev", .null)]), at: fixture.clock.now), from: socket)
+        #expect(socket.sent.count == answered, "over the limit: no answer")
+        fixture.clock.now += 61
+        await hub.received(try phone.frame("future.thing", .object([]), at: fixture.clock.now), from: socket)
+        #expect(socket.sent.count == answered + 1)
+    }
+
     @Test func secondRequestForOneCodeCancelsBoth() async throws {
         let fixture = Fixture()
         defer { fixture.cleanUp() }

@@ -345,7 +345,8 @@ final class RemoteMachines {
             return .refused(String(localized: "Не нашёл компьютер «\(word)». Есть: \(names)."))
         }
         let computer = machine.name.isEmpty ? machine.host : machine.name
-        guard let list = projects[machine.id] else { return .refused(String(localized: "«\(computer)» сейчас не на связи.")) }
+        // Not the home folder: a task there has no worktree and may edit everything in it. That is picked on the Mac only.
+        guard let list = projects[machine.id]?.filter({ !$0.isHome }) else { return .refused(String(localized: "«\(computer)» сейчас не на связи.")) }
         guard let hit = prefix(rest, list.map(\.name)), let project = list.first(where: { $0.name == hit.match }) else {
             let word = String(rest.prefix { !$0.isWhitespace })
             return .refused(String(localized: "На «\(computer)» нет проекта «\(word)». Есть: \(list.map(\.name).joined(separator: ", ")). Проект с этого Mac переносится из «Быстрого запроса» на Mac."))

@@ -2,6 +2,65 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-02 — The phone's hub and other computers (branch `chore/security-audit-hub-remote`)
+
+**Scope.** What came after the Skills passes and touches who may do what: the Mac's side of the mobile protocol (`AIHubBar/Mobile/*`, `PhonesSection.swift` — pairing, the LAN hub, the relay client, pushes; PRs #753–#763, #786, #790, #825) and other computers (`RemoteScript.swift` with the helper, `RemoteMachines.swift`, `RemoteSetup*.swift`, `SSHDiscovery.swift`, `RemoteMachine.swift`, `HubMCP.swift`, Telegram `/run`; PRs #696–#739), plus B24 and B25 for the whole repository. Two independent read-throughs, one per area; every finding below was then read in the code before it was fixed or written down. Not in this pass: the relay's own code and the phone app (the private repository `AIHubBar-mobile`), `desktop/`, and the parts of the Mac app the passes below did not cover (Telegram apart from `/run`, the notch, hooks) — these still need a pass before 1.0.
+
+**The attackers.** Someone on the same Wi-Fi with no pairing; someone who saw the pairing QR code; the relay's operator; a phone that was removed; a paired phone app gone wrong; another computer of the person's that is compromised and answers the helper's protocol as it likes; an agent on this Mac after a prompt injection, calling the MCP tools; whoever can forge updates of the shared Telegram bot.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 1 | Secrets | **Fixed** | The hub's long-term key is in the login Keychain, passed to `security` on stdin (`MobileIdentity.swift`). **Fixed:** the relay sign-in was handed to the Keychain as JSON, which `APIKeyStore` refuses (plain tokens only) — it was never kept, the hub registered with the relay anew at every start, and after a restart «Отвязать» could not remove a pairing on the relay as the device that owns it. It is kept as base64url now (`RelayKeychain.encoded`), and the test stand-in refuses what the Keychain would. Claude's token for background tasks is pasted on the other computer, kept there 0600 and never comes to this Mac. No password is handled by the app: sign-in and the keychain unlock are typed in Terminal. |
+| 2 | Passwords | н/п | No accounts. |
+| 3 | Sessions (here: pairings) | **Fixed** | A pairing is two per-direction keys from X25519 with the QR secret mixed in; nothing is sent or accepted before a frame opens under a stored pairing's key (`MobileHub.swift`). «Отвязать» deletes the keys from memory and disk, closes the sockets and queues a removal on the relay. **Fixed:** after «Отклонить» the code stayed open, so the same request sent again brought «Привязать?» back until the code expired — a declined code ends now. |
+| 4 | Validation of input | **Fixed** | Phone: size limits before authentication (96 KiB a message, 64 KiB ciphertext, 4 KiB a pair request), safe-integer checks, ids checked by characters and length, projects by hash and logs by the stored URL — no paths from a phone. Other computers: ssh always as an argument array with `--` before the host; a host may not start with `-` or carry shell syntax, Bonjour names included; everything put into the remote command is single-quoted; run ids by regex; the helper's gate is a whitelist. **Fixed:** a run's branch was taken from the other computer as it came, and «Забрать ветку» fetched `+refs/heads/<branch>` into the project here — a compromised computer answering `main` or `*` got the person's own branches force-replaced by its commits on one click. Only the helper's own names (`aihubbar/<id>`) are taken now (`RemoteSnapshot.Run.isRunBranch`). |
+| 5 | Queries | н/п | No database in these parts. |
+| 6 | What foreign text can do in the interface | OK | Texts from a phone, a helper or Telegram are shown verbatim; Telegram output is HTML-escaped; a line for Terminal goes as one osascript argument with control characters escaped. |
+| 7 | CSRF | н/п | No web endpoints. |
+| 8 | HTTPS | **Fixed** | The relay is https only in a release build, and its address comes only from this Mac's settings — a phone or a QR code can't set it. **Fixed:** the relay's HTTP calls followed redirects, which would carry the hub's token and requests to a host the relay names; none is followed now (`RelayHTTP.NoRedirects`). The LAN socket is plain WebSocket by design: every frame is sealed. |
+| 10 | Rate limits and brute force | **Fixed** | Six digits can't be tried: the first valid request takes the code, a second different one kills it; 30 commands a minute a phone. **Fixed:** only commands were counted — `sync`, `run.log` (reads a whole log) and unknown types were not; every message of a phone is counted now, 240 a minute, and past that nothing is answered. **Fixed:** the LAN listener took 32 sockets from anyone and kept silent ones for ever, so one device could shut every phone out of the LAN route — at most 4 a host now, and a socket that says nothing in 15 seconds is closed. |
+| 11 | Who may do what | **Fixed** | Telegram: every update is checked for a private chat, the chat and the sender before any command. **Fixed:** `/run` skipped «Задачи через общий бот», the switch that keeps the shared bot's relay from starting tasks; it is behind the switch like every other task now. **Fixed:** the MCP tool `run_task` and `/run` could pick the home folder `~` of the other computer, where a task has no worktree and may edit everything; neither offers nor takes it now (the app's own Quick Prompt still does, on the person's click). **Partly:** see «Left» 1 and 2. |
+| 12 | IDOR | OK | A phone's approval answer must name a waiting request; requests of another computer are answered only for that computer's own sessions. |
+| 13 | Files | OK | The helper's `receive-secrets` refuses `..`, absolute paths and links, opens with `O_NOFOLLOW`, writes 0600. A fetched bundle has a random name in the per-user temporary folder and is removed. **Partly:** «Left» 3. |
+| 17 | Webhooks | н/п | None here. |
+| 18 | SSRF and open redirect | OK | The hub talks to one relay from its own settings and, since this pass, follows no redirect. The app never opens an address another computer or a phone names. |
+| 19 | AI | **Partly** | A prompt-injected agent on this Mac can call `run_task`; what stands between is the MCP client's own question and the limits above (a known project, no home folder, 4000 characters, the background permission profile). «Left» 1. |
+| 20 | Encryption | OK | XChaCha20-Poly1305, random 24-byte nonces, associated data binding pairing, direction and counter; a replay window of 256 written before a message is acted on; commands older than 5 minutes refused; push texts sealed, the collapse id a keyed hash. Session keys are files 0600 in a 0700 folder — a recorded decision («Left» 5). |
+| 21 | Logs | OK | Names, tools, projects, counts. No keys, codes, tokens or command texts. |
+| 22 | Dependencies | н/п | None added: libsodium as before, Foundation, Network. |
+| 24 | Secrets in git history | OK | `gitleaks git --log-opts="--all" --redact`, 976 commits: 9 hits, all false — the mobile protocol's test vectors (keys from the fixed seeds `0101…`/`0202…`), a made-up device id in a desktop test, a crate checksum. Recorded in `.gitleaksignore`; the run is clean now. |
+| 25 | `.gitignore` | OK | `.env*` (but `.env.example`), `*.pem`, `*.p8`, `*.key`. |
+| 26–29 | Mobile apps | н/п here | The phone app is in `AIHubBar-mobile`; its pass is that repository's. |
+| 30–36 | Infrastructure | н/п here | The relay (a Cloudflare Worker) is in `AIHubBar-mobile`. |
+| 38 | Privacy | **Partly** | The relay sees which kind of push goes out and when (`kind` is plain so the phone can pick a sound), not its text. To be said in the privacy text before 1.0 — «Left» 6. |
+| 39 | Self-attack | OK | Below. |
+| 40 | Outside pentest | нет | Before real users of the phone app: Oleh's call. |
+
+**Self-attack** (each a test):
+
+| Attempt | Result | Test |
+|---|---|---|
+| A compromised computer answers a run's branch as `main`, `*`, `aihubbar/*`, a refspec, `-x` | The branch is not taken; «Забрать ветку» has nothing to fetch | `RemoteMachinesTests.onlyTheHelpersBranchNamesAreTakenFromAnotherComputer` |
+| An agent calls `run_task` with project `~` or the home folder's path | Refused; nothing sent | `HubMCPTests.aTaskGoesToAnotherComputerAndItsStateComesBack` |
+| `/run Air ~ …` in Telegram | «No project» | `HubMCPTests` (the `/run` parser's test) |
+| The shared bot's relay forges `/run` with the owner's chat id while «Задачи через общий бот» is off | Refused in words | `TelegramBotControllerTests.runOnAnotherComputerNeedsTheSharedBotSwitchToo` |
+| Someone who saw the QR code resends the request after «Отклонить» | Nothing asked, nothing paired | `MobileHubTests.aDeclinedRequestCantBeOfferedAgain` |
+| A paired phone floods non-command messages | Nothing answered past 240 a minute | `MobileHubTests.everyMessageOfAPhoneIsCounted` |
+| The relay sign-in in a form the Keychain refuses | Kept and read back; an oversized list keeps its newest | `MobileRelayTests.theRelaySignInIsKeptInAFormTheKeychainTakes` |
+| Earlier tests still standing | A frame replayed, reordered or under another pairing; a second phone racing the code; a removed phone; a command for another computer's request | `MobileHubTests`, `MobileFrameTests`, `MobilePairingTests` |
+
+Not covered by a test: the LAN listener's limits (4 sockets a host, 15 seconds to the first message) — they live in the Network framework's callbacks; read, not run.
+
+**Left** (none stops a 0.x release; 1, 2 and 4 are decisions before 1.0):
+
+1. **`run_task` from an agent needs no click in the app.** The task runs with the background profile, which allows `node`, `npx`, `make`, and has Claude's token in its environment — a prompt-injected agent that gets the MCP client's «allow» has code on the other computer. The same is true of a background task on this Mac. A switch «Задачи от агентов» (off by default) or a notification with «Отменить» would close it; which one is Oleh's choice.
+2. **Every paired phone may start and stop tasks.** `tasks_allowed` is always true; there is no switch per phone or for all. A lost unlocked phone is as strong as the Mac's panel. The same choice as 1.
+3. **AI Hub Bar's ssh key on another computer can do more than its words say.** The gate lets `receive-secrets` write into any folder under home (so `~/.ssh` too) and `run` take any settings file; the key has no passphrase. Whoever copies `Application Support/ClaudePult/ssh/id_ed25519` from this Mac has those computers. Narrowing the helper (project folders only) changes its format and the desktop's copy — a task of its own.
+4. **The wizard tells the person to answer «yes» to an unknown host key**, for a computer picked from the network by its Bonjour name. A device on a shared Wi-Fi can pose as «MacBook Air» and get the typed password. Showing the fingerprint to compare with the one on that computer («Системные настройки → Общий доступ» has none; `ssh-keygen -lf` there) needs a design.
+5. **A phone approves on the first 200 characters of a command, one line.** A long command's tail is not seen. The phone app could show «…ещё N символов» and the full text on a tap — its side.
+6. **Privacy text:** the relay learns the kind and time of each push; presence notices from the relay are not signed, so the relay can hold pushes back. To be written into the privacy policy with the phone app.
+7. Small: a removal on the relay is written down two seconds after «Отвязать» (quit in between and that relay keeps the dead pairing until its own 30 days); the helper passes the task to `claude -p` on a command line, visible in `ps` to other accounts of a shared server; what another computer prints is collected without a size limit.
+
 ## 2026-11-27 — Skills Catalog: remote sources and finding them (branch `chore/skills-sources-security-audit`)
 
 **Scope.** What 0.14.0 added after the first pass: GitHub repositories as sources (`AIHubBar/Skills/SkillRemote.swift`, `AIHubBar/Services/SkillGitHub.swift`, PR #648), «Найти источники…» (`AIHubBar/Skills/SkillSourceFinder.swift`, PR #651), their parts of `SkillStore`, `SkillManage` and `SkillSourceViews.swift`, and scanner rules 4 (#656). The catalog now goes to the network by itself, so item 8 of the pass below («the only network call is api.anthropic.com») no longer holds; this pass replaces it.

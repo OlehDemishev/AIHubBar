@@ -885,6 +885,19 @@ extension RemoteScriptTests {
         #expect(RemoteRunMessage.expiring(run: run, computer: "Air").title == "Завтра на «Air» уберётся задача: app")
     }
 
+    /// «Забрать ветку» writes a branch of the run's name into the project here. A computer that answers `main`, `*`
+    /// or a refspec must not get the person's own branches replaced: only the helper's own names are taken.
+    @Test func onlyTheHelpersBranchNamesAreTakenFromAnotherComputer() throws {
+        func branch(_ name: String) throws -> String? {
+            let line = #"{"format": 16, "sessions": [], "runs": [{"id": "r1", "folder": "/p/app", "state": "succeeded", "branch": "\#(name)", "log_size": 1}]}"#
+            return try #require(RemoteSnapshot.parse(line: Data(line.utf8))?.runs.first).branch
+        }
+        #expect(try branch("aihubbar/7cf3f14d") == "aihubbar/7cf3f14d")
+        for name in ["main", "*", "aihubbar/*", "aihubbar/a:refs/heads/main", "aihubbar/../main", "-aihubbar/x", "aihubbar/a b", ""] {
+            #expect(try branch(name) == nil, "\(name)")
+        }
+    }
+
     @Test func aProjectsNeedsAreShownAndOnlyTheTablesStepsRun() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.home) }

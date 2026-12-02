@@ -37,6 +37,24 @@ struct MobileRelayTests {
 
     // MARK: Vectors
 
+    /// The Keychain takes a plain token only: JSON as it is was refused and the sign-in was never kept.
+    @Test func theRelaySignInIsKeptInAFormTheKeychainTakes() async throws {
+        let auth = Mobile.RelayAuth(url: "https://relay.example.com", device: "0123456789abcdef", token: "tok_en-1.~+/=")
+        let text = try #require(Mobile.RelayKeychain.encoded(auth))
+        #expect(APIKeyStore.isValid(text))
+        #expect(Mobile.RelayKeychain.decoded(Mobile.RelayAuth.self, from: text) == auth)
+        let keychain = Mobile.RelayKeychain(account: "test", memory: .init())
+        await keychain.save(auth)
+        #expect(await keychain.load() == auth)
+        // Many earlier relays: the newest that fit one Keychain item are kept, none is lost to an oversized text.
+        let many = (0..<12).map {
+            Mobile.RelayAuth(url: "https://relay-\($0).example.com", device: "0123456789abcdef", token: String(repeating: "t", count: 43))
+        }
+        await keychain.saveEarlier(many)
+        let kept = await keychain.loadEarlier()
+        #expect(!kept.isEmpty && kept.last == many.last && kept.count < many.count)
+    }
+
     @Test func relayID() throws {
         let id = Mobile.relayID(hubKey: hub.publicKey, phoneKey: phone.publicKey, secret: secret)
         #expect(id == at("pairing", "relay_id").string)

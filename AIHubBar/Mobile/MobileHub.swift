@@ -76,6 +76,9 @@ extension Mobile {
 
     /// Commands a pairing may send in a minute (SPEC-mobile «Phone → hub»).
     static let commandsPerMinute = 30
+    /// Every message of a paired phone, commands or not: a `sync` rebuilds the state and `run.log` reads a whole log,
+    /// so a phone app gone wrong must not be able to ask without end.
+    static let messagesPerMinute = 240
 }
 
 /// The hub's side of every pairing over whatever carries the frames (README «Pairing», «Same network»): pairing
@@ -96,6 +99,7 @@ actor MobileHub {
     private var code: Mobile.OpenCode?
     private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
     private var commandTimes: [String: [Int64]] = [:]
+    private var messageTimes: [String: [Int64]] = [:]
     private var relay: (any MobileRelayRoute)?
     /// How long «Привязать» on the LAN waits for the relay before `pair.accept` (README «Relay»: an unreachable relay
     /// doesn't hold the LAN up; the registration goes on in the background).
@@ -190,6 +194,8 @@ actor MobileHub {
         events(.pending(nil))
         guard accept else {
             reject(waiting.request, .declined, secret: open.secret, on: waiting.connection)
+            // «Отклонить» ends the code: the same request sent again must not bring the question back.
+            code = nil
             return
         }
         guard let keys = try? open.sessionKeys(for: waiting.request) else { return }
@@ -320,6 +326,7 @@ actor MobileHub {
         }
         sessions[pairing] = nil
         commandTimes[pairing] = nil
+        messageTimes[pairing] = nil
         store.remove(pairing)
         if let relay, let target {
             // A moment for a sealed `unpair` just sent on the relay socket to leave before the relay drops the pairing.
@@ -376,6 +383,8 @@ actor MobileHub {
             return
         }
         bound[key] = (connection, pairing)
+        // Past the limit nothing is answered, not even a refusal: an answer is work too.
+        guard allow(pairing, in: &messageTimes, limit: Mobile.messagesPerMinute) else { return }
         switch envelope {
         case .unknown(_, let id):
             send(Mobile.unknownReply(to: id, at: now()), to: pairing, on: [connection])
@@ -439,14 +448,18 @@ actor MobileHub {
     }
 
     private func allowCommand(_ pairing: String) -> Bool {
+        allow(pairing, in: &commandTimes, limit: Mobile.commandsPerMinute)
+    }
+
+    private func allow(_ pairing: String, in all: inout [String: [Int64]], limit: Int) -> Bool {
         let at = now()
-        var times = (commandTimes[pairing] ?? []).filter { at - $0 < 60 }
-        guard times.count < Mobile.commandsPerMinute else {
-            commandTimes[pairing] = times
+        var times = (all[pairing] ?? []).filter { at - $0 < 60 }
+        guard times.count < limit else {
+            all[pairing] = times
             return false
         }
         times.append(at)
-        commandTimes[pairing] = times
+        all[pairing] = times
         return true
     }
 

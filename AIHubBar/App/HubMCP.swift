@@ -276,7 +276,7 @@ enum HubMCP {
             if let snapshot {
                 entry["claude_code"] = snapshot.agents.claude
                 entry["background_tasks_allowed"] = snapshot.agents.background
-                entry["projects"] = snapshot.projects.map(\.name)
+                entry["projects"] = snapshot.projects.filter { !$0.isHome }.map(\.name)
                 entry["running_tasks"] = snapshot.runs.filter { $0.state == .running }.count
             }
             return entry
@@ -300,8 +300,10 @@ enum HubMCP {
             return ["error": "Background tasks aren't allowed on «\(name(machine))» yet: the person allows them once in AI Hub Bar's Settings "
                 + "(«Разрешить фоновые задачи…» at that computer), which needs a Claude sign-in there."]
         }
-        guard let project = snapshot.projects.first(where: { $0.name.caseInsensitiveCompare(projectName) == .orderedSame || $0.path == projectName }) else {
-            return ["error": "No project «\(projectName)» on «\(name(machine))». There: " + snapshot.projects.map(\.name).joined(separator: ", ")
+        // Not the home folder: a task there has no worktree and may edit everything in it. The person picks it in the app.
+        let projects = snapshot.projects.filter { !$0.isHome }
+        guard let project = projects.first(where: { $0.name.caseInsensitiveCompare(projectName) == .orderedSame || $0.path == projectName }) else {
+            return ["error": "No project «\(projectName)» on «\(name(machine))». There: " + projects.map(\.name).joined(separator: ", ")
                 + ". A project only on this Mac is brought there from AI Hub Bar's Quick Prompt («Перенести с этого Mac»)."]
         }
         let sent = wait { await context.send(machine, project.path, task) }
