@@ -62,15 +62,23 @@ struct SessionMachine: Equatable, Sendable {
 
 /// The `ssh` command lines AI Hub Bar uses. Never a password prompt (`BatchMode`): a computer that needs one, or
 /// whose key this Mac has not seen, fails with ssh's own words and the person connects once in Terminal.
+/// With AI Hub Bar's own key `BatchMode` is spelled out instead: it would also forbid the one question the app does
+/// answer, the key's passphrase (`AppSSHKey.askpass`). Only the key signs in, and an unknown host key is refused.
 enum SSHCommand {
     /// The demo copy (`DemoMode`) shows a sample computer and must not reach any: there every ssh call fails at once.
     static var executable: String { DemoMode.isActive ? "/usr/bin/false" : "/usr/bin/ssh" }
 
     /// `ssh <options> -- <host> <remote command>`; the remote command is one word for the other computer's shell.
     static func arguments(host: String, remote: String, keepAlive: Bool = false, identity: String? = nil) -> [String] {
-        var arguments = ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+        var arguments = ["-T", "-o", "ConnectTimeout=10"]
+        if let identity {
+            arguments += ["-i", identity, "-o", "IdentitiesOnly=yes", "-o", "PreferredAuthentications=publickey",
+                          "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no",
+                          "-o", "StrictHostKeyChecking=yes", "-o", "NumberOfPasswordPrompts=1"]
+        } else {
+            arguments += ["-o", "BatchMode=yes"]
+        }
         if keepAlive { arguments += ["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2"] }
-        if let identity { arguments += ["-i", identity, "-o", "IdentitiesOnly=yes"] }
         return arguments + ["--", host, remote]
     }
 

@@ -39,6 +39,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-02 — AI Hub Bar's ssh key has a passphrase in the Keychain (branch `feat/ssh-key-passphrase`)
+
+Done: Oleh's choice for «Left» 3 of the first security pass («вариант А»). The app's own key (`Application Support/ClaudePult/ssh/id_ed25519`) is encrypted with a random passphrase kept in the login Keychain (account `ssh-key`); a copy of the file taken off this Mac opens nothing. ssh asks for the passphrase through `ssh/askpass.sh`, which the app writes and which answers only OpenSSH's questions about a key's passphrase — a password or any other question gets no answer. A key made before is given a passphrase at the next launch (`AppSSHKey.protect`, the public half and so the other computers unchanged); a new key is made encrypted; a key whose passphrase is gone from the Keychain is made anew at the next wizard login. With the app's key `BatchMode` is spelled out (it would forbid the passphrase question too): only the key signs in, password and keyboard sign-in are off, an unknown host key is refused.
+Checked: `scripts/check.sh` green; new tests — the script's answers and refusals, an open key encrypted with the same public half through the real `ssh-keygen`, the ssh options; a private sshd on this Mac with the app's exact options: sign-in with the encrypted key, an unknown host key refused, a key that is not let in refused, nothing asked in any of the three.
+Left: not run in the installed app — the first launch of a build with this encrypts Oleh's real key; then «Компьютеры» must still show the Air connected (if not: the log line «SSH key: …»). What the key may do on the other computer is unchanged. `desktop/` keeps its own key without a passphrase — for the Windows session.
+
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 
 Done: the one look left unseen after #836. In the dark theme over a white or yellow window the panel's clear glass passed the window through as it was: the gaps between the dark cards and the band under the search field glared. The glass view carries 40 % of the theme's window colour now (`PanelGlass.groundTint`), set at every pass so it follows the theme; the cards, the header and the footer are as before.
