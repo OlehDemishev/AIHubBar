@@ -26,20 +26,20 @@ struct RemoteRunLogView: View {
                     Text([computer, run.branch.map { String(localized: "ветка \($0)") }, run.cost.map { "≈ \(ModelPriceRow.money($0))" }]
                         .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                         .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 .padding(12)
                 Divider()
                 if unreadable, entries.isEmpty {
                     Text("Журнал не читается: тот компьютер не на связи.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     StreamLogList(entries: entries)
                 }
             } else {
                 Text("Нет выбранной задачи")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

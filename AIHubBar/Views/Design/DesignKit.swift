@@ -256,7 +256,8 @@ struct DetailTile<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).sectionCaption()
+            // One line in every language, so the tiles of a row stay one height («IM HINTERGRUND»).
+            Text(title).sectionCaption().lineLimit(1).minimumScaleFactor(0.75)
             content()
         }
         .padding(.horizontal, 12)
@@ -328,7 +329,7 @@ extension View {
 
     /// The same in the panel and its sheets, in the system's caption size.
     func panelCaption() -> some View {
-        scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+        scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color).textCase(.uppercase)
     }
 
     /// A card on the section's ground with a hairline edge and a stripe of `stripe` down its leading side.

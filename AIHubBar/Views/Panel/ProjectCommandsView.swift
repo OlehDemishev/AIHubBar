@@ -26,7 +26,7 @@ struct ProjectCommandsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text("Команды").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
+                Text("Команды").scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
                 Spacer()
                 if !comparing {
                     Menu {
@@ -62,7 +62,7 @@ struct ProjectCommandsView: View {
                 }
                 Text(compareIDs.count < 2 ? String(localized: "Выберите 2–3 сервиса, затем команду.") : String(localized: "Теперь выберите команду."))
                     .scaledFont(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
 
             FlowLayout(spacing: 4) {
@@ -87,7 +87,7 @@ struct ProjectCommandsView: View {
             }
 
             if project.mainFile == nil, commands.contains(where: { $0.input == .mainFile && $0.id != CommandTemplate.customTask.id }) {
-                Text("В папке нет текстового файла — команды получат только папку.").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("В папке нет текстового файла — команды получат только папку.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
 
             let jobs = engine.jobs(for: project.path)
@@ -139,7 +139,7 @@ private struct JobRow: View {
             case .done:
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
             case .openedInTerminal:
-                Image(systemName: "terminal").foregroundStyle(.secondary)
+                Image(systemName: "terminal").foregroundStyle(Design.Base.secondary.color)
             case .failed:
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.attention)
             }
@@ -152,9 +152,9 @@ private struct JobRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             case let .failed(message), let .openedInTerminal(message):
-                Text(message).foregroundStyle(.secondary).lineLimit(2).help(message)
+                Text(message).foregroundStyle(Design.Base.secondary.color).lineLimit(2).help(message)
             case .running, .background:
-                Text("выполняется…").foregroundStyle(.secondary)
+                Text("выполняется…").foregroundStyle(Design.Base.secondary.color)
             }
         }
         .scaledFont(.caption)
@@ -200,8 +200,9 @@ struct CompareView: View {
             .navigationTitle("Сравнение: \(comparison.title)")
         } else {
             Text("Сравнений пока не было: в развёрнутом проекте включите «Сравнить», выберите сервисы и команду.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

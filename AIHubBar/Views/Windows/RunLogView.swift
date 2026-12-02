@@ -23,7 +23,7 @@ struct RunLogView: View {
                 StreamLogList(entries: entries)
             } else {
                 Text("Нет выбранной фоновой задачи")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -69,7 +69,7 @@ struct RunLogView: View {
                     }
                 }
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer()
             if run.isPaused {
@@ -133,7 +133,7 @@ struct StreamLogList: View {
         case .tool:
             Label(entry.text, systemImage: "wrench.and.screwdriver")
                 .scaledFont(.callout, design: .monospaced)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .lineLimit(3)
         case .result:
             Label(entry.text, systemImage: "checkmark.seal.fill")

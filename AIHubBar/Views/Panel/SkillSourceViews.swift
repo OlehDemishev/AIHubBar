@@ -62,7 +62,7 @@ struct SkillsSourcesSection: View {
             HStack(spacing: 6) {
                 if source.official { Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.accentColor).help(String(localized: "Официальный: репозиторий разработчика агента")) }
                 Text(verbatim: source.repo.slug).fontWeight(.medium)
-                if let stars = source.stars { Text(verbatim: "★ \(stars.formatted())").foregroundStyle(.secondary) }
+                if let stars = source.stars { Text(verbatim: "★ \(stars.formatted())").foregroundStyle(Design.Base.secondary.color) }
                 Spacer()
                 if skills.checking.contains(source.id) {
                     ProgressView().controlSize(.small)
@@ -77,7 +77,7 @@ struct SkillsSourcesSection: View {
                     .buttonStyle(.borderless)
                     .help(String(localized: "Убрать источник: его скиллы уйдут из списка, установленные копии останутся"))
             }
-            Text(verbatim: Self.line(source)).scaledFont(.caption).foregroundStyle(source.error == nil ? Color.secondary : Color.attention)
+            Text(verbatim: Self.line(source)).scaledFont(.caption).foregroundStyle(source.error == nil ? Design.Base.secondary.color : Color.attention)
         }
     }
 
@@ -109,7 +109,7 @@ struct SkillOriginBadge: View {
                 if let stars = row.stars { Text(verbatim: "★ \(Self.short(stars))") }
             }
             .scaledFont(.caption2)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Design.Base.secondary.color)
             .lineLimit(1)
             .help(row.official ? String(localized: "Официальный: репозиторий разработчика агента") : String(localized: "Из источника на GitHub"))
         }
@@ -125,8 +125,8 @@ struct SkillOriginLine: View {
     var body: some View {
         if row.source == "github", let repo = SkillCatalog.GitHubRepo.parse(row.repoURL) {
             HStack(spacing: 6) {
-                Image(systemName: "arrow.down.circle").foregroundStyle(.secondary)
-                Text(verbatim: Self.text(row, repo)).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Image(systemName: "arrow.down.circle").foregroundStyle(Design.Base.secondary.color)
+                Text(verbatim: Self.text(row, repo)).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 4)
                 Button { NSWorkspace.shared.open(Self.link(row, repo)) } label: { Image(systemName: "arrow.up.right.square") }
                     .buttonStyle(.borderless)
@@ -180,7 +180,7 @@ struct SkillsSourceFinderSheet: View {
             case .search: search
             }
             Text("Это подсказки из чужих списков и поиска GitHub, а не проверка: ничего не скачивается, пока вы не добавите источник. После добавления его скиллы скачиваются в папку приложения и проверяются сканером, как любой источник.")
-                .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
@@ -212,7 +212,7 @@ struct SkillsSourceFinderSheet: View {
             if skills.findingSources { ProgressView().controlSize(.small) }
             Button("Обновить") { Task { await skills.findSources(force: true) } }.controlSize(.small).disabled(skills.findingSources)
         }
-        .scaledFont(.caption).foregroundStyle(.secondary)
+        .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
         ForEach(skills.unreadLists.sorted(by: { $0.key < $1.key }), id: \.key) { slug, reason in
             Text(verbatim: "\(slug): \(SkillSourceText.failure(reason))").scaledFont(.caption).foregroundStyle(.attention)
         }
@@ -233,10 +233,10 @@ struct SkillsSourceFinderSheet: View {
         if searching {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let results {
-            if results.isEmpty { Text("Ничего не нашлось.").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity) } else { rows(results) }
+            if results.isEmpty { Text("Ничего не нашлось.").foregroundStyle(Design.Base.secondary.color).frame(maxWidth: .infinity, maxHeight: .infinity) } else { rows(results) }
         } else {
             Text("Самые популярные репозитории с этой темой. Без входа GitHub разрешает 10 поисков в минуту.")
-                .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .foregroundStyle(Design.Base.secondary.color).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.attention) }
     }
@@ -266,10 +266,10 @@ struct SkillsSourceFinderSheet: View {
                     if candidate.official { Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.accentColor).help(String(localized: "Официальный: репозиторий разработчика агента")) }
                     Text(verbatim: candidate.repo.slug).fontWeight(.medium)
                     // One skill's name beside a repository of many would read as the repository's name.
-                    if let title = candidate.title, candidate.paths.count <= 1 { Text(verbatim: title).foregroundStyle(.secondary).lineLimit(1) }
-                    if let stars = candidate.stars { Text(verbatim: "★ \(stars.formatted())").foregroundStyle(.secondary) }
+                    if let title = candidate.title, candidate.paths.count <= 1 { Text(verbatim: title).foregroundStyle(Design.Base.secondary.color).lineLimit(1) }
+                    if let stars = candidate.stars { Text(verbatim: "★ \(stars.formatted())").foregroundStyle(Design.Base.secondary.color) }
                 }
-                if let summary = candidate.summary { Text(verbatim: summary).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                if let summary = candidate.summary { Text(verbatim: summary).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(2) }
                 if !candidate.lists.isEmpty {
                     Text(verbatim: Self.where(candidate)).scaledFont(.caption2).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
                 }
@@ -280,7 +280,7 @@ struct SkillsSourceFinderSheet: View {
                 .help(String(localized: "Открыть на GitHub"))
                 .accessibilityLabel(String(localized: "Открыть на GitHub"))
             if added.contains(candidate.id) {
-                Label("Добавлен", systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(.secondary).scaledFont(.caption)
+                Label("Добавлен", systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(Design.Base.secondary.color).scaledFont(.caption)
             } else {
                 Button("Добавить") { Task { _ = await skills.addSource(candidate.repo.slug) } }.controlSize(.small)
             }
@@ -321,18 +321,18 @@ struct SkillIndexView: View {
                 .textFieldStyle(.roundedBorder)
             Text(verbatim: summary)
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             SkillTranslateBar(texts: page.entries.prefix(SkillAsk.maxTexts).compactMap(\.candidate.summary))
             if page.total == 0 {
                 VStack(spacing: 6) {
                     if skills.findingSources { ProgressView().controlSize(.small) }
-                    Text(skills.findingSources ? "Читаю списки…" : "Индекс ещё не собран.").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text(skills.findingSources ? "Читаю списки…" : "Индекс ещё не собран.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                     if !skills.findingSources { Button("Собрать") { Task { await skills.findSources(force: true) } }.controlSize(.small) }
                 }
                 .frame(maxWidth: .infinity)
             } else if page.entries.isEmpty {
-                Text("Ничего не нашлось.").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Ничего не нашлось.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             } else {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(page.entries) { entry in
@@ -342,7 +342,7 @@ struct SkillIndexView: View {
                 }
                 if page.matches > page.entries.count {
                     Text(verbatim: String(localized: "Показаны первые \(page.entries.count) из \(page.matches): уточните поиск."))
-                        .scaledFont(.caption2).foregroundStyle(.secondary)
+                        .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
             }
             if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.attention) }
@@ -375,10 +375,10 @@ struct SkillIndexView: View {
                     Text(verbatim: candidate.repo.slug).scaledFont(.callout, weight: .medium).lineLimit(1).truncationMode(.middle)
                 }
                 if let title = candidate.title, candidate.paths.count <= 1 {
-                    Text(verbatim: title).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: title).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                 }
                 if let summary = candidate.summary {
-                    Text(verbatim: skills.shown(summary)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(verbatim: skills.shown(summary)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(2)
                 }
                 Text(verbatim: String(localized: "В списках: \(candidate.lists.count)")).scaledFont(.caption2).foregroundStyle(.tertiary)
                 if let id = entry.sourceID, let error = skills.sources.first(where: { $0.id == id })?.error {

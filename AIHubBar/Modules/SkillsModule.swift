@@ -73,7 +73,7 @@ struct SkillsSettingsSection: View {
                 .disabled(skills.isRefreshing)
             Button("Добавить папку со скиллом…", systemImage: "folder.badge.plus", action: addFolder)
                 .help(String(localized: "Папка только проверяется и появляется в списке; установить скилл можно из его карточки."))
-            if let added { Text(added).foregroundStyle(.secondary) }
+            if let added { Text(added).foregroundStyle(Design.Base.secondary.color) }
         } header: {
             Text("Проверка скиллов")
         } footer: {

@@ -231,8 +231,8 @@ private struct PlaceChip: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .foregroundStyle(isOn ? Color.accentColor : .primary)
-                .background(Capsule().fill(isOn ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.08)))
-                .overlay(Capsule().strokeBorder(isOn ? Color.accentColor.opacity(0.5) : Color.secondary.opacity(0.25), lineWidth: 0.5))
+                .background(Capsule().fill(isOn ? Color.accentColor.opacity(0.15) : Design.Base.secondary.color.opacity(0.08)))
+                .overlay(Capsule().strokeBorder(isOn ? Color.accentColor.opacity(0.5) : Design.Base.secondary.color.opacity(0.25), lineWidth: 0.5))
                 .opacity(isEnabled ? 1 : 0.45)
                 .contentShape(Capsule())
         }
@@ -256,7 +256,7 @@ struct ModulePage: View {
             if let note {
                 Section {
                     Label(note, systemImage: "info.circle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     if kind.isBeta, !settings.betaUpdates {
                         Button("Включить бета-версии") { settings.betaUpdates = true }
                     }

@@ -124,7 +124,7 @@ struct SessionsView: View {
                     Text("работают: \(working)")
                         .scaledFont(.caption, weight: .medium)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 if waiting > 0 {
                     Text("ждут ответа: \(waiting)")
@@ -266,7 +266,7 @@ struct SessionsView: View {
                 if remoteItemCount == 0 {
                     Text("Сессий на других компьютерах сейчас нет.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .padding(.horizontal, 8)
                 }
                 let groups = remoteGroups
@@ -278,7 +278,7 @@ struct SessionsView: View {
                             Text(verbatim: "· \(group.rows.count + group.runs.count)").monospacedDigit()
                         }
                         .scaledFont(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .padding(.horizontal, 10)
                         .padding(.top, 2)
                     }
@@ -366,7 +366,7 @@ struct RemoteRunRow: View {
                         .fixedSize(horizontal: true, vertical: false)
                 }
                 if let task = run.task {
-                    Text(verbatim: task).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                    Text(verbatim: task).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.tail)
                 }
                 Spacer(minLength: 4)
                 if run.state == .running, isHovered || confirmingStop {
@@ -386,13 +386,13 @@ struct RemoteRunRow: View {
                         .scaledFont(.caption)
                         .help(String(localized: "Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «\(run.project)» на этом Mac"))
                 } else if let started = run.started {
-                    Text(RelativeTime.ago(run.finished ?? started)).scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    Text(RelativeTime.ago(run.finished ?? started)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).monospacedDigit()
                 }
             }
             if run.state != .running, let summary = run.summary, !summary.isEmpty {
                 Text(verbatim: summary)
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(2)
                     .padding(.leading, 20)
             }
@@ -403,12 +403,12 @@ struct RemoteRunRow: View {
                     Text("Забираю ветку…")
                 }
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .padding(.leading, 20)
             case let .done(branch, project)?:
                 Label("Ветка \(branch) — в «\(project)» на этом Mac", systemImage: "arrow.down.circle")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .padding(.leading, 20)
             case let .failed(message)?:
                 Text(verbatim: message)
@@ -420,7 +420,7 @@ struct RemoteRunRow: View {
                 if run.pending, let expires = run.expires {
                     Text("Ветка не забрана — там до \(expires.formatted(.dateTime.day().month(.abbreviated)))")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .padding(.leading, 20)
                 }
             }
@@ -549,7 +549,7 @@ private struct ResumableSessionRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "arrow.uturn.backward")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .frame(width: 20 * scale)
             Text(session.displayProject)
                 .fontWeight(.semibold)
@@ -560,12 +560,12 @@ private struct ResumableSessionRow: View {
                     .scaledFont(.callout)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer(minLength: 4)
             Text(RelativeTime.ago(session.updatedAt))
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
         }
         .padding(.horizontal, 8)
         .densityPadding(4)
@@ -591,7 +591,7 @@ private struct AgentThreadRow: View {
         HStack(spacing: 8) {
             StateMark(state: thread.isWaiting ? .waiting : thread.isWorking ? .running : .ended)
             Image(systemName: ServiceTab(agent: thread.agent).icon)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Text(thread.project)
                 .fontWeight(.semibold)
                 .lineLimit(1)
@@ -600,7 +600,7 @@ private struct AgentThreadRow: View {
                 .scaledFont(.callout)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Spacer(minLength: 4)
             if thread.isWaiting {
                 Text("ждёт ответа")
@@ -618,7 +618,7 @@ private struct AgentThreadRow: View {
             }
             Text(RelativeTime.ago(thread.updatedAt))
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
         }
         // The same frame as Claude's rows.
         .padding(.horizontal, 8)
@@ -707,7 +707,7 @@ private struct SessionRowView: View {
                     .layoutPriority(1)
                 if let agent = row.session?.agent, agent != .claudeCode {
                     Image(systemName: ServiceTab(agent: agent).icon)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .help(agent.title)
                         .accessibilityLabel(agent.title)
                 }
@@ -725,7 +725,7 @@ private struct SessionRowView: View {
                 if let worktree = row.worktree {
                     Label(worktree, systemImage: "arrow.triangle.branch")
                         .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         // The name comes before the task in a crowded row (the task is in the tooltip): a short one
@@ -761,7 +761,7 @@ private struct SessionRowView: View {
                             Text(DurationText.short(from: startedAt, to: row.endedAt ?? context.date))
                                 .scaledFont(.callout)
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Design.Base.secondary.color)
                         }
                     }
                     .fixedSize()
@@ -968,7 +968,7 @@ private struct SessionChangesView: View {
             HStack {
                 Text("Изменения сессии").scaledFont(.headline)
                 Spacer()
-                Text(changes.summary).scaledFont(.caption).foregroundStyle(.secondary).monospacedDigit()
+                Text(changes.summary).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).monospacedDigit()
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
@@ -985,7 +985,7 @@ private struct SessionChangesView: View {
                                     Text("+\(added)").foregroundStyle(.success)
                                     Text("−\(removed)").foregroundStyle(.failure)
                                 } else {
-                                    Text("двоичный").foregroundStyle(.secondary)
+                                    Text("двоичный").foregroundStyle(Design.Base.secondary.color)
                                 }
                             }
                             .scaledFont(.callout).monospacedDigit()
@@ -1002,11 +1002,11 @@ private struct SessionChangesView: View {
                 HStack {
                     Button("Показать папку") { NSWorkspace.shared.open(URL(fileURLWithPath: folder)) }
                     Spacer()
-                    Text(folder).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                    Text(folder).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.head)
                 }
                 .controlSize(.small)
             } else if let machine {
-                Text("На компьютере «\(machine)»: файлы там, отсюда их не открыть.").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("На компьютере «\(machine)»: файлы там, отсюда их не открыть.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
         }
         .padding(12)

@@ -15,7 +15,7 @@ struct KeepAwakeView: View {
             HStack(spacing: 6) {
                 BlockTitle(block: .keepAwake, title: "Не спать")
                 Image(systemName: keepAwake.reason == nil ? "cup.and.saucer" : "cup.and.saucer.fill")
-                    .foregroundStyle(keepAwake.reason == nil ? Color.secondary : Design.State.waiting.tint.color)
+                    .foregroundStyle(keepAwake.reason == nil ? Design.Base.secondary.color : Design.State.waiting.tint.color)
                     .scaledFont(.caption)
                     .help(KeepAwakeText.status(keepAwake.reason))
                 Spacer()
@@ -50,7 +50,7 @@ struct KeepAwakeView: View {
                 if keepAwake.lidHeld {
                     Label("и с закрытой крышкой", systemImage: "laptopcomputer")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 if modes.current?.module(.keepAwake)?.showTimers != false || manual { HStack(spacing: 6) {
                     ForEach([(15, String(localized: "15 мин")), (60, String(localized: "1 ч")), (120, String(localized: "2 ч"))], id: \.0) { minutes, title in

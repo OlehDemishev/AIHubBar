@@ -38,7 +38,7 @@ struct HotKeyRecorder: View {
                     Label("Убрать сочетание", systemImage: "xmark.circle.fill").labelStyle(.iconOnly)
                 }
                 .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .help("Убрать сочетание")
             }
         }

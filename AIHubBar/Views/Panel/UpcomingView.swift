@@ -30,7 +30,7 @@ struct UpcomingView: View {
                 if entries.isEmpty {
                     Text("На неделю дат нет.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 ForEach(entries.prefix(8)) { entry in
                     Button {
@@ -42,7 +42,7 @@ struct UpcomingView: View {
                                 .foregroundStyle(entry.isOverdue() ? Design.State.error.tint.color : .secondary)
                             Text(entry.title).lineLimit(1)
                             if let detail = entry.detail, !detail.isEmpty {
-                                Text(detail).foregroundStyle(.secondary).lineLimit(1)
+                                Text(detail).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                             }
                             Spacer(minLength: 4)
                             Text(CalendarText.relative(entry.date, hasTime: entry.hasTime))
@@ -56,7 +56,7 @@ struct UpcomingView: View {
                     .help("\(entry.kind.title) · \(entry.modeName) — открыть")
                 }
                 if entries.count > 8 {
-                    Text("и ещё \(entries.count - 8)…").scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text("и ещё \(entries.count - 8)…").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
             }
         }

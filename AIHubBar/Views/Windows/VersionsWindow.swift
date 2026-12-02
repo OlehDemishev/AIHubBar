@@ -74,7 +74,7 @@ struct VersionsWindow: View {
             if let shown = keeper.shown {
                 if isLoaded, versions.isEmpty {
                     Text("У этого проекта пока нет версий. Они появляются перед запуском AI и когда тексты меняются.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .multilineTextAlignment(.center)
                         .padding(24)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -83,7 +83,7 @@ struct VersionsWindow: View {
                 }
             } else {
                 Text("Нет выбранного проекта")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -127,7 +127,7 @@ struct VersionsWindow: View {
                 } else {
                     Text(verbatim: (shown.projectPath as NSString).lastPathComponent).scaledFont(.headline).lineLimit(1)
                 }
-                Text(verbatim: PathText.tilde(shown.projectPath)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: PathText.tilde(shown.projectPath)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -154,7 +154,7 @@ struct VersionsWindow: View {
         let differs = version.differing(from: current).count + version.added(in: current).count
         return VStack(alignment: .leading, spacing: 2) {
             Text(version.takenAt.formatted(date: .abbreviated, time: .shortened))
-            Text(verbatim: version.reason.title).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(verbatim: version.reason.title).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
             Text(differs == 0 ? String(localized: "как сейчас") : String(localized: "файлов с отличиями: \(differs)"))
                 .scaledFont(.caption)
                 .foregroundStyle(.tertiary)
@@ -179,7 +179,7 @@ struct VersionsWindow: View {
             if !version.skipped.isEmpty {
                 Text("Не сохранены из-за размера: \(version.skipped.joined(separator: ", "))")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(2)
             }
             HStack(spacing: 1) {
@@ -187,7 +187,7 @@ struct VersionsWindow: View {
                 Text("Сейчас").frame(maxWidth: .infinity, alignment: .leading)
             }
             .scaledFont(.caption, weight: .semibold)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Design.Base.secondary.color)
             .padding(.horizontal, 8)
             comparison
             footer(version, taken: taken, shown: shown)
@@ -219,7 +219,7 @@ struct VersionsWindow: View {
                 if cut {
                     Text("Сравнивается начало файлов: строк \(TextCompare.lineLimit).")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
             }
         } else {
@@ -229,7 +229,7 @@ struct VersionsWindow: View {
 
     private func notice(_ text: String) -> some View {
         Text(verbatim: text)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Design.Base.secondary.color)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

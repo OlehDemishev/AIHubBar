@@ -110,7 +110,7 @@ struct SkillManageBox: View {
             HStack(spacing: 6) {
                 Text(verbatim: place.agent.title).scaledFont(.caption, weight: .medium)
                 Text(place.scope == "project" ? String(localized: "проект \(place.project ?? "")") : SkillCardView.scope(place.scope))
-                    .scaledFont(.caption2).foregroundStyle(.secondary)
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 if !place.isEnabled { Text("выключен").scaledFont(.caption2).foregroundStyle(.attention) }
                 Spacer(minLength: 4)
                 // Several agents reading one folder share it: its switches are shown once.
@@ -138,7 +138,7 @@ struct SkillManageBox: View {
             if removing == place.installPath, isFirstOfFolder {
                 HStack(spacing: 6) {
                     Text("Папка уйдёт в резервные копии каталога, вернуть её можно из журнала.")
-                        .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Button("Убрать", role: .destructive) {
                         removing = nil
@@ -163,7 +163,7 @@ struct SkillManageBox: View {
                     .controlSize(.small)
                     .disabled(busy)
             }
-            Text(verbatim: String(localized: "Источник: \(update.origin.hasPrefix("https://github.com/") ? String(update.origin.dropFirst("https://github.com/".count)).replacingOccurrences(of: "#", with: "/") : PathText.tilde(update.origin))")).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: String(localized: "Источник: \(update.origin.hasPrefix("https://github.com/") ? String(update.origin.dropFirst("https://github.com/".count)).replacingOccurrences(of: "#", with: "/") : PathText.tilde(update.origin))")).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
             if update.edited {
                 Text("Установленную копию меняли вручную: обновление заменит эти правки (прежняя копия останется в резервных).")
                     .scaledFont(.caption2).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
@@ -231,30 +231,30 @@ struct SkillPlanView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).scaledFont(.callout, weight: .semibold).fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: PathText.tilde(plan.target)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+            Text(verbatim: PathText.tilde(plan.target)).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color).lineLimit(2).truncationMode(.middle)
             if !plan.alsoSeenBy.isEmpty {
-                Text("Эту папку читают и: \(plan.alsoSeenBy.map(\.title).joined(separator: ", "))").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("Эту папку читают и: \(plan.alsoSeenBy.map(\.title).joined(separator: ", "))").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             if plan.changed {
                 Text("Папка изменилась после прошлой проверки — ниже результат новой.").scaledFont(.caption2).foregroundStyle(.attention)
             }
             HStack(spacing: 6) {
                 SkillVerdictBadge(verdict: plan.verdict)
-                Text("Риск \(plan.riskScore) из 100").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("Риск \(plan.riskScore) из 100").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             ForEach(Array(plan.findings.prefix(5).enumerated()), id: \.offset) { _, finding in
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Circle().fill(finding.severity.color).frame(width: 6, height: 6)
                     Text(SkillRuleText.title(finding.rule)).scaledFont(.caption)
-                    if !finding.file.isEmpty { Text(verbatim: SkillCardView.place(finding)).scaledFont(.caption2).monospaced().foregroundStyle(.secondary).lineLimit(1) }
+                    if !finding.file.isEmpty { Text(verbatim: SkillCardView.place(finding)).scaledFont(.caption2).monospaced().foregroundStyle(Design.Base.secondary.color).lineLimit(1) }
                 }
             }
             if plan.findings.count > 5 {
-                Text("и ещё \(plan.findings.count - 5)").scaledFont(.caption2).foregroundStyle(.secondary)
+                Text("и ещё \(plan.findings.count - 5)").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             if !plan.leftOut.isEmpty {
                 Text(verbatim: String(localized: "Не копируются (ссылки и папки зависимостей): \(plan.leftOut.joined(separator: ", "))"))
-                    .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
             if let blocked = plan.blocked {
                 Text(SkillRefusalText.text(SkillCatalog.Refusal(code: blocked))).scaledFont(.caption).foregroundStyle(.attention)
@@ -268,7 +268,7 @@ struct SkillPlanView: View {
                     .toggleStyle(.checkbox)
                 }
                 HStack(spacing: 8) {
-                    if plan.replaces { Text("Прежняя копия останется в резервных.").scaledFont(.caption2).foregroundStyle(.secondary) }
+                    if plan.replaces { Text("Прежняя копия останется в резервных.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                     Spacer()
                     Button("Отмена", action: cancel)
                     Button(plan.replaces ? "Обновить" : "Установить") { confirm(acknowledged) }
@@ -324,14 +324,14 @@ struct SkillDiffView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Text(verbatim: file.path).scaledFont(.caption, weight: .semibold).monospaced()
-                Text(Self.status(file.status)).scaledFont(.caption2).foregroundStyle(.secondary)
+                Text(Self.status(file.status)).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.08))
             if file.notShown {
-                Text("Не текст или слишком длинный, чтобы сравнить построчно.").scaledFont(.caption2).foregroundStyle(.secondary).padding(4)
+                Text("Не текст или слишком длинный, чтобы сравнить построчно.").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).padding(4)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -339,7 +339,7 @@ struct SkillDiffView: View {
                             Text(verbatim: Self.mark(line.kind) + " " + (line.text.isEmpty ? " " : line.text))
                                 .scaledFont(.caption2)
                                 .monospaced()
-                                .foregroundStyle(line.kind == .gap ? Color.secondary : Color.primary)
+                                .foregroundStyle(line.kind == .gap ? Design.Base.secondary.color : Color.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(line.kind == .added ? Color.success.opacity(0.15) : line.kind == .removed ? Color.failure.opacity(0.15) : .clear)
                         }
@@ -388,11 +388,11 @@ struct SkillJournalView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Журнал").panelCaption()
             if rows.isEmpty {
-                Text("Каталог ещё ничего не менял в папках агентов.").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Каталог ещё ничего не менял в папках агентов.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
             ForEach(rows) { row in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: row.symbol).foregroundStyle(.secondary)
+                    Image(systemName: row.symbol).foregroundStyle(Design.Base.secondary.color)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 4) {
                             Text(row.actionTitle).scaledFont(.caption, weight: .medium)
@@ -400,7 +400,7 @@ struct SkillJournalView: View {
                             if let verdict = row.verdict { SkillVerdictBadge(verdict: verdict) }
                             if row.acknowledged { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.attention).help(String(localized: "Установлен после прочтения находок")) }
                         }
-                        Text(verbatim: Self.line(row)).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        Text(verbatim: Self.line(row)).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 4)
                     if row.canRestore {
@@ -412,7 +412,7 @@ struct SkillJournalView: View {
                         }
                         .controlSize(.small)
                     } else if row.restored {
-                        Text("возвращено").scaledFont(.caption2).foregroundStyle(.secondary)
+                        Text("возвращено").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     }
                 }
             }
@@ -440,21 +440,21 @@ struct SkillChangesView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Замечено вне каталога").panelCaption()
             if events.isEmpty {
-                Text("Пока ничего: скиллы появлялись и менялись только через каталог.").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Пока ничего: скиллы появлялись и менялись только через каталог.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
             ForEach(events.prefix(30)) { event in
                 Button { if let id = event.skillID { openSkill(id) } } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Image(systemName: Self.symbol(event.event)).foregroundStyle(event.verdict == .dangerous ? Color.failure : Color.secondary)
+                        Image(systemName: Self.symbol(event.event)).foregroundStyle(event.verdict == .dangerous ? Color.failure : Design.Base.secondary.color)
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) {
                                 Text(Self.title(event.event)).scaledFont(.caption, weight: event.seen ? .regular : .semibold)
                                 Text(verbatim: event.name).scaledFont(.caption)
                                 if let verdict = event.verdict { SkillVerdictBadge(verdict: verdict) }
-                                if event.isTrusted { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(.secondary) }
+                                if event.isTrusted { Image(systemName: "checkmark.seal").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                             }
                             Text(verbatim: ISO8601DateFormatter.flexible(event.at)?.formatted(date: .abbreviated, time: .shortened) ?? event.at)
-                                .scaledFont(.caption2).foregroundStyle(.secondary)
+                                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         }
                         Spacer(minLength: 0)
                     }

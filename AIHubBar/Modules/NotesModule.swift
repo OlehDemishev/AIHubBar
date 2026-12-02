@@ -39,7 +39,7 @@ struct NotesSection: View {
         Section {
             IconRow("Папка", systemImage: "folder") {
                 HStack {
-                    Text(settings.notesFolder).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+                    Text(settings.notesFolder).lineLimit(1).truncationMode(.middle).foregroundStyle(Design.Base.secondary.color)
                     Button("Выбрать…", action: chooseFolder)
                     Button("Показать в Finder") {
                         try? FileManager.default.createDirectory(at: notes.folder, withIntermediateDirectories: true)

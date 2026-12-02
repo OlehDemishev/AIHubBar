@@ -53,7 +53,7 @@ struct LimitsView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Чтобы видеть лимиты подписки, войдите в Claude Code.")
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             Button("Войти в Claude Code") { ClaudeSignIn.start(usage: usage, claudePath: settings.claudePath) }
                 .controlSize(.small)
         }
@@ -71,7 +71,7 @@ struct LimitsView: View {
             if month.tokens > 0 {
                 Label("API за месяц: \(SpendText.line(month))", systemImage: "cpu")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
         } else if usage.signedOut, services.hasScanned, services.agents[.claudeCode] == nil {
             // Whoever works with another service is not asked to install Claude Code.
@@ -79,7 +79,7 @@ struct LimitsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Лимиты подписки показывает Claude Code.")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                 Button("Установить Claude Code") { ClaudeSignIn.openInstallPage() }
                     .controlSize(.small)
             }
@@ -94,7 +94,7 @@ struct LimitsView: View {
         } else if lead == nil {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.mini)
-                Text("Загружаю лимиты…").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Загружаю лимиты…").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         }
 
@@ -154,7 +154,7 @@ struct LimitsView: View {
                     Spacer()
                 }
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -163,7 +163,7 @@ struct LimitsView: View {
                 if let week = usage.weekUsage, !week.days.isEmpty { WeekStrip(week: week) }
                 Text("Расход по проектам")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                 Picker("Период", selection: $period) {
                     ForEach(UsageStore.Period.allCases) { Text($0.title).tag($0) }
                 }
@@ -176,7 +176,7 @@ struct LimitsView: View {
                         HStack(spacing: 6) {
                             Text(row.name).lineLimit(1)
                             Spacer()
-                            Text(TokenBreakdown.tokensText(row.tokens)).foregroundStyle(.secondary)
+                            Text(TokenBreakdown.tokensText(row.tokens)).foregroundStyle(Design.Base.secondary.color)
                             Text("\(Int((row.share * 100).rounded())) %")
                                 .monospacedDigit()
                                 .frame(width: 38, alignment: .trailing)
@@ -186,17 +186,17 @@ struct LimitsView: View {
                     if let top = data.topSession {
                         Text("Самая затратная сессия: \(top.project) — \(Int((top.share * 100).rounded())) % (\(TokenBreakdown.tokensText(top.tokens)) токенов)")
                             .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Text(usage.breakdownUpdated == nil ? String(localized: "Считаю по журналам Claude Code…") : String(localized: "За этот период расхода нет"))
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
                 Text("Оценка по журналам Claude Code, а не точный расход лимита. Доли учитывают цену токенов (вывод ×5, чтение кэша ×0,1); токены — без чтения кэша.")
                     .scaledFont(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("История расхода…") {
                     NSApp.activate()
@@ -233,7 +233,7 @@ private struct ServiceCard: View {
             if showsTitle {
                 Text(usage.title)
                     .scaledFont(.caption, weight: .semibold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     // Services part by a little air, not by lines (design D).
                     .padding(.top, 6)
             }
@@ -271,7 +271,7 @@ private struct ServiceCard: View {
             ForEach(usage.notes, id: \.self) { note in
                 Label(note.text, systemImage: note.symbol)
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             if showsDetails, hasDetails {
                 ServiceDetails(week: usage.week, projects: usage.projects, footnote: projectsFootnote)
@@ -427,7 +427,7 @@ private struct ServiceDetails: View {
                     Spacer()
                 }
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -436,13 +436,13 @@ private struct ServiceDetails: View {
                 if !projects.isEmpty {
                     Text("Проекты за неделю")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     let total = max(projects.reduce(0) { $0 + $1.tokens }, 1)
                     ForEach(projects.prefix(6)) { project in
                         HStack(spacing: 6) {
                             Text(project.name).lineLimit(1)
                             Spacer()
-                            Text(TokenBreakdown.tokensText(project.tokens)).foregroundStyle(.secondary)
+                            Text(TokenBreakdown.tokensText(project.tokens)).foregroundStyle(Design.Base.secondary.color)
                             Text("\(Int((Double(project.tokens) / Double(total) * 100).rounded())) %")
                                 .monospacedDigit()
                                 .frame(width: 38, alignment: .trailing)
@@ -452,7 +452,7 @@ private struct ServiceDetails: View {
                     }
                     Text(footnote)
                         .scaledFont(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -474,7 +474,7 @@ private struct WindowRow: View {
                 if window.showsReset, let reset = UsageText.resetText(window.resetsAt, now: now) {
                     Text(verbatim: "· " + reset)
                         .scaledFont(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 6)
@@ -495,7 +495,7 @@ private struct WindowRow: View {
                     .tint(UsageWindow.color(for: percent))
                     .controlSize(.mini)
                 if let detail = window.detail, !detail.isEmpty {
-                    Text(detail).scaledFont(.caption2).foregroundStyle(.secondary)
+                    Text(detail).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                 }
                 if let runsOut = window.runsOutAt {
                     Text("кончится \(runsOut.formatted(.dateTime.weekday(.abbreviated).hour().minute())) при таком темпе")
@@ -515,7 +515,7 @@ private struct WeekStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Расход недели по дням, в процентах")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             let top = max(week.days.map(\.percent).max() ?? 0, 1)
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(week.days) { day in
@@ -525,7 +525,7 @@ private struct WeekStrip: View {
                             Text(verbatim: "\(Int(day.percent.rounded()))")
                                 .scaledFont(.caption2)
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Design.Base.secondary.color)
                         }
                         RoundedRectangle(cornerRadius: 3)
                             .fill(day.isToday ? Color.accentColor : Color.primary.opacity(0.35))
@@ -585,7 +585,7 @@ private struct LimitRing: View {
                 if let caption {
                     Text(caption)
                         .scaledFont(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }

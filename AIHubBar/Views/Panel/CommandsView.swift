@@ -146,7 +146,7 @@ struct CleanupOutputView: View {
                         Text(output.command.title).scaledFont(.headline)
                         Spacer()
                         Text(output.date.formatted(date: .omitted, time: .shortened))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                     }
                     .padding(12)
                     Divider()
@@ -161,7 +161,7 @@ struct CleanupOutputView: View {
             } else {
                 VStack(spacing: 10) {
                     Text("Очистка ещё не запускалась")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     Button(CommonCommand.cleanupCheck.title) { commands.run(.cleanupCheck) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -28,7 +28,7 @@ struct ShowSettings: View {
                         card(blocks, draggable: true)
                         Text("Перетащите блок на другой, чтобы поменять порядок, или нажмите ⌃ / ⌄")
                             .scaledFont(size: 12)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                     }
                     let rest = rest
                     if !rest.isEmpty {
@@ -88,7 +88,7 @@ struct ShowSettings: View {
 
     private func heading(_ title: String, columns: Bool) -> some View {
         HStack(spacing: 0) {
-            Text(title).scaledFont(size: 13, weight: .semibold).foregroundStyle(.secondary)
+            Text(title).scaledFont(size: 13, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
             Spacer(minLength: 4)
             if columns {
                 Text("Панель").frame(width: ShowRow.column)
@@ -97,7 +97,7 @@ struct ShowSettings: View {
             }
         }
         .scaledFont(size: 11)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Design.Base.secondary.color)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .padding(.horizontal, 12)
@@ -134,7 +134,7 @@ struct ShowSettings: View {
         }
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(nsColor: .controlBackgroundColor)))
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Design.Base.secondary.color.opacity(0.2), lineWidth: 0.5))
     }
 
     // MARK: What is listed
@@ -285,7 +285,7 @@ private struct ShowRow: View {
         } else if !draggable {
             Text(kind.tagline)
                 .scaledFont(size: 12)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .lineLimit(1)
         }
     }

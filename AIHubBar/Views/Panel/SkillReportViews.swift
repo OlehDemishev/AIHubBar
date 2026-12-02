@@ -34,10 +34,10 @@ struct SkillBlockBanner: View {
                         Button("Снять блок") { Task { await skills.unblock(card.row.id) } }.controlSize(.small)
                     }
                     if let reason = block?.reason, !reason.isEmpty {
-                        Text(verbatim: reason).scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: reason).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                     }
                     Text(card.row.isInstalled ? "Каталог не установит и не обновит его. Он всё ещё установлен — выключите или уберите его ниже." : "Каталог не установит и не обновит его.")
-                        .scaledFont(.caption2).foregroundStyle(card.row.isInstalled ? Color.failure : Color.secondary).fixedSize(horizontal: false, vertical: true)
+                        .scaledFont(.caption2).foregroundStyle(card.row.isInstalled ? Color.failure : Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,7 +91,7 @@ struct SkillReportBox: View {
     private func formView(_ which: Form) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if which == .report {
-                Text("Что не так").scaledFont(.caption2, weight: .semibold).foregroundStyle(.secondary)
+                Text("Что не так").scaledFont(.caption2, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
                 FlowRow(spacing: 4) {
                     ForEach(SkillCatalog.ReportReason.allCases, id: \.self) { item in
                         Button { reason = item } label: {
@@ -122,7 +122,7 @@ struct SkillReportBox: View {
             .fixedSize()
             if which == .report {
                 Text("Жалоба сохранится только на этом Mac. Отправить её автору или в AI Hub Bar можно потом — на GitHub, где вы сами решите, отправлять ли.")
-                    .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
                 Spacer()
@@ -151,15 +151,15 @@ struct SkillReportBox: View {
                 Image(systemName: "exclamationmark.bubble").foregroundStyle(.attention)
                 Text(report.reason.title).scaledFont(.caption, weight: .medium)
                 Text(verbatim: ISO8601DateFormatter.flexible(report.createdAt)?.formatted(date: .abbreviated, time: .shortened) ?? report.createdAt)
-                    .scaledFont(.caption2).foregroundStyle(.secondary)
-                if report.contentHash != card.row.contentHash { Text("о прежней версии").scaledFont(.caption2).foregroundStyle(.secondary) }
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
+                if report.contentHash != card.row.contentHash { Text("о прежней версии").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                 Spacer(minLength: 4)
                 Button { Task { await skills.deleteReport(report.id) } } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless)
                     .help(String(localized: "Удалить жалобу"))
             }
             if !report.details.isEmpty {
-                Text(verbatim: report.details).scaledFont(.caption2).foregroundStyle(.secondary).lineLimit(3)
+                Text(verbatim: report.details).scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).lineLimit(3)
             }
             HStack(spacing: 8) {
                 Button(report.sentTo.contains("author") ? "Автору на GitHub ✓" : "Автору на GitHub") {
