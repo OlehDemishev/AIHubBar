@@ -1037,6 +1037,19 @@ extension RemoteScriptTests {
         stopped.state = .stopped
         #expect(RemoteRunMessage(run: stopped, computer: "Air").title == "Остановлено на «Air»: MeisterHub")
     }
+
+    @Test func oneBadValueDoesNotEmptyTheSavedComputers() throws {
+        let suite = "remote-machines-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let saved = #"[{"id":"a","name":"Air","host":"air.local","color":"3","isOn":"yes"},7,{"id":"b","name":"Mini","host":"mini.local","color":2,"isOn":false}]"#
+        defaults.set(Data(saved.utf8), forKey: "remoteMachines")
+        let machines = RemoteMachine.saved(in: defaults, forKey: "remoteMachines")
+        #expect(machines.map(\.id) == ["a", "b"], "the entry that is not an object is skipped, the others stay")
+        #expect(machines[0].host == "air.local" && machines[0].color == nil && machines[0].isOn, "a mistyped field takes its default")
+        #expect(machines[1].color == 2 && !machines[1].isOn)
+        #expect(RemoteMachine.saved(in: defaults, forKey: "nothing").isEmpty)
+    }
 }
 
 private extension RemoteMachine {

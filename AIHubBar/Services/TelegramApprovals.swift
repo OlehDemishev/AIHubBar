@@ -194,7 +194,11 @@ final class TelegramApprovals {
             if code != 200 { AppLog.error("Telegram \(method) returned HTTP \(code)") }
             return code == 200 ? data : nil
         } catch {
-            AppLog.error("Telegram \(method) failed")
+            // A long poll that ends with no presses, or one stopped with the app, is not a failure.
+            let quiet: [URLError.Code] = [.timedOut, .cancelled]
+            if !((error as? URLError).map { quiet.contains($0.code) } ?? (error is CancellationError)) {
+                AppLog.error("Telegram \(method) failed")
+            }
             return nil
         }
     }

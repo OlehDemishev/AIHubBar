@@ -73,4 +73,23 @@ struct ClaudeConfigTests {
         #expect(results.first == .prompt(id: "1", title: "Ревью ветки"))
         #expect(results.count == 2)
     }
+
+    @Test func aSettingsFileThatCannotBeReadIsNotTakenAsEmpty() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "claudeconfig-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "settings.json")
+        #expect(try ClaudeConfigStore.editable(file).isEmpty, "no file yet: an empty object")
+        try Data("  \n".utf8).write(to: file)
+        #expect(try ClaudeConfigStore.editable(file).isEmpty, "an empty file: an empty object")
+        try Data(#"{"model":"x","hooks":{}}"#.utf8).write(to: file)
+        #expect(try ClaudeConfigStore.editable(file)["model"] as? String == "x")
+        // Cut short, a list at the root: written back as «empty plus one key», these would lose the rest.
+        for broken in [#"{"model":"x","hooks":{"#, #"["model"]"#] {
+            try Data(broken.utf8).write(to: file)
+            #expect(throws: HookInstallError.self) { try ClaudeConfigStore.editable(file) }
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+        #expect(throws: HookInstallError.self) { try ClaudeConfigStore.editable(file) }
+    }
 }

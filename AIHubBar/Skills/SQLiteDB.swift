@@ -117,10 +117,13 @@ final class SQLiteDB {
         }
     }
 
+    /// The layout's version. Reading and writing both throw: a version taken as 0 would run every migration again,
+    /// and one not written would run the last step twice.
     var userVersion: Int {
-        get { (try? first("PRAGMA user_version") { $0.int(0) }) ?? 0 }
-        set { try? execute("PRAGMA user_version = \(newValue)") }
+        get throws { try first("PRAGMA user_version") { $0.int(0) } ?? 0 }
     }
+
+    func setUserVersion(_ version: Int) throws { try execute("PRAGMA user_version = \(version)") }
 }
 
 extension SQLiteDB.Value {

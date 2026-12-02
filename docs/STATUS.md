@@ -13,6 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
+- in review: the five bugs of the 2026-12-01 audit fixed, branch `fix/audit-bugs`
 - the look, what is left after #819: 147 texts ignore «Масштаб интерфейса», 22 different font sizes, greys still two ways (`.secondary` and `Design.Base.secondary`), the title strip over the main window's sections
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
@@ -22,7 +23,7 @@
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- found by the 2026-12-01 audit, not changed — fix or leave: an unreadable `~/.claude/settings.json` is taken as empty and written back with one key (`ClaudeConfig.swift`, `readJSON … ?? [:]`; the hook installer refuses instead); one mistyped field in a saved computer empties the whole list (`RemoteMachine.init(from:)`); a failed `PRAGMA user_version` is swallowed inside a skills migration (`SQLiteDB.swift`); «restore» of a skill skips the path check the other actions make (`SkillManage.swift`); Telegram approvals log «failed» on every long-poll timeout
+- merge the PR of `fix/audit-bugs` (the five bugs the 2026-12-01 audit found)
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
 - 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
@@ -36,6 +37,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — The five bugs the audit found (branch `fix/audit-bugs`)
+
+Done: (1) a settings file that is there but can't be read as a JSON object is no longer taken as empty and written back: switching a plugin, an MCP server of `~/.claude/settings.json` or a project's `.claude/settings.local.json` now stops with «Не удалось прочитать … Файл не изменён» (`ClaudeConfigStore.editable`, the hook installer's reader; no file or an empty one is still an empty object), and the backup is made only after the file was read. (2) A saved computer with a mistyped field takes that field's default and an entry that is not an object is skipped (`RemoteMachine.saved`), so one bad value no longer empties the list — in Settings and for the MCP server alike. (3) `PRAGMA user_version` throws on reading and on writing (`SQLiteDB.userVersion`, `setUserVersion`), so a skills migration whose version can't be written rolls back instead of running twice. (4) «Вернуть» in the skills journal puts back only into an agent's skills folder and only from the catalog's own backups (`not-yours` otherwise), the check the other actions already made. (5) Telegram approvals no longer log «failed» when a long poll just ends or is cancelled.
+Checked: `scripts/check.sh` green; new tests — the settings file (missing, empty, cut short, a list at the root, no read permission), the computers list with bad values, the journal pointing outside the skills folder and outside the backups. Not looked at live: no screen changed; the error text is the hook installer's existing one.
+Left: this macOS reads JSON with a trailing comma, so such a file is read, not refused. `desktop/` untouched — whether Windows has the same five is not checked.
 
 ## 2026-12-01 — One look for the panel and the main window's sections (branch `feat/main-sessions-rows`)
 
