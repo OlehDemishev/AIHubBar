@@ -64,7 +64,7 @@ struct SkillReportBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text("Жалоба и блок").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+                Text("Жалоба и блок").panelCaption()
                 Spacer(minLength: 4)
                 if form == nil {
                     Button("Пожаловаться…") { open(.report) }

@@ -24,9 +24,6 @@ final class CalendarStore {
     /// Any enabled mode has a calendar.
     var isActive: Bool { modes.enabledModes.contains { $0.calendar != .off && $0.source.isFolders } }
 
-    /// Profiles whose new plan rows go into their `контент-план.md`.
-    var planModes: [Profile] { modes.enabledModes.filter { $0.calendar == .contentPlan && $0.source.isFolders } }
-
     func upcoming(days: Int = 7, now: Date = .now) -> [CalendarEntry] {
         Self.upcoming(entries, days: days, now: now)
     }

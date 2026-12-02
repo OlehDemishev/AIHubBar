@@ -75,6 +75,12 @@ enum SSHCommand {
         "'" + word.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
+    /// The helper's answer: the JSON object on the last line of what it printed; nil when that line is anything else.
+    static func reply(_ stdout: String) -> [String: Any]? {
+        guard let line = stdout.split(whereSeparator: \.isNewline).last else { return nil }
+        return (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+    }
+
     /// The line typed into Terminal here: an interactive `ssh` into the session's folder, optionally running a
     /// command there through the person's login shell (so `claude` is on its PATH).
     /// An agent started over ssh on a Mac: Claude Code keeps its sign-in in the login keychain, which an ssh session
@@ -268,21 +274,16 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         format = try c.decode(Int.self, forKey: .format)
-        sessions = ((try? c.decodeIfPresent([Lossy<Entry>].self, forKey: .sessions)) ?? []).compactMap(\.value)
-        requests = ((try? c.decodeIfPresent([Lossy<ApprovalRequest>].self, forKey: .requests)) ?? []).compactMap(\.value)
+        sessions = (c.lossyArray(.sessions) as [Entry])
+        requests = (c.lossyArray(.requests) as [ApprovalRequest])
         // Only plain absolute folders: a path is put into a shell command there, quoted, but never an option or a URL.
-        projects = ((try? c.decodeIfPresent([Lossy<Project>].self, forKey: .projects)) ?? []).compactMap(\.value)
+        projects = (c.lossyArray(.projects) as [Project])
             .filter { $0.path.hasPrefix("/") && !$0.path.contains("\n") && !$0.name.isEmpty }
             .prefix(40).map { $0 }
         agents = (try? c.decodeIfPresent(Agents.self, forKey: .agents)) ?? Agents()
-        runs = ((try? c.decodeIfPresent([Lossy<Run>].self, forKey: .runs)) ?? []).compactMap(\.value)
+        runs = (c.lossyArray(.runs) as [Run])
         // Only a UUID, as AI Hub Bar and the helper make them: it goes to the phone as an id.
         computer = (try? c.decodeIfPresent(String.self, forKey: .computer)).flatMap { $0 }.flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
-    }
-
-    private struct Lossy<Value: Decodable>: Decodable {
-        var value: Value?
-        init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
     }
 
     static func parse(line: Data) -> RemoteSnapshot? {

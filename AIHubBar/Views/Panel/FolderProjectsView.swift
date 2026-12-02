@@ -177,10 +177,7 @@ private struct FolderProjectRow: View {
                     .transition(.opacity.combined(with: .offset(y: -4)))
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.primary.opacity(isExpanded && isChecked == nil ? 0.05 : isHovered ? 0.075 : 0))
-        )
+        .panelRowHover(isHovered, held: isExpanded && isChecked == nil)
         .animation(.easeOut(duration: 0.12), value: isHovered)
     }
 

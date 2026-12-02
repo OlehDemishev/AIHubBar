@@ -73,7 +73,7 @@ struct SkillManageBox: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Text(card.places.isEmpty ? "Не установлен" : "Где установлен")
-                    .scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+                    .panelCaption()
                 Spacer(minLength: 4)
                 if card.row.kind == "skill" {
                     Menu {
@@ -386,7 +386,7 @@ struct SkillJournalView: View {
 
     private var journal: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Журнал").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+            Text("Журнал").panelCaption()
             if rows.isEmpty {
                 Text("Каталог ещё ничего не менял в папках агентов.").scaledFont(.caption).foregroundStyle(.secondary)
             }
@@ -438,7 +438,7 @@ struct SkillChangesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Замечено вне каталога").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+            Text("Замечено вне каталога").panelCaption()
             if events.isEmpty {
                 Text("Пока ничего: скиллы появлялись и менялись только через каталог.").scaledFont(.caption).foregroundStyle(.secondary)
             }

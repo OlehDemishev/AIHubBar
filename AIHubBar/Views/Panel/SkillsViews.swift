@@ -1251,7 +1251,7 @@ struct SkillCardView: View {
     }
 
     private func section(_ title: LocalizedStringKey) -> some View {
-        Text(title).scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+        Text(title).panelCaption()
     }
 
     /// «Почему такая оценка»: the verdict in a sentence, the findings that decided it, the rest counted.

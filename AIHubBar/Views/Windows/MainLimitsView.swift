@@ -118,10 +118,7 @@ struct MainLimitsView: View {
     }
 
     private func matches(_ service: MainLimitService) -> Bool {
-        let words = search.lowercased().split(separator: " ")
-        guard !words.isEmpty else { return true }
-        let text = ([service.title] + service.lines.map(\.title)).joined(separator: " ").lowercased()
-        return words.allSatisfy { text.contains($0) }
+        SearchWords.matches(search, in: [service.title] + service.lines.map(\.title))
     }
 
     var body: some View {
@@ -263,8 +260,7 @@ private struct ServiceDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: service.title).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                    .foregroundStyle(Design.Base.secondary.color)
+                Text(verbatim: service.title).sectionCaption()
                 Text(verbatim: headline).scaledFont(size: 24, weight: .semibold).tracking(-0.5).foregroundStyle(headlineColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -317,8 +313,7 @@ private struct SessionCurve: View {
         let color = Design.limit(current).color
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Сессия за 5 часов").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                    .foregroundStyle(Design.Base.secondary.color)
+                Text("Сессия за 5 часов").sectionCaption()
                 Spacer()
                 if let projected = curve.projected, let resetsAt {
                     Text("к сбросу в \(resetsAt.formatted(date: .omitted, time: .shortened)) ≈ \(Int(projected.rounded())) %")

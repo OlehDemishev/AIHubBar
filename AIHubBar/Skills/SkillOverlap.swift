@@ -56,7 +56,7 @@ extension SkillAsk {
     /// The groups of an answer, by the numbers of `skills`: unknown and repeated numbers dropped, a skill in one group
     /// only, groups of fewer than two left out. nil when unreadable; an empty list is a real answer.
     static func overlaps(from answer: String, skills: [SkillCatalog.ContextCost]) -> [OverlapGroup]? {
-        guard let text = SkillReview.object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = SkillReview.root(of: answer),
               let raw = root["groups"] as? [Any] else { return nil }
         guard !skills.isEmpty else { return [] }
         var used = Set<Int>()

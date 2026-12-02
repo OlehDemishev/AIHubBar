@@ -13,7 +13,7 @@ struct SkillCreateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Создать скилл").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+                Text("Создать скилл").panelCaption()
                 Spacer(minLength: 4)
                 Button("Отмена", action: close).buttonStyle(.borderless).scaledFont(.caption).disabled(skills.creating)
             }

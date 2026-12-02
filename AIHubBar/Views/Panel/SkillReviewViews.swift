@@ -15,7 +15,7 @@ struct SkillAIReviewBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text("AI-проверка").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary).textCase(.uppercase)
+                Text("AI-проверка").panelCaption()
                 if let review { SkillVerdictBadge(verdict: review.verdict) }
                 Spacer(minLength: 4)
                 if review != nil, !isReviewing, !confirming {

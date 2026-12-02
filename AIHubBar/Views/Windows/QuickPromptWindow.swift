@@ -194,7 +194,7 @@ struct QuickPromptWindow: View {
 
     // MARK: Parts (design D, 2026-11-30: a command palette — the big field, the chips, the limit, the bar with keys)
 
-    private static var thisMacName: String { Host.current().localizedName ?? "Mac" }
+    private static var thisMacName: String { ThisMac.name }
 
     /// Computers a task can go to: Claude Code there.
     private var remoteComputers: [(machine: RemoteMachine, projects: [RemoteSnapshot.Project], agents: RemoteSnapshot.Agents)] {

@@ -189,12 +189,17 @@ enum SkillReview {
         return text.hasPrefix("{") && text.hasSuffix("}") ? text : nil
     }
 
+    /// That object parsed; nil when the answer is anything else.
+    static func root(of answer: String) -> [String: Any]? {
+        object(in: answer).flatMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? [String: Any] }
+    }
+
     /// Reads the model's answer strictly. An answer that is not the one JSON object with a known verdict gives
     /// «review» and `valid: false`: an unreadable answer never counts as «safe». File names and lines are kept only
     /// when they point into what was sent.
     static func parse(_ answer: String, request: Request) -> (verdict: SkillVerdict, valid: Bool, summary: String, findings: [Finding]) {
         let invalid = (SkillVerdict.review, false, "", [Finding]())
-        guard let text = object(in: answer), let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+        guard let root = root(of: answer),
               let verdictText = root["verdict"] as? String, let verdict = SkillVerdict(rawValue: verdictText) else { return invalid }
         let raw = (root["findings"] as? [[String: Any]]) ?? []
         let findings: [Finding] = raw.prefix(maxFindings).compactMap { item in

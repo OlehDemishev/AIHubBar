@@ -69,7 +69,7 @@ final class TelegramBotController {
     var taskDraft: (path: String, name: String, text: String?, until: Date)?
     /// «Подключить Telegram» was pressed here: greet the chat once it is paired.
     var greetWhenPaired = false
-    let macName = Host.current().localizedName ?? "Mac"
+    let macName = ThisMac.name
 
     /// The other computers, for `/run` (set by the app after both exist).
     var remote: RemoteMachines?

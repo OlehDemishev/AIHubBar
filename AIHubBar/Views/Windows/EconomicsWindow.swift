@@ -120,16 +120,14 @@ struct EconomicsWindow: View {
         if let row {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: row.providerTitle).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                        .foregroundStyle(Design.Base.secondary.color)
+                    Text(verbatim: row.providerTitle).sectionCaption()
                     Text(verbatim: row.price.name).scaledFont(size: 22, weight: .semibold).tracking(-0.4)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: row.price.model).scaledFont(size: 12, design: .monospaced).foregroundStyle(Design.Base.secondary.color)
                         .textSelection(.enabled)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ваши 30 дней по цене API").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                        .foregroundStyle(Design.Base.secondary.color)
+                    Text("Ваши 30 дней по цене API").sectionCaption()
                     Text(verbatim: row.monthCost > 0 ? ModelPriceRow.money(row.monthCost) : "—")
                         .scaledFont(size: 32, weight: .semibold).tracking(-0.8).monospacedDigit()
                     Text("та же работа, что вы сделали в Claude Code за месяц, по прейскуранту этой модели")
@@ -148,8 +146,7 @@ struct EconomicsWindow: View {
                     DetailTile(title: "Выпущена") { figure(row.released.isEmpty ? "—" : row.released) }
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Как считали").scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-                        .foregroundStyle(Design.Base.secondary.color)
+                    Text("Как считали").sectionCaption()
                     Text(sizeNote)
                     footer
                 }

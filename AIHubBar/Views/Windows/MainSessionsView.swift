@@ -91,13 +91,10 @@ struct MainSessionsView: View {
     @State private var now = Date()
     @Environment(\.panelTextScale) private var scale
 
-    private var thisMac: String { Host.current().localizedName ?? "Mac" }
+    private var thisMac: String { ThisMac.name }
 
     private func matches(_ texts: String?...) -> Bool {
-        let words = search.lowercased().split(separator: " ")
-        guard !words.isEmpty else { return true }
-        let text = texts.compactMap { $0 }.joined(separator: " ").lowercased()
-        return words.allSatisfy { text.contains($0) }
+        SearchWords.matches(search, in: texts)
     }
 
     // MARK: The list
@@ -482,8 +479,7 @@ private struct SessionInspector: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(verbatim: text).scaledFont(size: 11, weight: .semibold).textCase(.uppercase).tracking(0.6)
-            .foregroundStyle(Design.Base.secondary.color)
+        Text(verbatim: text).sectionCaption()
     }
 
     private func meta(_ parts: [String]) -> some View {
