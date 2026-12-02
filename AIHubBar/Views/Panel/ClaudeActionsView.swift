@@ -19,7 +19,7 @@ struct ClaudeActionsView: View {
             HStack(spacing: 6) {
                 Text("Claude")
                     .scaledFont(.caption, weight: .semibold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                 if isWorking {
                     ProgressView().controlSize(.mini)
                 }
@@ -208,7 +208,7 @@ struct WorktreeListView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Worktree")
                 .scaledFont(.caption, weight: .semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
             ForEach(project.worktrees, id: \.path) { worktree in
                 row(worktree)
             }
@@ -226,7 +226,7 @@ struct WorktreeListView: View {
                         .truncationMode(.middle)
                     Text([worktree.branch, (worktree.dirty ?? 0) > 0 ? String(localized: "изменено файлов: \(worktree.dirty ?? 0)") : nil]
                         .compactMap { $0 }.joined(separator: " · "))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)

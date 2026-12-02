@@ -277,7 +277,7 @@ struct VersionsSection: View {
                 HStack {
                     Text(keeper.diskSize.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) } ?? "…")
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                     Button("Показать в Finder") {
                         try? FileManager.default.createDirectory(at: keeper.store.root, withIntermediateDirectories: true)
                         NSWorkspace.shared.open(keeper.store.root)

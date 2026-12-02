@@ -57,7 +57,7 @@ struct SettingsView: View {
                     }
                     if nothingFound {
                         Text("Ничего не найдено")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .selectionDisabled()
                     }
                 }

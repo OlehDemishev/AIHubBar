@@ -125,10 +125,10 @@ struct MainWindow: View {
                             HStack {
                                 Text(verbatim: phone.phone.name).scaledFont(.body)
                                 Spacer()
-                                Text("телефон").scaledFont(.caption).foregroundStyle(.secondary)
+                                Text("телефон").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                             }
                         } icon: {
-                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(.secondary)
+                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
                         }
                         .tag("phone:\(phone.pairing)")
                     }
@@ -148,7 +148,7 @@ struct MainWindow: View {
             HStack {
                 Text(verbatim: name).scaledFont(.body).lineLimit(1)
                 Spacer()
-                if let note { Text(verbatim: note).scaledFont(.caption).foregroundStyle(.secondary) }
+                if let note { Text(verbatim: note).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color) }
             }
         } icon: {
             Circle().fill(color).frame(width: 8 * scale, height: 8 * scale)

@@ -29,12 +29,12 @@ struct SkillAskResultsView: View {
             }
             if let stack, !stack.isEmpty {
                 Text(verbatim: String(localized: "Что видно в папке: \(Self.stackLine(stack))"))
-                    .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
             if remembered, let when = pickedAt.flatMap(ISO8601DateFormatter.flexible) {
                 HStack(spacing: 6) {
                     Text(verbatim: String(localized: "Подобрано \(when.formatted(date: .abbreviated, time: .shortened)), проект с тех пор не изменился"))
-                        .scaledFont(.caption2).foregroundStyle(.secondary)
+                        .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     if let redo {
                         Button("Подобрать заново", action: redo).buttonStyle(.borderless).scaledFont(.caption2)
                     }
@@ -43,14 +43,14 @@ struct SkillAskResultsView: View {
             }
             SkillTranslateBar(texts: picks.map(\.item.description))
             if picks.isEmpty {
-                Text("Модель не нашла ничего подходящего в каталоге и открытых источниках.").scaledFont(.caption).foregroundStyle(.secondary)
+                Text("Модель не нашла ничего подходящего в каталоге и открытых источниках.").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(picks) { pick in row(pick) }
                 }
             }
             Text("Подобрано моделью из того, что уже есть в каталоге и индексе. Её пояснения — недоверенный текст: они не влияют на оценку безопасности.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -66,17 +66,17 @@ struct SkillAskResultsView: View {
                     if let verdict = pick.item.verdict {
                         SkillVerdictBadge(verdict: verdict)
                     } else {
-                        Image(systemName: "globe").scaledFont(.caption2).foregroundStyle(.secondary)
+                        Image(systemName: "globe").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                     }
                     Text(verbatim: pick.item.name).scaledFont(.callout, weight: .medium).lineLimit(1).truncationMode(.middle)
-                    if isRepo(pick) { Text("открытый источник").scaledFont(.caption2).foregroundStyle(.secondary) }
+                    if isRepo(pick) { Text("открытый источник").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color) }
                 }
                 if !pick.item.description.isEmpty {
-                    Text(verbatim: skills.shown(pick.item.description)).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(verbatim: skills.shown(pick.item.description)).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).lineLimit(2)
                 }
                 if !pick.why.isEmpty {
                     Label { Text(verbatim: pick.why) } icon: { Image(systemName: "sparkles") }
-                        .scaledFont(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, 6)
@@ -121,7 +121,7 @@ struct SkillTranslateBar: View {
                     HStack(spacing: 8) {
                         if busy {
                             ProgressView().controlSize(.small)
-                            Text("Перевожу…").scaledFont(.caption2).foregroundStyle(.secondary)
+                            Text("Перевожу…").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         } else if !missing.isEmpty {
                             Button {
                                 Task { await translate(missing) }
@@ -196,7 +196,7 @@ struct SkillDocumentTranslateBar: View {
                     HStack(spacing: 8) {
                         if busy {
                             ProgressView().controlSize(.small)
-                            Text("Перевожу инструкции…").scaledFont(.caption2).foregroundStyle(.secondary)
+                            Text("Перевожу инструкции…").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
                         } else if !hasTranslation {
                             Button {
                                 Task { await translate() }
@@ -256,7 +256,7 @@ struct SkillTranslatedDocumentView: View {
             }
             .frame(maxHeight: 260)
             Text(isPart ? "Переведено только начало файла. Находки проверки отмечены в оригинале." : "Находки проверки отмечены в оригинале.")
-                .scaledFont(.caption2).foregroundStyle(.secondary).padding(4)
+                .scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color).padding(4)
         }
         .background(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.1)))
     }

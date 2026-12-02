@@ -441,7 +441,7 @@ struct QuickPromptWindow: View {
                     }
                     Text("Отмеченные уходят на «\(name(place.machine))» перед каждой задачей и запоминаются для этого проекта; там их читаете только вы.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 4)
@@ -462,7 +462,7 @@ struct QuickPromptWindow: View {
             HStack(spacing: 8) {
                 Label("На «\(name(place.machine))» фоновые задачи ещё не разрешены: нужен вход Claude для работы без окна.", systemImage: "key")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Разрешить…") { SessionActions.allowBackground(on: place.machine) }
                     .controlSize(.small)
@@ -564,7 +564,7 @@ struct QuickPromptWindow: View {
             }
             Text(limitNote(codex: codex, codexLimit: codexLimit))
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
@@ -738,10 +738,10 @@ private struct RemoteNeedsSection: View {
                         ProgressView().controlSize(.mini)
                     } else {
                         Image(systemName: step.toolFound ? "arrow.down.circle" : "exclamationmark.triangle")
-                            .foregroundStyle(step.toolFound ? Color.secondary : Color.attention)
+                            .foregroundStyle(step.toolFound ? Design.Base.secondary.color : Color.attention)
                     }
                     Text(verbatim: step.command).scaledFont(.callout, design: .monospaced)
-                    Text("по \(step.dir.isEmpty ? step.why : step.dir + "/" + step.why)").foregroundStyle(.secondary)
+                    Text("по \(step.dir.isEmpty ? step.why : step.dir + "/" + step.why)").foregroundStyle(Design.Base.secondary.color)
                     if !step.toolFound {
                         Text("нет \(step.tool): \(step.install)").foregroundStyle(.attention).textSelection(.enabled)
                     }
@@ -809,7 +809,7 @@ struct ChoiceBar<ID: Hashable>: View {
                         }
                         Text(verbatim: item.title).fontWeight(on ? .semibold : .regular).lineLimit(1)
                         if let note = item.note {
-                            Text(verbatim: note).scaledFont(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: note).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                         }
                     }
                     .padding(.horizontal, 11)
@@ -846,7 +846,7 @@ struct QuickPromptLimit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(verbatim: line.title).foregroundStyle(.secondary)
+                Text(verbatim: line.title).foregroundStyle(Design.Base.secondary.color)
                 Spacer()
                 Text(verbatim: Self.detail(line, now: .now))
                     .fontWeight(.semibold)

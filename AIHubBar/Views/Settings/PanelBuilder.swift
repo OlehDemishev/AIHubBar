@@ -7,7 +7,7 @@ struct PanelSketch: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Панель сейчас").scaledFont(size: 12, weight: .medium).foregroundStyle(.secondary)
+            Text("Панель сейчас").scaledFont(size: 12, weight: .medium).foregroundStyle(Design.Base.secondary.color)
             VStack(spacing: 6) {
                 ForEach(modules, id: \.self) { kind in
                     HStack(spacing: 8) {
@@ -21,15 +21,15 @@ struct PanelSketch: View {
                         Spacer(minLength: 0)
                     }
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.1)))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Design.Base.secondary.color.opacity(0.1)))
                 }
                 if modules.isEmpty {
-                    Text("Панель пуста").scaledFont(size: 12).foregroundStyle(.secondary).padding(20)
+                    Text("Панель пуста").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).padding(20)
                 }
             }
             .padding(8)
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(nsColor: .windowBackgroundColor)))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.secondary.opacity(0.25), lineWidth: 0.5))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Design.Base.secondary.color.opacity(0.25), lineWidth: 0.5))
             .animation(.snappy(duration: 0.2), value: modules)
         }
         .accessibilityElement(children: .combine)

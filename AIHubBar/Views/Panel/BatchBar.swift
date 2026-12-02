@@ -56,7 +56,7 @@ struct BatchBar: View {
 
     @ViewBuilder private var selecting: some View {
         HStack(spacing: 6) {
-            Text("Выбрано проектов: \(chosen.count)").scaledFont(.caption, weight: .semibold).foregroundStyle(.secondary)
+            Text("Выбрано проектов: \(chosen.count)").scaledFont(.caption, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
             Button(selection.count == projects.count ? String(localized: "Снять все") : String(localized: "Все")) {
                 selection = selection.count == projects.count ? [] : Set(projects.map(\.path))
             }
@@ -80,9 +80,9 @@ struct BatchBar: View {
         if usable.isEmpty {
             Text("Пакет работает только в фоне: нужен Claude Code с запуском в фоне или модель по API.")
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
         } else if mode.commands.isEmpty {
-            Text("У профиля нет команд: добавьте их в Настройки → «Профили».").scaledFont(.caption2).foregroundStyle(.secondary)
+            Text("У профиля нет команд: добавьте их в Настройки → «Профили».").scaledFont(.caption2).foregroundStyle(Design.Base.secondary.color)
         } else {
             FlowLayout(spacing: 4) {
                 ForEach(mode.commands) { item in
@@ -112,7 +112,7 @@ struct BatchBar: View {
             .disabled(!canStart)
             Text("Проекты идут по очереди, не параллельно. У лимита пакет ждёт сброса; в конце придёт одна сводка.")
                 .scaledFont(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -146,7 +146,7 @@ private struct BatchRow: View {
             } else if batch.runningIndex != nil {
                 ProgressView().controlSize(.mini)
             } else {
-                Image(systemName: "clock").foregroundStyle(.secondary)
+                Image(systemName: "clock").foregroundStyle(Design.Base.secondary.color)
             }
             Text(verbatim: "\(batch.template.title) · \(batch.status())")
                 .lineLimit(1)

@@ -115,7 +115,7 @@ struct MenuBarSettings: View {
             if island.takesMenuBarSummary {
                 Text("Лимиты и сессии сейчас в острове: в строке меню остаются значок и красная точка проектов.")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             if width > MenuBarRenderer.wideWidth {
                 Label("Строка широкая (\(Int(width)) pt): на MacBook с вырезом её может закрыть вырез или скрыть система.",
@@ -125,7 +125,7 @@ struct MenuBarSettings: View {
             } else if !sample {
                 Text("Так строка выглядит сейчас. Пустые элементы (0, нет данных) не показываются, их разделители тоже.")
                     .scaledFont(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
         }
         .padding(.vertical, 4)

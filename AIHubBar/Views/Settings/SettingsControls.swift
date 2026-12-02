@@ -104,7 +104,7 @@ struct Footnote: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(expanded || short == nil ? text : short ?? text)
                 .scaledFont(size: 11.5)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
             if short != nil {

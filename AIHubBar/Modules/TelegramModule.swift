@@ -89,7 +89,7 @@ struct TelegramBotSection: View {
                     .foregroundStyle(bot.conflict ? .attention : .secondary)
             }
             if let status = bot.status {
-                Text(status).scaledFont(.caption).foregroundStyle(.secondary)
+                Text(status).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
             }
         } header: {
             Text("Бот")
@@ -103,12 +103,12 @@ struct TelegramBotSection: View {
     /// The shared bot: nothing to create, one button to pair.
     @ViewBuilder private var sharedRows: some View {
         IconRow("Бот", systemImage: "paperplane") {
-            Text(bot.botName ?? String(localized: "подключаюсь…")).foregroundStyle(.secondary)
+            Text(bot.botName ?? String(localized: "подключаюсь…")).foregroundStyle(Design.Base.secondary.color)
         }
         IconRow("Чат", systemImage: "person.crop.circle") {
             HStack {
                 if bot.relay.chat != nil {
-                    Text("подключён").foregroundStyle(.secondary)
+                    Text("подключён").foregroundStyle(Design.Base.secondary.color)
                     Button("Отключить") { bot.disconnectShared() }
                         .help("Этот Mac больше не будет связан с чатом; другие Mac останутся")
                 } else {
@@ -125,7 +125,7 @@ struct TelegramBotSection: View {
         IconRow("Токен бота", systemImage: "key") {
             HStack {
                 if bot.hasToken {
-                    Text(bot.botName ?? String(localized: "сохранён в связке ключей")).foregroundStyle(.secondary)
+                    Text(bot.botName ?? String(localized: "сохранён в связке ключей")).foregroundStyle(Design.Base.secondary.color)
                     Button("Удалить", role: .destructive) { Task { await bot.removeToken() } }
                         .help("Удалить токен из связки ключей; бот перестанет отвечать и присылать сообщения")
                 } else {
@@ -153,10 +153,10 @@ struct TelegramBotSection: View {
         IconRow("Чат", systemImage: "person.crop.circle") {
             HStack {
                 if let code = bot.bindingCode {
-                    Text("Жду «Start» в Telegram (код \(code))…").foregroundStyle(.secondary)
+                    Text("Жду «Start» в Telegram (код \(code))…").foregroundStyle(Design.Base.secondary.color)
                     Button("Отмена") { bot.cancelBinding() }
                 } else if !bot.chatID.isEmpty {
-                    Text(verbatim: bot.chatID).foregroundStyle(.secondary).textSelection(.enabled)
+                    Text(verbatim: bot.chatID).foregroundStyle(Design.Base.secondary.color).textSelection(.enabled)
                     if !settings.telegramChatID.isEmpty {
                         Button("Отвязать") { bot.unbind() }
                             .help("Бот перестанет отвечать этому чату; привяжите другой")
@@ -248,7 +248,7 @@ struct TelegramMenuSection: View {
             } label: {
                 Text(bot.currentMenu.entries.map(\.title).joined(separator: " · "))
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .lineLimit(2)
             }
         } header: {

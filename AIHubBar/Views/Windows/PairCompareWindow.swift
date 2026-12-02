@@ -47,7 +47,7 @@ struct PairCompareWindow: View {
                 .padding(16)
             } else {
                 Text("Нет пары задач для сравнения")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -87,7 +87,7 @@ struct PairCompareWindow: View {
                     if let changes = changes[run.id], !changes.isEmpty { Text(changes.summary).monospacedDigit() }
                 }
                 .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(RunMessage.outcomeText(run))
@@ -96,7 +96,7 @@ struct PairCompareWindow: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let changes = changes[run.id] {
                             if changes.isEmpty {
-                                Text("Изменений в файлах нет").scaledFont(.caption).foregroundStyle(.secondary)
+                                Text("Изменений в файлах нет").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                             }
                             ForEach(changes.files) { file in
                                 Button {
@@ -107,7 +107,7 @@ struct PairCompareWindow: View {
                                 } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: common.contains(file.path) ? "arrow.left.arrow.right" : "doc")
-                                        .foregroundStyle(common.contains(file.path) ? Color.accentColor : Color.secondary)
+                                        .foregroundStyle(common.contains(file.path) ? Color.accentColor : Design.Base.secondary.color)
                                         .help(common.contains(file.path) ? Text("Этот файл изменили оба") : Text(verbatim: ""))
                                         .accessibilityLabel(common.contains(file.path) ? Text("Этот файл изменили оба") : Text(verbatim: ""))
                                     Text(file.path).lineLimit(1).truncationMode(.middle)
@@ -191,7 +191,7 @@ struct PairCompareWindow: View {
             if !common.isEmpty {
                 Label("Оба изменили файлов: \(common.count)", systemImage: "arrow.left.arrow.right")
                     .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer()
             if PairCompare.diffCommand(sides) != nil, sides.allSatisfy(\.state.isFinished), sides.allSatisfy({ $0.discarded != true }) {
@@ -225,7 +225,7 @@ struct PairCompareWindow: View {
             }
             if diff.lines.isEmpty {
                 Text("Различий нет")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView([.vertical, .horizontal]) {
@@ -246,7 +246,7 @@ struct PairCompareWindow: View {
                 if diff.cut {
                     Text("Показано начало: строк \(PairCompare.diffLimit). Целиком — командой сравнения в терминале.")
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                 }
             }
         }

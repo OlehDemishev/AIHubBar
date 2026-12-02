@@ -50,7 +50,7 @@ struct LayoutSection: View {
                         .foregroundStyle(.attention)
                     Text(verbatim: secure.hint + " " + String(localized: "Пока защищённый ввод включён, macOS скрывает нажатия клавиш от всех программ, и исправлять нечего."))
                         .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Design.Base.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -99,7 +99,7 @@ struct LayoutSection: View {
             }
             if settings.layout.learned.isEmpty {
                 Text("Пока пусто")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
             }
             ForEach(settings.layout.learned, id: \.self) { word in
                 LabeledContent(word) {

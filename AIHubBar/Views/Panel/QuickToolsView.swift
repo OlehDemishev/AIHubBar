@@ -22,7 +22,7 @@ struct QuickCommandsView: View {
             BlockTitle(block: .quickCommands, title: "Быстрые команды")
             if !PanelBlock.collapsed(in: collapsedRaw).contains(.quickCommands) {
                 if commands.isEmpty {
-                    Text("Команд нет — добавьте в Настройках → «Что показывать».").scaledFont(.caption).foregroundStyle(.secondary)
+                    Text("Команд нет — добавьте в Настройках → «Что показывать».").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
                     ForEach(commands) { command in
@@ -39,7 +39,7 @@ struct QuickCommandsView: View {
                                 Spacer(minLength: 0)
                                 if let key = hotKeys.registered[command.id] {
                                     Text(key.title)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Design.Base.secondary.color)
                                         .lineLimit(1)
                                         .layoutPriority(1)
                                 }
@@ -118,7 +118,7 @@ struct QuickTogglesView: View {
                     if tools.isOn(toggle) == false, let note = toggle.offNote {
                         Label(note, systemImage: "info.circle")
                             .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Design.Base.secondary.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
