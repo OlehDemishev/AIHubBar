@@ -39,6 +39,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-02 — Windows 0.1.17: the version and its «Что нового» (branch `chore/desktop-0.1.17`)
+
+Done: `desktop/` set to 0.1.17 (Oleh, 2026-12-02: «Да, выпускай»); five «Что нового» lines for what a person can see since 0.1.16 — «Экономика AI», «Остановить все» and a task's cost, sessions on other computers over SSH, a background task sent to another computer and «Забрать ветку», the «Компьютеры» window — in the catalog with 12 translations. The phone's side (hub, relay, pushes) is in the build but not in the card: it stays hidden until the phone app is out.
+Checked: `python scripts/strings.py --check` and `cargo test --workspace` green on Windows 11.
+Left: the tag `desktop-v0.1.17`, the release workflow's draft and publishing it follow this merge; the translations of the five lines were written by the model and not read by a speaker.
+
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 
 Done: the one look left unseen after #836. In the dark theme over a white or yellow window the panel's clear glass passed the window through as it was: the gaps between the dark cards and the band under the search field glared. The glass view carries 40 % of the theme's window colour now (`PanelGlass.groundTint`), set at every pass so it follows the theme; the cards, the header and the footer are as before.
