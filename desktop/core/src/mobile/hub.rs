@@ -161,6 +161,20 @@ fn error_body(code: &str) -> Out {
 
 /// Commands a pairing may send in a minute.
 pub const COMMANDS_PER_MINUTE: usize = 30;
+/// Every message of a paired phone, commands or not: a `sync` rebuilds the state and `run.log` reads a whole log, so a
+/// phone app gone wrong must not be able to ask without end.
+pub const MESSAGES_PER_MINUTE: usize = 240;
+
+/// Whether one more is within `limit` a minute for this pairing; counted if so.
+fn allow(all: &mut HashMap<String, Vec<i64>>, pairing: &str, at: i64, limit: usize) -> bool {
+    let times = all.entry(pairing.to_owned()).or_default();
+    times.retain(|t| at - t < 60);
+    if times.len() >= limit {
+        return false;
+    }
+    times.push(at);
+    true
+}
 
 type Clock = Box<dyn Fn() -> i64 + Send>;
 type Events = Box<dyn Fn(HubEvent) + Send>;
@@ -232,6 +246,7 @@ pub struct Hub {
     code: Option<OpenCode>,
     pending: Option<Waiting>,
     command_times: HashMap<String, Vec<i64>>,
+    message_times: HashMap<String, Vec<i64>>,
     relay: Option<Arc<dyn RelayRoute>>,
 }
 
@@ -249,7 +264,7 @@ impl Hub {
             eprintln!("Mobile: {} pairing(s) dropped, their files could not be trusted", loaded.lost.len());
             events(HubEvent::Lost(loaded.lost));
         }
-        Hub { identity, store, handler, info, now, events, sessions, bound: HashMap::new(), code: None, pending: None, command_times: HashMap::new(), relay: None }
+        Hub { identity, store, handler, info, now, events, sessions, bound: HashMap::new(), code: None, pending: None, command_times: HashMap::new(), message_times: HashMap::new(), relay: None }
     }
 
     /// The real clock.
@@ -329,6 +344,8 @@ impl Hub {
         (self.events)(HubEvent::Pending(None));
         if !accept {
             self.reject(&waiting.request, RejectReason::Declined, &open.secret, &*waiting.connection);
+            // «Отклонить» ends the code: the same request sent again must not bring the question back.
+            self.code = None;
             return None;
         }
         let keys = open.session_keys(&waiting.request).ok()?;
@@ -483,6 +500,7 @@ impl Hub {
         }
         self.sessions.remove(pairing);
         self.command_times.remove(pairing);
+        self.message_times.remove(pairing);
         self.store.remove(pairing);
         if let (Some(relay), Some(target)) = (&self.relay, target) {
             relay.disconnect(&target.relay);
@@ -537,6 +555,11 @@ impl Hub {
             }
         };
         self.bound.insert(key, Bound { connection: connection.clone(), pairing: pairing.clone() });
+        // Past the limit nothing is answered, not even a refusal: an answer is work too.
+        let at = (self.now)();
+        if !allow(&mut self.message_times, &pairing, at, MESSAGES_PER_MINUTE) {
+            return;
+        }
         match envelope {
             Envelope::Unknown { id, .. } => {
                 let reply = unknown_reply(&id, None, (self.now)());
@@ -593,13 +616,7 @@ impl Hub {
 
     fn allow_command(&mut self, pairing: &str) -> bool {
         let at = (self.now)();
-        let times = self.command_times.entry(pairing.to_owned()).or_default();
-        times.retain(|t| at - t < 60);
-        if times.len() >= COMMANDS_PER_MINUTE {
-            return false;
-        }
-        times.push(at);
-        true
+        allow(&mut self.command_times, pairing, at, COMMANDS_PER_MINUTE)
     }
 
     fn hello_body(&self) -> Out {

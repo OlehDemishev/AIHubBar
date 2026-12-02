@@ -218,7 +218,7 @@ fn computers(context: &Context) -> Value {
         if let Some(snapshot) = snapshot {
             entry["claude_code"] = json!(snapshot.agents.claude);
             entry["background_tasks_allowed"] = json!(snapshot.agents.background);
-            entry["projects"] = json!(snapshot.projects.iter().map(|p| p.name.clone()).collect::<Vec<_>>());
+            entry["projects"] = json!(snapshot.projects.iter().filter(|p| !p.is_home()).map(|p| p.name.clone()).collect::<Vec<_>>());
             entry["running_tasks"] = json!(snapshot.runs.iter().filter(|r| r.state == crate::remote::RunState::Running).count());
         }
         entry
@@ -248,8 +248,10 @@ fn run_task(context: &Context, arguments: &Value) -> Value {
     if !snapshot.agents.background {
         return json!({"error": format!("Background tasks aren't allowed on «{name}» yet: the person allows them once in AI Hub Bar's Settings («Разрешить фоновые задачи…» at that computer), which needs a Claude sign-in there.")});
     }
-    let Some(project) = snapshot.projects.iter().find(|p| p.name.to_lowercase() == project_name.to_lowercase() || p.path == project_name) else {
-        return json!({"error": format!("No project «{project_name}» on «{name}». There: {}. A project only on this computer is brought there from AI Hub Bar's Quick Prompt («Перенести с этого компьютера»).", snapshot.projects.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", "))});
+    // Not the home folder: a task there has no worktree and may edit everything in it. The person picks it in the app.
+    let projects: Vec<&crate::remote::Project> = snapshot.projects.iter().filter(|p| !p.is_home()).collect();
+    let Some(project) = projects.iter().find(|p| p.name.to_lowercase() == project_name.to_lowercase() || p.path == project_name) else {
+        return json!({"error": format!("No project «{project_name}» on «{name}». There: {}. A project only on this computer is brought there from AI Hub Bar's Quick Prompt («Перенести с этого компьютера»).", projects.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", "))});
     };
     let (id, failure) = (context.send)(machine, &project.path, &task);
     if let Some(failure) = failure {
