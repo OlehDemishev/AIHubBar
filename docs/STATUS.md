@@ -23,7 +23,7 @@
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
-- security pass 2026-12-02 (docs/SECURITY-AUDIT.md «Left»): to decide before 1.0 — (1) may an agent (MCP `run_task`) and (2) a paired phone start tasks with no click on the Mac, or behind a switch; (3) narrow what AI Hub Bar's ssh key may do on another computer (changes the helper); (4) the wizard's «answer yes» to an unknown host key — show a fingerprint to compare
+- security pass 2026-12-02, Oleh's answers the same day: (4) the host key fingerprint — «делай», done in `feat/host-key-fingerprint`, PR to merge; (2) a paired phone starts tasks as now — «Отвязать» covers a lost phone, and the phone app must open by PIN or Face ID (for the mobile session, AIHubBar-mobile); (1) tasks from agents — Oleh wants a second confirmation and a journal of everything the app did, maybe as a map of links: variants offered in chat, to pick; (3) the ssh key — «безопаснее без обрезки функционала»: variants offered in chat, to pick
 - security pass 2 (#841): a `*.claudepult` file no longer brings the path to Claude or a foreign report folder — after moving settings to a new Mac the path is picked there (found by itself as a rule)
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
@@ -38,6 +38,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — The wizard shows a new computer's key fingerprint (branch `feat/host-key-fingerprint`)
+
+Done: «Left» 4 of the first security pass, on Oleh's «делай». For a computer this Mac has not met, «Добавить компьютер» reads its host key before the login (`ssh -G` for the real address, port and the name ssh keeps the key under; `ssh-keyscan`; `ssh-keygen -l`), shows the SHA256 fingerprint in the login row with the command that prints the same on that computer (`ssh-keygen -lf /etc/ssh/ssh_host_<kind>_key.pub`), and the button reads «Отпечаток совпадает — открыть Терминал и войти». On it the compared key goes to `~/.ssh/known_hosts` and Terminal's ssh runs with `StrictHostKeyChecking=yes`: another key is refused, the person is never asked «yes». A key that can't be read leaves the old way, with the Terminal text now telling to compare before «yes». Seven texts in 12 languages; the «answer yes» text is gone. Also recorded: Oleh's answers to the four security decisions (header).
+Checked: `scripts/check.sh` green; `RemoteSetupTests` — four new tests, one with a real key through `ssh-keygen`; live against the MacBook Air by its address (unknown to this Mac under it): the wizard showed the fingerprint, the same as the key already kept under the Air's name; the sheet looked at in a snapshot, dark theme.
+Left: the Terminal login itself after «Отпечаток совпадает» was not run (it needs the password typed). `desktop/` has the same wizard with the same «answer yes» — for the Windows session. With Bonjour names a Mac's key is kept per name: the same computer under its address is «new» again — by design.
 
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 

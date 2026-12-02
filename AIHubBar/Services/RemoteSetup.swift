@@ -59,6 +59,96 @@ enum AppSSHKey {
     }
 }
 
+/// Another computer's host key, read before the first login so the person can compare it with the one on that
+/// computer. Answering «yes» to ssh's own question trusts whoever answered at that address — on a shared network that
+/// can be another device under the same name, and the password typed next goes to it.
+struct SSHHostKey: Equatable, Sendable {
+    /// The line for `known_hosts`: `<name> <type> <key>`.
+    var line: String
+    /// `ed25519`, `ecdsa` or `rsa`: the file's name on that computer.
+    var kind: String
+    /// `SHA256:…`, as `ssh-keygen -l` prints it there.
+    var fingerprint: String
+
+    /// What prints the same fingerprint on that computer, a Mac or Linux.
+    var checkCommand: String { "ssh-keygen -lf /etc/ssh/ssh_host_\(kind)_key.pub" }
+
+    static let keyscan = "/usr/bin/ssh-keyscan"
+    static let keygen = "/usr/bin/ssh-keygen"
+    static let knownHosts = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".ssh/known_hosts")
+
+    /// Where ssh would really go for a host and under which name it keeps its key: from `ssh -G <host>`.
+    struct Target: Equatable, Sendable {
+        var hostname: String
+        var port: Int
+        /// The name in `known_hosts`: `HostKeyAlias`, else the host name, with the port when it is not 22.
+        var knownName: String
+
+        static func parse(_ config: String) -> Target? {
+            var values: [String: String] = [:]
+            for line in config.split(whereSeparator: \.isNewline) {
+                let words = line.split(separator: " ", maxSplits: 1).map(String.init)
+                if words.count == 2, values[words[0]] == nil { values[words[0]] = words[1] }
+            }
+            guard let hostname = values["hostname"], RemoteMachine.isValidHost(hostname) else { return nil }
+            let port = values["port"].flatMap(Int.init) ?? 22
+            guard (1...65535).contains(port) else { return nil }
+            let alias = values["hostkeyalias"].flatMap { RemoteMachine.isValidHost($0) ? $0 : nil }
+            let name = alias ?? hostname
+            return Target(hostname: hostname, port: port, knownName: port == 22 || alias != nil ? name : "[\(name)]:\(port)")
+        }
+    }
+
+    /// The key to show from `ssh-keyscan`'s lines: the kind ssh itself prefers first. The name is the one ssh will
+    /// look the key up by, not the one the scan printed.
+    static func pick(scan: String, knownName: String) -> (line: String, kind: String)? {
+        let kinds = [("ssh-ed25519", "ed25519"), ("ecdsa-sha2-nistp256", "ecdsa"), ("ecdsa-sha2-nistp384", "ecdsa"),
+                     ("ecdsa-sha2-nistp521", "ecdsa"), ("ssh-rsa", "rsa")]
+        let lines = scan.split(whereSeparator: \.isNewline).map { $0.split(separator: " ").map(String.init) }
+            .filter { $0.count == 3 && !$0[0].hasPrefix("#") && $0[2].wholeMatch(of: /[A-Za-z0-9+\/]+={0,3}/) != nil }
+        for (type, kind) in kinds {
+            if let words = lines.first(where: { $0[1] == type }) { return ("\(knownName) \(type) \(words[2])", kind) }
+        }
+        return nil
+    }
+
+    /// `SHA256:…` from `ssh-keygen -lf`'s line (`256 SHA256:… name (ED25519)`).
+    static func fingerprint(fromKeygen output: String) -> String? {
+        output.split(whereSeparator: { $0 == " " || $0.isNewline }).map(String.init)
+            .first { $0.wholeMatch(of: /SHA256:[A-Za-z0-9+\/]{43}/) != nil }
+    }
+
+    /// Whether this Mac already keeps a key for that name: then ssh checks it by itself.
+    static func isKnown(_ target: Target) async -> Bool {
+        let result = try? await ProcessRunner.run(keygen, ["-F", target.knownName], timeout: .seconds(10))
+        return result?.exitCode == 0 && !(result?.stdoutText.isEmpty ?? true)
+    }
+
+    /// The key that computer answers with now. Nil when it can't be read: the wizard then goes on as ssh asks.
+    static func read(host: String) async -> SSHHostKey? {
+        guard !DemoMode.isActive,
+              let config = try? await ProcessRunner.run("/usr/bin/ssh", ["-G", "--", host], timeout: .seconds(10)), config.exitCode == 0,
+              let target = Target.parse(config.stdoutText), !(await isKnown(target)),
+              let scan = try? await ProcessRunner.run(keyscan, ["-T", "8", "-p", String(target.port), "--", target.hostname], timeout: .seconds(15)),
+              let picked = pick(scan: scan.stdoutText, knownName: target.knownName),
+              let listed = try? await ProcessRunner.run(keygen, ["-l", "-f", "-"], input: Data((picked.line + "\n").utf8), timeout: .seconds(10)),
+              let fingerprint = fingerprint(fromKeygen: listed.stdoutText) else { return nil }
+        return SSHHostKey(line: picked.line, kind: picked.kind, fingerprint: fingerprint)
+    }
+
+    /// Keeps the key the person compared, as ssh's own «yes» would — but this key and no other.
+    func remember(in file: URL = SSHHostKey.knownHosts) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        var text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        guard !text.split(whereSeparator: \.isNewline).contains(where: { $0 == line }) else { return }
+        if !text.isEmpty, !text.hasSuffix("\n") { text += "\n" }
+        text += line + "\n"
+        try Data(text.utf8).write(to: file, options: .atomic)
+        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+    }
+}
+
 /// Hosts named in `~/.ssh/config`, offered in the wizard beside the computers found in the network.
 enum SSHConfigHosts {
     static func read(from url: URL = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".ssh/config")) -> [String] {
@@ -152,12 +242,14 @@ struct TerminalLogin {
 
     /// The script Terminal runs with `/bin/sh`, whatever the person's own shell. ssh asks its questions (the host
     /// key, the password) on the terminal itself, not on stderr, so its errors can go to a file for the wizard.
-    func scriptText(host: String, intro: String, done: String, failed: String, ssh: String = SSHCommand.executable) -> String {
+    /// `strict`: the host key was compared and kept by the wizard — ssh must not ask about another one, only refuse it.
+    func scriptText(host: String, intro: String, done: String, failed: String, strict: Bool = false, ssh: String = SSHCommand.executable) -> String {
         let q = ShellQuote.quote
+        let checking = strict ? " -o StrictHostKeyChecking=yes" : ""
         return """
         #!/bin/sh
         printf '\\n%s\\n\\n' \(q(intro))
-        \(q(ssh)) -o ConnectTimeout=15 -o ServerAliveInterval=15 -- \(q(host)) 'python3 -' < \(q(bootstrap.path)) > \(q(output.path)) 2> \(q(errors.path))
+        \(q(ssh)) -o ConnectTimeout=15 -o ServerAliveInterval=15\(checking) -- \(q(host)) 'python3 -' < \(q(bootstrap.path)) > \(q(output.path)) 2> \(q(errors.path))
         code=$?
         echo "$code" > \(q(exitCode.path + ".tmp")) && mv \(q(exitCode.path + ".tmp")) \(q(exitCode.path))
         if [ "$code" -eq 0 ]; then printf '\\n%s\\n' \(q(done)); else cat \(q(errors.path)); printf '\\n%s\\n' \(q(failed)); fi
@@ -165,12 +257,13 @@ struct TerminalLogin {
         """
     }
 
-    func prepare(host: String, bootstrapText: String, intro: String, done: String, failed: String, ssh: String = SSHCommand.executable) throws {
+    func prepare(host: String, bootstrapText: String, intro: String, done: String, failed: String, strict: Bool = false,
+                 ssh: String = SSHCommand.executable) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         for url in [output, errors, exitCode] { try? fm.removeItem(at: url) }
         try Data(bootstrapText.utf8).write(to: bootstrap, options: .atomic)
-        try Data(scriptText(host: host, intro: intro, done: done, failed: failed, ssh: ssh).utf8).write(to: script, options: .atomic)
+        try Data(scriptText(host: host, intro: intro, done: done, failed: failed, strict: strict, ssh: ssh).utf8).write(to: script, options: .atomic)
     }
 
     /// The exit code once Terminal's `ssh` has finished; nil while it runs (or the window was closed).
