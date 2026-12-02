@@ -2,6 +2,57 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-02 — Telegram, the notch, hooks, links and imported settings (branch `chore/security-audit-telegram-hooks`)
+
+**Scope.** The parts of the Mac app the pass below left out. Telegram apart from `/run`: binding a chat, the update loop for an own bot and for the shared bot through its relay, requests and their buttons, reports, `/cleanup`, tasks (`TelegramBot*.swift`, `TelegramRelay.swift`, `TelegramBotController*.swift`). Hooks and what they feed: the hook script for Claude Code, Codex and Copilot, its files in `Application Support/ClaudePult`, `Approvals.swift`, the notch and the panel that show a request and answer it. And what comes into the app from outside it: `aihubbar://` / `claudepult://` links and `--app-command`, a `*.claudepult` settings file, the permission rules of a background task, «Открыть в Finder», the MCP server's texts, secrets at rest. Two independent read-throughs, one per area; every finding below was read in the code before it was fixed or written down. Still not passed before 1.0: `desktop/`, and in `AIHubBar-mobile` the relay and the phone app.
+
+**The attackers.** Whoever knows the bot's name; the relay of the shared bot (it sees and can forge every update); someone else in a group the bot was added to; an agent after a prompt injection, which chooses the command a request shows and the folder it works in; a `*.claudepult` file from someone else; a web page or another app opening an `aihubbar://` link; another process of the same user reading and writing the app's files.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 1 | Secrets | OK | The bot's token and API keys are in the login Keychain, passed to `security` on stdin; nothing of them in defaults, files or the log. In texts that leave for Telegram `bot<digits>:<token>` is cut out. **Partly:** «Left» 5. |
+| 3 | Sessions (here: the bound chat) | **Fixed** | A chat is bound by a six-digit code from a link, good for ten minutes and once. **Fixed:** wrong codes were not counted, so whoever knew the bot's name could keep sending `/start <code>` for the ten minutes; five wrong codes end the binding now (`bindingTries`). |
+| 4 | Validation of input | **Fixed** | Every update is checked for a private chat, the bound chat and the sender before anything is read from it; a button's data is an id checked against the waiting requests. **Fixed:** a `*.claudepult` file could name the program the app starts as Claude (`claudePath`) and, in a profile, the folder whose `report.py` the app runs by itself every few minutes — «Заменить» on someone's file ran their code. The path to Claude is not taken from a file any more, and a profile keeps the report folder only when it is the one this Mac already uses; with another it reads git with the app's own code (`ProfileStore.trusted`). Profile ids from a file were already checked. |
+| 6 | What foreign text can do in the interface | **Fixed** | Telegram output is HTML-escaped; the panel and the notch show a request with `Text(verbatim:)`. **Fixed:** a request shows the first 200 characters of a command with no sign that there is more, and «Разрешить» answers all of it — a long harmless start could carry anything after it. A cut request ends in « […]» now, in the panel, the notch, the notification, Telegram and on the phone. **Fixed:** invisible and direction-changing characters (U+202E and the like) could make the shown command read as another one; they are removed from what is shown (`ApprovalRequest.shown`). |
+| 8 | HTTPS | **Fixed** | `api.telegram.org` over https. **Fixed:** the shared bot's relay address was taken as written, plain http too — the chat's texts and button presses would go in the clear. Only https now, http for this Mac itself (`TelegramRelay.isAllowed`). |
+| 10 | Rate limits and brute force | **Fixed** | The binding code: item 3. Tasks from Telegram are limited per hour and need «Задачи через Telegram». |
+| 11 | Who may do what | **Fixed** | Requests are answered from Telegram only with «Ответы через Telegram» on, tasks only with their switch, and over the shared bot each needs its second switch. **Fixed:** with an own bot the app also takes a press that the other bot's read brought (`approvals.answerFromBot`); the same path was open with the shared bot, so its relay could press «Разрешить» while «Ответы через общий бот» was off. That path is the own bot's only now, and only for a request that still waits (`takesOtherBotsAnswer`). **Fixed:** after a sleep the first read over the shared bot is often empty, which ended the «gap» that makes old presses not count — a press the relay kept from before the sleep was then taken as fresh. The gap lasts until something arrives (`sharedGap`). **Partly:** «Left» 1, 6. |
+| 12 | IDOR | OK | A press names a request id; it is answered only while that request waits, for its own session. |
+| 13 | Files | **Fixed** | The hook's folders are 0700, files 0600; a request file is read with a size limit and its id by characters. **Fixed:** «Открыть в Finder» for a session opened its folder with `NSWorkspace.open`; an agent working in a folder named `X.app` made that click start it. A package is shown in Finder, not opened (`ProjectActions.openInFinder`). **Partly:** «Left» 4. |
+| 18 | Links from outside | OK | `aihubbar://` and `--app-command` take a fixed list of commands; none carries a path, a prompt or an address from the link. **Partly:** «Left» 7. |
+| 19 | AI | **Fixed** | A background task's rules deny pushing `main`. **Fixed:** `git push origin x:refs/heads/main` passed — `main` was matched only as a word of its own or after a bare colon. Every refspec with a colon is denied now; a task pushes its own branch by name. **Partly:** «Left» 2, 3, 8. |
+| 21 | Logs | OK | Names, tools, counts, Telegram's error codes. No tokens, codes or command texts. |
+| 22 | Dependencies | н/п | None added. |
+| 24 | Secrets in git history | OK | `gitleaks git --log-opts="--all" --redact`: clean with `.gitleaksignore` from the pass below. |
+| 25 | `.gitignore` | OK | As below. |
+| 2, 5, 7, 17 | Passwords, queries, CSRF, webhooks | н/п | None in these parts: the bot is read by long polling. |
+| 39 | Self-attack | OK | Below. |
+
+**Self-attack** (each a test):
+
+| Attempt | Result | Test |
+|---|---|---|
+| Someone who knows the bot sends wrong codes while a chat is being bound | The fifth ends the binding; the right code after it binds nothing | `TelegramBotControllerTests.fiveWrongCodesEndTheBinding` |
+| The shared bot's relay presses «Разрешить» through the other bot's path | Not taken | `TelegramBotControllerTests.theOtherBotsAnswerIsNotTakenOverTheSharedBot` |
+| A press the relay kept through a sleep, after an empty first read | Still counted as old | `TelegramBotControllerTests.aGapOverTheSharedBotLastsUntilSomethingArrives` |
+| A relay address with `http://` | Refused; `http://localhost` stays for a relay on this Mac | `TelegramBotControllerTests.theSharedBotsRelayIsHTTPSOnly` |
+| A settings file with its own `claudePath`, «compatible» address and a profile on `~/Downloads/report` | None taken; the profile reads git with the app's code, on «Заменить» and on «Добавить» | `ProfileTests.aFileDoesNotBringWhatTheAppRunsOrWhereAKeyGoes` |
+| A command of 200 characters and more; one with U+202E or a zero-width space | Shown with « […]»; the hidden characters are gone | `ApprovalTests.aCutOrDisguisedCommandIsShownAsOne` |
+| A background task runs `git push origin x:refs/heads/main` | Denied by the rules | `BackgroundTests.settingsJSONIsValidAndDenyCoversSpec` |
+
+Not covered by a test: «Открыть в Finder» for a package (an `NSWorkspace` call; read, not run).
+
+**Left** (none stops a 0.x release):
+
+1. **The shared bot has no secret between the Mac and the chat.** Its relay can forge the owner's messages. With both shared-bot switches off it can still ask for reports and state, read a task's last log lines, run `/cleanup` (the spec, §7, accepts reports and cleanup) and change the bot's own settings. An own bot has none of this. To be said next to the shared bot's switch before it is offered to anyone but Oleh.
+2. **Command texts and agents' answers go to Telegram as they are.** Only the bot's own token is cut out; a key an agent printed would reach the chat. A pass over known key shapes before sending is a small task of its own.
+3. **A background task's rules are patterns, not a sandbox** (DECISIONS.md): `node -e`, `npx`, `make` and the project's own scripts are allowed and can do what the rules deny by name. A background Codex task has `.git` writable.
+4. **The answer to a request is a file any process of the same user can write** (`<id>.decision`), and the app's Keychain items can be read with `security` by such a process without a question. Whoever runs code as the user has the user's agents anyway; written down, not closed.
+5. **An own bot may process one message twice after the app restarts** — the read position is kept in memory. A task could start twice; requests can't be answered twice.
+6. **Telegram shows a request's 200 characters too**; with « […]» the person knows to look at the Mac, but can't read the rest from the phone.
+7. **`--app-command cleanup` and the same link run with no question**, for any sender. It removes only what the app's own cleanup would (finished worktrees past their time).
+8. **The MCP tool `sessions` returns texts from sessions without marking them as data** beyond the server's one instruction line.
+
 ## 2026-12-02 — The phone's hub and other computers (branch `chore/security-audit-hub-remote`)
 
 **Scope.** What came after the Skills passes and touches who may do what: the Mac's side of the mobile protocol (`AIHubBar/Mobile/*`, `PhonesSection.swift` — pairing, the LAN hub, the relay client, pushes; PRs #753–#763, #786, #790, #825) and other computers (`RemoteScript.swift` with the helper, `RemoteMachines.swift`, `RemoteSetup*.swift`, `SSHDiscovery.swift`, `RemoteMachine.swift`, `HubMCP.swift`, Telegram `/run`; PRs #696–#739), plus B24 and B25 for the whole repository. Two independent read-throughs, one per area; every finding below was then read in the code before it was fixed or written down. Not in this pass: the relay's own code and the phone app (the private repository `AIHubBar-mobile`), `desktop/`, and the parts of the Mac app the passes below did not cover (Telegram apart from `/run`, the notch, hooks) — these still need a pass before 1.0.

@@ -461,13 +461,25 @@ final class ProfileStore {
 
     enum ImportStyle { case replace, add }
 
+    /// A profile from a file may name the folder whose `report.py` the app runs by itself. Only the folder this Mac
+    /// already uses is kept; with another one the profile reads git with the app's own code.
+    func trusted(_ mode: Profile) -> Profile {
+        guard case let .gitReport(projects, dailyReport) = mode.source,
+              PathText.expand(dailyReport) != settings.dailyReportDirectory else { return mode }
+        var mode = mode
+        mode.source = .gitBuiltin(projects: projects)
+        return mode
+    }
+
     /// `.replace`: all settings and modes from the file. `.add`: only its modes, as new ones (fresh ids,
     /// unique names); the current settings stay.
     func importBundle(_ bundle: SettingsBundle, style: ImportStyle) {
+        var bundle = bundle
+        bundle.modes = bundle.modes.map(trusted)
         switch style {
         case .replace where bundle.format == SettingsBundle.settingsFormat:
             if let general = bundle.general {
-                settings.claudePath = general.claudePath.map(PathText.expand) ?? ""
+                // `claudePath` is not taken: the app starts that file, and the file may be someone else's.
                 settings.backgroundTimeLimitMinutes = general.backgroundTimeLimitMinutes
                 settings.telegramForBackground = general.telegramForBackground
                 settings.limitThresholds = general.limitThresholds
@@ -484,7 +496,11 @@ final class ProfileStore {
                 settings.menuBarConfig = look.menuBarConfig
                     ?? MenuBarConfig.migrated(from: MenuBarUsageMode(rawValue: look.menuBar) ?? .session)
             }
-            if let services = bundle.services { settings.aiServices = services }
+            if var services = bundle.services {
+                // The address the «compatible» key is sent to stays this Mac's.
+                services.compatibleBaseURL = settings.aiServices.compatibleBaseURL
+                settings.aiServices = services
+            }
             for mode in modes { try? FileManager.default.removeItem(at: fileURL(mode.id)) }
             modes = bundle.modes
             let ids = modes.map(\.id)

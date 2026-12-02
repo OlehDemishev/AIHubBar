@@ -28,6 +28,33 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
     }
 
     var text: String { summary.isEmpty ? tool : "\(tool): \(summary)" }
+
+    /// The hook's limit for `summary` (`PROMPT_LIMIT`).
+    static let summaryLimit = 200
+    /// Stands at the end of a summary the hook cut: «Разрешить» answers the whole command, so the person must see that
+    /// there is more of it than shown (the agent's own dialog has all of it).
+    static let cutMark = " […]"
+
+    /// A summary as it may be shown: no invisible or direction-changing characters (they could make a command read
+    /// as another one), and the cut marked.
+    static func shown(_ summary: String) -> String {
+        let visible = String(String.UnicodeScalarView(summary.unicodeScalars.filter {
+            $0.properties.generalCategory != .format && $0.properties.generalCategory != .control
+        }))
+        guard summary.unicodeScalars.count >= summaryLimit, !visible.hasSuffix(cutMark) else { return visible }
+        return visible + cutMark
+    }
+}
+
+extension ApprovalRequest {
+    /// Read from the hook's file: the summary comes from the agent.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(id: try c.decode(String.self, forKey: .id), sessionID: try c.decode(String.self, forKey: .sessionID),
+                  project: try c.decodeIfPresent(String.self, forKey: .project), tool: try c.decode(String.self, forKey: .tool),
+                  summary: Self.shown(try c.decode(String.self, forKey: .summary)), created: try c.decode(Double.self, forKey: .created),
+                  pid: try c.decodeIfPresent(Int32.self, forKey: .pid), agent: try c.decodeIfPresent(String.self, forKey: .agent))
+    }
 }
 
 /// The files shared with the hook. The hook only waits while AI Hub Bar keeps `alive` fresh (it is touched on every

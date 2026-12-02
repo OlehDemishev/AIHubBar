@@ -51,6 +51,11 @@ final class TelegramBotController {
     var offset: Int?
     var lastRead: Date?
     var bindingExpires: Date?
+    /// Wrong `/start <code>` messages since the code was made.
+    var bindingMisses = 0
+    static let bindingTries = 5
+    /// A gap in reading the shared bot, not yet used up by a read that brought updates.
+    var gapWaits = false
     var commandsSetFor: String?
     /// Screens opened from the bottom menu, oldest first; a new one replaces them so the chat keeps one or two.
     var menuScreens: [Int] = []
@@ -178,6 +183,7 @@ final class TelegramBotController {
         guard let botName else { return nil }
         let code = String(Int.random(in: 100_000...999_999))
         bindingCode = code
+        bindingMisses = 0
         bindingExpires = .now.addingTimeInterval(10 * 60)
         return URL(string: "https://t.me/\(botName.dropFirst())?start=\(code)")
     }

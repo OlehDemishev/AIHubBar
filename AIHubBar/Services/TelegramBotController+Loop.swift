@@ -86,15 +86,38 @@ extension TelegramBotController {
         }
         isReading = relay.answering
         let data = await relay.nextUpdates(timeout: 25)
-        let afterGap = lastRead.map { Date.now.timeIntervalSince($0) > BotUpdate.maxAge } ?? true
+        let updates = BotUpdate.parse(data).updates
+        // The relay keeps presses for a day. After a sleep the first return is often empty (the socket dropped), so the
+        // gap is remembered until something does arrive: what was pressed hours ago only navigates.
+        let afterGap = Self.sharedGap(since: lastRead, now: .now, waiting: &gapWaits, arrived: !updates.isEmpty)
         lastRead = .now
-        for update in BotUpdate.parse(data).updates {
+        for update in updates {
             await handle(update, afterGap: afterGap)
         }
         return 0
     }
 
+    static func takesOtherBotsAnswer(shared: Bool, waiting: Bool) -> Bool { !shared && waiting }
+
+    /// Whether this read comes after a gap. A gap seen on an empty read stays until the first read that brings updates.
+    static func sharedGap(since lastRead: Date?, now: Date, waiting: inout Bool, arrived: Bool) -> Bool {
+        if lastRead.map({ now.timeIntervalSince($0) > BotUpdate.maxAge }) ?? true { waiting = true }
+        let gap = waiting
+        if arrived { waiting = false }
+        return gap
+    }
+
     func handle(_ update: BotUpdate, afterGap: Bool) async {
+        // Six digits can be guessed by whoever knows the bot while «Привязать чат» waits: five wrong codes end it.
+        if case let .message(text, _) = update.kind, update.isPrivate, let code = bindingCode,
+           case let .start(sent?) = BotCommand(text: text), sent != code {
+            bindingMisses += 1
+            if bindingMisses >= Self.bindingTries {
+                cancelBinding()
+                AppLog.info("Telegram: binding ended after \(Self.bindingTries) wrong codes")
+            }
+            return
+        }
         if case let .message(text, _) = update.kind, update.isPrivate, let code = bindingCode,
            BotCommand(text: text) == .start(code: code), !update.isStale(now: .now) {
             settings.telegramChatID = update.chatID
@@ -308,6 +331,10 @@ extension TelegramBotController {
             return
         case let .answer(requestID, allow):
             guard handlesRequests else {
+                // The other bot's press, read by this one (one token for both). Never over the shared bot — its relay
+                // could switch the requests off here and then press «Разрешить» past «Ответы через общий бот» — and
+                // only for a request that still waits.
+                guard Self.takesOtherBotsAnswer(shared: usesSharedBot, waiting: sessions.approvals.values.contains { $0.id == requestID }) else { return }
                 approvals.answerFromBot(requestID: requestID, allow: allow, messageID: messageID)
                 return
             }
