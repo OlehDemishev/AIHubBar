@@ -112,6 +112,10 @@ pub trait HubHandler: Send {
     fn patch(&self) -> Option<Out> {
         None
     }
+    /// What happened since the last look that a phone away from the computer should hear about (README «Push»).
+    fn pushes(&self) -> Vec<PushBody> {
+        Vec::new()
+    }
 }
 
 /// Until the app's data is wired in: this computer alone, nothing to act on.
@@ -647,6 +651,11 @@ impl Hub {
     }
 
     // Sending
+
+    /// Whether pushes can go anywhere: a relay is set.
+    pub fn has_relay(&self) -> bool {
+        self.relay.is_some()
+    }
 
     /// Whether any phone is connected now (patches are worth making).
     pub fn has_connections(&self) -> bool {
