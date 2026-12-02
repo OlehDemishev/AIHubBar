@@ -19169,6 +19169,82 @@
         }
       }
     },
+    "Агент запускает задачу на «%@» через %lld с": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent starts a task on “%@” in %lld s"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент запускає завдання на «%@» через %lld с"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent startet in %lld s eine Aufgabe auf „%@“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent lance une tâche sur « %@ » dans %lld s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente inicia una tarea en «%@» en %lld s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agente avvia un’attività su «%@» tra %lld s"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O agente inicia uma tarefa em “%@” em %lld s"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent uruchomi zadanie na „%@” za %lld s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが %lld 秒後に「%@」でタスクを開始します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 %lld초 후 ‘%@’에서 작업을 시작합니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيبدأ الوكيل مهمة على «%@» خلال %lld ث"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen memulai tugas di “%@” dalam %lld dtk"
+          }
+        }
+      }
+    },
     "Агент и лимиты": {
       "localizations": {
         "ar": {
@@ -19393,6 +19469,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Агент може запустити цей файл на вашому комп’ютері з вашими правами. Прочитайте його, перш ніж довіряти скілу."
+          }
+        }
+      }
+    },
+    "Агент просит запустить задачу на «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent asks to start a task on “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент просить запустити завдання на «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent möchte eine Aufgabe auf „%@“ starten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent demande à lancer une tâche sur « %@ »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente pide iniciar una tarea en «%@»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agente chiede di avviare un’attività su «%@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O agente pede para iniciar uma tarefa em “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent prosi o uruchomienie zadania na „%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが「%@」でのタスク開始を求めています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 ‘%@’에서 작업을 시작하려고 합니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوكيل يطلب بدء مهمة على «%@»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen meminta memulai tugas di “%@”"
           }
         }
       }
@@ -20838,6 +20990,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без наведення картка відкривається кліком по виїмці. У спокої острів пропускає кліки до рядка меню."
+          }
+        }
+      }
+    },
+    "Без подтверждения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No confirmation"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без підтвердження"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bestätigung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans confirmation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin confirmación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza conferma"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem confirmação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez potwierdzenia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인 없음"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا تأكيد"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanpa konfirmasi"
           }
         }
       }
@@ -68007,6 +68235,82 @@
         }
       }
     },
+    "Когда агент сам запускает задачу на другом компьютере (run_task), AI Hub Bar показывает её вам: 15 секунд на «Отменить», вопрос «Запустить?» или ничего.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When an agent starts a task on another computer by itself (run_task), AI Hub Bar shows it to you: 15 seconds to cancel, a question before starting, or nothing."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли агент сам запускає завдання на іншому комп’ютері (run_task), AI Hub Bar показує його вам: 15 секунд на «Скасувати», запитання «Запустити?» або нічого."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startet ein Agent selbst eine Aufgabe auf einem anderen Computer (run_task), zeigt AI Hub Bar sie Ihnen: 15 Sekunden zum Abbrechen, eine Rückfrage vor dem Start oder nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un agent lance lui-même une tâche sur un autre ordinateur (run_task), AI Hub Bar vous la montre : 15 secondes pour annuler, une question avant le lancement, ou rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un agente inicia por su cuenta una tarea en otro ordenador (run_task), AI Hub Bar te la muestra: 15 segundos para cancelar, una pregunta antes de iniciar o nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un agente avvia da solo un’attività su un altro computer (run_task), AI Hub Bar te la mostra: 15 secondi per annullare, una domanda prima dell’avvio oppure niente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um agente inicia sozinho uma tarefa em outro computador (run_task), o AI Hub Bar mostra a tarefa a você: 15 segundos para cancelar, uma pergunta antes de iniciar ou nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy agent sam uruchamia zadanie na innym komputerze (run_task), AI Hub Bar pokazuje je: 15 sekund na anulowanie, pytanie przed uruchomieniem albo nic."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが自分で別のコンピュータのタスクを開始するとき (run_task)、AI Hub Bar がそれを表示します：15 秒間のキャンセル、開始前の確認、または何もしない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 스스로 다른 컴퓨터에서 작업을 시작할 때(run_task) AI Hub Bar가 이를 보여 줍니다: 15초 동안 취소, 시작 전 확인, 또는 아무것도 하지 않음."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يبدأ وكيل مهمة على حاسوب آخر من تلقاء نفسه (run_task)، يعرضها AI Hub Bar عليك: 15 ثانية للإلغاء، أو سؤال قبل البدء، أو لا شيء."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat agen sendiri memulai tugas di komputer lain (run_task), AI Hub Bar menampilkannya kepada Anda: 15 detik untuk membatalkan, pertanyaan sebelum mulai, atau tidak sama sekali."
+          }
+        }
+      }
+    },
     "Когда вход в Терминале закончится, мастер продолжит сам.": {
       "localizations": {
         "ar": {
@@ -111020,6 +111324,82 @@
         }
       }
     },
+    "Отменить задачу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel Task"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати завдання"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe abbrechen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la tâche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar tarea"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla attività"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar tarefa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj zadanie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクをキャンセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 취소"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء المهمة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batalkan tugas"
+          }
+        }
+      }
+    },
     "Отменить пакет": {
       "localizations": {
         "ar": {
@@ -136439,6 +136819,82 @@
         }
       }
     },
+    "Пусть идёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let It Run"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нехай іде"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufen lassen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser faire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar que siga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia andare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar seguir"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niech działa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのまま実行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그대로 실행"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دعها تعمل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biarkan jalan"
+          }
+        }
+      }
+    },
     "Путь к claude": {
       "localizations": {
         "ar": {
@@ -160255,6 +160711,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ставити фонові завдання на паузу"
+          }
+        }
+      }
+    },
+    "Старт через 15 секунд, можно отменить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts in 15 seconds, can be cancelled"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт через 15 секунд, можна скасувати"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start in 15 Sekunden, abbrechbar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarre dans 15 secondes, annulable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza en 15 segundos, se puede cancelar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parte tra 15 secondi, annullabile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa em 15 segundos, pode ser cancelada"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start za 15 sekund, można anulować"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 秒後に開始、キャンセル可能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15초 후 시작, 취소 가능"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدأ بعد 15 ثانية ويمكن إلغاؤها"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai dalam 15 detik, bisa dibatalkan"
           }
         }
       }
@@ -216475,6 +217007,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "أُرسلت المهمة إلى «%@»، المشروع %@. ستصل النتيجة عند انتهائها."
+          }
+        }
+      }
+    },
+    "Задачи от агентов (MCP)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks from agents (MCP)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання від агентів (MCP)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgaben von Agenten (MCP)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches lancées par des agents (MCP)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas de agentes (MCP)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività dagli agenti (MCP)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarefas de agentes (MCP)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania od agentów (MCP)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントからのタスク (MCP)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트의 작업(MCP)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهام من الوكلاء (MCP)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas dari agen (MCP)"
           }
         }
       }

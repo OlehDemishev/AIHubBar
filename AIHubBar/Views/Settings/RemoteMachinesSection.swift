@@ -61,6 +61,14 @@ struct RemoteMachinesSection: View {
                 .sheet(item: $wizard) { target in
                     RemoteSetupSheet(model: RemoteSetupModel(settings: settings, remote: remote, editing: target.editing))
                 }
+            if !settings.remoteMachines.isEmpty {
+                Picker("Задачи от агентов (MCP)", selection: $settings.agentTaskCheck) {
+                    ForEach(AgentTaskCheck.allCases) { check in
+                        Text(check.title).tag(check)
+                    }
+                }
+                .help(String(localized: "Когда агент сам запускает задачу на другом компьютере (run_task), AI Hub Bar показывает её вам: 15 секунд на «Отменить», вопрос «Запустить?» или ничего."))
+            }
         } header: {
             HStack(spacing: 6) {
                 Text("Сессии на других компьютерах")
