@@ -106914,7 +106914,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Das Telefon findet diesen Computer im selben Netzwerk oder über das Relay."
+            "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Das Telefon findet diesen Computer im selben Netzwerk oder über das Relay."
           }
         },
         "en": {
@@ -140551,7 +140551,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon diesen Computer nicht. Kopple das Telefon erneut."
+            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon diesen Computer nicht. Koppeln Sie das Telefon erneut."
           }
         },
         "en": {
@@ -140703,7 +140703,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Relay antwortet nicht. Versuche es erneut oder kopple das Telefon im selben Netzwerk wie diesen Computer."
+            "value": "Das Relay antwortet nicht. Versuchen Sie es erneut oder koppeln Sie das Telefon im selben Netzwerk wie diesen Computer."
           }
         },
         "en": {
