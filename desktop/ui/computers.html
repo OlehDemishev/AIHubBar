@@ -203,6 +203,7 @@
     }
     const cancelButton = () => button(t("Отмена"), closePairing, "");
     const again = (text) => [element("p", "pairing-text", text), buttons(button(t("Новый код"), () => invoke("phones_pair"), "primary"), "spacer", cancelButton())];
+    let usesRelay = false;
     function pairingStep(step) {
       switch (step.kind) {
         case "idle":
@@ -216,7 +217,9 @@
           const copy = button(t("Скопировать код"), () => navigator.clipboard.writeText(step.url), "");
           return [
             code,
-            element("p", "pairing-text", t("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и этот компьютер должны быть в одной сети.")),
+            element("p", "pairing-text", usesRelay
+              ? t("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт этот компьютер в той же сети или через ретранслятор.")
+              : t("Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и этот компьютер должны быть в одной сети.")),
             element("p", "secondary pairing-text", t("Код действует до %@.", time(step.expires))),
             element("p", "secondary pairing-text", t("Если Windows спросит, можно ли AI Hub Bar принимать подключения в частных сетях, нажмите «Разрешить»: иначе телефон не подключится.")),
             buttons(copy, "spacer", cancelButton()),
@@ -253,6 +256,7 @@
       icon.setAttribute("aria-hidden", "true");
       const text = element("div", "phone-text");
       text.append(element("strong", "", phone.name), element("div", "secondary", t("Привязан %@", dateTime(phone.paired))));
+      if (phone.note) text.append(element("div", "error phone-note", phone.note));
       const unpair = button(t("Отвязать…"), () => {
         if (!unpair.dataset.asked) {
           unpair.dataset.asked = "1";
@@ -267,6 +271,7 @@
     }
     async function showPhones() {
       const view = await invoke("phones_view");
+      usesRelay = view.relay;
       document.getElementById("pair-phone").hidden = !view.on;
       document.getElementById("phones").hidden = !view.on || view.phones.length === 0;
       document.getElementById("phone-rows").replaceChildren(...view.phones.map(phoneRow));

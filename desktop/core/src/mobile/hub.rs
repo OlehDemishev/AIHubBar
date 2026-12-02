@@ -2,8 +2,10 @@
 //! Mac's `MobileHub.swift`): pairing requests and the press, frames opened through each pairing's window, `hello`,
 //! `sync`, commands checked for time, rate and shape before the handler sees them, `unpair`.
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use super::encoding::{parse_json, Out};
 use super::frame::ReplayWindow;
@@ -12,15 +14,41 @@ use super::messages::{
     PairAcceptBody, RejectReason,
 };
 use super::pairing::{hub_session_keys, KeyPair, OpenCode, PairRequest, Platform};
+use super::push::{push_collapse, push_message, seal_push, PushBody};
+use super::relay::{RelayRegistration, RelayRoute, RelayTarget};
 use super::store::{PairingRecord, PairingSession, PairingStore, Phone};
 use super::{sodium, Failure, Refusal};
 
-/// One connection the hub talks over: a LAN WebSocket now, the relay's later. Text messages only.
+/// One connection the hub talks over: a LAN WebSocket or a pairing's socket on the relay. Text messages only.
 pub trait Connection: Send + Sync {
     /// Tells this connection apart from the others while it is open.
     fn id(&self) -> u64;
     fn send(&self, text: String);
     fn close(&self, code: u16, reason: &str);
+    /// A pairing's socket on the relay, not one on the LAN.
+    fn is_relay(&self) -> bool {
+        false
+    }
+}
+
+/// An id for a connection that isn't a LAN socket (those count from 1): the relay's lines and the mailbox.
+pub fn next_connection_id() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(1 << 40);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
+/// A pairing request that came through the relay's mailbox (README «Pairing through the relay»): there is no socket to
+/// answer on. `pair.accept` goes on the pairing's relay socket after the press; a refusal goes nowhere.
+struct Mailbox(u64);
+
+impl Connection for Mailbox {
+    fn id(&self) -> u64 {
+        self.0
+    }
+
+    fn send(&self, _text: String) {}
+
+    fn close(&self, _code: u16, _reason: &str) {}
 }
 
 /// Close codes from the hub (README «Same network»).
@@ -67,6 +95,8 @@ pub enum HubEvent {
     /// A second request for one code: «Кто-то ещё пытается привязаться — сделайте новый код».
     Conflict,
     Paired(PairingRecord),
+    /// After the press, the pairing could not be made: through the relay only, and the relay refused or was away.
+    Failed(RelayRegistration),
     Unpaired(String),
     /// Pairings dropped because their file could not be trusted.
     Lost(Vec<String>),
@@ -134,6 +164,50 @@ type Events = Box<dyn Fn(HubEvent) + Send>;
 struct Waiting {
     request: PairRequest,
     connection: Arc<dyn Connection>,
+    mailbox: bool,
+}
+
+/// «Привязать» pressed and the pairing written: what is left is the relay (asked without the hub locked) and
+/// `pair.accept`.
+pub struct PendingAccept {
+    record: PairingRecord,
+    request: PairRequest,
+    connection: Arc<dyn Connection>,
+    via_mailbox: bool,
+    relay: Option<(Arc<dyn RelayRoute>, RelayTarget)>,
+}
+
+/// How long «Привязать» on the LAN waits for the relay before `pair.accept` (README «Relay»: an unreachable relay
+/// doesn't hold the LAN up; the registration goes on in the background).
+pub const RELAY_WAIT: Duration = Duration::from_secs(3);
+
+/// The person's answer to the waiting request: «Привязать» or not. After «Привязать» the pairing is registered on the
+/// relay before `pair.accept` goes out on any route (README «Relay»): on the LAN the hub answers even when the relay
+/// is away; a request from the mailbox needs the relay. The hub is not locked while the relay is asked.
+pub fn decide(hub: &Arc<Mutex<Hub>>, accept: bool, relay_wait: Duration) {
+    let Some(pending) = hub.lock().unwrap().decide_begin(accept) else { return };
+    let (registered, line) = match &pending.relay {
+        Some((relay, target)) if pending.via_mailbox => {
+            // The relay is the only route, so its answer is waited for.
+            let registered = relay.register(target);
+            let line = if registered == RelayRegistration::Registered { relay.connect(target) } else { None };
+            (registered, line)
+        }
+        Some((relay, target)) => {
+            let (sender, receiver) = std::sync::mpsc::channel();
+            let (asked, about) = (relay.clone(), target.clone());
+            std::thread::spawn(move || {
+                let _ = sender.send(asked.register(&about));
+            });
+            let registered = receiver.recv_timeout(relay_wait).unwrap_or(RelayRegistration::Unreachable);
+            if !matches!(registered, RelayRegistration::Taken | RelayRegistration::Full) {
+                relay.open(target);
+            }
+            (registered, None)
+        }
+        None => (RelayRegistration::Unreachable, None),
+    };
+    hub.lock().unwrap().decide_finish(pending, registered, line);
 }
 
 struct Bound {
@@ -154,6 +228,7 @@ pub struct Hub {
     code: Option<OpenCode>,
     pending: Option<Waiting>,
     command_times: HashMap<String, Vec<i64>>,
+    relay: Option<Arc<dyn RelayRoute>>,
 }
 
 impl Hub {
@@ -170,7 +245,7 @@ impl Hub {
             eprintln!("Mobile: {} pairing(s) dropped, their files could not be trusted", loaded.lost.len());
             events(HubEvent::Lost(loaded.lost));
         }
-        Hub { identity, store, handler, info, now, events, sessions, bound: HashMap::new(), code: None, pending: None, command_times: HashMap::new() }
+        Hub { identity, store, handler, info, now, events, sessions, bound: HashMap::new(), code: None, pending: None, command_times: HashMap::new(), relay: None }
     }
 
     /// The real clock.
@@ -193,6 +268,32 @@ impl Hub {
         self.info = info;
     }
 
+    /// The relay to use from now on (None: the LAN only); every kept pairing gets its socket there.
+    pub fn attach_relay(&mut self, relay: Option<Arc<dyn RelayRoute>>) {
+        self.relay = relay;
+        let Some(relay) = &self.relay else { return };
+        for target in self.sessions.values().filter_map(|s| RelayTarget::of(s.record())) {
+            relay.open(&target);
+        }
+    }
+
+    /// The relay took a new device id for this computer (its id was taken there): every new code carries it.
+    pub fn set_device(&mut self, device: &str) {
+        self.identity.device = device.to_owned();
+    }
+
+    /// The open code's rendezvous mailbox, read while the code is open — also while a request waits for the press, so
+    /// a second one there is a `conflict` as on the LAN.
+    pub fn open_rendezvous(&self) -> Option<String> {
+        self.code.as_ref().filter(|code| !code.dead() && code.expires >= (self.now)()).map(OpenCode::rendezvous)
+    }
+
+    /// A pairing request read from the relay's mailbox.
+    pub fn mailbox_request(&mut self, sealed: &str) {
+        let mailbox: Arc<dyn Connection> = Arc::new(Mailbox(next_connection_id()));
+        self.pair_request(sealed, &mailbox, true);
+    }
+
     // Pairing
 
     /// A new code (any earlier one and its waiting request are dropped); returns what the QR code says.
@@ -208,15 +309,25 @@ impl Hub {
         self.code = None;
     }
 
-    /// The person's answer to the waiting request: «Привязать» or not.
+    /// The person's answer, where there is no relay to wait for (the LAN only; the tests). With a relay `decide`
+    /// above is the one to call: this one doesn't wait for it.
     pub fn decide(&mut self, accept: bool) {
-        let (Some(waiting), Some(open)) = (self.pending.take(), self.code.clone()) else { return };
+        let Some(pending) = self.decide_begin(accept) else { return };
+        if let (Some((relay, target)), false) = (&pending.relay, pending.via_mailbox) {
+            relay.open(target);
+        }
+        self.decide_finish(pending, RelayRegistration::Unreachable, None);
+    }
+
+    /// The press: a refusal is answered at once; «Привязать» writes the pairing and returns what is left to do.
+    pub fn decide_begin(&mut self, accept: bool) -> Option<PendingAccept> {
+        let (Some(waiting), Some(open)) = (self.pending.take(), self.code.clone()) else { return None };
         (self.events)(HubEvent::Pending(None));
         if !accept {
             self.reject(&waiting.request, RejectReason::Declined, &open.secret, &*waiting.connection);
-            return;
+            return None;
         }
-        let Ok(keys) = open.session_keys(&waiting.request) else { return };
+        let keys = open.session_keys(&waiting.request).ok()?;
         let request = &waiting.request;
         let record = PairingRecord {
             pairing: keys.pairing.clone(),
@@ -239,19 +350,44 @@ impl Hub {
         if let Err(error) = self.store.save(&record) {
             eprintln!("Mobile: the pairing with {} could not be written: {error}", request.name);
             self.reject(request, RejectReason::Busy, &open.secret, &*waiting.connection);
-            return;
+            return None;
         }
-        let Some(session) = PairingSession::new(record.clone(), Some(self.store.clone())) else { return };
+        let session = PairingSession::new(record.clone(), Some(self.store.clone()))?;
         self.sessions.insert(record.pairing.clone(), session);
         self.code = None;
-        self.bound.insert(waiting.connection.id(), Bound { connection: waiting.connection.clone(), pairing: record.pairing.clone() });
+        let relay = self.relay.clone().zip(RelayTarget::of(&record));
+        Some(PendingAccept { record, request: waiting.request, connection: waiting.connection, via_mailbox: waiting.mailbox, relay })
+    }
+
+    /// `pair.accept` on the route the request came by — for the mailbox, on the pairing's relay socket (`line`); a
+    /// mailbox pairing the relay did not take is dropped.
+    pub fn decide_finish(&mut self, pending: PendingAccept, registered: RelayRegistration, line: Option<Arc<dyn Connection>>) {
+        let PendingAccept { record, request, connection, via_mailbox, .. } = pending;
+        let line = if via_mailbox {
+            match line.filter(|_| registered == RelayRegistration::Registered) {
+                Some(line) => line,
+                None => {
+                    eprintln!("Mobile: pairing with {} through the relay failed: {registered:?}", request.name);
+                    self.forget(&record.pairing, false);
+                    (self.events)(HubEvent::Failed(if registered == RelayRegistration::Registered { RelayRegistration::Unreachable } else { registered }));
+                    return;
+                }
+            }
+        } else {
+            connection
+        };
+        // Unpaired while the relay answered.
+        if !self.sessions.contains_key(&record.pairing) {
+            return;
+        }
+        self.bound.insert(line.id(), Bound { connection: line.clone(), pairing: record.pairing.clone() });
         let accept = pair_accept(
             &PairAcceptBody { hub: &self.identity.device, hub_name: &self.info.name, computer: &self.identity.computer, relay: &self.info.relay, request: &request.hash },
             None,
             (self.now)(),
         );
-        self.send_bytes(&accept, &record.pairing, Some(vec![waiting.connection.clone()]));
-        eprintln!("Mobile: paired with {}", request.name);
+        self.send_bytes(&accept, &record.pairing, Some(vec![line]));
+        eprintln!("Mobile: paired with {}{}", request.name, if via_mailbox { " through the relay" } else { "" });
         (self.events)(HubEvent::Paired(record));
     }
 
@@ -262,7 +398,7 @@ impl Hub {
         }
     }
 
-    fn pair_request(&mut self, sealed: &str, connection: &Arc<dyn Connection>) {
+    fn pair_request(&mut self, sealed: &str, connection: &Arc<dyn Connection>, mailbox: bool) {
         let now = (self.now)();
         let Some(mut open) = self.code.clone() else {
             connection.close(close::PAIRING_REFUSED, "no open code");
@@ -292,7 +428,7 @@ impl Hub {
         };
         let is_new = self.pending.as_ref().map(|w| &w.request) != Some(&request);
         let digits = open.sas(&request);
-        self.pending = Some(Waiting { request: request.clone(), connection: connection.clone() });
+        self.pending = Some(Waiting { request: request.clone(), connection: connection.clone(), mailbox });
         if is_new {
             (self.events)(HubEvent::Pending(Some(PendingPairing { name: request.name, platform: request.platform, model: request.model, digits })));
         }
@@ -325,21 +461,34 @@ impl Hub {
     pub fn unpair(&mut self, pairing: &str) {
         let bytes = message(MessageType::Unpair.as_str(), Out::object(vec![]), None, None, (self.now)());
         self.send_bytes(&bytes, pairing, None);
-        self.forget(pairing);
+        self.forget(pairing, true);
     }
 
-    fn forget(&mut self, pairing: &str) {
+    /// Everything of a pairing goes: here, and on the relay (which closes the phone's socket there with 4000).
+    /// `announce` false: a pairing that was never finished, dropped without an event.
+    fn forget(&mut self, pairing: &str, announce: bool) {
+        let target = self.sessions.get(pairing).and_then(|s| RelayTarget::of(s.record()));
         let ids: Vec<u64> = self.bound.iter().filter(|(_, b)| b.pairing == pairing).map(|(id, _)| *id).collect();
         for id in ids {
             if let Some(bound) = self.bound.remove(&id) {
-                bound.connection.close(close::UNPAIRED, "unpaired");
+                // The relay's line is closed by the relay client, after a sealed `unpair` on it has left.
+                if !bound.connection.is_relay() {
+                    bound.connection.close(close::UNPAIRED, "unpaired");
+                }
             }
         }
         self.sessions.remove(pairing);
         self.command_times.remove(pairing);
         self.store.remove(pairing);
-        eprintln!("Mobile: unpaired {}", &pairing[..pairing.len().min(8)]);
-        (self.events)(HubEvent::Unpaired(pairing.to_owned()));
+        if let (Some(relay), Some(target)) = (&self.relay, target) {
+            relay.disconnect(&target.relay);
+        }
+        if announce {
+            eprintln!("Mobile: unpaired {}", &pairing[..pairing.len().min(8)]);
+            (self.events)(HubEvent::Unpaired(pairing.to_owned()));
+        } else {
+            eprintln!("Mobile: pairing {} dropped", &pairing[..pairing.len().min(8)]);
+        }
     }
 
     // Connections
@@ -361,7 +510,7 @@ impl Hub {
         let key = connection.id();
         if !self.bound.contains_key(&key) && object.get("p").is_none() && object.get("rv").and_then(|v| v.as_str()).is_some() {
             if let Some(sealed) = object.get("sealed").and_then(|v| v.as_str()) {
-                self.pair_request(sealed, connection);
+                self.pair_request(sealed, connection, false);
                 return;
             }
         }
@@ -414,7 +563,7 @@ impl Hub {
             HubCommand::Hello(_) => Some((MessageType::Hello, self.hello_body())),
             HubCommand::Sync { .. } => self.sessions.get(pairing).map(|s| (MessageType::State, self.handler.state(s.record()))),
             HubCommand::Unpair => {
-                self.forget(pairing);
+                self.forget(pairing, true);
                 return;
             }
             // Kept with the pairing here, since the hub is the one that pushes.
@@ -466,6 +615,35 @@ impl Hub {
     fn reply_error(&mut self, code: &str, message: &Message, pairing: &str, connection: &Arc<dyn Connection>) {
         let bytes = super::messages::message(MessageType::Reply.as_str(), error_body(code), None, Some(&message.id), (self.now)());
         self.send_bytes(&bytes, pairing, Some(vec![connection.clone()]));
+    }
+
+    // Pushes
+
+    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing,
+    /// unless that phone's `push.prefs` switched the kind off or it is in its quiet hours.
+    pub fn push(&mut self, body: &PushBody) {
+        let Some(relay) = self.relay.clone() else { return };
+        let now = (self.now)();
+        let hour = {
+            use chrono::{TimeZone, Timelike};
+            chrono::Local.timestamp_opt(now, 0).single().map_or(12, |at| i64::from(at.hour()))
+        };
+        let on_lan: HashSet<&str> = self.bound.values().filter(|b| !b.connection.is_relay()).map(|b| b.pairing.as_str()).collect();
+        let mut away: Vec<&PairingSession> = self
+            .sessions
+            .values()
+            .filter(|s| !on_lan.contains(s.record().pairing.as_str()))
+            .filter(|s| s.record().push.as_ref().is_none_or(|prefs| prefs.allows(body.kind.as_str(), hour)))
+            .collect();
+        away.sort_by(|a, b| a.record().pairing.cmp(&b.record().pairing));
+        for session in away {
+            let Some(target) = RelayTarget::of(session.record()) else { continue };
+            if relay.is_phone_online(&target.relay) {
+                continue;
+            }
+            let Some(sealed) = push_message(body, None, now).and_then(|message| seal_push(&session.keys, &message, None).ok()) else { continue };
+            relay.push(&target.relay, body.kind, push_collapse(&session.keys, body.kind, body.subject()), sealed);
+        }
     }
 
     // Sending

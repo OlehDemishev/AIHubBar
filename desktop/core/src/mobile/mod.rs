@@ -1,8 +1,8 @@
 //! The hub's side of the AI Hub Bar mobile protocol, version 1, for Windows and Linux (docs/specs/SPEC-1.0.md «The
 //! computers»: the same side as the Mac's `AIHubBar/Mobile/`, in Rust). The wire is defined in the private repository
 //! AIHubBar-mobile; `AIHubBarTests/Fixtures/mobile-protocol-v1.json` is its test vectors, shared with the Mac's tests,
-//! and `tests` runs every case. `hub` is the hub's logic and `lan` its server on the local network; «Привязать телефон» wires them into the
-//! app next.
+//! and `tests` runs every case. `hub` is the hub's logic, `lan` its server on the local network, `relay` its side of the relay for
+//! every other network and `push` what it seals for a phone that is away.
 
 pub mod encoding;
 pub mod frame;
@@ -11,6 +11,8 @@ pub mod identity;
 pub mod lan;
 pub mod messages;
 pub mod pairing;
+pub mod push;
+pub mod relay;
 pub mod sodium;
 pub mod state;
 pub mod store;

@@ -1342,8 +1342,10 @@
     // removing in two clicks; under them the connection's state, «Подключиться снова», «Установить» and what it did.
     document.getElementById("remote-beta").textContent = t("бета").toUpperCase();
     document.getElementById("remote-window").onclick = () => invoke("open_computers");
+    // «Привязать телефон» lives in that window too, so it opens without another computer once the phones show.
+    const phonesOn = (await invoke("phones_view")).on;
     function showRemote(list) {
-      document.getElementById("remote-window").hidden = list.length === 0;
+      document.getElementById("remote-window").hidden = list.length === 0 && !phonesOn;
       document.getElementById("remote-rows").replaceChildren(...list.map((machine) => {
         const box = Object.assign(document.createElement("div"), { className: "remote-machine" });
         const row = Object.assign(document.createElement("div"), { className: "row" });

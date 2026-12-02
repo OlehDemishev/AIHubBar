@@ -40,6 +40,10 @@ pub fn save_credential(name: &str, value: &str) -> io::Result<()> {
     imp::save(name, value)
 }
 
+pub fn delete_credential(name: &str) -> io::Result<()> {
+    imp::delete(name)
+}
+
 #[cfg(windows)]
 mod imp {
     use std::io;

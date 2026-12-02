@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The panel and AI Hub Bar's windows (settings, calendar, assistant, quick prompt): AI Hub Bar's own commands only",
-  "windows": ["panel", "settings", "calendar", "assistant", "quick-prompt", "history", "claude-config", "skills", "economics"],
+  "description": "The panel and AI Hub Bar's windows (settings, calendar, assistant, quick prompt and the rest; a window not listed here hears no events): AI Hub Bar's own commands only",
+  "windows": ["panel", "settings", "calendar", "assistant", "quick-prompt", "history", "claude-config", "skills", "economics", "computers", "pair-compare", "versions", "help"],
   "permissions": ["core:default"]
 }

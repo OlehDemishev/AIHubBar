@@ -573,3 +573,25 @@ fn this_computer_has_an_id() {
     assert!(id.len() >= 8, "{id}");
     assert_eq!(super::store::machine_id(), Some(id));
 }
+
+/// The two pushes of the vectors, sealed byte for byte; the label is a push's own, never a frame's.
+#[test]
+fn pushes_byte_for_byte() {
+    use super::push::{push_additional_data, seal_push, PUSH_MAX_MESSAGE_BYTES};
+    let v = vectors();
+    let keys = hub_keys(&v);
+    for case in cases(&v, &["push", "pushes"], 2) {
+        let plaintext = s(&case["plaintext"]).as_bytes();
+        assert!(plaintext.len() <= PUSH_MAX_MESSAGE_BYTES);
+        assert_eq!(hex(&push_additional_data(&keys.pairing)), s(&case["ad_hex"]));
+        let sealed = seal_push(&keys, plaintext, Some(&b64(&case["nonce"]))).unwrap();
+        assert_eq!((sealed.p.as_str(), sealed.n.as_str(), sealed.c.as_str()), (s(at(case, &["sealed", "p"])), s(at(case, &["sealed", "n"])), s(at(case, &["sealed", "c"]))));
+        assert_eq!(b64(at(case, &["sealed", "c"])).len(), int(&case["padded_bytes"]) as usize + sodium::TAG_BYTES);
+        // The phone opens it with its receiving key and the same label.
+        let padded = sodium::aead_decrypt(&b64(at(case, &["sealed", "c"])), &push_additional_data(&sealed.p), &b64(&case["nonce"]), &phone_keys(&v).rx).unwrap();
+        assert_eq!(sodium::unpad(&padded, padded.len()).unwrap(), plaintext);
+        assert!(matches!(parse_message(plaintext), Ok(Envelope::Known(Message { t: MessageType::Push, .. }))));
+    }
+    // A push's sealed part never opens as a frame's, nor with the sending key of the other side.
+    assert_eq!(seal_push(&phone_keys(&v), b"{}", None), Err(Refusal::Direction));
+}

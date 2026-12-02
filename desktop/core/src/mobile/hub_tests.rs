@@ -609,3 +609,6 @@ fn push_kinds_and_quiet_hours() {
     let day = PushPrefs { events: Default::default(), quiet: Some(super::messages::Quiet { from: 9, to: 18 }) };
     assert!(!day.allows("limit", 9) && !day.allows("limit", 17) && day.allows("limit", 18) && day.allows("limit", 8));
 }
+
+#[path = "relay_tests.rs"]
+mod relay_tests;

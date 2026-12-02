@@ -34,6 +34,9 @@ getrandom = "0.2"
 base64 = "0.21"
 # The hub's WebSocket server on the local network (`mobile::lan`): plain `ws://`, every frame is sealed end to end.
 tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake"] }
+# The relay's WebSocket (`mobile::relay`) inside TLS: the crates `ureq` already builds, with the same roots.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
 # «Привязать телефон»: the QR code as SVG.
 qrcode = { version = "=0.14.1", default-features = false, features = ["svg"] }
 

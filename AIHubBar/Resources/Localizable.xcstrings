@@ -80034,6 +80034,82 @@
         }
       }
     },
+    "На ретрансляторе слишком много телефонов этого компьютера. Отвяжите лишние и попробуйте снова.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لدى هذا الحاسوب هواتف كثيرة جدًا على المُرحِّل. ألغِ إقران ما لا تحتاجه وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer hat zu viele Telefone auf dem Relay. Entkopple nicht benötigte und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer has too many phones on the relay. Unpair the ones you don’t need and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador tiene demasiados teléfonos en el relé. Desvincula los que no necesites e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur a trop de téléphones sur le relais. Dissociez ceux dont vous n’avez pas besoin et réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini memiliki terlalu banyak ponsel di relay. Lepaskan yang tidak diperlukan dan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer ha troppi telefoni sul relay. Disabbina quelli che non ti servono e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータのリレー上の電話が多すぎます。不要な電話のペアリングを解除して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터의 릴레이에 휴대폰이 너무 많습니다. 필요 없는 휴대폰의 연결을 해제하고 다시 시도하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komputer ma zbyt wiele telefonów na przekaźniku. Rozparuj niepotrzebne i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador tem celulares demais no relay. Desvincule os que não precisa e tente de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На ретрансляторі забагато телефонів цього комп’ютера. Від’єднайте зайві й спробуйте знову."
+          }
+        }
+      }
+    },
     "На странице «Что показывать» оставьте только нужное — остальное выключится вместе с фоновой работой.": {
       "localizations": {
         "ar": {
@@ -106823,6 +106899,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон знайде Mac у тій самій мережі або через ретранслятор."
+          }
+        }
+      }
+    },
+    "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт этот компьютер в той же сети или через ретранслятор.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح AI Hub Bar على الهاتف: «الحواسيب» ← «إقران حاسوب»، ثم وجّه الكاميرا نحو الرمز. سيجد الهاتف هذا الحاسوب على الشبكة نفسها أو عبر المُرحِّل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Das Telefon findet diesen Computer im selben Netzwerk oder über das Relay."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open AI Hub Bar on the phone: “Computers” → “Pair a Computer”, and point the camera at the code. The phone finds this computer on the same network or through the relay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre AI Hub Bar en el teléfono: «Ordenadores» → «Vincular un ordenador» y apunta la cámara al código. El teléfono encuentra este ordenador en la misma red o a través del relé."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez AI Hub Bar sur le téléphone : « Ordinateurs » → « Associer un ordinateur », puis visez le code avec l’appareil photo. Le téléphone trouve cet ordinateur sur le même réseau ou via le relais."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka AI Hub Bar di ponsel: “Komputer” → “Pasangkan Komputer”, lalu arahkan kamera ke kode. Ponsel menemukan komputer ini di jaringan yang sama atau melalui relay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri AI Hub Bar sul telefono: «Computer» → «Abbina un computer» e inquadra il codice con la fotocamera. Il telefono trova questo computer sulla stessa rete o tramite il relay."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電話で AI Hub Bar を開き、「コンピュータ」→「コンピュータをペアリング」でカメラをコードに向けてください。電話は同じネットワーク上またはリレー経由でこのコンピュータを見つけます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 AI Hub Bar를 열고 “컴퓨터” → “컴퓨터 연결”에서 카메라를 코드에 맞추세요. 휴대폰은 같은 네트워크에서 또는 릴레이를 통해 이 컴퓨터를 찾습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz AI Hub Bar na telefonie: „Komputery” → „Sparuj komputer” i skieruj aparat na kod. Telefon znajdzie ten komputer w tej samej sieci lub przez przekaźnik."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o AI Hub Bar no celular: “Computadores” → “Vincular um computador” e aponte a câmera para o código. O celular encontra este computador na mesma rede ou pelo relay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон знайде цей комп’ютер у тій самій мережі або через ретранслятор."
           }
         }
       }
@@ -140388,6 +140540,82 @@
         }
       }
     },
+    "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до этого компьютера. Привяжите телефон заново.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشغل إقران آخر هذا المكان على المُرحِّل: خارج هذه الشبكة لن يصل الهاتف إلى هذا الحاسوب. أقرن الهاتف من جديد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon diesen Computer nicht. Koppeln Sie das Telefon erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another pairing holds this place on the relay: away from this network the phone can’t reach this computer. Pair the phone again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra vinculación ocupa este lugar en el relé: fuera de esta red el teléfono no llegará a este ordenador. Vuelve a vincular el teléfono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre association occupe cette place sur le relais : hors de ce réseau, le téléphone ne peut pas joindre cet ordinateur. Associez à nouveau le téléphone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemasangan lain menempati tempat ini di relay: di luar jaringan ini ponsel tidak dapat menjangkau komputer ini. Pasangkan ponsel lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un altro abbinamento occupa questo posto sul relay: fuori da questa rete il telefono non raggiunge questo computer. Abbina di nuovo il telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リレー上のこの場所は別のペアリングが使用中です。このネットワークの外では電話からこのコンピュータに届きません。電話をもう一度ペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴레이의 이 자리를 다른 연결이 쓰고 있습니다. 이 네트워크 밖에서는 휴대폰이 이 컴퓨터에 닿지 않습니다. 휴대폰을 다시 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To miejsce na przekaźniku zajmuje inne parowanie: poza tą siecią telefon nie połączy się z tym komputerem. Sparuj telefon ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro vínculo ocupa este lugar no relay: fora desta rede o celular não alcança este computador. Vincule o celular de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретранслятор зайнятий іншим під’єднанням: поза цією мережею телефон не достукається до цього комп’ютера. Під’єднайте телефон знову."
+          }
+        }
+      }
+    },
     "Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и Mac.": {
       "localizations": {
         "ar": {
@@ -140460,6 +140688,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ретранслятор не відповідає. Спробуйте ще раз або під’єднайте телефон у тій самій мережі, що й Mac."
+          }
+        }
+      }
+    },
+    "Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и этот компьютер.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المُرحِّل لا يستجيب. حاول مرة أخرى، أو أقرن الهاتف على الشبكة نفسها التي عليها هذا الحاسوب."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Relay antwortet nicht. Versuchen Sie es erneut oder koppeln Sie das Telefon im selben Netzwerk wie diesen Computer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay isn’t responding. Try again, or pair the phone on the same network as this computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El relé no responde. Inténtalo de nuevo o vincula el teléfono en la misma red que este ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le relais ne répond pas. Réessayez, ou associez le téléphone sur le même réseau que cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relay tidak merespons. Coba lagi, atau pasangkan ponsel di jaringan yang sama dengan komputer ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il relay non risponde. Riprova oppure abbina il telefono sulla stessa rete di questo computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リレーが応答しません。もう一度試すか、このコンピュータと同じネットワークで電話をペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴레이가 응답하지 않습니다. 다시 시도하거나 이 컴퓨터와 같은 네트워크에서 휴대폰을 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przekaźnik nie odpowiada. Spróbuj ponownie lub sparuj telefon w tej samej sieci co ten komputer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relay não está respondendo. Tente de novo ou vincule o celular na mesma rede deste computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретранслятор не відповідає. Спробуйте ще раз або під’єднайте телефон у тій самій мережі, що й цей комп’ютер."
           }
         }
       }

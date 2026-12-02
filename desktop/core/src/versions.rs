@@ -485,7 +485,7 @@ mod tests {
         let kept = kept(&all, now, DEFAULT_KEEP_DAYS);
         assert!(kept.contains(&all[0].id) && kept.contains(&all[1].id), "the last day whole");
         assert!(!kept.contains(&all[4].id), "past the days kept");
-        assert!(kept.contains(&all[2].id) != kept.contains(&all[3].id) || (now - Duration::hours(30)).date_naive() != (now - Duration::hours(31)).date_naive(), "one a day after that");
+        assert!(kept.contains(&all[2].id) != kept.contains(&all[3].id) || (now - Duration::hours(30)).with_timezone(&Local).date_naive() != (now - Duration::hours(31)).with_timezone(&Local).date_naive(), "one a day after that, by this computer's days");
     }
 
     #[test]

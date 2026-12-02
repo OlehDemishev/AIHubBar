@@ -650,6 +650,7 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "qrcode",
  "regex",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -658,6 +659,7 @@ dependencies = [
  "tungstenite",
  "unicode-segmentation",
  "ureq",
+ "webpki-roots",
  "windows-sys 0.61.2",
  "x25519-dalek",
 ]

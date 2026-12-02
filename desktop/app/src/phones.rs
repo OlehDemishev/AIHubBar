@@ -1,11 +1,16 @@
 //! The phones paired with this computer, and pairing a new one (the Mac's `MobilePhones`, protocol README «Pairing»):
 //! the hub and its LAN server run only while a code is open or a phone is paired. Shown in «Компьютеры» in a debug
-//! build, or with `"mobile_phones": true` in `settings.json`, until the phone app is out (as the Mac hides it).
+//! build, or with `"mobile_phones": true` in `settings.json`, until the phone app is out (as the Mac hides it). From
+//! any other network the phones come through the relay (`mobile::relay`; `"mobile_relay_url"` in `settings.json`
+//! names another one, an empty value leaves the LAN only).
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use claudepult_core::mobile::hub::{Hub, HubEvent, HubInfo};
+use claudepult_core::i18n::Strings;
+use claudepult_core::mobile::hub::{self, Hub, HubEvent, HubInfo};
+use claudepult_core::mobile::relay::{self, Relay, RelayOptions, RelayProblem, RelayRegistration, RelayRemovals};
 use claudepult_core::mobile::messages::MessageType;
 use claudepult_core::mobile::identity::{self, Failure};
 use claudepult_core::mobile::lan::{lan_addresses, LanServer, LAN_PORT};
@@ -15,9 +20,6 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{strings, AppState};
-
-/// No relay yet (the Mac's `noRelayURL`): the code names one that never answers, so the phone uses the LAN only.
-const NO_RELAY: &str = "https://relay.invalid";
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -42,11 +44,13 @@ pub struct PhoneRow {
     platform: String,
     /// Milliseconds since 1970.
     paired: i64,
+    /// Why this phone reaches the computer on the LAN only, when the relay won't keep its pairing.
+    note: Option<String>,
 }
 
 impl PhoneRow {
     fn of(record: &PairingRecord) -> PhoneRow {
-        PhoneRow { pairing: record.pairing.clone(), name: record.phone.name.clone(), platform: record.phone.platform.clone(), paired: record.paired * 1000 }
+        PhoneRow { pairing: record.pairing.clone(), name: record.phone.name.clone(), platform: record.phone.platform.clone(), paired: record.paired * 1000, note: None }
     }
 }
 
@@ -54,16 +58,21 @@ impl PhoneRow {
 #[serde(rename_all = "camelCase")]
 pub struct PhonesView {
     on: bool,
+    /// Whether a relay is set: a phone off the LAN can pair and reach this computer.
+    relay: bool,
     phones: Vec<PhoneRow>,
     step: Step,
 }
 
 struct Inner {
     hub: Option<Arc<Mutex<Hub>>>,
+    relay: Option<Relay>,
     server: Option<LanServer>,
     port: u16,
     step: Step,
     phones: Vec<PhoneRow>,
+    /// Pairings the relay won't keep (another hub has them, or this computer has 64 there), by pairing id.
+    problems: HashMap<String, RelayProblem>,
 }
 
 /// Never held while the hub is locked: the hub's events take this lock from the server's threads.
@@ -74,7 +83,7 @@ pub struct Phones {
 
 impl Default for Phones {
     fn default() -> Self {
-        Phones { inner: Arc::new(Mutex::new(Inner { hub: None, server: None, port: 0, step: Step::Idle, phones: Vec::new() })) }
+        Phones { inner: Arc::new(Mutex::new(Inner { hub: None, relay: None, server: None, port: 0, step: Step::Idle, phones: Vec::new(), problems: HashMap::new() })) }
     }
 }
 
@@ -90,18 +99,81 @@ fn changed(app: &AppHandle) {
     let _ = app.emit("phones-changed", ());
 }
 
+/// The relay to use (`relay::resolved`), None for the LAN only.
+fn relay_url(app: &AppHandle) -> Option<String> {
+    relay::resolved(app.state::<AppState>().settings.lock().unwrap().mobile_relay_url.as_deref())
+}
+
+fn problem_note(texts: &Strings, problem: &RelayProblem) -> Option<String> {
+    match problem {
+        RelayProblem::Taken(_) => Some(texts.t("Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до этого компьютера. Привяжите телефон заново.").to_owned()),
+        RelayProblem::Full(_) => Some(texts.t("На ретрансляторе слишком много телефонов этого компьютера. Отвяжите лишние и попробуйте снова.").to_owned()),
+        RelayProblem::Cleared(_) => None,
+    }
+}
+
+fn failure_text(texts: &Strings, reason: RelayRegistration) -> String {
+    match reason {
+        RelayRegistration::Taken => texts.t("Ретранслятор не принял эту привязку. Сделайте новый код.").to_owned(),
+        RelayRegistration::Full => texts.t("На ретрансляторе слишком много телефонов этого компьютера. Отвяжите лишние и попробуйте снова.").to_owned(),
+        RelayRegistration::Registered | RelayRegistration::Unreachable => texts.t("Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и этот компьютер.").to_owned(),
+    }
+}
+
 impl Phones {
     /// At launch: phones paired earlier get their server back.
     pub fn start(&self, app: &AppHandle) {
-        if !is_on(app) || PairingStore::standard().is_empty() {
+        if !is_on(app) {
             return;
         }
         let (this, app) = (self.clone(), app.clone());
-        std::thread::spawn(move || {
-            if let Err(error) = this.running(&app) {
-                eprintln!("Mobile: not started: {error:?}");
-            }
-        });
+        if !PairingStore::standard().is_empty() {
+            std::thread::spawn(move || {
+                if let Err(error) = this.running(&app) {
+                    eprintln!("Mobile: not started: {error:?}");
+                }
+            });
+        } else if RelayRemovals::standard().has_pending() {
+            // No phone left, but the relay hasn't confirmed removing the last one: tried again without the server.
+            std::thread::spawn(move || {
+                let (Some(url), Ok(identity)) = (relay_url(&app), identity::load()) else { return };
+                this.made_relay(&app, &url, &identity.device).retry_removals();
+            });
+        }
+    }
+
+    /// The relay client, made once.
+    fn made_relay(&self, app: &AppHandle, url: &str, device: &str) -> Relay {
+        if let Some(relay) = self.inner.lock().unwrap().relay.clone() {
+            return relay;
+        }
+        let (noted, problems_app) = (self.inner.clone(), app.clone());
+        let renamed = self.inner.clone();
+        let made = Relay::new(RelayOptions::standard(
+            url,
+            device,
+            Box::new(move |problem| {
+                {
+                    let mut inner = noted.lock().unwrap();
+                    match &problem {
+                        RelayProblem::Taken(pairing) | RelayProblem::Full(pairing) => inner.problems.insert(pairing.clone(), problem.clone()),
+                        RelayProblem::Cleared(pairing) => inner.problems.remove(pairing),
+                    };
+                }
+                changed(&problems_app);
+            }),
+            // The relay's own threads call this, never with the hub locked.
+            Box::new(move |device| {
+                if let Err(error) = identity::replace_device(device) {
+                    eprintln!("Mobile: the new device id could not be written: {error:?}");
+                }
+                let hub = renamed.lock().unwrap().hub.clone();
+                if let Some(hub) = hub {
+                    hub.lock().unwrap().set_device(device);
+                }
+            }),
+        ));
+        self.inner.lock().unwrap().relay.get_or_insert(made).clone()
     }
 
     fn set_step(&self, app: &AppHandle, step: Step) {
@@ -126,9 +198,11 @@ impl Phones {
         let hub = match existing {
             Some(hub) => hub,
             None => {
+                let relay_url = relay_url(app);
                 let info = HubInfo {
                     name: name(),
-                    relay: NO_RELAY.into(),
+                    // Without a relay the code names one that never answers, so the phone uses the LAN only.
+                    relay: relay_url.clone().unwrap_or_else(|| relay::NO_RELAY_URL.into()),
                     app: env!("CARGO_PKG_VERSION").into(),
                     platform: if cfg!(windows) { "windows".into() } else { "linux".into() },
                 };
@@ -148,6 +222,13 @@ impl Phones {
                 inner.hub = Some(hub.clone());
                 drop(inner);
                 self.start_patches(&hub);
+                if let Some(url) = relay_url {
+                    let relay = self.made_relay(app, &url, &identity.device);
+                    relay.attach(&hub);
+                    hub.lock().unwrap().attach_relay(Some(Arc::new(relay.clone())));
+                    // Removals the relay hadn't confirmed when the app last ran; it may take a while to answer.
+                    std::thread::spawn(move || relay.retry_removals());
+                }
                 hub
             }
         };
@@ -201,7 +282,15 @@ impl Phones {
         let (this, app) = (self.clone(), app.clone());
         std::thread::spawn(move || {
             let made = this.running(&app).and_then(|hub| {
-                let port = this.inner.lock().unwrap().port;
+                let (port, relay) = {
+                    let inner = this.inner.lock().unwrap();
+                    (inner.port, inner.relay.clone())
+                };
+                // The hub's id is in every code, so it is registered on the relay first (README «Relay»); a relay
+                // that doesn't answer doesn't stop the code.
+                if let Some(relay) = &relay {
+                    relay.ensure_device();
+                }
                 hub.lock().unwrap().new_code(&lan_addresses(port)).map_err(|refusal| format!("{} ({refusal})", strings(&app).t("Не получилось начать привязку.")))
             });
             match made {
@@ -209,6 +298,10 @@ impl Phones {
                     let expires = chrono::Utc::now().timestamp_millis() + CODE_LIFETIME * 1000;
                     let qr = identity::qr_svg(&url).unwrap_or_default();
                     this.set_step(&app, Step::Showing { url: url.clone(), qr, expires });
+                    // A phone off the LAN drops its request in the code's mailbox on the relay.
+                    if let Some(relay) = this.inner.lock().unwrap().relay.clone() {
+                        relay.watch_rendezvous();
+                    }
                     std::thread::sleep(Duration::from_secs(CODE_LIFETIME as u64));
                     let mut inner = this.inner.lock().unwrap();
                     if matches!(&inner.step, Step::Showing { url: shown, .. } if *shown == url) {
@@ -229,8 +322,9 @@ impl Phones {
         if !accept {
             self.set_step(app, Step::Idle);
         }
+        // «Привязать» asks the relay before `pair.accept`: a few seconds at most, off this thread.
         if let Some(hub) = self.hub() {
-            hub.lock().unwrap().decide(accept);
+            std::thread::spawn(move || hub::decide(&hub, accept, hub::RELAY_WAIT));
         }
     }
 
@@ -251,8 +345,12 @@ impl Phones {
     }
 
     pub fn stop(&self) {
-        if let Some(server) = self.inner.lock().unwrap().server.take() {
+        let mut inner = self.inner.lock().unwrap();
+        if let Some(server) = inner.server.take() {
             server.stop();
+        }
+        if let Some(relay) = &inner.relay {
+            relay.stop();
         }
     }
 }
@@ -273,8 +371,15 @@ fn handle(inner: &Mutex<Inner>, app: &AppHandle, event: HubEvent) {
                 inner.step = Step::Paired { name: record.phone.name.clone() };
                 inner.phones.push(PhoneRow::of(&record));
             }
-            HubEvent::Unpaired(pairing) => inner.phones.retain(|p| p.pairing != pairing),
-            HubEvent::Lost(ids) => inner.phones.retain(|p| !ids.contains(&p.pairing)),
+            HubEvent::Failed(reason) => inner.step = Step::Failed { text: failure_text(&strings(app), reason) },
+            HubEvent::Unpaired(pairing) => {
+                inner.phones.retain(|p| p.pairing != pairing);
+                inner.problems.remove(&pairing);
+            }
+            HubEvent::Lost(ids) => {
+                inner.phones.retain(|p| !ids.contains(&p.pairing));
+                inner.problems.retain(|pairing, _| !ids.contains(pairing));
+            }
         }
     }
     changed(app);
@@ -283,8 +388,11 @@ fn handle(inner: &Mutex<Inner>, app: &AppHandle, event: HubEvent) {
 #[tauri::command]
 pub fn phones_view(app: AppHandle) -> PhonesView {
     let phones = app.state::<Phones>();
+    let texts = strings(&app);
+    let relay = relay_url(&app).is_some();
     let inner = phones.inner.lock().unwrap();
-    PhonesView { on: is_on(&app), phones: inner.phones.clone(), step: inner.step.clone() }
+    let rows = inner.phones.iter().map(|phone| PhoneRow { note: inner.problems.get(&phone.pairing).and_then(|problem| problem_note(&texts, problem)), ..phone.clone() }).collect();
+    PhonesView { on: is_on(&app), relay, phones: rows, step: inner.step.clone() }
 }
 
 #[tauri::command]
