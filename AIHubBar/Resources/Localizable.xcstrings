@@ -8137,82 +8137,6 @@
         }
       }
     },
-    "AI Hub Bar: вход на %@. Если ssh спросит про ключ компьютера, ответьте yes. Затем введите пароль от этой учётной записи (при вводе он не виден).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: تسجيل الدخول إلى %@. إذا سأل ssh عن مفتاح الحاسوب فأجب yes. ثم اكتب كلمة مرور ذلك الحساب (لا تظهر أثناء الكتابة)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: Anmeldung bei %@. Fragt ssh nach dem Schlüssel des Computers, antworten Sie mit yes. Geben Sie dann das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: signing in to %@. If ssh asks about the computer’s key, answer yes. Then type the password of that account (it is not shown as you type)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: entrando en %@. Si ssh pregunta por la clave del ordenador, responde yes. Después escribe la contraseña de esa cuenta (no se ve al escribirla)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar : connexion à %@. Si ssh demande la clé de l’ordinateur, répondez yes. Saisissez ensuite le mot de passe de ce compte (il ne s’affiche pas pendant la saisie)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: masuk ke %@. Jika ssh bertanya tentang kunci komputer, jawab yes. Lalu ketik kata sandi akun itu (tidak terlihat saat diketik)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: accesso a %@. Se ssh chiede della chiave del computer, rispondi yes. Poi digita la password di quell’account (mentre la scrivi non si vede)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: %@ にログインします。ssh がコンピュータのキーについて尋ねたら yes と答えてください。次にそのアカウントのパスワードを入力します(入力中は表示されません)。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: %@에 로그인합니다. ssh가 컴퓨터 키에 대해 물으면 yes라고 답하세요. 그런 다음 그 계정의 암호를 입력하세요(입력하는 동안 보이지 않습니다)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: logowanie do %@. Jeśli ssh zapyta o klucz komputera, odpowiedz yes. Potem wpisz hasło tego konta (podczas wpisywania nie jest widoczne)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: entrando em %@. Se o ssh perguntar sobre a chave do computador, responda yes. Depois digite a senha dessa conta (ela não aparece enquanto você digita)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar: вхід на %@. Якщо ssh запитає про ключ комп’ютера, відповідайте yes. Потім введіть пароль цього облікового запису (під час введення його не видно)."
-          }
-        }
-      }
-    },
     "AI Hub Bar: остров работает": {
       "localizations": {
         "ar": {
@@ -72804,6 +72728,7 @@
       }
     },
     "Крупный": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -76157,6 +76082,7 @@
       }
     },
     "Мелкий": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -80035,6 +79961,7 @@
       }
     },
     "На ретрансляторе слишком много телефонов этого компьютера. Отвяжите лишние и попробуйте снова.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -89693,6 +89620,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не зараз"
+          }
+        }
+      }
+    },
+    "Не совпадает — не продолжайте: кто-то в сети выдаёт себя за этот компьютер.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If it doesn’t match, don’t continue: someone on the network is posing as this computer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не збігається — не продовжуйте: хтось у мережі видає себе за цей комп’ютер."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmt sie nicht überein, fahren Sie nicht fort: Jemand im Netzwerk gibt sich als dieser Computer aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si elle diffère, ne continuez pas : quelqu’un sur le réseau se fait passer pour cet ordinateur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si no coincide, no sigas: alguien en la red se hace pasar por este ordenador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se non coincide, non continuare: qualcuno in rete si spaccia per questo computer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se não coincidir, não continue: alguém na rede está se passando por este computador."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli się nie zgadza, nie kontynuuj: ktoś w sieci podszywa się pod ten komputer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一致しない場合は続けないでください。ネットワーク上の誰かがこのコンピュータになりすましています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치하지 않으면 계속하지 마세요. 네트워크의 누군가가 이 컴퓨터인 척하고 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن لم تتطابق فلا تتابع: أحدهم على الشبكة ينتحل صفة هذا الحاسوب."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika tidak sama, jangan lanjutkan: seseorang di jaringan menyamar sebagai komputer ini."
           }
         }
       }
@@ -107284,6 +107287,7 @@
       }
     },
     "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт этот компьютер в той же сети или через ретранслятор.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -113298,6 +113302,7 @@
       }
     },
     "Очень крупный": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -137879,6 +137884,7 @@
       }
     },
     "Размер текста": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -140921,6 +140927,7 @@
       }
     },
     "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до этого компьютера. Привяжите телефон заново.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -141073,6 +141080,7 @@
       }
     },
     "Ретранслятор не отвечает. Попробуйте ещё раз или привяжите телефон в той же сети, что и этот компьютер.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -155306,6 +155314,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спершу збережіть токен бота"
+          }
+        }
+      }
+    },
+    "Сначала убедитесь, что отвечает именно тот компьютер. Отпечаток его ключа:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First make sure it is that very computer answering. Its key fingerprint:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спершу переконайтеся, що відповідає саме той комп’ютер. Відбиток його ключа:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergewissern Sie sich zuerst, dass wirklich jener Computer antwortet. Der Fingerabdruck seines Schlüssels:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assurez-vous d’abord que c’est bien cet ordinateur qui répond. L’empreinte de sa clé :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero asegúrate de que responde justo ese ordenador. La huella de su clave:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima assicurati che a rispondere sia proprio quel computer. L’impronta della sua chiave:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro confirme que é mesmo aquele computador que responde. A impressão digital da chave dele:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw upewnij się, że odpowiada właśnie tamten komputer. Odcisk jego klucza:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まず、応答しているのが確かにそのコンピュータであることを確認してください。その鍵のフィンガープリント："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 응답하는 것이 바로 그 컴퓨터인지 확인하세요. 그 키의 지문:"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكد أولًا أن الذي يجيب هو ذلك الحاسوب نفسه. بصمة مفتاحه:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastikan dulu bahwa yang menjawab memang komputer itu. Sidik jari kuncinya:"
           }
         }
       }
@@ -175928,6 +176012,7 @@
       }
     },
     "Файлы и снимки экрана можно перетащить в это окно — агент получит их пути.": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -207245,6 +207330,82 @@
         }
       }
     },
+    "читаю ключ компьютера…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reading the computer’s key…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "читаю ключ комп’ютера…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lese den Schlüssel des Computers …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lecture de la clé de l’ordinateur…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "leyendo la clave del ordenador…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "leggo la chiave del computer…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lendo a chave do computador…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odczytuję klucz komputera…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータの鍵を読み取り中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터의 키를 읽는 중…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ قراءة مفتاح الحاسوب…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "membaca kunci komputer…"
+          }
+        }
+      }
+    },
     "экран с чёлкой": {
       "localizations": {
         "ar": {
@@ -209852,6 +210013,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI Hub Bar: يحتاج الوكيل إلى سلسلة مفاتيح هذا الـ Mac — اكتب كلمة سره لفتحها."
+          }
+        }
+      }
+    },
+    "AI Hub Bar: вход на %@. Введите пароль от этой учётной записи (при вводе он не виден).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: signing in to %@. Type the password of that account (it is not shown as you type)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: вхід на %@. Введіть пароль від цього облікового запису (під час введення його не видно)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Anmeldung bei %@. Geben Sie das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar : connexion à %@. Saisissez le mot de passe de ce compte (il ne s’affiche pas pendant la saisie)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: entrando en %@. Escribe la contraseña de esa cuenta (no se ve al escribirla)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: accesso a %@. Digita la password di quell’account (non si vede mentre la scrivi)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: entrando em %@. Digite a senha dessa conta (ela não aparece enquanto você digita)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: logowanie do %@. Wpisz hasło tego konta (nie widać go podczas wpisywania)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: %@ にログインします。そのアカウントのパスワードを入力してください（入力中は表示されません）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: %@에 로그인합니다. 해당 계정의 암호를 입력하세요(입력 중에는 보이지 않습니다)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: تسجيل الدخول إلى %@. اكتب كلمة مرور ذلك الحساب (لا تظهر أثناء الكتابة)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: masuk ke %@. Ketik kata sandi akun itu (tidak terlihat saat diketik)."
+          }
+        }
+      }
+    },
+    "AI Hub Bar: вход на %@. Если ssh покажет отпечаток ключа и спросит, продолжать ли, — сравните его с тем, что печатает на том компьютере команда ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub, и только при совпадении ответьте yes. Затем введите пароль от этой учётной записи (при вводе он не виден).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: signing in to %@. If ssh shows a key fingerprint and asks whether to continue, compare it with what the command ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub prints on that computer, and answer yes only if they match. Then type the password of that account (it is not shown as you type)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: вхід на %@. Якщо ssh покаже відбиток ключа і спитає, чи продовжувати, — порівняйте його з тим, що друкує на тому комп’ютері команда ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub, і лише за збігу дайте відповідь yes. Потім введіть пароль від цього облікового запису (під час введення його не видно)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: Anmeldung bei %@. Zeigt ssh einen Schlüssel-Fingerabdruck und fragt, ob fortgefahren werden soll, vergleichen Sie ihn mit der Ausgabe des Befehls ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub auf jenem Computer und antworten Sie nur bei Übereinstimmung mit yes. Geben Sie dann das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar : connexion à %@. Si ssh affiche l’empreinte d’une clé et demande s’il faut continuer, comparez-la avec ce qu’affiche la commande ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub sur cet ordinateur et ne répondez yes que si elles sont identiques. Saisissez ensuite le mot de passe de ce compte (il ne s’affiche pas pendant la saisie)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: entrando en %@. Si ssh muestra la huella de una clave y pregunta si continuar, compárala con lo que imprime en ese ordenador el comando ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub y responde yes solo si coinciden. Después escribe la contraseña de esa cuenta (no se ve al escribirla)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: accesso a %@. Se ssh mostra l’impronta di una chiave e chiede se continuare, confrontala con ciò che stampa su quel computer il comando ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub e rispondi yes solo se coincidono. Poi digita la password di quell’account (non si vede mentre la scrivi)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: entrando em %@. Se o ssh mostrar a impressão digital de uma chave e perguntar se deve continuar, compare-a com o que o comando ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub imprime naquele computador e responda yes só se forem iguais. Depois digite a senha dessa conta (ela não aparece enquanto você digita)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: logowanie do %@. Jeśli ssh pokaże odcisk klucza i zapyta, czy kontynuować, porównaj go z tym, co na tamtym komputerze wypisuje polecenie ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub, i odpowiedz yes tylko wtedy, gdy są zgodne. Potem wpisz hasło tego konta (nie widać go podczas wpisywania)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: %@ にログインします。ssh が鍵のフィンガープリントを表示して続行するか尋ねたら、そのコンピュータでコマンド ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub が表示するものと比べ、一致する場合だけ yes と答えてください。続いてそのアカウントのパスワードを入力してください（入力中は表示されません）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: %@에 로그인합니다. ssh가 키 지문을 보여 주며 계속할지 물으면, 그 컴퓨터에서 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 명령이 출력하는 값과 비교해 일치할 때만 yes라고 답하세요. 그런 다음 해당 계정의 암호를 입력하세요(입력 중에는 보이지 않습니다)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: تسجيل الدخول إلى %@. إذا عرض ssh بصمة مفتاح وسأل عن المتابعة، فقارنها بما يطبعه الأمر ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub على ذلك الحاسوب، ولا تُجب yes إلا عند التطابق. ثم اكتب كلمة مرور ذلك الحساب (لا تظهر أثناء الكتابة)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar: masuk ke %@. Jika ssh menampilkan sidik jari kunci dan bertanya apakah akan melanjutkan, bandingkan dengan yang dicetak perintah ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub di komputer itu, dan jawab yes hanya jika sama. Lalu ketik kata sandi akun itu (tidak terlihat saat diketik)."
           }
         }
       }
@@ -215318,6 +215631,82 @@
         }
       }
     },
+    "Отпечаток совпадает — открыть Терминал и войти": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fingerprint Matches — Open Terminal and Sign In"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відбиток збігається — відкрити Термінал і ввійти"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fingerabdruck stimmt – Terminal öffnen und anmelden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’empreinte correspond — ouvrir Terminal et se connecter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La huella coincide: abrir Terminal y entrar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’impronta coincide: apri il Terminale e accedi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A impressão digital confere — abrir o Terminal e entrar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odcisk się zgadza — otwórz Terminal i zaloguj się"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィンガープリントが一致 — ターミナルを開いてログイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지문 일치 — 터미널을 열고 로그인"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البصمة متطابقة — فتح الطرفية وتسجيل الدخول"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sidik jari cocok — buka Terminal dan masuk"
+          }
+        }
+      }
+    },
     "Отправляю файлы с настройками…": {
       "localizations": {
         "en": {
@@ -217483,6 +217872,7 @@
       }
     },
     "Индиго": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -224931,6 +225321,7 @@
       }
     },
     "Другой Mac, сервер или виртуальная машина на Linux, куда этот компьютер входит по SSH по ключу, без пароля (проверьте один раз в терминале: ssh user@host). «Установить» кладёт туда отслеживание AI Hub Bar (записи в ~/.claude/settings.json, с резервной копией рядом) и маленький скрипт; там нужен python3. Сессии Claude Code с того компьютера появятся в панели, с «Разрешить» и «Отклонить».": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -227591,6 +227982,7 @@
       }
     },
     "Этот компьютер": {
+      "extractionState": "stale",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -227667,23 +228059,24 @@
       }
     },
     "Ветка %@ — в «%@» на этом компьютере": {
+      "extractionState": "stale",
       "localizations": {
-        "ru": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ветка %1$@ — в «%2$@» на этом компьютере"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branch %@ — in “%@” on this computer"
+            "value": "الفرع %@ — في «%@» على هذا الحاسوب"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Branch %@ – in „%@“ auf diesem Computer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — in “%@” on this computer"
           }
         },
         "es": {
@@ -227698,28 +228091,16 @@
             "value": "Branche %@ — dans « %@ » sur cet ordinateur"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch %@ — di “%@” di komputer ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Branch %@ — in «%@» su questo computer"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branch %@ — em “%@” neste computador"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gałąź %@ — w „%@” na tym komputerze"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Гілка %@ — у «%@» на цьому комп’ютері"
           }
         },
         "ja": {
@@ -227734,32 +228115,51 @@
             "value": "브랜치 %@ — 이 컴퓨터의 «%@»에"
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branch %@ — di “%@” di komputer ini"
+            "value": "Gałąź %@ — w „%@” na tym komputerze"
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "الفرع %@ — في «%@» على هذا الحاسوب"
+            "value": "Branch %@ — em “%@” neste computador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ветка %1$@ — в «%2$@» на этом компьютере"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гілка %@ — у «%@» на цьому комп’ютері"
           }
         }
       }
     },
     "Ветка задачи — с тем, что она оставила незакоммиченным, — придёт в «%@» на этом компьютере": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The task’s branch — with what it left uncommitted — comes to “%@” on this computer"
+            "value": "يصل فرع المهمة — مع ما تركته دون إيداع — إلى «%@» على هذا الحاسوب"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Der Branch der Aufgabe – mit allem, was sie nicht committet hat – kommt nach „%@“ auf diesem Computer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task’s branch — with what it left uncommitted — comes to “%@” on this computer"
           }
         },
         "es": {
@@ -227774,28 +228174,16 @@
             "value": "La branche de la tâche — avec ce qu’elle a laissé non commité — arrive dans « %@ » sur cet ordinateur"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch tugas — beserta yang belum di-commit — akan masuk ke “%@” di komputer ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il branch dell’attività — con ciò che ha lasciato senza commit — arriva in «%@» su questo computer"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O branch da tarefa — com o que ela deixou sem commit — chega a “%@” neste computador"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gałąź zadania — z tym, co zostawiło niezacommitowane — trafi do „%@” na tym komputerze"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Гілка завдання — з тим, що воно залишило незакоміченим, — прийде в «%@» на цьому комп’ютері"
           }
         },
         "ja": {
@@ -227810,16 +228198,22 @@
             "value": "작업의 브랜치가 커밋하지 않고 남긴 변경과 함께 이 컴퓨터의 «%@»로 옵니다"
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branch tugas — beserta yang belum di-commit — akan masuk ke “%@” di komputer ini"
+            "value": "Gałąź zadania — z tym, co zostawiło niezacommitowane — trafi do „%@” na tym komputerze"
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "يصل فرع المهمة — مع ما تركته دون إيداع — إلى «%@» على هذا الحاسوب"
+            "value": "O branch da tarefa — com o que ela deixou sem commit — chega a “%@” neste computador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гілка завдання — з тим, що воно залишило незакоміченим, — прийде в «%@» на цьому комп’ютері"
           }
         }
       }
@@ -229117,17 +229511,24 @@
       }
     },
     "Перенести с этого компьютера": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bring from this computer"
+            "value": "النقل من هذا الحاسوب"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Von diesem Computer übertragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring from this computer"
           }
         },
         "es": {
@@ -229142,28 +229543,16 @@
             "value": "Transférer depuis cet ordinateur"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindahkan dari komputer ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Porta da questo computer"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Levar deste computador"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przenieś z tego komputera"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перенести з цього комп’ютера"
           }
         },
         "ja": {
@@ -229178,16 +229567,22 @@
             "value": "이 컴퓨터에서 옮기기"
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pindahkan dari komputer ini"
+            "value": "Przenieś z tego komputera"
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "النقل من هذا الحاسوب"
+            "value": "Levar deste computador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести з цього комп’ютера"
           }
         }
       }
@@ -231017,23 +231412,24 @@
       }
     },
     "На «%@» нет проекта «%@». Есть: %@. Проект с этого компьютера переносится из «Быстрого запроса».": {
+      "extractionState": "stale",
       "localizations": {
-        "ru": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "На «%1$@» нет проекта «%2$@». Есть: %3$@. Проект с этого компьютера переносится из «Быстрого запроса»."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” has no project “%@”. There: %@. A project from this computer is brought there from Quick Prompt."
+            "value": "لا يوجد مشروع «%2$@» على «%1$@». الموجود: %3$@. يُنقل مشروع من هذا الحاسوب عبر «الطلب السريع»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Auf „%@“ gibt es kein Projekt „%@“. Vorhanden: %@. Ein Projekt von diesem Computer wird über „Schnellanfrage“ übertragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” has no project “%@”. There: %@. A project from this computer is brought there from Quick Prompt."
           }
         },
         "es": {
@@ -231048,28 +231444,16 @@
             "value": "« %@ » n’a pas de projet « %@ ». Il y a : %@. Un projet de cet ordinateur se transfère depuis « Requête rapide »."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di “%@” tidak ada proyek “%@”. Yang ada: %@. Proyek dari komputer ini dipindahkan lewat “Permintaan cepat”."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su «%@» non c’è il progetto «%@». Ci sono: %@. Un progetto di questo computer si porta da «Richiesta rapida»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em “%@” não há projeto “%@”. Há: %@. Um projeto deste computador é levado pela “Solicitação rápida”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na „%@” nie ma projektu „%@”. Są: %@. Projekt z tego komputera przenosi się z „Szybkiego zapytania”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На «%@» немає проєкту «%@». Є: %@. Проєкт із цього комп’ютера переноситься зі «Швидкого запиту»."
           }
         },
         "ja": {
@@ -231084,32 +231468,51 @@
             "value": "«%@»에 «%@» 프로젝트가 없습니다. 있는 것: %@. 이 컴퓨터의 프로젝트는 “빠른 요청”에서 옮깁니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di “%@” tidak ada proyek “%@”. Yang ada: %@. Proyek dari komputer ini dipindahkan lewat “Permintaan cepat”."
+            "value": "Na „%@” nie ma projektu „%@”. Są: %@. Projekt z tego komputera przenosi się z „Szybkiego zapytania”."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يوجد مشروع «%2$@» على «%1$@». الموجود: %3$@. يُنقل مشروع من هذا الحاسوب عبر «الطلب السريع»."
+            "value": "Em “%@” não há projeto “%@”. Há: %@. Um projeto deste computador é levado pela “Solicitação rápida”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%1$@» нет проекта «%2$@». Есть: %3$@. Проект с этого компьютера переносится из «Быстрого запроса»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» немає проєкту «%@». Є: %@. Проєкт із цього комп’ютера переноситься зі «Швидкого запиту»."
           }
         }
       }
     },
     "На «%@» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Background tasks aren’t allowed on “%@” yet: “Allow background tasks…” in Settings."
+            "value": "لم يُسمح بالمهام في الخلفية على «%@» بعد: «السماح بالمهام في الخلفية…» في الإعدادات."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Auf „%@“ sind Hintergrundaufgaben noch nicht erlaubt: „Hintergrundaufgaben erlauben …“ in den Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background tasks aren’t allowed on “%@” yet: “Allow background tasks…” in Settings."
           }
         },
         "es": {
@@ -231124,28 +231527,16 @@
             "value": "Les tâches en arrière-plan ne sont pas encore autorisées sur « %@ » : « Autoriser les tâches en arrière-plan… » dans les Réglages."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas latar belakang belum diizinkan di “%@”: “Izinkan tugas latar belakang…” di Pengaturan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su «%@» le attività in background non sono ancora consentite: «Consenti attività in background…» nelle Impostazioni."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em “%@” as tarefas em segundo plano ainda não estão permitidas: “Permitir tarefas em segundo plano…” nos Ajustes."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na „%@” zadania w tle nie są jeszcze dozwolone: „Zezwól na zadania w tle…” w Ustawieniach."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На «%@» фонові завдання ще не дозволено: «Дозволити фонові завдання…» в Налаштуваннях."
           }
         },
         "ja": {
@@ -231160,32 +231551,45 @@
             "value": "«%@»에서는 아직 백그라운드 작업이 허용되지 않았습니다: 설정의 “백그라운드 작업 허용…”."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tugas latar belakang belum diizinkan di “%@”: “Izinkan tugas latar belakang…” di Pengaturan."
+            "value": "Na „%@” zadania w tle nie są jeszcze dozwolone: „Zezwól na zadania w tle…” w Ustawieniach."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُسمح بالمهام في الخلفية على «%@» بعد: «السماح بالمهام في الخلفية…» في الإعدادات."
+            "value": "Em “%@” as tarefas em segundo plano ainda não estão permitidas: “Permitir tarefas em segundo plano…” nos Ajustes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» фонові завдання ще не дозволено: «Дозволити фонові завдання…» в Налаштуваннях."
           }
         }
       }
     },
     "Компьютеры…": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Computers…"
+            "value": "الحواسيب…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Computer …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computers…"
           }
         },
         "es": {
@@ -231200,28 +231604,16 @@
             "value": "Ordinateurs…"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Computer…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computadores…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komputery…"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Комп’ютери…"
           }
         },
         "ja": {
@@ -231236,32 +231628,45 @@
             "value": "컴퓨터…"
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer…"
+            "value": "Komputery…"
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحواسيب…"
+            "value": "Computadores…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютери…"
           }
         }
       }
     },
     "Другие Mac и серверы, куда этот компьютер входит по SSH: их сессии, фоновые задачи и проекты.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Other Macs and servers this computer signs in to over SSH: their sessions, background tasks and projects."
+            "value": "أجهزة Mac والخوادم الأخرى التي يدخل إليها هذا الحاسوب عبر SSH: جلساتها ومهامها في الخلفية ومشاريعها."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Andere Macs und Server, bei denen sich dieser Computer per SSH anmeldet: ihre Sitzungen, Hintergrundaufgaben und Projekte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Macs and servers this computer signs in to over SSH: their sessions, background tasks and projects."
           }
         },
         "es": {
@@ -231276,28 +231681,16 @@
             "value": "Les autres Mac et serveurs auxquels cet ordinateur se connecte en SSH : leurs sessions, tâches en arrière-plan et projets."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac dan server lain yang dimasuki komputer ini lewat SSH: sesi, tugas latar belakang, dan proyeknya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Altri Mac e server a cui questo computer accede via SSH: le loro sessioni, attività in background e progetti."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outros Macs e servidores em que este computador entra por SSH: suas sessões, tarefas em segundo plano e projetos."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inne Maki i serwery, do których ten komputer loguje się przez SSH: ich sesje, zadania w tle i projekty."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Інші Mac і сервери, куди цей комп’ютер входить по SSH: їхні сесії, фонові завдання та проєкти."
           }
         },
         "ja": {
@@ -231312,32 +231705,45 @@
             "value": "이 컴퓨터가 SSH로 접속하는 다른 Mac과 서버: 그 세션, 백그라운드 작업, 프로젝트."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac dan server lain yang dimasuki komputer ini lewat SSH: sesi, tugas latar belakang, dan proyeknya."
+            "value": "Inne Maki i serwery, do których ten komputer loguje się przez SSH: ich sesje, zadania w tle i projekty."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "أجهزة Mac والخوادم الأخرى التي يدخل إليها هذا الحاسوب عبر SSH: جلساتها ومهامها في الخلفية ومشاريعها."
+            "value": "Outros Macs e servidores em que este computador entra por SSH: suas sessões, tarefas em segundo plano e projetos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інші Mac і сервери, куди цей комп’ютер входить по SSH: їхні сесії, фонові завдання та проєкти."
           }
         }
       }
     },
     "Добавьте компьютер в Настройках: название и адрес для ssh.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a computer in Settings: a name and an ssh address."
+            "value": "أضف حاسوبًا في الإعدادات: اسمًا وعنوانًا لـ ssh."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Fügen Sie in den Einstellungen einen Computer hinzu: einen Namen und eine SSH-Adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a computer in Settings: a name and an ssh address."
           }
         },
         "es": {
@@ -231352,28 +231758,16 @@
             "value": "Ajoutez un ordinateur dans les Réglages : un nom et une adresse ssh."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan komputer di Pengaturan: nama dan alamat ssh."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Aggiungi un computer nelle Impostazioni: un nome e un indirizzo ssh."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicione um computador nos Ajustes: um nome e um endereço ssh."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj komputer w Ustawieniach: nazwę i adres ssh."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Додайте комп’ютер у Налаштуваннях: назву та адресу для ssh."
           }
         },
         "ja": {
@@ -231388,32 +231782,45 @@
             "value": "설정에서 컴퓨터를 추가하세요: 이름과 ssh 주소."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan komputer di Pengaturan: nama dan alamat ssh."
+            "value": "Dodaj komputer w Ustawieniach: nazwę i adres ssh."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف حاسوبًا في الإعدادات: اسمًا وعنوانًا لـ ssh."
+            "value": "Adicione um computador nos Ajustes: um nome e um endereço ssh."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте комп’ютер у Налаштуваннях: назву та адресу для ssh."
           }
         }
       }
     },
     "Проект с этого компьютера — с GitHub, а если там нет доступа, отсюда со всеми ветками, в папку Projects там": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project from this computer — from GitHub, or, without access there, from here with all its branches, into the Projects folder there"
+            "value": "مشروع من هذا الحاسوب — من GitHub، أو دون وصول هناك، من هنا بكل فروعه، إلى مجلد Projects هناك"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ein Projekt von diesem Computer – von GitHub oder, ohne Zugriff dort, von hier mit allen Branches, in den Ordner Projects dort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A project from this computer — from GitHub, or, without access there, from here with all its branches, into the Projects folder there"
           }
         },
         "es": {
@@ -231428,28 +231835,16 @@
             "value": "Un projet de cet ordinateur — depuis GitHub ou, sans accès là-bas, d’ici avec toutes ses branches, dans le dossier Projects là-bas"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyek dari komputer ini — dari GitHub, atau tanpa akses di sana, dari sini beserta semua branch-nya, ke folder Projects di sana"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Un progetto di questo computer — da GitHub o, senza accesso lì, da qui con tutti i branch, nella cartella Projects lì"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um projeto deste computador — do GitHub ou, sem acesso lá, daqui com todos os branches, na pasta Projects de lá"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Projekt z tego komputera — z GitHuba, a bez dostępu tam stąd ze wszystkimi gałęziami, do folderu Projects tam"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проєкт із цього комп’ютера — з GitHub, а якщо там немає доступу, звідси з усіма гілками, у теку Projects там"
           }
         },
         "ja": {
@@ -231464,32 +231859,45 @@
             "value": "이 컴퓨터의 프로젝트 — GitHub에서, 그곳에 접근 권한이 없으면 여기서 모든 브랜치와 함께, 그곳의 Projects 폴더로"
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proyek dari komputer ini — dari GitHub, atau tanpa akses di sana, dari sini beserta semua branch-nya, ke folder Projects di sana"
+            "value": "Projekt z tego komputera — z GitHuba, a bez dostępu tam stąd ze wszystkimi gałęziami, do folderu Projects tam"
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "مشروع من هذا الحاسوب — من GitHub، أو دون وصول هناك، من هنا بكل فروعه، إلى مجلد Projects هناك"
+            "value": "Um projeto deste computador — do GitHub ou, sem acesso lá, daqui com todos os branches, na pasta Projects de lá"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт із цього комп’ютера — з GitHub, а якщо там немає доступу, звідси з усіма гілками, у теку Projects там"
           }
         }
       }
     },
     "Другой компьютер или сервер по SSH: его сессии рядом с вашими, а задачи можно отправить туда — он работает, этот компьютер свободен.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another computer or server over SSH: its sessions next to yours, and tasks can go there — it works, this computer stays free."
+            "value": "حاسوب أو خادم آخر عبر SSH: جلساته بجانب جلساتك، ويمكن إرسال المهام إليه — هو يعمل وهذا الحاسوب يبقى متفرغًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ein anderer Computer oder Server per SSH: seine Sitzungen neben Ihren, und Aufgaben können dorthin gehen – er arbeitet, dieser Computer bleibt frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another computer or server over SSH: its sessions next to yours, and tasks can go there — it works, this computer stays free."
           }
         },
         "es": {
@@ -231504,28 +231912,16 @@
             "value": "Un autre ordinateur ou serveur en SSH : ses sessions à côté des vôtres, et les tâches peuvent y aller — il travaille, cet ordinateur reste libre."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer atau server lain lewat SSH: sesinya di samping sesi Anda, dan tugas bisa dikirim ke sana — ia bekerja, komputer ini tetap bebas."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Un altro computer o server via SSH: le sue sessioni accanto alle tue, e le attività possono andare lì — lui lavora, questo computer resta libero."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outro computador ou servidor por SSH: as sessões dele ao lado das suas, e as tarefas podem ir para lá — ele trabalha, este computador fica livre."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inny komputer lub serwer przez SSH: jego sesje obok twoich, a zadania można tam wysłać — on pracuje, ten komputer jest wolny."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Інший комп’ютер або сервер через SSH: його сесії поруч із вашими, а завдання можна відправити туди — він працює, цей комп’ютер вільний."
           }
         },
         "ja": {
@@ -231540,32 +231936,45 @@
             "value": "SSH로 연결된 다른 컴퓨터나 서버: 그 세션이 내 세션 옆에 보이고, 작업을 그곳으로 보낼 수 있습니다 — 그쪽이 일하고 이 컴퓨터는 자유롭습니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer atau server lain lewat SSH: sesinya di samping sesi Anda, dan tugas bisa dikirim ke sana — ia bekerja, komputer ini tetap bebas."
+            "value": "Inny komputer lub serwer przez SSH: jego sesje obok twoich, a zadania można tam wysłać — on pracuje, ten komputer jest wolny."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "حاسوب أو خادم آخر عبر SSH: جلساته بجانب جلساتك، ويمكن إرسال المهام إليه — هو يعمل وهذا الحاسوب يبقى متفرغًا."
+            "value": "Outro computador ou servidor por SSH: as sessões dele ao lado das suas, e as tarefas podem ir para lá — ele trabalha, este computador fica livre."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший комп’ютер або сервер через SSH: його сесії поруч із вашими, а завдання можна відправити туди — він працює, цей комп’ютер вільний."
           }
         }
       }
     },
     "На том компьютере включите вход по SSH и добавьте туда ключ этого компьютера (~/.ssh/authorized_keys).": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "On that computer, turn on SSH sign-in and add this computer’s key there (~/.ssh/authorized_keys)."
+            "value": "على ذلك الحاسوب، فعّل الدخول عبر SSH وأضف إليه مفتاح هذا الحاسوب (~/.ssh/authorized_keys)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schalten Sie auf jenem Computer die SSH-Anmeldung ein und fügen Sie dort den Schlüssel dieses Computers hinzu (~/.ssh/authorized_keys)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On that computer, turn on SSH sign-in and add this computer’s key there (~/.ssh/authorized_keys)."
           }
         },
         "es": {
@@ -231580,28 +231989,16 @@
             "value": "Sur cet ordinateur, activez la connexion SSH et ajoutez-y la clé de cet ordinateur-ci (~/.ssh/authorized_keys)."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer itu, aktifkan masuk lewat SSH dan tambahkan kunci komputer ini ke sana (~/.ssh/authorized_keys)."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Su quel computer attiva l’accesso SSH e aggiungi lì la chiave di questo computer (~/.ssh/authorized_keys)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Naquele computador, ative a entrada por SSH e adicione lá a chave deste computador (~/.ssh/authorized_keys)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na tamtym komputerze włącz logowanie przez SSH i dodaj tam klucz tego komputera (~/.ssh/authorized_keys)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На тому комп’ютері увімкніть вхід по SSH і додайте туди ключ цього комп’ютера (~/.ssh/authorized_keys)."
           }
         },
         "ja": {
@@ -231616,32 +232013,121 @@
             "value": "그 컴퓨터에서 SSH 로그인을 켜고 이 컴퓨터의 키를 추가하세요 (~/.ssh/authorized_keys)."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di komputer itu, aktifkan masuk lewat SSH dan tambahkan kunci komputer ini ke sana (~/.ssh/authorized_keys)."
+            "value": "Na tamtym komputerze włącz logowanie przez SSH i dodaj tam klucz tego komputera (~/.ssh/authorized_keys)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naquele computador, ative a entrada por SSH e adicione lá a chave deste computador (~/.ssh/authorized_keys)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері увімкніть вхід по SSH і додайте туди ключ цього комп’ютера (~/.ssh/authorized_keys)."
+          }
+        }
+      }
+    },
+    "На том компьютере выполните в Терминале команду ниже и сравните строку SHA256 — она должна совпасть целиком:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On that computer, run the command below in Terminal and compare the SHA256 string — it must match in full:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері виконайте в Терміналі команду нижче й порівняйте рядок SHA256 — він має збігтися повністю:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führen Sie auf jenem Computer den folgenden Befehl im Terminal aus und vergleichen Sie die SHA256-Zeichenfolge – sie muss vollständig übereinstimmen:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur cet ordinateur, exécutez la commande ci-dessous dans le Terminal et comparez la chaîne SHA256 — elle doit être identique en entier :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ese ordenador, ejecuta en Terminal el comando de abajo y compara la cadena SHA256: debe coincidir entera:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel computer esegui nel Terminale il comando qui sotto e confronta la stringa SHA256: deve coincidere per intero:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naquele computador, execute no Terminal o comando abaixo e compare a sequência SHA256 — ela deve coincidir por inteiro:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze wykonaj w Terminalu poniższe polecenie i porównaj ciąg SHA256 — musi się zgadzać w całości:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータのターミナルで下のコマンドを実行し、SHA256 の文字列を比べてください。全体が一致している必要があります："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 터미널에서 아래 명령을 실행하고 SHA256 문자열을 비교하세요. 전체가 일치해야 합니다:"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "على ذلك الحاسوب، فعّل الدخول عبر SSH وأضف إليه مفتاح هذا الحاسوب (~/.ssh/authorized_keys)."
+            "value": "على ذلك الحاسوب، نفّذ الأمر أدناه في الطرفية وقارن سلسلة SHA256 — يجب أن تتطابق كاملةً:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer itu, jalankan perintah di bawah di Terminal dan bandingkan string SHA256 — harus sama seluruhnya:"
           }
         }
       }
     },
     "Здесь: Настройки → «Сервисы AI» → Claude → «Сессии на других компьютерах»: название, адрес для ssh, «Установить».": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Here: Settings → “AI Services” → Claude → “Sessions on Other Computers”: a name, the ssh address, “Install”."
+            "value": "هنا: الإعدادات ← «خدمات الذكاء الاصطناعي» ← Claude ← «الجلسات على حواسيب أخرى»: اسم وعنوان ssh و«تثبيت»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hier: Einstellungen → „KI-Dienste“ → Claude → „Sitzungen auf anderen Computern“: Name, SSH-Adresse, „Installieren“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here: Settings → “AI Services” → Claude → “Sessions on Other Computers”: a name, the ssh address, “Install”."
           }
         },
         "es": {
@@ -231656,28 +232142,16 @@
             "value": "Ici : Réglages → « Services d’IA » → Claude → « Sessions sur d’autres ordinateurs » : un nom, l’adresse ssh, « Installer »."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di sini: Pengaturan → “Layanan AI” → Claude → “Sesi di komputer lain”: nama, alamat ssh, “Pasang”."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Qui: Impostazioni → «Servizi AI» → Claude → «Sessioni su altri computer»: un nome, l’indirizzo ssh, «Installa»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aqui: Ajustes → “Serviços de IA” → Claude → “Sessões em outros computadores”: um nome, o endereço ssh, “Instalar”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutaj: Ustawienia → „Usługi AI” → Claude → „Sesje na innych komputerach”: nazwa, adres ssh, „Zainstaluj”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тут: Налаштування → «Сервіси AI» → Claude → «Сесії на інших комп’ютерах»: назва, адреса для ssh, «Встановити»."
           }
         },
         "ja": {
@@ -231692,32 +232166,45 @@
             "value": "여기서: 설정 → «AI 서비스» → Claude → «다른 컴퓨터의 세션»: 이름, ssh 주소, «설치»."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di sini: Pengaturan → “Layanan AI” → Claude → “Sesi di komputer lain”: nama, alamat ssh, “Pasang”."
+            "value": "Tutaj: Ustawienia → „Usługi AI” → Claude → „Sesje na innych komputerach”: nazwa, adres ssh, „Zainstaluj”."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "هنا: الإعدادات ← «خدمات الذكاء الاصطناعي» ← Claude ← «الجلسات على حواسيب أخرى»: اسم وعنوان ssh و«تثبيت»."
+            "value": "Aqui: Ajustes → “Serviços de IA” → Claude → “Sessões em outros computadores”: um nome, o endereço ssh, “Instalar”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут: Налаштування → «Сервіси AI» → Claude → «Сесії на інших комп’ютерах»: назва, адреса для ssh, «Встановити»."
           }
         }
       }
     },
     "Если проекта там нет, «Перенести с этого компьютера»: тот компьютер скачает его с GitHub, а без доступа проект придёт отсюда со всеми ветками. Незакоммиченное остаётся здесь.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "If the project isn’t there, “Bring from this computer”: that computer downloads it from GitHub, or without access the project comes from here with all its branches. Uncommitted work stays here."
+            "value": "إن لم يكن المشروع هناك، «النقل من هذا الحاسوب»: ينزّله ذلك الحاسوب من GitHub، أو دون وصول يأتي المشروع من هنا بكل فروعه. ما لم يُودَع يبقى هنا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wenn das Projekt dort fehlt: „Von diesem Computer übertragen“ – jener Computer lädt es von GitHub, ohne Zugriff kommt es von hier mit allen Branches. Nicht Committetes bleibt hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the project isn’t there, “Bring from this computer”: that computer downloads it from GitHub, or without access the project comes from here with all its branches. Uncommitted work stays here."
           }
         },
         "es": {
@@ -231732,28 +232219,16 @@
             "value": "Si le projet n’y est pas, « Transférer depuis cet ordinateur » : l’autre ordinateur le télécharge depuis GitHub ou, sans accès, le projet part d’ici avec toutes ses branches. Ce qui n’est pas commité reste ici."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika proyek tidak ada di sana, “Pindahkan dari komputer ini”: komputer itu mengunduhnya dari GitHub, atau tanpa akses proyek datang dari sini beserta semua branch. Yang belum di-commit tetap di sini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Se il progetto non c’è, «Porta da questo computer»: quel computer lo scarica da GitHub o, senza accesso, il progetto arriva da qui con tutti i branch. Ciò che non è nel commit resta qui."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se o projeto não estiver lá, “Levar deste computador”: aquele computador baixa do GitHub ou, sem acesso, o projeto vai daqui com todos os branches. O que não tem commit fica aqui."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeśli projektu tam nie ma, „Przenieś z tego komputera”: tamten komputer pobierze go z GitHuba, a bez dostępu projekt przyjdzie stąd ze wszystkimi gałęziami. Niezacommitowane zostaje tutaj."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Якщо проєкту там немає, «Перенести з цього комп’ютера»: той комп’ютер завантажить його з GitHub, а без доступу проєкт прийде звідси з усіма гілками. Незакомічене залишається тут."
           }
         },
         "ja": {
@@ -231768,32 +232243,45 @@
             "value": "프로젝트가 그곳에 없으면 «이 컴퓨터에서 옮기기»: 그 컴퓨터가 GitHub에서 내려받고, 접근 권한이 없으면 여기서 모든 브랜치와 함께 옵니다. 커밋하지 않은 것은 여기 남습니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jika proyek tidak ada di sana, “Pindahkan dari komputer ini”: komputer itu mengunduhnya dari GitHub, atau tanpa akses proyek datang dari sini beserta semua branch. Yang belum di-commit tetap di sini."
+            "value": "Jeśli projektu tam nie ma, „Przenieś z tego komputera”: tamten komputer pobierze go z GitHuba, a bez dostępu projekt przyjdzie stąd ze wszystkimi gałęziami. Niezacommitowane zostaje tutaj."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "إن لم يكن المشروع هناك، «النقل من هذا الحاسوب»: ينزّله ذلك الحاسوب من GitHub، أو دون وصول يأتي المشروع من هنا بكل فروعه. ما لم يُودَع يبقى هنا."
+            "value": "Se o projeto não estiver lá, “Levar deste computador”: aquele computador baixa do GitHub ou, sem acesso, o projeto vai daqui com todos os branches. O que não tem commit fica aqui."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо проєкту там немає, «Перенести з цього комп’ютера»: той комп’ютер завантажить його з GitHub, а без доступу проєкт прийде звідси з усіма гілками. Незакомічене залишається тут."
           }
         }
       }
     },
     "Карточка на каждый компьютер: связь, агенты, проекты, задачи, «Новая сессия», «Фоновая задача…», «Перенести проект», цвет. Открывается из меню значка в трее, заголовка «На других компьютерах» в панели и из Настроек.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "A card per computer: connection, agents, projects, tasks, “New session”, “Background task…”, “Bring a project”, colour. Opens from the tray icon’s menu, the “On other computers” heading in the panel and from Settings."
+            "value": "بطاقة لكل حاسوب: الاتصال والوكلاء والمشاريع والمهام و«جلسة جديدة» و«مهمة في الخلفية…» و«نقل مشروع» واللون. تُفتح من قائمة أيقونة شريط المهام وعنوان «على حواسيب أخرى» في اللوحة ومن الإعدادات."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Eine Karte pro Computer: Verbindung, Agenten, Projekte, Aufgaben, „Neue Sitzung“, „Hintergrundaufgabe …“, „Projekt übertragen“, Farbe. Öffnet sich über das Menü des Tray-Symbols, die Überschrift „Auf anderen Computern“ im Panel und über die Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A card per computer: connection, agents, projects, tasks, “New session”, “Background task…”, “Bring a project”, colour. Opens from the tray icon’s menu, the “On other computers” heading in the panel and from Settings."
           }
         },
         "es": {
@@ -231808,28 +232296,16 @@
             "value": "Une carte par ordinateur : connexion, agents, projets, tâches, « Nouvelle session », « Tâche en arrière-plan… », « Transférer un projet », couleur. S’ouvre depuis le menu de l’icône de la zone de notification, le titre « Sur d’autres ordinateurs » du panneau et depuis les Réglages."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu kartu per komputer: koneksi, agen, proyek, tugas, “Sesi baru”, “Tugas latar belakang…”, “Pindahkan proyek”, warna. Dibuka dari menu ikon di baki sistem, judul “Di komputer lain” di panel, dan dari Pengaturan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Una scheda per computer: connessione, agenti, progetti, attività, «Nuova sessione», «Attività in background…», «Porta un progetto», colore. Si apre dal menu dell’icona nella barra di sistema, dal titolo «Su altri computer» nel pannello e dalle Impostazioni."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um cartão por computador: conexão, agentes, projetos, tarefas, “Nova sessão”, “Tarefa em segundo plano…”, “Levar um projeto”, cor. Abre pelo menu do ícone na bandeja, pelo título “Em outros computadores” no painel e pelos Ajustes."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karta na każdy komputer: połączenie, agenci, projekty, zadania, „Nowa sesja”, „Zadanie w tle…”, „Przenieś projekt”, kolor. Otwiera się z menu ikony w zasobniku, nagłówka „Na innych komputerach” w panelu i z Ustawień."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Картка на кожен комп’ютер: зв’язок, агенти, проєкти, завдання, «Нова сесія», «Фонове завдання…», «Перенести проєкт», колір. Відкривається з меню значка в треї, заголовка «На інших комп’ютерах» у панелі та з Налаштувань."
           }
         },
         "ja": {
@@ -231844,32 +232320,45 @@
             "value": "컴퓨터마다 카드: 연결, 에이전트, 프로젝트, 작업, «새 세션», «백그라운드 작업…», «프로젝트 옮기기», 색. 트레이 아이콘 메뉴, 패널의 «다른 컴퓨터» 제목, 설정에서 열립니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satu kartu per komputer: koneksi, agen, proyek, tugas, “Sesi baru”, “Tugas latar belakang…”, “Pindahkan proyek”, warna. Dibuka dari menu ikon di baki sistem, judul “Di komputer lain” di panel, dan dari Pengaturan."
+            "value": "Karta na każdy komputer: połączenie, agenci, projekty, zadania, „Nowa sesja”, „Zadanie w tle…”, „Przenieś projekt”, kolor. Otwiera się z menu ikony w zasobniku, nagłówka „Na innych komputerach” w panelu i z Ustawień."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "بطاقة لكل حاسوب: الاتصال والوكلاء والمشاريع والمهام و«جلسة جديدة» و«مهمة في الخلفية…» و«نقل مشروع» واللون. تُفتح من قائمة أيقونة شريط المهام وعنوان «على حواسيب أخرى» في اللوحة ومن الإعدادات."
+            "value": "Um cartão por computador: conexão, agentes, projetos, tarefas, “Nova sessão”, “Tarefa em segundo plano…”, “Levar um projeto”, cor. Abre pelo menu do ícone na bandeja, pelo título “Em outros computadores” no painel e pelos Ajustes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картка на кожен комп’ютер: зв’язок, агенти, проєкти, завдання, «Нова сесія», «Фонове завдання…», «Перенести проєкт», колір. Відкривається з меню значка в треї, заголовка «На інших комп’ютерах» у панелі та з Налаштувань."
           }
         }
       }
     },
     "Только ssh с вашими ключами; пароль AI Hub Bar не хранит. Токен Claude для фоновых задач лежит только на том компьютере.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only ssh with your keys; AI Hub Bar keeps no password. Claude’s token for background tasks stays on that computer only."
+            "value": "ssh بمفاتيحك فقط؛ لا يحفظ AI Hub Bar أي كلمة مرور. رمز Claude للمهام في الخلفية موجود على ذلك الحاسوب فقط."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nur SSH mit Ihren Schlüsseln; AI Hub Bar speichert kein Passwort. Claudes Token für Hintergrundaufgaben liegt nur auf jenem Computer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only ssh with your keys; AI Hub Bar keeps no password. Claude’s token for background tasks stays on that computer only."
           }
         },
         "es": {
@@ -231884,28 +232373,16 @@
             "value": "Uniquement ssh avec vos clés ; AI Hub Bar ne garde aucun mot de passe. Le jeton Claude des tâches en arrière-plan reste sur cet ordinateur seulement."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya ssh dengan kunci Anda; AI Hub Bar tidak menyimpan kata sandi. Token Claude untuk tugas latar belakang hanya ada di komputer itu."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Solo ssh con le tue chiavi; AI Hub Bar non conserva password. Il token di Claude per le attività in background resta solo su quel computer."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Só ssh com as suas chaves; o AI Hub Bar não guarda senhas. O token do Claude para tarefas em segundo plano fica só naquele computador."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tylko ssh z twoimi kluczami; AI Hub Bar nie przechowuje haseł. Token Claude do zadań w tle leży tylko na tamtym komputerze."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лише ssh з вашими ключами; пароль AI Hub Bar не зберігає. Токен Claude для фонових завдань лежить лише на тому комп’ютері."
           }
         },
         "ja": {
@@ -231920,32 +232397,45 @@
             "value": "내 키로 하는 ssh만 사용합니다. AI Hub Bar는 암호를 저장하지 않습니다. 백그라운드 작업용 Claude 토큰은 그 컴퓨터에만 있습니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hanya ssh dengan kunci Anda; AI Hub Bar tidak menyimpan kata sandi. Token Claude untuk tugas latar belakang hanya ada di komputer itu."
+            "value": "Tylko ssh z twoimi kluczami; AI Hub Bar nie przechowuje haseł. Token Claude do zadań w tle leży tylko na tamtym komputerze."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "ssh بمفاتيحك فقط؛ لا يحفظ AI Hub Bar أي كلمة مرور. رمز Claude للمهام في الخلفية موجود على ذلك الحاسوب فقط."
+            "value": "Só ssh com as suas chaves; o AI Hub Bar não guarda senhas. O token do Claude para tarefas em segundo plano fica só naquele computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише ssh з вашими ключами; пароль AI Hub Bar не зберігає. Токен Claude для фонових завдань лежить лише на тому комп’ютері."
           }
         }
       }
     },
     "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и этот компьютер должны быть в одной сети.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open AI Hub Bar on the phone: “Computers” → “Pair a Computer”, and point the camera at the code. The phone and this computer must be on the same network."
+            "value": "افتح AI Hub Bar على الهاتف: «الحواسيب» ← «إقران حاسوب»، ثم وجّه الكاميرا نحو الرمز. يجب أن يكون الهاتف وهذا الحاسوب على الشبكة نفسها."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Telefon und dieser Computer müssen im selben Netzwerk sein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open AI Hub Bar on the phone: “Computers” → “Pair a Computer”, and point the camera at the code. The phone and this computer must be on the same network."
           }
         },
         "es": {
@@ -231960,28 +232450,16 @@
             "value": "Ouvrez AI Hub Bar sur le téléphone : « Ordinateurs » → « Associer un ordinateur », puis visez le code avec l’appareil photo. Le téléphone et cet ordinateur doivent être sur le même réseau."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka AI Hub Bar di ponsel: “Komputer” → “Pasangkan Komputer”, lalu arahkan kamera ke kode. Ponsel dan komputer ini harus berada di jaringan yang sama."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Apri AI Hub Bar sul telefono: «Computer» → «Abbina un computer» e inquadra il codice con la fotocamera. Il telefono e questo computer devono essere sulla stessa rete."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abra o AI Hub Bar no celular: “Computadores” → “Vincular um computador” e aponte a câmera para o código. O celular e este computador precisam estar na mesma rede."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz AI Hub Bar na telefonie: „Komputery” → „Sparuj komputer” i skieruj aparat na kod. Telefon i ten komputer muszą być w tej samej sieci."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон і цей комп’ютер мають бути в одній мережі."
           }
         },
         "ja": {
@@ -231996,32 +232474,45 @@
             "value": "휴대폰에서 AI Hub Bar를 열고 “컴퓨터” → “컴퓨터 연결”에서 카메라를 코드에 맞추세요. 휴대폰과 이 컴퓨터는 같은 네트워크에 있어야 합니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buka AI Hub Bar di ponsel: “Komputer” → “Pasangkan Komputer”, lalu arahkan kamera ke kode. Ponsel dan komputer ini harus berada di jaringan yang sama."
+            "value": "Otwórz AI Hub Bar na telefonie: „Komputery” → „Sparuj komputer” i skieruj aparat na kod. Telefon i ten komputer muszą być w tej samej sieci."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح AI Hub Bar على الهاتف: «الحواسيب» ← «إقران حاسوب»، ثم وجّه الكاميرا نحو الرمز. يجب أن يكون الهاتف وهذا الحاسوب على الشبكة نفسها."
+            "value": "Abra o AI Hub Bar no celular: “Computadores” → “Vincular um computador” e aponte a câmera para o código. O celular e este computador precisam estar na mesma rede."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте AI Hub Bar на телефоні: «Комп’ютери» → «Під’єднати комп’ютер» — і наведіть камеру на код. Телефон і цей комп’ютер мають бути в одній мережі."
           }
         }
       }
     },
     "Телефон перестанет видеть этот компьютер. Чтобы вернуть его, привяжите телефон снова.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "The phone will no longer see this computer. To bring it back, pair the phone again."
+            "value": "لن يرى الهاتف هذا الحاسوب بعد الآن. لإعادته، اربط الهاتف من جديد."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Telefon sieht diesen Computer dann nicht mehr. Um ihn zurückzuholen, koppeln Sie das Telefon erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The phone will no longer see this computer. To bring it back, pair the phone again."
           }
         },
         "es": {
@@ -232036,28 +232527,16 @@
             "value": "Le téléphone ne verra plus cet ordinateur. Pour le retrouver, associez à nouveau le téléphone."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel tidak akan melihat komputer ini lagi. Untuk mengembalikannya, tautkan ponsel lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Il telefono non vedrà più questo computer. Per riaverlo, associa di nuovo il telefono."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O telefone deixará de ver este computador. Para trazê-lo de volta, vincule o telefone novamente."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telefon przestanie widzieć ten komputer. Aby go przywrócić, połącz telefon ponownie."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Телефон перестане бачити цей комп’ютер. Щоб повернути його, прив’яжіть телефон знову."
           }
         },
         "ja": {
@@ -232072,32 +232551,45 @@
             "value": "휴대폰에서 이 컴퓨터가 더 이상 보이지 않습니다. 다시 보려면 휴대폰을 다시 연결하세요."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponsel tidak akan melihat komputer ini lagi. Untuk mengembalikannya, tautkan ponsel lagi."
+            "value": "Telefon przestanie widzieć ten komputer. Aby go przywrócić, połącz telefon ponownie."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "لن يرى الهاتف هذا الحاسوب بعد الآن. لإعادته، اربط الهاتف من جديد."
+            "value": "O telefone deixará de ver este computador. Para trazê-lo de volta, vincule o telefone novamente."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон перестане бачити цей комп’ютер. Щоб повернути його, прив’яжіть телефон знову."
           }
         }
       }
     },
     "Не получилось прочитать ключ для телефонов в Диспетчере учётных данных Windows.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t read the key for phones in Windows Credential Manager."
+            "value": "تعذّرت قراءة مفتاح الهواتف من مدير بيانات الاعتماد في Windows."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Der Schlüssel für Telefone konnte in der Windows-Anmeldeinformationsverwaltung nicht gelesen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the key for phones in Windows Credential Manager."
           }
         },
         "es": {
@@ -232112,28 +232604,16 @@
             "value": "Impossible de lire la clé pour les téléphones dans le Gestionnaire d’identification de Windows."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat membaca kunci untuk ponsel di Pengelola Kredensial Windows."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile leggere la chiave per i telefoni in Gestione credenziali di Windows."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível ler a chave para telefones no Gerenciador de Credenciais do Windows."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się odczytać klucza dla telefonów w Menedżerze poświadczeń systemu Windows."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не вдалося прочитати ключ для телефонів у Диспетчері облікових даних Windows."
           }
         },
         "ja": {
@@ -232148,32 +232628,45 @@
             "value": "Windows 자격 증명 관리자에서 휴대폰용 키를 읽지 못했습니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak dapat membaca kunci untuk ponsel di Pengelola Kredensial Windows."
+            "value": "Nie udało się odczytać klucza dla telefonów w Menedżerze poświadczeń systemu Windows."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّرت قراءة مفتاح الهواتف من مدير بيانات الاعتماد في Windows."
+            "value": "Não foi possível ler a chave para telefones no Gerenciador de Credenciais do Windows."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати ключ для телефонів у Диспетчері облікових даних Windows."
           }
         }
       }
     },
     "Если Windows спросит, можно ли AI Hub Bar принимать подключения в частных сетях, нажмите «Разрешить»: иначе телефон не подключится.": {
+      "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "If Windows asks whether AI Hub Bar may accept connections on private networks, click “Allow”: otherwise the phone can’t connect."
+            "value": "إذا سأل Windows هل يُسمح لـ AI Hub Bar بقبول الاتصالات على الشبكات الخاصة، فانقر «السماح»: وإلا فلن يتمكن الهاتف من الاتصال."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wenn Windows fragt, ob AI Hub Bar Verbindungen in privaten Netzwerken annehmen darf, klicken Sie auf „Zulassen“ – sonst kann sich das Telefon nicht verbinden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Windows asks whether AI Hub Bar may accept connections on private networks, click “Allow”: otherwise the phone can’t connect."
           }
         },
         "es": {
@@ -232188,28 +232681,16 @@
             "value": "Si Windows demande si AI Hub Bar peut accepter des connexions sur les réseaux privés, cliquez sur « Autoriser » : sinon le téléphone ne pourra pas se connecter."
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika Windows bertanya apakah AI Hub Bar boleh menerima koneksi di jaringan pribadi, klik “Izinkan”: jika tidak, ponsel tidak bisa terhubung."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Se Windows chiede se AI Hub Bar può accettare connessioni sulle reti private, fai clic su «Consenti»: altrimenti il telefono non si collegherà."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se o Windows perguntar se o AI Hub Bar pode aceitar conexões em redes privadas, clique em “Permitir”: caso contrário, o telefone não conseguirá se conectar."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeśli Windows zapyta, czy AI Hub Bar może przyjmować połączenia w sieciach prywatnych, kliknij „Zezwól”: inaczej telefon się nie połączy."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Якщо Windows запитає, чи може AI Hub Bar приймати підключення в приватних мережах, натисніть «Дозволити»: інакше телефон не підключиться."
           }
         },
         "ja": {
@@ -232224,16 +232705,22 @@
             "value": "Windows가 AI Hub Bar의 개인 네트워크 연결 허용 여부를 물으면 ‘허용’을 누르세요. 그렇지 않으면 휴대폰이 연결되지 않습니다."
           }
         },
-        "id": {
+        "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jika Windows bertanya apakah AI Hub Bar boleh menerima koneksi di jaringan pribadi, klik “Izinkan”: jika tidak, ponsel tidak bisa terhubung."
+            "value": "Jeśli Windows zapyta, czy AI Hub Bar może przyjmować połączenia w sieciach prywatnych, kliknij „Zezwól”: inaczej telefon się nie połączy."
           }
         },
-        "ar": {
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "إذا سأل Windows هل يُسمح لـ AI Hub Bar بقبول الاتصالات على الشبكات الخاصة، فانقر «السماح»: وإلا فلن يتمكن الهاتف من الاتصال."
+            "value": "Se o Windows perguntar se o AI Hub Bar pode aceitar conexões em redes privadas, clique em “Permitir”: caso contrário, o telefone não conseguirá se conectar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо Windows запитає, чи може AI Hub Bar приймати підключення в приватних мережах, натисніть «Дозволити»: інакше телефон не підключиться."
           }
         }
       }
