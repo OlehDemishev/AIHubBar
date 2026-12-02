@@ -6,12 +6,16 @@ enum ComputerPick: Hashable {
     case thisMac
     case machine(String)
     case phone(String)
+    /// A computer this one sees through the relay, by its link's pairing id.
+    case link(String)
 
-    /// The main window's sidebar names a computer as `computer:self`, `computer:<id>` or `phone:<pairing>`.
+    /// The main window's sidebar names a computer as `computer:self`, `computer:<id>`, `phone:<pairing>` or
+    /// `link:<pairing>`.
     init?(sidebar: String) {
         if sidebar == "computer:self" { self = .thisMac; return }
         if sidebar.hasPrefix("computer:") { self = .machine(String(sidebar.dropFirst("computer:".count))); return }
         if sidebar.hasPrefix("phone:") { self = .phone(String(sidebar.dropFirst("phone:".count))); return }
+        if sidebar.hasPrefix("link:") { self = .link(String(sidebar.dropFirst("link:".count))); return }
         return nil
     }
 }
@@ -26,6 +30,7 @@ struct MainComputersView: View {
     @Environment(RunStore.self) private var runs
     @Environment(ProjectStore.self) private var store
     @Environment(MobilePhones.self) private var phones
+    @Environment(MobileLinks.self) private var links
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(AppRequests.self) private var requests
     @Environment(\.panelTextScale) private var scale
@@ -33,7 +38,10 @@ struct MainComputersView: View {
     @State private var search = ""
     @State private var picked: ComputerPick?
     @State private var pairsPhone = false
+    @State private var pairsComputer = false
+    @State private var linksComputer = false
     @State private var unpairing: Mobile.PairingRecord?
+    @State private var unlinking: MobileLinks.Link?
     @FocusState private var searchFocused: Bool
 
     private var thisMac: String { ThisMac.name }
@@ -50,7 +58,16 @@ struct MainComputersView: View {
     }
 
     private var phoneList: [Mobile.PairingRecord] {
-        MobileFeature.isOn ? phones.phones.filter { matches($0.phone.name) } : []
+        MobileFeature.isOn ? phones.phones.filter { !$0.isComputer && matches($0.phone.name) } : []
+    }
+
+    /// Other computers' AI Hub Bar that see this Mac through the relay.
+    private var watcherList: [Mobile.PairingRecord] {
+        MobileFeature.isOn ? phones.phones.filter { $0.isComputer && matches($0.phone.name) } : []
+    }
+
+    private var linkList: [MobileLinks.Link] {
+        MobileFeature.isOn ? links.links.filter { matches($0.name) } : []
     }
 
     /// The one picked, else the one the sidebar names; one that is gone falls back to this Mac.
@@ -60,6 +77,7 @@ struct MainComputersView: View {
         case .thisMac: return pick
         case .machine(let id): return settings.remoteMachines.contains { $0.id == id } ? pick : .thisMac
         case .phone(let pairing): return phones.phones.contains { $0.pairing == pairing } ? pick : .thisMac
+        case .link(let pairing): return links.links.contains { $0.id == pairing } ? pick : .thisMac
         }
     }
 
@@ -94,6 +112,9 @@ struct MainComputersView: View {
         }
         .sectionBackground()
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
+        .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
+        .sheet(isPresented: $linksComputer) { LinkSheet() }
+        .modifier(UnlinkDialog(unlinking: $unlinking) { picked = .thisMac })
         .confirmationDialog(
             unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
             isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } })
@@ -105,7 +126,9 @@ struct MainComputersView: View {
             }
             Button("Отмена", role: .cancel) { unpairing = nil }
         } message: {
-            Text("Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова.")
+            Text(unpairing?.isComputer == true
+                 ? String(localized: "Тот компьютер перестанет видеть этот Mac. Чтобы вернуть, свяжите их снова.")
+                 : String(localized: "Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова."))
         }
     }
 
@@ -128,6 +151,23 @@ struct MainComputersView: View {
                         GlassTile(symbol: "laptopcomputer", top: color.opacity(0.85), bottom: color, size: 30)
                         nameBlock(machine.title, note: machine.host, mono: true)
                         linkStatus(machine)
+                    }
+                }
+                ForEach(linkList) { link in
+                    row(.link(link.id)) {
+                        GlassTile(symbol: "network", top: Color(white: 0.42), bottom: Color(white: 0.3), size: 30)
+                        nameBlock(link.name, note: String(localized: "через интернет"))
+                        status(LinkText.state(link), color: link.online || link.viaSSH ? Design.State.done.tint.color
+                               : Design.State.ended.tint.color, live: link.online)
+                    }
+                }
+                if !watcherList.isEmpty {
+                    ListSectionTitle(title: String(localized: "Видят этот Mac"))
+                    ForEach(watcherList, id: \.pairing) { watcher in
+                        row(.phone(watcher.pairing)) {
+                            GlassTile(symbol: "desktopcomputer", top: Color(white: 0.32), bottom: Color(white: 0.2), size: 30)
+                            nameBlock(watcher.phone.name, note: String(localized: "привязан \(Self.date(watcher.paired))"))
+                        }
                     }
                 }
                 if !phoneList.isEmpty {
@@ -206,6 +246,31 @@ struct MainComputersView: View {
             } else {
                 thisMacDetail
             }
+        case .link(let pairing):
+            if let link = links.links.first(where: { $0.id == pairing }) {
+                linkDetail(link)
+            } else {
+                thisMacDetail
+            }
+        }
+    }
+
+    private func linkDetail(_ link: MobileLinks.Link) -> some View {
+        let machine = Mobile.linkMachineID(link.computer)
+        let shown = sessions.items.filter { $0.session.machine?.id == machine && $0.state != .ended }
+        return VStack(alignment: .leading, spacing: 18) {
+            DetailHeader(state: LinkText.state(link), stateColor: link.online || link.viaSSH ? Design.State.done.tint.color
+                         : Design.State.ended.tint.color, live: link.online, title: link.name, colorIndex: nil)
+            Text(link.viaSSH
+                 ? String(localized: "Этот Mac видит тот компьютер через интернет. Пока он отвечает по SSH, его сессии приходят оттуда.")
+                 : String(localized: "Этот Mac видит сессии того компьютера из любой сети и отвечает на его запросы. Всё шифруется на компьютерах, ретранслятор ничего не читает."))
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                DetailTile(title: "Сессии") { bigNumber("\(shown.count)") }
+                DetailTile(title: "Ждут ответа") { bigNumber("\(shown.filter { $0.state == .waiting }.count)") }
+                DetailTile(title: "Связан") { bigNumber(link.paired.formatted(date: .abbreviated, time: .omitted)) }
+            }
         }
     }
 
@@ -230,7 +295,9 @@ struct MainComputersView: View {
         VStack(alignment: .leading, spacing: 18) {
             DetailHeader(state: String(localized: "привязан \(Self.date(phone.paired))"), stateColor: Design.State.done.tint.color, live: false,
                          title: phone.phone.name, colorIndex: nil)
-            Text("Телефон видит сессии, лимиты и задачи этого Mac и других компьютеров и отвечает на запросы. Всё шифруется на устройствах.")
+            Text(phone.isComputer
+                 ? String(localized: "Тот компьютер видит сессии этого Mac из любой сети и отвечает на его запросы. Всё шифруется на компьютерах.")
+                 : String(localized: "Телефон видит сессии, лимиты и задачи этого Mac и других компьютеров и отвечает на запросы. Всё шифруется на устройствах."))
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             if let note = phones.relayNote(for: phone.pairing) {
@@ -250,6 +317,7 @@ struct MainComputersView: View {
         case .thisMac: String(localized: "Выбрано: \(thisMac)")
         case .machine(let id): String(localized: "Выбрано: \(settings.remoteMachines.first { $0.id == id }?.title ?? id)")
         case .phone(let pairing): String(localized: "Выбрано: \(phones.phones.first { $0.pairing == pairing }?.phone.name ?? pairing)")
+        case .link(let pairing): String(localized: "Выбрано: \(links.links.first { $0.id == pairing }?.name ?? pairing)")
         }
     }
 
@@ -260,6 +328,10 @@ struct MainComputersView: View {
             if MobileFeature.isOn {
                 list.append(BarAction(id: "pair", title: String(localized: "Привязать телефон"), keys: ["⌘", "P"],
                                       shortcut: KeyboardShortcut("p", modifiers: .command)) { pairsPhone = true })
+                list.append(BarAction(id: "link", title: String(localized: "Связать через интернет"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command)) { linksComputer = true })
+                list.append(BarAction(id: "pair-computer", title: String(localized: "Привязать компьютер"), keys: ["⇧", "⌘", "P"],
+                                      shortcut: KeyboardShortcut("p", modifiers: [.command, .shift])) { pairsComputer = true })
             }
             list.append(BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
                                   shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show() })
@@ -283,6 +355,10 @@ struct MainComputersView: View {
             guard let phone = phones.phones.first(where: { $0.pairing == pairing }) else { return [] }
             return [BarAction(id: "unpair", title: String(localized: "Отвязать…"), keys: ["⌘", "⌫"],
                               shortcut: KeyboardShortcut(.delete, modifiers: .command), isDestructive: true) { unpairing = phone }]
+        case .link(let pairing):
+            guard let link = links.links.first(where: { $0.id == pairing }) else { return [] }
+            return [BarAction(id: "unlink", title: String(localized: "Отвязать…"), keys: ["⌘", "⌫"],
+                              shortcut: KeyboardShortcut(.delete, modifiers: .command), isDestructive: true) { unlinking = link }]
         }
     }
 

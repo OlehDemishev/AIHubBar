@@ -119,6 +119,13 @@ final class MobilePhones {
         }
     }
 
+    /// This Mac's sign-in on the relay for its links to other computers (`MobileLinks`): the same device as the hub's;
+    /// nil without a relay or when the relay doesn't answer.
+    func relayAuthForLinks() async -> Mobile.RelayAuth? {
+        guard usesRelay, let identity = try? await Mobile.IdentityStore.load() else { return nil }
+        return await madeRelay(identity).authForLinks()
+    }
+
     // MARK: The hub and the server
 
     private func running() async throws -> MobileHub {

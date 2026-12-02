@@ -11,6 +11,8 @@ extension Mobile {
             var platform: String
             var model: String
             var app: String
+            /// A computer playing the phone's side (a controller): its computer id; nil for a phone.
+            var computer: String? = nil
         }
 
         var pairing: String
@@ -35,6 +37,19 @@ extension Mobile {
                   tx.count == Libsodium.keyBytes, rx.count == Libsodium.keyBytes else { return nil }
             return SessionKeys(pairing: pairing, tx: tx, rx: rx, sends: .hubToPhone)
         }
+
+        /// Another computer's AI Hub Bar seeing this one (README «Computers as controllers»): no pushes, no
+        /// `push.prefs`, listed as a computer.
+        var isComputer: Bool {
+            Platform(rawValue: phone.platform)?.isComputer ?? false
+        }
+    }
+
+    /// What a pairing file holds: the hub's `PairingRecord`, or a controller's `LinkRecord`.
+    protocol StoredPairing: Codable, Sendable {
+        var pairing: String { get }
+        /// Its keys read back whole.
+        var isUsable: Bool { get }
     }
 
     /// Where the hub's pairings live (README «Replay»): out of backups and off other Macs. The app is signed ad hoc, so
@@ -42,19 +57,17 @@ extension Mobile {
     /// pairing is a file in a folder excluded from Time Machine, 0600, written with a full flush before anything acts
     /// on it, holding this Mac's hardware UUID, so a copy on another Mac (Migration Assistant) reads as lost
     /// (DECISIONS.md «Mobile protocol on the Mac»). A lost pairing is dropped: the phone pairs again.
-    struct PairingStore: Sendable {
+    typealias PairingStore = RecordStore<PairingRecord>
+
+    /// One pairing per file (see `PairingStore`): the hub's pairings with phones and computers, and this computer's own
+    /// links to other hubs (`LinkStore`), each in its own folder.
+    struct RecordStore<Record: StoredPairing>: Sendable {
         enum Failure: Error, Equatable {
             case write(Int32)
         }
 
         let folder: URL
         let machine: String
-
-        static var standard: PairingStore {
-            PairingStore(
-                folder: Mobile.folder.appending(path: "Pairings", directoryHint: .isDirectory),
-                machine: hardwareUUID ?? "unknown")
-        }
 
         /// Whether any pairing file is there, without reading one.
         var isEmpty: Bool {
@@ -64,7 +77,7 @@ extension Mobile {
 
         private struct File: Codable {
             var machine: String
-            var record: PairingRecord
+            var record: Record
         }
 
         private func file(_ pairing: String) -> URL? {
@@ -74,14 +87,14 @@ extension Mobile {
 
         /// Every pairing kept here. Files that can't be trusted — unreadable, from another Mac, misnamed — are
         /// removed and their ids returned as `lost`.
-        func loadAll() -> (records: [PairingRecord], lost: [String]) {
+        func loadAll() -> (records: [Record], lost: [String]) {
             let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            var records: [PairingRecord] = [], lost: [String] = []
+            var records: [Record] = [], lost: [String] = []
             for name in names.sorted() where name.hasSuffix(".json") && !name.hasPrefix(".") {
                 let pairing = String(name.dropLast(5))
                 let url = folder.appending(path: name, directoryHint: .notDirectory)
                 if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(File.self, from: data),
-                   saved.machine == machine, saved.record.pairing == pairing, saved.record.keys != nil {
+                   saved.machine == machine, saved.record.pairing == pairing, saved.record.isUsable {
                     records.append(saved.record)
                 } else {
                     try? FileManager.default.removeItem(at: url)
@@ -92,7 +105,7 @@ extension Mobile {
         }
 
         /// Writes the record and flushes it to the disk before returning.
-        func save(_ record: PairingRecord) throws(Failure) {
+        func save(_ record: Record) throws(Failure) {
             guard let url = file(record.pairing),
                   let data = try? JSONEncoder().encode(File(machine: machine, record: record)) else { throw .write(0) }
             try prepareFolder()
@@ -141,15 +154,40 @@ extension Mobile {
         }
     }
 
+}
+
+extension Mobile.PairingRecord: Mobile.StoredPairing {
+    var isUsable: Bool { keys != nil }
+}
+
+extension Mobile.RecordStore where Record == Mobile.PairingRecord {
+    static var standard: Mobile.PairingStore {
+        Mobile.PairingStore(
+            folder: Mobile.folder.appending(path: "Pairings", directoryHint: .isDirectory),
+            machine: hardwareUUID ?? "unknown")
+    }
+}
+
+extension Mobile {
+    /// A pairing kept with its keys, the next counter to send and the replay window of what the other side sent.
+    protocol FramedRecord: StoredPairing {
+        var next: Int64 { get set }
+        var window: ReplayWindow { get set }
+        var keys: SessionKeys? { get }
+    }
+
+    typealias PairingSession = FrameSession<PairingRecord>
+
     /// One pairing after the handshake: seals with the counter on disk first, opens through the replay window on disk
-    /// first. The transport only moves the frames' text.
-    struct PairingSession: Sendable {
-        private(set) var record: PairingRecord
+    /// first. The transport only moves the frames' text. The hub's side (`PairingSession`) and a controller's
+    /// (`LinkSession`) are the same but for the direction their keys send in.
+    struct FrameSession<Record: FramedRecord>: Sendable {
+        private(set) var record: Record
         let keys: SessionKeys
-        let store: PairingStore?
+        let store: RecordStore<Record>?
 
         /// `store` nil: nothing kept (a `pair.reject` sealed for a phone that is not paired).
-        init?(record: PairingRecord, store: PairingStore?) {
+        init?(record: Record, store: RecordStore<Record>?) {
             guard let keys = record.keys else { return nil }
             self.record = record
             self.keys = keys
@@ -178,13 +216,17 @@ extension Mobile {
             record.window = receiver.window
             return try Mobile.parseMessage(message)
         }
+    }
+}
 
-        /// The phone's `push.prefs`, on disk before it counts.
-        mutating func setPush(_ prefs: PushPrefs) throws {
-            var next = record
-            next.push = prefs
-            try store?.save(next)
-            record = next
-        }
+extension Mobile.PairingRecord: Mobile.FramedRecord {}
+
+extension Mobile.FrameSession where Record == Mobile.PairingRecord {
+    /// The phone's `push.prefs`, on disk before it counts.
+    mutating func setPush(_ prefs: Mobile.PushPrefs) throws {
+        var next = record
+        next.push = prefs
+        try store?.save(next)
+        record = next
     }
 }
