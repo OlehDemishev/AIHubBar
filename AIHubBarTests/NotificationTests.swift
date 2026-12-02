@@ -30,7 +30,7 @@ struct NotificationTests {
         #expect(NotificationTarget.run(id: "r", pullRequest: nil).category == NotificationAction.runCategory)
         #expect(NotificationTarget.file(path: "/x").category == nil)
         let ids = Set(NotificationAction.categories.map(\.identifier))
-        #expect(ids == [NotificationAction.sessionCategory, NotificationAction.runCategory, NotificationAction.runWithPRCategory, NotificationAction.approvalCategory, NotificationAction.resultCategory, NotificationAction.pausedCategory])
+        #expect(ids == [NotificationAction.sessionCategory, NotificationAction.runCategory, NotificationAction.runWithPRCategory, NotificationAction.approvalCategory, NotificationAction.agentTaskAskCategory, NotificationAction.agentTaskCancelCategory, NotificationAction.resultCategory, NotificationAction.pausedCategory])
         #expect(NotificationTarget.paused(ids: ["r"]).category == NotificationAction.pausedCategory)
     }
 
