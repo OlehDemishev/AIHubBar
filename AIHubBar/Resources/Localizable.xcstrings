@@ -8148,7 +8148,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar: Anmeldung bei %@. Fragt ssh nach dem Schlüssel des Computers, antworte mit yes. Gib dann das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
+            "value": "AI Hub Bar: Anmeldung bei %@. Fragt ssh nach dem Schlüssel des Computers, antworten Sie mit yes. Geben Sie dann das Passwort dieses Accounts ein (es wird bei der Eingabe nicht angezeigt)."
           }
         },
         "en": {
@@ -28782,7 +28782,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine 30 Tage zu API-Preisen"
+            "value": "Ihre 30 Tage zu API-Preisen"
           }
         },
         "fr": {
@@ -36536,7 +36536,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle den Computer, dessen Sitzungen das Panel zeigen soll: einen anderen Mac, einen Server oder eine virtuelle Linux-Maschine."
+            "value": "Wählen Sie den Computer, dessen Sitzungen das Panel zeigen soll: einen anderen Mac, einen Server oder eine virtuelle Linux-Maschine."
           }
         },
         "en": {
@@ -42617,7 +42617,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fertig. Du kannst dieses Fenster schließen und zu AI Hub Bar zurückkehren."
+            "value": "Fertig. Sie können dieses Fenster schließen und zu AI Hub Bar zurückkehren."
           }
         },
         "en": {
@@ -71216,7 +71216,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Computer antwortet nicht: Prüfe, dass er eingeschaltet und wach ist und im selben Netzwerk liegt. Hat macOS gefragt, ob AI Hub Bar Geräte im lokalen Netzwerk finden darf, erlaube es: Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk."
+            "value": "Der Computer antwortet nicht: Prüfen Sie, dass er eingeschaltet und wach ist und im selben Netzwerk liegt. Hat macOS gefragt, ob AI Hub Bar Geräte im lokalen Netzwerk finden darf, erlauben Sie es: Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk."
           }
         },
         "en": {
@@ -79284,7 +79284,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unter Linux: Installiere und starte den SSH-Server:"
+            "value": "Unter Linux: Installieren und starten Sie den SSH-Server:"
           }
         },
         "en": {
@@ -80197,7 +80197,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Führe auf diesem Mac den Befehl unten im Terminal aus (oder klicke auf „Installieren“ im Fenster, das dort vielleicht erschienen ist), warte, bis die Installation fertig ist, und prüfe erneut:"
+            "value": "Führen Sie auf diesem Mac den Befehl unten im Terminal aus (oder klicken Sie auf „Installieren“ im Fenster, das dort vielleicht erschienen ist), warten Sie, bis die Installation fertig ist, und prüfen Sie erneut:"
           }
         },
         "en": {
@@ -89328,7 +89328,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hat nicht geklappt – Details stehen in AI Hub Bar. Du kannst dieses Fenster schließen."
+            "value": "Hat nicht geklappt – Details stehen in AI Hub Bar. Sie können dieses Fenster schließen."
           }
         },
         "en": {
@@ -98019,7 +98019,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du musst dich einmal mit dem Passwort deines Accounts auf diesem Computer anmelden. AI Hub Bar öffnet das Terminal – gib das Passwort dort ein (es wird bei der Eingabe nicht angezeigt). Das Passwort gelangt nie zu AI Hub Bar; nach der Anmeldung bleibt dort der Schlüssel von AI Hub Bar, der nur Sitzungen zeigen und deine Antworten weitergeben kann."
+            "value": "Sie müssen sich einmal mit dem Passwort Ihres Accounts auf diesem Computer anmelden. AI Hub Bar öffnet das Terminal – geben Sie das Passwort dort ein (es wird bei der Eingabe nicht angezeigt). Das Passwort gelangt nie zu AI Hub Bar; nach der Anmeldung bleibt dort der Schlüssel von AI Hub Bar, der nur Sitzungen zeigen und Ihre Antworten weitergeben kann."
           }
         },
         "en": {
@@ -106762,7 +106762,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Das Telefon findet den Mac im selben Netzwerk oder über das Relay."
+            "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Das Telefon findet den Mac im selben Netzwerk oder über das Relay."
           }
         },
         "en": {
@@ -126089,7 +126089,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Helfer von AI Hub Bar wurde auf diesem Computer entfernt. Melde dich einmal mit dem Passwort an, dann wird er neu installiert."
+            "value": "Der Helfer von AI Hub Bar wurde auf diesem Computer entfernt. Melden Sie sich einmal mit dem Passwort an, dann wird er neu installiert."
           }
         },
         "en": {
@@ -126165,7 +126165,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Helfer von AI Hub Bar wurde dort nicht gefunden. Prüfe erneut."
+            "value": "Der Helfer von AI Hub Bar wurde dort nicht gefunden. Prüfen Sie erneut."
           }
         },
         "en": {
@@ -140323,7 +140323,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon den Mac nicht. Kopple das Telefon erneut."
+            "value": "Eine andere Kopplung belegt diesen Platz auf dem Relay: Außerhalb dieses Netzwerks erreicht das Telefon den Mac nicht. Koppeln Sie das Telefon erneut."
           }
         },
         "en": {
@@ -140399,7 +140399,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Relay antwortet nicht. Versuche es erneut oder kopple das Telefon im selben Netzwerk wie den Mac."
+            "value": "Das Relay antwortet nicht. Versuchen Sie es erneut oder koppeln Sie das Telefon im selben Netzwerk wie den Mac."
           }
         },
         "en": {
@@ -140475,7 +140475,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Relay hat diese Kopplung nicht angenommen. Erstelle einen neuen Code."
+            "value": "Das Relay hat diese Kopplung nicht angenommen. Erstellen Sie einen neuen Code."
           }
         },
         "en": {
@@ -161174,7 +161174,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diesen Namen gibt es im Netzwerk nicht. Prüfe die Adresse: Bei einem Mac sieht sie meist wie „name.local“ aus und steht auf diesem Mac unter „Teilen“ → „Entfernte Anmeldung“."
+            "value": "Diesen Namen gibt es im Netzwerk nicht. Prüfen Sie die Adresse: Bei einem Mac sieht sie meist wie „name.local“ aus und steht auf diesem Mac unter „Teilen“ → „Entfernte Anmeldung“."
           }
         },
         "en": {
@@ -161479,7 +161479,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dort ist eine ältere Version des Helfers von AI Hub Bar. Melde dich einmal mit dem Passwort an, dann wird sie aktualisiert."
+            "value": "Dort ist eine ältere Version des Helfers von AI Hub Bar. Melden Sie sich einmal mit dem Passwort an, dann wird sie aktualisiert."
           }
         },
         "en": {
@@ -163304,7 +163304,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Terminal hat nie geantwortet. Öffne es erneut."
+            "value": "Das Terminal hat nie geantwortet. Öffnen Sie es erneut."
           }
         },
         "en": {
@@ -199719,7 +199719,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "mit deinem Schlüssel"
+            "value": "mit Ihrem Schlüssel"
           }
         },
         "en": {
@@ -203753,7 +203753,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "dieselbe Arbeit wie dein Monat in Claude Code, zum Listenpreis dieses Modells"
+            "value": "dieselbe Arbeit wie Ihr Monat in Claude Code, zum Listenpreis dieses Modells"
           }
         },
         "fr": {
@@ -221685,7 +221685,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Telefon und Mac müssen im selben Netzwerk sein."
+            "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Telefon und Mac müssen im selben Netzwerk sein."
           }
         },
         "fr": {
@@ -221989,7 +221989,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergleiche die sechs Ziffern mit dem Telefon. Kopple nur, wenn sie übereinstimmen."
+            "value": "Vergleichen Sie die sechs Ziffern mit dem Telefon. Koppeln Sie nur, wenn sie übereinstimmen."
           }
         },
         "fr": {
@@ -222445,7 +222445,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüsselbund hat den Schlüssel für Telefone nicht herausgegeben. Öffne die Schlüsselbundverwaltung und erlaube den Zugriff."
+            "value": "Der Schlüsselbund hat den Schlüssel für Telefone nicht herausgegeben. Öffnen Sie die Schlüsselbundverwaltung und erlauben Sie den Zugriff."
           }
         },
         "fr": {
@@ -222901,7 +222901,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "warten auf dich: %lld"
+            "value": "warten auf Sie: %lld"
           }
         },
         "fr": {
@@ -223357,7 +223357,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "wartet auf dich"
+            "value": "wartet auf Sie"
           }
         },
         "fr": {
@@ -224801,7 +224801,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Projektordner ist leer: Wähle ihn in den Einstellungen → „Profile“."
+            "value": "Der Projektordner ist leer: Wählen Sie ihn in den Einstellungen → „Profile“."
           }
         },
         "fr": {
@@ -224953,7 +224953,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Modell wählt Skills aus dem Katalog passend zu dem, woraus das Projekt besteht. Es bekommt nur Namen: Sprachen, Werkzeuge und Pakete des Projekts – keine Dateiinhalte."
+            "value": "Ihr Modell wählt Skills aus dem Katalog passend zu dem, woraus das Projekt besteht. Es bekommt nur Namen: Sprachen, Werkzeuge und Pakete des Projekts – keine Dateiinhalte."
           }
         },
         "fr": {
@@ -226093,7 +226093,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "deiner"
+            "value": "Ihrer"
           }
         },
         "fr": {
@@ -227999,7 +227999,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warten auf dich"
+            "value": "Warten auf Sie"
           }
         },
         "fr": {
@@ -228075,7 +228075,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wartet auf deine Antwort · noch %lld Min."
+            "value": "Wartet auf Ihre Antwort · noch %lld Min."
           }
         },
         "fr": {
@@ -231723,7 +231723,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richte die Kamera auf den Code. Telefon und dieser Computer müssen im selben Netzwerk sein."
+            "value": "Öffnen Sie AI Hub Bar auf dem Telefon: „Computer“ → „Computer koppeln“ und richten Sie die Kamera auf den Code. Telefon und dieser Computer müssen im selben Netzwerk sein."
           }
         },
         "es": {
