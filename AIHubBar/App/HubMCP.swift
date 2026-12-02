@@ -318,7 +318,9 @@ enum HubMCP {
         // «Журнал»: the agent's request, what the check said, and the task itself are one thread.
         let thread = ActionJournal.agentKey(UUID().uuidString.lowercased())
         let title = Session.taskTitle(task), check = AgentTaskCheck.saved()
-        ActionJournal.record(.agentAsked, keys: [thread], project: shownProject, computer: shownComputer, title: title,
+        let asking = ActionJournal.isOff ? nil
+            : ActionJournal.agentSession(among: SessionStore.loadItems(from: SessionFiles.sessionsDirectory, now: .now).map(\.session))
+        ActionJournal.record(.agentAsked, keys: [thread] + (asking.map { [ActionJournal.sessionKey($0.id)] } ?? []), project: shownProject, computer: shownComputer, title: title,
                              detail: FileManager.default.currentDirectoryPath, origin: .agent)
         func decided(_ result: JournalEvent.Result, by origin: JournalEvent.Origin, _ detail: String? = nil) {
             ActionJournal.record(.agentDecided, keys: [thread], project: shownProject, computer: shownComputer, title: title,

@@ -338,7 +338,7 @@ final class AppContainer {
                 antigravityWaits.start()
                 telegramApprovals.start()
                 widgetStatus.start { [keepAwake, widgetStatus] on in
-                    AppLog.info("Keep awake \(on ? "on" : "off") from the widget or Control Center")
+                    AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center")
                     if on { keepAwake.holdManually(for: nil) } else { keepAwake.stopManual() }
                     widgetStatus.update()
                 } onRefreshLimits: { [usage, hub] in

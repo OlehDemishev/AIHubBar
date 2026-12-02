@@ -273,7 +273,7 @@ final class QuickToolsController {
         let failed = result?.exitCode != 0
         let text = failed ? String(localized: "Ошибка (код \(result.map { Int($0.exitCode) } ?? -1))") + (output.isEmpty ? "" : ": \(output)")
             : (output.isEmpty ? String(localized: "Готово") : output)
-        AppLog.info("Quick command «\(command.title)»: exit \(result.map { "\($0.exitCode)" } ?? "none")")
+        AppLog.action("Quick command «\(command.title)»: exit \(result.map { "\($0.exitCode)" } ?? "none")")
         return Result(text: text, isError: failed)
     }
 
@@ -293,7 +293,7 @@ final class QuickToolsController {
             guard let settings else { return }
             // On again also ends «Тишина на 1 ч»; off lasts until the tile (or «Снять тишину») is pressed.
             settings.telegramBot.toggleMute(now: .now)
-            AppLog.info("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel")
+            AppLog.action("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel")
             return
         }
         guard !running.contains(toggle.rawValue) else { return }

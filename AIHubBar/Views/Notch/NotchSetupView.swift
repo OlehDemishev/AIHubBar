@@ -76,7 +76,7 @@ struct NotchSetupView: View {
         settings.notch.pill = pill
         settings.notch.hotKeys = hotKeys
         settings.notch.setupDone = true
-        AppLog.info("Notch island set up: island only \(islandOnly), summary \(summary.rawValue), pill \(pill), hot keys \(hotKeys)")
+        AppLog.action("Notch island set up: island only \(islandOnly), summary \(summary.rawValue), pill \(pill), hot keys \(hotKeys)")
         dismiss()
     }
 }

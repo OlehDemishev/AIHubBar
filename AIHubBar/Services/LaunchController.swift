@@ -188,7 +188,7 @@ final class LaunchController {
                         try await TerminalLauncher.run(
                             ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: command.prompt(request.style, rulesFile: request.rulesFile))
                         )
-                        AppLog.info("Launched «\(command.title)» in Terminal: \(folder)")
+                        AppLog.action("Launched «\(command.title)» in Terminal: \(folder)")
                     case .background:
                         _ = try runs.launch(
                             title: command.title, prompt: command.prompt(request.style, rulesFile: request.rulesFile), project: target.name,
@@ -233,7 +233,7 @@ final class LaunchController {
     func handOverPending(in project: Project) {
         guard let pending = pendingLimit[project.id], pending.codexPath == nil, let path = codexPath() else { return }
         pendingLimit[project.id] = nil
-        AppLog.info("Handing «\(pending.command.title)» for \(pending.target.name) to Codex: Claude is near its limit")
+        AppLog.action("Handing «\(pending.command.title)» for \(pending.target.name) to Codex: Claude is near its limit")
         launch(pending.command, target: pending.target, mode: .background, codexPath: path)
     }
 
@@ -250,13 +250,16 @@ final class LaunchController {
         guard Handover.canHandOver(run), let task = run.prompt, let path = codexPath() else { return }
         if run.state == .running { runs.stop(run.id) }
         do {
-            _ = try runs.launch(
-                title: run.commandTitle, prompt: Handover.prompt(task: task, from: run.agentTitle), project: run.project,
-                projectPath: run.projectPath, folder: run.folder, worktreeBranch: run.worktreeBranch,
-                profile: .code, resultFile: run.resultFile, claudePath: path, taskTitle: run.task, codexPath: path
-            )
+            // «Журнал»: the new run goes on from the one handed over.
+            _ = try ActionJournal.$thread.withValue([ActionJournal.sessionKey(run.id)]) {
+                try runs.launch(
+                    title: run.commandTitle, prompt: Handover.prompt(task: task, from: run.agentTitle), project: run.project,
+                    projectPath: run.projectPath, folder: run.folder, worktreeBranch: run.worktreeBranch,
+                    profile: .code, resultFile: run.resultFile, claudePath: path, taskTitle: run.task, codexPath: path
+                )
+            }
             messages[run.projectPath] = Message(text: String(localized: "«\(run.task)» передана \(AgentKind.codex.title): продолжит в той же папке."))
-            AppLog.info("Run \(run.id) handed to Codex in \(run.folder)")
+            AppLog.action("Run \(run.id) handed to Codex in \(run.folder)")
         } catch {
             messages[run.projectPath] = Message(text: error.localizedDescription, isError: true)
         }
@@ -293,7 +296,7 @@ final class LaunchController {
                     branches.append(plan.branch)
                 }
                 messages[id] = Message(text: String(localized: "«\(command.title)» запущен в фоне у Claude и Codex, каждый в своём worktree: \(branches.joined(separator: ", ")). Итог придёт, когда закончат оба."))
-                AppLog.info("Pair \(pair) started for \(target.name): \(branches.joined(separator: ", "))")
+                AppLog.action("Pair \(pair) started for \(target.name): \(branches.joined(separator: ", "))")
                 await store.refresh()
             } catch {
                 messages[id] = Message(text: error.localizedDescription, isError: true)
@@ -346,7 +349,7 @@ final class LaunchController {
                 profile: .code, resultFile: nil, claudePath: ClaudeLocator.resolve(configured: settings.claudePath),
                 taskTitle: String(localized: "Проверка: \(run.task)"), codexPath: codex, reviewOf: run.id
             )
-            AppLog.info("Review of run \(run.id) started by \(codex == nil ? "claude" : "codex")")
+            AppLog.action("Review of run \(run.id) started by \(codex == nil ? "claude" : "codex")")
         } catch {
             messages[run.projectPath] = Message(text: error.localizedDescription, isError: true)
         }
@@ -366,8 +369,11 @@ final class LaunchController {
 
     private func queueAfterReset(_ command: ClaudeCommand, target: LaunchTarget, resetsAt: Date?, codexPath: String? = nil) {
         let launchAt = (resetsAt ?? .now.addingTimeInterval(3600)).addingTimeInterval(120)
-        queued.append(QueuedLaunch(id: UUID().uuidString, command: command, target: target, launchAt: launchAt, afterReset: true, codexPath: codexPath))
+        let id = UUID().uuidString
+        queued.append(QueuedLaunch(id: id, command: command, target: target, launchAt: launchAt, afterReset: true, codexPath: codexPath))
         saveQueue()
+        ActionJournal.record(.taskQueued, keys: [ActionJournal.queueKey(id)], project: target.name, title: command.title,
+                             detail: launchAt.formatted(date: .abbreviated, time: .shortened))
         messages[target.path] = Message(text: String(localized: "«\(command.title)» запустится в фоне в \(launchAt.formatted(date: .omitted, time: .shortened)), после сброса лимита."))
         AppLog.info("Queued «\(command.title)» for \(target.name) after the reset, at \(launchAt.ISO8601Format())")
     }
@@ -424,8 +430,11 @@ final class LaunchController {
     /// «На ночь»: the run waits for the night start hour (Settings → «Сервисы AI» → Claude Code).
     func queueForNight(_ command: ClaudeCommand, in project: Project) {
         let launchAt = NightQueue.nextStart(hour: settings.nightStartHour)
-        queued.append(QueuedLaunch(id: UUID().uuidString, command: command, target: project.launchTarget, launchAt: launchAt, night: true))
+        let id = UUID().uuidString
+        queued.append(QueuedLaunch(id: id, command: command, target: project.launchTarget, launchAt: launchAt, night: true))
         saveQueue()
+        ActionJournal.record(.taskQueued, keys: [ActionJournal.queueKey(id)], project: project.name, title: command.title,
+                             detail: launchAt.formatted(date: .abbreviated, time: .shortened))
         messages[project.id] = Message(text: String(localized: "«\(command.title)» запустится ночью в \(launchAt.formatted(date: .omitted, time: .shortened)). Утром придёт сводка."))
         AppLog.info("Queued «\(command.title)» for \(project.name) for the night at \(launchAt.ISO8601Format())")
     }
@@ -444,7 +453,7 @@ final class LaunchController {
         Notifier.post(id: "night-summary", title: summary.title, body: summary.body)
         let html = "🌙 <b>\(RunMessage.escape(summary.title))</b>\n" + batch.map { RunMessage.telegramHTML($0) }.joined(separator: "\n")
         Telegram.notify(.backgroundResults, html: html, settings: settings)
-        AppLog.info("Night summary: \(batch.count) runs")
+        AppLog.action("Night summary: \(batch.count) runs", by: .app)
     }
 
     func cancelQueued(_ id: String) {
@@ -467,7 +476,11 @@ final class LaunchController {
         saveQueue()
         for item in due {
             AppLog.info("Starting queued «\(item.command.title)» for \(item.target.name)")
-            launch(item.command, target: item.target, mode: .background, allowBusyFolder: false, skipLimitGuard: true, codexPath: item.codexPath)
+            ActionJournal.$thread.withValue([ActionJournal.queueKey(item.id)]) {
+                ActionJournal.$origin.withValue(.app) {
+                    launch(item.command, target: item.target, mode: .background, allowBusyFolder: false, skipLimitGuard: true, codexPath: item.codexPath)
+                }
+            }
         }
     }
 

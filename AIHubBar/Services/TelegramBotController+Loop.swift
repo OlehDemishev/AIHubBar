@@ -80,7 +80,7 @@ extension TelegramBotController {
         if status == relay.lastError ?? String(localized: "Нет связи с общим ботом") { status = nil }
         if greetWhenPaired {
             greetWhenPaired = false
-            AppLog.info("Telegram: paired with the shared bot")
+            AppLog.action("Telegram: paired with the shared bot")
             _ = await send(BotMessage(html: "✅ " + RunMessage.escape(String(localized: "Чат привязан к AI Hub Bar."))))
             await show(.home, tapID: nil)
         }
@@ -114,7 +114,7 @@ extension TelegramBotController {
             bindingMisses += 1
             if bindingMisses >= Self.bindingTries {
                 cancelBinding()
-                AppLog.info("Telegram: binding ended after \(Self.bindingTries) wrong codes")
+                AppLog.action("Telegram: binding ended after \(Self.bindingTries) wrong codes", by: .app)
             }
             return
         }
@@ -123,7 +123,7 @@ extension TelegramBotController {
             settings.telegramChatID = update.chatID
             cancelBinding()
             await reloadOwnBot(update.chatID)
-            AppLog.info("Telegram chat bound")
+            AppLog.action("Telegram chat bound")
             _ = await send(BotMessage(html: "✅ " + RunMessage.escape(String(localized: "Чат привязан к AI Hub Bar."))))
             await show(.home, tapID: nil)
             return
@@ -259,7 +259,7 @@ extension TelegramBotController {
             screen = settingsScreen
         case let .keepAwake(on):
             setKeepAwake(on)
-            AppLog.info("Telegram: keep awake \(on ? "on for an hour" : "off")")
+            AppLog.action("Telegram: keep awake \(on ? "on for an hour" : "off")")
             screen = macScreen
         case let .taskProject(key):
             guard tasksAllowed, let project = projectList().first(where: { BotRoute.projectKey($0.path) == key }) else {
@@ -290,13 +290,13 @@ extension TelegramBotController {
         case let .runReview(id):
             if tasksAllowed, let launcher, let run = runs.run(id: id), launcher.canReview(run) {
                 launcher.review(run)
-                AppLog.info("Telegram: review of a background run started")
+                AppLog.action("Telegram: review of a background run started")
             }
             screen = taskScreen
         case let .runHandOver(id):
             if tasksAllowed, let launcher, let run = runs.run(id: id), Handover.canHandOver(run), launcher.canHandOverPending {
                 launcher.handOver(run)
-                AppLog.info("Telegram: background run handed to Codex")
+                AppLog.action("Telegram: background run handed to Codex")
             }
             screen = taskScreen
         case let .limitAlerts(on):

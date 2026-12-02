@@ -19,6 +19,13 @@ enum AppLog {
         write("INFO", message)
     }
 
+    /// Something done through the app: a line of the log and, with no kind of its own in «Журнал» yet, a plain record
+    /// there with the same words.
+    static func action(_ message: String, by origin: JournalEvent.Origin? = nil) {
+        info(message)
+        ActionJournal.record(.other, detail: message, origin: origin ?? (message.hasPrefix("Telegram") ? .telegram : nil))
+    }
+
     static func error(_ message: String) {
         logger.error("\(message, privacy: .public)")
         write("ERROR", message)

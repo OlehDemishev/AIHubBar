@@ -61,6 +61,8 @@ final class BatchRunner {
         batches.append(batch)
         save()
         AppLog.info("Batch «\(template.title)»: \(projects.count) projects, \(when.rawValue), starts \(batch.startAt.ISO8601Format())")
+        ActionJournal.record(.batchStarted, keys: [ActionJournal.batchKey(batch.id)], title: template.title,
+                             detail: projects.map(\.name).joined(separator: ", "))
         tick(now: now)
         return batch
     }
@@ -148,7 +150,11 @@ final class BatchRunner {
         // Read now, not when the batch was made: at night the main file may be another one.
         let project = FolderScanner.project(URL(fileURLWithPath: item.projectPath), resultPatterns: mode.resultPatterns)
         // Quiet: a batch of ten is one summary at the end, not ten banners and one more.
-        batch.items[index].resultFile = engine.run(batch.template, project: project, mode: mode, service: service, text: batch.text, quiet: true)
+        batch.items[index].resultFile = ActionJournal.$thread.withValue([ActionJournal.batchKey(batch.id)]) {
+            ActionJournal.$origin.withValue(.app) {
+                engine.run(batch.template, project: project, mode: mode, service: service, text: batch.text, quiet: true)
+            }
+        }
         batch.items[index].state = .running
         AppLog.info("Batch «\(batch.template.title)»: \(index + 1) of \(batch.items.count) started — \(item.name)")
     }

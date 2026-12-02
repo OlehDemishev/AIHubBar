@@ -135,7 +135,7 @@ final class FolderProjectStore {
         guard !FileManager.default.fileExists(atPath: folder.path) else { throw CreateError.exists }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         write(ProjectCardFile.template(name: name, stage: firstStage), to: folder.appending(path: ProjectCardFile.fileName))
-        AppLog.info("Folder project created: \(folder.path)")
+        AppLog.action("Folder project created: \(folder.path)")
         Task { await refresh() }
         return folder.path
     }

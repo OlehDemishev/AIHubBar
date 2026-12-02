@@ -95,13 +95,52 @@ struct ActionJournalTests {
         #expect(ActionJournal.steps([answer]).map(\.event.id) == [answer.id])
     }
 
+    @Test func aSessionIsToldOnceAndNotBesideItsOwnTask() throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        func item(_ id: String, _ state: Session.State) throws -> SessionStore.Item {
+            let json = #"{"session_id":"\#(id)","cwd":"/tmp/site","state":"\#(state.rawValue)","updated_at":"2026-12-02T10:00:00Z"}"#
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .secondsSince1970
+            return SessionStore.Item(session: try decoder.decode(Session.self, from: Data(json.utf8)), state: state)
+        }
+        let at = Date(timeIntervalSince1970: 1_800_000_100)
+        SessionStore.journal(from: [], to: [try item("a", .running), try item("old", .ended), try item("run", .running)], in: dir, now: at)
+        // After a restart the same open sessions are seen again.
+        SessionStore.journal(from: [], to: [try item("a", .waiting), try item("run", .running)], in: dir, now: at.addingTimeInterval(10))
+        SessionStore.journal(from: [try item("a", .waiting), try item("run", .running)], to: [try item("a", .ended), try item("run", .ended)],
+                             in: dir, now: at.addingTimeInterval(20))
+        ActionJournal.record(.taskStarted, keys: ["s:run"], in: dir, now: at.addingTimeInterval(1))
+        ActionJournal.record(.other, detail: "Profile switched to «Code»", in: dir, now: at.addingTimeInterval(30))
+        let read = ActionJournal.load(in: dir)
+        #expect(read.map(\.kind) == [.sessionStarted, .taskStarted, .sessionEnded, .other])
+        #expect(read.first?.project == "site" && read.first?.keys == ["s:a"])
+        #expect(JournalText.title(read[3]) == "Profile switched to «Code»")
+    }
+
+    @Test func anAgentsRequestFindsTheSessionItCameFrom() throws {
+        func session(_ id: String, pid: Int32?, cwd: String, state: String = "running", updated: Int = 1) throws -> Session {
+            let pidPart = pid.map { #","claude_pid":\#($0)"# } ?? ""
+            let json = #"{"session_id":"\#(id)","cwd":"\#(cwd)","state":"\#(state)","updated_at":"2026-12-02T10:00:\#(String(format: "%02d", updated))Z"\#(pidPart)}"#
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .secondsSince1970
+            return try decoder.decode(Session.self, from: Data(json.utf8))
+        }
+        let all = [try session("a", pid: 500, cwd: "/p/one"), try session("b", pid: 600, cwd: "/p/two", updated: 5),
+                   try session("c", pid: nil, cwd: "/p/two", updated: 9), try session("d", pid: 700, cwd: "/p/two", state: "ended", updated: 99)]
+        #expect(ActionJournal.agentSession(parent: 600, folder: "/p/one", among: all)?.id == "b")
+        #expect(ActionJournal.agentSession(parent: 42, folder: "/p/two", among: all)?.id == "c")
+        #expect(ActionJournal.agentSession(parent: 700, folder: "/p/none", among: all) == nil)
+        #expect(ActionJournal.agentSession(parent: 1, folder: "/p/none", among: all) == nil)
+    }
+
     @Test func everyRecordHasItsWords() {
         for kind in JournalEvent.Kind.allCases {
             for result in [nil, JournalEvent.Result.allowed, .denied, .succeeded, .failed, .stopped, .timedOut, .notCancelled, .on, .off] {
                 let event = JournalEvent(id: "1", at: .now, kind: kind, origin: .mac, keys: [], title: "x", result: result)
                 #expect(!JournalText.title(event).isEmpty)
                 #expect(!JournalText.symbol(kind).isEmpty && !JournalText.link(kind).isEmpty)
-                #expect(JournalText.Filter.tasks.takes(kind) != JournalText.Filter.access.takes(kind))
+                #expect(JournalText.Filter.allCases.filter { $0 != .all && $0.takes(kind) }.count == 1)
             }
         }
         let event = ActionJournal.sample().first { $0.kind == .permissionAsked }!
