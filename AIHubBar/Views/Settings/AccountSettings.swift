@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Аккаунт»: signing in with Google (Apple and e-mail are marked «скоро») and the account's devices (docs/specs/SPEC-accounts.md). The account is
+/// «Аккаунт»: signing in with Apple or Google (e-mail is marked «скоро») and the account's devices (docs/specs/SPEC-accounts.md). The account is
 /// a list of the person's devices on the relay, so they find each other with no QR code; the six digits and the press
 /// on this Mac stay.
 struct AccountSettings: View {
@@ -31,10 +31,9 @@ struct AccountSettings: View {
     private var signedOut: some View {
         Section {
             way("Apple", symbol: "apple.logo") {
-                // Not on the Mac yet (DECISIONS.md 2026-12-02): the button shows what is coming.
                 HStack(spacing: 8) {
-                    Text("скоро").foregroundStyle(Design.Base.secondary.color)
-                    Button("Войти с Apple") {}.disabled(true)
+                    if account.activity == .signingIn(.apple) { ProgressView().controlSize(.small) }
+                    Button("Войти с Apple") { account.signIn(.apple) }.disabled(busy)
                 }
             }
             way("Google", symbol: "globe") {

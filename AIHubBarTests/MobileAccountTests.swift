@@ -125,4 +125,30 @@ struct MobileAccountTests {
         #expect(GoogleFlow.identityToken(Data(#"{"access_token":"a","id_token":"x.y.z"}"#.utf8)) == "x.y.z")
         #expect(GoogleFlow.identityToken(Data(#"{"access_token":"a"}"#.utf8)) == nil)
     }
+
+    // MARK: Apple
+
+    @Test func appleAuthorizationRequest() throws {
+        let url = try #require(AppleFlow.authorizationURL(relay: "https://relay.example", nonce: "n0nce", state: "st4te"))
+        #expect(url.host == "appleid.apple.com" && url.path == "/auth/authorize")
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        func one(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        #expect(one("client_id") == "com.demishev.aihubbar.signin")
+        #expect(one("redirect_uri") == "https://relay.example/v1/account/apple/return")
+        #expect(one("response_type") == "code id_token")
+        #expect(one("response_mode") == "form_post")
+        #expect(one("scope") == "email")
+        #expect(one("nonce") == "n0nce" && one("state") == "st4te")
+    }
+
+    /// What the relay hands back (`relay/src/oidc.ts`, `appleReturn`).
+    @Test func appleCallback() throws {
+        func link(_ text: String) throws -> URL { try #require(URL(string: text)) }
+        #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te&id_token=aaa.bbb.ccc"), state: "st4te") == .token("aaa.bbb.ccc"))
+        #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te&error=1"), state: "st4te") == .cancelled)
+        #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=other&id_token=aaa.bbb.ccc"), state: "st4te") == .none)
+        #expect(AppleFlow.token(from: try link("aihubbar://pair?state=st4te&id_token=aaa.bbb.ccc"), state: "st4te") == .none)
+        #expect(AppleFlow.token(from: try link("https://evil.example/signin/apple?state=st4te&id_token=aaa.bbb.ccc"), state: "st4te") == .none)
+        #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te"), state: "st4te") == .none)
+    }
 }

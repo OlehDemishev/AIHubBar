@@ -11,9 +11,12 @@ Sign in with Apple — Developer ID «—»). Tried the same day: «Sign In with
 `com.demishev.aihubbar`, and the Developer ID provisioning profile made for it carries push and app groups but no
 `applesignin`. An app that claims an entitlement its profile lacks is not started by macOS.
 
-- On the Mac, Apple's sign-in has to go through Apple's page in the system sign-in window
-  (`ASWebAuthenticationSession`), like Google's: a Services ID at Apple, the relay as the return address. Until that
-  is made, the Apple row in Settings → «Аккаунт» says «скоро».
+- On the Mac, Apple's sign-in goes through Apple's page in the system sign-in window (`ASWebAuthenticationSession`),
+  like Google's (Oleh, 2026-12-02: «Да, делай»): the Services ID `com.demishev.aihubbar.signin` at Apple, grouped with
+  the App ID, with the built-in relay's `/v1/account/apple/return` as its return URL. Apple answers with `form_post`
+  when the address is asked for, so the relay hands the form on to `aihubbar://signin/apple`, which the sign-in window
+  catches; the relay checks and keeps nothing there. Another relay than the built-in one cannot be the return address:
+  Apple's sign-in then fails at Apple's page.
 - iPhone and iPad keep the native sheet: App Store builds get the entitlement.
 - Google goes through `ASWebAuthenticationSession` with the iOS-type OAuth client and PKCE; the client id is public by
   design and is in the code. The nonce is `sha256("aihubbar:signin:" + relay device id)`.

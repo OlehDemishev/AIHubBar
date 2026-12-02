@@ -3,10 +3,11 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 
-// Asking Google who the person is (docs/specs/SPEC-accounts.md «Signing in»): its page in the system's sign-in window,
-// with PKCE and no client secret, gives an identity token carrying this device's nonce; the relay checks it and never
-// sees a password. Apple is not here yet: its system sheet needs an entitlement Apple does not give to apps signed
-// with Developer ID (DECISIONS.md 2026-12-02), so on the Mac it will go through Apple's page the same way.
+// Asking Apple or Google who the person is (docs/specs/SPEC-accounts.md «Signing in»): the provider's page in the
+// system's sign-in window gives an identity token carrying this device's nonce; the relay checks it and never sees a
+// password. Google: PKCE and no client secret. Apple: its web sign-in with the Services ID — the system sheet needs an
+// entitlement Apple does not give to apps signed with Developer ID (DECISIONS.md 2026-12-02) — and Apple's answer
+// comes back through the relay's return address (protocol README «Accounts»).
 
 enum AccountSignIn {
     enum Failure: Error, Equatable, Sendable {
@@ -14,20 +15,95 @@ enum AccountSignIn {
         case failed
     }
 
-    @MainActor private static var google: GoogleSignIn?
+    @MainActor private static var web: WebSignIn?
+
+    /// The provider's page in the system sign-in window; the link it ended on.
+    @MainActor
+    private static func callback(from url: URL, scheme: String) async -> Result<URL, Failure> {
+        let flow = WebSignIn()
+        web = flow
+        defer { web = nil }
+        return await flow.callback(from: url, scheme: scheme)
+    }
 
     @MainActor
     static func googleToken(nonce: String) async -> Result<String, Failure> {
-        let flow = GoogleSignIn()
-        google = flow
-        defer { google = nil }
-        return await flow.token(nonce: nonce)
+        let state = GoogleFlow.random(), verifier = GoogleFlow.random()
+        guard let url = GoogleFlow.authorizationURL(nonce: nonce, state: state, challenge: GoogleFlow.challenge(verifier: verifier))
+        else { return .failure(.failed) }
+        let answer = await callback(from: url, scheme: GoogleFlow.scheme)
+        guard case .success(let callback) = answer else { return answer.map { _ in "" } }
+        guard let code = GoogleFlow.code(from: callback, state: state),
+              let request = GoogleFlow.tokenRequest(code: code, verifier: verifier) else { return .failure(.failed) }
+        let web = URLSession(configuration: .ephemeral)
+        defer { web.finishTasksAndInvalidate() }
+        guard let (data, response) = try? await web.data(for: request), (response as? HTTPURLResponse)?.statusCode == 200,
+              let token = GoogleFlow.identityToken(data) else {
+            AppLog.error("Account: Google did not give an identity token")
+            return .failure(.failed)
+        }
+        return .success(token)
+    }
+
+    /// `relay` is where Apple sends its answer: only the relay registered at Apple (the built-in one) will do.
+    @MainActor
+    static func appleToken(nonce: String, relay: String) async -> Result<String, Failure> {
+        let state = GoogleFlow.random()
+        guard let url = AppleFlow.authorizationURL(relay: relay, nonce: nonce, state: state) else { return .failure(.failed) }
+        let answer = await callback(from: url, scheme: AppleFlow.scheme)
+        guard case .success(let callback) = answer else { return answer.map { _ in "" } }
+        switch AppleFlow.token(from: callback, state: state) {
+        case .token(let token): return .success(token)
+        case .cancelled: return .failure(.cancelled)
+        case .none: return .failure(.failed)
+        }
     }
 
     /// The window the sign-in sheet belongs to.
     @MainActor
     fileprivate static var anchor: NSWindow {
         NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible } ?? NSWindow()
+    }
+}
+
+/// Apple's web sign-in as plain values.
+enum AppleFlow {
+    /// The Services ID «AI Hub Bar» at Apple, grouped with the App ID `com.demishev.aihubbar`; one of the audiences the
+    /// relay accepts (`APPLE_AUDIENCES`). Its return URL there is the built-in relay's `/v1/account/apple/return`.
+    static let clientID = "com.demishev.aihubbar.signin"
+    /// The link the relay hands Apple's answer to: `aihubbar://signin/apple?state=…&id_token=…` (or `&error=1`).
+    static let scheme = "aihubbar"
+
+    enum Answer: Equatable {
+        case token(String)
+        case cancelled
+        case none
+    }
+
+    /// `form_post` is the only answer Apple gives when the address is asked for, hence the relay in between.
+    static func authorizationURL(relay: String, nonce: String, state: String) -> URL? {
+        var parts = URLComponents(string: "https://appleid.apple.com/auth/authorize")
+        parts?.queryItems = [
+            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "redirect_uri", value: relay + "/v1/account/apple/return"),
+            URLQueryItem(name: "response_type", value: "code id_token"),
+            URLQueryItem(name: "response_mode", value: "form_post"),
+            URLQueryItem(name: "scope", value: "email"),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "nonce", value: nonce),
+        ]
+        return parts?.url
+    }
+
+    /// What the relay handed back, when it answers this request (`state`).
+    static func token(from callback: URL, state: String) -> Answer {
+        guard callback.scheme == scheme, callback.host == "signin", callback.path == "/apple",
+              let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems else { return .none }
+        func one(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        guard let returned = one("state"), Libsodium.equal(Array(returned.utf8), Array(state.utf8)) else { return .none }
+        if one("error") != nil { return .cancelled }
+        guard let token = one("id_token"), !token.isEmpty, token.utf8.count <= 8192 else { return .none }
+        return .token(token)
     }
 }
 
@@ -100,15 +176,12 @@ enum GoogleFlow {
 }
 
 @MainActor
-private final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+private final class WebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
 
-    func token(nonce: String) async -> Result<String, AccountSignIn.Failure> {
-        let state = GoogleFlow.random(), verifier = GoogleFlow.random()
-        guard let url = GoogleFlow.authorizationURL(nonce: nonce, state: state, challenge: GoogleFlow.challenge(verifier: verifier))
-        else { return .failure(.failed) }
+    func callback(from url: URL, scheme: String) async -> Result<URL, AccountSignIn.Failure> {
         let answer: Result<URL, AccountSignIn.Failure> = await withCheckedContinuation { continuation in
-            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: GoogleFlow.scheme) { callback, error in
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { callback, error in
                 if let callback {
                     continuation.resume(returning: .success(callback))
                 } else {
@@ -121,17 +194,7 @@ private final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationConte
             if !session.start() { continuation.resume(returning: .failure(.failed)) }
         }
         session = nil
-        guard case .success(let callback) = answer else { return answer.map { _ in "" } }
-        guard let code = GoogleFlow.code(from: callback, state: state),
-              let request = GoogleFlow.tokenRequest(code: code, verifier: verifier) else { return .failure(.failed) }
-        let web = URLSession(configuration: .ephemeral)
-        defer { web.finishTasksAndInvalidate() }
-        guard let (data, response) = try? await web.data(for: request), (response as? HTTPURLResponse)?.statusCode == 200,
-              let token = GoogleFlow.identityToken(data) else {
-            AppLog.error("Account: Google did not give an identity token")
-            return .failure(.failed)
-        }
-        return .success(token)
+        return answer
     }
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
