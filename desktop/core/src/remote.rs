@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
 /// The helper's `FORMAT`: a computer answering with another one gets this helper again, once.
-pub const FORMAT: u64 = 16;
+pub const FORMAT: u64 = 17;
 /// Where the helper lives there, from the home folder.
 pub const HELPER_PATH: &str = ".aihubbar/remote.py";
 pub const HELPER: &str = include_str!("../remote/helper.py");
@@ -940,7 +940,7 @@ mod tests {
         let result = setup_result(&Strings::default(), 0, &reply, "");
         assert!(!result.is_error && result.text.contains("~/.claude/settings.json"), "{reply}");
         let settings = std::fs::read_to_string(home.join(".claude").join("settings.json")).unwrap();
-        assert!(settings.contains("claudepult-hook") && settings.contains("\"opus\""), "{settings}");
+        assert!(settings.contains("aihubbar-hook") && settings.contains("\"opus\""), "{settings}");
         // Python on Windows writes text with CRLF; the computers it is for are Macs and Linux.
         assert_eq!(std::fs::read_to_string(home.join(HELPER_PATH)).unwrap().replace("\r\n", "\n"), HELPER);
         let line = run(&[&home.join(HELPER_PATH).to_string_lossy(), "snapshot"], "");

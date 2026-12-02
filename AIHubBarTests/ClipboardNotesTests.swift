@@ -37,7 +37,7 @@ struct ClipboardNotesTests {
 @MainActor
 struct NotesStoreTests {
     @Test func writeReadAndTrash() async throws {
-        let name = "claudepult-notes-\(UUID().uuidString)"
+        let name = "aihubbar-notes-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

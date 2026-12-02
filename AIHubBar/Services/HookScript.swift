@@ -22,7 +22,7 @@ enum HookScript {
     #!/usr/bin/python3
     # AI Hub Bar hook, format 7. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
     # Copilot CLI / Codex CLI) session state in
-    # ~/Library/Application Support/ClaudePult/sessions/<session_id>.json for the menu bar app.
+    # ~/Library/Application Support/AI Hub Bar/sessions/<session_id>.json for the menu bar app.
     # Always exits 0 and prints nothing, except on PermissionRequest when the person answered «Разрешить» or
     # «Отклонить» in AI Hub Bar: then it prints that decision. Claude shows its own dialog meanwhile.
     import datetime, fcntl, json, os, re, signal, subprocess, sys, time, uuid
@@ -293,7 +293,7 @@ enum HookScript {
         session_id = str(data.get("session_id") or "")
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", session_id):
             return
-        directory = arg("--sessions-dir") or os.path.expanduser("~/Library/Application Support/ClaudePult/sessions")
+        directory = arg("--sessions-dir") or os.path.expanduser("~/Library/Application Support/AI Hub Bar/sessions")
         os.makedirs(directory, exist_ok=True)
         path = os.path.join(directory, session_id + ".json")
 

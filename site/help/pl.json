@@ -41,7 +41,7 @@
               "name" : "Co nowego"
             },
             {
-              "detail" : "Gdy włączony jest więcej niż jeden profil, na górze panelu jest przełącznik. Profile ustawia się w Ustawieniach → „Profile”; wszystkie ustawienia można zapisać do pliku .claudepult (Ogólne → „Eksportuj ustawienia…”); dwuklik na takim pliku go importuje.",
+              "detail" : "Gdy włączony jest więcej niż jeden profil, na górze panelu jest przełącznik. Profile ustawia się w Ustawieniach → „Profile”; wszystkie ustawienia można zapisać do pliku .aihubbar (Ogólne → „Eksportuj ustawienia…”); dwuklik na takim pliku go importuje.",
               "name" : "Profile"
             }
           ],
@@ -825,7 +825,7 @@
             },
             {
               "detail" : "Zapisz wszystkie ustawienia w pliku.",
-              "name" : "--export-settings <plik.claudepult>"
+              "name" : "--export-settings <plik.aihubbar>"
             }
           ],
           "monospaced" : true,

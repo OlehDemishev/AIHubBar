@@ -60,7 +60,7 @@ struct ContentPlanTests {
 
 struct CalendarScannerTests {
     @Test func collectsCardsAndPlans() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-calendar-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-calendar-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let fm = FileManager.default
         try fm.createDirectory(at: root.appending(path: "Кофе/посты"), withIntermediateDirectories: true)
@@ -144,7 +144,7 @@ struct FinishedWorkInTheCalendarTests {
     }
 
     @Test func comesFromTheLastStageOfTheProfile() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-done-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-done-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         for (name, stage) in [("Вышла", "опубликовано"), ("Пишется", "черновик")] {
             try FileManager.default.createDirectory(at: root.appending(path: name), withIntermediateDirectories: true)
@@ -166,7 +166,7 @@ struct FinishedWorkInTheCalendarTests {
 @MainActor
 struct CalendarStoreTests {
     @Test func movesDatesInTheirFiles() async throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-calstore-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-calstore-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root.appending(path: "Кофе"), withIntermediateDirectories: true)
         let card = root.appending(path: "Кофе/проект.md")
@@ -174,7 +174,7 @@ struct CalendarStoreTests {
         let planURL = root.appending(path: "контент-план.md")
         try "| Дата | Время | Тема |\n|---|---|---|\n| 2026-11-07 | 18:00 | Пост |\n".write(to: planURL, atomically: true, encoding: .utf8)
 
-        let name = "claudepult-calstore-\(UUID().uuidString)"
+        let name = "aihubbar-calstore-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

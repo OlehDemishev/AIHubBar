@@ -16,7 +16,7 @@ import UserNotifications
 /// - `AIHubBar --usage`, `AIHubBar --usage-raw` (subscription limits; the token is never printed), `--token-usage`
 /// - `AIHubBar --notifications-status`
 /// - `AIHubBar --mcp` (a read-only MCP server over stdio: `HubMCP`)
-/// - `AIHubBar --modes`, `AIHubBar --export-settings <file.claudepult>` (import: open the file in Finder)
+/// - `AIHubBar --modes`, `AIHubBar --export-settings <file.aihubbar>` (import: open the file in Finder)
 /// - `AIHubBar --assistant-preview <file.png> [template|welcome] [--dark]` (the assistant's right side for a template, or
 ///   the map of the panel on its first screen; sample data)
 /// - `AIHubBar --git-scan <folder>` (the built-in git scanner: health, branch, changes, PRs, attention)
@@ -187,7 +187,7 @@ enum CommandLineTool {
                 print("off: \(modes.switchedOff.map(\.rawValue).joined(separator: ", "))")
                 return 0
             },
-            CLICommand(["--export-settings"], needs: 1, usage: "--export-settings <file.claudepult>") { arguments, index in
+            CLICommand(["--export-settings"], needs: 1, usage: "--export-settings <file.aihubbar>") { arguments, index in
                 let url = URL(fileURLWithPath: (arguments[index + 1] as NSString).expandingTildeInPath)
                 do {
                     try ProfileStore.encode(ProfileStore(settings: AppSettings(), readOnly: true).exportBundle()).write(to: url, options: .atomic)

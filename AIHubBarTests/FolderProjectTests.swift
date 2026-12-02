@@ -64,7 +64,7 @@ struct ProjectCardTests {
 
 struct FolderScannerTests {
     private func makeTree() throws -> URL {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-folders-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-folders-\(UUID().uuidString)")
         let fm = FileManager.default
         func write(_ path: String, _ text: String, ago: TimeInterval = 0) throws {
             let url = root.appending(path: path)
@@ -105,7 +105,7 @@ struct FolderScannerTests {
     }
 
     @Test func aCommandsResultDoesNotBecomeTheMainFile() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-results-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-results-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         func write(_ path: String, ago: TimeInterval) throws {
             let url = root.appending(path: path)
@@ -125,7 +125,7 @@ struct FolderScannerTests {
     }
 
     @Test func inlineTextOnlyForFormatsAnAgentCantRead() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-inline-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-inline-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let text = NSAttributedString(string: "Текст выпуска")
@@ -145,7 +145,7 @@ struct FolderScannerTests {
     @Test func storeCreatesProjectsAndChangesStages() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }
-        let name = "claudepult-folders-\(UUID().uuidString)"
+        let name = "aihubbar-folders-\(UUID().uuidString)"
         let settings = AppSettings(defaults: try #require(UserDefaults(suiteName: name)))
         defer { UserDefaults.standard.removePersistentDomain(forName: name) }
         settings.activeSource = .folders(root.path)

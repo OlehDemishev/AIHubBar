@@ -201,7 +201,7 @@ struct TokenUsageTests {
     }
 
     @Test func scannerIsIncrementalAndDeduplicates() async throws {
-        let dir = FileManager.default.temporaryDirectory.appending(path: "claudepult-tokens-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appending(path: "aihubbar-tokens-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir.appending(path: "proj"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appending(path: "proj/s1.jsonl")

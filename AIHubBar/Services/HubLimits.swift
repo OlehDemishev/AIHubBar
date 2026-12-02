@@ -295,7 +295,7 @@ final class HubLimitsStore {
         return result
     }
 
-    /// `other-ai.json` for the «Лимиты» widget: the sandboxed widget only reads Application Support/ClaudePult.
+    /// `other-ai.json` for the «Лимиты» widget: the sandboxed widget only reads Application Support/AI Hub Bar.
     private func writeWidgetFile() {
         struct Entry: Encodable { var name: String; var percent: Double }
         let main = mainUsage()
@@ -312,7 +312,7 @@ final class HubLimitsStore {
                 try FileManager.default.removeItem(at: Self.widgetMainURL)
             }
         }
-        WidgetCenter.shared.reloadTimelines(ofKind: "ClaudePultUsage")
+        WidgetCenter.shared.reloadTimelines(ofKind: "AIHubBarUsage")
     }
 
     /// Each service's thresholds (its own or the common ones), once per window and reset.

@@ -3,7 +3,7 @@ import Testing
 @testable import AIHubBar
 
 struct FeedbackTests {
-    static let bundleID = "com.demishev.claudepult"
+    static let bundleID = "com.demishev.aihubbar"
 
     /// A crash report as macOS writes it, cut down to the fields the parser reads.
     static func ips(bundleID: String = bundleID, images: [String] = ["AIHubBar", "libswiftCore.dylib"],

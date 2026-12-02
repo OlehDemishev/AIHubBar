@@ -411,11 +411,11 @@ struct TelegramBotControllerTests {
     @Test func runOnAnotherComputerNeedsTheSharedBotSwitchToo() async throws {
         let bot = Bot()
         bot.useSharedBot()
-        await bot.controller.handle(message("/run Air ClaudePult run the tests"), afterGap: false)
+        await bot.controller.handle(message("/run Air AIHubBar run the tests"), afterGap: false)
         #expect(bot.sent.last?.contains("Задачи через общий бот выключены") == true)
 
         bot.settings.telegramBot.tasksOverShared = true
-        await bot.controller.handle(message("/run Air ClaudePult run the tests"), afterGap: false)
+        await bot.controller.handle(message("/run Air AIHubBar run the tests"), afterGap: false)
         #expect(bot.sent.last?.contains("Другие компьютеры недоступны") == true, "past the switch: no computers in this test")
     }
 

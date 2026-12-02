@@ -5,7 +5,7 @@ import Foundation
 /// something large.
 ///
 /// Mostly read-only: `limits`, `sessions` and `background_tasks` read the files the app keeps in
-/// `~/Library/Application Support/ClaudePult` and ask no service, so they work while the app is closed (with what the
+/// `~/Library/Application Support/AI Hub Bar` and ask no service, so they work while the app is closed (with what the
 /// app last wrote). Stage 3 of docs/specs/SPEC-remote-tasks.md adds the other computers: `list_computers` and
 /// `task_status` look at them over ssh, as the app does; `run_task` is the one tool that does something — a background
 /// task there, with this Mac's background rules — and is marked so, for the client to ask the person before each call.

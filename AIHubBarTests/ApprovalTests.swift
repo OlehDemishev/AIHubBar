@@ -26,7 +26,7 @@ struct ApprovalTests {
 
     private struct Harness {
         let dir: URL
-        var script: URL { dir.appending(path: "claudepult-hook.py") }
+        var script: URL { dir.appending(path: "aihubbar-hook.py") }
         var sessions: URL { dir.appending(path: "sessions") }
         var approvals: URL { dir.appending(path: "approvals") }
 
@@ -152,15 +152,15 @@ struct ApprovalTests {
     }
 
     @Test func permissionHookGetsTimeToWait() throws {
-        let merged = HookInstaller.merged([:], command: "'/x/claudepult-hook.py'")
+        let merged = HookInstaller.merged([:], command: "'/x/aihubbar-hook.py'")
         let hooks = try #require(merged["hooks"] as? [String: Any])
         let entry = try #require((((hooks["PermissionRequest"] as? [[String: Any]])?.first)?["hooks"] as? [[String: Any]])?.first)
         #expect(entry["timeout"] as? Int == ApprovalFiles.waitSeconds + 10)
         // Hooks installed before this version (5 s everywhere) need «Обновить hooks».
         var old = merged
         var oldHooks = hooks
-        oldHooks["PermissionRequest"] = [["hooks": [["type": "command", "command": "'/x/claudepult-hook.py'", "timeout": 5]]]]
+        oldHooks["PermissionRequest"] = [["hooks": [["type": "command", "command": "'/x/aihubbar-hook.py'", "timeout": 5]]]]
         old["hooks"] = oldHooks
-        #expect(HookInstaller.status(of: old, expectedCommand: "'/x/claudepult-hook.py'") == .outdated)
+        #expect(HookInstaller.status(of: old, expectedCommand: "'/x/aihubbar-hook.py'") == .outdated)
     }
 }

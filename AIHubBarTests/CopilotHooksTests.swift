@@ -6,7 +6,7 @@ import Testing
 struct CopilotHooksTests {
     private struct Harness {
         let dir: URL
-        var script: URL { dir.appending(path: "claudepult-hook.py") }
+        var script: URL { dir.appending(path: "aihubbar-hook.py") }
         var sessions: URL { dir.appending(path: "sessions") }
         var hooks: CopilotHooks {
             CopilotHooks(fileURL: dir.appending(path: "copilot/hooks/aihubbar.json"), scriptURL: script, projectsDirectory: "/Users/me/Projects")

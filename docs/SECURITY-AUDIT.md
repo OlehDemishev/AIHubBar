@@ -189,7 +189,7 @@ Trust and «official»: a repository is official only by its GitHub owner (`anth
 | 26–29 | Mobile apps | н/п | The catalog is in the Mac app. |
 | 30–36 | Infrastructure | н/п | No server or infrastructure for the catalog. |
 | 37 | Incident plan | н/п for the catalog | Nothing of the catalog leaves the Mac by itself; a bad skill is handled by the block list, «Убрать» and the journal. |
-| 38 | GDPR | OK | Everything stays on the Mac: the catalog file `~/Library/Application Support/ClaudePult/skills/catalog.db` and the backups beside it; deleting the folder deletes all of it. Complaints are kept locally and reach GitHub only through a page the person submits. The AI review sends a skill's files to Anthropic only on a click, with the box saying where they go before it. |
+| 38 | GDPR | OK | Everything stays on the Mac: the catalog file `~/Library/Application Support/AI Hub Bar/skills/catalog.db` and the backups beside it; deleting the folder deletes all of it. Complaints are kept locally and reach GitHub only through a page the person submits. The AI review sends a skill's files to Anthropic only on a click, with the box saying where they go before it. |
 | 39 | Self-attack | OK | Below. |
 | 40 | External pentest | н/п | No server, no other people's personal or payment data. |
 

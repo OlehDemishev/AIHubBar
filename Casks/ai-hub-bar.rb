@@ -18,7 +18,11 @@ cask "ai-hub-bar" do
   app "AI Hub Bar.app"
 
   zap trash: [
+    "~/Library/Application Support/AI Hub Bar",
     "~/Library/Application Support/ClaudePult",
+    "~/Library/Logs/AI Hub Bar",
+    "~/Library/Logs/ClaudePult",
+    "~/Library/Preferences/com.demishev.aihubbar.plist",
     "~/Library/Preferences/com.demishev.claudepult.plist",
   ]
 end

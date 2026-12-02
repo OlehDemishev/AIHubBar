@@ -371,15 +371,17 @@ struct ImportConfirmation: View {
     }
 }
 
-/// Save / open panels for `*.claudepult` files.
+/// Save / open panels for `*.aihubbar` files.
 @MainActor
 enum SettingsFiles {
-    static let type = UTType(exportedAs: "com.demishev.claudepult.settings", conformingTo: .json)
+    static let type = UTType(exportedAs: "com.demishev.aihubbar.settings", conformingTo: .json)
+    /// `*.claudepult`, exported before 1.0.
+    static let legacyType = UTType(importedAs: "com.demishev.claudepult.settings", conformingTo: .json)
 
     static func save(_ bundle: SettingsBundle, suggestedName: String) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [type]
-        panel.nameFieldStringValue = suggestedName + ".claudepult"
+        panel.nameFieldStringValue = suggestedName + ".aihubbar"
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
@@ -393,7 +395,7 @@ enum SettingsFiles {
 
     static func chooseImport(into modes: ProfileStore) {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [type, .json]
+        panel.allowedContentTypes = [type, legacyType, .json]
         panel.allowsMultipleSelection = false
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }

@@ -168,7 +168,7 @@ struct LimitSection: View {
         } header: {
             Text("Лимиты подписки")
         } footer: {
-            Footnote(text: String(localized: "Данные — с того же адреса, что использует Claude Code (токен читается из связки ключей «Claude Code-credentials» и нигде не сохраняется). Уведомление — один раз на окно сессии/недели при пересечении порога и когда лимит восстановился. Значения пишутся в ~/Library/Application Support/ClaudePult/usage.json."))
+            Footnote(text: String(localized: "Данные — с того же адреса, что использует Claude Code (токен читается из связки ключей «Claude Code-credentials» и нигде не сохраняется). Уведомление — один раз на окно сессии/недели при пересечении порога и когда лимит восстановился. Значения пишутся в ~/Library/Application Support/AI Hub Bar/usage.json."))
         }
         .onAppear { thresholdsText = settings.limitThresholds.map(String.init).joined(separator: ", ") }
         .onDisappear(perform: applyThresholds)

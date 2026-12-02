@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build AI Hub Bar (Release), install it into ~/Applications and (re)launch it.
-# Xcode project and scheme AIHubBar; the app is «AI Hub Bar.app» with the executable AIHubBar (bundle id still claudepult).
+# Xcode project and scheme AIHubBar; the app is «AI Hub Bar.app» with the executable AIHubBar (bundle id com.demishev.aihubbar since 1.0; com.demishev.claudepult before).
 #
 # Usage: scripts/build-and-install.sh [--test] [--no-launch]
 #   --test       run unit tests before building
@@ -12,7 +12,7 @@ PROJECT="AIHubBar"
 OLD_NAME="ClaudePult"  # the app before the rename to AI Hub Bar
 EXECUTABLE="AIHubBar"
 DISPLAY_NAME="AI Hub Bar"
-BUNDLE_ID="com.demishev.claudepult"
+BUNDLE_ID="com.demishev.aihubbar"
 DERIVED="$ROOT/build/DerivedData"
 INSTALL_DIR="$HOME/Applications"
 DEST="$INSTALL_DIR/$DISPLAY_NAME.app"

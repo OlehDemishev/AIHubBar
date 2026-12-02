@@ -72,7 +72,11 @@ enum AppSSHKey {
         guard exists, !DemoMode.isActive, !TestHost.isActive else { return }
         do {
             try writeAskpass()
-            guard await isOpen() else { return }
+            guard await isOpen() else {
+                // A passphrase kept before 1.0 under «ClaudePult API key» moves to the item `askpass` reads.
+                _ = await APIKeyStore.read(account: keychainAccount)
+                return
+            }
             try await APIKeyStore.save(newPassphrase(), account: keychainAccount, label: "SSH")
             try await encrypt(privateKey, askpass: askpass)
             AppLog.info("SSH key: passphrase set, kept in the Keychain")

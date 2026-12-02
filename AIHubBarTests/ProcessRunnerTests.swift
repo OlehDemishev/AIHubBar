@@ -41,7 +41,7 @@ struct SafeWritesTests {
     }
 
     @Test func aConfigThatIsALinkStaysALink() throws {
-        let dir = FileManager.default.temporaryDirectory.appending(path: "claudepult-link-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appending(path: "aihubbar-link-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let real = dir.appending(path: "dotfiles-settings.json"), link = dir.appending(path: "settings.json")

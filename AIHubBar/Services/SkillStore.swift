@@ -894,7 +894,7 @@ final class SkillStore {
 
     /// The catalog's file, opened on first use and used from one queue.
     final class Worker: @unchecked Sendable {
-        private let queue = DispatchQueue(label: "com.demishev.claudepult.skills", qos: .utility)
+        private let queue = DispatchQueue(label: "com.demishev.aihubbar.skills", qos: .utility)
         private let path: String
         private var catalog: SkillCatalog?
 

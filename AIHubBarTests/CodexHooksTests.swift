@@ -7,7 +7,7 @@ import Testing
 struct CodexHooksTests {
     private struct Harness {
         let dir: URL
-        var script: URL { dir.appending(path: "claudepult-hook.py") }
+        var script: URL { dir.appending(path: "aihubbar-hook.py") }
         var sessions: URL { dir.appending(path: "sessions") }
         var hooks: CodexHooks {
             CodexHooks(fileURL: dir.appending(path: "codex/hooks.json"), scriptURL: script, projectsDirectory: "/Users/me/Projects")
@@ -141,7 +141,7 @@ struct CodexHooksTests {
         try JSONSerialization.data(withJSONObject: own).write(to: hooks.fileURL)
 
         let backup = try #require(try hooks.install())
-        #expect(backup.lastPathComponent.hasPrefix("hooks.json.claudepult-backup-"))
+        #expect(backup.lastPathComponent.hasPrefix("hooks.json.aihubbar-backup-"))
         #expect(hooks.status() == .installed)
         #expect(try hooks.install() == nil, "installing again changes nothing")
 

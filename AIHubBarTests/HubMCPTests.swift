@@ -105,7 +105,7 @@ struct HubMCPTests {
         #expect(ask("air AI fix it") == .run(machineID: "air", project: projects["air"]![1], task: "fix it"), "one word of the name, any case")
         #expect(ask("oleh@air.local ai hub go") == .run(machineID: "air", project: projects["air"]![0], task: "go"))
         guard case let .refused(empty) = ask("") else { Issue.record("an empty /run explains itself"); return }
-        #expect(empty.contains("/run Air ClaudePult") && empty.contains("Mac mini"))
+        #expect(empty.contains("/run Air AIHubBar") && empty.contains("Mac mini"))
         guard case let .refused(noTask) = ask("Air AI Hub") else { Issue.record("no task"); return }
         #expect(noTask.hasPrefix("Что сделать?"))
         guard case let .refused(noComputer) = ask("iPad AI go") else { Issue.record("unknown computer"); return }

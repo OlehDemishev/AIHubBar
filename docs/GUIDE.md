@@ -43,7 +43,7 @@ AI Hub Bar starts empty: until you create a profile, the panel only offers **Ass
 | Notifications | Limit alerts, Claude waiting for you, finished commands and deadlines. | Recommended |
 | Open at Login | Keeps ✦ in the menu bar after a restart. | Optional |
 
-If you have a `.claudepult` file from another Mac or a colleague, **Bring Settings from a File…** on that screen imports it and you are done. Otherwise the assistant asks a few more things:
+If you have a `.aihubbar` file from another Mac or a colleague, **Bring Settings from a File…** on that screen imports it and you are done. Otherwise the assistant asks a few more things:
 
 1. Pick a template or **From scratch**.
 2. **What the panel shows**: tick the modules this profile has — AI limits, agent sessions, projects, upcoming dates, Mac tools. Without projects the assistant skips the folder question.
@@ -111,5 +111,5 @@ AI Hub Bar follows the system language. To pick another one, go to **Settings…
 
 1. Choose **Settings… → Agent sessions → Turn Off Tracking**.
 2. Quit AI Hub Bar.
-3. Delete AI Hub Bar from Applications, then `~/Library/Application Support/ClaudePult` and `~/Library/Logs/ClaudePult`.
-4. API keys are stored in Keychain Access under "ClaudePult API key". Delete those entries too if you want them gone.
+3. Delete AI Hub Bar from Applications, then `~/Library/Application Support/AI Hub Bar` and `~/Library/Logs/AI Hub Bar`.
+4. API keys are stored in Keychain Access under "AI Hub Bar API key". Delete those entries too if you want them gone.

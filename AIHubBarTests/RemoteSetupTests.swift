@@ -51,7 +51,7 @@ struct RemoteSetupTests {
         }
         let mode = try FileManager.default.attributesOfItem(atPath: script.path)[.posixPermissions] as? Int
         #expect(mode == 0o700)
-        #expect(AppSSHKey.askpassScript().contains("find-generic-password -s 'ClaudePult API key' -a 'ssh-key' -w"))
+        #expect(AppSSHKey.askpassScript().contains("find-generic-password -s 'AI Hub Bar API key' -a 'ssh-key' -w"))
     }
 
     @Test func anOpenKeyGetsAPassphraseAndStaysTheSameKey() async throws {

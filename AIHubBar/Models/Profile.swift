@@ -1,7 +1,7 @@
 import Foundation
 
 /// A way of working with AI Hub Bar, assembled from blocks (docs/specs/SPEC-modes.md §1, §3). Stored as JSON in
-/// `~/Library/Application Support/ClaudePult/modes/<id>.json`; exported and imported as `*.claudepult` files.
+/// `~/Library/Application Support/AI Hub Bar/modes/<id>.json`; exported and imported as `*.aihubbar` files.
 /// Decoding is tolerant: unknown or missing blocks fall back to defaults, so files from newer versions still open.
 /// Paths are stored with `~` (portable between Macs) and expanded when a mode is applied.
 struct Profile: Codable, Identifiable, Equatable, Sendable {

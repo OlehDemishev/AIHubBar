@@ -257,7 +257,7 @@ struct LayoutAccessTests {
     }
 
     @Test func havingAskedOutlivesALaunch() throws {
-        let name = "claudepult-layout-access-\(UUID().uuidString)"
+        let name = "aihubbar-layout-access-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)
