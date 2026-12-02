@@ -151,6 +151,14 @@ extension Mobile {
             return (200, list.prefix(8).compactMap(\.string))
         }
 
+        /// A controller's pairing request into a hub's mailbox (README «Pairing through the relay»): `POST
+        /// /v1/rendezvous/<rv> {sealed}` → 201/202/204; 0 when the relay could not be reached.
+        func postRendezvous(_ auth: RelayAuth, rendezvous: String, sealed: String) async -> Int {
+            let body = JSONOut.object([("sealed", .string(sealed))])
+            return await call(request(auth.url, "/v1/rendezvous/\(rendezvous)", method: "POST", auth: auth, body: body))?
+                .status ?? 0
+        }
+
         /// `POST /v1/pairings {relay, pairing, phone}`: 201 new, 200 again, 409 another hub's, 429 over 64.
         func registerPairing(_ auth: RelayAuth, relay: String, pairing: String, phone: String) async
             -> (status: Int, result: RelayRegistration) {
@@ -358,6 +366,13 @@ actor MobileRelay: MobileRelayRoute {
 
     func attach(_ hub: MobileHub) {
         self.hub = hub
+    }
+
+    /// This Mac's sign-in on the relay, for its links to other computers (README «Computers as controllers»: one
+    /// device id in every role); nil when the relay could not be reached.
+    func authForLinks() async -> Mobile.RelayAuth? {
+        guard await ensureDevice() else { return nil }
+        return auth
     }
 
     // MARK: The device

@@ -58,6 +58,15 @@ struct RemoteMachineTests {
         #expect(arguments.contains("ServerAliveInterval=15"))
         #expect(Array(arguments.suffix(3)) == ["--", "air", "python3 .aihubbar/remote.py watch"])
         #expect(!SSHCommand.arguments(host: "air", remote: "x").contains("ServerAliveInterval=15"))
+        // AI Hub Bar's own key has a passphrase its script answers, which BatchMode would forbid: the rest of
+        // BatchMode is spelled out — only the key signs in, and nothing else is asked.
+        let own = SSHCommand.arguments(host: "air", remote: "x", identity: "/k/id_ed25519")
+        #expect(!own.contains("BatchMode=yes"))
+        for option in ["IdentitiesOnly=yes", "PreferredAuthentications=publickey", "PasswordAuthentication=no",
+                       "KbdInteractiveAuthentication=no", "StrictHostKeyChecking=yes"] {
+            #expect(own.contains(option))
+        }
+        #expect(Array(own.suffix(3)) == ["--", "air", "x"])
     }
 
     @Test func terminalLineQuotesTheFolderForBothShells() {
