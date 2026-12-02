@@ -1,0 +1,246 @@
+import Foundation
+import Observation
+
+extension Mobile {
+    /// `SessionMachine.id` of a linked computer's rows: its computer id after this prefix, so the panel groups them and
+    /// an answer goes back through the link, never over SSH.
+    static let linkMachinePrefix = "link:"
+
+    static func linkMachineID(_ computer: String) -> String {
+        linkMachinePrefix + computer.lowercased()
+    }
+
+    /// The hub's own sessions and requests from its state, as the panel shows another computer's (its workers' rows are
+    /// left out: they come with the hub's own SSH, and this computer may have them itself).
+    static func linkedItems(_ state: MobileLinkClient.HubState, hub: LinkRecord.Hub)
+        -> (entries: [RemoteSnapshot.Entry], requests: [ApprovalRequest]) {
+        let machine = SessionMachine(id: linkMachineID(hub.computer), name: hub.name, host: "")
+        let own = { (item: [String: JSON]) in sameComputer(item["computer"]?.string, hub.computer) }
+        let entries = (state.collections["sessions"] ?? [:]).values.compactMap(\.object).filter(own)
+            .compactMap { linkedEntry($0, machine: machine) }
+            .sorted { $0.session.id < $1.session.id }
+        let requests = (state.collections["requests"] ?? [:]).values.compactMap(\.object).filter(own)
+            .compactMap { item -> ApprovalRequest? in
+                guard let id = item["id"]?.string, let session = item["session"]?.string,
+                      let created = item["created_at"]?.safeInteger else { return nil }
+                return ApprovalRequest(
+                    id: id, sessionID: session, project: item["project"]?.string, tool: item["tool"]?.string ?? "?",
+                    summary: item["summary"]?.string ?? "", created: Double(created), pid: nil,
+                    agent: item["agent"]?.string, machineID: machine.id)
+            }
+            .sorted { $0.created < $1.created }
+        return (entries, requests)
+    }
+
+    /// One session of the hub's state as the hook would have written it, so it reads like any other session.
+    static func linkedEntry(_ item: [String: JSON], machine: SessionMachine) -> RemoteSnapshot.Entry? {
+        guard let id = item["id"]?.string, !id.isEmpty, let updated = item["updated_at"]?.safeInteger else { return nil }
+        let wireState = item["state"]?.string ?? "running"
+        let state = wireState == "stuck" ? "running" : wireState
+        func iso(_ seconds: Int64) -> String {
+            Date(timeIntervalSince1970: TimeInterval(seconds)).formatted(.iso8601)
+        }
+        var file: [String: Any] = [
+            "session_id": id, "cwd": "", "state": state, "updated_at": iso(updated),
+            "agent": AgentKind(rawValue: item["agent"]?.string ?? "claude")?.rawValue ?? AgentKind.claudeCode.rawValue,
+        ]
+        if let project = item["project"]?.string { file["project"] = project }
+        if let started = item["started_at"]?.safeInteger { file["started_at"] = iso(started) }
+        if let task = item["task"]?.string { file["first_prompt"] = task }
+        if let doing = item["doing"]?.string { file["last_tool"] = doing }
+        guard let data = try? JSONSerialization.data(withJSONObject: file),
+              var session = try? JSONDecoder().decode(Session.self, from: data) else { return nil }
+        session.machine = machine
+        // The hub already chose what to show: a session it sends is shown, an ended one by its age.
+        let context: Double? = switch item["context_percent"] {
+        case .number(let percent)?: min(max(percent / 100, 0), 1)
+        default: nil
+        }
+        return RemoteSnapshot.Entry(session: session, alive: state == "ended" ? nil : true, context: context)
+    }
+}
+
+/// The computers this one sees through the relay (SPEC-computers-relay stage 1): linking with a code, each link's
+/// state in the panel beside the other computers' sessions, answers to their requests, unlinking.
+@MainActor
+@Observable
+final class MobileLinks {
+    enum Step: Equatable {
+        case idle
+        case connecting
+        /// The request went out: the six digits to compare on the other computer, where «Привязать» is pressed.
+        case digits(String)
+        case linked(String)
+        case failed(String)
+    }
+
+    struct Link: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let computer: String
+        let paired: Date
+        var online: Bool
+        var route: MobileLinkClient.Route?
+        var lastSeen: Date?
+        /// Also added over SSH and answering there: its rows come from SSH, not twice.
+        var viaSSH: Bool
+    }
+
+    private(set) var links: [Link] = []
+    private(set) var step: Step = .idle
+
+    @ObservationIgnored private var client: MobileLinkClient?
+    @ObservationIgnored private let phones: MobilePhones
+    @ObservationIgnored private let sessions: SessionStore
+    @ObservationIgnored private let remote: RemoteMachines
+    @ObservationIgnored private let store: Mobile.LinkStore
+    @ObservationIgnored private var attempt: Task<Void, Never>?
+    @ObservationIgnored private var records: [String: Mobile.LinkRecord] = [:]
+    @ObservationIgnored private var states: [String: MobileLinkClient.HubState] = [:]
+
+    init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard) {
+        self.phones = phones
+        self.sessions = sessions
+        self.remote = remote
+        self.store = store
+        sessions.decideLinked = { [weak self] machineID, requestID, allow in
+            self?.decide(machineID: machineID, requestID: requestID, allow: allow)
+        }
+    }
+
+    /// At launch: links made earlier connect again.
+    func start() {
+        guard MobileFeature.isOn, !store.isEmpty else { return }
+        Task { await running().start() }
+    }
+
+    // MARK: Linking
+
+    /// «Связать через интернет…»: pairs with the code (its `aihubbar://pair?…` link) copied on the other computer.
+    func link(code: String) {
+        attempt?.cancel()
+        step = .connecting
+        let client = running()
+        let show: @Sendable (String) -> Void = { [weak self] digits in
+            Task { @MainActor in self?.showDigits(digits) }
+        }
+        attempt = Task { [weak self] in
+            do {
+                let record = try await client.pair(url: code, digits: show)
+                guard !Task.isCancelled, let self else { return }
+                step = .linked(record.hub.name)
+                await refresh()
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                step = .failed(Self.describe((error as? MobileLinkClient.Failure) ?? .failed))
+            }
+        }
+    }
+
+    private func showDigits(_ digits: String) {
+        guard step == .connecting else { return }
+        step = .digits(digits)
+    }
+
+    /// The sheet closed: a link still being made is given up here (the other computer's code expires by itself).
+    func cancel() {
+        attempt?.cancel()
+        attempt = nil
+        step = .idle
+    }
+
+    func unlink(_ pairing: String) {
+        guard let client else { return }
+        Task {
+            await client.unpair(pairing)
+            await refresh()
+        }
+    }
+
+    /// The text of a pairing code on the clipboard, if that is what it holds.
+    static func codeOnClipboard(_ text: String?) -> String? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), text.hasPrefix(Mobile.pairingURLPrefix),
+              text.count <= 2048 else { return nil }
+        return text
+    }
+
+    // MARK: The client
+
+    private func running() -> MobileLinkClient {
+        if let client { return client }
+        let phones = phones
+        let made = MobileLinkClient(
+            store: store,
+            me: {
+                guard let identity = try? await Mobile.IdentityStore.load() else { return nil }
+                let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+                return Mobile.ControllerInfo(device: identity.device, name: ThisMac.name, app: version,
+                                             computer: identity.computer)
+            },
+            relayAuth: { await phones.relayAuthForLinks() },
+            events: { [weak self] event in Task { @MainActor in await self?.handle(event) } })
+        client = made
+        return made
+    }
+
+    private func handle(_ event: MobileLinkClient.Event) async {
+        switch event {
+        case .lost(let ids):
+            AppLog.info("Links: \(ids.count) link(s) lost")
+        case .changed, .linked, .unpaired:
+            break
+        }
+        await refresh()
+    }
+
+    /// The links and their state, into the list and the panel.
+    private func refresh() async {
+        guard let client else { return }
+        let kept = await client.links
+        states = await client.states
+        records = Dictionary(kept.map { ($0.pairing, $0) }) { first, _ in first }
+        let ssh = sshComputers
+        links = kept.map { record in
+            let state = states[record.pairing]
+            return Link(id: record.pairing, name: record.hub.name, computer: record.hub.computer,
+                        paired: Date(timeIntervalSince1970: TimeInterval(record.paired)), online: state?.online ?? false,
+                        route: state?.route, lastSeen: state?.lastSeen,
+                        viaSSH: ssh.contains(record.hub.computer.lowercased()))
+        }
+        var entries: [RemoteSnapshot.Entry] = [], requests: [ApprovalRequest] = []
+        for record in kept where !ssh.contains(record.hub.computer.lowercased()) {
+            guard let state = states[record.pairing] else { continue }
+            let items = Mobile.linkedItems(state, hub: record.hub)
+            entries += items.entries
+            requests += items.requests
+        }
+        sessions.setLinked(entries: entries, requests: requests)
+    }
+
+    /// Computer ids of the computers added over SSH that answer there now.
+    private var sshComputers: Set<String> {
+        Set(remote.computerIDs.filter { remote.links[$0.key] == .connected }.values.map { $0.lowercased() })
+    }
+
+    private func decide(machineID: String, requestID: String, allow: Bool) {
+        guard let client, let record = records.values.first(where: { Mobile.linkMachineID($0.hub.computer) == machineID })
+        else { return }
+        Task {
+            let ok = await client.answer(request: requestID, allow: allow, on: record.pairing)
+            AppLog.info("Links: permission \(allow ? "allowed" : "denied") on \(record.hub.name): \(ok ? "taken" : "not taken")")
+        }
+    }
+
+    private static func describe(_ error: MobileLinkClient.Failure) -> String {
+        switch error {
+        case .badCode: String(localized: "Это не код привязки. Скопируйте его на том компьютере: «Привязать компьютер» → «Скопировать код».")
+        case .expired: String(localized: "Код истёк. Сделайте новый на том компьютере.")
+        case .itself: String(localized: "Это код этого же компьютера.")
+        case .unreachable: String(localized: "Тот компьютер не отвечает ни в этой сети, ни через ретранслятор.")
+        case .otherRelay: String(localized: "Тот компьютер работает через другой ретранслятор.")
+        case .refused: String(localized: "Тот компьютер отказал в привязке. Сделайте новый код и попробуйте снова.")
+        case .timeout: String(localized: "Тот компьютер не ответил за 5 минут. Нажмите там «Привязать», когда цифры совпадут.")
+        case .failed: String(localized: "Не получилось связать компьютеры.")
+        }
+    }
+}
