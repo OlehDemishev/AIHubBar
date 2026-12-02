@@ -24,5 +24,6 @@ are in each spec and in the journal: `docs/STATUS.md`, older months in `docs/sta
 | [SPEC-linux.md](SPEC-linux.md) | Linux version (same code as Windows) | resumed with Windows |
 | [SPEC-remote-tasks.md](SPEC-remote-tasks.md) | Tasks on other computers: background runs over SSH, the project brought there (GitHub, else the hub), the order given in Claude through MCP, the iPhone and iPad as controllers | plan agreed 2026-11-29; stage 1 next |
 | [SPEC-1.0.md](SPEC-1.0.md) | version 1.0: the main window, one new design, the mobile app for iPhone, iPad and Android on Expo with one open protocol and relay (made on the Air), everything merged finished | plan 2026-11-29; SPEC-mobile and the main window's mock-ups next |
+| [SPEC-computers-relay.md](SPEC-computers-relay.md) | other computers through the relay: one AI Hub Bar sees and steers another from any network, the phone's protocol instead of SSH | agreed 2026-12-02; the wire PR in `AIHubBar-mobile`, then stage 1 |
 
 A new spec goes here as `SPEC-<topic>.md` with a row in this table; update the row when its state changes.
