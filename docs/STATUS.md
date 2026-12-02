@@ -52,6 +52,11 @@ Done: `docs/specs/SPEC-computers-relay.md`, a draft — one AI Hub Bar sees and 
 Checked: read against `AIHubBar-mobile` `protocol/README.md` and `docs/SPEC-mobile.md` (roles per pairing on the relay, frame and queue limits, platforms in the schema) and the Mac's `AIHubBar/Mobile/` (the hub accepts only `ios` / `android` in `pair.request` today); docs only, no build needed.
 Left: nothing in `AIHubBar-mobile` written (another project) — the wire PR there comes first.
 Agreed: Oleh, the same day, «Да, все три» — the spec and its three decisions (decision 3 follows whatever the security pass's open question (1)/(2) decides).
+## 2026-12-02 — Windows 0.1.17: the version and its «Что нового» (branch `chore/desktop-0.1.17`)
+
+Done: `desktop/` set to 0.1.17 (Oleh, 2026-12-02: «Да, выпускай»); five «Что нового» lines for what a person can see since 0.1.16 — «Экономика AI», «Остановить все» and a task's cost, sessions on other computers over SSH, a background task sent to another computer and «Забрать ветку», the «Компьютеры» window — in the catalog with 12 translations. The phone's side (hub, relay, pushes) is in the build but not in the card: it stays hidden until the phone app is out.
+Checked: `python scripts/strings.py --check` and `cargo test --workspace` green on Windows 11.
+Left: the tag `desktop-v0.1.17`, the release workflow's draft and publishing it follow this merge; the translations of the five lines were written by the model and not read by a speaker.
 
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 
