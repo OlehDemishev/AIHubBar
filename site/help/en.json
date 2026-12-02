@@ -41,7 +41,7 @@
               "name" : "What’s New"
             },
             {
-              "detail" : "With more than one profile enabled, a switcher sits at the top of the panel. Profiles are set up in Settings → “Profiles”; all settings can be saved to a .claudepult file (General → “Export Settings…”); double-clicking such a file imports it.",
+              "detail" : "With more than one profile enabled, a switcher sits at the top of the panel. Profiles are set up in Settings → “Profiles”; all settings can be saved to a .aihubbar file (General → “Export Settings…”); double-clicking such a file imports it.",
               "name" : "Profiles"
             }
           ],
@@ -825,7 +825,7 @@
             },
             {
               "detail" : "Save all settings to a file.",
-              "name" : "--export-settings <file.claudepult>"
+              "name" : "--export-settings <file.aihubbar>"
             }
           ],
           "monospaced" : true,

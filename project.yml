@@ -69,10 +69,17 @@ targets:
         SUScheduledCheckInterval: 86400
         # aihubbar://limits, aihubbar://session/<id>, aihubbar://search — clicks on the desktop widgets (WidgetLink).
         CFBundleURLTypes:
-          - CFBundleURLName: com.demishev.claudepult.widget-link
+          - CFBundleURLName: com.demishev.aihubbar.widget-link
             CFBundleURLSchemes: [$(APP_LINK_SCHEME)]
-        # *.claudepult — exported settings and modes (SPEC-modes §12).
+        # *.aihubbar — exported settings and modes (SPEC-modes §12).
         UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.demishev.aihubbar.settings
+            UTTypeDescription: Настройки AI Hub Bar
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [aihubbar]
+        # *.claudepult — the same files exported before 1.0 (LegacyNames): still opened, never written.
+        UTImportedTypeDeclarations:
           - UTTypeIdentifier: com.demishev.claudepult.settings
             UTTypeDescription: Настройки AI Hub Bar
             UTTypeConformsTo: [public.json, public.data]
@@ -82,12 +89,13 @@ targets:
           - CFBundleTypeName: Настройки AI Hub Bar
             CFBundleTypeRole: Viewer
             LSHandlerRank: $(SETTINGS_FILE_HANDLER_RANK)
-            LSItemContentTypes: [com.demishev.claudepult.settings]
+            LSItemContentTypes: [com.demishev.aihubbar.settings, com.demishev.claudepult.settings]
     settings:
       base:
-        # Renamed to AI Hub Bar (2026-10-30; project, targets and module 2026-11-03): the bundle id and data folders keep the
-        # old name, so settings, macOS permissions and Keychain items carry over.
-        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.claudepult
+        # Renamed to AI Hub Bar (2026-10-30; project, targets and module 2026-11-03); the bundle id and data folders followed
+        # before 1.0 (DECISIONS.md 2026-12-02): the first launch carries settings, folders and Keychain items over
+        # (LegacyNames); macOS permissions are asked for again.
+        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.aihubbar
         PRODUCT_NAME: AIHubBar
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: NO
@@ -99,10 +107,10 @@ targets:
       configs:
         # Tests and scripts run Debug builds. With the real id, `SMAppService.mainApp.status` in such a build moves the
         # installed app's login item record to the build's folder, which gets deleted, and the app then doesn't start at login.
-        # A different id alone would make macOS send the widgets' links and *.claudepult files to the Debug build, so it
+        # A different id alone would make macOS send the widgets' links and *.aihubbar files to the Debug build, so it
         # gives both up.
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: com.demishev.claudepult.debug
+          PRODUCT_BUNDLE_IDENTIFIER: com.demishev.aihubbar.debug
           APP_LINK_SCHEME: aihubbar-debug
           SETTINGS_FILE_HANDLER_RANK: None
     dependencies:
@@ -134,10 +142,10 @@ targets:
         # Widgets must be sandboxed; this read-only exception lets the widget read usage.json without an
         # App Group (which needs a signing team; the project is signed ad-hoc).
         com.apple.security.temporary-exception.files.home-relative-path.read-only:
-          - /Library/Application Support/ClaudePult/
+          - /Library/Application Support/AI Hub Bar/
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.claudepult.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.aihubbar.widget
         PRODUCT_NAME: AIHubBarWidget
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_HARDENED_RUNTIME: NO
@@ -145,7 +153,7 @@ targets:
       configs:
         # An embedded extension's id has to start with its app's id.
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: com.demishev.claudepult.debug.widget
+          PRODUCT_BUNDLE_IDENTIFIER: com.demishev.aihubbar.debug.widget
 
   AIHubBarTests:
     type: bundle.unit-test
@@ -156,7 +164,7 @@ targets:
       - target: AIHubBar
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.claudepult.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.demishev.aihubbar.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/AIHubBar.app/Contents/MacOS/AIHubBar
         BUNDLE_LOADER: $(TEST_HOST)

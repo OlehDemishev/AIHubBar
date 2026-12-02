@@ -82,4 +82,12 @@ struct CodexHooks {
     }
 
     private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
+
+    /// Entries installed before 1.0 under the old script name, rewritten once (Codex asks to trust the new command).
+    @discardableResult
+    func moveOffLegacyName() throws -> Bool {
+        guard let hooks = try? file.read(), HookInstaller.hasLegacyEntries(hooks) else { return false }
+        try install()
+        return true
+    }
 }

@@ -86,7 +86,7 @@ final class RemoteMachines {
     private func follow() {
         withObservationTracking {
             _ = settings.remoteMachines
-            _ = settings.approvalsFromClaudePult
+            _ = settings.approvalsFromApp
         } onChange: { [weak self] in
             Task { @MainActor in self?.follow() }
         }
@@ -97,7 +97,7 @@ final class RemoteMachines {
         // The demo copy shows its computer as given (`showDemo`) and never connects.
         guard !DemoMode.isActive else { return }
         let wanted = isActive() ? settings.remoteMachines.filter { $0.isOn && RemoteMachine.isValidHost($0.host) } : []
-        let approvals = settings.approvalsFromClaudePult
+        let approvals = settings.approvalsFromApp
         for (id, _) in streams where !wanted.contains(where: { $0.id == id && Self.key($0, approvals) == started[id] }) {
             stop(id)
         }
@@ -318,7 +318,7 @@ final class RemoteMachines {
 
     nonisolated static func runRequest(_ text: String, machines: [RemoteMachine], projects: [String: [RemoteSnapshot.Project]]) -> RunRequest {
         let names = machines.map { $0.name.isEmpty ? $0.host : $0.name }.joined(separator: ", ")
-        let example = String(localized: "Пример: /run Air ClaudePult прогони тесты")
+        let example = String(localized: "Пример: /run Air AIHubBar прогони тесты")
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .refused(example + (names.isEmpty ? "" : ". " + String(localized: "Компьютеры: \(names)."))) }
         /// The longest of `candidates` that `text` starts with as whole words, and what is left after it.

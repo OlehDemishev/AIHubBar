@@ -124,7 +124,7 @@ struct GitServiceTests {
         var project: String { root.appending(path: "project").path }
 
         static func make() async throws -> Sandbox {
-            let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-git-\(UUID().uuidString)")
+            let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-git-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
             let sandbox = Sandbox(root: root)
             let origin = root.appending(path: "origin.git").path

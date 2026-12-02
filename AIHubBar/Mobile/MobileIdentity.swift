@@ -6,10 +6,10 @@ extension Mobile {
         Bundle.main.bundleIdentifier?.hasSuffix(".debug") == true ? "-debug" : ""
     }
 
-    /// `~/Library/Application Support/ClaudePult/Mobile` (or `Mobile-debug`).
+    /// `~/Library/Application Support/AI Hub Bar/Mobile` (or `Mobile-debug`).
     static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "ClaudePult/Mobile\(variant)", directoryHint: .isDirectory)
+            .appending(path: "AI Hub Bar/Mobile\(variant)", directoryHint: .isDirectory)
     }
 
     /// The hub's long-term key and ids (README «Keys»): the secret key in the login Keychain (through
@@ -56,7 +56,7 @@ extension Mobile {
             try write(made)
         }
 
-        /// `~/Library/Application Support/ClaudePult/computer-id`: this computer's id as the remote helper keeps it
+        /// `~/Library/Application Support/AI Hub Bar/computer-id`: this computer's id as the remote helper keeps it
         /// (`RemoteScript`, `computer_id`) when another Mac reaches this one over SSH. One computer, one id on the phone
         /// (SPEC-mobile «Computers»): a hub made here takes it, and the installed app leaves its own there for a later
         /// Debug hub. The helper reads the installed app's `hub.json` first.

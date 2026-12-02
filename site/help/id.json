@@ -41,7 +41,7 @@
               "name" : "Yang Baru"
             },
             {
-              "detail" : "Jika lebih dari satu profil aktif, ada pengalih di atas panel. Profil diatur di Pengaturan → “Profil”; semua pengaturan bisa disimpan ke berkas .claudepult (Umum → “Ekspor Pengaturan…”); klik dua kali berkas itu untuk mengimpornya.",
+              "detail" : "Jika lebih dari satu profil aktif, ada pengalih di atas panel. Profil diatur di Pengaturan → “Profil”; semua pengaturan bisa disimpan ke berkas .aihubbar (Umum → “Ekspor Pengaturan…”); klik dua kali berkas itu untuk mengimpornya.",
               "name" : "Profil"
             }
           ],
@@ -825,7 +825,7 @@
             },
             {
               "detail" : "Simpan semua pengaturan ke berkas.",
-              "name" : "--export-settings <berkas.claudepult>"
+              "name" : "--export-settings <berkas.aihubbar>"
             }
           ],
           "monospaced" : true,

@@ -222,7 +222,7 @@ final class AppContainer {
         Notifier.island = { [notchIsland] id, kind, title, body, target in
             notchIsland.notification(id: id, kind: kind, title: title, body: body, target: target)
         }
-        sessions.approvalsEnabled = { [settings] in settings.approvalsFromClaudePult }
+        sessions.approvalsEnabled = { [settings] in settings.approvalsFromApp }
         self.widgetStatus = WidgetStatusWriter { [sessions, runs, store, keepAwake, modes] in
             WidgetStatus(
                 waiting: sessions.items.filter { $0.state == .waiting }.map(\.session.displayProject),

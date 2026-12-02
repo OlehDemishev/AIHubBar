@@ -3,9 +3,9 @@ import Foundation
 /// Paths shared by the app and the hook script.
 enum SessionFiles {
     static let supportDirectory = FileManager.default.homeDirectoryForCurrentUser
-        .appending(path: "Library/Application Support/ClaudePult", directoryHint: .isDirectory)
+        .appending(path: "Library/Application Support/AI Hub Bar", directoryHint: .isDirectory)
     static let sessionsDirectory = supportDirectory.appending(path: "sessions", directoryHint: .isDirectory)
-    static let hookScriptURL = supportDirectory.appending(path: "hooks/claudepult-hook.py")
+    static let hookScriptURL = supportDirectory.appending(path: "hooks/aihubbar-hook.py")
 }
 
 /// One step of Claude Code's task list (`TodoWrite`, `TaskCreate` / `TaskUpdate`), as the hook keeps it.

@@ -232,7 +232,7 @@ final class KeepAwakeController {
         }
         reason = newReason
         // Shown by `pmset -g assertions`, which leaves non-ASCII names empty: a fixed technical name.
-        let name = "ClaudePult keep awake" as CFString
+        let name = "AI Hub Bar keep awake" as CFString
         if newReason != nil {
             if systemAssertion == nil {
                 var id = IOPMAssertionID(0)

@@ -1,10 +1,8 @@
 # Code signing policy
 
-Windows builds of AI Hub Bar are signed through SignPath.
+Windows builds of AI Hub Bar are meant to be signed through SignPath; this is the policy they would be signed under.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-> Status (2026-12-02): the application to SignPath Foundation was sent on 2026-12-02 and waits for their answer. Until it is granted, Windows builds are unsigned and Windows SmartScreen warns before installing them; the first one is [0.1.0](https://github.com/OlehDemishev/AIHubBar/releases/tag/desktop-v0.1.0). macOS builds are signed and notarized with the author's own Apple Developer ID, separately from this policy.
+> Status (2026-12-02): SignPath Foundation declined the application on 2026-12-02 — the project does not yet have the public visibility (stars, forks, articles, discussions) its free program asks for; it may be sent again once it has. Until then Windows builds are unsigned and Windows SmartScreen warns before installing them; the first one is [0.1.0](https://github.com/OlehDemishev/AIHubBar/releases/tag/desktop-v0.1.0). macOS builds are signed and notarized with the author's own Apple Developer ID, separately from this policy.
 
 ## What is signed
 

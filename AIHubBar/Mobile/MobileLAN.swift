@@ -80,7 +80,7 @@ final class MobileLANServer: Sendable {
 
     let hub: MobileHub
     private let listener: NWListener
-    private let queue = DispatchQueue(label: "com.demishev.claudepult.mobile-lan")
+    private let queue = DispatchQueue(label: "com.demishev.aihubbar.mobile-lan")
     private let connections = Connections()
 
     /// `port` 0 picks a free one. `loopbackOnly` for tests: nothing outside this Mac reaches it.

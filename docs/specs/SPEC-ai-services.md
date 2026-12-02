@@ -164,7 +164,7 @@ service mark. Sessions: Codex threads next to Claude sessions once a source exis
      `[hooks.state] trusted_hash` in `config.toml` itself); untrusted hooks are skipped silently (checked live: a `codex
      exec` with our hook passed by `-c hooks.…` ran nothing). AI Hub Bar never writes that trust; the command line stays
      the same across versions, so trusting is once. `CodexHooks` merges our entries into `~/.codex/hooks.json` like
-     Claude's settings.json (backup `hooks.json.claudepult-backup-<time>` first, other hooks untouched, a file left
+     Claude's settings.json (backup `hooks.json.aihubbar-backup-<time>` first, other hooks untouched, a file left
      empty is removed); Settings → Codex → «Установить hook», `AIHubBar --codex-hooks status|install|uninstall`. The
      same hook script writes `sessions/<id>.json` with `agent: codex`; a Codex hook session hides its thread row.
      Approving from AI Hub Bar works for Codex too since 2026-11-17: its `PermissionRequest` answer has Claude's shape

@@ -72,7 +72,7 @@ struct AssistantDraftTests {
     }
 
     @Test func analysesAFolder() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "claudepult-assistant-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "aihubbar-assistant-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root.appending(path: "repo/.git"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: root.appending(path: "plain"), withIntermediateDirectories: true)
@@ -88,7 +88,7 @@ struct AssistantDraftTests {
 @MainActor
 struct AssistantModeStoreTests {
     @Test func firstStartWithoutDailyReportGetsTheAssistant() throws {
-        let name = "claudepult-starter-\(UUID().uuidString)"
+        let name = "aihubbar-starter-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

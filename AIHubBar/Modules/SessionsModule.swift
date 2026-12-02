@@ -73,7 +73,7 @@ struct SessionSection: View {
                     .foregroundStyle(hooks.isError ? .failure : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromClaudePult)
+            Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromApp)
             Text("Когда Claude просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». Диалог Claude при этом тоже на месте — работает тот ответ, что пришёл первым. В режиме auto Claude спрашивает редко. Если у отслеживания написано «нужно обновить», нажмите «Обновить отслеживание».")
                 .scaledFont(.caption)
                 .foregroundStyle(Design.Base.secondary.color)

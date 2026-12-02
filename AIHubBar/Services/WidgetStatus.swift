@@ -2,7 +2,7 @@ import Foundation
 import WidgetKit
 
 /// What the «Сессии и проекты» widget and the «Не спать» control show: written by the app to
-/// `widget-status.json` (the widget is sandboxed and only reads Application Support/ClaudePult).
+/// `widget-status.json` (the widget is sandboxed and only reads Application Support/AI Hub Bar).
 struct WidgetStatus: Codable, Equatable, Sendable {
     /// A waiting session the widget's row opens with `aihubbar://session/<id>`.
     struct Session: Codable, Equatable, Sendable {
@@ -22,9 +22,9 @@ struct WidgetStatus: Codable, Equatable, Sendable {
     static let url = SessionFiles.supportDirectory.appending(path: "widget-status.json")
     /// The control and the widgets' buttons ask the app through Darwin notifications: a sandboxed extension can't
     /// write the app's files.
-    static let keepAwakeOn = "com.demishev.claudepult.keepawake.on"
-    static let keepAwakeOff = "com.demishev.claudepult.keepawake.off"
-    static let refreshLimits = "com.demishev.claudepult.limits.refresh"
+    static let keepAwakeOn = "com.demishev.aihubbar.keepawake.on"
+    static let keepAwakeOff = "com.demishev.aihubbar.keepawake.off"
+    static let refreshLimits = "com.demishev.aihubbar.limits.refresh"
 }
 
 /// Keeps `widget-status.json` current and tells WidgetKit when it changed; takes the control's and widgets' requests.
@@ -60,9 +60,9 @@ final class WidgetStatusWriter {
             try FileManager.default.createDirectory(at: WidgetStatus.url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(status).write(to: WidgetStatus.url, options: .atomic)
         }
-        WidgetCenter.shared.reloadTimelines(ofKind: "ClaudePultStatus")
+        WidgetCenter.shared.reloadTimelines(ofKind: "AIHubBarStatus")
         if #available(macOS 26.0, *) {
-            ControlCenter.shared.reloadControls(ofKind: "com.demishev.claudepult.keepawake")
+            ControlCenter.shared.reloadControls(ofKind: "com.demishev.aihubbar.keepawake")
         }
     }
 }

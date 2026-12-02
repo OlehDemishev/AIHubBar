@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct AppearanceTests {
     private func freshDefaults() -> UserDefaults {
-        let name = "claudepult-tests-\(UUID().uuidString)"
+        let name = "aihubbar-tests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         return defaults
@@ -138,7 +138,7 @@ struct CollapsedBlocksTests {
 @MainActor
 struct SettingsStorageTests {
     @Test func zeroMeansWhatItMeantBefore() throws {
-        let name = "claudepult-storage-\(UUID().uuidString)"
+        let name = "aihubbar-storage-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let fresh = AppSettings(defaults: defaults)

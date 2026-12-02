@@ -11,7 +11,7 @@ final class AppRequests {
         var serial: Int
     }
 
-    nonisolated static let notificationName = Notification.Name("com.demishev.claudepult.app-command")
+    nonisolated static let notificationName = Notification.Name("com.demishev.aihubbar.app-command")
     /// `--app-command` names that open a window instead of running a command.
     static let windows: [String: WindowID] = {
         var list: [WindowID] = [.help, .cleanupOutput, .settings, .assistant, .notchSetup, .usageHistory, .pairCompare, .versions, .economics, .computers]

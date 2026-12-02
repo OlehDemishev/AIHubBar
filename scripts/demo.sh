@@ -23,8 +23,8 @@ DEMO="$ROOT/build/demo"
 APP="$DEMO/AI Hub Bar Demo.app"
 HOME_DIR="$DEMO/home"
 SOLO_MARK="$DEMO/solo"
-DEMO_ID="com.demishev.claudepult.demo"
-REAL_ID="com.demishev.claudepult"
+DEMO_ID="com.demishev.aihubbar.demo"
+REAL_ID="com.demishev.aihubbar"
 INSTALLED="$HOME/Applications/AI Hub Bar.app"
 
 stop_demo() {
@@ -87,7 +87,7 @@ stop_demo
 rm -rf "$APP" "$HOME_DIR"
 mkdir -p "$DEMO" "$HOME_DIR"
 ditto "$BUILT" "$APP"
-# The copy must not answer for the installed app: no widget, no aihubbar:// links, no *.claudepult files.
+# The copy must not answer for the installed app: no widget, no aihubbar:// links, no *.aihubbar files.
 rm -rf "$APP/Contents/PlugIns"
 PLIST="$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $DEMO_ID" "$PLIST"

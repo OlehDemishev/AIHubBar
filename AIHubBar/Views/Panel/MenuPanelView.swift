@@ -64,7 +64,7 @@ struct MenuPanelView: View {
         return max(240, visible - Self.pinnedHeight * max(1, settings.panelTextSize.scale))
     }
 
-    private let log = Logger(subsystem: "com.demishev.claudepult", category: "panel")
+    private let log = Logger(subsystem: "com.demishev.aihubbar", category: "panel")
 
     /// Reduce Motion or animations switched off in Settings.
     private var calm: Bool { reduceMotion || !settings.panelAnimations }

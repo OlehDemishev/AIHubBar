@@ -60,4 +60,12 @@ struct CopilotHooks {
     }
 
     private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
+
+    /// Our file written before 1.0 runs the script under its old name; it is written again once.
+    @discardableResult
+    func moveOffLegacyName() throws -> Bool {
+        guard let text = try? String(contentsOf: fileURL, encoding: .utf8), text.contains(LegacyNames.hookMarker) else { return false }
+        try install()
+        return true
+    }
 }

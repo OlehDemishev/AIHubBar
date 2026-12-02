@@ -3,7 +3,7 @@ import Testing
 @testable import AIHubBar
 
 private func tempDirectory() throws -> URL {
-    let url = FileManager.default.temporaryDirectory.appending(path: "claudepult-\(UUID().uuidString)")
+    let url = FileManager.default.temporaryDirectory.appending(path: "aihubbar-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }
@@ -16,8 +16,8 @@ struct HookInstallerTests {
 
     @Test func mergeKeepsOtherSettingsAndIsIdempotent() throws {
         let original: [String: Any] = ["theme": "dark", "hooks": ["PreToolUse": [Self.foreignHook], "Stop": [Self.foreignHook]]]
-        let once = HookInstaller.merged(original, command: "'/x/claudepult-hook.py'")
-        let twice = HookInstaller.merged(once, command: "'/x/claudepult-hook.py'")
+        let once = HookInstaller.merged(original, command: "'/x/aihubbar-hook.py'")
+        let twice = HookInstaller.merged(once, command: "'/x/aihubbar-hook.py'")
         #expect(NSDictionary(dictionary: once).isEqual(to: twice))
         #expect(once["theme"] as? String == "dark")
 
@@ -29,18 +29,18 @@ struct HookInstallerTests {
         }
         let post = try #require((hooks["PostToolUse"] as? [[String: Any]])?.last)
         #expect(post["matcher"] as? String == "*")
-        #expect(HookInstaller.status(of: once, expectedCommand: "'/x/claudepult-hook.py'") == .installed)
-        #expect(HookInstaller.status(of: once, expectedCommand: "'/y/claudepult-hook.py'") == .outdated)
+        #expect(HookInstaller.status(of: once, expectedCommand: "'/x/aihubbar-hook.py'") == .installed)
+        #expect(HookInstaller.status(of: once, expectedCommand: "'/y/aihubbar-hook.py'") == .outdated)
     }
 
     @Test func removeRestoresOriginal() {
         let original: [String: Any] = ["theme": "dark", "hooks": ["Stop": [Self.foreignHook]]]
-        let restored = HookInstaller.removed(HookInstaller.merged(original, command: "c claudepult-hook"))
+        let restored = HookInstaller.removed(HookInstaller.merged(original, command: "c aihubbar-hook"))
         #expect(NSDictionary(dictionary: restored).isEqual(to: original))
 
-        let bare = HookInstaller.removed(HookInstaller.merged(["theme": "dark"], command: "c claudepult-hook"))
+        let bare = HookInstaller.removed(HookInstaller.merged(["theme": "dark"], command: "c aihubbar-hook"))
         #expect(NSDictionary(dictionary: bare).isEqual(to: ["theme": "dark"]))
-        #expect(HookInstaller.status(of: bare, expectedCommand: "c claudepult-hook") == .notInstalled)
+        #expect(HookInstaller.status(of: bare, expectedCommand: "c aihubbar-hook") == .notInstalled)
     }
 
     @Test func installAndUninstallFiles() throws {
@@ -50,9 +50,9 @@ struct HookInstallerTests {
         try FileManager.default.createDirectory(at: settingsURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data(#"{"theme": "dark", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "other"}]}]}}"#.utf8).write(to: settingsURL)
 
-        let installer = HookInstaller(settingsURL: settingsURL, scriptURL: dir.appending(path: "Support Dir/hooks/claudepult-hook.py"), projectsDirectory: "/P")
+        let installer = HookInstaller(settingsURL: settingsURL, scriptURL: dir.appending(path: "Support Dir/hooks/aihubbar-hook.py"), projectsDirectory: "/P")
         #expect(installer.status() == .notInstalled)
-        #expect(installer.command == "'\(dir.path)/Support Dir/hooks/claudepult-hook.py' --projects-dir '/P'")
+        #expect(installer.command == "'\(dir.path)/Support Dir/hooks/aihubbar-hook.py' --projects-dir '/P'")
 
         let backup = try #require(try installer.install())
         #expect(FileManager.default.fileExists(atPath: backup.path))
@@ -70,13 +70,13 @@ struct HookInstallerTests {
         // A second install changes nothing: no rewrite, no new backup that could replace the original one.
         #expect(try installer.install() == nil)
         let backups = try FileManager.default.contentsOfDirectory(atPath: settingsURL.deletingLastPathComponent().path)
-            .filter { $0.contains("claudepult-backup") }
+            .filter { $0.contains("aihubbar-backup") }
         #expect(backups.count == 1)
 
         let secondBackup = try #require(try installer.uninstall())
         #expect(secondBackup != backup)
         #expect(try String(contentsOf: backup, encoding: .utf8).contains("other"))
-        #expect(try !String(contentsOf: backup, encoding: .utf8).contains("claudepult-hook"))
+        #expect(try !String(contentsOf: backup, encoding: .utf8).contains("aihubbar-hook"))
         #expect(installer.status() == .notInstalled)
         let after = try JSONSerialization.jsonObject(with: Data(contentsOf: settingsURL)) as? [String: Any]
         #expect(NSDictionary(dictionary: after ?? [:]).isEqual(to: [
@@ -89,7 +89,7 @@ struct HookInstallerTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         let settingsURL = dir.appending(path: "settings.json")
         try Data("{ not json".utf8).write(to: settingsURL)
-        let installer = HookInstaller(settingsURL: settingsURL, scriptURL: dir.appending(path: "h/claudepult-hook.py"), projectsDirectory: "/P")
+        let installer = HookInstaller(settingsURL: settingsURL, scriptURL: dir.appending(path: "h/aihubbar-hook.py"), projectsDirectory: "/P")
         #expect(throws: HookInstallError.self) { try installer.install() }
         #expect(try String(contentsOf: settingsURL, encoding: .utf8) == "{ not json")
     }
@@ -97,7 +97,7 @@ struct HookInstallerTests {
     @Test func installsIntoMissingSettings() throws {
         let dir = try tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let installer = HookInstaller(settingsURL: dir.appending(path: ".claude/settings.json"), scriptURL: dir.appending(path: "h/claudepult-hook.py"), projectsDirectory: "/P")
+        let installer = HookInstaller(settingsURL: dir.appending(path: ".claude/settings.json"), scriptURL: dir.appending(path: "h/aihubbar-hook.py"), projectsDirectory: "/P")
         #expect(try installer.install() == nil)
         #expect(installer.status() == .installed)
     }
@@ -107,7 +107,7 @@ struct HookInstallerTests {
 struct HookScriptTests {
     private struct Harness {
         let dir: URL
-        var script: URL { dir.appending(path: "claudepult-hook.py") }
+        var script: URL { dir.appending(path: "aihubbar-hook.py") }
         var sessions: URL { dir.appending(path: "sessions") }
 
         init() throws {

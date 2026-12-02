@@ -6,7 +6,7 @@ import IOKit
 /// this user run exactly `pmset -a disablesleep 0|1` without a password. «Не спать» turns sleep off while a rule
 /// holds and back on afterwards — only when AI Hub Bar was the one that turned it off.
 enum LidSleep {
-    static let sudoersFile = "/etc/sudoers.d/claudepult"
+    static let sudoersFile = "/etc/sudoers.d/aihubbar"
     static let pmset = "/usr/bin/pmset"
     /// On battery below this charge the lid hold lets go: a closed Mac in a bag should not run flat.
     static let batteryFloor = 20
@@ -40,7 +40,10 @@ enum LidSleep {
         }
     }
 
-    static var isInstalled: Bool { FileManager.default.fileExists(atPath: sudoersFile) }
+    /// The rule a person allowed before 1.0 (`/etc/sudoers.d/claudepult`) still holds until it is replaced.
+    static var isInstalled: Bool {
+        [sudoersFile, LegacyNames.sudoersFile].contains { FileManager.default.fileExists(atPath: $0) }
+    }
 
     /// Laptops report the lid state on the power root domain; a Mac mini, Studio or Pro has none.
     static let hasLid: Bool = {
@@ -82,16 +85,16 @@ enum LidSleep {
     /// in place (a file name with a dot is ignored by sudo, so the check copy never counts).
     static func install() async -> AdminResult {
         guard let rule = rule(user: NSUserName()) else { return .failed(String(localized: "Имя пользователя не подходит для правила sudo")) }
-        let temp = FileManager.default.temporaryDirectory.appending(path: "claudepult-sudoers-\(UUID().uuidString)")
+        let temp = FileManager.default.temporaryDirectory.appending(path: "aihubbar-sudoers-\(UUID().uuidString)")
         do { try rule.write(to: temp, atomically: true, encoding: .utf8) } catch { return .failed(error.localizedDescription) }
         defer { try? FileManager.default.removeItem(at: temp) }
-        let check = "/etc/sudoers.d/.claudepult.check"
-        let script = "/usr/bin/install -m 0440 -o root -g wheel '\(temp.path)' \(check) && /usr/sbin/visudo -cqf \(check) && /bin/mv -f \(check) \(sudoersFile) || { /bin/rm -f \(check); exit 1; }"
+        let check = "/etc/sudoers.d/.aihubbar.check"
+        let script = "/usr/bin/install -m 0440 -o root -g wheel '\(temp.path)' \(check) && /usr/sbin/visudo -cqf \(check) && /bin/mv -f \(check) \(sudoersFile) && /bin/rm -f \(LegacyNames.sudoersFile) || { /bin/rm -f \(check); exit 1; }"
         return await runAsAdmin(script, prompt: String(localized: "AI Hub Bar просит разрешение не давать Mac засыпать с закрытой крышкой."))
     }
 
     static func uninstall() async -> AdminResult {
-        await runAsAdmin("/bin/rm -f \(sudoersFile)", prompt: String(localized: "AI Hub Bar убирает своё разрешение для сна с закрытой крышкой."))
+        await runAsAdmin("/bin/rm -f \(sudoersFile) \(LegacyNames.sudoersFile)", prompt: String(localized: "AI Hub Bar убирает своё разрешение для сна с закрытой крышкой."))
     }
 
     private static func runAsAdmin(_ shell: String, prompt: String) async -> AdminResult {

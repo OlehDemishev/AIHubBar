@@ -10,7 +10,7 @@ import Foundation
 ///
 /// What it shows changes with each release: see `DemoData.version` and docs/RELEASE.md → «Demo».
 enum DemoMode {
-    static let bundleID = "com.demishev.claudepult.demo"
+    static let bundleID = "com.demishev.aihubbar.demo"
     static let sceneVariable = "AIHUBBAR_DEMO_SCENE"
 
     /// What the copy shows. `scripts/demo.sh <scene>` picks one.
