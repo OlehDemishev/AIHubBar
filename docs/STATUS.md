@@ -12,7 +12,7 @@
 
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
-- the name stays **AI Hub Bar** (Oleh, 2026-12-02; «AI Pult» dropped, DECISIONS.md); the Microsoft Store name to be reserved as «AI Hub Bar»; taking the internal «ClaudePult» names out before 1.0 (`claudepult`, `.claudepult`, bundle id, data folders) is suggested, Oleh to decide — not to be started unasked
+- the name stays **AI Hub Bar** (Oleh, 2026-12-02; «AI Pult» dropped, DECISIONS.md); the Microsoft Store name to be reserved as «AI Hub Bar»; the internal «ClaudePult» names go before 1.0 (Oleh, 2026-12-02: «Да, до 1.0»; new names, migration and the order of three PRs in DECISIONS.md) — Mac first, then Windows, then the folder
 - security: the pass over the phone's hub and other computers merged (#838); the pass over Telegram, the notch, hooks, links and imported settings merged (#841); before 1.0 still to pass: `desktop/`, and in `AIHubBar-mobile` the relay and the phone app
 - the look: the glass panel over a bright window looked at — its clear glass carries a little of the theme's ground now (#843, merged); nothing else open on the Mac
 - other computers through the relay, from any network instead of SSH (docs/specs/SPEC-computers-relay.md, agreed 2026-12-02 with its three decisions, merged #847): next the wire PR in `AIHubBar-mobile` (a session there), then stage 1 (seeing) on the Mac
@@ -39,6 +39,12 @@
 - Windows: SignPath — application sent 2026-12-02, the answer comes by email; once granted: a project, the GitHub.com trusted build system, artifact configurations from `desktop/signpath/`, policy `release-signing`, an API token, then repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and secret `SIGNPATH_API_TOKEN`; turn on MFA on GitHub if it is off (`gh` could not read it); Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), payout and tax profiles only if paid apps go there; Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — plan: the ClaudePult names go before 1.0 (branch `docs/drop-claudepult-names`)
+
+Done: on Oleh's «Да, до 1.0» DECISIONS.md records that the internal «ClaudePult» names are taken out before 1.0: proposed new names (`com.demishev.aihubbar`, `aihubbar`, `.aihubbar`, «AI Hub Bar» data folders), everything a bundle id change breaks and how it is carried over, nothing new registered for the stores under the old name, and the order (Mac with migration, then Windows, then the folder). Counted: 357 files, 1470 places.
+Checked: docs only.
+Left: the new names to confirm with Oleh in the first PR; the three PRs themselves.
 
 ## 2026-12-02 — the name stays AI Hub Bar (branch `docs/keep-ai-hub-bar`)
 
