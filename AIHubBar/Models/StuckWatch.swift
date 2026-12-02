@@ -81,6 +81,24 @@ struct StuckWatch {
         return alerts
     }
 
+    /// The alerts of sessions that still work, the latest per session with its moment: what a phone away from the Mac
+    /// is pushed (`MobileAppState`). An alert goes when its session stops working or is gone.
+    struct Kept: Equatable, Sendable {
+        struct Entry: Equatable, Sendable {
+            var reason: Reason
+            var at: Date
+        }
+
+        private(set) var entries: [String: Entry] = [:]
+
+        mutating func note(_ alerts: [Alert], running: Set<String>, now: Date = .now) {
+            entries = entries.filter { running.contains($0.key) }
+            for alert in alerts where running.contains(alert.sessionID) {
+                entries[alert.sessionID] = Entry(reason: alert.reason, at: now)
+            }
+        }
+    }
+
     static func title(_ session: Session) -> String {
         String(localized: "\(session.agentName) мог застрять — \(session.displayProject)")
     }

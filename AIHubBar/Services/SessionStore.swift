@@ -49,6 +49,8 @@ final class SessionStore {
 
     /// Sessions that went quiet or keep repeating a command (`StuckWatch`).
     private var stuck = StuckWatch()
+    /// The «мог застрять» alerts of sessions still working: the phone's `stuck` push.
+    private(set) var stuckAlerts = StuckWatch.Kept()
 
     init(directory: URL = SessionFiles.sessionsDirectory, approvalsDirectory: URL = ApprovalFiles.directory) {
         self.directory = directory
@@ -303,6 +305,7 @@ final class SessionStore {
             if session.machine != nil { return busy[session.id].flatMap { $0 } ?? false }
             return session.claudePID.map { Self.hasChildProcess(of: $0, startedAfter: last) } ?? false
         }
+        stuckAlerts.note(alerts, running: Set(items.filter { $0.state == .running }.map(\.id)))
         for alert in alerts {
             guard let session = items.first(where: { $0.id == alert.sessionID })?.session else { continue }
             Notifier.post(id: "stuck-\(session.id)", title: StuckWatch.title(session), body: StuckWatch.body(alert.reason),

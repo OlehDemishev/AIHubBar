@@ -36,7 +36,7 @@ final class MobilePhones {
         switch relayProblems[pairing] {
         case .taken?: String(localized: "Ретранслятор занят другой привязкой: вне этой сети телефон не достучится до Mac. Привяжите телефон заново.")
         case .full?: String(localized: "На ретрансляторе слишком много телефонов этого Mac. Отвяжите лишние и попробуйте снова.")
-        case nil: nil
+        case .cleared?, nil: nil
         }
     }
     /// Whether a relay is set (`Mobile.RelaySetting`): a phone off the LAN can pair and reach this Mac.
@@ -231,6 +231,7 @@ final class MobilePhones {
     private func relayProblem(_ problem: Mobile.RelayProblem) {
         switch problem {
         case .taken(let pairing), .full(let pairing): relayProblems[pairing] = problem
+        case .cleared(let pairing): relayProblems[pairing] = nil
         }
     }
 

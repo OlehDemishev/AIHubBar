@@ -152,6 +152,29 @@ struct MobileRelayTests {
 
     // MARK: The relay's words
 
+    @Test func aStuckSessionIsPushedOncePerAlert() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var kept = StuckWatch.Kept()
+        kept.note([.init(sessionID: "a", reason: .quiet(minutes: 20)), .init(sessionID: "gone", reason: .quiet(minutes: 20))],
+                  running: ["a", "b"], now: start)
+        #expect(kept.entries.keys.sorted() == ["a"], "only a session that still works")
+        func candidates() -> [(key: String, body: Mobile.PushBody)] {
+            kept.entries.map { id, entry in
+                (Mobile.stuckPushKey(session: id, at: entry.at),
+                 Mobile.PushBody(kind: .stuck, title: "t", text: StuckWatch.body(entry.reason), computer: "c", session: id))
+            }
+        }
+        var watch = Mobile.PushWatch()
+        #expect(watch.changes([]).isEmpty)
+        #expect(watch.changes(candidates()).map(\.kind) == [.stuck])
+        kept.note([], running: ["a", "b"], now: start.addingTimeInterval(60))
+        #expect(watch.changes(candidates()).isEmpty, "the same alert is not pushed again")
+        kept.note([.init(sessionID: "a", reason: .loop(times: 5, command: "npm test"))], running: ["a"], now: start.addingTimeInterval(600))
+        #expect(watch.changes(candidates()).map(\.session) == ["a"], "a new alert of the same session is a new push")
+        kept.note([], running: [], now: start.addingTimeInterval(700))
+        #expect(kept.entries.isEmpty, "the session stopped working: the alert goes")
+    }
+
     @Test func relayNotices() {
         let presence = Mobile.relayNotice(Mobile.utf8(#"{"relay":"presence","side":"phone","online":false}"#))
         #expect(presence == .some(Mobile.RelayNotice(side: "phone", online: false)))
@@ -340,6 +363,89 @@ struct MobileRelayTests {
         await relay.stop()
     }
 
+    private final class Problems: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _seen: [Mobile.RelayProblem] = []
+        var seen: [Mobile.RelayProblem] { lock.withLock { _seen } }
+        func add(_ problem: Mobile.RelayProblem) { lock.withLock { _seen.append(problem) } }
+    }
+
+    @Test func aPairingRefusedAsOneTooManyIsTakenOnceAnotherIsRemoved() async throws {
+        let host = "relay-\(UUID().uuidString.lowercased()).test"
+        let routes = MockRelay.Routes()
+        MockRelay.register(host, routes)
+        defer { MockRelay.unregister(host) }
+        routes.pairingStatus = 429
+        let problems = Problems()
+        let relay = MobileRelay(
+            url: "https://\(host)", device: "0123456789abcdef", http: MockRelay.http, keychain: .none,
+            removals: Mobile.RelayRemovals(file: nil), problems: { problems.add($0) })
+        let pairing = String(repeating: "cd", count: 16)
+        let target = Mobile.RelayTarget(relay: String(repeating: "ab", count: 16), pairing: pairing, phone: "fedcba9876543210")
+        #expect(await relay.register(target) == .full)
+        #expect(problems.seen == [.full(pairing: pairing)])
+
+        // Another phone is unpaired while the relay is still full for some reason: nothing changes.
+        await relay.disconnect(relay: String(repeating: "11", count: 16))
+        #expect(problems.seen.last == .full(pairing: pairing))
+
+        routes.pairingStatus = 201
+        await relay.disconnect(relay: String(repeating: "22", count: 16))
+        #expect(problems.seen.last == .cleared(pairing: pairing), "registered again after the removal, no restart")
+        let posts = routes.requests.filter { $0.method == "POST" && $0.path == "/v1/pairings" }.count
+        await relay.disconnect(relay: String(repeating: "33", count: 16))
+        #expect(routes.requests.filter { $0.method == "POST" && $0.path == "/v1/pairings" }.count == posts, "it is not full any more: not asked again")
+        await relay.stop()
+    }
+
+    @Test func removalsForAnEarlierRelayGoWithItsToken() async throws {
+        let old = "relay-\(UUID().uuidString.lowercased()).test", new = "relay-\(UUID().uuidString.lowercased()).test"
+        let oldRoutes = MockRelay.Routes(), newRoutes = MockRelay.Routes()
+        MockRelay.register(old, oldRoutes)
+        MockRelay.register(new, newRoutes)
+        defer { MockRelay.unregister(old); MockRelay.unregister(new) }
+        let folder = FileManager.default.temporaryDirectory.appending(path: "relay-removals-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let removals = Mobile.RelayRemovals(file: folder.appending(path: "removals.json"))
+        let relayID = String(repeating: "ab", count: 16)
+        removals.save([.init(url: "https://\(old)", relay: relayID)])
+        let keychain = Mobile.RelayKeychain(account: "test", memory: .init())
+        await keychain.save(Mobile.RelayAuth(url: "https://\(old)", device: "0123456789abcdef", token: "token-1"))
+
+        oldRoutes.deleteStatus = 503
+        let relay = MobileRelay(
+            url: "https://\(new)", device: "0123456789abcdef", http: MockRelay.http, keychain: keychain, removals: removals,
+            removalPause: .milliseconds(200))
+        await relay.retryRemovals()
+        #expect(removals.load().count == 1, "the earlier relay is away: kept")
+        #expect(await keychain.loadEarlier().map(\.url) == ["https://\(old)"], "its token is kept aside")
+        // This relay's token replaces the saved one; the earlier relay's stays aside.
+        #expect(await relay.ensureDevice())
+        #expect(await keychain.load()?.url == "https://\(new)")
+
+        oldRoutes.deleteStatus = 204
+        for _ in 0..<50 where removals.hasPending {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(!removals.hasPending, "tried again until the earlier relay said 204")
+        let deletes = oldRoutes.requests.filter { $0.method == "DELETE" }
+        #expect(deletes.count >= 2 && deletes.allSatisfy { $0.path == "/v1/pairings/\(relayID)" && $0.authorized })
+        #expect(!newRoutes.requests.contains { $0.method == "DELETE" })
+        #expect(await keychain.loadEarlier().isEmpty, "nothing left to remove there: the token goes")
+        await relay.stop()
+    }
+
+    @Test func removalsForARelayWhoseTokenIsGoneAreLetGo() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "relay-removals-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let removals = Mobile.RelayRemovals(file: folder.appending(path: "removals.json"))
+        removals.save([.init(url: "https://gone.test", relay: String(repeating: "ab", count: 16))])
+        let relay = MobileRelay(url: "https://now.test", device: "0123456789abcdef", http: MockRelay.http, keychain: .none, removals: removals)
+        await relay.retryRemovals()
+        #expect(!removals.hasPending)
+        await relay.stop()
+    }
+
     @Test func pairingThroughTheMailbox() async throws {
         let fixture = Fixture()
         defer { fixture.cleanUp() }
@@ -463,6 +569,11 @@ final class MockRelay: URLProtocol, @unchecked Sendable {
 
         private let lock = NSLock()
         private var _deleteStatus = 204
+        private var _pairingStatus = 201
+        var pairingStatus: Int {
+            get { lock.withLock { _pairingStatus } }
+            set { lock.withLock { _pairingStatus = newValue } }
+        }
         private var _requests: [Request] = []
         var deleteStatus: Int {
             get { lock.withLock { _deleteStatus } }
@@ -476,6 +587,7 @@ final class MockRelay: URLProtocol, @unchecked Sendable {
             lock.withLock { _requests.append(Request(method: method, path: path, authorized: authorized)) }
             switch (method, path) {
             case ("POST", "/v1/devices"): return (201, Data(#"{"token":"token-1"}"#.utf8))
+            case ("POST", "/v1/pairings"): return (pairingStatus, Data())
             case ("DELETE", _): return (deleteStatus, Data())
             default: return (404, Data())
             }

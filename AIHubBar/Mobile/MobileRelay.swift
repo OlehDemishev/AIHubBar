@@ -213,6 +213,12 @@ extension Mobile {
         let pairing: String
         let phone: String
 
+        init(relay: String, pairing: String, phone: String) {
+            self.relay = relay
+            self.pairing = pairing
+            self.phone = phone
+        }
+
         init?(_ record: PairingRecord) {
             guard let relay = record.relay, isLowerHex(relay, count: 32), isLowerHex(record.phone.device, count: 16) else {
                 return nil
@@ -228,6 +234,8 @@ extension Mobile {
         case taken(pairing: String)
         /// 429: this Mac has 64 pairings on the relay; this one is not there (the LAN only) until others are unpaired.
         case full(pairing: String)
+        /// The relay took the pairing after all (others were unpaired): the note goes.
+        case cleared(pairing: String)
     }
 
     /// Pairings to remove on the relay that it hasn't confirmed yet (204 / 404), kept across restarts: a pairing the
@@ -317,6 +325,8 @@ actor MobileRelay: MobileRelayRoute {
     private var registering: Task<Bool, Never>?
     private let removalStore: Mobile.RelayRemovals
     private var removals: [Mobile.RelayRemovals.Entry]
+    /// Pairings the relay refused with 429, by relay id: registered again once it confirms removing another one.
+    private var full: [String: Mobile.RelayTarget] = [:]
     private var retrying: Task<Void, Never>?
     /// The first pause before removals are tried again; doubled up to an hour.
     private let removalPause: Duration
@@ -349,9 +359,13 @@ actor MobileRelay: MobileRelayRoute {
     @discardableResult
     func ensureDevice() async -> Bool {
         if let auth, auth.url == url, auth.device == device { return true }
-        if let saved = await keychain.load(), saved.url == url, saved.device == device {
-            auth = saved
-            return true
+        if let saved = await keychain.load() {
+            if saved.url == url, saved.device == device {
+                auth = saved
+                return true
+            }
+            // About to be replaced by this relay's token: kept aside while the earlier relay has removals to hear.
+            await keepEarlier(saved)
         }
         if let registering { return await registering.value }
         let task = Task { await register() }
@@ -392,6 +406,23 @@ actor MobileRelay: MobileRelayRoute {
     // MARK: Pairings
 
     func register(_ target: Mobile.RelayTarget) async -> Mobile.RelayRegistration {
+        let result = await registerOnce(target)
+        switch result {
+        case .registered:
+            full[target.relay] = nil
+        case .taken:
+            full[target.relay] = nil
+            problems(.taken(pairing: target.pairing))
+        case .full:
+            full[target.relay] = target
+            problems(.full(pairing: target.pairing))
+        case .unreachable:
+            break
+        }
+        return result
+    }
+
+    private func registerOnce(_ target: Mobile.RelayTarget) async -> Mobile.RelayRegistration {
         guard await ensureDevice(), let auth else { return .unreachable }
         let answer = await http.registerPairing(auth, relay: target.relay, pairing: target.pairing, phone: target.phone)
         if answer.status == 401 {
@@ -399,16 +430,28 @@ actor MobileRelay: MobileRelayRoute {
             guard await ensureDevice(), let again = self.auth else { return .unreachable }
             return await http.registerPairing(again, relay: target.relay, pairing: target.pairing, phone: target.phone).result
         }
-        if answer.result == .taken { problems(.taken(pairing: target.pairing)) }
-        if answer.result == .full { problems(.full(pairing: target.pairing)) }
         return answer.result
     }
 
-    func connect(_ target: Mobile.RelayTarget) async -> (any MobileConnection)? {
-        if lines[target.relay] == nil {
-            lines[target.relay] = Line(target: target)
-            lines[target.relay]?.task = Task { await self.keepOpen(target.relay) }
+    /// A removal the relay confirmed may have made room: the pairings it had refused as one too many are registered
+    /// again and get their socket, without waiting for the app to start again. Stops at the first one still refused.
+    private func reviveFull() async {
+        for target in full.values.sorted(by: { $0.relay < $1.relay }) where full[target.relay] != nil {
+            guard await register(target) == .registered else { return }
+            AppLog.info("Mobile: pairing \(target.pairing.prefix(8)) is on the relay now")
+            problems(.cleared(pairing: target.pairing))
+            open(target)
         }
+    }
+
+    private func open(_ target: Mobile.RelayTarget) {
+        guard lines[target.relay] == nil else { return }
+        lines[target.relay] = Line(target: target)
+        lines[target.relay]?.task = Task { await self.keepOpen(target.relay) }
+    }
+
+    func connect(_ target: Mobile.RelayTarget) async -> (any MobileConnection)? {
+        open(target)
         for _ in 0..<100 {
             if let line = lines[target.relay], line.opened, let socket = line.socket { return socket }
             guard lines[target.relay] != nil else { return nil }
@@ -422,6 +465,7 @@ actor MobileRelay: MobileRelayRoute {
             line.task?.cancel()
             line.socket?.task.cancel(with: .normalClosure, reason: nil)
         }
+        full[relay] = nil
         let entry = Mobile.RelayRemovals.Entry(url: url, relay: relay)
         if !removals.contains(entry) {
             removals.append(entry)
@@ -439,29 +483,71 @@ actor MobileRelay: MobileRelayRoute {
     /// an hour, until the relay says 204 or 404.
     func retryRemovals() async {
         await tryRemovals()
-        if !pendingRemovals.isEmpty, retrying == nil {
+        if !removals.isEmpty, retrying == nil {
             retrying = Task { await self.retryLater() }
         }
     }
 
     private func tryRemovals() async {
+        await tryEarlierRemovals()
         let mine = removals.filter { $0.url == url }
         guard !mine.isEmpty, await ensureDevice(), let auth else { return }
+        var confirmed = false
         for entry in mine {
             let status = await http.removePairing(auth, relay: entry.relay)
             if status == 204 || status == 404 {
                 removals.removeAll { $0 == entry }
                 removalStore.save(removals)
+                confirmed = true
             } else if status == 401 {
                 await forgetToken() // registered again on the next try
-                return
+                break
             }
         }
+        if confirmed { await reviveFull() }
+    }
+
+    /// The token of a relay this Mac used before, kept while that relay still has removals to hear.
+    private func keepEarlier(_ saved: Mobile.RelayAuth) async {
+        guard saved.url != url, removals.contains(where: { $0.url == saved.url }) else { return }
+        var earlier = await keychain.loadEarlier()
+        guard !earlier.contains(where: { $0.url == saved.url }) else { return }
+        earlier.append(saved)
+        await keychain.saveEarlier(earlier)
+    }
+
+    /// Removals left for a relay used before this one (the relay setting changed while they were pending): tried with
+    /// that relay's token. Without the token, or once the relay no longer knows it (401), nothing here can remove
+    /// them — they are let go, and that relay drops the pairings itself after 30 days unused.
+    private func tryEarlierRemovals() async {
+        let others = removals.filter { $0.url != url }
+        guard !others.isEmpty else { return }
+        if auth == nil, let saved = await keychain.load() { await keepEarlier(saved) }
+        var earlier = await keychain.loadEarlier()
+        for address in Set(others.map(\.url)).sorted() {
+            if let old = earlier.first(where: { $0.url == address }) {
+                for entry in others where entry.url == address {
+                    let status = await http.removePairing(old, relay: entry.relay)
+                    if status == 204 || status == 404 {
+                        removals.removeAll { $0 == entry }
+                    } else if status == 401 {
+                        removals.removeAll { $0.url == address }
+                        break
+                    }
+                }
+            } else {
+                AppLog.info("Mobile: \(others.filter { $0.url == address }.count) removal(s) for an earlier relay let go: its token is gone")
+                removals.removeAll { $0.url == address }
+            }
+            if !removals.contains(where: { $0.url == address }) { earlier.removeAll { $0.url == address } }
+        }
+        removalStore.save(removals)
+        await keychain.saveEarlier(earlier)
     }
 
     private func retryLater() async {
         var pause = removalPause
-        while !Task.isCancelled, !pendingRemovals.isEmpty {
+        while !Task.isCancelled, !removals.isEmpty {
             try? await Task.sleep(for: pause)
             pause = min(pause * 2, .seconds(3600))
             await tryRemovals()
@@ -484,6 +570,7 @@ actor MobileRelay: MobileRelayRoute {
             line.socket?.task.cancel(with: .normalClosure, reason: nil)
         }
         lines = [:]
+        full = [:]
     }
 
     /// One pairing's socket for as long as the pairing is kept: 1 s, doubling, at most 30 s between tries.
@@ -616,7 +703,24 @@ actor MobileRelay: MobileRelayRoute {
 extension Mobile {
     /// Where the hub's relay token is kept: the login Keychain, through `APIKeyStore` like every secret of the app.
     struct RelayKeychain: Sendable {
+        /// For tests: the values in memory instead of the Keychain.
+        final class Memory: @unchecked Sendable {
+            private let lock = NSLock()
+            private var values: [String: String] = [:]
+
+            subscript(account: String) -> String? {
+                get { lock.withLock { values[account] } }
+                set { lock.withLock { values[account] = newValue } }
+            }
+        }
+
         let account: String
+        let memory: Memory?
+
+        init(account: String, memory: Memory? = nil) {
+            self.account = account
+            self.memory = memory
+        }
 
         static var standard: RelayKeychain {
             RelayKeychain(account: "mobile-relay\(Mobile.variant)")
@@ -627,19 +731,51 @@ extension Mobile {
             RelayKeychain(account: "")
         }
 
+        /// The tokens of relays used before this one, kept only while they have removals to hear.
+        private var earlierAccount: String { account + "-earlier" }
+
+        private func read(_ account: String) async -> String? {
+            if let memory { return memory[account] }
+            return account.isEmpty ? nil : await APIKeyStore.read(account: account)
+        }
+
+        private func write(_ text: String?, _ account: String, label: String) async {
+            if let memory {
+                memory[account] = text
+            } else if !self.account.isEmpty {
+                if let text {
+                    try? await APIKeyStore.save(text, account: account, label: label)
+                } else {
+                    await APIKeyStore.delete(account: account)
+                }
+            }
+        }
+
         func load() async -> RelayAuth? {
-            guard !account.isEmpty, let text = await APIKeyStore.read(account: account) else { return nil }
+            guard let text = await read(account) else { return nil }
             return try? JSONDecoder().decode(RelayAuth.self, from: Data(text.utf8))
         }
 
         func save(_ auth: RelayAuth) async {
-            guard !account.isEmpty, let data = try? JSONEncoder().encode(auth) else { return }
-            try? await APIKeyStore.save(String(decoding: data, as: UTF8.self), account: account, label: "ретранслятор для телефонов")
+            guard let data = try? JSONEncoder().encode(auth) else { return }
+            await write(String(decoding: data, as: UTF8.self), account, label: "ретранслятор для телефонов")
         }
 
         func remove() async {
-            guard !account.isEmpty else { return }
-            await APIKeyStore.delete(account: account)
+            await write(nil, account, label: "")
+        }
+
+        func loadEarlier() async -> [RelayAuth] {
+            guard let text = await read(earlierAccount) else { return [] }
+            return (try? JSONDecoder().decode([RelayAuth].self, from: Data(text.utf8))) ?? []
+        }
+
+        func saveEarlier(_ list: [RelayAuth]) async {
+            guard !list.isEmpty, let data = try? JSONEncoder().encode(list) else {
+                if await read(earlierAccount) != nil { await write(nil, earlierAccount, label: "") }
+                return
+            }
+            await write(String(decoding: data, as: UTF8.self), earlierAccount, label: "прежний ретранслятор для телефонов")
         }
     }
 }
