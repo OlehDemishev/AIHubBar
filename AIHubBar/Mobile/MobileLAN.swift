@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import os
 import SystemConfiguration
 
 extension Mobile {
@@ -9,6 +10,10 @@ extension Mobile {
     static let bonjourType = "_aihubbar._tcp"
     /// Open sockets at once; more are closed straight away.
     static let maxLANConnections = 32
+    /// One phone needs one socket; a few more cover a reconnect before the old one is seen closed.
+    static let maxLANConnectionsPerHost = 4
+    /// A socket that says nothing after connecting is closed: idle ones must not fill the listener.
+    static let firstMessageSeconds = 15
 
     /// The addresses for the QR code's `l`: this Mac's IPv4 addresses on Wi-Fi and Ethernet, then its `.local` name, at most 4.
     static func lanAddresses(port: UInt16) -> [String] {
@@ -105,11 +110,13 @@ final class MobileLANServer: Sendable {
     func start() async throws -> UInt16 {
         let connections = connections, hub = hub, queue = queue
         listener.newConnectionHandler = { connection in
-            guard connections.count < Mobile.maxLANConnections else {
+            let host = LANConnection.host(of: connection.endpoint)
+            guard connections.count < Mobile.maxLANConnections,
+                  connections.count(from: host) < Mobile.maxLANConnectionsPerHost else {
                 connection.cancel()
                 return
             }
-            let link = LANConnection(connection, hub: hub, connections: connections)
+            let link = LANConnection(connection, host: host, hub: hub, connections: connections)
             connections.add(link)
             link.start(on: queue)
         }
@@ -143,8 +150,17 @@ private final class LANConnection: MobileConnection, @unchecked Sendable {
     private let connection: NWConnection
     private let hub: MobileHub
     private let connections: Connections
+    let host: String
+    private let heard = OSAllocatedUnfairLock(initialState: false)
 
-    init(_ connection: NWConnection, hub: MobileHub, connections: Connections) {
+    /// The other side's address without its port; scoped addresses lose their interface too.
+    static func host(of endpoint: NWEndpoint) -> String {
+        guard case let .hostPort(host, _) = endpoint else { return "\(endpoint)" }
+        return String("\(host)".prefix { $0 != "%" })
+    }
+
+    init(_ connection: NWConnection, host: String, hub: MobileHub, connections: Connections) {
+        self.host = host
         self.connection = connection
         self.hub = hub
         self.connections = connections
@@ -159,6 +175,10 @@ private final class LANConnection: MobileConnection, @unchecked Sendable {
             }
         }
         connection.start(queue: queue)
+        queue.asyncAfter(deadline: .now() + .seconds(Mobile.firstMessageSeconds)) { [weak self] in
+            guard let self, !self.heard.withLock({ $0 }) else { return }
+            self.connection.cancel()
+        }
     }
 
     private func receive() {
@@ -172,6 +192,7 @@ private final class LANConnection: MobileConnection, @unchecked Sendable {
             }
             switch metadata.opcode {
             case .text:
+                self.heard.withLock { $0 = true }
                 let bytes = Array(data ?? Data())
                 Task {
                     await self.hub.received(bytes, from: self)
@@ -218,6 +239,10 @@ private final class Connections: @unchecked Sendable {
 
     var count: Int {
         lock.withLock { open.count }
+    }
+
+    func count(from host: String) -> Int {
+        lock.withLock { open.values.filter { $0.host == host }.count }
     }
 
     func add(_ connection: LANConnection) {

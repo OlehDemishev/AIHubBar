@@ -407,6 +407,18 @@ struct TelegramBotControllerTests {
         #expect(bot.controller.taskDraft?.path == project.path)
     }
 
+    /// `/run` starts a task on another computer: over the shared bot it needs the same switch as every other task.
+    @Test func runOnAnotherComputerNeedsTheSharedBotSwitchToo() async throws {
+        let bot = Bot()
+        bot.useSharedBot()
+        await bot.controller.handle(message("/run Air ClaudePult run the tests"), afterGap: false)
+        #expect(bot.sent.last?.contains("Задачи через общий бот выключены") == true)
+
+        bot.settings.telegramBot.tasksOverShared = true
+        await bot.controller.handle(message("/run Air ClaudePult run the tests"), afterGap: false)
+        #expect(bot.sent.last?.contains("Другие компьютеры недоступны") == true, "past the switch: no computers in this test")
+    }
+
     // MARK: 🚀 A task
 
     @Test func aMessageBecomesTheTask() async throws {

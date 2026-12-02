@@ -163,6 +163,11 @@ extension TelegramBotController {
         case .badHours:
             _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Число часов не понял. Пример: /report 3"))))
         case let .remoteRun(text):
+            // A task on another computer is a task: over the shared bot only with «Задачи через общий бот», like the rest.
+            guard tasksAllowed else {
+                _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Задачи через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Задачи через общий бот»."))))
+                break
+            }
             let reply = await remote?.startRun(fromTelegram: text) ?? String(localized: "Другие компьютеры недоступны.")
             _ = await send(BotMessage(html: RunMessage.escape(reply)))
         case .unknown:

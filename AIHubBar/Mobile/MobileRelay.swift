@@ -78,8 +78,16 @@ extension Mobile {
     struct RelayHTTP: Sendable {
         let session: URLSession
 
-        init(session: URLSession = URLSession(configuration: .ephemeral)) {
+        init(session: URLSession = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)) {
             self.session = session
+        }
+
+        /// The relay answers itself: a redirect would carry the hub's token and requests to a host the relay names.
+        final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+            func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                            newRequest request: URLRequest) async -> URLRequest? {
+                nil
+            }
         }
 
         private func request(_ url: String, _ path: String, method: String = "GET", auth: RelayAuth?,
@@ -739,9 +747,20 @@ extension Mobile {
             return account.isEmpty ? nil : await APIKeyStore.read(account: account)
         }
 
+        /// What goes into the Keychain: the JSON as base64url. `APIKeyStore` takes a plain token only — JSON itself, with
+        /// its quotes and braces, was refused, so the sign-in was never kept and the hub registered anew at every start.
+        static func encoded(_ value: some Encodable) -> String? {
+            (try? JSONEncoder().encode(value)).map { Libsodium.base64URL([UInt8]($0)) }
+        }
+
+        static func decoded<Value: Decodable>(_ type: Value.Type, from text: String) -> Value? {
+            Libsodium.fromBase64URL(text).flatMap { try? JSONDecoder().decode(type, from: Data($0)) }
+        }
+
         private func write(_ text: String?, _ account: String, label: String) async {
             if let memory {
-                memory[account] = text
+                // As the Keychain would: a text it refuses is not kept here either, so the tests see it.
+                memory[account] = text.flatMap { APIKeyStore.isValid($0) ? $0 : nil }
             } else if !self.account.isEmpty {
                 if let text {
                     try? await APIKeyStore.save(text, account: account, label: label)
@@ -753,12 +772,12 @@ extension Mobile {
 
         func load() async -> RelayAuth? {
             guard let text = await read(account) else { return nil }
-            return try? JSONDecoder().decode(RelayAuth.self, from: Data(text.utf8))
+            return Self.decoded(RelayAuth.self, from: text)
         }
 
         func save(_ auth: RelayAuth) async {
-            guard let data = try? JSONEncoder().encode(auth) else { return }
-            await write(String(decoding: data, as: UTF8.self), account, label: "ретранслятор для телефонов")
+            guard let text = Self.encoded(auth) else { return }
+            await write(text, account, label: "ретранслятор для телефонов")
         }
 
         func remove() async {
@@ -767,15 +786,18 @@ extension Mobile {
 
         func loadEarlier() async -> [RelayAuth] {
             guard let text = await read(earlierAccount) else { return [] }
-            return (try? JSONDecoder().decode([RelayAuth].self, from: Data(text.utf8))) ?? []
+            return Self.decoded([RelayAuth].self, from: text) ?? []
         }
 
         func saveEarlier(_ list: [RelayAuth]) async {
-            guard !list.isEmpty, let data = try? JSONEncoder().encode(list) else {
+            // One Keychain item holds 512 characters: the newest relays that fit are kept.
+            var kept = list
+            while kept.count > 1, (Self.encoded(kept)?.count ?? 0) > 512 { kept.removeFirst() }
+            guard !kept.isEmpty, let text = Self.encoded(kept) else {
                 if await read(earlierAccount) != nil { await write(nil, earlierAccount, label: "") }
                 return
             }
-            await write(String(decoding: data, as: UTF8.self), earlierAccount, label: "прежний ретранслятор для телефонов")
+            await write(text, earlierAccount, label: "прежний ретранслятор для телефонов")
         }
     }
 }

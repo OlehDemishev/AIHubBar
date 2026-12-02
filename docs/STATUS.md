@@ -13,6 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
+- security: the pass over the phone's hub and other computers — branch `chore/security-audit-hub-remote`; before 1.0 still to pass: Telegram apart from `/run`, the notch, hooks, and in `AIHubBar-mobile` the relay and the phone app
 - the look: nothing open on the Mac after #836; not looked at — the glass panel in the dark theme over a bright window
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
@@ -22,6 +23,7 @@
 - Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
 
 **Needs Oleh:**
+- security pass 2026-12-02 (docs/SECURITY-AUDIT.md «Left»): to decide before 1.0 — (1) may an agent (MCP `run_task`) and (2) a paired phone start tasks with no click on the Mac, or behind a switch; (3) narrow what AI Hub Bar's ssh key may do on another computer (changes the helper); (4) the wizard's «answer yes» to an unknown host key — show a fingerprint to compare
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
 - 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
@@ -35,6 +37,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — Security pass: the phone's hub and other computers (branch `chore/security-audit-hub-remote`)
+
+Done: the pass over `~/Projects/SECURITY-CHECKLIST.md` for what came after the Skills passes — the Mac's side of the mobile protocol and other computers (ssh, the helper, MCP `run_task`, Telegram `/run`), plus secrets in the git history. `docs/SECURITY-AUDIT.md` has the table, the self-attack and what is left. Fixed, each with a test: the relay sign-in never reached the Keychain (JSON refused as «not a token») — the hub registered anew at every start; a run's branch name was taken from the other computer as it came, so «Забрать ветку» could force-replace the person's branches — only `aihubbar/<id>` now; Telegram `/run` skipped «Задачи через общий бот»; `run_task` and `/run` could pick the home folder `~`; a declined pairing request could be offered again; only commands of a phone were counted — every message is, 240 a minute; the relay's redirects are not followed; the LAN listener takes 4 sockets a host and closes a silent one after 15 seconds. `.gitleaksignore`: 9 false hits recorded (test vectors, a checksum).
+Checked: `scripts/check.sh` green; `gitleaks` over all 976 commits clean after the ignore list.
+Left: in the audit's «Left» — 1–4 need Oleh (below); not in this pass: the relay and the phone app (`AIHubBar-mobile`), `desktop/`, Telegram apart from `/run`, the notch, hooks. The LAN limits are read, not run.
 
 ## 2026-12-02 — The panel's bars on glass, Markdown in «Сравнение» (branch `fix/glass-bars-compare-markdown`)
 

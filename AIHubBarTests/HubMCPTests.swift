@@ -95,7 +95,8 @@ struct HubMCPTests {
         let air = RemoteMachine(id: "air", name: "Demishev’s MacBook Air", host: "oleh@air.local")
         let mini = RemoteMachine(id: "mini", name: "Mac mini", host: "mini")
         let projects: [String: [RemoteSnapshot.Project]] = [
-            "air": [RemoteSnapshot.Project(path: "/Users/o/Projects/AI Hub", name: "AI Hub"), RemoteSnapshot.Project(path: "/Users/o/Projects/AI", name: "AI")],
+            "air": [RemoteSnapshot.Project(path: "/Users/o/Projects/AI Hub", name: "AI Hub"), RemoteSnapshot.Project(path: "/Users/o/Projects/AI", name: "AI"),
+                    RemoteSnapshot.Project(path: "/Users/o", name: "~")],
         ]
         func ask(_ text: String) -> RemoteMachines.RunRequest { RemoteMachines.runRequest(text, machines: [air, mini], projects: projects) }
 
@@ -113,6 +114,8 @@ struct HubMCPTests {
         #expect(asleep.contains("не на связи"))
         guard case let .refused(noProject) = ask("Air Cantero go") else { Issue.record("unknown project"); return }
         #expect(noProject.contains("«Cantero»") && noProject.contains("AI Hub"))
+        guard case let .refused(home) = ask("Air ~ delete everything") else { Issue.record("the home folder is not a project for /run"); return }
+        #expect(home.contains("«~»") && !home.contains("~,") && !home.hasSuffix("~."))
     }
 
     @Test func aTaskGoesToAnotherComputerAndItsStateComesBack() throws {
@@ -139,7 +142,7 @@ struct HubMCPTests {
         let listed = try #require(try call("list_computers", [:])["structuredContent"] as? [String: Any])
         let computers = try #require(listed["computers"] as? [[String: Any]])
         #expect(computers.map { $0["name"] as? String } == ["MacBook Air", "Server"])
-        #expect(computers[0]["online"] as? Bool == true && computers[0]["projects"] as? [String] == ["ClaudePult", "~"])
+        #expect(computers[0]["online"] as? Bool == true && computers[0]["projects"] as? [String] == ["ClaudePult"], "the home folder is not offered")
         #expect(computers[1]["online"] as? Bool == false)
 
         let started = try call("run_task", ["computer": "air", "project": "claudepult", "task": "Run the tests"])
@@ -152,6 +155,10 @@ struct HubMCPTests {
         #expect(noProject["isError"] as? Bool == true)
         #expect(((noProject["content"] as? [[String: Any]])?.first?["text"] as? String)?.contains("Перенести с этого Mac") == true)
         #expect(try call("run_task", ["computer": "Server", "project": "x", "task": "x"])["isError"] as? Bool == true, "it doesn't answer")
+        // The home folder has no worktree: an agent here can't start a task that may edit everything in it.
+        #expect(try call("run_task", ["computer": "MacBook Air", "project": "~", "task": "x"])["isError"] as? Bool == true)
+        #expect(try call("run_task", ["computer": "MacBook Air", "project": "/Users/o", "task": "x"])["isError"] as? Bool == true)
+        #expect(sent.value == "air /Users/o/Projects/ClaudePult Run the tests", "nothing else was sent")
         #expect(try call("run_task", ["computer": "iPad", "project": "x", "task": "x"])["isError"] as? Bool == true)
         #expect(try call("run_task", ["computer": "MacBook Air", "project": "ClaudePult", "task": String(repeating: "a", count: 4001)])["isError"] as? Bool == true)
 

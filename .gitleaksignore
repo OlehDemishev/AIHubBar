@@ -1,2 +1,14 @@
 # Sparkle's public EdDSA key (SUPublicEDKey): public by design, it checks update signatures.
 30e12662ca4c1de49dad92ee5c2b121b178309dd:project.yml:generic-api-key:53
+# The mobile protocol's shared test vectors: keys made from the fixed seeds 0101… and 0202…, never used outside tests.
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:25
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:26
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:65
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:199
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:200
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:212
+71930667bd99c19cf8887a7662b50559a71fbbf6:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:213
+# A made-up device id in a test of the desktop relay client.
+9c9fa34f142fb3eadd954b01c434dc8d4e7274ae:desktop/core/src/mobile/relay_tests.rs:generic-api-key:304
+# A crate's checksum in Cargo.lock.
+af7ce93a6d01867f692e6aa2ebc5319ce75c84cd:desktop/Cargo.lock:generic-api-key:866

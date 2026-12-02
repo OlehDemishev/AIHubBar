@@ -181,6 +181,9 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
     struct Project: Decodable, Equatable, Hashable, Sendable {
         var path: String
         var name: String
+
+        /// The home folder, which the helper lists last as `~`: no repository, so a task there gets no worktree.
+        var isHome: Bool { name == "~" }
     }
 
     /// Which agents can be started there.
@@ -233,6 +236,11 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
 
         private enum CodingKeys: String, CodingKey { case id, folder, branch, started, finished, state, summary, cost, task, tidied, pending, expires, workdir, logSize = "log_size" }
 
+        /// `aihubbar/<start of the run's id>`, as the helper makes it.
+        static func isRunBranch(_ name: String) -> Bool {
+            name.range(of: "^aihubbar/[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil
+        }
+
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(String.self, forKey: .id)
@@ -240,7 +248,9 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
                 throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "not a run id")
             }
             folder = try c.decode(String.self, forKey: .folder)
-            branch = try? c.decodeIfPresent(String.self, forKey: .branch)
+            // The helper names a run's branch itself. «Забрать ветку» writes a branch of this name into the project
+            // here, so no other name is taken from that computer: `main` or `*` would replace the person's own branches.
+            branch = (try? c.decodeIfPresent(String.self, forKey: .branch)).flatMap { $0 }.flatMap { Self.isRunBranch($0) ? $0 : nil }
             started = (try? c.decodeIfPresent(Double.self, forKey: .started)).flatMap { $0 }.map(Date.init(timeIntervalSince1970:))
             finished = (try? c.decodeIfPresent(Double.self, forKey: .finished)).flatMap { $0 }.map(Date.init(timeIntervalSince1970:))
             state = (try? c.decode(State.self, forKey: .state)) ?? .failed
