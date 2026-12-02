@@ -2,6 +2,15 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-02 — The name stays AI Hub Bar
+
+Oleh: «Запиши AI Hub Bar». «AI Pult», chosen on 2026-12-01 with the rename postponed, is dropped.
+
+- **Why keep it.** Everything public already carries it: the repository, the releases (about 525 downloads), the Homebrew cask, the website, the SignPath Foundation application and the Microsoft Store developer account (both 2026-12-02). As a whole phrase it is distinctive enough to be found.
+- **Why decide now.** After 1.0 the App Store, Google Play and Microsoft Store pages would add reviews, search ranking and subscriptions to what a rename loses, so «later» meant «never» anyway. The Microsoft Store app name is to be reserved as «AI Hub Bar».
+- **Known downsides, accepted.** «Bar» fits the Mac's menu bar better than the main window, the phone or the Windows tray; «AI Hub» alone is generic (the Microsoft Store has its own «AI Hub» section), so listings use the full name.
+- **«ClaudePult» is a separate question.** The internal names a person still sees — the `claudepult` command, `.claudepult` files, the bundle id, `%LOCALAPPDATA%\ClaudePult` — carry Anthropic's «Claude» mark. Taking them out before 1.0 (with data migration) is suggested, not yet agreed with Oleh.
+
 ## 2026-12-01 — Mobile protocol on Windows and Linux
 
 The hub's side of mobile protocol v1 for `desktop/` (SPEC-1.0 «The computers»), ported from `AIHubBar/Mobile/` into `desktop/core/src/mobile/`.
