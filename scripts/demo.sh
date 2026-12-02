@@ -6,7 +6,8 @@
 #
 # Usage: scripts/demo.sh [scene] [--lang <code>] [--open <window>] [--solo] [--debug] [--no-build]
 #        scripts/demo.sh stop
-#   scene      default (Claude leads) or codex-main (no Claude: Codex leads) — DemoMode.Scene
+#   scene      default (Claude leads), codex-main (no Claude: Codex leads) or content (campaigns as folder
+#              projects: calendar, versions, comparison) — DemoMode.Scene
 #   --lang     interface language of the copy: en, ru, de… (default: the Mac's)
 #   --open     a window to open at the start: limits, usage-history, settings, help, calendar…  (WindowID);
 #              it comes to the front and takes the keyboard

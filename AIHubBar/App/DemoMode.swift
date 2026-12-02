@@ -19,6 +19,9 @@ enum DemoMode {
         case standard = "default"
         /// No Claude on this Mac: Codex leads the panel and the menu bar (0.11).
         case codexMain = "codex-main"
+        /// A profile of folder projects — campaigns with a content plan — so «Календарь», «Версии» and «Сравнение»
+        /// have something to show: `DemoContent`.
+        case content = "content"
     }
 
     private static var isDemoCopy: Bool { Bundle.main.bundleIdentifier == bundleID }
@@ -39,16 +42,18 @@ enum DemoMode {
         ProcessInfo.processInfo.environment[windowVariable].flatMap(WindowID.init(rawValue:))
     }
 
-    /// A profile, so the panel has its blocks and the assistant stays closed: the «Developer (GitHub)» template.
+    /// A profile, so the panel has its blocks and the assistant stays closed: the «Developer (GitHub)» template, or
+    /// «Соцсети и маркетинг» over the sample campaigns in the scene `content`.
     @MainActor
     static func addProfile(to modes: ProfileStore) {
         guard modes.modes.isEmpty else { return }
         let templates = ProfileTemplate.loadAll()
-        guard let template = templates.first(where: { $0.id == "developer" }) ?? templates.first else {
+        let content = scene == .content
+        guard let template = templates.first(where: { $0.id == (content ? "social" : "developer") }) ?? templates.first else {
             AppLog.error("Demo: no profile template")
             return
         }
-        modes.addFromAssistant(template.makeMode(folder: DemoData.projectsDirectory))
+        modes.addFromAssistant(template.makeMode(folder: content ? DemoContent.directory : DemoData.projectsDirectory))
         // 0.14: the Skills Catalog, on the sample skills below.
         modes.setOn(.skills, true)
     }
@@ -71,6 +76,12 @@ enum DemoMode {
         writeFiles(data)
         // The catalog reads the sample skills the copy's home now holds; the agents' logs there are empty.
         Task { await app.skills.refresh() }
+        // A log window opened at the start shows the first task, as after a click on its row.
+        app.runs.selectedLogRunID = data.runs.first?.id
+        if let run = data.remoteRuns.first {
+            app.remoteMachines.logTarget = .init(machineID: DemoData.remoteMachine.id, runID: run.id)
+        }
+        if scene == .content { DemoContent.show(in: app) }
         if let window = windowToOpen { app.requests.openWindow(window) }
         AppLog.info("Demo: scene «\(scene.rawValue)», \(data.sessions.count) sessions, \(data.runs.count) runs, \(data.hubLimits.count) other services")
     }

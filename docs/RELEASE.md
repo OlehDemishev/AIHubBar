@@ -91,7 +91,8 @@ scripts/demo.sh stop                 # quit the copy, delete its home folder, br
   sessions (one waits for «Allow»; the answer works), two background tasks, four projects, a month of usage. It is
   counted from the moment of the start; the session's pace line needs a restart after half an hour.
 - **Scenes** (`DemoMode.Scene`) are the same data set up for one piece of news: `default`, `codex-main` (no Claude,
-  Codex leads — 0.11).
+  Codex leads — 0.11), `content` (a profile of folder projects — two campaigns with a content plan, versions of
+  a draft and a comparison of two services — for «Календарь», «Версии» and «Сравнение»; `DemoContent`).
 
 **With every release that has news** — the same moment `WhatsNew.version` changes — bring the demo up to date, in
 the pull request that prepares the release:
