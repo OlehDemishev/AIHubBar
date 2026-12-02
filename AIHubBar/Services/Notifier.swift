@@ -25,6 +25,9 @@ enum NotificationTarget: Equatable, Sendable {
     /// Claude's background runs paused by the limit guard: «Передать Codex» hands them all over, a click opens the
     /// first one's log.
     case paused(ids: [String])
+    /// A task an agent starts on another computer through MCP (`AgentTaskGate`): «Отменить» within its 15 seconds,
+    /// or «Запустить» / «Отклонить» when the person chose to be asked.
+    case agentTask(id: String, asks: Bool)
     case none
 
     var userInfo: [String: String] {
@@ -39,6 +42,7 @@ enum NotificationTarget: Equatable, Sendable {
         case let .link(url): ["target": "link", "url": url.absoluteString]
         case let .skill(id): ["target": "skill", "id": String(id)]
         case let .paused(ids): ["target": "paused", "id": ids.joined(separator: ",")]
+        case let .agentTask(id, asks): ["target": "agent-task", "id": id, "asks": asks ? "1" : "0"]
         case .none: [:]
         }
     }
@@ -57,6 +61,7 @@ enum NotificationTarget: Equatable, Sendable {
             self = .approval(sessionID: value("id"), requestID: value("request"))
         case "skill" where Int(value("id")) != nil: self = .skill(id: Int(value("id"))!)
         case "paused" where !value("id").isEmpty: self = .paused(ids: value("id").split(separator: ",").map(String.init))
+        case "agent-task" where ApprovalFiles.isValidID(value("id")): self = .agentTask(id: value("id"), asks: value("asks") == "1")
         default: self = .none
         }
     }
@@ -69,6 +74,7 @@ enum NotificationTarget: Equatable, Sendable {
         case let .run(_, pullRequest): pullRequest == nil ? NotificationAction.runCategory : NotificationAction.runWithPRCategory
         case .result: NotificationAction.resultCategory
         case .paused: NotificationAction.pausedCategory
+        case let .agentTask(_, asks): asks ? NotificationAction.agentTaskAskCategory : NotificationAction.agentTaskCancelCategory
         case .file, .window, .link, .skill, .none: nil
         }
     }
@@ -97,6 +103,10 @@ enum NotificationAction {
     static let resultCategory = "result"
     static let handOver = "hand-over"
     static let pausedCategory = "paused"
+    static let start = "start"
+    static let cancel = "cancel"
+    static let agentTaskAskCategory = "agent-task-ask"
+    static let agentTaskCancelCategory = "agent-task-cancel"
 
     enum Resolution: Equatable {
         case showSession(id: String)
@@ -111,6 +121,8 @@ enum NotificationAction {
         case openSkill(id: Int)
         /// «Передать Codex»: these paused Claude runs go on in Codex.
         case handOver(ids: [String])
+        /// An agent's task waiting in `AgentTaskGate`: let it start now, or stop it.
+        case decideAgentTask(id: String, allow: Bool)
         case nothing
     }
 
@@ -136,6 +148,11 @@ enum NotificationAction {
         case let .paused(ids):
             if action == handOver { return .handOver(ids: ids) }
             return ids.first.map { .openRunLog(id: $0) } ?? .nothing
+        case let .agentTask(id, _):
+            // A click on the banner itself decides nothing: only the buttons do.
+            if action == start { return .decideAgentTask(id: id, allow: true) }
+            if action == cancel || action == deny { return .decideAgentTask(id: id, allow: false) }
+            return .nothing
         case let .approval(sessionID, requestID):
             if action == allow { return .decide(requestID: requestID, allow: true) }
             if action == deny { return .decide(requestID: requestID, allow: false) }
@@ -155,7 +172,11 @@ enum NotificationAction {
         let changes = UNNotificationAction(identifier: changes, title: String(localized: "Что изменилось"), options: [.foreground])
         // No `.foreground`: Codex starts in the background, as from the run's menu.
         let handOver = UNNotificationAction(identifier: handOver, title: String(localized: "Передать \(AgentKind.codex.title)"), options: [])
+        let start = UNNotificationAction(identifier: start, title: String(localized: "Запустить"), options: [])
+        let cancel = UNNotificationAction(identifier: cancel, title: String(localized: "Отменить задачу"), options: [.destructive])
         return [
+            UNNotificationCategory(identifier: agentTaskAskCategory, actions: [start, deny], intentIdentifiers: []),
+            UNNotificationCategory(identifier: agentTaskCancelCategory, actions: [cancel], intentIdentifiers: []),
             UNNotificationCategory(identifier: approvalCategory, actions: [allow, deny, show], intentIdentifiers: []),
             UNNotificationCategory(identifier: sessionCategory, actions: [show], intentIdentifiers: []),
             UNNotificationCategory(identifier: runCategory, actions: [log], intentIdentifiers: []),

@@ -45,6 +45,8 @@ final class AppContainer {
     let antigravityWaits: AntigravityWaitWatcher
     let telegramApprovals: TelegramApprovals
     let remoteMachines: RemoteMachines
+    /// Shows the tasks agents start through MCP, for «Отменить» or «Запустить» (`AgentTaskGate`).
+    let agentTasks = AgentTaskWatch()
     let newComputerHint: NewComputerHint
     let telegramBot: TelegramBotController
     let widgetStatus: WidgetStatusWriter
@@ -327,6 +329,7 @@ final class AppContainer {
                 Updates.start()
                 sessions.start()
                 remoteMachines.start()
+                agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
                 widgetStatus.start { [keepAwake, widgetStatus] on in
@@ -410,6 +413,8 @@ final class AppContainer {
                     if let session = items.first(where: { $0.id == id })?.session { SessionActions.show(session) }
                 case let .decide(requestID, allow):
                     sessions.decide(requestID: requestID, allow: allow)
+                case let .decideAgentTask(id, allow):
+                    AgentTaskFiles.decide(id, allow: allow)
                 case let .openURL(url):
                     NSWorkspace.shared.open(url)
                 case let .openRunLog(id):

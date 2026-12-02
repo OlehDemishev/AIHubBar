@@ -40,6 +40,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-02 — An agent's task is shown before it starts (branch `feat/agent-task-check`)
+
+Done: Oleh's choice for «Left» 1 of the first security pass («Б, но с возможностью в настройках сделать А или В»). A task an agent starts on another computer through MCP `run_task` goes through `AgentTaskGate`: the MCP server writes a request into `Application Support/ClaudePult/agent-tasks/`, the running app shows it, the answer comes back as a file. Default — the task waits 15 seconds under the notification «Агент запускает задачу на «Air» через 15 с» with «Отменить задачу», then starts. Settings → «Сессии на других компьютерах» → «Задачи от агентов (MCP)»: «Старт через 15 секунд, можно отменить» / «Спрашивать перед запуском» («Запустить» / «Отклонить»; no answer in 2 minutes or the app closed — refused, in words the agent can act on) / «Без подтверждения». With notifications off in macOS the same question comes as a dialog. These notifications are never throttled or muted; a click on the banner itself decides nothing. Eight texts in 12 languages.
+Checked: `scripts/check.sh` green; `AgentTaskGateTests` (the three checks, the app closed, the cut task text, the buttons) and `HubMCPTests` (stopped or not confirmed — nothing is sent). A deadlock found by the tests and fixed before the PR: inside `HubMCP.wait` nothing may need the main actor.
+Left: not seen live — the notification on screen and its buttons (needs a build installed and an agent calling `run_task`); the request is not yet shown on the phone or in Telegram; the picker is visible only when a computer is added. `desktop/` has `run_task` without this check — for the Windows session.
+
 ## 2026-12-02 — spec: other computers through the relay (branch `docs/spec-computers-relay`)
 
 Done: `docs/specs/SPEC-computers-relay.md`, a draft — one AI Hub Bar sees and later steers another from any network through the phone's protocol and relay instead of SSH: a Mac plays the phone's side of a pairing (a controller), linked in three ways (one click for an SSH-added computer, a copied link with six digits, a hub found over Bonjour); stage 1 seeing and answering requests, stage 2 tasks (no project brought through the link), stage 3 Windows; what it asks of the wire in `AIHubBar-mobile`; three decisions for Oleh. A row in `docs/specs/README.md`.
