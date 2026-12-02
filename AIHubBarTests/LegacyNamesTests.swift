@@ -114,17 +114,14 @@ struct LegacyNamesTests {
     }
 
     @Test func aFileExportedBeforeStillImports() throws {
-        let name = "aihubbar-legacy-modes-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        let directory = FileManager.default.temporaryDirectory.appending(path: name)
-        defer {
-            defaults.removePersistentDomain(forName: name)
-            try? FileManager.default.removeItem(at: directory)
-        }
-        let store = ProfileStore(settings: AppSettings(defaults: defaults), directory: directory)
-        var bundle = try #require(ProfileStore.decodeBundle(ProfileStore.encode(store.exportBundle())))
-        bundle.format = LegacyNames.format(SettingsBundle.settingsFormat)
-        let old = try #require(ProfileStore.decodeBundle(ProfileStore.encode(bundle)))
+        // The sample profile in the repository, as an older AI Hub Bar wrote it.
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "docs/modes/oleh-developer.aihubbar")
+        var json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        #expect(json["format"] as? String == SettingsBundle.settingsFormat)
+        json["format"] = LegacyNames.format(SettingsBundle.settingsFormat)
+        let old = try #require(ProfileStore.decodeBundle(JSONSerialization.data(withJSONObject: json)))
         #expect(old.format == SettingsBundle.settingsFormat)
+        #expect(!old.modes.isEmpty)
     }
 }
