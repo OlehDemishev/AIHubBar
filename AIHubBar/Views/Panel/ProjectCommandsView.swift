@@ -186,7 +186,14 @@ struct CompareView: View {
                                 }
                             }
                             ScrollView {
-                                Text(ChangedFile.text(file.path) ?? failure(file.path) ?? String(localized: "Ещё выполняется…"))
+                                Group {
+                                    if let text = ChangedFile.text(file.path) {
+                                        // A result is Markdown: read with its bold and headings drawn, not as marks.
+                                        MarkdownText.isMarkdown(file.path) ? Text(MarkdownText.attributed(text)) : Text(verbatim: text)
+                                    } else {
+                                        Text(failure(file.path) ?? String(localized: "Ещё выполняется…"))
+                                    }
+                                }
                                     .textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }

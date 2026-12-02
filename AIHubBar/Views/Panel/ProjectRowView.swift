@@ -123,7 +123,7 @@ private struct ProjectDetailsView: View {
 
             if let summary = project.status?.summary {
                 if let stage = summary.stage, !stage.isEmpty {
-                    Text(Markdown.inline(stage))
+                    Text(MarkdownText.inline(stage))
                         .scaledFont(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -141,7 +141,7 @@ private struct ProjectDetailsView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(attention, id: \.self) { item in
                         Label {
-                            Text(Markdown.inline(item.text)).fixedSize(horizontal: false, vertical: true)
+                            Text(MarkdownText.inline(item.text)).fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: item.level.symbol).foregroundStyle(item.level.color)
                         }
@@ -262,7 +262,7 @@ private struct BulletSection: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("•").foregroundStyle(.tertiary)
-                        Text(Markdown.inline(item))
+                        Text(MarkdownText.inline(item))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .scaledFont(.caption)
@@ -310,14 +310,6 @@ struct ActionButton: View {
         .buttonStyle(.bordered)
         .tint(isProminent ? .attention : nil)
         .controlSize(.small)
-    }
-}
-
-/// STATUS items and attention texts use inline Markdown (`code`, **bold**, links).
-private enum Markdown {
-    static func inline(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(text)
     }
 }
 

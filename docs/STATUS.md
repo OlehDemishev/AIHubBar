@@ -13,7 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
-- the look, what is left after the second live pass (#834): light theme with «Стекло» over a dark window — the panel's search and bottom bars are dark on dark; «Сравнение» shows a result's Markdown as plain text
+- the look: the two things left after the second live pass — the panel's bars on glass, Markdown in «Сравнение» — branch `fix/glass-bars-compare-markdown`; nothing else open in the Mac's look
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
@@ -35,6 +35,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — The panel's bars on glass, Markdown in «Сравнение» (branch `fix/glass-bars-compare-markdown`)
+
+Done: with «Стекло» in the light theme over a dark window the panel's search bar and bottom bar were dark text on dark glass. The tint under the search is denser (0.55 → 0.78 of the cards' colour) and the bottom bar has the same tint now. «Сравнение» showed a result's Markdown as plain text; a `.md` result is read with bold, italic, `code` and links drawn and headings bold without their `#` (`MarkdownText`; lists, quotes, tables and code fences stay as written, lines are kept). The inline helper of the project row moved there.
+Checked: `scripts/check.sh` green; three tests for `MarkdownText`; the real panel on glass by a click on the demo copy's item, light and dark, over a dark window; «Сравнение» in the demo scene `content`.
+Left: the glass panel in the dark theme over a bright window not looked at this time (the tint is the same code, denser).
 
 ## 2026-12-02 — A second live pass: the glass panel, German, the windows with data (branch `fix/look-live-pass-2`)
 
