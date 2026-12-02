@@ -99,9 +99,15 @@ final class TelegramRelay {
     private var updates: [Data] = []
     private var waiter: CheckedContinuation<Void, Never>?
 
+    /// https only: the device key travels in a header. Plain http stays for a relay on this Mac (development).
+    static func isAllowed(_ url: URL) -> Bool {
+        guard let host = url.host(), !host.isEmpty else { return false }
+        return url.scheme == "https" || (url.scheme == "http" && ["localhost", "127.0.0.1", "::1"].contains(host))
+    }
+
     var baseURL: URL? {
         let custom = UserDefaults.standard.string(forKey: "telegramRelayURL") ?? ""
-        return URL(string: custom.isEmpty ? Self.defaultURL : custom).flatMap { $0.host() == nil ? nil : $0 }
+        return URL(string: custom.isEmpty ? Self.defaultURL : custom).flatMap { Self.isAllowed($0) ? $0 : nil }
     }
 
     var isRunning: Bool { loop != nil }

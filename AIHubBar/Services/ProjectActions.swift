@@ -15,7 +15,13 @@ enum ProjectActions {
     }
 
     static func openInFinder(_ path: String) {
-        NSWorkspace.shared.open(URL(fileURLWithPath: path, isDirectory: true))
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        // A folder that is an app or another package would be started, not opened: an agent can work in one. Shown instead.
+        if NSWorkspace.shared.isFilePackage(atPath: path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            return
+        }
+        NSWorkspace.shared.open(url)
     }
 
     static func open(_ url: URL) {

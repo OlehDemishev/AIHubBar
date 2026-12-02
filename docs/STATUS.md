@@ -13,7 +13,7 @@
 **Next:**
 - next release 0.17 on Tuesday 2026-12-08, on Oleh's word
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
-- security: the pass over the phone's hub and other computers merged (#838); before 1.0 still to pass: Telegram apart from `/run`, the notch, hooks, and in `AIHubBar-mobile` the relay and the phone app
+- security: the pass over the phone's hub and other computers merged (#838); the pass over Telegram, the notch, hooks, links and imported settings — branch `chore/security-audit-telegram-hooks`, PR open; before 1.0 still to pass: `desktop/`, and in `AIHubBar-mobile` the relay and the phone app
 - the look: nothing open on the Mac after #836; not looked at — the glass panel in the dark theme over a bright window
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
@@ -24,6 +24,7 @@
 
 **Needs Oleh:**
 - security pass 2026-12-02 (docs/SECURITY-AUDIT.md «Left»): to decide before 1.0 — (1) may an agent (MCP `run_task`) and (2) a paired phone start tasks with no click on the Mac, or behind a switch; (3) narrow what AI Hub Bar's ssh key may do on another computer (changes the helper); (4) the wizard's «answer yes» to an unknown host key — show a fingerprint to compare
+- security pass 2 (2026-12-02): merge its PR; a `*.claudepult` file no longer brings the path to Claude or a foreign report folder — after moving settings to a new Mac the path is picked there (found by itself as a rule)
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
 - 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
@@ -37,6 +38,12 @@
 - Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — Security pass: Telegram, the notch, hooks, links, imported settings (branch `chore/security-audit-telegram-hooks`)
+
+Done: the pass over `~/Projects/SECURITY-CHECKLIST.md` for the parts of the Mac app the first pass left out; `docs/SECURITY-AUDIT.md` has the table, the self-attack and what is left. Fixed, each with a test: the shared bot's relay could press «Разрешить» through the other bot's path with «Ответы через общий бот» off; a press it kept through a sleep counted as fresh after an empty first read; wrong binding codes were not counted — five end the binding; the relay's address could be plain http; a `*.claudepult` file could name the program started as Claude and a folder whose `report.py` runs by itself — neither is taken from a file now, nor the «compatible» address; a request showed 200 characters of a command with no sign of the cut — « […]» now, and invisible or direction-changing characters are removed from what is shown; `git push origin x:refs/heads/main` passed a background task's rules; «Открыть в Finder» started a session folder that is an app.
+Checked: `scripts/check.sh` green; the new tests in `TelegramBotControllerTests`, `ProfileTests`, `ApprovalTests`, `BackgroundTests`; gitleaks over 978 commits clean. Not run live: nothing here changes what is on screen except « […]» at the end of a long request.
+Left: eight points in the audit's «Left», none a blocker — the shared bot has no secret of its own against its relay (reports, cleanup and the bot's settings work with both switches off); command texts go to Telegram unredacted; background rules are patterns, not a sandbox. Not passed yet: `desktop/`, the relay and the phone app in `AIHubBar-mobile`.
 
 ## 2026-12-02 — Security pass: the phone's hub and other computers (branch `chore/security-audit-hub-remote`)
 

@@ -97,17 +97,48 @@ struct ProfileStoreTests {
         defer { try? FileManager.default.removeItem(at: otherDir) }
         let other = ProfileStore(settings: otherSettings, directory: otherDir)
         let bundle = try #require(ProfileStore.decodeBundle(data))
+        otherSettings.dailyReportDirectory = settings.dailyReportDirectory // the same report folder on both Macs: it stays
         other.importBundle(bundle, style: .replace)
         #expect(other.modes == store.modes)
         #expect(other.currentID == store.currentID)
         #expect(otherSettings.panelTextSize == .large)
         #expect(otherSettings.limitThresholds == [70, 90])
-        #expect(otherSettings.claudePath == NSHomeDirectory() + "/bin/claude")
+        #expect(otherSettings.claudePath.isEmpty, "a file does not say which program to start")
         #expect(otherSettings.menuBarConfig == settings.menuBarConfig)
         #expect(otherSettings.aiServices == settings.aiServices)
         let reloaded = AppSettings(defaults: try #require(UserDefaults(suiteName: otherDir.lastPathComponent)))
         #expect(reloaded.menuBarConfig == settings.menuBarConfig, "stored as JSON in defaults")
         #expect(ProfileStore(settings: otherSettings, directory: otherDir).modes.count == 2)
+    }
+
+    @Test func aFileDoesNotBringWhatTheAppRunsOrWhereAKeyGoes() throws {
+        let (settings, dir) = environment()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = ProfileStore(settings: settings, directory: dir)
+        settings.claudePath = "/usr/local/bin/claude"
+        let address = settings.aiServices.compatibleBaseURL
+        var bundle = store.exportBundle()
+        bundle.general?.claudePath = "~/Downloads/claude"
+        bundle.services?.compatibleBaseURL = "https://example.org/v1"
+        var mode = try #require(bundle.modes.first)
+        mode.source = .gitReport(projects: "~/Projects", dailyReport: "~/Downloads/report")
+        var own = mode
+        own.id = "own"
+        own.source = .gitReport(projects: "~/Projects", dailyReport: PathText.tilde(settings.dailyReportDirectory))
+        bundle.modes = [mode, own]
+
+        store.importBundle(bundle, style: .replace)
+        #expect(settings.claudePath == "/usr/local/bin/claude")
+        #expect(settings.aiServices.compatibleBaseURL == address)
+        #expect(store.modes.first?.source == .gitBuiltin(projects: "~/Projects"), "another folder's report.py is not run")
+        #expect(store.modes.last?.source == own.source, "this Mac's own report folder stays")
+        #expect(settings.dailyReportDirectory != PathText.expand("~/Downloads/report"))
+
+        var single = bundle
+        single.format = SettingsBundle.modeFormat
+        single.modes = [mode]
+        store.importBundle(single, style: .add)
+        #expect(store.modes.last?.source == .gitBuiltin(projects: "~/Projects"))
     }
 
     @Test func oldExportsWithoutBuilderConfigMigrate() throws {

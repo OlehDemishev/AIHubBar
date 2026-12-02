@@ -75,6 +75,8 @@ enum BackgroundPermissions {
         "Bash(git push *HEAD*)", "Bash(git push *--force*)", "Bash(git push * -f)", "Bash(git push * -f *)",
         "Bash(git push -f *)", "Bash(git push *+*)", "Bash(git push *--delete*)", "Bash(git push * -d *)",
         "Bash(git push *--mirror*)", "Bash(git push *--all*)",
+        // A refspec names its target itself (`x:refs/heads/main`): none is needed to push the task's own branch.
+        "Bash(git push *:*)",
         "Bash(git reset --hard*)", "Bash(git reset * --hard*)", "Bash(git clean *)", "Bash(git checkout -- *)",
         "Bash(git branch -D *)", "Bash(git branch -d *)", "Bash(git branch --delete *)",
         "Bash(gh pr merge*)", "Bash(gh repo delete*)", "Bash(gh api *)",

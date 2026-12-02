@@ -113,6 +113,7 @@ struct BackgroundPermissionsTests {
         let permissions = try #require(object?["permissions"] as? [String: Any])
         let deny = try #require(permissions["deny"] as? [String])
         let allow = try #require(permissions["allow"] as? [String])
+        #expect(deny.contains("Bash(git push *:*)"), "`x:refs/heads/main` names main without the word alone")
         for rule in ["Bash(git push * main)", "Bash(git push *--force*)", "Bash(git reset --hard*)",
                      "Bash(gh pr merge*)", "Bash(sudo *)", "Read(**/.env)", "Bash(*.env*)"] {
             #expect(deny.contains(rule), "\(rule)")

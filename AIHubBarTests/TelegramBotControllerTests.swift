@@ -419,6 +419,53 @@ struct TelegramBotControllerTests {
         #expect(bot.sent.last?.contains("Другие компьютеры недоступны") == true, "past the switch: no computers in this test")
     }
 
+    // MARK: Security pass 2026-12-02
+
+    /// Six digits and ten minutes: whoever knows the bot can't keep guessing.
+    @Test func fiveWrongCodesEndTheBinding() async throws {
+        let bot = Bot(chat: "")
+        await bot.controller.loadName()
+        let link = try #require(bot.controller.startBinding())
+        let code = try #require(URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems?.first?.value)
+        let wrong = code == "111111" ? "222222" : "111111"
+        for _ in 0..<4 { await bot.controller.handle(message("/start \(wrong)", chat: "8", from: "8"), afterGap: false) }
+        #expect(bot.controller.bindingCode == code)
+        await bot.controller.handle(message("/start \(wrong)", chat: "8", from: "8"), afterGap: false)
+        #expect(bot.controller.bindingCode == nil)
+        await bot.controller.handle(message("/start \(code)", chat: "8", from: "8"), afterGap: false)
+        #expect(bot.settings.telegramChatID.isEmpty, "the right code after that is too late")
+        #expect(bot.count("sendMessage") == 0)
+    }
+
+    /// The other bot's press read here is taken only with an own bot and for a request that still waits: over the
+    /// shared bot its relay could switch requests off and press «Разрешить» past «Ответы через общий бот».
+    @Test func theOtherBotsAnswerIsNotTakenOverTheSharedBot() {
+        #expect(TelegramBotController.takesOtherBotsAnswer(shared: false, waiting: true))
+        #expect(!TelegramBotController.takesOtherBotsAnswer(shared: true, waiting: true))
+        #expect(!TelegramBotController.takesOtherBotsAnswer(shared: false, waiting: false))
+    }
+
+    /// After a sleep the shared bot's first read is often empty; what the relay kept must still count as old.
+    @Test func aGapOverTheSharedBotLastsUntilSomethingArrives() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var waiting = false
+        #expect(TelegramBotController.sharedGap(since: nil, now: now, waiting: &waiting, arrived: false), "the first read")
+        #expect(TelegramBotController.sharedGap(since: now, now: now.addingTimeInterval(25), waiting: &waiting, arrived: true), "still the gap")
+        #expect(!TelegramBotController.sharedGap(since: now, now: now.addingTimeInterval(25), waiting: &waiting, arrived: true))
+        // Hours asleep, an empty read on waking, then the kept presses.
+        let woke = now.addingTimeInterval(4 * 3600)
+        #expect(TelegramBotController.sharedGap(since: now, now: woke, waiting: &waiting, arrived: false))
+        #expect(TelegramBotController.sharedGap(since: woke, now: woke.addingTimeInterval(2), waiting: &waiting, arrived: true))
+        #expect(!TelegramBotController.sharedGap(since: woke, now: woke.addingTimeInterval(30), waiting: &waiting, arrived: true))
+    }
+
+    @Test func theSharedBotsRelayIsHTTPSOnly() throws {
+        #expect(TelegramRelay.isAllowed(try #require(URL(string: "https://relay.example.workers.dev"))))
+        #expect(TelegramRelay.isAllowed(try #require(URL(string: "http://localhost:8787"))))
+        #expect(!TelegramRelay.isAllowed(try #require(URL(string: "http://relay.example.com"))))
+        #expect(!TelegramRelay.isAllowed(try #require(URL(string: "ftp://relay.example.com"))))
+    }
+
     // MARK: 🚀 A task
 
     @Test func aMessageBecomesTheTask() async throws {
