@@ -10,10 +10,10 @@ struct ReadinessList: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(items) { item in
                 HStack(alignment: .top, spacing: 10) {
-                    icon(item.state).font(.title3).frame(width: 24)
+                    icon(item.state).scaledFont(.title3).frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).fontWeight(.medium)
-                        Text(item.detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(item.detail).scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     if let action = item.action {
@@ -64,7 +64,7 @@ struct ReadinessSection: View {
                 ReadinessList(items: items, perform: perform)
                 if hooks.isError, let message = hooks.message {
                     Label(message, systemImage: "exclamationmark.triangle")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.attention)
                         .fixedSize(horizontal: false, vertical: true)
                 }

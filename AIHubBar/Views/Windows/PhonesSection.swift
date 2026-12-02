@@ -10,21 +10,21 @@ struct PhonesSection: View {
     var body: some View {
         if MobileFeature.isOn, !phones.phones.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Телефоны").font(.headline)
+                Text("Телефоны").scaledFont(.headline)
                 ForEach(phones.phones, id: \.pairing) { phone in
                     HStack(spacing: 10) {
                         Image(systemName: phone.phone.platform == "android" ? "candybarphone" : "iphone")
-                            .font(.title3)
+                            .scaledFont(.title3)
                             .foregroundStyle(.secondary)
                             .frame(width: 22)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: phone.phone.name).fontWeight(.medium)
                             Text("Привязан \(Date(timeIntervalSince1970: TimeInterval(phone.paired)).formatted(date: .abbreviated, time: .shortened))")
-                                .font(.callout)
+                                .scaledFont(.callout)
                                 .foregroundStyle(.secondary)
                             if let note = phones.relayNote(for: phone.pairing) {
-                                Text(verbatim: note).font(.callout).foregroundStyle(.attention)
+                                Text(verbatim: note).scaledFont(.callout).foregroundStyle(.attention)
                             }
                         }
                         Spacer()
@@ -59,7 +59,7 @@ struct PhonePairingSheet: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Привязать телефон").font(.title2.weight(.semibold))
+            Text("Привязать телефон").scaledFont(.title2, weight: .semibold)
             content
                 .frame(maxWidth: .infinity, minHeight: 300)
         }
@@ -94,7 +94,7 @@ struct PhonePairingSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Код действует до \(expires.formatted(date: .omitted, time: .shortened)).")
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.secondary)
                 HStack {
                     Button("Скопировать код") {
@@ -107,9 +107,9 @@ struct PhonePairingSheet: View {
             }
         case let .waiting(request):
             VStack(spacing: 14) {
-                Text("Привязать «\(request.name)»?").font(.headline)
+                Text("Привязать «\(request.name)»?").scaledFont(.headline)
                 Text(verbatim: "\(request.digits.prefix(3)) \(request.digits.suffix(3))")
-                    .font(.system(size: 44, weight: .semibold, design: .monospaced))
+                    .scaledFont(size: 44, weight: .semibold, design: .monospaced)
                     .textSelection(.enabled)
                 Text("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")
                     .multilineTextAlignment(.center)
@@ -128,13 +128,13 @@ struct PhonePairingSheet: View {
             again(String(localized: "Кто-то ещё пытается привязаться — сделайте новый код."))
         case let .paired(name):
             VStack(spacing: 12) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(.success)
+                Image(systemName: "checkmark.circle.fill").scaledFont(size: 44).foregroundStyle(.success)
                 Text("Телефон «\(name)» привязан.")
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         case let .failed(text):
             VStack(spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 36)).foregroundStyle(.attention)
+                Image(systemName: "exclamationmark.triangle.fill").scaledFont(size: 36).foregroundStyle(.attention)
                 Text(verbatim: text).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Ещё раз") { phones.pairPhone() }

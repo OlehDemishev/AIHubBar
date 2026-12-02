@@ -89,7 +89,7 @@ struct TelegramBotSection: View {
                     .foregroundStyle(bot.conflict ? .attention : .secondary)
             }
             if let status = bot.status {
-                Text(status).font(.caption).foregroundStyle(.secondary)
+                Text(status).scaledFont(.caption).foregroundStyle(.secondary)
             }
         } header: {
             Text("Бот")
@@ -247,7 +247,7 @@ struct TelegramMenuSection: View {
                 .help("Прислать 🏠 с новым меню; иначе оно обновится при следующем нажатии 🏠")
             } label: {
                 Text(bot.currentMenu.entries.map(\.title).joined(separator: " · "))
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }

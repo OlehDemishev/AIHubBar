@@ -69,13 +69,13 @@ struct SessionSection: View {
             }
             if let message = hooks.message {
                 Text(message)
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(hooks.isError ? .failure : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromClaudePult)
             Text("Когда Claude просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». Диалог Claude при этом тоже на месте — работает тот ответ, что пришёл первым. В режиме auto Claude спрашивает редко. Если у отслеживания написано «нужно обновить», нажмите «Обновить отслеживание».")
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } header: {
@@ -104,7 +104,7 @@ struct BackgroundRunsSection: View {
             }
             if settings.telegramForBackground, !hasTelegram {
                 Text("Telegram не настроен (модуль «Telegram») — будет только уведомление macOS.")
-                    .font(.callout)
+                    .scaledFont(.callout)
                     .foregroundStyle(.attention)
             }
         } header: {
@@ -162,7 +162,7 @@ struct TelegramApprovalsSection: View {
                 }
                 .disabled(!telegram.hasToken || busy)
                 if let status = telegram.status {
-                    Text(status).font(.caption).foregroundStyle(.secondary)
+                    Text(status).scaledFont(.caption).foregroundStyle(.secondary)
                 }
             }
         } header: {

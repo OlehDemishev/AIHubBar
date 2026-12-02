@@ -96,7 +96,7 @@ struct LimitSection: View {
                     }
                 }
                 Text("Когда сессия или неделя дошла до порога, фоновые задачи замирают там, где были, а запланированные ждут. После сброса лимита работа продолжается сама. Так задача не обрывается на полпути из-за лимита.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -122,12 +122,12 @@ struct LimitSection: View {
                     .controlSize(.small)
                     if let summarySent {
                         Text(summarySent ? String(localized: "Отправлено") : String(localized: "Не отправилось: Telegram не настроен (модуль «Telegram») или нет связи"))
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .foregroundStyle(summarySent ? Color.secondary : Color.attention)
                     }
                 }
                 Text("Отдельным сообщением в Telegram: расход недели по проектам, самые тяжёлые сессии, сколько раз упирался в лимит, итоги фоновых задач.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -146,24 +146,24 @@ struct LimitSection: View {
                     .controlSize(.small)
                     if let daySent {
                         Text(daySent ? String(localized: "Отправлено") : String(localized: "Не отправилось"))
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .foregroundStyle(daySent ? Color.secondary : Color.attention)
                     }
                 }
                 Text("Раз в день: расход по проектам за сегодня, фоновые задачи с их итогом и лимиты всех сервисов. В день без работы не приходит. То же видно в окне «История расхода».")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Toggle("Продлевать вход Claude Code сам", systemImage: "key", isOn: $settings.renewClaudeLogin)
                 Text("Когда вход истёк (claude давно не запускался, а работа идёт в приложении Claude), AI Hub Bar отправляет через claude запрос из одного слова — самая маленькая модель, без инструментов, не чаще раза в час. Вход продлевается примерно на 8 часов.")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let error = usage.lastError {
-                Text(error).font(.callout).foregroundStyle(.attention)
+                Text(error).scaledFont(.callout).foregroundStyle(.attention)
             }
         } header: {
             Text("Лимиты подписки")

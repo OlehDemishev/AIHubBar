@@ -49,7 +49,7 @@ struct LayoutSection: View {
                     Label { Text(verbatim: secure.title) } icon: { Image(systemName: "lock.fill") }
                         .foregroundStyle(.attention)
                     Text(verbatim: secure.hint + " " + String(localized: "Пока защищённый ввод включён, macOS скрывает нажатия клавиш от всех программ, и исправлять нечего."))
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

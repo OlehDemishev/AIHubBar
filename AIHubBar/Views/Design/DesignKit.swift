@@ -47,7 +47,7 @@ struct GlassTile: View {
                 RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
                     .strokeBorder(LinearGradient(colors: [.white.opacity(0.25), .clear], startPoint: .top, endPoint: .center), lineWidth: 1)
             }
-            .overlay { Image(systemName: symbol).font(.system(size: size * 0.46, weight: .semibold)).foregroundStyle(glyph) }
+            .overlay { Image(systemName: symbol).scaledFont(size: size * 0.46, weight: .semibold).foregroundStyle(glyph) }
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

@@ -286,7 +286,7 @@ private struct CopyableCommand: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: text)
-                .font(.system(.callout, design: .monospaced))
+                .scaledFont(.callout, design: .monospaced)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)

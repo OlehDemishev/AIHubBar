@@ -227,7 +227,7 @@ private struct PlaceChip: View {
     var body: some View {
         Button { isOn.toggle() } label: {
             Label(place.title, systemImage: isOn ? "checkmark" : place.symbol)
-                .font(.system(size: 13, weight: isOn ? .medium : .regular))
+                .scaledFont(size: 13, weight: isOn ? .medium : .regular)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .foregroundStyle(isOn ? Color.accentColor : .primary)

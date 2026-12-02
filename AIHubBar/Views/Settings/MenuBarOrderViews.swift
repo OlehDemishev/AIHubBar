@@ -176,7 +176,7 @@ struct ElementPalette: View {
                             let on = config.element(kind).enabled
                             Button { toggle(kind) } label: {
                                 Label(kind.shortTitle, systemImage: on ? "checkmark" : kind.symbol)
-                                    .font(.system(size: 13, weight: on ? .medium : .regular))
+                                    .scaledFont(size: 13, weight: on ? .medium : .regular)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
                                     .foregroundStyle(on ? Color.accentColor : .primary)

@@ -43,7 +43,7 @@ private struct HelpTopicRow: View {
     var body: some View {
         HStack(spacing: 9) {
             IconTile(symbol: topic.symbol, tint: topic.tint, size: 22)
-            Text(topic.title).font(.system(size: 13.5)).lineLimit(1)
+            Text(topic.title).scaledFont(size: 13.5).lineLimit(1)
             if topic.isBeta { BetaBadge() }
         }
         .padding(.vertical, 1)
@@ -60,7 +60,7 @@ private struct FeedbackFooter: View {
             Button { Feedback.reportProblem() } label: { Label("Сообщить о проблеме…", systemImage: "exclamationmark.bubble") }
         }
         .buttonStyle(.borderless)
-        .font(.system(size: 12))
+        .scaledFont(size: 12)
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,7 +86,7 @@ private struct HelpPage: View {
                     .reveal(appeared, step: 1, reduceMotion: reduceMotion)
                 if topic == .start {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("Готовность", systemImage: "checklist").font(.system(size: 15, weight: .semibold))
+                        Label("Готовность", systemImage: "checklist").scaledFont(size: 15, weight: .semibold)
                         ReadinessSection(collapsesWhenReady: true)
                     }
                     .reveal(appeared, step: 2, reduceMotion: reduceMotion)
@@ -99,7 +99,7 @@ private struct HelpPage: View {
                 }
                 if topic == .commandLine {
                     Text("Команды для скриптов вызываются так: \(HelpTopic.binary) --sessions")
-                        .font(.system(size: 12, design: .monospaced))
+                        .scaledFont(size: 12, design: .monospaced)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
@@ -117,11 +117,11 @@ private struct HelpPage: View {
             IconTile(symbol: topic.symbol, tint: topic.tint, size: 54)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(topic.title).font(.system(size: 24, weight: .bold))
+                    Text(topic.title).scaledFont(size: 24, weight: .bold)
                     if topic.isBeta { BetaBadge() }
                 }
                 Text(topic.summary)
-                    .font(.system(size: 14))
+                    .scaledFont(size: 14)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -135,16 +135,16 @@ private struct HelpPage: View {
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Как начать").font(.system(size: 15, weight: .semibold))
+            Text("Как начать").scaledFont(size: 15, weight: .semibold)
             ForEach(Array(topic.steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "\(index + 1)")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .scaledFont(size: 13, weight: .bold, design: .rounded)
                         .foregroundStyle(.white)
                         .frame(width: 24, height: 24)
                         .background(Circle().fill(topic.tint.gradient))
                     Text(step)
-                        .font(.system(size: 14))
+                        .scaledFont(size: 14)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -156,7 +156,7 @@ private struct HelpPage: View {
 
     private func facts(_ section: HelpSection) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(section.title ?? String(localized: "Что умеет")).font(.system(size: 15, weight: .semibold))
+            Text(section.title ?? String(localized: "Что умеет")).scaledFont(size: 15, weight: .semibold)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: section.monospaced ? 520 : 300), spacing: 12, alignment: .top)], alignment: .leading, spacing: 12) {
                 ForEach(section.facts) { fact in
                     FactCard(fact: fact, tint: topic.tint, monospaced: section.monospaced, highlighted: matches(fact))
@@ -183,17 +183,17 @@ private struct FactCard: View {
         HStack(alignment: .top, spacing: 11) {
             if let symbol = fact.symbol {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .medium))
+                    .scaledFont(size: 15, weight: .medium)
                     .foregroundStyle(tint)
                     .frame(width: 30, height: 30)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint.opacity(0.12)))
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: fact.name)
-                    .font(monospaced ? .system(size: 12.5, weight: .semibold, design: .monospaced) : .system(size: 14, weight: .semibold))
+                    .scaledFont(size: monospaced ? 12.5 : 14, weight: .semibold, design: monospaced ? .monospaced : .default)
                     .textSelection(.enabled)
                 Text(fact.detail)
-                    .font(.system(size: 13))
+                    .scaledFont(size: 13)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

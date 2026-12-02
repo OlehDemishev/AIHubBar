@@ -46,11 +46,11 @@ struct UsageHistoryWindow: View {
                 chart
             }
             Text("Оценка по журналам Claude Code на этом Mac: токены без чтения кэша. Лимиты считает сама Anthropic, и чаты на claude.ai сюда не попадают.")
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let exportError {
-                Text(exportError).font(.caption).foregroundStyle(.attention)
+                Text(exportError).scaledFont(.caption).foregroundStyle(.attention)
             }
         }
         .padding(20)
@@ -66,7 +66,7 @@ struct UsageHistoryWindow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         Text(line.text)
-                            .font(line.isHeading ? .caption.weight(.semibold) : .callout)
+                            .scaledFont(line.isHeading ? .caption : .callout, weight: line.isHeading ? .semibold : .regular)
                             .foregroundStyle(line.isHeading ? .secondary : .primary)
                             .padding(.top, line.isHeading ? 4 : 0)
                             .lineLimit(1)
@@ -97,7 +97,7 @@ struct UsageHistoryWindow: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Стоимость").font(.caption).foregroundStyle(.secondary)
+                    Text("Стоимость").scaledFont(.caption).foregroundStyle(.secondary)
                     Button("Указать цену…") { openSettings(.service(.other)) }
                         .buttonStyle(.link)
                         .help("Цена токенов Anthropic: без неё стоимость не считается")
@@ -111,7 +111,7 @@ struct UsageHistoryWindow: View {
     @ViewBuilder private func planValue(cost: Double) -> some View {
         @Bindable var settings = settings
         HStack(spacing: 4) {
-            Text("Подписка, $ в месяц").font(.caption).foregroundStyle(.secondary)
+            Text("Подписка, $ в месяц").scaledFont(.caption).foregroundStyle(.secondary)
             TextField("0", value: $settings.claudePlanPrice, format: .number.precision(.fractionLength(0...2)))
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)
@@ -120,7 +120,7 @@ struct UsageHistoryWindow: View {
         }
         if let ratio = SubscriptionValue.ratio(monthlyCost: SubscriptionValue.monthly(cost: cost, periodDays: period), plan: settings.claudePlanPrice) {
             Text(SubscriptionValue.verdict(ratio))
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(ratio >= 1 ? Color.secondary : Color.attention)
                 .help("Расход за период по вашей цене API, приведённый к 30 дням, против цены подписки")
         }
@@ -128,8 +128,8 @@ struct UsageHistoryWindow: View {
 
     private func figure(_ title: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(verbatim: value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(title).scaledFont(.caption).foregroundStyle(.secondary)
+            Text(verbatim: value).scaledFont(.title3, weight: .semibold).monospacedDigit()
         }
     }
 

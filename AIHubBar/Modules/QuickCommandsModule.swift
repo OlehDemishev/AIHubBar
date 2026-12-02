@@ -66,14 +66,14 @@ struct QuickCommandsSection: View {
                         ForEach(QuickCommand.Kind.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     FormField(Text(verbatim: placeholder(command.kind)), text: $command.value)
-                        .font(.callout.monospaced())
+                        .scaledFont(.callout, design: .monospaced)
                     Toggle("Спрашивать перед запуском", systemImage: "questionmark.circle", isOn: $command.confirm)
                     IconRow("Сочетание клавиш", systemImage: "keyboard") {
                         HotKeyRecorder(combo: $command.hotKey)
                     }
                     if let problem = hotKeys.problem(for: command) {
                         Label(problem.text, systemImage: problem.blocks ? "exclamationmark.triangle.fill" : "info.circle")
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .foregroundStyle(problem.blocks ? .attention : .secondary)
                     }
                 }

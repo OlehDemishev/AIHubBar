@@ -45,6 +45,7 @@ struct MainWindow: View {
     /// the row clicked is highlighted; they all show «Компьютеры»).
     @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
     @Environment(\.panelTextScale) private var scale
+    @State private var columns = NavigationSplitViewVisibility.all
 
     private var current: MainSection {
         MainSection(rawValue: selected) ?? (selected.contains(":") ? .computers : .sessions)
@@ -55,12 +56,16 @@ struct MainWindow: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             sidebar
                 .navigationSplitViewColumnWidth(min: 210 * scale, ideal: 232 * scale, max: 300 * scale)
         } detail: {
+            // The section's own bar is the top of the window (variant D): no title strip above it. With the sidebar
+            // hidden the window's buttons sit over the detail, so the bar goes back under them.
             detail(current)
+                .ignoresSafeArea(.container, edges: columns == .detailOnly ? [] : .top)
         }
+        .modifier(NoWindowToolbar())
         .frame(minWidth: 860, minHeight: 560)
         .background(Design.Base.window.color)
         .background {

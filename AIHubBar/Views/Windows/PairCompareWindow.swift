@@ -27,7 +27,7 @@ struct PairCompareWindow: View {
             if let sides {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("\(sides[0].project): \(sides[0].task)")
-                        .font(.headline)
+                        .scaledFont(.headline)
                         .lineLimit(2)
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(sides) { run in
@@ -37,7 +37,7 @@ struct PairCompareWindow: View {
                     if let keepError {
                         // On its own row: next to the footer's buttons it was cut after two lines (seen live 2026-11-20).
                         Label { Text(verbatim: keepError) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-                            .font(.caption)
+                            .scaledFont(.caption)
                             .foregroundStyle(.attention)
                             .fixedSize(horizontal: false, vertical: true)
                             .textSelection(.enabled)
@@ -86,17 +86,17 @@ struct PairCompareWindow: View {
                     Spacer(minLength: 0)
                     if let changes = changes[run.id], !changes.isEmpty { Text(changes.summary).monospacedDigit() }
                 }
-                .font(.caption)
+                .scaledFont(.caption)
                 .foregroundStyle(.secondary)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(RunMessage.outcomeText(run))
-                            .font(.callout)
+                            .scaledFont(.callout)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let changes = changes[run.id] {
                             if changes.isEmpty {
-                                Text("Изменений в файлах нет").font(.caption).foregroundStyle(.secondary)
+                                Text("Изменений в файлах нет").scaledFont(.caption).foregroundStyle(.secondary)
                             }
                             ForEach(changes.files) { file in
                                 Button {
@@ -115,7 +115,7 @@ struct PairCompareWindow: View {
                                     if let added = file.added, added > 0 { Text(verbatim: "+\(added)").foregroundStyle(.success) }
                                     if let removed = file.removed, removed > 0 { Text(verbatim: "−\(removed)").foregroundStyle(.failure) }
                                 }
-                                .font(.caption.monospaced())
+                                .scaledFont(.caption, design: .monospaced)
                                 .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -180,7 +180,7 @@ struct PairCompareWindow: View {
             }
             .padding(4)
         } label: {
-            Text(run.agentTitle).font(.subheadline.weight(.semibold))
+            Text(run.agentTitle).scaledFont(.subheadline, weight: .semibold)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -190,7 +190,7 @@ struct PairCompareWindow: View {
         HStack {
             if !common.isEmpty {
                 Label("Оба изменили файлов: \(common.count)", systemImage: "arrow.left.arrow.right")
-                    .font(.caption)
+                    .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -219,7 +219,7 @@ struct PairCompareWindow: View {
     private func diffSheet(_ diff: ShownDiff) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(verbatim: diff.title).font(.headline).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: diff.title).scaledFont(.headline).lineLimit(1).truncationMode(.middle)
                 Spacer()
                 Button("Закрыть") { shown = nil }.keyboardShortcut(.cancelAction)
             }
@@ -232,7 +232,7 @@ struct PairCompareWindow: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(diff.lines) { line in
                             Text(verbatim: line.text.isEmpty ? " " : line.text)
-                                .font(line.kind == .file ? .caption.monospaced().weight(.semibold) : .caption.monospaced())
+                                .scaledFont(.caption, weight: line.kind == .file ? .semibold : .regular, design: .monospaced)
                                 .foregroundStyle(color(line.kind))
                                 .padding(.top, line.kind == .file ? 6 : 0)
                                 // Its own width: in a two-way scroll view a line is otherwise wrapped into a
@@ -245,7 +245,7 @@ struct PairCompareWindow: View {
                 }
                 if diff.cut {
                     Text("Показано начало: строк \(PairCompare.diffLimit). Целиком — командой сравнения в терминале.")
-                        .font(.caption)
+                        .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
             }

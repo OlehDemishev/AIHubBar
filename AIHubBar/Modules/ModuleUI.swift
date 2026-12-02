@@ -40,7 +40,7 @@ struct SketchLine: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
+        Text(text).scaledFont(size: 10.5).foregroundStyle(.secondary).lineLimit(1)
     }
 }
 
@@ -75,7 +75,7 @@ struct MiniRing: View {
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: 13, height: 13)
-            Text("\(Int(value.rounded())) %").font(.system(size: 10.5, weight: .medium)).monospacedDigit()
+            Text("\(Int(value.rounded())) %").scaledFont(size: 10.5, weight: .medium).monospacedDigit()
         }
     }
 

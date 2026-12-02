@@ -77,7 +77,7 @@ struct SkillsSourcesSection: View {
                     .buttonStyle(.borderless)
                     .help(String(localized: "Убрать источник: его скиллы уйдут из списка, установленные копии останутся"))
             }
-            Text(verbatim: Self.line(source)).font(.caption).foregroundStyle(source.error == nil ? Color.secondary : Color.attention)
+            Text(verbatim: Self.line(source)).scaledFont(.caption).foregroundStyle(source.error == nil ? Color.secondary : Color.attention)
         }
     }
 
@@ -168,7 +168,7 @@ struct SkillsSourceFinderSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Где искать источники").font(.headline)
+            Text("Где искать источники").scaledFont(.headline)
             Picker("", selection: $mode) {
                 Text("Из списков").tag(Mode.lists)
                 Text("Поиск на GitHub").tag(Mode.search)
@@ -180,7 +180,7 @@ struct SkillsSourceFinderSheet: View {
             case .search: search
             }
             Text("Это подсказки из чужих списков и поиска GitHub, а не проверка: ничего не скачивается, пока вы не добавите источник. После добавления его скиллы скачиваются в папку приложения и проверяются сканером, как любой источник.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .scaledFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
@@ -212,9 +212,9 @@ struct SkillsSourceFinderSheet: View {
             if skills.findingSources { ProgressView().controlSize(.small) }
             Button("Обновить") { Task { await skills.findSources(force: true) } }.controlSize(.small).disabled(skills.findingSources)
         }
-        .font(.caption).foregroundStyle(.secondary)
+        .scaledFont(.caption).foregroundStyle(.secondary)
         ForEach(skills.unreadLists.sorted(by: { $0.key < $1.key }), id: \.key) { slug, reason in
-            Text(verbatim: "\(slug): \(SkillSourceText.failure(reason))").font(.caption).foregroundStyle(.attention)
+            Text(verbatim: "\(slug): \(SkillSourceText.failure(reason))").scaledFont(.caption).foregroundStyle(.attention)
         }
     }
 
@@ -238,7 +238,7 @@ struct SkillsSourceFinderSheet: View {
             Text("Самые популярные репозитории с этой темой. Без входа GitHub разрешает 10 поисков в минуту.")
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        if let failure { Text(verbatim: failure).font(.caption).foregroundStyle(.attention) }
+        if let failure { Text(verbatim: failure).scaledFont(.caption).foregroundStyle(.attention) }
     }
 
     private func runSearch() {
@@ -269,9 +269,9 @@ struct SkillsSourceFinderSheet: View {
                     if let title = candidate.title, candidate.paths.count <= 1 { Text(verbatim: title).foregroundStyle(.secondary).lineLimit(1) }
                     if let stars = candidate.stars { Text(verbatim: "★ \(stars.formatted())").foregroundStyle(.secondary) }
                 }
-                if let summary = candidate.summary { Text(verbatim: summary).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                if let summary = candidate.summary { Text(verbatim: summary).scaledFont(.caption).foregroundStyle(.secondary).lineLimit(2) }
                 if !candidate.lists.isEmpty {
-                    Text(verbatim: Self.where(candidate)).font(.caption2).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: Self.where(candidate)).scaledFont(.caption2).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
                 }
             }
             Spacer(minLength: 6)
@@ -280,7 +280,7 @@ struct SkillsSourceFinderSheet: View {
                 .help(String(localized: "Открыть на GitHub"))
                 .accessibilityLabel(String(localized: "Открыть на GitHub"))
             if added.contains(candidate.id) {
-                Label("Добавлен", systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(.secondary).font(.caption)
+                Label("Добавлен", systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(.secondary).scaledFont(.caption)
             } else {
                 Button("Добавить") { Task { _ = await skills.addSource(candidate.repo.slug) } }.controlSize(.small)
             }
