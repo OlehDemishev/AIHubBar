@@ -58,7 +58,7 @@ struct MainWindow: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             sidebar
-                .navigationSplitViewColumnWidth(min: 210 * scale, ideal: 232 * scale, max: 300 * scale)
+                .navigationSplitViewColumnWidth(min: 210 * scale, ideal: 248 * scale, max: 300 * scale)
         } detail: {
             // The section's own bar is the top of the window (variant D): no title strip above it. With the sidebar
             // hidden the window's buttons sit over the detail, so the bar goes back under them.
