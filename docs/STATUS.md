@@ -5,6 +5,7 @@
 **Updated:** 2026-12-02
 
 **Now:**
+- an account — sign in with Apple, Google or an e-mail code on every device, linking through it with no QR code: docs/specs/SPEC-accounts.md written (branch `docs/spec-accounts`), not agreed — three decisions are Oleh's
 - «Добавить устройство» — one way in for a phone, a tablet and another computer, the QR code on screen at once (#868, merged 2026-12-02 on Oleh's word, in 0.17.0-beta.2); the phone app's side in AIHubBar-mobile `feat/design-d`
 - Windows catching up with the Mac, in order: Skills (GitHub sources merged #747; «Где искать источники» merged #748; «Вход в GitHub» merged #749; plain-word search and translation merged #750; «Для проекта» merged #751; «Создать скилл» and «Похожие скиллы» merged #752; «Порядок» part 1 merged #755; part 2 merged #759 — the Skills list is done), «Экономика AI» merged #761, «Остановить все» and a task's cost merged #764, the MCP server merged #769, SSH sessions part 1 merged #770, part 2 merged #773, tasks on other computers stage 1 merged #776, «Забрать ветку» merged #777, a project brought there merged #779, what a project needs there #782, configuration files #784, stage 3 (MCP and Telegram `/run`) merged #789, the «Компьютеры» window merged #792, the help topic «Другие компьютеры» merged #800, computers found in the network («В этой сети», «В сети есть …») merged #801 — the Mac 0.15 catch-up list is done (the 1.0 main window and design D are not ported). Next, the phone's side on Windows in the Mac's order: the protocol core with the shared vectors #804, the LAN hub #805, «Привязать телефон» #806 (the three steps of the Mac's #753/#757/#760), this computer's state and commands for the phone #810 (the Mac's #762), other computers and economics for the phone #813 (the Mac's #763), one id per computer on the phone #815, `push.prefs` #816, the relay client #831, what is worth a push — branch `feat/desktop-mobile-pushes`; the Mac's side of the phone is ported, the Mac's security pass (#838) on Windows — branch `fix/desktop-security-pass`; next: a real phone through the relay (this laptop's debug build is registered there since 2026-12-02)
 - 1.0, the Mac's side of the mobile protocol: core, LAN hub, «Привязать телефон», state and commands, other computers and economics merged (#753, #757, #760, #762, #763); the first live test with the phone app (the Air's iOS simulator) against this Mac passed 2026-11-30; the hub's relay client and pushes merged (#786, review follow-ups #790) (AIHubBar-mobile PR #11, hidden relay id); next: the real iPhone
@@ -26,6 +27,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- SPEC-accounts.md: read it and decide its three points (the press on the computer for each new device, which domain, e-mail code without a password); a domain is needed before any code can be mailed
 - «Добавить устройство» (#868) is in 0.17.0-beta.2: update your copy, open «Компьютеры» → «Добавить устройство» (⌘N) and pair the iPad from the QR code; the sheet was not opened on screen by the agent
 - 0.17.0-beta.1 is out: update your copy (Настройки → Основные → «Бета-версии» on, «Проверить обновления»), look that profiles, sessions, limits, Telegram and the keys are in place after it, allow again what macOS asks («Раскладка», notifications), open «Журнал» (⌘6); then your word for 0.17.0; GitHub Actions starts no runs since 2026-12-02 16:06 UTC — look at Settings → Billing (minutes or the spending limit)
 - «Журнал» (#860, #863): passed live on a copy 2026-12-02 (session, permission, background task); left for you — the window itself on screen, ⌘6, after 0.17 is installed
@@ -44,6 +46,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — SPEC-accounts.md: an account on every device (branch `docs/spec-accounts`)
+
+Done: Oleh, after pairing by QR code felt like too many steps: «давай реализовывать аккаунт… и Google, и Apple, и аккаунты просто зарегистрировать», with QR pairing kept for people who do not sign in. The spec: the account is a directory of the person's devices and a way to knock on one from any network; it never holds keys or content; linking through it is today's pairing with the QR code replaced by a knock (the computer leaves an ordinary one-use code sealed to the knocker's key), the six digits and «Привязать» on the computer stay; sign-in by Apple, Google or an e-mail code without a password; what the server keeps, deleting the account, five stages, what is needed from Oleh, three decisions.
+Checked: read against the wire's rules in AIHubBar-mobile (`protocol/README.md` «Pairing», «Relay», «Plans»: the account id the relay already takes for Pro). No code.
+Left: Oleh's three decisions; then stage 1 on the relay in AIHubBar-mobile.
 
 ## 2026-12-02 — 0.17.0-beta.2 published (branch `chore/status-0-17-beta2`)
 
