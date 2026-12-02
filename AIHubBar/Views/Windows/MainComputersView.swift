@@ -67,7 +67,7 @@ struct MainComputersView: View {
         let connected = settings.remoteMachines.filter { remote.links[$0.id] == .connected }.count
         return VStack(spacing: 0) {
             SectionSearchBar(prompt: "Найти компьютер или проект…", text: $search, focus: $searchFocused) {
-                BarStat(title: "На связи", value: "\(connected + 1) из \(settings.remoteMachines.count + 1)")
+                BarStat(title: "На связи", value: String(localized: "\(connected + 1) из \(settings.remoteMachines.count + 1)"))
                 if MobileFeature.isOn {
                     BarStat(title: "Телефоны", value: "\(phones.phones.count)")
                 }

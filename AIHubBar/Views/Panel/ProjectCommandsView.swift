@@ -202,6 +202,7 @@ struct CompareView: View {
             Text("Сравнений пока не было: в развёрнутом проекте включите «Сравнить», выберите сервисы и команду.")
                 .foregroundStyle(.secondary)
                 .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

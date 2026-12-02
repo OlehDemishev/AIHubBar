@@ -256,7 +256,8 @@ struct DetailTile<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).sectionCaption()
+            // One line in every language, so the tiles of a row stay one height («IM HINTERGRUND»).
+            Text(title).sectionCaption().lineLimit(1).minimumScaleFactor(0.75)
             content()
         }
         .padding(.horizontal, 12)
