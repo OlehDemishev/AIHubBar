@@ -113,6 +113,7 @@ struct HookInstaller {
         let backup = try file.backup()
         try file.write(settings)
         AppLog.info("Hooks installed into \(settingsURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        ActionJournal.record(.hooksChanged, title: settingsURL.path, result: .on)
         return backup
     }
 
@@ -128,6 +129,7 @@ struct HookInstaller {
         try file.write(settings)
         try? FileManager.default.removeItem(at: scriptURL)
         AppLog.info("Hooks removed from \(settingsURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        ActionJournal.record(.hooksChanged, title: settingsURL.path, result: .off)
         return backup
     }
 

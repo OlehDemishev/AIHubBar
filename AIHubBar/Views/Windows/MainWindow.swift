@@ -9,7 +9,7 @@ enum MainWindowFeature {
 
 /// The main window's sections (SPEC-1.0 «What 1.0 is», the mock-ups agreed 2026-11-30).
 enum MainSection: String, CaseIterable, Identifiable {
-    case sessions, computers, limits, economics, skills
+    case sessions, computers, limits, economics, skills, journal
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum MainSection: String, CaseIterable, Identifiable {
         case .limits: String(localized: "Лимиты")
         case .economics: String(localized: "Экономика")
         case .skills: String(localized: "Скиллы")
+        case .journal: String(localized: "Журнал")
         }
     }
 
@@ -30,6 +31,7 @@ enum MainSection: String, CaseIterable, Identifiable {
         case .limits: "gauge.with.dots.needle.33percent"
         case .economics: "chart.bar"
         case .skills: "star"
+        case .journal: "point.3.connected.trianglepath.dotted"
         }
     }
 }
@@ -70,7 +72,7 @@ struct MainWindow: View {
         .frame(minWidth: 860, minHeight: 560)
         .background(Design.Base.window.color)
         .background {
-            // ⌘1–⌘5: the sections, from anywhere in the window.
+            // ⌘1–⌘6: the sections, from anywhere in the window.
             ForEach(Array(MainSection.allCases.enumerated()), id: \.element) { index, item in
                 Button("") { selected = item.rawValue }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
@@ -211,6 +213,7 @@ struct MainWindow: View {
         case .sessions:
             MainSessionsView()
         case .skills: MainSkillsView()
+        case .journal: MainJournalView()
         }
     }
 }

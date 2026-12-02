@@ -293,6 +293,7 @@ final class RemoteSetupModel {
         do {
             let key = try await AppSSHKey.ensure(computerName: SSHDiscovery.computerName())
             try compared?.remember()
+            if let compared { ActionJournal.record(.hostKeyTrusted, computer: host, detail: compared.fingerprint) }
             try login.prepare(
                 host: host, bootstrapText: RemoteScript.bootstrap(key: key),
                 intro: compared == nil

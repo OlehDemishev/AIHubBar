@@ -135,7 +135,15 @@ final class SessionStore {
         if loaded != items { items = loaded }
         // A request only counts while its session still waits; answered in Claude, it is over.
         let open = requests.filter { id, _ in loaded.contains { $0.id == id && $0.state == .waiting } }
-        if open != approvals { approvals = open }
+        if open != approvals {
+            let known = Set(approvals.values.map(\.id))
+            for request in open.values where !known.contains(request.id) && !isDemo {
+                ActionJournal.record(.permissionAsked, keys: [ActionJournal.askKey(request.id), ActionJournal.sessionKey(request.sessionID)],
+                                     project: request.project, computer: computerName(request), title: request.tool,
+                                     detail: request.summary, origin: .agent, now: Date(timeIntervalSince1970: request.created))
+            }
+            approvals = open
+        }
         announceWaiting(loaded)
         announceFullContext(loaded)
         announceStuck(loaded)
@@ -172,6 +180,17 @@ final class SessionStore {
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["waiting-\(request.sessionID)"])
         }
         AppLog.info("Permission \(allow ? "allowed" : "denied") from AI Hub Bar")
+        if let request = asked {
+            ActionJournal.record(.permissionAnswered, keys: [ActionJournal.askKey(request.id), ActionJournal.sessionKey(request.sessionID)],
+                                 project: request.project, computer: computerName(request), title: request.tool,
+                                 result: allow ? .allowed : .denied)
+        }
+    }
+
+    /// The other computer a request came from, as its session names it.
+    private func computerName(_ request: ApprovalRequest) -> String? {
+        guard request.machineID != nil else { return nil }
+        return items.first { $0.id == request.sessionID }?.session.machine?.name
     }
 
     private func keepApprovalsAlive() {

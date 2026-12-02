@@ -262,6 +262,7 @@ actor MobileLinkClient {
             guard let kept = Mobile.LinkSession(record: record, store: store) else { throw .failed }
             sessions[record.pairing] = kept
             AppLog.info("Links: linked with \(accept.hubName) (\(record.pairing.prefix(8)))")
+            ActionJournal.record(.computerLinked, computer: accept.hubName)
             events(.linked(record))
             connect(record.pairing)
             return record
@@ -437,6 +438,7 @@ actor MobileLinkClient {
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:
             AppLog.info("Links: \(sessions[pairing]?.record.hub.name ?? pairing) unlinked this computer")
+            ActionJournal.record(.computerUnlinked, computer: sessions[pairing]?.record.hub.name, origin: .app)
             await forget(pairing, removeOnRelay: false)
             events(.unpaired(pairing))
         default:

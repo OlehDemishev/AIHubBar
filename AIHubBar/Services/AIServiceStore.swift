@@ -46,6 +46,7 @@ enum APIKeyStore {
         let result = try await ProcessRunner.run("/usr/bin/security", ["-i"], input: Data(command.utf8), timeout: .seconds(60))
         guard result.exitCode == 0, !result.stderrText.contains("error") else { throw KeyError.failed(result.exitCode) }
         AppLog.info("Key saved for \(account)")
+        ActionJournal.record(.keyChanged, title: account, result: .on)
     }
 
     static func read(account: String) async -> String? {
@@ -68,6 +69,7 @@ enum APIKeyStore {
             "/usr/bin/security", ["delete-generic-password", "-s", service, "-a", account], timeout: .seconds(20)
         )
         AppLog.info("Key deleted for \(account)")
+        ActionJournal.record(.keyChanged, title: account, result: .off)
     }
 }
 

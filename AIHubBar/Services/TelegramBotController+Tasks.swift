@@ -70,11 +70,13 @@ extension TelegramBotController {
     /// Starts the task (or answers the launcher's question) and waits for how it went; the bot and the Mini App show it.
     func startTask(_ route: BotRoute, project: Project, text: String) async -> TaskOutcome? {
         guard let launcher else { return nil }
-        switch route {
-        case .taskForce: launcher.launchDespiteLimit(in: project)
-        case .taskAfterReset: launcher.launchAfterReset(in: project)
-        case .taskWorktree: launcher.confirmPending(in: project)
-        default: launcher.launch(.customTask(text), in: project, mode: .background)
+        ActionJournal.$origin.withValue(.telegram) {
+            switch route {
+            case .taskForce: launcher.launchDespiteLimit(in: project)
+            case .taskAfterReset: launcher.launchAfterReset(in: project)
+            case .taskWorktree: launcher.confirmPending(in: project)
+            default: launcher.launch(.customTask(text), in: project, mode: .background)
+            }
         }
         AppLog.info("Telegram: task sent to \(project.name)")
         // The launcher works in the background: wait for its answer for the project (a minute at most).

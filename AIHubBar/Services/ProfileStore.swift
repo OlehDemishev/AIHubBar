@@ -526,6 +526,7 @@ final class ProfileStore {
         }
         pendingImport = nil
         AppLog.info("Settings import (\(style == .replace ? "replace" : "add")): \(bundle.modes.count) mode(s)")
+        ActionJournal.record(.settingsImported, title: bundle.modes.map(\.name).joined(separator: ", "))
     }
 
     /// A `*.claudepult` file opened from Finder or the command line.
