@@ -1,10 +1,86 @@
 import Foundation
+import Security
 
 /// AI Hub Bar's own SSH key, for a computer the person has no key for. Made once, kept in the app's folder (never
 /// in `~/.ssh`), and put on another computer only by the one login with a password in Terminal (`RemoteSetup`).
 /// There it is let in for the helper's `gate` only (`restrict`, a forced command): no terminal, no tunnels, no
 /// other command, and it cannot replace the helper.
+/// The key file is encrypted with a random passphrase kept in the login Keychain (Oleh, 2026-12-02): a copy of the
+/// file taken off this Mac opens nothing. `ssh` gets the passphrase through `askpass`, a script that answers the
+/// one question about this key and no other; a key made before that is given a passphrase by `protect()`.
 enum AppSSHKey {
+    static let askpass = directory.appending(path: "askpass.sh")
+    /// The passphrase's account in AI Hub Bar's Keychain service (`APIKeyStore`).
+    static let keychainAccount = "ssh-key"
+
+    /// For every `ssh` the app starts. With `BatchMode` (the person's own keys) ssh never calls it.
+    static var askpassEnvironment: [String: String] { ["SSH_ASKPASS": askpass.path, "SSH_ASKPASS_REQUIRE": "force"] }
+
+    /// Answers ssh's and ssh-keygen's questions about this key's passphrase from the Keychain; anything else — a
+    /// password, another key, a host key — gets no answer, so the passphrase can't be sent to another computer.
+    /// The questions are OpenSSH's own words (10.5 on macOS 27; the form without a file name is the older one). ssh
+    /// shortens a long key path in its question, so the path is not matched: the app's ssh is given this key alone.
+    static func askpassScript(service: String = APIKeyStore.service, account: String = keychainAccount) -> String {
+        let q = SSHCommand.quote
+        return """
+        #!/bin/sh
+        # AI Hub Bar: the passphrase of its own SSH key, from the login Keychain. Written by the app; edits are lost.
+        case "$1" in
+          "Enter passphrase for key '"*|"Enter passphrase for \\""*"(empty for no passphrase)"*|"Enter passphrase (empty for no passphrase)"*|"Enter new passphrase (empty for no passphrase)"*|"Enter same passphrase again"*)
+            exec /usr/bin/security find-generic-password -s \(q(service)) -a \(q(account)) -w ;;
+        esac
+        exit 1
+
+        """
+    }
+
+    static func writeAskpass(to url: URL = askpass, text: String = askpassScript()) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        if (try? String(contentsOf: url, encoding: .utf8)) != text { try Data(text.utf8).write(to: url, options: .atomic) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
+    }
+
+    /// 32 random bytes in the characters the Keychain store takes.
+    static func newPassphrase() -> String {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        return Data(bytes).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+    }
+
+    /// Whether the key file opens with no passphrase (made before 2026-12-02).
+    static func isOpen(_ key: URL = privateKey) async -> Bool {
+        let result = try? await ProcessRunner.run("/usr/bin/ssh-keygen", ["-y", "-P", "", "-f", key.path], timeout: .seconds(20))
+        return result?.exitCode == 0
+    }
+
+    /// Runs ssh-keygen with the questions about the passphrase answered by `askpass`.
+    static func keygen(_ arguments: [String], askpass: URL) async throws -> ProcessResult {
+        try await ProcessRunner.run("/usr/bin/ssh-keygen", arguments, input: Data(),
+                                    environment: ["SSH_ASKPASS": askpass.path, "SSH_ASKPASS_REQUIRE": "force"], timeout: .seconds(30))
+    }
+
+    /// Gives an open key a passphrase; the public half, and so the other computers, stay as they are.
+    static func encrypt(_ key: URL, askpass: URL) async throws {
+        let result = try await keygen(["-p", "-q", "-P", "", "-f", key.path], askpass: askpass)
+        guard result.exitCode == 0, !(await isOpen(key)) else {
+            throw SetupError(text: SSHCommand.reason(stderr: result.stderrText, exitCode: result.exitCode))
+        }
+    }
+
+    /// Once per launch: a key from before gets its passphrase, and the script ssh asks is in place.
+    static func protect() async {
+        guard exists, !DemoMode.isActive, !TestHost.isActive else { return }
+        do {
+            try writeAskpass()
+            guard await isOpen() else { return }
+            try await APIKeyStore.save(newPassphrase(), account: keychainAccount, label: "SSH")
+            try await encrypt(privateKey, askpass: askpass)
+            AppLog.info("SSH key: passphrase set, kept in the Keychain")
+        } catch {
+            AppLog.error("SSH key: no passphrase set — \(error.localizedDescription)")
+        }
+    }
+
     static let directory = SessionFiles.supportDirectory.appending(path: "ssh", directoryHint: .isDirectory)
     static let privateKey = directory.appending(path: "id_ed25519")
     static let publicKey = directory.appending(path: "id_ed25519.pub")
@@ -37,17 +113,23 @@ enum AppSSHKey {
         return "aihubbar-key:\(name.isEmpty ? "mac" : String(name.prefix(40)))-\(random)"
     }
 
-    /// The public key line, making the key first if there is none. No passphrase: the app uses it unattended, and
-    /// what it can do there is only the gate.
+    /// The public key line, making the key first if there is none — or if its passphrase is gone from the Keychain
+    /// (the file can't be opened then; the login that follows puts the new key on that computer).
     static func ensure(computerName: String) async throws -> String {
-        if let line = publicLine() { return line }
+        if let line = publicLine() {
+            if await isOpen() { await protect() }
+            if await APIKeyStore.exists(account: keychainAccount) {
+                try writeAskpass()
+                return line
+            }
+        }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try? FileManager.default.removeItem(at: privateKey)
         try? FileManager.default.removeItem(at: publicKey)
-        let result = try await ProcessRunner.run("/usr/bin/ssh-keygen",
-                                                 ["-q", "-t", "ed25519", "-N", "", "-C", comment(computerName: computerName), "-f", privateKey.path],
-                                                 timeout: .seconds(20))
-        guard result.exitCode == 0, let line = publicLine() else {
+        try await APIKeyStore.save(newPassphrase(), account: keychainAccount, label: "SSH")
+        try writeAskpass()
+        let result = try await keygen(["-q", "-t", "ed25519", "-C", comment(computerName: computerName), "-f", privateKey.path], askpass: askpass)
+        guard result.exitCode == 0, !(await isOpen()), let line = publicLine() else {
             throw SetupError(text: SSHCommand.reason(stderr: result.stderrText, exitCode: result.exitCode))
         }
         return line

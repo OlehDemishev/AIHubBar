@@ -19,6 +19,66 @@ struct RemoteSetupTests {
         #expect(!SSHProbe.refused.reachedSSH && !SSHProbe.unreachable.reachedSSH)
     }
 
+    // MARK: The key's passphrase (Oleh, 2026-12-02)
+
+    /// A stand-in for the Keychain script: the same questions, a fixed answer.
+    private func fakeAskpass(in dir: URL, passphrase: String) throws -> URL {
+        let url = dir.appending(path: "askpass.sh")
+        let text = AppSSHKey.askpassScript(service: "s", account: "a")
+            .replacingOccurrences(of: "exec /usr/bin/security find-generic-password -s 's' -a 'a' -w", with: "echo \(passphrase); exit 0")
+        #expect(text.contains("echo \(passphrase); exit 0"))
+        try AppSSHKey.writeAskpass(to: url, text: text)
+        return url
+    }
+
+    @Test func theScriptAnswersOnlyAboutAKeysPassphrase() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "askpass-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let script = try fakeAskpass(in: dir, passphrase: "secret-123")
+        func answer(_ question: String) async throws -> ProcessResult {
+            try await ProcessRunner.run(script.path, [question], timeout: .seconds(10))
+        }
+        for question in ["Enter passphrase for key '/Users/me/Library/Application Support/ClaudePult/ssh/id_ed25519': ",
+                         "Enter passphrase for \"/Users/me/x/id_ed25519\" (empty for no passphrase): ",
+                         "Enter new passphrase (empty for no passphrase): ", "Enter same passphrase again: "] {
+            #expect(try await answer(question).stdoutText == "secret-123\n", "\(question)")
+        }
+        // What another computer or ssh itself may ask: the passphrase must not go there.
+        for question in ["oleh@air.local's password: ", "(oleh@air.local) Password: ", "Enter your passphrase to continue: ",
+                         "Are you sure you want to continue connecting (yes/no/[fingerprint])? ", "Verification code: ", ""] {
+            let result = try await answer(question)
+            #expect(result.exitCode == 1 && result.stdoutText.isEmpty, "\(question)")
+        }
+        let mode = try FileManager.default.attributesOfItem(atPath: script.path)[.posixPermissions] as? Int
+        #expect(mode == 0o700)
+        #expect(AppSSHKey.askpassScript().contains("find-generic-password -s 'ClaudePult API key' -a 'ssh-key' -w"))
+    }
+
+    @Test func anOpenKeyGetsAPassphraseAndStaysTheSameKey() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "keypass-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let passphrase = AppSSHKey.newPassphrase()
+        let script = try fakeAskpass(in: dir, passphrase: passphrase)
+        let key = dir.appending(path: "id_ed25519")
+        let made = try await ProcessRunner.run("/usr/bin/ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "aihubbar-key:x", "-f", key.path], timeout: .seconds(20))
+        #expect(made.exitCode == 0)
+        #expect(await AppSSHKey.isOpen(key))
+        let before = try String(contentsOf: dir.appending(path: "id_ed25519.pub"), encoding: .utf8)
+
+        try await AppSSHKey.encrypt(key, askpass: script)
+        #expect(!(await AppSSHKey.isOpen(key)), "a copy of the file opens nothing without the Keychain")
+        #expect(try String(contentsOf: dir.appending(path: "id_ed25519.pub"), encoding: .utf8) == before, "other computers need no new key")
+        let opened = try await ProcessRunner.run("/usr/bin/ssh-keygen", ["-y", "-P", passphrase, "-f", key.path], timeout: .seconds(20))
+        #expect(opened.exitCode == 0 && before.hasPrefix(opened.stdoutText.split(separator: " ").prefix(2).joined(separator: " ")))
+
+        // A new key is made with a passphrase from the start.
+        let fresh = dir.appending(path: "fresh")
+        let result = try await AppSSHKey.keygen(["-q", "-t", "ed25519", "-C", "aihubbar-key:y", "-f", fresh.path], askpass: script)
+        #expect(result.exitCode == 0)
+        #expect(!(await AppSSHKey.isOpen(fresh)))
+        #expect(APIKeyStore.isValid(AppSSHKey.newPassphrase()) && AppSSHKey.newPassphrase() != AppSSHKey.newPassphrase())
+    }
+
     // MARK: The host key (security pass 2026-12-02, «Left» 4)
 
     @Test func theKeyIsKeptUnderTheNameSSHLooksItUpBy() {
