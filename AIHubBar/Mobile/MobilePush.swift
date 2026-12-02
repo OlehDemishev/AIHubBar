@@ -124,8 +124,13 @@ extension Mobile {
 }
 
 extension Mobile {
+    /// A `stuck` push's key: the alert's moment is in it, so the next quiet stretch of the same session pushes again.
+    static func stuckPushKey(session: String, at: Date) -> String {
+        "stuck|\(session)|\(Int64(at.timeIntervalSince1970))"
+    }
+
     /// What is worth a push now, keyed by what it is about (`approval|<request>`, `waiting|<session>`, `run|<run>`,
-    /// `limit|<window>|<reset>|<threshold>`); a key that wasn't there on the last look is a push. The first look only
+    /// `limit|<window>|<reset>|<threshold>`, `stuck|<session>|<when>`); a key that wasn't there on the last look is a push. The first look only
     /// learns what is there, so starting the app pushes nothing old.
     struct PushWatch: Sendable {
         private var known: Set<String>?

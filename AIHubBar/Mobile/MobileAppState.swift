@@ -410,7 +410,8 @@ final class MobileAppState: Mobile.HubHandler {
     // MARK: Pushes
 
     /// What happened since the last look that a phone away from the Mac should hear about (README «Push»): a new
-    /// permission request, a session waiting for an answer, a finished background task, a Claude limit past a threshold.
+    /// permission request, a session waiting for an answer, a finished background task, a Claude limit past a threshold,
+    /// a session that may be stuck.
     func pushEvents() -> [Mobile.PushBody] {
         pushWatch.changes(pushCandidates())
     }
@@ -436,6 +437,13 @@ final class MobileAppState: Mobile.HubHandler {
                     : String(localized: "\(session.agentName) ждёт ответа — \(session.placeTitle)"),
                 text: session.message ?? session.task ?? String(localized: "Нужно ваше решение."),
                 computer: session.machine.map { ids.computer(for: $0.id) } ?? id, session: item.id)))
+        }
+        // Once per quiet stretch and per repeated command, as the Mac's own notification (`StuckWatch`).
+        for item in items {
+            guard let alert = sessions.stuckAlerts.entries[item.id] else { continue }
+            list.append((Mobile.stuckPushKey(session: item.id, at: alert.at), Mobile.PushBody(
+                kind: .stuck, title: StuckWatch.title(item.session), text: StuckWatch.body(alert.reason),
+                computer: item.session.machine.map { ids.computer(for: $0.id) } ?? id, session: item.id)))
         }
         for run in runs.runs where run.state != .running {
             list.append(("run|\(run.id)", Mobile.PushBody(
