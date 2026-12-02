@@ -15,13 +15,13 @@
 - the name: «AI Pult» chosen 2026-12-01 (AI Hub and AI Tools are taken or generic); the rename itself — both «ClaudePult» and «AI Hub Bar», bundle id included, with data migration — postponed by Oleh the same day («черезчур много изменений»); not to be started unasked
 - security: the pass over the phone's hub and other computers merged (#838); the pass over Telegram, the notch, hooks, links and imported settings merged (#841); before 1.0 still to pass: `desktop/`, and in `AIHubBar-mobile` the relay and the phone app
 - the look: the glass panel over a bright window looked at — its clear glass carries a little of the theme's ground now (#843, merged); nothing else open on the Mac
-- other computers through the relay, from any network instead of SSH (docs/specs/SPEC-computers-relay.md, agreed 2026-12-02 with its three decisions, PR #847): next the wire PR in `AIHubBar-mobile` (a session there), then stage 1 (seeing) on the Mac
+- other computers through the relay, from any network instead of SSH (docs/specs/SPEC-computers-relay.md, agreed 2026-12-02 with its three decisions, merged #847): next the wire PR in `AIHubBar-mobile` (a session there), then stage 1 (seeing) on the Mac
 - tasks on other computers (docs/specs/SPEC-remote-tasks.md): stages 1–4 done and checked live with the Air (#721–#739); stage 5, the iPhone and iPad app, is part of 1.0 now. Linux not run yet
 - **1.0, the plan changed 2026-11-29** (docs/specs/SPEC-1.0.md; Oleh: «выпустим версию 1.0 с полностью обновленным и дизайном и приложением мобильным и всеми доработанными функциями… можно делать мобильное на Эир»): the main window («пульт», Dock, ⌘Tab — computers, sessions and tasks, skills, economics) + one new design for it, the panel and the phone (mock-ups agreed first) + the mobile app for iPhone, iPad and Android (stage 5, moved from 1.1; Expo, Oleh 2026-11-29 «Да, под Expo») on one protocol (libsodium, test vectors for Swift, TypeScript and later Rust) and our own relay + everything merged finished + SECURITY-CHECKLIST; the Mac on the Mac mini, the protocol, the relay and the mobile app on the Air in the private repository `AIHubBar-mobile` (closed, Oleh 2026-11-29; its spec agreed the same day) and the main window's mock-ups here; 0.x releases go on on Tuesday; promotion (docs/LAUNCH.md) after 1.0
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
 - mobile protocol: the hub's `stuck` push, the relay after 429 and removals for an earlier relay merged (#825), not run against the deployed relay or a phone; next there — the phone app (AIHubBar-mobile) shows a `stuck` push and its protocol README says when it is sent
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
-- Windows: the catch-up list in Now; signing through SignPath, Telegram there untried
+- Windows: the catch-up list in Now; signing through SignPath (application sent 2026-12-02, waiting for the answer; fallback: a Microsoft Store account exists since 2026-12-02, an MSIX build would be signed by Microsoft), Telegram there untried
 
 **Needs Oleh:**
 - security pass 2026-12-02 (docs/SECURITY-AUDIT.md «Left»): to decide before 1.0 — (1) may an agent (MCP `run_task`) and (2) a paired phone start tasks with no click on the Mac, or behind a switch; (3) narrow what AI Hub Bar's ssh key may do on another computer (changes the helper); (4) the wizard's «answer yes» to an unknown host key — show a fingerprint to compare
@@ -36,7 +36,7 @@
 - MCP: added to Claude Code for ClaudePult (2026-11-29, local scope); `--scope user` makes it every project's; the computers tools come with 0.16
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
-- Windows: SignPath application, Telegram with a new bot, a copy of the updater key in the password manager
+- Windows: SignPath — application sent 2026-12-02, the answer comes by email; once granted: a project, the GitHub.com trusted build system, artifact configurations from `desktop/signpath/`, policy `release-signing`, an API token, then repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and secret `SIGNPATH_API_TOKEN`; turn on MFA on GitHub if it is off (`gh` could not read it); Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), payout and tax profiles only if paid apps go there; Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
@@ -45,6 +45,17 @@
 Done: Oleh's choice for «Left» 1 of the first security pass («Б, но с возможностью в настройках сделать А или В»). A task an agent starts on another computer through MCP `run_task` goes through `AgentTaskGate`: the MCP server writes a request into `Application Support/ClaudePult/agent-tasks/`, the running app shows it, the answer comes back as a file. Default — the task waits 15 seconds under the notification «Агент запускает задачу на «Air» через 15 с» with «Отменить задачу», then starts. Settings → «Сессии на других компьютерах» → «Задачи от агентов (MCP)»: «Старт через 15 секунд, можно отменить» / «Спрашивать перед запуском» («Запустить» / «Отклонить»; no answer in 2 minutes or the app closed — refused, in words the agent can act on) / «Без подтверждения». With notifications off in macOS the same question comes as a dialog. These notifications are never throttled or muted; a click on the banner itself decides nothing. Eight texts in 12 languages.
 Checked: `scripts/check.sh` green; `AgentTaskGateTests` (the three checks, the app closed, the cut task text, the buttons) and `HubMCPTests` (stopped or not confirmed — nothing is sent). A deadlock found by the tests and fixed before the PR: inside `HubMCP.wait` nothing may need the main actor.
 Left: not seen live — the notification on screen and its buttons (needs a build installed and an agent calling `run_task`); the request is not yet shown on the phone or in Telegram; the picker is visible only when a computer is added. `desktop/` has `run_task` without this check — for the Windows session.
+## 2026-12-02 — Microsoft Store developer account (branch `chore/store-account`)
+
+Done: a free individual Microsoft Store developer account, registered through storedeveloper.microsoft.com with Oleh's Microsoft account; Oleh passed the ID and selfie check. Partner Center shows it active: account type Individual, publisher name «Oleh Demishev». It is the fallback for Windows signing if SignPath refuses: the Store signs MSIX packages itself (EXE/MSI submissions must still be signed by us). Pro is the hosted relay only, so no closed code goes into the Windows build and the SignPath terms are not at risk from it.
+Checked: Partner Center → Account settings → Legal info.
+Left: no MSIX build yet (Tauri makes NSIS/MSI; a Store build would drop the self-updater, use an app execution alias instead of the Path entry, declare the startup task and `.claudepult` in the manifest); payout and tax profiles not filled.
+
+## 2026-12-02 — SignPath application sent (branch `chore/signpath-applied`)
+
+Done: the SignPath Foundation terms (signpath.org/terms) checked against the project: MIT for every component, no proprietary parts, builds on GitHub Actions, a released unsigned build, manual approval, MFA, the policy page — all met; the open risks are their reputation check (a young repository) and any closed Pro code in the Windows build, which the terms forbid. The application form was filled in by the agent and sent by Oleh on 2026-12-02 (download page `desktop-v0.1.16`, privacy in `CODE_SIGNING.md#privacy`, category AI Tools, individual maintainer). `CODE_SIGNING.md` and the README's «Code signing policy» say the application is sent.
+Checked: docs only.
+Left: SignPath's answer by email; the setup steps after it are in Needs Oleh. A free fallback if refused: the Microsoft Store with an MSIX build (Microsoft signs it; registration is free).
 
 ## 2026-12-02 — spec: other computers through the relay (branch `docs/spec-computers-relay`)
 
@@ -52,6 +63,11 @@ Done: `docs/specs/SPEC-computers-relay.md`, a draft — one AI Hub Bar sees and 
 Checked: read against `AIHubBar-mobile` `protocol/README.md` and `docs/SPEC-mobile.md` (roles per pairing on the relay, frame and queue limits, platforms in the schema) and the Mac's `AIHubBar/Mobile/` (the hub accepts only `ios` / `android` in `pair.request` today); docs only, no build needed.
 Left: nothing in `AIHubBar-mobile` written (another project) — the wire PR there comes first.
 Agreed: Oleh, the same day, «Да, все три» — the spec and its three decisions (decision 3 follows whatever the security pass's open question (1)/(2) decides).
+## 2026-12-02 — Windows 0.1.17: the version and its «Что нового» (branch `chore/desktop-0.1.17`)
+
+Done: `desktop/` set to 0.1.17 (Oleh, 2026-12-02: «Да, выпускай»); five «Что нового» lines for what a person can see since 0.1.16 — «Экономика AI», «Остановить все» and a task's cost, sessions on other computers over SSH, a background task sent to another computer and «Забрать ветку», the «Компьютеры» window — in the catalog with 12 translations. The phone's side (hub, relay, pushes) is in the build but not in the card: it stays hidden until the phone app is out.
+Checked: `python scripts/strings.py --check` and `cargo test --workspace` green on Windows 11.
+Left: the tag `desktop-v0.1.17`, the release workflow's draft and publishing it follow this merge; the translations of the five lines were written by the model and not read by a speaker.
 
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 
