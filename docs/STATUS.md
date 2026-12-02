@@ -21,7 +21,7 @@
 - 1.0 design: variant D chosen 2026-11-30 (graphite and glass, search on top, dense list, the chosen item on the right, an action bar with keys; every screen in D, dark and light, on https://claude.ai/artifact/VSVh15USvgrbc2e8BGaXKS); tokens v2 and «Сессии и задачи» in D #778, «Масштаб интерфейса» #780, «Компьютеры» in D #781, «Лимиты» in D #783, «Экономика» in D #785, «Скиллы» in D #787, «Новая задача» in D #788, Settings in D #794, the panel's frame in D #797, search in every «Скиллы» tab and the Economics table at 130 % #798, the panel's blocks in D (flat, grey titles, state dots and tiles) #803, its limits as dense lines and search #807, the stand-alone windows on D's ground #808, the small blocks in D's colours #809 — the Mac app is in D; left — the phone app in D (AIHubBar-mobile, the mobile session on the Air; mock-up D-Phone on the artifact)
 - mobile protocol: the hub's `stuck` push, the relay after 429 and removals for an earlier relay merged (#825), not run against the deployed relay or a phone; next there — the phone app (AIHubBar-mobile) shows a `stuck` push and its protocol README says when it is sent
 - after 1.0, to agree with Oleh before code (Oleh, 2026-11-28: no link to any other app): one agent starting and prompting another from a command; the panel changed by files an agent edits (maybe never)
-- Windows: the catch-up list in Now; signing through SignPath (application sent 2026-12-02, waiting for the answer), Telegram there untried
+- Windows: the catch-up list in Now; signing through SignPath (application sent 2026-12-02, waiting for the answer; fallback: a Microsoft Store account exists since 2026-12-02, an MSIX build would be signed by Microsoft), Telegram there untried
 
 **Needs Oleh:**
 - security pass 2026-12-02 (docs/SECURITY-AUDIT.md «Left»): to decide before 1.0 — (1) may an agent (MCP `run_task`) and (2) a paired phone start tasks with no click on the Mac, or behind a switch; (3) narrow what AI Hub Bar's ssh key may do on another computer (changes the helper); (4) the wizard's «answer yes» to an unknown host key — show a fingerprint to compare
@@ -36,9 +36,15 @@
 - MCP: added to Claude Code for ClaudePult (2026-11-29, local scope); `--scope user` makes it every project's; the computers tools come with 0.16
 - on the Air: the notch's ears over a full-screen video; after the next background task: its cost in «Журнал»; with two tasks running: «Остановить все»
 - promotion: the awesome-claude-code form (yourself), r/macapps' rules before posting
-- Windows: SignPath — application sent 2026-12-02, the answer comes by email; once granted: a project, the GitHub.com trusted build system, artifact configurations from `desktop/signpath/`, policy `release-signing`, an API token, then repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and secret `SIGNPATH_API_TOKEN`; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
+- Windows: SignPath — application sent 2026-12-02, the answer comes by email; once granted: a project, the GitHub.com trusted build system, artifact configurations from `desktop/signpath/`, policy `release-signing`, an API token, then repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and secret `SIGNPATH_API_TOKEN`; turn on MFA on GitHub if it is off (`gh` could not read it); Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), payout and tax profiles only if paid apps go there; Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — Microsoft Store developer account (branch `chore/store-account`)
+
+Done: a free individual Microsoft Store developer account, registered through storedeveloper.microsoft.com with Oleh's Microsoft account; Oleh passed the ID and selfie check. Partner Center shows it active: account type Individual, publisher name «Oleh Demishev». It is the fallback for Windows signing if SignPath refuses: the Store signs MSIX packages itself (EXE/MSI submissions must still be signed by us). Pro is the hosted relay only, so no closed code goes into the Windows build and the SignPath terms are not at risk from it.
+Checked: Partner Center → Account settings → Legal info.
+Left: no MSIX build yet (Tauri makes NSIS/MSI; a Store build would drop the self-updater, use an app execution alias instead of the Path entry, declare the startup task and `.claudepult` in the manifest); payout and tax profiles not filled.
 
 ## 2026-12-02 — SignPath application sent (branch `chore/signpath-applied`)
 
@@ -52,6 +58,11 @@ Done: `docs/specs/SPEC-computers-relay.md`, a draft — one AI Hub Bar sees and 
 Checked: read against `AIHubBar-mobile` `protocol/README.md` and `docs/SPEC-mobile.md` (roles per pairing on the relay, frame and queue limits, platforms in the schema) and the Mac's `AIHubBar/Mobile/` (the hub accepts only `ios` / `android` in `pair.request` today); docs only, no build needed.
 Left: nothing in `AIHubBar-mobile` written (another project) — the wire PR there comes first.
 Agreed: Oleh, the same day, «Да, все три» — the spec and its three decisions (decision 3 follows whatever the security pass's open question (1)/(2) decides).
+## 2026-12-02 — Windows 0.1.17: the version and its «Что нового» (branch `chore/desktop-0.1.17`)
+
+Done: `desktop/` set to 0.1.17 (Oleh, 2026-12-02: «Да, выпускай»); five «Что нового» lines for what a person can see since 0.1.16 — «Экономика AI», «Остановить все» and a task's cost, sessions on other computers over SSH, a background task sent to another computer and «Забрать ветку», the «Компьютеры» window — in the catalog with 12 translations. The phone's side (hub, relay, pushes) is in the build but not in the card: it stays hidden until the phone app is out.
+Checked: `python scripts/strings.py --check` and `cargo test --workspace` green on Windows 11.
+Left: the tag `desktop-v0.1.17`, the release workflow's draft and publishing it follow this merge; the translations of the five lines were written by the model and not read by a speaker.
 
 ## 2026-12-02 — The glass panel over a bright window (branch `chore/glass-dark-look`)
 
