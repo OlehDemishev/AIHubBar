@@ -15,6 +15,8 @@ enum PanelGlass {
     private static var hiddenLayers: [CALayer] = []
     private static weak var glassView: NSView?
     private static var lastLogged: String?
+    /// How much of the theme's ground the clear glass carries.
+    nonisolated static let groundTint: CGFloat = 0.4
 
     /// Whether the panel can use glass on this Mac now: macOS 26+ and «Уменьшить прозрачность» off.
     static func isAvailable(reduceTransparency: Bool) -> Bool {
@@ -49,6 +51,13 @@ enum PanelGlass {
             frame.addSubview(view, positioned: .below, relativeTo: hosting)
             glassView = view
             log("Glass panel: hid \(backdrops.count) system backdrop(s), clear glass with corner radius \(view.cornerRadius)")
+        }
+        // Clear glass passes a bright window through as it is: between the dark cards it glares. A little of the
+        // theme's own ground keeps it glass and takes the glare off; set at every pass, so it follows the theme.
+        if let view = glassView as? NSGlassEffectView {
+            hosting.effectiveAppearance.performAsCurrentDrawingAppearance {
+                view.tintColor = NSColor.windowBackgroundColor.withAlphaComponent(groundTint)
+            }
         }
         return true
     }
