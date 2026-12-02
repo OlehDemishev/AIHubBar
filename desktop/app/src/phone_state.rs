@@ -411,8 +411,8 @@ impl HubHandler for PhoneState {
             }
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
-            HubCommand::PushPrefs { .. } => reply(false, Some("not_allowed")),
-            HubCommand::Hello(_) | HubCommand::Sync { .. } | HubCommand::Unpair | HubCommand::NotForHub(_) => None,
+            // `push.prefs` is kept by the hub itself.
+            HubCommand::Hello(_) | HubCommand::Sync { .. } | HubCommand::Unpair | HubCommand::PushPrefs { .. } | HubCommand::NotForHub(_) => None,
         }
     }
 }
