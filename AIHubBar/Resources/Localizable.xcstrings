@@ -19262,82 +19262,6 @@
         }
       }
     },
-    "«Где выполнить» в «Быстром запросе»: задача уходит в фон на другой Mac или сервер — проект переносится туда сам, итог приходит уведомлением, ветку можно забрать сюда.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«التشغيل على» في الطلب السريع: تذهب المهمة إلى جهاز Mac أو خادم آخر في الخلفية — يُنقل المشروع إلى هناك تلقائيًا، وتصل النتيجة كإشعار، ويمكن جلب الفرع إلى هنا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Ausführen auf“ im Schnellauftrag: Eine Aufgabe läuft im Hintergrund auf einem anderen Mac oder Server — das Projekt kommt von selbst dorthin, das Ergebnis meldet eine Mitteilung, und der Branch lässt sich hierher holen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Run on” in Quick Prompt: a task goes to another Mac or server in the background — the project is brought there by itself, the result comes as a notification, and the branch can be fetched here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Ejecutar en» en Petición rápida: una tarea va en segundo plano a otro Mac o servidor — el proyecto se lleva allí solo, el resultado llega como notificación y la rama se puede traer aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Exécuter sur » dans Requête rapide : une tâche part en arrière-plan sur un autre Mac ou serveur — le projet y est apporté tout seul, le résultat arrive en notification, et la branche peut être récupérée ici."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Jalankan di” di Permintaan cepat: tugas berjalan di latar belakang di Mac atau server lain — proyek dibawa ke sana dengan sendirinya, hasilnya datang sebagai notifikasi, dan branch bisa diambil ke sini."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Esegui su» in Richiesta rapida: un’attività va in background su un altro Mac o server — il progetto ci arriva da solo, il risultato arriva come notifica e il branch si può recuperare qui."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クイックプロンプトの「実行先」：タスクを別の Mac やサーバーでバックグラウンド実行。プロジェクトは自動で運ばれ、結果は通知で届き、ブランチはこちらに取得できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "빠른 요청의 「실행 위치」: 작업이 다른 Mac이나 서버에서 백그라운드로 실행됩니다 — 프로젝트는 알아서 그쪽으로 옮겨지고, 결과는 알림으로 오며, 브랜치는 여기로 가져올 수 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Uruchom na” w Szybkim zapytaniu: zadanie idzie w tle na inny Mac lub serwer — projekt trafia tam sam, wynik przychodzi jako powiadomienie, a gałąź można pobrać tutaj."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Executar em” no Pedido rápido: uma tarefa vai em segundo plano para outro Mac ou servidor — o projeto é levado para lá sozinho, o resultado chega como notificação e o branch pode ser trazido para cá."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Де виконати» у «Швидкому запиті»: задача йде у фон на інший Mac або сервер — проєкт переноситься туди сам, підсумок приходить сповіщенням, гілку можна забрати сюди."
-          }
-        }
-      }
-    },
     "«Готово» добавит профиль и сделает его текущим. Дальше всё правится в Настройках → «Профили».": {
       "localizations": {
         "ar": {
@@ -20322,158 +20246,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Setelah reset» — tugas menunggu lalu mulai sendiri."
-          }
-        }
-      }
-    },
-    "«Привязать телефон…» в окне «Компьютеры»: приложение AI Hub Bar для iPhone, iPad и Android (выходит отдельно) видит сессии, задачи и лимиты этого Mac и отвечает на запросы разрешений.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«إقران هاتف…» في نافذة «أجهزة الكمبيوتر»: تطبيق AI Hub Bar لأجهزة iPhone وiPad وAndroid (يصدر بشكل منفصل) يرى جلسات جهاز Mac هذا ومهامه وحدوده ويجيب عن طلبات الأذونات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Telefon koppeln …“ im Fenster „Computer“: Die App AI Hub Bar für iPhone, iPad und Android (erscheint separat) sieht die Sitzungen, Aufgaben und Limits dieses Mac und beantwortet Berechtigungsanfragen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Pair a Phone…” in the “Computers” window: the AI Hub Bar app for iPhone, iPad and Android (coming separately) sees this Mac’s sessions, tasks and limits and answers permission requests."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Vincular un teléfono…» en la ventana «Ordenadores»: la app AI Hub Bar para iPhone, iPad y Android (sale por separado) ve las sesiones, tareas y límites de este Mac y responde a las solicitudes de permiso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Associer un téléphone… » dans la fenêtre « Ordinateurs » : l’app AI Hub Bar pour iPhone, iPad et Android (publiée à part) voit les sessions, tâches et limites de ce Mac et répond aux demandes d’autorisation."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Pasangkan Ponsel…” di jendela “Komputer”: aplikasi AI Hub Bar untuk iPhone, iPad, dan Android (dirilis terpisah) melihat sesi, tugas, dan batas Mac ini serta menjawab permintaan izin."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Abbina un telefono…» nella finestra «Computer»: l’app AI Hub Bar per iPhone, iPad e Android (esce a parte) vede sessioni, attività e limiti di questo Mac e risponde alle richieste di permesso."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「コンピュータ」ウインドウの「電話をペアリング…」：iPhone、iPad、Android 用の AI Hub Bar アプリ（別途公開）が、この Mac のセッション、タスク、上限を表示し、許可のリクエストに答えます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘컴퓨터’ 창의 ‘휴대폰 연결…’: iPhone, iPad, Android용 AI Hub Bar 앱(별도 출시)이 이 Mac의 세션, 작업, 한도를 보고 권한 요청에 답합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Sparuj telefon…” w oknie „Komputery”: aplikacja AI Hub Bar na iPhone’a, iPada i Androida (ukaże się osobno) widzi sesje, zadania i limity tego Maca i odpowiada na prośby o uprawnienia."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Vincular um celular…” na janela “Computadores”: o app AI Hub Bar para iPhone, iPad e Android (lançado à parte) vê as sessões, tarefas e limites deste Mac e responde aos pedidos de permissão."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Під’єднати телефон…» у вікні «Комп’ютери»: застосунок AI Hub Bar для iPhone, iPad і Android (виходить окремо) бачить сесії, завдання й ліміти цього Mac і відповідає на запити дозволів."
-          }
-        }
-      }
-    },
-    "«Пульт» — AI Hub Bar в своём окне: сессии и задачи, компьютеры, лимиты, экономика и скиллы. Кнопка «Пульт» — рядом с поиском панели.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«لوحة التحكم» — AI Hub Bar في نافذته الخاصة: الجلسات والمهام وأجهزة الكمبيوتر والحدود والاقتصاد والمهارات. زر «لوحة التحكم» بجانب بحث اللوحة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Konsole“ — AI Hub Bar in einem eigenen Fenster: Sitzungen und Aufgaben, Computer, Limits, Kosten und Skills. Die Taste „Konsole“ steht neben der Suche im Panel."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Console” — AI Hub Bar in a window of its own: sessions and tasks, computers, limits, economics and skills. The “Console” button is next to the panel’s search."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Consola» — AI Hub Bar en su propia ventana: sesiones y tareas, ordenadores, límites, economía y skills. El botón «Consola» está junto a la búsqueda del panel."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Console » — AI Hub Bar dans sa propre fenêtre : sessions et tâches, ordinateurs, limites, économie et skills. Le bouton « Console » est à côté de la recherche du panneau."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Konsol” — AI Hub Bar di jendelanya sendiri: sesi dan tugas, komputer, batas, ekonomi, dan skill. Tombol “Konsol” ada di sebelah pencarian panel."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Console» — AI Hub Bar in una finestra tutta sua: sessioni e attività, computer, limiti, economia e skill. Il pulsante «Console» è accanto alla ricerca del pannello."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「コンソール」— AI Hub Bar 専用のウインドウ：セッションとタスク、コンピュータ、上限、コスト、スキル。「コンソール」ボタンはパネルの検索の隣にあります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘콘솔’ — AI Hub Bar 전용 창: 세션과 작업, 컴퓨터, 한도, 비용, 스킬. ‘콘솔’ 버튼은 패널 검색 옆에 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Konsola” — AI Hub Bar we własnym oknie: sesje i zadania, komputery, limity, ekonomia i skille. Przycisk „Konsola” jest obok wyszukiwania w panelu."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Console” — o AI Hub Bar em uma janela própria: sessões e tarefas, computadores, limites, economia e skills. O botão “Console” fica ao lado da busca do painel."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Пульт» — AI Hub Bar у власному вікні: сесії й завдання, комп’ютери, ліміти, економіка й скіли. Кнопка «Пульт» — поруч із пошуком панелі."
           }
         }
       }
@@ -113000,78 +112772,306 @@
         }
       }
     },
-    "Новый вид — графит и стекло: панель, настройки и все окна. Размер текста и строк — Настройки → «Внешний вид» → «Масштаб интерфейса».": {
+    "«Журнал» в «Пульте»: всё, что сделано через AI Hub Bar, одной лентой — сессии, задачи, запросы разрешений и кто на них ответил. Рядом с выбранной записью её цепочка: с чего началось и чем закончилось.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مظهر جديد — الجرافيت والزجاج: اللوحة والإعدادات وكل النوافذ. حجم النص والصفوف — الإعدادات ← «المظهر» ← «حجم الواجهة»."
+            "value": "«السجل» في لوحة التحكم: كل ما تم عبر AI Hub Bar في قائمة واحدة — الجلسات والمهام وطلبات الإذن ومن أجاب عنها. بجانب السجل المحدد تسلسله: كيف بدأ وكيف انتهى."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuer Look — Graphit und Glas: das Panel, die Einstellungen und alle Fenster. Größe von Text und Zeilen — Einstellungen → „Darstellung“ → „Skalierung der Oberfläche“."
+            "value": "„Protokoll“ in der Konsole: alles, was über AI Hub Bar getan wurde, in einer Liste – Sitzungen, Aufgaben, Berechtigungsanfragen und wer sie beantwortet hat. Neben dem gewählten Eintrag steht sein Verlauf: womit es begann und wie es endete."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A new look — graphite and glass: the panel, Settings and every window. The size of text and rows — Settings → “Appearance” → “Interface Scale”."
+            "value": "“Log” in the Console: everything done through AI Hub Bar in one feed — sessions, tasks, permission requests and who answered them. Beside the chosen record is its thread: how it began and how it ended."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un aspecto nuevo — grafito y cristal: el panel, los ajustes y todas las ventanas. El tamaño del texto y las filas — Ajustes → «Apariencia» → «Escala de la interfaz»."
+            "value": "«Registro» en la Consola: todo lo hecho a través de AI Hub Bar en una sola lista: sesiones, tareas, solicitudes de permiso y quién las respondió. Junto a la entrada elegida, su hilo: cómo empezó y cómo terminó."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un nouveau look — graphite et verre : le panneau, les réglages et toutes les fenêtres. La taille du texte et des lignes — Réglages → « Apparence » → « Échelle de l’interface »."
+            "value": "« Journal » dans la Console : tout ce qui a été fait via AI Hub Bar dans un seul fil — sessions, tâches, demandes d’autorisation et qui y a répondu. À côté de l’entrée choisie, son fil : comment cela a commencé et comment cela s’est terminé."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tampilan baru — grafit dan kaca: panel, pengaturan, dan semua jendela. Ukuran teks dan baris — Pengaturan → “Tampilan” → “Skala antarmuka”."
+            "value": "“Log” di Konsol: semua yang dilakukan lewat AI Hub Bar dalam satu daftar — sesi, tugas, permintaan izin, dan siapa yang menjawabnya. Di samping catatan yang dipilih ada alurnya: bagaimana dimulai dan bagaimana berakhir."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un nuovo aspetto — grafite e vetro: il pannello, le impostazioni e tutte le finestre. La dimensione di testo e righe — Impostazioni → «Aspetto» → «Scala dell’interfaccia»."
+            "value": "«Registro» nella Console: tutto ciò che è stato fatto tramite AI Hub Bar in un unico elenco: sessioni, attività, richieste di autorizzazione e chi ha risposto. Accanto alla voce scelta, il suo filo: com’è iniziato e com’è finito."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新しい見た目 — グラファイトとガラス：パネル、設定、すべてのウインドウ。文字と行の大きさは 設定 →「外観」→「インターフェイスの拡大率」。"
+            "value": "コンソールの「ログ」：AI Hub Bar を通じて行われたすべてを 1 つの一覧に — セッション、タスク、許可の要求とその回答者。選んだ記録の横に、その経緯（始まりと結果）が表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새로운 모습 — 그래파이트와 유리: 패널, 설정, 모든 창. 글자와 행의 크기는 설정 → ‘모양’ → ‘인터페이스 크기’."
+            "value": "콘솔의 “로그”: AI Hub Bar를 통해 한 모든 일을 하나의 목록으로 — 세션, 작업, 권한 요청과 누가 답했는지. 선택한 기록 옆에 그 흐름(어떻게 시작되고 어떻게 끝났는지)이 표시됩니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nowy wygląd — grafit i szkło: panel, ustawienia i wszystkie okna. Rozmiar tekstu i wierszy — Ustawienia → „Wygląd” → „Skala interfejsu”."
+            "value": "„Dziennik” w Konsoli: wszystko, co zrobiono przez AI Hub Bar, na jednej liście — sesje, zadania, prośby o uprawnienia i kto na nie odpowiedział. Obok wybranego wpisu jego wątek: od czego się zaczęło i jak się skończyło."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um visual novo — grafite e vidro: o painel, os ajustes e todas as janelas. O tamanho do texto e das linhas — Ajustes → “Aparência” → “Escala da interface”."
+            "value": "“Registro” no Console: tudo o que foi feito pelo AI Hub Bar em uma só lista — sessões, tarefas, pedidos de permissão e quem respondeu. Ao lado do item escolhido, o fio dele: como começou e como terminou."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новий вигляд — графіт і скло: панель, налаштування й усі вікна. Розмір тексту й рядків — Налаштування → «Вигляд» → «Масштаб інтерфейсу»."
+            "value": "«Журнал» у «Пульті»: усе, що зроблено через AI Hub Bar, однією стрічкою — сесії, задачі, запити дозволів і хто на них відповів. Поруч із вибраним записом його ланцюжок: з чого почалося і чим закінчилося."
+          }
+        }
+      }
+    },
+    "«Связать через интернет…» в «Компьютерах»: сессии и запросы другого компьютера видны здесь без SSH и общей сети.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«الربط عبر الإنترنت…» في أجهزة الكمبيوتر: تظهر هنا جلسات وطلبات كمبيوتر آخر بدون SSH وبدون شبكة مشتركة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Über das Internet verbinden …“ in „Computer“: Sitzungen und Anfragen eines anderen Computers erscheinen hier ohne SSH und ohne gemeinsames Netzwerk."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Link over the Internet…” in Computers: another computer’s sessions and requests show here with no SSH and no shared network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Enlazar por internet…» en Ordenadores: las sesiones y solicitudes de otro ordenador se ven aquí sin SSH ni red compartida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Relier par Internet… » dans Ordinateurs : les sessions et les demandes d’un autre ordinateur s’affichent ici sans SSH ni réseau commun."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tautkan lewat Internet…” di Komputer: sesi dan permintaan komputer lain tampil di sini tanpa SSH dan tanpa jaringan bersama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Collega via Internet…» in Computer: le sessioni e le richieste di un altro computer si vedono qui senza SSH né rete condivisa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「コンピュータ」の「インターネット経由でリンク…」：別のコンピュータのセッションと要求が、SSH も共有ネットワークもなしでここに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터의 “인터넷으로 연결…”: 다른 컴퓨터의 세션과 요청이 SSH나 공유 네트워크 없이 여기에 표시됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Połącz przez internet…” w Komputerach: sesje i prośby innego komputera widać tutaj bez SSH i wspólnej sieci."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Conectar pela internet…” em Computadores: as sessões e os pedidos de outro computador aparecem aqui sem SSH e sem rede compartilhada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Зв’язати через інтернет…» у «Комп’ютерах»: сесії та запити іншого комп’ютера видно тут без SSH і спільної мережі."
+          }
+        }
+      }
+    },
+    "Безопасность: отпечаток ключа нового компьютера показывается до входа, а задачу от агента для другого компьютера вы видите до её запуска.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأمان: تظهر بصمة مفتاح الكمبيوتر الجديد قبل تسجيل الدخول، وترى مهمة الوكيل الموجهة إلى كمبيوتر آخر قبل أن تبدأ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherheit: Der Schlüssel-Fingerabdruck eines neuen Computers wird vor der Anmeldung angezeigt, und die Aufgabe eines Agenten für einen anderen Computer sehen Sie, bevor sie startet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security: a new computer’s key fingerprint is shown before the login, and you see an agent’s task for another computer before it starts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguridad: la huella de la clave de un ordenador nuevo se muestra antes de iniciar sesión, y la tarea de un agente para otro ordenador la ve antes de que empiece."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sécurité : l’empreinte de la clé d’un nouvel ordinateur s’affiche avant la connexion, et vous voyez la tâche d’un agent pour un autre ordinateur avant son lancement."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keamanan: sidik jari kunci komputer baru ditampilkan sebelum masuk, dan tugas dari agen untuk komputer lain Anda lihat sebelum dimulai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicurezza: l’impronta della chiave di un nuovo computer viene mostrata prima dell’accesso, e l’attività di un agente per un altro computer la vedi prima che parta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュリティ：新しいコンピュータの鍵のフィンガープリントがログイン前に表示され、エージェントが別のコンピュータに送るタスクは開始前に確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안: 새 컴퓨터의 키 지문이 로그인 전에 표시되고, 에이전트가 다른 컴퓨터로 보내는 작업은 시작 전에 볼 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpieczeństwo: odcisk klucza nowego komputera jest pokazywany przed logowaniem, a zadanie od agenta dla innego komputera widzisz przed jego uruchomieniem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segurança: a impressão digital da chave de um computador novo aparece antes do login, e você vê a tarefa de um agente para outro computador antes de ela começar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безпека: відбиток ключа нового комп’ютера показується до входу, а задачу від агента для іншого комп’ютера ви бачите до її запуску."
+          }
+        }
+      }
+    },
+    "Служебные имена приложения теперь «AI Hub Bar»: настройки, профили и ключи перенесены сами. macOS может ещё раз спросить разрешения, выданные раньше.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسماء الداخلية للتطبيق أصبحت «AI Hub Bar»: نُقلت الإعدادات والملفات الشخصية والمفاتيح تلقائيًا. قد يطلب macOS مرة أخرى أذونات منحتها من قبل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die internen Namen der App lauten jetzt „AI Hub Bar“: Einstellungen, Profile und Schlüssel wurden automatisch übernommen. macOS fragt möglicherweise noch einmal nach Berechtigungen, die Sie bereits erteilt haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app’s internal names are now “AI Hub Bar”: settings, profiles and keys were carried over by themselves. macOS may ask once more for permissions you gave before."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los nombres internos de la app ahora son «AI Hub Bar»: los ajustes, perfiles y claves se han trasladado solos. macOS puede volver a pedir permisos que ya había concedido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les noms internes de l’app sont désormais « AI Hub Bar » : réglages, profils et clés ont été repris automatiquement. macOS peut redemander des autorisations déjà accordées."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama internal aplikasi kini “AI Hub Bar”: pengaturan, profil, dan kunci dipindahkan secara otomatis. macOS mungkin meminta lagi izin yang pernah Anda berikan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I nomi interni dell’app ora sono «AI Hub Bar»: impostazioni, profili e chiavi sono stati trasferiti automaticamente. macOS potrebbe chiedere di nuovo autorizzazioni già concesse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの内部名が「AI Hub Bar」になりました：設定、プロファイル、キーは自動的に引き継がれています。以前に許可した権限を macOS がもう一度確認することがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱의 내부 이름이 이제 “AI Hub Bar”입니다: 설정, 프로필, 키는 자동으로 옮겨졌습니다. 이전에 허용한 권한을 macOS가 다시 물을 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wewnętrzne nazwy aplikacji to teraz „AI Hub Bar”: ustawienia, profile i klucze zostały przeniesione automatycznie. macOS może ponownie poprosić o uprawnienia nadane wcześniej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os nomes internos do app agora são “AI Hub Bar”: ajustes, perfis e chaves foram transferidos automaticamente. O macOS pode pedir de novo permissões que você já concedeu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Службові імена застосунку тепер «AI Hub Bar»: налаштування, профілі та ключі перенесено автоматично. macOS може ще раз запитати дозволи, надані раніше."
           }
         }
       }
@@ -174808,82 +174808,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скіли: %lld"
-          }
-        }
-      }
-    },
-    "Скиллы: «Создать скилл» своими словами, «Похожие скиллы» и сколько каждый скилл добавляет к каждой сессии («Порядок»).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المهارات: «إنشاء مهارة» بكلماتك، و«مهارات متشابهة»، وكم تضيف كل مهارة إلى كل جلسة («الترتيب»)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills: „Skill erstellen“ in eigenen Worten, „Ähnliche Skills“ und was jeder Skill jeder Sitzung hinzufügt („Reihenfolge“)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills: “Create a skill” in your own words, “Similar skills”, and what each skill adds to every session (“Order”)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills: «Crear una skill» con tus palabras, «Skills parecidas» y cuánto añade cada skill a cada sesión («Orden»)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills : « Créer un skill » avec vos mots, « Skills similaires » et ce que chaque skill ajoute à chaque session (« Ordre »)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill: “Buat skill” dengan kata-kata Anda sendiri, “Skill serupa”, dan berapa yang ditambahkan tiap skill ke setiap sesi (“Urutan”)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skill: «Crea una skill» con parole tue, «Skill simili» e quanto ogni skill aggiunge a ogni sessione («Ordine»)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキル：「スキルを作成」を自分の言葉で、「似ているスキル」、各スキルが毎セッションに加える量（「順序」）。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스킬: 직접 쓴 말로 「스킬 만들기」, 「비슷한 스킬」, 각 스킬이 매 세션에 더하는 양(「순서」)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skille: „Utwórz skill” własnymi słowami, „Podobne skille” i ile każdy skill dodaje do każdej sesji („Kolejność”)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skills: “Criar uma skill” com suas palavras, “Skills parecidas” e quanto cada skill acrescenta a cada sessão (“Ordem”)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скіли: «Створити скіл» своїми словами, «Схожі скіли» і скільки кожен скіл додає до кожної сесії («Порядок»)."
           }
         }
       }

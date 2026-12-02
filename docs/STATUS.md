@@ -25,7 +25,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- «Журнал» (#860, #863), to look at live: a session's start and end, a profile switch under «Прочее»; after a background task and an answered permission their records and thread in the main window, ⌘6
+- «Журнал» (#860, #863): passed live on a copy 2026-12-02 (session, permission, background task); left for you — the window itself on screen, ⌘6, after 0.17 is installed
 - security decisions of 2026-12-02 merged (#846, #849, #853), to look at live: the Terminal login after «Отпечаток совпадает» in the wizard; a key made before getting its passphrase at the first launch (this Mac has no app key); the notice «Задача от агента» with its 15 seconds to cancel; the phone app opening by PIN or Face ID is for the mobile session (AIHubBar-mobile)
 - security pass 2 (#841): a `*.claudepult` file no longer brings the path to Claude or a foreign report folder — after moving settings to a new Mac the path is picked there (found by itself as a rule)
 - the laptop's disk C: is full (2.8 GB free on 2026-12-01; a build of `desktop/` needs several GB): what to clear is yours to pick — Downloads, old installers, `npm` / Cargo caches
@@ -41,6 +41,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-02 — the live pass before 0.17 and the release's notes (branch `fix/live-pass-0-17`)
+
+Done: a live pass on a copy of the app with a copy of Oleh's data (own bundle id, own home) found three things, all from the rename (#858), all fixed here. (1) The unit tests' host rewrote the real `~/.claude/settings.json` to the new hook and folder (11:11 today): the installed 0.16 has shown no sessions since, and 0.17 would have found both folders and left Oleh's profiles in the old one. `HookController.refresh` only reads under tests now. (2) `LegacyNames.carryOver` joins an old folder into a new one that already exists (what the new one lacks is moved, the rest stays in `ClaudePult.old`, the link takes the old path) instead of leaving both alone. (3) A key read from the old Keychain service was moved, so any build of main beside an installed 0.16 took its keys away (the copy took the two Telegram keys and the OpenRouter key; put back by hand, the three equal under both services); it is copied now, the old item stays, and the copy is not a journal record. The hooks' rename is recorded as AI Hub Bar's doing, not the person's. For the release: `docs/release-notes/0.17.0.md`, `WhatsNew` and `DemoData` at 0.17, four lines in 12 languages.
+Checked: `scripts/check.sh` green. Live in the copy: the first launch with both folders (72 items joined, links left, hooks renamed in the copy's own settings.json); through the real hook script a session's start, a permission request, «Разрешить» pressed in the panel (the hook got `allow`), the session's end; a background task with a stand-in agent — every one of them a record in `journal.jsonl`, and the journal view drawn from that file (feed, thread «итог»).
+Left: the journal window itself was not opened on screen (Oleh was in a game; the view was drawn from the real file in a test window). Session records are written again at every launch for sessions still on disk (the view shows each once; the file grows). A session started without a prompt has no title in its record. On Oleh's Mac the installed 0.16 reads the old folder: the hooks were put back to it by hand after this pass.
 
 ## 2026-12-02 — «Журнал» writes in any case (branch `feat/journal-everything`)
 

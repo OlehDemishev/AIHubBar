@@ -82,14 +82,41 @@ struct LegacyNamesTests {
         #expect(LegacyNames.carryOver(home: box.home, defaults: box.defaults, bundleID: box.newID).isEmpty, "nothing twice")
     }
 
-    @Test func twoRealFoldersAreLeftAlone() throws {
+    /// A newer build wrote into the new folder before the first launch (a test run did on 2026-12-02: the hook and
+    /// three sessions): the person's profiles must not stay behind in the old one.
+    @Test func anOldFolderIsJoinedIntoANewOneThatExists() throws {
         let box = try Sandbox()
         defer { box.clean() }
-        _ = try box.folder("Library/Application Support/ClaudePult")
-        _ = try box.folder("Library/Application Support/AI Hub Bar")
+        let manager = FileManager.default
+        let old = try box.folder("Library/Application Support/ClaudePult")
+        let new = try box.folder("Library/Application Support/AI Hub Bar")
+        try Data("profile".utf8).write(to: try box.folder("Library/Application Support/ClaudePult/modes").appending(path: "work.json"))
+        try Data("old".utf8).write(to: try box.folder("Library/Application Support/ClaudePult/sessions").appending(path: "a.json"))
+        try Data("old".utf8).write(to: try box.folder("Library/Application Support/ClaudePult/sessions").appending(path: "both.json"))
+        try Data("new".utf8).write(to: try box.folder("Library/Application Support/AI Hub Bar/sessions").appending(path: "b.json"))
+        try Data("new".utf8).write(to: try box.folder("Library/Application Support/AI Hub Bar/sessions").appending(path: "both.json"))
+
+        let done = LegacyNames.carryOver(home: box.home, defaults: box.defaults, bundleID: box.newID)
+        #expect(done.contains { $0.hasPrefix("2 items of ClaudePult joined") })
+        #expect(manager.fileExists(atPath: new.appending(path: "modes/work.json").path))
+        #expect(manager.fileExists(atPath: new.appending(path: "sessions/a.json").path))
+        #expect(manager.fileExists(atPath: new.appending(path: "sessions/b.json").path))
+        #expect(try String(contentsOf: new.appending(path: "sessions/both.json"), encoding: .utf8) == "new", "the new folder's own file stays")
+        #expect(try manager.destinationOfSymbolicLink(atPath: old.path) == new.path)
+        let aside = box.home.appending(path: "Library/Application Support/ClaudePult.old/sessions/both.json")
+        #expect(try String(contentsOf: aside, encoding: .utf8) == "old", "nothing of the old folder is deleted")
+
+        #expect(LegacyNames.carryOver(home: box.home, defaults: box.defaults, bundleID: box.newID).isEmpty, "nothing twice")
+    }
+
+    @Test func anEmptyOldFolderBesideANewOneBecomesTheLink() throws {
+        let box = try Sandbox()
+        defer { box.clean() }
+        let old = try box.folder("Library/Application Support/ClaudePult")
+        let new = try box.folder("Library/Application Support/AI Hub Bar")
         LegacyNames.carryOver(home: box.home, defaults: box.defaults, bundleID: box.newID)
-        let old = box.home.appending(path: "Library/Application Support/ClaudePult").path
-        #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: old)) == nil)
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: old.path) == new.path)
+        #expect(!FileManager.default.fileExists(atPath: old.path + ".old"))
     }
 
     @Test func theOldNotesFolderIsKeptWhereItIs() throws {
