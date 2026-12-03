@@ -136,10 +136,24 @@ struct MainWindow: View {
                             HStack {
                                 Text(verbatim: link.name).scaledFont(.body).lineLimit(1)
                                 Spacer()
-                                Text("через интернет").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                                let waiting = sessions.approvals.values.filter { $0.machineID == Mobile.linkMachineID(link.computer) }.count
+                                if waiting > 0 {
+                                    Text(verbatim: "\(waiting)")
+                                        .scaledFont(.caption, weight: .semibold)
+                                        .foregroundStyle(Design.State.waiting.chipText.color)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 1)
+                                        .background(Capsule().fill(Design.State.waiting.chip.color))
+                                        .accessibilityLabel(String(localized: "ждут вас: \(waiting)"))
+                                } else {
+                                    Text("через интернет").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                                }
                             }
                         } icon: {
-                            Image(systemName: "network").scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
+                            Circle()
+                                .fill(Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1))
+                                .opacity(link.online ? 1 : 0.45)
+                                .frame(width: 8 * scale, height: 8 * scale)
                         }
                         .tag("link:\(link.id)")
                     }

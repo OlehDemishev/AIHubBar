@@ -62,7 +62,8 @@ final class RunStore {
     func launch(
         title: String, prompt: String, project: String, projectPath: String, folder: String, worktreeBranch: String?,
         profile: PermissionProfile, resultFile: String?, claudePath: String, taskTitle: String? = nil,
-        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false
+        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false,
+        resume: (session: String, fork: Bool)? = nil
     ) throws -> BackgroundRun {
         let id = UUID().uuidString.lowercased()
         var run = BackgroundRun(
@@ -71,6 +72,7 @@ final class RunStore {
             timeLimitMinutes: settings.backgroundTimeLimitMinutes, pid: nil, state: .running, notified: quiet,
             resultFile: resultFile, agent: codexPath == nil ? nil : CodexExec.agent, prompt: prompt, reviewOf: reviewOf, pair: pair
         )
+        run.continues = resume?.session
 
         try FileManager.default.createDirectory(at: BackgroundRun.runsDirectory, withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: run.logURL.path, contents: nil)
@@ -78,12 +80,19 @@ final class RunStore {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: codexPath ?? claudePath)
-        process.arguments = codexPath == nil
-            ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
-            : CodexExec.arguments(
-                prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
-                gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
-            )
+        if let resume {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.resuming(BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile),
+                                                 session: resume.session, fork: resume.fork)
+                : CodexExec.resumeArguments(session: resume.session, prompt: prompt, gitDirectory: CodexExec.gitDirectory(folder: folder))
+        } else {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
+                : CodexExec.arguments(
+                    prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
+                    gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
+                )
+        }
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         process.environment = ProcessRunner.environment()
         process.standardInput = FileHandle.nullDevice

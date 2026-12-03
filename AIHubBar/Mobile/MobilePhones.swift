@@ -57,6 +57,10 @@ final class MobilePhones {
     @ObservationIgnored var onKnockRequest: (() -> Void)?
     /// The app's data for the phones; set by the app once its stores exist.
     @ObservationIgnored var appState: MobileAppState?
+    /// A phone or another computer is connected right now (read every second while the hub listens).
+    private(set) var connected = false
+    /// Told when `connected` changes: «Не спать» looks again at once.
+    @ObservationIgnored var onConnectedChange: (() -> Void)?
 
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
@@ -204,6 +208,12 @@ final class MobilePhones {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 guard let self, self.server != nil else { continue }
+                let connected = await hub.hasConnections
+                if connected != self.connected {
+                    self.connected = connected
+                    AppLog.info("Mobile: " + (connected ? "a phone or computer connected" : "nothing connected"))
+                    self.onConnectedChange?()
+                }
                 // A phone away from the Mac hears of a request, a waiting session, a finished task through a push.
                 for push in self.appState?.pushEvents() ?? [] {
                     await hub.push(push)
@@ -220,6 +230,10 @@ final class MobilePhones {
         server = nil
         ticker?.cancel()
         ticker = nil
+        if connected {
+            connected = false
+            onConnectedChange?()
+        }
         AppLog.info("Mobile: stopped listening")
     }
 

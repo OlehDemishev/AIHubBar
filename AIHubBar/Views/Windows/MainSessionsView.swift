@@ -69,6 +69,7 @@ enum SessionPick: Hashable {
     case session(String)
     case run(String)
     case remoteRun(machine: String, id: String)
+    case linkedRun(pairing: String, id: String)
 }
 
 /// «Сессии и задачи» in variant D (chosen 2026-11-30): a search bar, the list in three parts — waiting for you,
@@ -78,12 +79,15 @@ struct MainSessionsView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(RunStore.self) private var runs
     @Environment(RemoteMachines.self) private var remote
+    @Environment(MobileLinks.self) private var links
     @Environment(AppSettings.self) private var settings
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(ProjectStore.self) private var store
     @Environment(\.openWindow) private var openWindow
     @State private var search = ""
     @State private var picked: SessionPick?
+    /// A linked computer's task whose log is open, with the link it came through.
+    @State private var linkedLog: LinkedLog?
     @FocusState private var searchFocused: Bool
     @FocusState private var listFocused: Bool
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
@@ -106,6 +110,8 @@ struct MainSessionsView: View {
             case session(SessionStore.Item)
             case run(BackgroundRun)
             case remoteRun(RemoteSnapshot.Run, machineID: String)
+            /// A task of a computer seen through the relay, from its last state.
+            case linkedRun(Mobile.LinkedRun, link: MobileLinks.Link)
         }
 
         let pick: SessionPick
@@ -113,6 +119,12 @@ struct MainSessionsView: View {
         let computer: String
         let colorIndex: Int
         var id: SessionPick { pick }
+    }
+
+    struct LinkedLog: Identifiable {
+        let run: Mobile.LinkedRun
+        let link: MobileLinks.Link
+        var id: String { run.id }
     }
 
     struct Parts {
@@ -132,7 +144,10 @@ struct MainSessionsView: View {
         let asking = Set(requests.map(\.sessionID))
 
         let runIDs = Set(runs.runs.map(\.id))
-        let remoteRunIDs = Set(remote.runs.values.flatMap { $0 }.map(\.id))
+        // Linked computers added over SSH as well bring their tasks from there.
+        let linked = links.links.filter { !$0.viaSSH }.compactMap { link in links.computer(link.id).map { (link, $0) } }
+        let linkedRuns = linked.flatMap { link, computer in computer.projects.flatMap(\.runs).map { (link, $0) } }
+        let remoteRunIDs = Set(remote.runs.values.flatMap { $0 }.map(\.id) + linkedRuns.map(\.1.id))
         for item in sessions.items where !runIDs.contains(item.id) && !remoteRunIDs.contains(item.id) && !asking.contains(item.id) {
             guard matches(item.session.displayProject, item.session.task, item.session.worktreeName) else { continue }
             let machine = item.session.machine?.id
@@ -157,6 +172,12 @@ struct MainSessionsView: View {
                 if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
             }
         }
+        for (link, run) in linkedRuns where run.state == .running || run.latest > dayAgo {
+            guard matches(run.project, run.title, run.task) else { continue }
+            let row = Row(pick: .linkedRun(pairing: link.id, id: run.id), kind: .linkedRun(run, link: link),
+                          computer: link.name, colorIndex: colorIndex(Mobile.linkMachineID(link.computer)))
+            if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
+        }
         parts.working.sort { Self.updated($0) > Self.updated($1) }
         parts.done.sort { Self.updated($0) > Self.updated($1) }
         return parts
@@ -168,6 +189,7 @@ struct MainSessionsView: View {
         case .session(let item): item.session.updatedAt
         case .run(let run): run.finishedAt ?? run.startedAt
         case .remoteRun(let run, _): run.finished ?? run.started ?? .distantPast
+        case .linkedRun(let run, _): run.latest
         }
     }
 
@@ -200,6 +222,7 @@ struct MainSessionsView: View {
                 Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
             }
             .sectionBackground()
+            .sheet(item: $linkedLog) { log in LinkedRunLogView(run: log.run, pairing: log.link.id, computer: log.link.name) }
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(30))
@@ -273,6 +296,9 @@ struct MainSessionsView: View {
         case .session(let item): return String(localized: "Выбрано: \(item.session.displayProject)")
         case .run(let run): return String(localized: "Выбрано: фоновая задача \(run.project)")
         case .remoteRun(let run, _): return String(localized: "Выбрано: фоновая задача \(run.project)")
+        case .linkedRun(let run, let link):
+            return link.online ? String(localized: "Выбрано: фоновая задача \(run.project)")
+                : String(localized: "Выбрано: \(run.project) на \(link.name) · действия вернутся, когда он ответит")
         }
     }
 
@@ -326,6 +352,22 @@ struct MainSessionsView: View {
                 NSApp.activate()
                 openWindow(.remoteRunLog)
             })
+            return list
+        case .linkedRun(let run, let link):
+            // Away: what it showed last, without actions — they go through it.
+            guard link.online else { return [] }
+            var list: [BarAction] = []
+            if run.state == .running {
+                list.append(BarAction(id: "stop", title: String(localized: "Остановить"), keys: ["⌘", "."],
+                                      shortcut: KeyboardShortcut(".", modifiers: .command), isDestructive: true) { links.stop(run: run.id, on: link.id) })
+            } else if run.branch != nil, run.state == .succeeded, links.fetches[run.id] != .fetching,
+                      !RemoteFetchText.isDone(links.fetches[run.id]) {
+                list.append(BarAction(id: "fetch", title: String(localized: "Забрать ветку"), keys: ["⌘", "B"], shortcut: KeyboardShortcut("b", modifiers: .command)) {
+                    links.fetchBranch(run, on: link.id)
+                })
+            }
+            list.append(BarAction(id: "log", title: String(localized: "Журнал"), keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command),
+                                  isMain: true) { linkedLog = LinkedLog(run: run, link: link) })
             return list
         }
     }
@@ -429,6 +471,9 @@ private struct PultSessionRow: View {
             case .remoteRun(let run, _):
                 runCells(project: run.project, task: run.task ?? "", state: MainState.of(run), paused: false,
                          date: run.finished ?? run.started ?? now)
+            case .linkedRun(let run, _):
+                runCells(project: run.project, task: run.title ?? run.task, state: LinkedComputerView.state(run),
+                         paused: run.pausedByLimit, date: run.latest)
             }
         }
     }
@@ -461,6 +506,7 @@ private struct SessionInspector: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(SessionChangesStore.self) private var changesStore
     @Environment(RemoteMachines.self) private var remote
+    @Environment(MobileLinks.self) private var links
 
     var body: some View {
         ScrollView {
@@ -475,6 +521,10 @@ private struct SessionInspector: View {
                     case .remoteRun(let run, _):
                         let failure: String? = if case .failed(let text)? = remote.fetched[run.id] { text } else { nil }
                         runDetail(project: run.project, task: run.task ?? "", summary: run.summary, state: MainState.of(run),
+                                  started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
+                    case .linkedRun(let run, _):
+                        let failure: String? = if case .failed(let text)? = links.fetches[run.id] { text } else { nil }
+                        runDetail(project: run.project, task: run.task, summary: run.summary, state: LinkedComputerView.state(run),
                                   started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
                     }
                 } else {
