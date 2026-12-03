@@ -324,10 +324,10 @@ struct MainSessionsView: View {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
                 }, at: 0)
             }
-            if let url = SessionTranscript.file(of: item.session) {
+            if let target = ConversationTarget.of(item.session, links: links) {
                 list.insert(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
                                       shortcut: KeyboardShortcut("l", modifiers: .command)) {
-                    conversation = ConversationTarget(session: item.session, url: url)
+                    conversation = target
                 }, at: list.count - 1)
             }
             return list
@@ -621,8 +621,8 @@ private struct SessionInspector: View {
                 mono(action)
             }
         }
-        if let url = SessionTranscript.file(of: item.session) {
-            ConversationPreview(url: url) { openConversation(ConversationTarget(session: item.session, url: url)) }
+        if let target = ConversationTarget.of(item.session, links: links) {
+            ConversationPreview(target: target) { openConversation(target) }
                 .id(item.id)
         }
         plan(item)
@@ -746,10 +746,14 @@ private struct SessionInspector: View {
 
 /// The end of a local session's conversation in the inspector: the last things said, and the way to all of it.
 private struct ConversationPreview: View {
-    let url: URL
+    let target: ConversationTarget
     let open: () -> Void
-    @State private var last: [SessionTranscript.Entry] = []
-    @State private var count = 0
+    @Environment(MobileLinks.self) private var links
+    @State private var feed = ConversationFeed()
+
+    private var last: [SessionTranscript.Entry] {
+        Array(feed.entries.filter { $0.kind == .user || $0.kind == .assistant }.suffix(2))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -767,7 +771,8 @@ private struct ConversationPreview: View {
                 .foregroundStyle(Design.Base.action.color)
             }
             if last.isEmpty {
-                Text("Пока ничего не сказано").scaledFont(size: 12.5).foregroundStyle(Design.Base.secondary.color)
+                Text(verbatim: feed.problem ?? String(localized: "Пока ничего не сказано"))
+                    .scaledFont(size: 12.5).foregroundStyle(Design.Base.secondary.color)
             }
             ForEach(last) { entry in
                 VStack(alignment: .leading, spacing: 2) {
@@ -782,14 +787,6 @@ private struct ConversationPreview: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: open)
-        .task(id: url) {
-            while !Task.isCancelled {
-                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
-                    count = read.count
-                    last = Array(read.entries.filter { $0.kind == .user || $0.kind == .assistant }.suffix(2))
-                }
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
+        .task(id: target.id) { await feed.follow(target, links: links, whole: false, every: .seconds(2)) }
     }
 }

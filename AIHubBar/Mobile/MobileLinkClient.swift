@@ -452,7 +452,7 @@ actor MobileLinkClient {
                 state.lastSeen = .now
                 state.online = true
             }
-        case .reply, .economics, .runLog:
+        case .reply, .economics, .runLog, .sessionLog:
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:
             AppLog.info("Links: \(sessions[pairing]?.record.hub.name ?? pairing) unlinked this computer")
