@@ -17,6 +17,14 @@ enum BackgroundPermissions {
         ]
     }
 
+    /// `claude -p` going on with a session's history: in place (`--resume`, the session keeps its id, so no
+    /// `--session-id`), or a copy of it (`--fork-session` with the run's own id) while the session is open.
+    static func resuming(_ arguments: [String], session: String, fork: Bool) -> [String] {
+        var list = arguments
+        if !fork, let index = list.firstIndex(of: "--session-id"), index + 1 < list.count { list.removeSubrange(index...(index + 1)) }
+        return list + ["--resume", session] + (fork ? ["--fork-session"] : [])
+    }
+
     /// A review of someone else's work (`CrossReview`): read files and git history, change nothing, no network.
     static let reviewRules: (allow: [String], deny: [String]) = (
         ["Read", "Glob", "Grep", "TodoWrite",

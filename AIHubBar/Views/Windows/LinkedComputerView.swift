@@ -10,10 +10,12 @@ struct LinkedComputerView: View {
     @Environment(MobileLinks.self) private var links
     @Environment(SessionStore.self) private var sessions
     @Environment(AppSettings.self) private var settings
+    @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(\.panelTextScale) private var scale
     @State private var search = ""
     @State private var picked: String?
     @State private var logRun: Mobile.LinkedRun?
+    @State private var continuing: Session?
     @State private var showsAllDone = false
     @State private var now = Date()
     @FocusState private var searchFocused: Bool
@@ -59,12 +61,17 @@ struct LinkedComputerView: View {
             ActionBar(note: note(chosen), actions: [
                 BarAction(id: "back", title: String(localized: "Все компьютеры"), keys: ["⌘", "["],
                           shortcut: KeyboardShortcut("[", modifiers: .command), perform: onBack),
+                BarAction(id: "task", title: String(localized: "Новая задача…"), keys: ["⌘", "N"],
+                          shortcut: KeyboardShortcut("n", modifiers: .command), isMain: true) {
+                    quickPrompt.show(computer: "link:" + link.id, project: chosen?.name)
+                },
             ])
         }
         .background {
             Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
         }
         .sheet(item: $logRun) { run in LinkedRunLogView(run: run, pairing: link.id, computer: link.name) }
+        .sheet(item: $continuing) { session in ContinueLinkedSessionSheet(session: session, pairing: link.id, computer: link.name) }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
@@ -184,8 +191,34 @@ struct LinkedComputerView: View {
             Text("Сессии").sectionCaption()
             ForEach(project.requests, id: \.id) { request in requestCard(request) }
             ForEach(open.filter { entry in !project.requests.contains { $0.sessionID == entry.session.id } }, id: \.session.id) { entry in
-                sessionRow(entry)
+                sessionWithRuns(entry, project)
             }
+        }
+        // Ended ones a little while back: «Продолжить…» goes on with them there.
+        let ended = Self.endedShown(project)
+        if !ended.isEmpty {
+            Text("Завершённые сессии").sectionCaption().padding(.top, 4)
+            ForEach(ended, id: \.session.id) { sessionWithRuns($0, project) }
+        }
+    }
+
+    static func endedShown(_ project: Mobile.LinkedProject) -> [RemoteSnapshot.Entry] {
+        Array(project.sessions.filter { $0.session.state == .ended && continuable($0.session) }.prefix(doneShown))
+    }
+
+    /// The sessions on the screen: their tasks are under them, not among the rest.
+    static func sessionsShown(_ project: Mobile.LinkedProject) -> Set<String> {
+        Set((project.openSessions + endedShown(project)).map(\.session.id))
+    }
+
+    /// Claude Code and Codex sessions go on there (`session.continue`); the hub says no to the rest.
+    static func continuable(_ session: Session) -> Bool { session.agent == .claudeCode || session.agent == .codex }
+
+    /// A session with the tasks that went on with it right under it.
+    @ViewBuilder private func sessionWithRuns(_ entry: RemoteSnapshot.Entry, _ project: Mobile.LinkedProject) -> some View {
+        sessionRow(entry)
+        ForEach(project.runs.filter { $0.session == entry.session.id }) { run in
+            runRow(run).padding(.leading, 20)
         }
     }
 
@@ -239,13 +272,20 @@ struct LinkedComputerView: View {
             Text(verbatim: [entry.context.map { String(localized: "контекст \(Int(($0 * 100).rounded())) %") },
                             RelativeTime.ago(session.updatedAt, now: now)].compactMap { $0 }.joined(separator: " · "))
                 .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+            if Self.continuable(session) {
+                Button("Продолжить…") { continuing = session }
+                    .buttonStyle(.bordered).controlSize(.small).disabled(!live)
+                    .help(String(localized: "Дать этой сессии следующую задачу: она пойдёт там в фоне"))
+            }
         }
     }
 
     @ViewBuilder private func runsPart(_ project: Mobile.LinkedProject) -> some View {
-        if !project.runs.isEmpty {
-            let running = project.runs.filter { $0.state == .running }
-            let done = project.runs.filter { $0.state != .running }
+        let under = Self.sessionsShown(project)
+        let runs = project.runs.filter { $0.session.map { !under.contains($0) } ?? true }
+        if !runs.isEmpty {
+            let running = runs.filter { $0.state == .running }
+            let done = runs.filter { $0.state != .running }
             let shown = showsAllDone ? done : Array(done.prefix(Self.doneShown))
             Text("Фоновые задачи").sectionCaption().padding(.top, 4)
             ForEach(running + shown) { runRow($0) }
@@ -385,6 +425,115 @@ struct LinkedRunLogView: View {
                 }
                 // A running task's log grows: read on every few seconds while the sheet is open.
                 try? await Task.sleep(for: .seconds(run.state == .running ? 4 : 30))
+            }
+        }
+    }
+}
+
+/// «Продолжить…» on a linked computer's session: its next task, which goes on there in the background with the
+/// session's history (`session.continue`). An open session is not touched: the hub asks, and «Продолжить копией»
+/// goes on with a copy of it; the limit is asked about as for a new task.
+struct ContinueLinkedSessionSheet: View {
+    let session: Session
+    let pairing: String
+    let computer: String
+    @Environment(MobileLinks.self) private var links
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var sending = false
+    @State private var question: (kind: String, text: String)?
+    @State private var failure: String?
+    @State private var started: String?
+    /// The answers already given stay with the request: a copy asked for, then the limit, sends both.
+    @State private var ifOpen: String?
+    @State private var whenLimit: String?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Продолжить сессию").scaledFont(.headline)
+                Text(verbatim: [session.task ?? session.agent.title, session.displayProject, computer].joined(separator: " · "))
+                    .scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).lineLimit(2)
+            }
+            if let started {
+                Label(started, systemImage: "checkmark.circle").foregroundStyle(Design.State.done.tint.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                TextField("Что дальше?", text: $text, axis: .vertical)
+                    .lineLimit(4...10)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+                    .disabled(sending || question != nil)
+                if let question { questionView(question) }
+                if let failure {
+                    Text(verbatim: failure).scaledFont(.callout).foregroundStyle(Design.State.error.tint.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack {
+                if sending { ProgressView().controlSize(.small) }
+                Spacer()
+                if started != nil {
+                    Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
+                } else {
+                    Button("Отмена") { dismiss() }.keyboardShortcut(.cancelAction)
+                    Button("Продолжить") { send() }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(sending || question != nil || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 460)
+        .onAppear { focused = true }
+    }
+
+    private func questionView(_ question: (kind: String, text: String)) -> some View {
+        let state = Design.State.waiting
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: question.text).fontWeight(.semibold).foregroundStyle(state.chipText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                switch question.kind {
+                case "session_open":
+                    Button("Продолжить копией") { send(ifOpen: "fork") }.buttonStyle(.borderedProminent)
+                case "limit":
+                    Button("Запустить после сброса") { send(whenLimit: "after_reset") }.buttonStyle(.borderedProminent)
+                    Button("Запустить сейчас") { send(whenLimit: "force") }
+                default:
+                    EmptyView()
+                }
+                Button("Отмена") { self.question = nil }
+            }
+            .disabled(sending)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(state.chip.color))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(state.tint.color.opacity(0.35)))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func send(ifOpen: String? = nil, whenLimit: String? = nil) {
+        if let ifOpen { self.ifOpen = ifOpen }
+        if let whenLimit { self.whenLimit = whenLimit }
+        let request = (ifOpen: self.ifOpen, whenLimit: self.whenLimit)
+        sending = true
+        failure = nil
+        question = nil
+        Task {
+            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text,
+                                                             whenLimit: request.whenLimit, ifOpen: request.ifOpen)
+            sending = false
+            switch answer {
+            case .started:
+                started = note ?? String(localized: "Сессия продолжается на \(computer): задача появится под ней.")
+            case let .question(kind, text):
+                question = (kind, text)
+            case let .failed(text):
+                failure = text
             }
         }
     }
