@@ -65,6 +65,8 @@ struct PhonesSection: View {
 struct PhonePairingSheet: View {
     @Environment(MobilePhones.self) private var phones
     @Environment(\.dismiss) private var dismiss
+    /// «И этот Mac будет видеть …» for a computer that offers to be seen back; on by default.
+    @State private var seeBack = true
     /// «Привязать компьютер»: the same code, copied to another computer's «Связать через интернет…» (SPEC-computers-relay).
     var forComputer = false
     /// Inside «Добавить устройство»: that sheet has the title and the edges.
@@ -153,10 +155,13 @@ struct PhonePairingSheet: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
+                if request.reverse {
+                    Toggle(isOn: $seeBack) { Text("И этот Mac будет видеть «\(request.name)»") }
+                }
                 HStack {
                     Button("Отклонить") { phones.decide(false) }
                     Spacer()
-                    Button("Привязать") { phones.decide(true) }
+                    Button("Привязать") { phones.decide(true, reverse: seeBack) }
                         .keyboardShortcut(.defaultAction)
                 }
             }

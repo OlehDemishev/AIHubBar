@@ -50,6 +50,8 @@ extension Mobile {
         let model: String
         /// Six digits.
         let digits: String
+        /// A computer that will offer the reverse pairing: the dialog shows «и этот компьютер будет видеть …» ticked.
+        var reverse = false
     }
 
     enum HubEvent: Sendable, Equatable {
@@ -58,6 +60,12 @@ extension Mobile {
         /// A second request for one code: «Кто-то ещё пытается привязаться — сделайте новый код».
         case conflict
         case paired(PairingRecord)
+        /// Paired on an approved code, with no press (README «Without the six digits»): the computer that offered to
+        /// see this one now does.
+        case linkedBack(PairingRecord)
+        /// A controller this hub agreed to see back sent its own hub's code (`link.offer`): pair with it as a
+        /// controller, no press there (README «Both ways in one step»).
+        case linkOffered(code: String, name: String, computer: String)
         /// After the press, the pairing could not be made: through the relay only, and the relay refused or was away.
         case failed(RelayRegistration)
         case unpaired(String)
@@ -97,6 +105,10 @@ actor MobileHub {
     private var sessions: [String: Mobile.PairingSession] = [:]
     private var bound: [ObjectIdentifier: (connection: any MobileConnection, pairing: String)] = [:]
     private var code: Mobile.OpenCode?
+    /// Codes approved for one computer (README «Without the six digits»), apart from the code the person has open.
+    private var offered: [Mobile.OpenCode] = []
+    /// Controllers told `reverse: true` in `pair.accept`, by pairing: when, and whether their `link.offer` was taken.
+    private var reverseAgreed: [String: (at: Int64, taken: Bool)] = [:]
     private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
     private var commandTimes: [String: [Int64]] = [:]
     private var messageTimes: [String: [Int64]] = [:]
@@ -136,7 +148,11 @@ actor MobileHub {
 
     /// Whether anything needs the server: an open code or a pairing.
     var isNeeded: Bool {
-        code != nil || !sessions.isEmpty
+        code != nil || !liveOffered.isEmpty || !sessions.isEmpty
+    }
+
+    private var liveOffered: [Mobile.OpenCode] {
+        offered.filter { !$0.dead && $0.expires >= now() }
     }
 
     func update(_ info: Mobile.HubInfo) {
@@ -157,16 +173,17 @@ actor MobileHub {
         identity = Mobile.HubIdentity(device: device, computer: identity.computer, keys: identity.keys)
     }
 
-    /// The open code's rendezvous mailbox, read while the code is open — also while a request waits for the press, so
-    /// a second one there is a `conflict` as on the LAN.
-    var openRendezvous: String? {
-        guard let code, !code.dead else { return nil }
-        return code.expires >= now() ? code.rendezvous : nil
+    /// The open codes' rendezvous mailboxes, read while a code is open — also while a request waits for the press, so
+    /// a second one there is a `conflict` as on the LAN. The approved codes' mailboxes come after the person's code.
+    var openRendezvous: [String] {
+        var all: [String] = []
+        if let code, !code.dead, code.expires >= now() { all.append(code.rendezvous) }
+        return all + liveOffered.map(\.rendezvous)
     }
 
     /// A pairing request read from the relay's mailbox.
-    func mailboxRequest(_ sealed: String) {
-        pairRequest(sealed, from: MobileMailbox())
+    func mailboxRequest(_ sealed: String) async {
+        await pairRequest(sealed, from: MobileMailbox())
     }
 
     // MARK: Pairing
@@ -185,10 +202,22 @@ actor MobileHub {
         code = nil
     }
 
+    /// A code approved for one computer (README «Without the six digits»): its request pairs with no six digits and no
+    /// press. The person's own open code, if any, stays as it is.
+    func newApprovedCode(lan: [String], for approval: Mobile.Approval) throws(Mobile.Refusal) -> String {
+        offered.removeAll { $0.dead || $0.expires < now() }
+        let made = try Mobile.OpenCode.make(
+            hubID: identity.device, hub: identity.keys, name: info.name, relay: info.relay, lan: lan, now: now(),
+            approved: approval)
+        offered.append(made.code)
+        return made.url
+    }
+
     /// The person's answer to the waiting request: «Привязать» or not. After «Привязать» the pairing is registered on
     /// the relay before `pair.accept` goes out on any route (README «Relay»): on the LAN the hub answers even when the
     /// relay is away (and registers it in the background); a request from the mailbox needs the relay.
-    func decide(_ accept: Bool) async {
+    /// `reverse`: a computer that asked to be seen back keeps «и этот компьютер будет видеть …» ticked.
+    func decide(_ accept: Bool, reverse: Bool = true) async {
         guard let waiting = pending, let open = code else { return }
         pending = nil
         events(.pending(nil))
@@ -198,8 +227,18 @@ actor MobileHub {
             code = nil
             return
         }
-        guard let keys = try? open.sessionKeys(for: waiting.request) else { return }
-        let request = waiting.request
+        code = nil
+        await complete(waiting.request, open: open, on: waiting.connection,
+                       reverse: waiting.request.reverse.map { _ in reverse }, approved: false)
+    }
+
+    /// The pairing made after the press, or at once on an approved code: kept, registered on the relay, `pair.accept`.
+    private func complete(
+        _ request: Mobile.PairRequest, open: Mobile.OpenCode, on connection: any MobileConnection, reverse: Bool?,
+        approved: Bool
+    ) async {
+        let waiting = (request: request, connection: connection)
+        guard let keys = try? open.sessionKeys(for: request) else { return }
         let record = Mobile.PairingRecord(
             pairing: keys.pairing,
             phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
@@ -216,7 +255,6 @@ actor MobileHub {
         }
         guard let session = Mobile.PairingSession(record: record, store: store) else { return }
         sessions[record.pairing] = session
-        code = nil
         let viaMailbox = waiting.connection is MobileMailbox
         var line = waiting.connection
         if let relay, let target = Mobile.RelayTarget(record) {
@@ -227,7 +265,7 @@ actor MobileHub {
                 guard registered == .registered, let opened = await relay.connect(target) else {
                     AppLog.info("Mobile: pairing with \(request.name) through the relay failed: \(registered)")
                     forget(record.pairing, by: nil)
-                    events(.failed(registered == .registered ? .unreachable : registered))
+                    if !approved { events(.failed(registered == .registered ? .unreachable : registered)) }
                     return
                 }
                 line = opened
@@ -236,20 +274,41 @@ actor MobileHub {
             }
         } else if viaMailbox {
             forget(record.pairing, by: nil)
-            events(.failed(.unreachable))
+            if !approved { events(.failed(.unreachable)) }
             return
         }
         guard sessions[record.pairing] != nil else { return } // unpaired while the relay answered
         bound[ObjectIdentifier(line)] = (line, record.pairing)
-        // «и наоборот» comes with the reverse pairing (SPEC-computers-relay stage 1, part 2); until then a computer that
-        // asks for it is told no.
+        // «и наоборот»: a controller told yes may send its own hub's code once, within five minutes (`link.offer`).
         let accept = Mobile.pairAccept(
             hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
-            request: request.hash, reverse: request.reverse.map { _ in false }, at: now())
+            request: request.hash, reverse: reverse, at: now())
+        if reverse == true, request.platform.isComputer { reverseAgreed[record.pairing] = (now(), false) }
         send(accept, to: record.pairing, on: [line])
         journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
         ActionJournal.record(.phonePaired, title: request.name, detail: request.platform.rawValue)
-        events(.paired(record))
+        events(approved ? .linkedBack(record) : .paired(record))
+    }
+
+    /// How long after `pair.accept {reverse: true}` the controller's `link.offer` is taken.
+    static let offerWindow: Int64 = 300
+
+    /// `link.offer` (README «Both ways in one step»): taken once, from a controller told `reverse: true` at most five
+    /// minutes ago, when the code is that controller's own hub's and still valid.
+    private func linkOffer(_ url: String, pairing: String) -> Mobile.JSONOut {
+        guard let record = sessions[pairing]?.record, record.isComputer, let computer = record.phone.computer,
+              let agreed = reverseAgreed[pairing], !agreed.taken, now() - agreed.at <= Self.offerWindow else {
+            return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        do {
+            _ = try Mobile.checkOfferedCode(url, controllerDevice: record.phone.device, now: now())
+        } catch {
+            return Mobile.reply(ok: false, error: "invalid")
+        }
+        reverseAgreed[pairing] = (agreed.at, true)
+        journal("Mobile: \(record.phone.name) offered its own code; pairing back")
+        events(.linkOffered(code: url, name: record.phone.name, computer: computer))
+        return Mobile.reply(ok: true)
     }
 
     private func dropPending() {
@@ -260,7 +319,8 @@ actor MobileHub {
         }
     }
 
-    private func pairRequest(_ sealed: String, from connection: any MobileConnection) {
+    private func pairRequest(_ sealed: String, from connection: any MobileConnection) async {
+        if await approvedRequest(sealed, from: connection) { return }
         guard var open = code else {
             connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: "no open code")
             return
@@ -297,8 +357,38 @@ actor MobileHub {
         pending = (request, connection)
         if isNew {
             events(.pending(Mobile.PendingPairing(
-                name: request.name, platform: request.platform, model: request.model, digits: open.sas(for: request))))
+                name: request.name, platform: request.platform, model: request.model, digits: open.sas(for: request),
+                reverse: request.reverse == true)))
         }
+    }
+
+    /// A request on one of the approved codes, if it is for one: paired at once when it is the computer the code was
+    /// made for, else refused and the code is dead. False when no approved code is this request's.
+    private func approvedRequest(_ sealed: String, from connection: any MobileConnection) async -> Bool {
+        offered.removeAll { $0.dead || $0.expires < now() }
+        for index in offered.indices {
+            var candidate = offered[index]
+            let request: Mobile.PairRequest
+            do {
+                request = try candidate.offer(sealed, now: now())
+            } catch {
+                // Another code's request opens to a wrong proof here and leaves this code as it was.
+                guard candidate.dead else { continue }
+                offered.remove(at: index)
+                journal("Mobile: an approved code was taken by another device; it is dead")
+                connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: error.rawValue)
+                return true
+            }
+            offered.remove(at: index)
+            if Mobile.sameComputer(request.computer, identity.computer) {
+                connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.shape.rawValue)
+                return true
+            }
+            await complete(request, open: candidate, on: connection, reverse: request.reverse.map { _ in true },
+                           approved: true)
+            return true
+        }
+        return false
     }
 
     /// `pair.reject` sealed with the keys of a pairing that is not kept.
@@ -333,6 +423,7 @@ actor MobileHub {
             bound[key] = nil
         }
         sessions[pairing] = nil
+        reverseAgreed[pairing] = nil
         commandTimes[pairing] = nil
         messageTimes[pairing] = nil
         store.remove(pairing)
@@ -370,7 +461,7 @@ actor MobileHub {
         }
         let key = ObjectIdentifier(connection)
         if bound[key] == nil, object["p"] == nil, object["rv"]?.string != nil, let sealed = object["sealed"]?.string {
-            pairRequest(sealed, from: connection)
+            await pairRequest(sealed, from: connection)
             return
         }
         let pairing = object["p"]?.string ?? ""
@@ -432,6 +523,10 @@ actor MobileHub {
                  to: pairing, on: [connection])
         case .unpair:
             forget(pairing, by: .phone)
+        case let .linkOffer(url):
+            send(Mobile.message(Mobile.MessageType.reply.rawValue, body: linkOffer(url, pairing: pairing),
+                                re: message.id, at: now()),
+                 to: pairing, on: [connection])
         case .pushPrefs where sessions[pairing]?.record.isComputer == true:
             // A computer keeps its socket open and is never pushed to.
             reply(error: "not_allowed", to: message, pairing: pairing, on: connection)

@@ -61,6 +61,11 @@ final class MobilePhones {
     private(set) var connected = false
     /// Told when `connected` changes: «Не спать» looks again at once.
     @ObservationIgnored var onConnectedChange: (() -> Void)?
+    /// A computer this Mac agreed to see back sent its own code (`link.offer`): the code and that computer's id. Set by
+    /// `MobileLinks`, which pairs with it as a controller.
+    @ObservationIgnored var onLinkOffer: ((_ code: String, _ computer: String) -> Void)?
+    /// A computer paired on a code approved for it (it now sees this Mac): its computer id and name.
+    @ObservationIgnored var onLinkedBack: ((_ computer: String, _ name: String) -> Void)?
 
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
@@ -103,10 +108,31 @@ final class MobilePhones {
         }
     }
 
-    func decide(_ accept: Bool) {
+    /// `reverse`: a computer that asked to be seen back keeps «И этот Mac будет видеть …» ticked.
+    func decide(_ accept: Bool, reverse: Bool = true) {
         guard case .waiting = step, let hub else { return }
         if !accept { step = .idle }
-        Task { await hub.decide(accept) }
+        Task { await hub.decide(accept, reverse: reverse) }
+    }
+
+    /// A code approved for one computer (README «Without the six digits»), made with no window: its request pairs with
+    /// no six digits and no press. Nil when the hub could not start.
+    func approvedCode(for approval: Mobile.Approval) async -> String? {
+        do {
+            let hub = try await running()
+            await relay?.ensureDevice()
+            let url = try await hub.newApprovedCode(lan: Mobile.lanAddresses(port: port), for: approval)
+            await relay?.watchRendezvous()
+            // An approved code nobody used: the server goes after it, unless something else keeps it.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Mobile.codeLifetime + 5))
+                await self?.stopIfIdle()
+            }
+            return url
+        } catch {
+            AppLog.error("Mobile: no approved code: \(Self.describe(error))")
+            return nil
+        }
     }
 
     /// The sheet closed: the code goes, and the server too if no phone is paired.
@@ -262,6 +288,11 @@ final class MobilePhones {
         case .paired(let record):
             step = .paired(record.phone.name)
             refresh()
+        case .linkedBack(let record):
+            refresh()
+            if let computer = record.phone.computer { onLinkedBack?(computer, record.phone.name) }
+        case let .linkOffered(code, _, computer):
+            onLinkOffer?(code, computer)
         case .failed(let reason):
             step = .failed(Self.describe(reason))
         case .unpaired, .lost:

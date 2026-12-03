@@ -113,6 +113,9 @@ struct LinkSheet: View {
                     .lineLimit(3...5)
                     .textFieldStyle(.roundedBorder)
                     .scaledFont(size: 12, design: .monospaced)
+                Toggle(isOn: Binding(get: { links.alsoBack }, set: { links.alsoBack = $0 })) {
+                    Text("И наоборот: тот компьютер тоже будет видеть этот Mac")
+                }
                 if case .failed(let text) = links.step {
                     Label(text, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.attention)
@@ -153,6 +156,14 @@ struct LinkSheet: View {
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill").scaledFont(size: 44).foregroundStyle(.success)
                 Text("Этот Mac видит «\(name)». Его сессии — в панели, в разделе «На других компьютерах».")
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        case .linkedBothWays(let name):
+            VStack(spacing: 12) {
+                Image(systemName: "checkmark.circle.fill").scaledFont(size: 44).foregroundStyle(.success)
+                Text("Этот Mac и «\(name)» видят друг друга. Сессии — в панели, в разделе «На других компьютерах».")
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)

@@ -498,7 +498,7 @@ final class MobileAppState: Mobile.HubHandler {
         case let .sessionContinue(request):
             return (.reply, await continueSession(request, from: from))
         case .linkOffer:
-            // «и наоборот» in one step (SPEC-computers-relay stage 1 part 2) is not on this Mac yet.
+            // Answered by the hub itself, which knows whether it agreed to see that computer back.
             return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
         case let .runStop(id):
             if let run = runs.run(id: id), run.state == .running {

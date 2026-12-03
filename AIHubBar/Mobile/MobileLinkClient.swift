@@ -102,6 +102,8 @@ actor MobileLinkClient {
     private var lines: [String: Task<Void, Never>] = [:]
     private var sockets: [String: LinkSocket] = [:]
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
+    /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
+    private var reverseAgreed: Set<String> = []
 
     init(
         store: Mobile.LinkStore, http: Mobile.RelayHTTP = Mobile.RelayHTTP(),
@@ -257,12 +259,31 @@ actor MobileLinkClient {
             }
             guard let kept = Mobile.LinkSession(record: record, store: store) else { throw .failed }
             sessions[record.pairing] = kept
+            if accept.reverse == true { reverseAgreed.insert(record.pairing) }
             AppLog.info("Links: linked with \(accept.hubName) (\(record.pairing.prefix(8)))")
             ActionJournal.record(.computerLinked, computer: accept.hubName)
             events(.linked(record))
             connect(record.pairing)
             return record
         }
+    }
+
+    // MARK: Both ways
+
+    /// Whether the hub of a link just made agreed to see this computer back; asked once.
+    func takeReverseAgreed(_ pairing: String) -> Bool {
+        reverseAgreed.remove(pairing) != nil
+    }
+
+    /// `link.offer` (README «Both ways in one step»): this computer's own hub's code, approved for that hub alone, sent
+    /// inside the link once its socket is open. Whether the hub took it.
+    func offer(_ code: String, on pairing: String, within seconds: Double = 30) async -> Bool {
+        let deadline = Date.now.addingTimeInterval(seconds)
+        while sockets[pairing] == nil, Date.now < deadline, sessions[pairing] != nil {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        let reply = await request(.linkOffer, body: .object([("code", .string(code))]), to: pairing)
+        return reply?.b["ok"]?.bool == true
     }
 
     // MARK: Unpairing
@@ -283,6 +304,7 @@ actor MobileLinkClient {
         lines[pairing] = nil
         sessions[pairing] = nil
         states[pairing] = nil
+        reverseAgreed.remove(pairing)
         store.remove(pairing)
         let socket = sockets.removeValue(forKey: pairing)
         guard removeOnRelay, let record else {
