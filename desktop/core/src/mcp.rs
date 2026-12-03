@@ -46,7 +46,11 @@ impl Context {
             now: Utc::now(),
             version: version.to_owned(),
             alive: Box::new(crate::process::is_alive),
-            machines: Box::new(|| crate::settings::Settings::load(&crate::paths::settings_file()).remote_machines),
+            machines: Box::new(|| {
+                let mut machines = crate::settings::Settings::load(&crate::paths::settings_file()).remote_machines;
+                machines.retain(|m| crate::remote::is_valid_host(&m.host));
+                machines
+            }),
             look: Box::new(crate::remote::look),
             send: Box::new(move |machine, folder, task| crate::remote::send_run(&texts, machine, folder, task)),
         }

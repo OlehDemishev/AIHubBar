@@ -515,6 +515,11 @@ fn quit(app: AppHandle) {
 }
 
 fn main() {
+    // Every program started from here — npm's `claude.cmd` and `codex.cmd` call a bare `node` — looks for programs on
+    // PATH only, not first in the project's folder, where a cloned repository could have put its own `node.exe`.
+    // Set before any thread starts; children inherit it.
+    #[cfg(windows)]
+    std::env::set_var("NoDefaultCurrentDirectoryInExePath", "1");
     // A panic of the app leaves a report the next start offers to send (the Mac's crash report).
     claudepult_core::crash::install(crash::dir(), env!("CARGO_PKG_VERSION"));
     // A first start: nothing saved yet, so the assistant makes the first profile (the Mac's empty start).
