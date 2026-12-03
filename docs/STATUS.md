@@ -30,7 +30,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- the Mac mini from the Air (#891–#899, in 0.17.0-beta.9): update both Macs («Проверить обновления»), then try it with the Air on the iPhone's hotspot — «Сессии», the Mac mini's screen, «Новая задача…», «Продолжить…» on a session (an open one asks «Продолжить копией?»), «не спит»; nothing of it was seen live by the agent
+- the Mac mini from the Air (#891–#899, in 0.17.0-beta.9, both Macs on it): checked at home by the agent — the link, the Mini's sessions on the Air, a task Air → Mini through MCP; left for you — the Mini's screen on the Air by eye, «Новая задача…» and «Продолжить…» there (an open session asks «Продолжить копией?»), then the same with the Air on the iPhone's hotspot
 - a privacy policy before a store release (the accounts security pass is merged and the relay's fix deployed 2026-12-03)
 - 0.17.0-beta.8: update — «Настройки…» in the panel opens Settings again as before beta.7 (the panel stays over it)
 - 0.17.0-beta.6/7: update both Macs («Проверить обновления»), open the main window at your «Масштаб интерфейса» and narrow it — nothing should be cut off; at the least width the tabs become a menu and some buttons go into «Ещё»
@@ -54,6 +54,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-03 — the Mac mini from the Air seen live at home (branch `chore/status-link-live-check`)
+
+Done: the first live pass over 0.17.0-beta.9 (build 2208) after Oleh updated both Macs, the Air on the home network, read over ssh from the Mac mini. No code changed.
+Checked: both Macs run 2208 with no crash report since 15:08. The Air sees the Mac mini online (last answer 5 s before), Claude Code, background tasks allowed and its 14 projects (`link-tasks/computers.json`, MCP `list_computers`); the Air's cached state of the Mini is 4 s old with 3 sessions (running, done, ended) — «Сессии 0» is gone — and `keep_awake: true`. A task sent from the Air's MCP (`run_task`, Mac mini, 3Dprint, «reply OK, change no files») started on the Mini at 21:51:41, succeeded at 21:51:47 with «OK» ($0.17), changed no file in 3Dprint, and `task_status` on the Air gave it back with its cost; both logs have the start. The Mini holds «AI Hub Bar keep awake» — but Oleh's manual «Не спать» has been on since 20:43, so the new rule («пока подключён другой компьютер») is not told apart from it.
+Left: not seen — the Mini's screen on the Air, «Новая задача…» from the window, «Продолжить…» and «Продолжить копией» (the agent cannot see or type on the Air's screen over ssh), the notification on the Air when a task ends, the keep-awake rule with the manual switch off, anything on the iPhone's hotspot; Codex's `exec resume` not run. The Air's «Ежедневный отчёт» still points at `~/Projects/_daily-report`, which exists only on the Mini (an error line every five minutes in its log).
+
 ## 2026-12-03 — 0.17.0-beta.9 published (branch `chore/status-0-17-beta9`)
 
 Done: the two PRs left open merged first, their STATUS conflicts resolved with main's header and their journal entries kept by date — #872 (SPEC-accounts.md) and #852 (the Windows 0.1.17 note); the 0.17 release notes got the linked computer's features and the ping fix (#905). Then `scripts/release.sh 0.17.0-beta.9 --publish` from main (84c01d5e) on Oleh's «Publish beta.9»: build 2208, notarized, published as a pre-release, with #891–#899 (the Mac mini from the Air).
