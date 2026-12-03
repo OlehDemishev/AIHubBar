@@ -39,10 +39,16 @@ struct MobileJournalTests {
             pairing: "p1", phone: .init(device: "fedcba9876543210", name: "iPhone Олега", platform: "ios", model: "iPhone18,2", app: "1.0.0"),
             phoneKey: "", tx: "", rx: "", paired: 0, next: 0, window: Mobile.ReplayWindow())
 
+        /// Another computer that sees this one through the relay (a controller).
+        static let computer = Mobile.PairingRecord(
+            pairing: "p2", phone: .init(device: "0123456789abcdef", name: "MacBook Air", platform: "macos", model: "Mac", app: "0.17.0",
+                                        computer: "B0BA0000-0000-4000-8000-000000000002"),
+            phoneKey: "", tx: "", rx: "", paired: 0, next: 0, window: Mobile.ReplayWindow())
+
         @discardableResult
-        func send(_ command: Mobile.HubCommand) async -> Bool? {
+        func send(_ command: Mobile.HubCommand, from record: Mobile.PairingRecord = phone) async -> Bool? {
             let message = Mobile.Message(t: .reply, id: "m1", re: nil, at: 0, b: [:])
-            guard let answer = await state.answer(command, to: message, from: Self.phone) else { return nil }
+            guard let answer = await state.answer(command, to: message, from: record) else { return nil }
             guard case .object(let fields) = answer.1, case .bool(let ok)? = fields.first(where: { $0.0 == "ok" })?.1 else {
                 return nil
             }
@@ -126,6 +132,49 @@ struct MobileJournalTests {
         #expect(await mac.send(.taskStart(.init(
             computer: "", project: "nope", agent: .claude, text: "x", whenLimit: nil, worktree: nil))) == false)
         #expect(mac.lines.isEmpty)
+    }
+
+    /// «Забрать ветку» from a computer that sees this Mac: a run of this Mac's own goes to the project's remote, with
+    /// what it left uncommitted; a phone gets no such push, and a project without a remote is refused.
+    @Test func aComputerTakesThisMacsBranchThroughTheRemote() async throws {
+        let mac = Mac()
+        defer { mac.cleanUp() }
+        let origin = mac.folder.appending(path: "origin.git").path
+        let work = mac.folder.appending(path: "Ambo").path
+        let tree = mac.folder.appending(path: "Ambo-run").path
+        try git(["init", "-q", "--bare", origin])
+        try git(["clone", "-q", origin, work])
+        try git(["-C", work, "-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "start"])
+        try git(["-C", work, "worktree", "add", "-q", "-b", "aihubbar/run-1", tree])
+        try Data("made by the task".utf8).write(to: URL(fileURLWithPath: tree).appending(path: "new.txt"))
+        mac.runs.runs.append(BackgroundRun(
+            id: "run-1", project: "Ambo", projectPath: work, folder: tree, worktreeBranch: "aihubbar/run-1", commandTitle: "Задача",
+            task: "Добавить файл", startedAt: .now, timeLimitMinutes: 60, pid: nil, state: .succeeded,
+            finishedAt: .now, summary: nil, pullRequestURL: nil, notified: false))
+
+        #expect(await mac.send(.runFetchBranch(id: "run-1")) == false)
+        #expect(await mac.send(.runFetchBranch(id: "run-1"), from: Mac.computer) == true)
+        #expect(try git(["--git-dir", origin, "show", "aihubbar/run-1:new.txt"]) == "made by the task")
+        #expect(mac.lines == ["Mobile: branch of run run-1 in Ambo pushed for «MacBook Air»"])
+
+        try git(["-C", work, "remote", "remove", "origin"])
+        #expect(await Mobile.pushRunBranch(folder: tree, branch: "aihubbar/run-1", task: "x") == .noRemote)
+        #expect(await mac.send(.runFetchBranch(id: "run-1"), from: Mac.computer) == false)
+    }
+
+    @discardableResult
+    private func git(_ arguments: [String]) throws -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        process.arguments = arguments
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw CocoaError(.fileReadUnknown) }
+        return String(decoding: data, as: UTF8.self)
     }
 
     @Test func taskLines() {

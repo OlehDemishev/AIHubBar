@@ -54,6 +54,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-03 — the hub takes a computer's commands (branch `feat/hub-controller-commands`)
+
+Done: step 2 of the Mac mini from the Air. The hub already parsed and carried out `task.start`, `run.stop`, `run.stop_all` and `run.log` from a computer by the phone's rules (nothing refused them); two gaps closed: `task.start`'s computer id is compared ignoring case (a controller may send it lower-case), and «Забрать ветку» (`run.fetch_branch`) from a computer for a run of the hub's own pushes the run's branch — what it left uncommitted committed first, as the SSH helper does — to the project's `origin` (`Mobile.pushRunBranch`, no password prompt); a project without a remote answers `not_allowed`, a running task `busy`; the phone keeps the old meaning (a worker's run into this Mac). «Журнал» gets «branch … pushed for «MacBook Air»».
+Checked: `scripts/check.sh` — all tests passed, the catalog check passed; a new test pushes a worktree's branch with an uncommitted file into a bare origin and reads the file back, a phone gets no push, no remote is refused.
+Left: not run live — the Air sends these commands from step 4 on; the push uses the Mac mini's own git sign-in for GitHub.
+
 ## 2026-12-03 — the panel's closing for Settings taken back (branch `revert/panel-closes-for-settings`)
 
 Done: #898 reverted (`git revert -m 1` of its merge): with it, «Настройки…» in the panel closed the panel and Settings with it on Oleh's copy (0.17.0-beta.7), so Settings could not be opened from the panel. Back to the behaviour before: Settings opens, the panel stays over it until the next click. Oleh: «Пока отложим».
