@@ -176,19 +176,29 @@ enum GoogleFlow {
 }
 
 @MainActor
-private final class WebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+final class WebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
+
+    /// What the sign-in window calls when it is done. The system calls it on its own queue, not the main one, so it
+    /// must not belong to the main actor: a closure written inside `callback(from:scheme:)` does, and the app stopped
+    /// on the first real sign-in (2026-12-03).
+    nonisolated static func completion(
+        _ continuation: CheckedContinuation<Result<URL, AccountSignIn.Failure>, Never>
+    ) -> @Sendable (URL?, (any Error)?) -> Void {
+        { callback, error in
+            if let callback {
+                continuation.resume(returning: .success(callback))
+            } else {
+                let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+                continuation.resume(returning: .failure(cancelled ? .cancelled : .failed))
+            }
+        }
+    }
 
     func callback(from url: URL, scheme: String) async -> Result<URL, AccountSignIn.Failure> {
         let answer: Result<URL, AccountSignIn.Failure> = await withCheckedContinuation { continuation in
-            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { callback, error in
-                if let callback {
-                    continuation.resume(returning: .success(callback))
-                } else {
-                    let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
-                    continuation.resume(returning: .failure(cancelled ? .cancelled : .failed))
-                }
-            }
+            let session = ASWebAuthenticationSession(
+                url: url, callbackURLScheme: scheme, completionHandler: Self.completion(continuation))
             session.presentationContextProvider = self
             self.session = session
             if !session.start() { continuation.resume(returning: .failure(.failed)) }
