@@ -562,6 +562,25 @@ extension Mobile {
         }
     }
 
+    /// The first value `start` hands its callback; later calls are dropped. For a system callback that may come more
+    /// than once: resuming a continuation twice stops the app.
+    static func firstCallback<T: Sendable>(_ start: (@escaping @Sendable (T) -> Void) -> Void) async -> T {
+        let once = Once<T>()
+        return await withCheckedContinuation { continuation in
+            once.set(continuation)
+            start { once.resume($0) }
+        }
+    }
+
+    /// Whether the other side answers a ping on `task` within `seconds`. A ping's handler has been called twice once
+    /// the socket was cancelled while the ping waited, and the second call stopped the app (#887, #888), so only the
+    /// first counts.
+    static func answersPing(_ task: URLSessionWebSocketTask, within seconds: Double) async -> Bool {
+        await first(within: .seconds(seconds), otherwise: false) {
+            await firstCallback { answer in task.sendPing { error in answer(error == nil) } }
+        }
+    }
+
     /// Resumes a continuation once, whichever side comes first; later answers are dropped.
     private final class Once<T: Sendable>: @unchecked Sendable {
         private let lock = NSLock()

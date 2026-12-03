@@ -33,11 +33,7 @@ final class LinkSocket: @unchecked Sendable {
 
     /// Whether the socket opened within `seconds` (a ping answered).
     func opened(within seconds: Double) async -> Bool {
-        await Mobile.first(within: .seconds(seconds), otherwise: false) { [task] in
-            await withCheckedContinuation { continuation in
-                task.sendPing { error in continuation.resume(returning: error == nil) }
-            }
-        }
+        await Mobile.answersPing(task, within: seconds)
     }
 
     func close() {
