@@ -1,11 +1,107 @@
 import AppKit
 import SwiftUI
 
-/// What the conversation sheet shows: a local session and its transcript file.
+/// Where a session's conversation is read: this Mac's transcript file, or the linked computer it runs on.
+enum ConversationSource: Equatable, Sendable {
+    case file(URL)
+    case link(pairing: String)
+}
+
+/// What the conversation sheet shows: a session and where its conversation comes from.
 struct ConversationTarget: Identifiable {
     let session: Session
-    let url: URL
+    let source: ConversationSource
     var id: String { session.id }
+
+    /// A local session with its transcript, or a linked computer's Claude Code or Codex session; nil for the rest.
+    @MainActor static func of(_ session: Session, links: MobileLinks) -> ConversationTarget? {
+        if let url = SessionTranscript.file(of: session) { return ConversationTarget(session: session, source: .file(url)) }
+        guard let machine = session.machine, [.claudeCode, .codex].contains(session.agent),
+              let pairing = links.pairing(forMachine: machine.id) else { return nil }
+        return ConversationTarget(session: session, source: .link(pairing: pairing))
+    }
+}
+
+/// A conversation kept up to date: a local file through `SessionTranscriptCache`; a linked computer's session through
+/// `session.log` — the whole of it at once, newest page first (decision 2 of SPEC-remote-sessions), then what it adds
+/// whenever its `log_rev` moves.
+@MainActor
+@Observable
+final class ConversationFeed {
+    private(set) var entries: [SessionTranscript.Entry] = []
+    private(set) var loaded = false
+    /// Why a linked computer's conversation isn't shown.
+    private(set) var problem: String?
+    @ObservationIgnored private var lines: [SessionTranscript.Line] = []
+    @ObservationIgnored private var count = 0
+
+    /// Runs until cancelled. `whole` false reads only the newest page of a linked session (the inspector's preview).
+    func follow(_ target: ConversationTarget, links: MobileLinks, whole: Bool = true, every: Duration = .seconds(1.5)) async {
+        switch target.source {
+        case .file(let url):
+            while !Task.isCancelled {
+                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
+                    count = read.count
+                    entries = read.entries
+                }
+                loaded = true
+                try? await Task.sleep(for: every)
+            }
+        case .link(let pairing):
+            var rev: Int64?
+            while !Task.isCancelled {
+                let known = links.logRev(session: target.session.id, on: pairing)
+                // Rewritten there (its file got shorter): read again from the start.
+                if let known, let rev, known < rev { lines = [] }
+                if lines.isEmpty {
+                    if case .page(let page)? = await ask(target, pairing, links) {
+                        lines = page.lines
+                        rev = page.rev
+                        show()
+                        var more = page.more
+                        while whole, more, let first = lines.first, !Task.isCancelled {
+                            guard case .page(let older)? = await ask(target, pairing, links, before: first.n), !older.lines.isEmpty else { break }
+                            lines = older.lines + lines
+                            more = older.more
+                            show()
+                        }
+                    }
+                } else if known == nil || known != rev {
+                    var more = true
+                    while more, let last = lines.last, !Task.isCancelled {
+                        guard case .page(let newer)? = await ask(target, pairing, links, after: last.n) else { break }
+                        lines += newer.lines
+                        rev = newer.rev ?? rev
+                        more = newer.more && !newer.lines.isEmpty
+                        show()
+                    }
+                }
+                loaded = true
+                try? await Task.sleep(for: every)
+            }
+        }
+    }
+
+    private func ask(_ target: ConversationTarget, _ pairing: String, _ links: MobileLinks, before: Int? = nil, after: Int? = nil) async
+        -> Mobile.SessionLogAnswer? {
+        let answer = await links.sessionLog(target.session.id, on: pairing, before: before, after: after)
+        switch answer {
+        case .page?: problem = nil
+        case .refused(let code)?:
+            problem = switch code {
+            case "unknown": String(localized: "На том компьютере AI Hub Bar старше: обновите его, чтобы читать переписку.")
+            case "not_found": String(localized: "Этой сессии там уже нет.")
+            default: String(localized: "Переписку этой сессии тот компьютер не отдаёт.")
+            }
+        case nil: problem = String(localized: "Тот компьютер не на связи.")
+        }
+        return answer
+    }
+
+    private func show() {
+        let next = SessionTranscript.entries(lines)
+        if next != entries { entries = next }
+    }
 }
 
 /// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
@@ -13,35 +109,28 @@ struct ConversationTarget: Identifiable {
 struct SessionConversationView: View {
     let target: ConversationTarget
     @Environment(\.dismiss) private var dismiss
-    @State private var entries: [SessionTranscript.Entry] = []
-    @State private var count = 0
-    @State private var loaded = false
+    @Environment(MobileLinks.self) private var links
+    @State private var feed = ConversationFeed()
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            if loaded, entries.isEmpty {
+            if feed.entries.isEmpty, let problem = feed.problem {
+                ContentUnavailableView(problem, systemImage: "exclamationmark.bubble")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if feed.loaded, feed.entries.isEmpty {
                 ContentUnavailableView(String(localized: "В переписке пока ничего нет"), systemImage: "text.bubble")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if !loaded {
+            } else if !feed.loaded {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ConversationList(entries: entries)
+                ConversationList(entries: feed.entries)
             }
         }
         .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
         .sectionBackground()
-        .task(id: target.url) {
-            while !Task.isCancelled {
-                if let read = await SessionTranscriptCache.shared.entries(of: target.url, known: count) {
-                    count = read.count
-                    entries = read.entries
-                }
-                loaded = true
-                try? await Task.sleep(for: .seconds(1.5))
-            }
-        }
+        .task(id: target.id) { await feed.follow(target, links: links) }
     }
 
     private var header: some View {
@@ -50,13 +139,16 @@ struct SessionConversationView: View {
                 Text("Переписка").sectionCaption()
                 Text(verbatim: target.session.displayProject)
                     .scaledFont(size: 17, weight: .semibold).tracking(-0.2).lineLimit(1)
-                Text(verbatim: [target.session.worktreeName, target.session.agent.title].compactMap { $0 }.joined(separator: " · "))
+                Text(verbatim: [target.session.machine?.name, target.session.worktreeName, target.session.agent.title].compactMap { $0 }
+                    .joined(separator: " · "))
                     .scaledFont(size: 12, design: .monospaced)
                     .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer()
-            Button("Открыть в Терминале") { SessionActions.show(target.session) }
-                .help("Продолжить эту сессию там, где она идёт")
+            if target.session.machine == nil {
+                Button("Открыть в Терминале") { SessionActions.show(target.session) }
+                    .help("Продолжить эту сессию там, где она идёт")
+            }
             Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
         }
         .padding(.horizontal, 20)

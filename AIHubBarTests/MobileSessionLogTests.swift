@@ -69,6 +69,30 @@ struct MobileSessionLogTests {
         #expect(message.b["lines"]?.array?.last?.object?["cont"]?.bool == true)
     }
 
+    /// What a linked Mac reads back from the hub's answer is what the hub had: numbers, kinds, times, tools, `cont`.
+    @Test func aLinkedMacReadsThePageBack() throws {
+        let at = Date(timeIntervalSince1970: 1_764_419_940)
+        let all = [
+            SessionTranscript.Line(n: 0, kind: .user, at: at, text: "Почини тест"),
+            SessionTranscript.Line(n: 1, kind: .tool, at: at, text: "npm test", tool: "Bash"),
+            SessionTranscript.Line(n: 2, kind: .result, at: nil, text: "x", cont: true),
+        ]
+        let bytes = Mobile.message("session.log", body: Mobile.sessionLog(session: "s", lines: all, rev: 5, before: nil, after: nil),
+                                   re: String(repeating: "b", count: 32), at: 1_764_420_000)
+        guard case .known(let message) = try Mobile.parseMessage(bytes) else {
+            Issue.record("not read back")
+            return
+        }
+        #expect(Mobile.sessionLogAnswer(message) == .page(Mobile.SessionLogPage(lines: all, more: false, rev: 5)))
+
+        let refusal = Mobile.message("reply", body: Mobile.reply(ok: false, error: "unknown"), at: 1_764_420_000)
+        guard case .known(let refused) = try Mobile.parseMessage(refusal) else {
+            Issue.record("reply not read back")
+            return
+        }
+        #expect(Mobile.sessionLogAnswer(refused) == .refused("unknown"))
+    }
+
     @Test func aSessionRowCarriesLogRevOnlyWhenItHasOne() throws {
         let file: [String: Any] = ["session_id": "s1", "cwd": "/repo", "state": "running", "updated_at": Date().ISO8601Format()]
         let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
