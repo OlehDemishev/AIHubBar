@@ -101,36 +101,6 @@ enum PanelOpener {
         clickItem()
     }
 
-    /// The menu bar panel's window while it is there (not the Debug build's «Panel debug», which has a title bar).
-    static weak var panelWindow: NSWindow?
-    private static var keyObserver: NSObjectProtocol?
-    private static var closedAt = Date.distantPast
-
-    /// The panel steps aside when a window of the app comes up while it is open — Settings, the main window, help,
-    /// the window of a run: it stayed over that window and took one more click (Oleh, 2026-12-03). The panel's own
-    /// sheets, popovers and menus leave it open. Without the Accessibility permission it stays, as Esc does.
-    static func closeForOtherWindows() {
-        guard keyObserver == nil else { return }
-        keyObserver = NotificationCenter.default.addObserver(
-            forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated {
-                // The window that has just become key.
-                guard let window = NSApp.keyWindow, let panel = panelWindow, panel.isVisible, window !== panel,
-                      closesPanel(window),
-                      // One click: a second would open the panel again before the first has closed it.
-                      Date.now.timeIntervalSince(closedAt) > 1 else { return }
-                closedAt = .now
-                close()
-            }
-        }
-    }
-
-    /// A window of its own — titled, not a sheet or a child of another window.
-    static func closesPanel(_ window: NSWindow) -> Bool {
-        window.styleMask.contains(.titled) && window.sheetParent == nil && window.parent == nil
-    }
-
     @discardableResult
     private static func clickItem() -> Bool {
         guard AXIsProcessTrusted(), let point = itemCentre, let primary = NSScreen.screens.first else { return false }

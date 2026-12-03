@@ -64,19 +64,6 @@ struct CommandHotKeysTests {
         #expect(PanelOpener.panelItem(among: [layout], other: layout) == nil)
     }
 
-    /// Settings, the main window or help coming up close the panel; the panel's own sheets and pop-overs do not.
-    @Test func whichWindowsCloseThePanel() {
-        let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
-        let settings = NSWindow(contentRect: rect, styleMask: [.titled, .closable], backing: .buffered, defer: true)
-        let panel = NSPanel(contentRect: rect, styleMask: [.nonactivatingPanel], backing: .buffered, defer: true)
-        let child = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
-        settings.addChildWindow(child, ordered: .above)
-        #expect(PanelOpener.closesPanel(settings))
-        #expect(!PanelOpener.closesPanel(panel))
-        #expect(!PanelOpener.closesPanel(child))
-        settings.removeChildWindow(child)
-    }
-
     @Test func theAppsOwnKeys() {
         let settings = settings()
         settings.panelHotKey = .controlOptionC
