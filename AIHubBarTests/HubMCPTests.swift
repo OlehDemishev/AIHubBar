@@ -122,7 +122,7 @@ struct HubMCPTests {
     /// one that answers takes the task.
     @Test func runInTelegramReachesALinkedComputer() {
         typealias Target = RemoteMachines.RunTarget
-        let sshAsleep = Target(id: "air", name: "MacBook Air", host: "oleh@air.local", projects: nil)
+        let sshAsleep = Target(id: "5D1C3E2A-0000-4000-8000-0000000000A1", name: "MacBook Air", host: "oleh@air.local", projects: nil)
         let linked = Target(id: "link:c0ffee", name: "MacBook Air", pairing: "p-1", projects: ["Papiro", "AI Hub"])
         let mini = Target(id: "link:beef", name: "Mac mini", pairing: "p-2", projects: nil)
         let targets = [linked, mini, sshAsleep]
