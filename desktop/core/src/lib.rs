@@ -3,6 +3,7 @@
 //! The Mac version (Swift) shares no code with this; only file formats and texts (docs/specs/SPEC-windows.md §2, §6).
 
 pub mod agent_hooks;
+pub mod agent_tasks;
 pub mod agents;
 pub mod ai;
 pub mod assistant;
