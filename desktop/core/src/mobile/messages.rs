@@ -18,6 +18,7 @@ pub enum MessageType {
     Reply,
     ApprovalAnswer,
     TaskStart,
+    SessionContinue,
     RunStop,
     RunStopAll,
     RunFetchBranch,
@@ -26,12 +27,14 @@ pub enum MessageType {
     Economics,
     PushPrefs,
     Unpair,
+    /// A controller's own hub's code, offered inside a pairing («Both ways in one step»).
+    LinkOffer,
     /// Hub → phone, only sealed inside a push, never on a socket.
     Push,
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 18] = [
+    pub const ALL: [MessageType; 20] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -41,6 +44,7 @@ impl MessageType {
         MessageType::Reply,
         MessageType::ApprovalAnswer,
         MessageType::TaskStart,
+        MessageType::SessionContinue,
         MessageType::RunStop,
         MessageType::RunStopAll,
         MessageType::RunFetchBranch,
@@ -49,6 +53,7 @@ impl MessageType {
         MessageType::Economics,
         MessageType::PushPrefs,
         MessageType::Unpair,
+        MessageType::LinkOffer,
         MessageType::Push,
     ];
 
@@ -63,6 +68,7 @@ impl MessageType {
             MessageType::Reply => "reply",
             MessageType::ApprovalAnswer => "approval.answer",
             MessageType::TaskStart => "task.start",
+            MessageType::SessionContinue => "session.continue",
             MessageType::RunStop => "run.stop",
             MessageType::RunStopAll => "run.stop_all",
             MessageType::RunFetchBranch => "run.fetch_branch",
@@ -71,6 +77,7 @@ impl MessageType {
             MessageType::Economics => "economics",
             MessageType::PushPrefs => "push.prefs",
             MessageType::Unpair => "unpair",
+            MessageType::LinkOffer => "link.offer",
             MessageType::Push => "push",
         }
     }
@@ -85,11 +92,13 @@ impl MessageType {
             self,
             MessageType::ApprovalAnswer
                 | MessageType::TaskStart
+                | MessageType::SessionContinue
                 | MessageType::RunStop
                 | MessageType::RunStopAll
                 | MessageType::RunFetchBranch
                 | MessageType::PushPrefs
                 | MessageType::Unpair
+                | MessageType::LinkOffer
         )
     }
 
@@ -216,6 +225,15 @@ pub struct TaskStart {
     pub worktree: Option<String>,
 }
 
+/// Goes on with a session of `sessions` with a new instruction (README «Continuing a session»).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionContinue {
+    pub session: String,
+    pub text: String,
+    pub when_limit: Option<String>,
+    pub if_open: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Quiet {
     pub from: i64,
@@ -229,6 +247,7 @@ pub enum HubCommand {
     Sync { rev: Option<i64> },
     ApprovalAnswer { id: String, allow: bool },
     TaskStart(TaskStart),
+    SessionContinue(SessionContinue),
     RunStop { id: String },
     RunStopAll,
     RunFetchBranch { id: String },
@@ -236,6 +255,8 @@ pub enum HubCommand {
     EconomicsGet { size: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
+    /// `aihubbar://pair?…`, at most 2048 characters.
+    LinkOffer { code: String },
     /// Only the hub sends these; a phone that sends one is ignored.
     NotForHub(MessageType),
 }
@@ -324,6 +345,13 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
                 worktree: b.optional("worktree", |w| ["auto", "yes"].contains(&w))?,
             })
         }
+        MessageType::SessionContinue => HubCommand::SessionContinue(SessionContinue {
+            session: b.required("session", is_id)?,
+            text: b.required("text", |t| chars_in(t, 1..=4000))?,
+            when_limit: b.optional("when_limit", |w| ["ask", "force", "after_reset"].contains(&w))?,
+            if_open: b.optional("if_open", |o| ["ask", "fork"].contains(&o))?,
+        }),
+        MessageType::LinkOffer => HubCommand::LinkOffer { code: b.required("code", |c| c.chars().count() <= 2048 && c.starts_with("aihubbar://pair?"))? },
         MessageType::RunStop => HubCommand::RunStop { id: b.required("id", is_id)? },
         MessageType::RunStopAll => HubCommand::RunStopAll,
         MessageType::RunFetchBranch => HubCommand::RunFetchBranch { id: b.required("id", is_id)? },

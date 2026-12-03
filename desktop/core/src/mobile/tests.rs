@@ -205,13 +205,28 @@ fn open_a_pair_request() {
 #[test]
 fn refused_requests() {
     let v = vectors();
-    for item in cases(&v, &["pairing", "refuse_requests"], 5) {
+    for item in cases(&v, &["pairing", "refuse_requests"], 9) {
         let result = open_pair_request(s(&item["sealed"]), &pair(&v, "hub"), &secret(&v), expires(&v), int(&item["now"]));
         assert_eq!(code_of(result), s(&item["code"]), "{}", s(&item["why"]));
     }
     let too_big = sodium::base64url(&[7u8; 4097]);
     assert_eq!(open_pair_request(&too_big, &pair(&v, "hub"), &secret(&v), expires(&v), 1), Err(Refusal::Size));
     assert_eq!(open_pair_request("not base64!", &pair(&v, "hub"), &secret(&v), expires(&v), 1), Err(Refusal::Shape));
+}
+
+#[test]
+fn a_computers_request_opens() {
+    let v = vectors();
+    let request_case = at(&v, &["pairing", "computer", "request"]);
+    let opens = &request_case["opens_to"];
+    let request = open_pair_request(s(&request_case["sealed"]), &pair(&v, "hub"), &secret(&v), expires(&v), int(&opens["at"])).unwrap();
+    assert_eq!(request.platform, Platform::Macos);
+    assert_eq!(request.computer.as_deref(), Some(s(&opens["computer"])));
+    assert_eq!(request.reverse, Some(true));
+    assert_eq!(sas(&pair(&v, "hub").public_key, &request.phone_key, &secret(&v)), s(&request_case["sas"]));
+    assert!(is_computer_id("c0ffee00-0000-4000-8000-000000000002"));
+    assert!(!is_computer_id("C0FFEE00-0000-4000-8000-00000000000"));
+    assert!(!is_computer_id("C0FFEE00-0000-4000-8000-00000000000G"));
 }
 
 #[test]
@@ -493,7 +508,7 @@ fn session_writes_the_window_before_handing_on() {
 #[test]
 fn valid_messages() {
     let v = vectors();
-    for item in cases(&v, &["messages", "valid"], 24) {
+    for item in cases(&v, &["messages", "valid"], 32) {
         let bytes = serde_json::to_vec(item).unwrap();
         let Envelope::Known(message) = parse_message(&bytes).unwrap() else { panic!("{} read as unknown", s(&item["t"])) };
         assert_eq!(message.t.as_str(), s(&item["t"]));
@@ -508,7 +523,7 @@ fn valid_messages() {
 fn invalid_messages() {
     let v = vectors();
     let mut checked_bodies = 0;
-    for item in cases(&v, &["messages", "invalid"], 13) {
+    for item in cases(&v, &["messages", "invalid"], 18) {
         let why = s(&item["why"]);
         let bytes = serde_json::to_vec(&item["message"]).unwrap();
         if item["envelope"].as_bool() == Some(true) {
@@ -523,7 +538,7 @@ fn invalid_messages() {
         checked_bodies += 1;
         assert_eq!(code_of(hub_command(&message)), s(&item["code"]), "{why}");
     }
-    assert_eq!(checked_bodies, 3);
+    assert_eq!(checked_bodies, 8);
 }
 
 #[test]
@@ -544,7 +559,7 @@ fn unknown_type_is_answered_unknown() {
 #[test]
 fn command_time() {
     let v = vectors();
-    for item in cases(&v, &["command_time"], 5) {
+    for item in cases(&v, &["command_time"], 6) {
         let t = MessageType::parse(s(&item["t"])).unwrap();
         let message = Message { t, id: "0".repeat(32), re: None, at: int(&item["at"]), b: Default::default() };
         assert_eq!(check_command_time(&message, int(&item["now"])).is_ok(), item["ok"].as_bool().unwrap(), "{} at {}", t.as_str(), message.at);
