@@ -312,6 +312,9 @@ struct MobileLinkTests {
         #expect(theirs.finished.isEmpty)
         let notice = Mobile.RunNotice(finished: changes.finished[0], computer: "Mac mini")
         #expect(notice.title.contains("Mac mini") && notice.title.contains("Papiro"))
+        let html = notice.telegramHTML(changes.finished[0])
+        #expect(html.hasPrefix("<b>") && html.contains(RunMessage.escape(notice.title)), "Telegram gets the same title, in bold")
+        #expect(!html.contains("<i></i>"))
     }
 
     /// MCP's way to a linked computer: a request beside the app, its answer back; only the MCP server's own request

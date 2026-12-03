@@ -78,6 +78,8 @@ final class TelegramBotController {
 
     /// The other computers, for `/run` (set by the app after both exist).
     var remote: RemoteMachines?
+    /// Computers linked through the relay: `/run` reaches them too.
+    var links: MobileLinks?
 
     init(settings: AppSettings, sessions: SessionStore, runs: RunStore, usage: UsageStore, approvals: TelegramApprovals) {
         self.settings = settings
