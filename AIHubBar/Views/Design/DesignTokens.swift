@@ -112,6 +112,11 @@ enum Design {
     /// The narrower pane of a section — the list beside a page, or the chosen item beside a list — one width in
     /// every section, so the divider does not jump when the section changes.
     static let sidePane: CGFloat = 380
+    /// How narrow the side pane gets in a narrow window before the other pane is squeezed (`sidePaneFrame`).
+    static let sidePaneMin: CGFloat = 280
+    /// The other pane's least width, times «Масштаб интерфейса»: a session row keeps its name readable beside its
+    /// figures.
+    static let mainPaneMin: CGFloat = 330
 
     enum Radius {
         static let small: CGFloat = 7

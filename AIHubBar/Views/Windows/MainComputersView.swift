@@ -96,7 +96,7 @@ struct MainComputersView: View {
             }
             HStack(spacing: 0) {
                 list
-                    .frame(width: Design.sidePane * min(scale, 1.15))
+                    .sidePaneFrame()
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     detail
@@ -106,6 +106,7 @@ struct MainComputersView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: note, actions: actions)
         }
         .background {
