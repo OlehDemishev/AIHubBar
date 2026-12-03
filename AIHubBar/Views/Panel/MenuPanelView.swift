@@ -155,6 +155,7 @@ struct MenuPanelView: View {
             // render pass). The glass is reapplied every time on purpose — SwiftUI can bring its backdrop back, and
             // `PanelGlass.apply` only hides what is new (SPEC-refactor §5).
             if window !== found { window = found }
+            if let found, !found.styleMask.contains(.titled), PanelOpener.panelWindow !== found { PanelOpener.panelWindow = found }
             if let found, found.appearance != settings.panelTheme.appearance { found.appearance = settings.panelTheme.appearance }
             updateGlass()
         })
