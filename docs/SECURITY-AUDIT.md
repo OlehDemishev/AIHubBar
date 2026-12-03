@@ -2,6 +2,26 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-03 — accounts, the Mac's side (branch `chore/accounts-security-audit`)
+
+**Scope.** `AIHubBar/Mobile/AccountSignIn.swift`, `MobileAccount.swift`, `MobileAccountWire.swift`, the window that
+opens on a knock. The relay's and the phone app's side, the table over the whole checklist and the attack are in
+AIHubBar-mobile `docs/SECURITY-AUDIT.md` (same date); the one real hole of the pass was on the relay (a Google
+account carrying someone's address opened that address's account) and is fixed there.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 1 | Secrets | OK | Only public ids in the app: Google's client id (an installed app has no secret, PKCE instead), Apple's Services ID. |
+| 7, 17 | Sign-in answers | OK | The provider's page opens in the system sign-in window; its answer is taken only from that window, only for this request's random `state` (compared in constant time), and the token carries this device's nonce — a token made for another device or pushed in by a page signs nobody in. Google's access token is dropped unread. |
+| 11 | Who may do what | OK | A knock makes a pairing code by itself, but nothing is paired without the six digits and the press on «Привязать» in the window that opens. A knock is answered only when the relay lists it for this device; the code is sealed to the knocker's key. |
+| 18 | Links from outside | OK | `aihubbar://signin/apple` is read only as the sign-in window's answer; a length limit on the token. |
+| 21 | Logs | OK | The provider and a knock's platform; never a token, an address, an account id or a code. |
+| 26 | Where the account is kept | Partly | The account id is in the app's defaults, not the Keychain. It opens nothing by itself (every call needs the device's relay credentials, which are in the Keychain); its one use to someone else is naming it as a Pro account — «Left» 2 of the relay's audit. |
+
+**Left.** Since 0.17.0-beta.5 the knock's window comes over every app: a device that got into the account could put
+it in front of the person five times a minute (the relay's limit). The window names the device and shows the digits;
+nothing happens without the press. No change made.
+
 ## 2026-12-03 — `desktop/`, the Windows and Linux app (branch `fix/desktop-security`)
 
 **Scope.** All of `desktop/` for the first time: the web UI and what Tauri lets its windows call, hooks and approvals, background tasks' rules, child processes, what comes in from outside (`*.claudepult`, the app's command channel), Telegram, the MCP server, other computers over ssh and the helper, the phone's side, Skills, the updater and network calls, dependencies. The Mac's earlier fixes ported in #840 were taken as done. Four independent read-throughs, one per area, on Windows 11; every finding below was read in the code before it was fixed or written down, and the three marked «live» were also reproduced on this laptop. The checklist file lives on the Mac; the item numbers are those of the passes below.
