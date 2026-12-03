@@ -483,6 +483,10 @@ impl HubHandler for PhoneState {
             // `push.prefs` is kept by the hub itself.
             // Continuing a session (the Mac's #899) is not ported yet.
             HubCommand::SessionContinue(_) => reply(false, Some("not_allowed")),
+            // Reading and working in a session (the Mac's SPEC-remote-sessions) is not ported yet.
+            HubCommand::SessionLog { .. } | HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
+                reply(false, Some("not_allowed"))
+            }
             HubCommand::Hello(_)
             | HubCommand::Sync { .. }
             | HubCommand::Unpair

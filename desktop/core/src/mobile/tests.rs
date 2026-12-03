@@ -508,7 +508,7 @@ fn session_writes_the_window_before_handing_on() {
 #[test]
 fn valid_messages() {
     let v = vectors();
-    for item in cases(&v, &["messages", "valid"], 32) {
+    for item in cases(&v, &["messages", "valid"], 44) {
         let bytes = serde_json::to_vec(item).unwrap();
         let Envelope::Known(message) = parse_message(&bytes).unwrap() else { panic!("{} read as unknown", s(&item["t"])) };
         assert_eq!(message.t.as_str(), s(&item["t"]));
@@ -523,7 +523,7 @@ fn valid_messages() {
 fn invalid_messages() {
     let v = vectors();
     let mut checked_bodies = 0;
-    for item in cases(&v, &["messages", "invalid"], 18) {
+    for item in cases(&v, &["messages", "invalid"], 25) {
         let why = s(&item["why"]);
         let bytes = serde_json::to_vec(&item["message"]).unwrap();
         if item["envelope"].as_bool() == Some(true) {
@@ -538,7 +538,7 @@ fn invalid_messages() {
         checked_bodies += 1;
         assert_eq!(code_of(hub_command(&message)), s(&item["code"]), "{why}");
     }
-    assert_eq!(checked_bodies, 8);
+    assert_eq!(checked_bodies, 15);
 }
 
 #[test]
@@ -559,7 +559,7 @@ fn unknown_type_is_answered_unknown() {
 #[test]
 fn command_time() {
     let v = vectors();
-    for item in cases(&v, &["command_time"], 6) {
+    for item in cases(&v, &["command_time"], 8) {
         let t = MessageType::parse(s(&item["t"])).unwrap();
         let message = Message { t, id: "0".repeat(32), re: None, at: int(&item["at"]), b: Default::default() };
         assert_eq!(check_command_time(&message, int(&item["now"])).is_ok(), item["ok"].as_bool().unwrap(), "{} at {}", t.as_str(), message.at);
