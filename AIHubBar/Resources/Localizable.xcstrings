@@ -246480,6 +246480,310 @@
           }
         }
       }
+    },
+    "Не спать, пока подключён другой компьютер или телефон или идут задачи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay awake while another computer or a phone is connected or tasks run"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не спати, поки підключений інший комп’ютер чи телефон або йдуть задачі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wach bleiben, solange ein anderer Computer oder ein Telefon verbunden ist oder Aufgaben laufen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé tant qu’un autre ordinateur ou un téléphone est connecté ou que des tâches tournent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No dormir mientras haya otro ordenador o un teléfono conectado o tareas en curso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restare sveglio finché un altro computer o un telefono è connesso o ci sono attività in corso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não dormir enquanto outro computador ou um telefone estiver conectado ou houver tarefas rodando"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie usypiaj, gdy podłączony jest inny komputer lub telefon albo trwają zadania"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータや電話が接続中、またはタスク実行中はスリープしない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터나 전화가 연결되어 있거나 작업이 실행 중이면 잠자지 않기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تنم ما دام حاسوب آخر أو هاتف متصلًا أو هناك مهام قيد التشغيل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap terjaga selama komputer lain atau ponsel terhubung atau ada tugas berjalan"
+          }
+        }
+      }
+    },
+    "Пока подключён другой компьютер или телефон или идут задачи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While another computer or a phone is connected or tasks run"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки підключений інший комп’ютер чи телефон або йдуть задачі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange ein anderer Computer oder ein Telefon verbunden ist oder Aufgaben laufen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant qu’un autre ordinateur ou un téléphone est connecté ou que des tâches tournent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras haya otro ordenador o un teléfono conectado o tareas en curso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché un altro computer o un telefono è connesso o ci sono attività in corso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto outro computador ou um telefone estiver conectado ou houver tarefas rodando"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy podłączony jest inny komputer lub telefon albo trwają zadania"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータや電話が接続中、またはタスク実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터나 전화가 연결되어 있거나 작업이 실행 중일 때"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما دام حاسوب آخر أو هاتف متصلًا أو هناك مهام قيد التشغيل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama komputer lain atau ponsel terhubung atau ada tugas berjalan"
+          }
+        }
+      }
+    },
+    "держу: идут фоновые задачи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "holding: background tasks are running"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "тримаю: йдуть фонові задачі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "halte wach: Hintergrundaufgaben laufen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenu : des tâches en arrière-plan tournent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantengo: hay tareas en segundo plano"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tengo sveglio: attività in background in corso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantendo: há tarefas em segundo plano"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trzymam: trwają zadania w tle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "維持中: バックグラウンドタスク実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지 중: 백그라운드 작업 실행 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُبقيه مستيقظًا: مهام في الخلفية قيد التشغيل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menahan: tugas latar belakang berjalan"
+          }
+        }
+      }
+    },
+    "держу: подключён телефон или другой компьютер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "holding: a phone or another computer is connected"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "тримаю: підключений телефон чи інший комп’ютер"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "halte wach: ein Telefon oder ein anderer Computer ist verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenu : un téléphone ou un autre ordinateur est connecté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantengo: hay un teléfono u otro ordenador conectado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tengo sveglio: è connesso un telefono o un altro computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantendo: um telefone ou outro computador está conectado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trzymam: podłączony jest telefon lub inny komputer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "維持中: 電話または別のコンピュータが接続中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지 중: 전화나 다른 컴퓨터가 연결됨"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُبقيه مستيقظًا: هاتف أو حاسوب آخر متصل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menahan: ponsel atau komputer lain terhubung"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -321,6 +321,7 @@ struct MainComputersView: View {
             if let note = phones.relayNote(for: phone.pairing) {
                 Text(verbatim: note).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
+            KeepSeenAwakeToggle()
         }
     }
 

@@ -267,6 +267,8 @@ final class MobileAppState: Mobile.HubHandler {
     var computer = (id: "", name: "Mac")
     /// Where a phone's actions are written: «Журнал» (`AppLog`); tests read them here.
     var journal: (String) -> Void = { AppLog.info($0) }
+    /// Whether «Не спать» holds this Mac awake now (`hub.keep_awake`); nil — not known.
+    var keepsAwake: () -> Bool? = { nil }
 
     private var rev: Int64 = 0
     private var sent: [String: Mobile.Collection] = [:]
@@ -381,7 +383,7 @@ final class MobileAppState: Mobile.HubHandler {
             "hub": [("hub", .object([
                 // In steps of 100 MB: the exact count moves all the time.
                 ("id", .string("hub")), ("free_bytes", free.map { .integer(max(0, $0) / 100_000_000 * 100_000_000) } ?? .null),
-                ("tasks_allowed", .bool(true)),
+                ("tasks_allowed", .bool(true)), ("keep_awake", keepsAwake().map { .bool($0) } ?? .null),
             ]))],
         ]
     }
