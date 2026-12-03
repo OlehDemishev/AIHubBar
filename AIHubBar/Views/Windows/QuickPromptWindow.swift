@@ -795,8 +795,25 @@ struct ChoiceBar<ID: Hashable>: View {
 
     @Binding var selection: ID
     let items: [Item]
+    /// In a section's search bar with no room: a menu with the chosen item's name.
+    @Environment(\.barCompact) private var compact
 
     var body: some View {
+        if compact {
+            Picker(selection: $selection) {
+                ForEach(items) { Text(verbatim: $0.title).tag($0.id) }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        } else {
+            tabs
+        }
+    }
+
+    private var tabs: some View {
         HStack(spacing: 2) {
             ForEach(items) { item in
                 let on = item.id == selection
