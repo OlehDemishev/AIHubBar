@@ -72,7 +72,7 @@ extension Mobile {
 
     // MARK: Items
 
-    static func session(_ item: SessionStore.Item, computer: String) -> JSONOut {
+    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -84,14 +84,65 @@ extension Mobile {
         let doing = session.lastTool.map { tool in
             [tool, session.lastTarget.map { ($0 as NSString).lastPathComponent }].compactMap { $0 }.joined(separator: " ")
         }
-        return .object([
+        var fields: [(String, JSONOut)] = [
             ("id", .string(session.id)), ("computer", .string(computer)), ("agent", .string(agent(session.agent))),
             ("project", .string(String(session.displayProject.prefix(128)))),
             ("worktree", optional(session.worktreeName.map { String($0.prefix(128)) })), ("state", .string(state)),
             ("task", optional(session.task.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
             ("context_percent", item.context.map { .number(($0 * 1000).rounded() / 10) } ?? .null),
             ("started_at", session.startedAt.map(seconds) ?? .null), ("updated_at", seconds(session.updatedAt)),
-        ])
+        ]
+        // Only a conversation this Mac can read has one; no session here is `writable` yet (stage 2 of
+        // SPEC-remote-sessions), so that field is left out.
+        if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
+        return .object(fields)
+    }
+
+    /// The most lines in a `session.log` page, and the most bytes they take, so the frame stays under 60 KB.
+    static let logPageLines = 500
+    static let logPageBytes = 56_000
+
+    /// `session.log`'s answer: with `after` the lines newer than it, oldest first; else the page that ends before
+    /// `before` (or at the end). Lines are numbered by their place, so `n` is an index.
+    static func sessionLog(session: String, lines: [SessionTranscript.Line], rev: Int64, before: Int64?, after: Int64?) -> JSONOut {
+        func line(_ line: SessionTranscript.Line) -> JSONOut {
+            var fields: [(String, JSONOut)] = [("n", .integer(Int64(line.n))), ("kind", .string(line.kind.rawValue))]
+            if let at = line.at { fields.append(("at", seconds(at))) }
+            fields.append(("text", .string(line.text)))
+            if let tool = line.tool { fields.append(("tool", .string(String(tool.prefix(64))))) }
+            if line.cont { fields.append(("cont", .bool(true))) }
+            return .object(fields)
+        }
+        var page: [JSONOut] = []
+        var bytes = 0
+        func fits(_ value: JSONOut) -> Bool {
+            let size = value.bytes.count + 1
+            guard page.isEmpty || (page.count < logPageLines && bytes + size <= logPageBytes) else { return false }
+            bytes += size
+            return true
+        }
+        let more: Bool
+        if let after {
+            var index = Int(min(after, Int64(lines.count - 1))) + 1
+            while index < lines.count {
+                let value = line(lines[index])
+                guard fits(value) else { break }
+                page.append(value)
+                index += 1
+            }
+            more = index < lines.count
+        } else {
+            var index = Int(min(before ?? Int64(lines.count), Int64(lines.count)))
+            while index > 0 {
+                let value = line(lines[index - 1])
+                guard fits(value) else { break }
+                page.append(value)
+                index -= 1
+            }
+            page.reverse()
+            more = index > 0
+        }
+        return .object([("session", .string(session)), ("lines", .array(page)), ("more", .bool(more)), ("rev", .integer(rev))])
     }
 
     static func request(_ request: ApprovalRequest, agent: String, computer: String) -> JSONOut {
@@ -376,7 +427,10 @@ final class MobileAppState: Mobile.HubHandler {
             .volumeAvailableCapacityForImportantUsage
         return [
             "computers": computers,
-            "sessions": items.map { ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id)) },
+            "sessions": items.map {
+                ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
+                                       logRev: SessionTranscript.logRev(of: $0.session)))
+            },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
             },
@@ -531,6 +585,15 @@ final class MobileAppState: Mobile.HubHandler {
             }
             let entries = await Task.detached(priority: .utility) { StreamJSON.entries(fromLog: text) }.value
             return (.runLog, Mobile.runLog(id: id, entries: entries, after: Int(after ?? 0)))
+        case let .sessionLog(id, before, after):
+            return await sessionLog(id, before: before, after: after)
+        case .sessionSend(let id, _), .sessionInterrupt(let id):
+            // No session here is one the hub runs itself yet (stage 2): a terminal session goes on through
+            // `session.continue`.
+            guard sessions.items.contains(where: { $0.id == id }) else { return (.reply, Mobile.reply(ok: false, error: "not_found")) }
+            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        case .sessionStart:
+            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
         case let .runFetchBranch(id):
             // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
             if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
@@ -545,6 +608,18 @@ final class MobileAppState: Mobile.HubHandler {
         case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
         }
+    }
+
+    /// A page of a local session's conversation, read from the file its hooks named. Another computer's session is read
+    /// on that computer, an agent whose file isn't known answers `not_allowed`.
+    private func sessionLog(_ id: String, before: Int64?, after: Int64?) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        let shown = Set(workers.map(\.id))
+        guard let item = sessions.items.first(where: { $0.id == id && ($0.session.machine.map { shown.contains($0.id) } ?? true) }) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_found"))
+        }
+        guard let url = SessionTranscript.file(of: item.session) else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        let read = await SessionTranscriptCache.shared.lines(of: url)
+        return (.sessionLog, Mobile.sessionLog(session: id, lines: read.lines, rev: read.rev, before: before, after: after))
     }
 
     /// `task.start` the way the Telegram bot starts a task: the launcher's background rules, its limit guard and its

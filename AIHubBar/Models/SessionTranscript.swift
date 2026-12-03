@@ -224,6 +224,8 @@ enum SessionTranscript {
         let url: URL
         private(set) var lines: [Line] = []
         private var offset: UInt64 = 0
+        /// How far the file was read, in bytes: the conversation's `log_rev` (it grows when the file does).
+        var rev: Int64 { Int64(offset) }
         /// The start of a record not finished yet when the file was last read.
         private var carry = Data()
 
@@ -277,13 +279,25 @@ enum SessionTranscript {
         return entries
     }
 
-    /// The transcript file a local session's hooks named: a readable regular `.jsonl` file, else nil. Only this path
-    /// is ever read for a session — never one from elsewhere.
+    /// The transcript file a local Claude Code or Codex session's hooks named: a readable regular `.jsonl` file, else
+    /// nil. Only this path is ever read for a session — never one from elsewhere (nor one from the wire).
     static func file(of session: Session) -> URL? {
-        guard session.machine == nil, let path = session.transcriptPath, path.hasPrefix("/"), path.hasSuffix(".jsonl") else { return nil }
+        found(session)?.url
+    }
+
+    /// The session's `log_rev`: its transcript's size, which grows as the conversation does; nil when it has none.
+    static func logRev(of session: Session) -> Int64? {
+        found(session)?.size
+    }
+
+    private static func found(_ session: Session) -> (url: URL, size: Int64)? {
+        guard session.machine == nil, [.claudeCode, .codex].contains(session.agent), let path = session.transcriptPath,
+              path.hasPrefix("/"), path.hasSuffix(".jsonl") else { return nil }
         let url = URL(fileURLWithPath: path)
-        let values = try? url.resourceValues(forKeys: [.isRegularFileKey])
-        return values?.isRegularFile == true ? url : nil
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true else {
+            return nil
+        }
+        return (url, Int64(values.fileSize ?? 0))
     }
 }
 
@@ -298,6 +312,18 @@ actor SessionTranscriptCache {
 
     /// The file's texts, or nil when it has no lines past the `known` ones counted last time.
     func entries(of url: URL, known: Int) -> (count: Int, entries: [SessionTranscript.Entry])? {
+        let reader = read(url)
+        guard reader.lines.count != known else { return nil }
+        return (reader.lines.count, SessionTranscript.entries(reader.lines))
+    }
+
+    /// The file's lines as they are now, and how far it was read (`log_rev`).
+    func lines(of url: URL) -> (lines: [SessionTranscript.Line], rev: Int64) {
+        let reader = read(url)
+        return (reader.lines, reader.rev)
+    }
+
+    private func read(_ url: URL) -> SessionTranscript.Reader {
         var reader = readers[url] ?? SessionTranscript.Reader(url: url)
         reader.read()
         readers[url] = reader
@@ -306,7 +332,6 @@ actor SessionTranscriptCache {
             readers[oldest] = nil
             used[oldest] = nil
         }
-        guard reader.lines.count != known else { return nil }
-        return (reader.lines.count, SessionTranscript.entries(reader.lines))
+        return reader
     }
 }

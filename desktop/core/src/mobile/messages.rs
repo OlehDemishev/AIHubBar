@@ -23,6 +23,11 @@ pub enum MessageType {
     RunStopAll,
     RunFetchBranch,
     RunLog,
+    /// A session's conversation a page at a time, and working in it (README «Reading and working in a session»).
+    SessionLog,
+    SessionSend,
+    SessionInterrupt,
+    SessionStart,
     EconomicsGet,
     Economics,
     PushPrefs,
@@ -34,7 +39,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 20] = [
+    pub const ALL: [MessageType; 24] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -49,6 +54,10 @@ impl MessageType {
         MessageType::RunStopAll,
         MessageType::RunFetchBranch,
         MessageType::RunLog,
+        MessageType::SessionLog,
+        MessageType::SessionSend,
+        MessageType::SessionInterrupt,
+        MessageType::SessionStart,
         MessageType::EconomicsGet,
         MessageType::Economics,
         MessageType::PushPrefs,
@@ -73,6 +82,10 @@ impl MessageType {
             MessageType::RunStopAll => "run.stop_all",
             MessageType::RunFetchBranch => "run.fetch_branch",
             MessageType::RunLog => "run.log",
+            MessageType::SessionLog => "session.log",
+            MessageType::SessionSend => "session.send",
+            MessageType::SessionInterrupt => "session.interrupt",
+            MessageType::SessionStart => "session.start",
             MessageType::EconomicsGet => "economics.get",
             MessageType::Economics => "economics",
             MessageType::PushPrefs => "push.prefs",
@@ -99,6 +112,9 @@ impl MessageType {
                 | MessageType::PushPrefs
                 | MessageType::Unpair
                 | MessageType::LinkOffer
+                | MessageType::SessionSend
+                | MessageType::SessionInterrupt
+                | MessageType::SessionStart
         )
     }
 
@@ -252,6 +268,12 @@ pub enum HubCommand {
     RunStopAll,
     RunFetchBranch { id: String },
     RunLog { id: String, after: Option<i64> },
+    /// The page older than line `before`, newer than line `after`, or with neither the newest.
+    SessionLog { session: String, before: Option<i64>, after: Option<i64> },
+    SessionSend { session: String, text: String },
+    SessionInterrupt { session: String },
+    /// A session the hub runs itself with its first message: `task.start`'s fields, the text up to 16000.
+    SessionStart(TaskStart),
     EconomicsGet { size: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
@@ -281,6 +303,14 @@ impl Body<'_> {
         match self.0.get(key) {
             None => Ok(None),
             Some(value) => value.as_str().filter(|text| valid(text)).map(|t| Some(t.to_owned())).ok_or(Refusal::Shape),
+        }
+    }
+
+    /// Absent is fine; present must be a whole number of at least 0.
+    fn optional_count(&self, key: &str) -> Result<Option<i64>, Refusal> {
+        match self.0.get(key) {
+            None => Ok(None),
+            Some(value) => safe_integer(value).filter(|n| *n >= 0).map(Some).ok_or(Refusal::Shape),
         }
     }
 
@@ -375,6 +405,53 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
             }
             b.optional_bool("more")?;
             HubCommand::RunLog { id, after }
+        }
+        MessageType::SessionLog => {
+            let session = b.required("session", is_id)?;
+            let before = b.optional_count("before")?;
+            let after = b.optional_count("after")?;
+            // The hub's answer carries the page: read here only to refuse a malformed one.
+            if let Some(lines) = b.value("lines") {
+                let items = lines.as_array().filter(|items| items.len() <= 500).ok_or(Refusal::Shape)?;
+                for item in items {
+                    let line = Body(item.as_object().ok_or(Refusal::Shape)?);
+                    let numbered = line.value("n").and_then(safe_integer).is_some_and(|n| n >= 0);
+                    let kind = line.string("kind").is_some_and(|k| ["user", "assistant", "tool", "result", "error", "note"].contains(&k));
+                    let text = line.string("text").is_some_and(|t| t.chars().count() <= 8000);
+                    let at = match line.value("at") {
+                        None | Some(Value::Null) => true,
+                        Some(value) => safe_integer(value).is_some_and(|t| t >= 0),
+                    };
+                    let tool = match line.value("tool") {
+                        None | Some(Value::Null) => true,
+                        Some(Value::String(tool)) => tool.chars().count() <= 64,
+                        _ => false,
+                    };
+                    if !(numbered && kind && text && at && tool) {
+                        return Err(Refusal::Shape);
+                    }
+                    line.optional_bool("cont")?;
+                }
+            }
+            b.optional_bool("more")?;
+            b.optional_count("rev")?;
+            HubCommand::SessionLog { session, before, after }
+        }
+        MessageType::SessionSend => HubCommand::SessionSend {
+            session: b.required("session", is_id)?,
+            text: b.required("text", |t| chars_in(t, 1..=16000))?,
+        },
+        MessageType::SessionInterrupt => HubCommand::SessionInterrupt { session: b.required("session", is_id)? },
+        MessageType::SessionStart => {
+            let agent = b.string("agent").and_then(Agent::parse).ok_or(Refusal::Shape)?;
+            HubCommand::SessionStart(TaskStart {
+                computer: b.required("computer", is_id)?,
+                project: b.required("project", is_id)?,
+                agent,
+                text: b.required("text", |t| chars_in(t, 1..=16000))?,
+                when_limit: b.optional("when_limit", |w| ["ask", "force", "after_reset"].contains(&w))?,
+                worktree: b.optional("worktree", |w| ["auto", "yes"].contains(&w))?,
+            })
         }
         MessageType::EconomicsGet => HubCommand::EconomicsGet { size: b.required("size", |s| ["question", "task", "feature"].contains(&s))? },
         MessageType::PushPrefs => {

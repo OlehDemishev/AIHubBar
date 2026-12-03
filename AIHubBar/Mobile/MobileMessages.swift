@@ -15,6 +15,11 @@ extension Mobile {
         case runStopAll = "run.stop_all"
         case runFetchBranch = "run.fetch_branch"
         case runLog = "run.log"
+        /// A session's conversation, a page at a time (README «Reading and working in a session»).
+        case sessionLog = "session.log"
+        case sessionSend = "session.send"
+        case sessionInterrupt = "session.interrupt"
+        case sessionStart = "session.start"
         case economicsGet = "economics.get"
         case economics
         case pushPrefs = "push.prefs"
@@ -27,7 +32,8 @@ extension Mobile {
         /// What changes something on a computer: refused when its `at` is far from now (README «Commands»).
         var isCommand: Bool {
             switch self {
-            case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer: true
+            case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
+                 .sessionSend, .sessionInterrupt, .sessionStart: true
             default: false
             }
         }
@@ -118,6 +124,16 @@ extension Mobile {
         let ifOpen: String?
     }
 
+    /// `session.start`: a session the hub runs itself, with its first message.
+    struct SessionStart: Sendable, Equatable {
+        let computer: String
+        let project: String
+        let agent: Agent
+        let text: String
+        let whenLimit: String?
+        let worktree: String?
+    }
+
     struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
@@ -135,6 +151,11 @@ extension Mobile {
         case runStopAll
         case runFetchBranch(id: String)
         case runLog(id: String, after: Int64?)
+        /// The page older than line `before`, newer than line `after`, or with neither the newest.
+        case sessionLog(session: String, before: Int64?, after: Int64?)
+        case sessionSend(session: String, text: String)
+        case sessionInterrupt(session: String)
+        case sessionStart(SessionStart)
         case economicsGet(size: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
@@ -217,6 +238,49 @@ extension Mobile {
             }
             _ = try b.optionalBool("more")
             return .runLog(id: id, after: after)
+        case .sessionLog:
+            let session = try b.required("session", isID)
+            let before = try b.optionalCount("before")
+            let after = try b.optionalCount("after")
+            // The hub's answer carries the page: read here only to refuse a malformed one.
+            if let lines = b.value("lines") {
+                guard let items = lines.array, items.count <= 500 else { throw .shape }
+                for item in items {
+                    guard let fields = item.object else { throw .shape }
+                    let line = Body(fields)
+                    guard (line.value("n")?.safeInteger ?? -1) >= 0,
+                          let kind = line.string("kind"), ["user", "assistant", "tool", "result", "error", "note"].contains(kind),
+                          let text = line.string("text"), text.unicodeScalars.count <= 8000 else { throw .shape }
+                    switch line.value("at") {
+                    case nil, .null?: break
+                    case let at? where (at.safeInteger ?? -1) >= 0: break
+                    default: throw .shape
+                    }
+                    switch line.value("tool") {
+                    case nil, .null?: break
+                    case .string(let tool)? where tool.unicodeScalars.count <= 64: break
+                    default: throw .shape
+                    }
+                    _ = try line.optionalBool("cont")
+                }
+            }
+            _ = try b.optionalBool("more")
+            _ = try b.optionalCount("rev")
+            return .sessionLog(session: session, before: before, after: after)
+        case .sessionSend:
+            return .sessionSend(session: try b.required("session", isID),
+                                text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) })
+        case .sessionInterrupt:
+            return .sessionInterrupt(session: try b.required("session", isID))
+        case .sessionStart:
+            guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
+            return .sessionStart(SessionStart(
+                computer: try b.required("computer", isID),
+                project: try b.required("project", isID),
+                agent: agent,
+                text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
+                worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
         case .pushPrefs:
@@ -275,6 +339,13 @@ extension Mobile {
             guard let value = fields[key] else { return nil }
             guard let text = value.string, valid(text) else { throw .shape }
             return text
+        }
+
+        /// Absent is fine; present must be a whole number of at least 0.
+        func optionalCount(_ key: String) throws(Refusal) -> Int64? {
+            guard let value = fields[key] else { return nil }
+            guard let number = value.safeInteger, number >= 0 else { throw .shape }
+            return number
         }
 
         func optionalBool(_ key: String) throws(Refusal) -> Bool? {
