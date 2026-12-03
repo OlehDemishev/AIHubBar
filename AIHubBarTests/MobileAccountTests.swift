@@ -151,4 +151,19 @@ struct MobileAccountTests {
         #expect(AppleFlow.token(from: try link("https://evil.example/signin/apple?state=st4te&id_token=aaa.bbb.ccc"), state: "st4te") == .none)
         #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te"), state: "st4te") == .none)
     }
+
+    /// The sign-in window answers on its own queue: an answer that belongs to the main actor stops the app there.
+    @Test @MainActor func signInWindowAnswersOffTheMainQueue() async throws {
+        let link = try #require(URL(string: "aihubbar://signin/apple?state=st4te&id_token=aaa.bbb.ccc"))
+        let done: Result<URL, AccountSignIn.Failure> = await withCheckedContinuation { continuation in
+            let answer = WebSignIn.completion(continuation)
+            DispatchQueue.global().async { answer(link, nil) }
+        }
+        #expect(done == .success(link))
+        let failed: Result<URL, AccountSignIn.Failure> = await withCheckedContinuation { continuation in
+            let answer = WebSignIn.completion(continuation)
+            DispatchQueue.global().async { answer(nil, nil) }
+        }
+        #expect(failed == .failure(.failed))
+    }
 }
