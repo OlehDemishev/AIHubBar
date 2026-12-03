@@ -278,7 +278,7 @@ fn run() -> Option<()> {
             Value::String(name) => name,
             _ => cwd.map(|c| c.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or("").to_owned()).unwrap_or_default(),
         };
-        approvals::open(&approvals_dir, &data, &session_id, &project, &agent, |t| squeeze(t, PROMPT_LIMIT))
+        approvals::open(&approvals_dir, &data, &session_id, &project, &agent, |t| claudepult_core::approvals::shown(t, PROMPT_LIMIT))
     })
     .flatten();
 

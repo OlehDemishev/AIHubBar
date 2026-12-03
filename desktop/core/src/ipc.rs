@@ -76,7 +76,7 @@ pub fn send(request: &Request) -> io::Result<Reply> {
 }
 
 /// In the app: answers requests on a background thread for as long as the app runs.
-pub fn serve(handle: impl Fn(Request) -> Reply + Send + 'static) -> io::Result<()> {
+pub fn serve(handle: impl Fn(Request) -> Reply + Send + Sync + 'static) -> io::Result<()> {
     // A socket file left by a crashed copy is taken over (macOS; pipes and abstract sockets vanish with their
     // process). Only one copy runs at a time (the single-instance plugin), so nothing live is displaced.
     let listener = ListenerOptions::new()
@@ -84,18 +84,24 @@ pub fn serve(handle: impl Fn(Request) -> Reply + Send + 'static) -> io::Result<(
         .try_overwrite(true)
         .max_spin_time(std::time::Duration::from_secs(1))
         .create_sync()?;
+    let handle = std::sync::Arc::new(handle);
     std::thread::spawn(move || {
         for connection in listener.incoming().filter_map(Result::ok) {
-            let mut reader = BufReader::new(connection);
-            let mut line = String::new();
-            if reader.read_line(&mut line).is_err() {
-                continue;
-            }
-            let reply = match Request::parse(&line) {
-                Some(request) => handle(request),
-                None => Reply::Error("bad request".into()),
-            };
-            let _ = reader.get_mut().write_all(reply.line().as_bytes());
+            // Each on a thread of its own, and a request is one short line: a client that never sends its newline
+            // (or sends a lot) holds only its own thread, not every later `--app-command`.
+            let handle = handle.clone();
+            std::thread::spawn(move || {
+                let mut reader = BufReader::new(connection);
+                let mut line = String::new();
+                if std::io::Read::take(&mut reader, 4096).read_line(&mut line).is_err() {
+                    return;
+                }
+                let reply = match Request::parse(&line) {
+                    Some(request) => handle(request),
+                    None => Reply::Error("bad request".into()),
+                };
+                let _ = reader.get_mut().write_all(reply.line().as_bytes());
+            });
         }
     });
     Ok(())

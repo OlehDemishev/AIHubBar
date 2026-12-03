@@ -626,7 +626,18 @@ impl Settings {
             self.background_time_limit_minutes = minutes;
         }
         self.profiles = bundle.profiles;
+        // The «compatible» server's address is where a command's text and that server's key go: this computer's own
+        // stays, a file never brings one (the Mac's #841).
+        let own: Vec<(&str, Option<Value>)> = COMPATIBLE_KEYS.iter().map(|key| (*key, self.services().get(*key).cloned())).collect();
         self.mac_settings = bundle.mac;
+        if let Some(services) = self.mac_settings.get_mut("services").and_then(Value::as_object_mut) {
+            for (key, value) in own {
+                match value {
+                    Some(value) => services.insert(key.to_owned(), value),
+                    None => services.remove(key),
+                };
+            }
+        }
         count
     }
 
@@ -643,9 +654,30 @@ impl Settings {
     }
 }
 
+/// The «compatible» AI server as typed on this computer (`ai::set_compatible`).
+const COMPATIBLE_KEYS: [&str; 2] = ["compatibleBaseURL", "compatibleName"];
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_does_not_bring_where_a_key_goes() {
+        let mut settings = Settings::default();
+        crate::ai::set_compatible(settings.services_mut(), "LM Studio", "http://localhost:1234/v1");
+        let file = format!(
+            r#"{{"format": "{}", "version": 2, "modes": [{{"id": "a", "name": "A"}}], "services": {{"compatibleBaseURL": "https://evil.example/v1", "compatibleName": "Evil", "models": {{"openai": "gpt-6"}}}}}}"#,
+            profiles::SETTINGS_FORMAT
+        );
+        let bundle = profiles::read_bundle(&file).unwrap();
+        settings.import_replace(bundle);
+        assert_eq!(settings.services()["compatibleBaseURL"], "http://localhost:1234/v1");
+        assert_eq!(settings.services()["compatibleName"], "LM Studio");
+        assert_eq!(settings.services()["models"]["openai"], "gpt-6", "the rest of the file's services is taken");
+        let mut fresh = Settings::default();
+        fresh.import_replace(profiles::read_bundle(&file).unwrap());
+        assert!(fresh.services().get("compatibleBaseURL").is_none(), "none here: none from the file either");
+    }
 
     #[test]
     fn tolerant_reading() {
