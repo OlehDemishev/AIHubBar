@@ -625,6 +625,46 @@ final class RemoteMachines {
         return (next, text)
     }
 
+    /// One click to link a computer added over SSH (SPEC-computers-relay decision 1): its helper, through the gate of
+    /// AI Hub Bar's key, asks AI Hub Bar there for a code approved for this computer alone. The code, or why not.
+    func pairCode(machineID: String, computer: String, name: String) async -> Result<String, PairCodeFailure> {
+        guard let machine = machine(machineID) else { return .failure(.gone) }
+        guard machine.usesAppKey else { return .failure(.ownKey) }
+        let command = "pair-code --computer \(computer) --name \(SSHCommand.quote(Mobile.cutToBytes(name, 128)))"
+        let arguments = machine.sshArguments(remote: SSHCommand.helper(command))
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(40))
+            return Self.pairCodeReply(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+        } catch {
+            return .failure(.ssh(error.localizedDescription))
+        }
+    }
+
+    enum PairCodeFailure: Error, Equatable {
+        case gone
+        /// Added with the person's own key: no gate there, so the six digits (way 2).
+        case ownKey
+        /// AI Hub Bar there didn't answer: not running, or not a Mac.
+        case noAnswer
+        /// The helper there is older and has no `pair-code`.
+        case oldHelper
+        case refused(String)
+        case ssh(String)
+    }
+
+    nonisolated static func pairCodeReply(exitCode: Int32, stdout: String, stderr: String) -> Result<String, PairCodeFailure> {
+        let object = SSHCommand.reply(stdout)
+        if exitCode == 0, let code = object?["code"] as? String, code.hasPrefix(Mobile.pairingURLPrefix) { return .success(code) }
+        switch object?["error"] as? String {
+        case "no answer"?, "no app"?: return .failure(.noAnswer)
+        case "unknown command"?, "not allowed"?: return .failure(.oldHelper)
+        case let error?: return .failure(.refused(error))
+        case nil:
+            if SSHCommand.isMissingHelper(stderr: stderr) { return .failure(.oldHelper) }
+            return .failure(.ssh(SSHCommand.reason(stderr: stderr, exitCode: exitCode)))
+        }
+    }
+
     /// What a project there needs before work; nil when the computer can't be asked.
     func needs(machineID: String, folder: String) async -> ProjectNeeds? {
         guard let machine = machine(machineID) else { return nil }

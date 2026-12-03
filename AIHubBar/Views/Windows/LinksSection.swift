@@ -83,6 +83,8 @@ struct LinkSheet: View {
     @State private var code = ""
     /// A computer of the person's account: asked for its code through the account as the sheet opens.
     var knocking: Mobile.AccountDevice?
+    /// A computer added over SSH with AI Hub Bar's key: its code comes over SSH as the sheet opens, no digits.
+    var overSSH: RemoteMachine?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -92,7 +94,9 @@ struct LinkSheet: View {
         .padding(24)
         .frame(width: 460)
         .onAppear {
-            if let knocking {
+            if let overSSH {
+                links.link(overSSH: overSSH)
+            } else if let knocking {
                 links.link(knocking: knocking, account: account)
             } else if let copied = MobileLinks.codeOnClipboard(NSPasteboard.general.string(forType: .string)) {
                 code = copied

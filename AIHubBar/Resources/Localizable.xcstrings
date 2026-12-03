@@ -7984,6 +7984,82 @@
         }
       }
     },
+    "AI Hub Bar на «%@» не ответил. Откройте его там и попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar on “%@” didn’t answer. Open it there and try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar на «%@» не відповів. Відкрийте його там і спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar auf „%@“ hat nicht geantwortet. Öffnen Sie es dort und versuchen Sie es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar sur « %@ » n’a pas répondu. Ouvrez-le là-bas et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar en «%@» no respondió. Ábralo allí e inténtelo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar su «%@» non ha risposto. Aprilo lì e riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AI Hub Bar em “%@” não respondeu. Abra-o lá e tente de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar na „%@” nie odpowiedział. Otwórz go tam i spróbuj ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のAI Hub Barが応答しませんでした。そちらで開いてから、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’의 AI Hub Bar가 응답하지 않았습니다. 그곳에서 열고 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُجب AI Hub Bar على «%@». افتحه هناك وحاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar di “%@” tidak menjawab. Buka di sana lalu coba lagi."
+          }
+        }
+      }
+    },
     "AI Hub Bar не может управлять Терминалом. Разрешите: Системные настройки → Конфиденциальность и безопасность → Автоматизация → AI Hub Bar → Терминал.": {
       "localizations": {
         "ar": {
@@ -17676,6 +17752,82 @@
         }
       }
     },
+    "«%@» добавлен с вашим ключом SSH, а не с ключом AI Hub Bar. Свяжите его кодом: на том компьютере «Привязать компьютер» → «Скопировать код».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” was added with your own SSH key, not AI Hub Bar’s. Link it with a code: on that computer, Pair a Computer → Copy Code."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» додано з вашим ключем SSH, а не з ключем AI Hub Bar. Зв’яжіть його кодом: на тому комп’ютері «Прив’язати комп’ютер» → «Скопіювати код»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wurde mit Ihrem eigenen SSH-Schlüssel hinzugefügt, nicht mit dem von AI Hub Bar. Verbinden Sie ihn per Code: auf jenem Computer „Computer koppeln“ → „Code kopieren“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a été ajouté avec votre propre clé SSH, pas celle d’AI Hub Bar. Liez-le avec un code : sur cet ordinateur, Associer un ordinateur → Copier le code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» se añadió con su propia clave SSH, no con la de AI Hub Bar. Vincúlelo con un código: en ese ordenador, Vincular un ordenador → Copiar código."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» è stato aggiunto con la tua chiave SSH, non con quella di AI Hub Bar. Collegalo con un codice: su quel computer, Abbina un computer → Copia codice."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” foi adicionado com sua própria chave SSH, não com a do AI Hub Bar. Vincule-o com um código: naquele computador, Vincular um computador → Copiar código."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” dodano z Twoim kluczem SSH, a nie kluczem AI Hub Bar. Połącz go kodem: na tamtym komputerze Sparuj komputer → Kopiuj kod."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はAI Hub Barのキーではなく、あなた自身のSSHキーで追加されています。コードでリンクしてください: そのコンピュータで「コンピュータをペアリング」→「コードをコピー」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’은(는) AI Hub Bar 키가 아닌 사용자의 SSH 키로 추가되었습니다. 코드로 연결하세요: 그 컴퓨터에서 컴퓨터 페어링 → 코드 복사."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيف «%@» بمفتاح SSH الخاص بك، لا بمفتاح AI Hub Bar. اربطه برمز: على ذلك الكمبيوتر «إقران كمبيوتر» ← «نسخ الرمز»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ditambahkan dengan kunci SSH Anda sendiri, bukan kunci AI Hub Bar. Tautkan dengan kode: di komputer itu, Pasangkan Komputer → Salin Kode."
+          }
+        }
+      }
+    },
     "«%@» запустится в фоне в %@, после сброса лимита.": {
       "localizations": {
         "ar": {
@@ -18238,6 +18390,82 @@
         }
       }
     },
+    "«%@» отказал: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” refused: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» відмовив: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ hat abgelehnt: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a refusé : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» lo rechazó: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ha rifiutato: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” recusou: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” odmówił: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」が拒否しました: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’에서 거부했습니다: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض «%@»: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” menolak: %@"
+          }
+        }
+      }
+    },
     "«%@» передана %@: продолжит в той же папке.": {
       "localizations": {
         "ar": {
@@ -18474,6 +18702,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» перевірено, він є у списку скілів на панелі."
+          }
+        }
+      }
+    },
+    "«%@» связан через SSH-ключ и видит этот Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is linked with the SSH key and sees this Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» зв’язано через SSH-ключ, і він бачить цей Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist über den SSH-Schlüssel verbunden und sieht diesen Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » est lié par la clé SSH et voit ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» está vinculado con la clave SSH y ve este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» è collegato con la chiave SSH e vede questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” está vinculado pela chave SSH e vê este Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” jest połączony kluczem SSH i widzi ten Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はSSHキーでリンクされ、このMacを表示できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’이(가) SSH 키로 연결되어 이 Mac을 볼 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» مرتبط عبر مفتاح SSH ويرى جهاز Mac هذا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” tertaut lewat kunci SSH dan melihat Mac ini."
           }
         }
       }
@@ -106210,6 +106514,82 @@
         }
       }
     },
+    "Не получилось прочитать ключ этого Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read this Mac’s key."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати ключ цього Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schlüssel dieses Macs konnte nicht gelesen werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire la clé de ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la clave de este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere la chiave di questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a chave deste Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać klucza tego Maca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacのキーを読み取れませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 키를 읽을 수 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة مفتاح جهاز Mac هذا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci Mac ini tidak dapat dibaca."
+          }
+        }
+      }
+    },
     "Не получилось связать компьютеры.": {
       "localizations": {
         "en": {
@@ -106282,6 +106662,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidak dapat menautkan komputer."
+          }
+        }
+      }
+    },
+    "Не получилось связаться по SSH: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t connect over SSH: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зв’язатися через SSH: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung über SSH fehlgeschlagen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de se connecter en SSH : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar por SSH: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile collegarsi via SSH: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível conectar por SSH: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się połączyć przez SSH: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSHで接続できませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH로 연결할 수 없습니다: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الاتصال عبر SSH: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat terhubung lewat SSH: %@"
           }
         }
       }
@@ -115052,6 +115508,82 @@
         }
       }
     },
+    "Помощник AI Hub Bar на «%@» старый. Подключитесь к нему снова, когда AI Hub Bar попросит, и попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar’s helper on “%@” is out of date. Connect to it again when AI Hub Bar asks, then try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помічник AI Hub Bar на «%@» застарів. Підключіться до нього знову, коли AI Hub Bar попросить, і спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Helfer von AI Hub Bar auf „%@“ ist veraltet. Verbinden Sie sich erneut, wenn AI Hub Bar darum bittet, und versuchen Sie es dann noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’assistant d’AI Hub Bar sur « %@ » est obsolète. Reconnectez-vous quand AI Hub Bar le demande, puis réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El asistente de AI Hub Bar en «%@» está desactualizado. Vuelva a conectarse cuando AI Hub Bar lo pida e inténtelo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’helper di AI Hub Bar su «%@» non è aggiornato. Ricollegati quando AI Hub Bar lo chiede, poi riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O auxiliar do AI Hub Bar em “%@” está desatualizado. Conecte-se de novo quando o AI Hub Bar pedir e tente outra vez."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomocnik AI Hub Bar na „%@” jest nieaktualny. Połącz się ponownie, gdy AI Hub Bar o to poprosi, i spróbuj jeszcze raz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のAI Hub Barヘルパーが古くなっています。AI Hub Barに求められたら接続し直し、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’의 AI Hub Bar 도우미가 오래되었습니다. AI Hub Bar가 요청하면 다시 연결한 뒤 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مساعد AI Hub Bar على «%@» قديم. أعد الاتصال به عندما يطلب AI Hub Bar ذلك، ثم حاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembantu AI Hub Bar di “%@” sudah usang. Sambungkan lagi saat AI Hub Bar memintanya, lalu coba lagi."
+          }
+        }
+      }
+    },
     "Связь в обе стороны": {
       "localizations": {
         "en": {
@@ -115124,6 +115656,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tertaut dua arah"
+          }
+        }
+      }
+    },
+    "Связь через SSH-ключ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked with the SSH key"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зв’язок через SSH-ключ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über den SSH-Schlüssel verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lié par la clé SSH"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinculado con la clave SSH"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegato con la chiave SSH"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinculado pela chave SSH"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono kluczem SSH"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSHキーでリンク済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 키로 연결됨"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرتبط عبر مفتاح SSH"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tertaut lewat kunci SSH"
           }
         }
       }

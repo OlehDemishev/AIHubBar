@@ -263,6 +263,9 @@ extension Mobile {
         let why: Why
         let computer: String
         var device: String? = nil
+        /// `ssh`: the name the helper passed and the SSH client's address, kept with the pairing and in «Журнал».
+        var name: String? = nil
+        var from: String? = nil
 
         /// Whether a request is the one computer (and device, when named) this code was made for.
         func admits(_ request: PairRequest) -> Bool {

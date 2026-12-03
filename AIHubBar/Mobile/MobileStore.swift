@@ -31,6 +31,16 @@ extension Mobile {
         var relay: String?
         /// What the phone asked to be pushed (`push.prefs`); nil until it asks — then everything is pushed.
         var push: PushPrefs?
+        /// Paired with no press, on a code the person approved beforehand (README «Without the six digits»): why, and
+        /// for `ssh` the SSH client's address; nil after the six digits and «Привязать».
+        var consent: Consent? = nil
+
+        struct Consent: Codable, Sendable, Equatable {
+            /// `ssh` or `offer`.
+            var why: String
+            var from: String?
+            var at: Int64
+        }
 
         var keys: SessionKeys? {
             guard let tx = Libsodium.fromBase64URL(tx), let rx = Libsodium.fromBase64URL(rx),
