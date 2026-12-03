@@ -3,12 +3,12 @@ import SwiftUI
 /// A page of Settings (SPEC-settings §2). The sidebar lists a few: the app's own areas, «Что показывать», one row for
 /// «Сервисы AI» and «Остров у чёлки». A module's page and «Строка меню» open from «Что показывать» (`parent`).
 enum SettingsPane: Hashable, Sendable, RawRepresentable {
-    case general, modes, show, appearance, menuBar, shortcuts
+    case general, modes, show, appearance, menuBar, shortcuts, account
     case module(ModuleKind)
     case service(ServiceTab)
 
     /// The app's own pages, in sidebar order; «Строка меню» is reached from «Что показывать».
-    static let areas: [SettingsPane] = [.general, .show, .appearance, .menuBar, .modes, .shortcuts]
+    static let areas: [SettingsPane] = [.general, .account, .show, .appearance, .menuBar, .modes, .shortcuts]
     static let services: [SettingsPane] = ServiceTab.allCases.map(SettingsPane.service)
 
     /// How the page is stored (`StorageKey.settingsPage`): «general», «module.limits», «service.claude»…
@@ -20,6 +20,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .appearance: "appearance"
         case .menuBar: "menuBar"
         case .shortcuts: "shortcuts"
+        case .account: "account"
         case let .module(kind): "module." + kind.rawValue
         case let .service(service): "service." + service.rawValue
         }
@@ -55,6 +56,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .appearance: String(localized: "Внешний вид")
         case .menuBar: String(localized: "Строка меню")
         case .shortcuts: String(localized: "Клавиши")
+        case .account: String(localized: "Аккаунт")
         case let .module(kind): kind.title
         case let .service(service): service.title
         }
@@ -68,6 +70,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .appearance: String(localized: "Тема, фон и масштаб интерфейса")
         case .menuBar: String(localized: "Что показывать рядом со значком")
         case .shortcuts: String(localized: "Все сочетания клавиш в одном месте")
+        case .account: String(localized: "Вход и ваши устройства")
         case let .module(kind): kind.summary
         case .service(.claude): String(localized: "Путь, свои промпты, CLAUDE.md и MCP")
         case .service(.codex): String(localized: "Агент, лимиты и ключ OpenAI")
@@ -85,6 +88,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .appearance: "paintbrush"
         case .menuBar: "menubar.rectangle"
         case .shortcuts: "keyboard"
+        case .account: "person.crop.circle"
         case let .module(kind): kind.symbol
         case let .service(service): service.icon
         }
@@ -94,6 +98,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
     var tint: Color {
         switch self {
         case .general, .modes, .show, .appearance, .menuBar, .shortcuts: .gray
+        case .account: .blue
         case let .module(kind): kind.group.tint
         case .service(.claude): .attention
         case .service(.codex): .black
@@ -126,6 +131,8 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
              String(localized: "Ширина"), String(localized: "Плотность строк")]
         case .menuBar:
             MenuBarElement.Kind.allCases.map(\.title)
+        case .account:
+            ["Apple", "Google", String(localized: "Войти"), String(localized: "Ваши устройства")]
         case .shortcuts:
             [String(localized: "Сочетание клавиш"), String(localized: "Открывать поиск с клавиатуры"), String(localized: "Быстрый запрос")]
                 + (MainWindowFeature.isOn ? [String(localized: "Открывать пульт")] : [])

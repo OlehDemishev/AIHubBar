@@ -45,6 +45,10 @@ struct KeepAwakeSection: View {
         @Bindable var settings = settings
         Section {
             Toggle("Пока работает Claude (сессия или фоновая задача)", systemImage: "sparkles", isOn: $settings.keepAwakeRules.whileClaudeWorks)
+            if MobileFeature.isOn {
+                Toggle("Пока подключён другой компьютер или телефон или идут задачи", systemImage: "dot.radiowaves.left.and.right",
+                       isOn: $settings.keepAwakeRules.whileSeen)
+            }
             Toggle("Пока подключено питание", systemImage: "powerplug", isOn: $settings.keepAwakeRules.whileOnPower)
             Toggle("Пока подключён внешний монитор", systemImage: "display", isOn: $settings.keepAwakeRules.whileExternalDisplay)
             IconRow("Пока открыты приложения", systemImage: "app.badge") {
@@ -126,5 +130,23 @@ struct KeepAwakeSection: View {
             return KeepAwakeRules.App(bundleID: id, name: FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: ""))
         }
         settings.keepAwakeRules.whileApps = Array(Set(settings.keepAwakeRules.whileApps + picked)).sorted { $0.name < $1.name }
+    }
+}
+
+/// «Не спать, пока подключён другой компьютер или телефон или идут задачи» beside the devices that see this Mac: a Mac
+/// that sleeps can't be reached from anywhere. Works with the «Не спать» module off too; what holds it now, below.
+struct KeepSeenAwakeToggle: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(KeepAwakeController.self) private var keepAwake
+
+    var body: some View {
+        @Bindable var settings = settings
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Не спать, пока подключён другой компьютер или телефон или идут задачи", isOn: $settings.keepAwakeRules.whileSeen)
+                .onChange(of: settings.keepAwakeRules.whileSeen) { keepAwake.evaluate() }
+            Text(verbatim: KeepAwakeText.status(keepAwake.reason))
+                .scaledFont(.callout)
+                .foregroundStyle(Design.Base.secondary.color)
+        }
     }
 }

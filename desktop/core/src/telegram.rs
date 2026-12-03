@@ -129,11 +129,14 @@ pub fn next_offset(updates: &Value) -> Option<i64> {
 
 // MARK: - The Bot API
 
-fn call(token: &str, method: &str, body: Value, timeout: Duration) -> Result<Value, Error> {
+fn call(token: &str, method: &str, mut body: Value, timeout: Duration) -> Result<Value, Error> {
     if !looks_like_token(token) {
         return Err(Error::Http(401));
     }
-    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(timeout)).build().into();
+    if let Some(text) = body.get("text").and_then(Value::as_str) {
+        body["text"] = json!(without_tokens(text, token));
+    }
+    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).timeout_global(Some(timeout)).build().into();
     let request = agent.post(&format!("https://api.telegram.org/bot{token}/{method}")).header("Content-Type", "application/json").header("User-Agent", "AIHubBar");
     let mut response = request.send(body.to_string()).map_err(|_| Error::Network)?;
     let status = response.status().as_u16();
@@ -142,6 +145,14 @@ fn call(token: &str, method: &str, body: Value, timeout: Duration) -> Result<Val
     }
     let text = response.body_mut().read_to_string().map_err(|_| Error::Network)?;
     serde_json::from_str(&text).map_err(|_| Error::Network)
+}
+
+/// A text for the chat with any bot token in it cut out, this bot's own first (as the Mac's `redactingTokens`): a command
+/// or an agent's answer may have printed one.
+pub fn without_tokens(text: &str, token: &str) -> String {
+    static TOKEN: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let text = if token.is_empty() { text.to_owned() } else { text.replace(token, "<token>") };
+    TOKEN.get_or_init(|| regex::Regex::new(r"bot\d+:[A-Za-z0-9_-]+").unwrap()).replace_all(&text, "bot<token>").into_owned()
 }
 
 /// `getMe`: the bot's user name, which is also the check of a token.
@@ -185,9 +196,10 @@ pub struct Update {
 }
 
 impl Update {
-    /// Only the bound chat is answered; in a private chat the sender must be that chat's person.
+    /// Only the bound chat is answered, and only its own person in it.
+    /// A group's other members are not the person, so only a private chat counts (the Mac's `isFrom`).
     pub fn is_from(&self, chat: &str) -> bool {
-        !chat.is_empty() && self.chat == chat && (!self.private || self.from.as_deref() == Some(chat))
+        !chat.is_empty() && self.private && self.chat == chat && self.from.as_deref() == Some(chat)
     }
 
     pub fn is_stale(&self, now: i64) -> bool {
@@ -445,8 +457,11 @@ pub struct RequestLine {
     pub summary: String,
 }
 
+/// The first `limit` characters, ending in « […]» when there was more: «Разрешить» answers all of it.
 fn head(text: &str, limit: usize) -> String {
-    text.chars().take(limit).collect()
+    let mut chars = text.chars();
+    let start: String = chars.by_ref().take(limit).collect();
+    if chars.next().is_some() { format!("{start} […]") } else { start }
 }
 
 /// 🤖: waiting sessions first, then working ones; open permission requests numbered, with ✅ / ❌ when this computer
@@ -655,6 +670,14 @@ mod tests {
         assert!(parsed[0].is_from("42") && parsed[1].is_from("42"));
         assert!(!parsed[2].is_from("42"), "someone else's message in the person's chat");
         assert!(!parsed[0].is_from("43") && !parsed[0].is_from(""));
+        let group: Value = serde_json::from_str(
+            r#"{"ok": true, "result": [
+                {"update_id": 6, "message": {"message_id": 8, "date": 1000, "chat": {"id": -42, "type": "group"}, "from": {"id": 7}, "text": "/menu"}},
+                {"update_id": 7, "callback_query": {"id": "cb2", "from": {"id": 7}, "data": "nav:sessions", "message": {"message_id": 9, "chat": {"id": -42, "type": "group"}}}}
+            ]}"#,
+        )
+        .unwrap();
+        assert!(parse_updates(&group).iter().all(|u| !u.is_from("-42")), "a group bound by its id: none of its members is the person");
         assert!(!parsed[0].is_stale(1000 + MAX_AGE_SECONDS) && parsed[0].is_stale(1001 + MAX_AGE_SECONDS));
         assert!(!parsed[1].is_stale(i64::MAX / 2), "a press has no time");
     }
@@ -750,5 +773,15 @@ mod tests {
     fn event_titles() {
         let s = crate::i18n::Strings::default();
         assert_eq!(EVENTS.map(|e| event_title(e, &s)), ["Итоги фоновых задач", "Пороги лимитов", "Напоминания календаря", "PR и CI"]);
+    }
+
+    #[test]
+    fn tokens_and_cuts() {
+        let token = "123456789:AAH-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        assert_eq!(without_tokens(&format!("curl https://api.telegram.org/bot{token}/getMe"), token), "curl https://api.telegram.org/bot<token>/getMe");
+        assert_eq!(without_tokens("echo bot42:other-Token_x", token), "echo bot<token>");
+        assert_eq!(without_tokens(token, token), "<token>", "the token alone, without «bot»");
+        assert_eq!(head("abc", 3), "abc");
+        assert_eq!(head("abcd", 3), "abc […]", "a cut text says so");
     }
 }

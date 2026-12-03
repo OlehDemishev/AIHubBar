@@ -71,6 +71,132 @@
       "seed_hex": "0505050505050505050505050505050505050505050505050505050505050505",
       "public": "XY8N0ZmnibhzD_NUzp15PXo_RyyISVrhTiJeTGk2Tn0"
     },
+    "computer": {
+      "note": "a computer as the controller (README «Computers as controllers»): its request, codes approved without the press, link.offer",
+      "controller": {
+        "seed_hex": "0606060606060606060606060606060606060606060606060606060606060606",
+        "public": "saPolGDojTqNVCEdyV8LkD_yBetxkS1tuPSvmA0tuDo"
+      },
+      "request": {
+        "rv": "bb317ea6bbdb546aeba7570f691434e0",
+        "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+        "sas": "974659",
+        "opens_to": {
+          "device": "1122334455667788",
+          "name": "MacBook Air",
+          "platform": "macos",
+          "model": "Mac14,2",
+          "app": "2.3.0",
+          "at": 1764420100,
+          "computer": "C0FFEE00-0000-4000-8000-000000000002",
+          "reverse": true,
+          "v": 1,
+          "t": "pair.request",
+          "phone_key": "saPolGDojTqNVCEdyV8LkD_yBetxkS1tuPSvmA0tuDo",
+          "proof": "Y__6Naj4_34zNKXkoRagUGEriaEriWRgp-1RqsdsFMs"
+        }
+      },
+      "approved": {
+        "note": "one OpenCode each, the request at now = 1764420100; `press`: the six digits and «Привязать», `no_press`: paired at once",
+        "cases": [
+          {
+            "why": "a code without approval: the six digits and the press",
+            "approval": null,
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "press"
+          },
+          {
+            "why": "fetched over SSH for this computer",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "computer ids compare ignoring case",
+            "approval": {
+              "why": "ssh",
+              "computer": "c0ffee00-0000-4000-8000-000000000002"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "offered inside a pairing to this computer and device",
+            "approval": {
+              "why": "offer",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002",
+              "device": "1122334455667788"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "fetched over SSH for another computer",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000003"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "proof"
+          },
+          {
+            "why": "offered to this computer id but another device",
+            "approval": {
+              "why": "offer",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002",
+              "device": "8877665544332211"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "proof"
+          },
+          {
+            "why": "an approved code taken by a phone",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002"
+            },
+            "sealed": "DIco3TgX6dxsDd6U1ZzRDzQeWbXWpHiRITzI1xJBWgwKBPN8aDexVBYSq1YRm2KCA1bknHj1JKE-Rt-FfC-8eAJusHh2QP02HRcKnMEaExaDOKgo-JzYWBEVzAYytx87dps6BLLw_E89jMdSMQR3DkAC0tQ9tmEswXTJkSvPW5-eSLLb6qztO6Mtgr4WFWMbk9BP6vlrR0I_Xcc1E-zgGlwdoJe9devybijpO6mRCSAX7nregk6bW0W4fDiCM896EAS4P2XtV_0oZ1Ykngc76vcf-bFRf2VyWXUNdko0J9ccbq8fo5YvfluOkpahB1Qajyucfk8P4KytV2Q_PC2FSZjYuTomEyjqfb0MCNQxuGv8fK41pc7J2g3wvSLyrNmw7Qe-ZmqLeg46W55g6NocviK9ylTC",
+            "expect": "proof"
+          }
+        ]
+      },
+      "link_offer": {
+        "note": "checkOfferedCode on the controller's hub side",
+        "cases": [
+          {
+            "why": "the offering controller's own hub, in time",
+            "url": "aihubbar://pair?v=1&h=1122334455667788&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "ok"
+          },
+          {
+            "why": "another hub's code",
+            "url": "aihubbar://pair?v=1&h=8877665544332211&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "proof"
+          },
+          {
+            "why": "expired",
+            "url": "aihubbar://pair?v=1&h=1122334455667788&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420401,
+            "expect": "expired"
+          },
+          {
+            "why": "not a pairing code",
+            "url": "https://example.com/pair",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "shape"
+          }
+        ]
+      }
+    },
     "conflict": {
       "note": "one OpenCode on the hub, in order (README «The six digits»)",
       "steps": [
@@ -141,6 +267,30 @@
         "why": "not JSON inside",
         "code": "shape",
         "sealed": "fYxw8IGQ3_w7N1EwAaVO6CSOYhH7uNqC2vJa1GjFeitr1GE4lBUGaTr49BN9RvJ-4gyI_BOGAR-U",
+        "now": 1764420100
+      },
+      {
+        "why": "a computer without its computer id",
+        "code": "shape",
+        "sealed": "GiG-dq-Tbna60uV9RnsxPKRHV3yB6Sfrh1zsll3Oxz34xED26UtjWYZPzW-1fjk-WuSoalvzpzBJAs6SmD17dRHDASIiYhtM9UfCvnDtIAODmwzjbHynIGGRsfYQ1m6qOevaxAQPFj6O0r6B9IhkTKDS5gEDYK1Nm88vAwWo2YOEkJiILeAjS-K-NIEmwtgLMNPBjxhI-R3I-tcs6NiKiOrOezZqWOEBFuvsmG0J1797XP6aiAF3pctaA0N8VndE97BnyLjhNFVxeWsFz3MaxjubtyECSS0XIUM86ZKZWD5IafoAaDVgdyqSWAcoL0c5fHQJVAeP_8ipehvutjixRvA210CmVO44rMVNcTrzn2szer19dry-nKKkza86gj_V1En2aSbCp0srci40wnA",
+        "now": 1764420100
+      },
+      {
+        "why": "a computer id that is not a UUID",
+        "code": "shape",
+        "sealed": "0CvbQ2x_FU67zBYb-wXKbFEXcNde9h5gDhmEL6_HkCst2FjuhRwhueFyZ82WcYRpRKqEvA61-ylvnelNdyYFltJp_zMayp42spPh5IRWhVmkFxxEm8i3qan8uNrDNUQvBMyrTo-PVQPALwbqziFrT2XvSGhZuXnQ_QqqSM6jiaOV8n2kcKQsqQ2hLW9syCZoRpFRJE6ScO9mvw422DojFRhzc78jP9_3rnh5sWEGTXve4STiLFU2oYYupvqFs8q34hji95wg-5c3O1GHBxIKY8eMpvoWnkQhY8eFJtU5wdg-hMDsBKCDuDpvFoKVVBze8XhzDv1lxYFh0UDHxhwJ40eguLMEad0R5IO0fe351ABUAq3cDkyKSBuZrFZUeBsTwnyw10J3NuLZ73ExxNen52yNJMOp257GalI22a8SR5nCt0xPhOu6zibVc7HNz-kF5tYBHS2I",
+        "now": 1764420100
+      },
+      {
+        "why": "a phone with a computer id",
+        "code": "shape",
+        "sealed": "l_Ry5vPPxnDq56A14bHZmnUx7uzoc24F9UlfV25PfFXnLbV9-iSnUxQTMPXmABo1WuJwcWeZmtpclWp9bXVQ_v44C0t7cyCIolJkdh9ML1PKZPtkWn2f7T1NZUC9ALq3rLRuRQTDHW5hTXVOhjGbiijHTepP1j-giYCVzoxSfmZ-XUv_KL8GYi1_EtUPutDwCt0g3QZWDbpquPqQ_cWkmqmnEFkxYOwb46i4wJeTBTxAzvzNpE4VBuHDMVq6XBVMoTrA5E8DSGrrYYQs9A-ZCCWzIgKRd_4S0EjAf--zlxM3VHC8ZowULxKZ04wSxliBKu70WfjldFEoeuAzROWxc1mZvhWBICVQF7UDHhJ08zR3GGDfOaVFwaCAOoOStm7au9h_r1lEshPJXGENHVB52aulf7JO32mqFwo8P_DDute1yxi0oWqQRZkP9c279bUAjM0aP8RWrWexNEWPxkwT9rUmMHlendU",
+        "now": 1764420100
+      },
+      {
+        "why": "a phone offering the reverse pairing",
+        "code": "shape",
+        "sealed": "D3YoxAiYDuqbWKuv3HPxNNx8Y2v9man0ojzkw_phQ2VjAzXSkguUSLgmbldP_BoLiPbQv2a__XR-pfh9HQ8d-pCngqx8rcWj1H5WYEGlb-TF1rIWJm7rrzBg4EnBISwOe3cCxDd23b_5nz49CBkTarzlz6WXvKqapbSB_1p6310dKHLzVs-7r9Z8AGG12Kj15raQOVVPGtgLfzY6J51S9JMoGoVO-q4T3QMwLMrF5H3JiONJ6lfuXBnmMoma6H6T0cgApEg8Ido9-16BMsOuos_JgDQhcTF9fgfyen-CMme8_l5Vuzemg619zKpyK5WsUaiTIJxo2tDrZGIm8nVYzDPwf8zzcOwm66QPGKXxroroZZqThyUFMjXsMWm5dY4h5PCJUX0zS9jIPfr98DmYfpyL1SkvYSAGZ_gvTslJLzNCExyC",
         "now": 1764420100
       }
     ],
@@ -561,6 +711,12 @@
       "at": 1764400000,
       "now": 1764420000,
       "ok": true
+    },
+    {
+      "t": "session.continue",
+      "at": 1764420000,
+      "now": 1764420301,
+      "ok": false
     }
   ],
   "messages": {
@@ -1039,6 +1195,142 @@
           "computer": "C0FFEE00-0000-4000-8000-000000000002",
           "run": "run-7a8b"
         }
+      },
+      {
+        "v": 1,
+        "t": "pair.accept",
+        "id": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "hub": "0123456789abcdef",
+          "hub_name": "Mac mini",
+          "computer": "C0FFEE00-0000-4000-8000-000000000001",
+          "protocols": [
+            1
+          ],
+          "relay": "https://aihubbar-relay.example.workers.dev",
+          "request": "abababababababababababababababab",
+          "reverse": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "hello",
+        "id": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "device": "1122334455667788",
+          "name": "MacBook Air",
+          "role": "phone",
+          "platform": "macos",
+          "app": "2.3.0",
+          "protocols": [
+            1
+          ],
+          "computer": "C0FFEE00-0000-4000-8000-000000000002",
+          "locale": "ru"
+        }
+      },
+      {
+        "v": 1,
+        "t": "link.offer",
+        "id": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "code": "aihubbar://pair?v=1&h=1122334455667788&k=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA&s=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA&e=1764420300&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.continue",
+        "id": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Теперь допиши тесты на это",
+          "when_limit": "ask",
+          "if_open": "ask"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+        "re": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": null,
+          "question": {
+            "kind": "session_open",
+            "text": "Сессия открыта на Mac mini. Продолжить копией?"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.continue",
+        "id": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Теперь допиши тесты на это",
+          "when_limit": "ask",
+          "if_open": "fork"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3",
+        "re": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": "Продолжаю копией",
+          "id": "run-9c0d"
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 43,
+          "base": 42,
+          "ops": [
+            {
+              "op": "put",
+              "c": "runs",
+              "v": {
+                "id": "run-9c0d",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "title": null,
+                "task": "Теперь допиши тесты на это",
+                "state": "running",
+                "paused_by_limit": false,
+                "started_at": 1764420000,
+                "finished_at": null,
+                "summary": null,
+                "branch": null,
+                "branch_pending": false,
+                "pr": null,
+                "tokens": null,
+                "cost_usd": null
+              }
+            }
+          ]
+        }
       }
     ],
     "invalid": [
@@ -1136,6 +1428,54 @@
             "project": "e5f6a7b8",
             "agent": "claude",
             "text": ""
+          }
+        }
+      },
+      {
+        "why": "continue with empty text",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": ""
+          }
+        }
+      },
+      {
+        "why": "continue without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": "Дальше"
+          }
+        }
+      },
+      {
+        "why": "continue with an unknown if_open",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": "Дальше",
+            "if_open": "type_into_it"
           }
         }
       },
@@ -1395,6 +1735,34 @@
         }
       },
       {
+        "why": "link.offer with a code that is not a pairing code",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "link.offer",
+          "id": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "code": "https://example.com/pair"
+          }
+        }
+      },
+      {
+        "why": "link.offer without a code",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "link.offer",
+          "id": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
         "why": "push without a title",
         "code": "shape",
         "envelope": false,
@@ -1478,7 +1846,7 @@
         "sealed": {
           "p": "85718097f94f6737d446520b4313ebb4",
           "n": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZX",
-          "c": "qJxhrFvu-b7NGmBvTLM_J1hoySErkVhn4vA-cwbh6EGQXiEU2gWJ5Ps2NoodQMj73aH9H_WB90y47aLw7w3fnSTXFUH-uBTKfLEE-IuHMSMTlp7E8avhwDGR82ZGq_dsPp2dl3NDmFR53k8Ai6GyC7cUHeyK3hVstcFYl4VoNTT4Lwa8ZHsfbeTLVNbzhaEkGtKASwTzKrerlulkBLpku0vDgA_ATFBXWTTrcpW242cqdu5r8i2MfXO2ZjdnjyM4PI1lcclcvt9lUrieWqeb0f6Bcon6WkIFllCgxPVhJ17pR_D0B53Mx5FELTU6Cq41YnTbnm2IMksJZWvd-Nw6k5KVy9NGgCRgTwDwteBAg2sXPQiC-ArTezbSiVO3FcOkamLG64EJxkawcWip8YOwPHnIzl7BCA7cM70uMjuCC9t2VYD2nXrF2IlMMkeiZSncc2pmKQyVc_zzGgukpD_XdHwsWJFs2EHOqthZISnYMwyV9m_EC_OPMgxHbj9n6nbSATJRgaW2IqRaQZbqxJPwoFNWlXcmhkQjtlDp9Vp8RHvUOTTy1BDm2Lx2VHIe1umOrkvBmLrV3R1i6ryIBvJAhcbHQ_r10B26oQSne8X4h17MUPw0RjUC29x3oZl70d3c2Y_7Ei-c0Q0TVewmhOEB_0A7O-Qyw0_gP9kmQbtW_D9kh6fZgdthhLHzfL6csoC0JaiB8FViYWbqzeg52iQEpG8uIyQTWjNbMeyxBCcJzlLCpQVVGfiG8TSffYstazZ-0fXAbzYqDbZVQFVlRzP_I_5DDQ04n9DvZ6Rrcx1yIgKhxBefINJ_pkcybkwHarg4DvddNzWmKovQ9b75cMExMahV8AtfJw-zdNaihdJ4m7471F4HJEZzNzJ9-UmNfsNBmnv2oGEdh7diA2Zbi8uheOzi9Gm4jo6LG3RxN2d5NDVE890tz6T43SUeOjBtz7NK8r_EswxOnZylEzqVmNs2mTs-2qoopZK9mOe6o1472rlZf6_VjZrcEHEfXKkh06oxqj8SNV6xMcONlRQg86_q6xhuIzgcVxnFyStnu4fCH8qoVRtpGZM7edijInk1YBzadLK-TIcCUWJ-Y1XcZzaQdXu5dSwCYVIOla_oeBZjvGuVA1kM3nO1UlmTuB0x3ntW4aA-MYz-_qcrL56FYjN9mxATKvJ_PVs_NcV7NKhs3Yl_TW3H4bctXIh8E_Fii9vJx55iMPu8MIDN_QHHPNmt9huqB3vGv_272f8onhgd_8hIsu8G9HtP1rC-HkQP7m9ZdLB2ODr-wnx3NsV3LbfGT2K2ElEqGSvoPp3kogrQ8ToFbQk8Iwl1UIaoyX2RNbjL8dqnOLygFuyFayHycE_bfjhbSUEn_LNvzFwEGf4mwI4"
+          "c": "qJxhrFvu-b7NGmBvTLM_J1hoySErkVhn4vA-cwbh6EGQXiEU2gWJ5Ps2NoodQMj73aH9H_WB90y47aLw7w3fnSTXFUH-uBTKfLEE-IuHMSMTlp7E8avhwDGR82ZGq_dsPp2dl3NDmFR53k8Ai6GyC7cUHeyK3hVstcFYl4VoNTT4Lwa8ZHsfbeTLVNbzhaEkGtKASwTzKrerlulkBLpku0vDgA_ATFBXWTTrcpW242cqdu5r8i2MfXO2ZjdnjyM4PI1lcclcvt9lUrieWqeb0f6Bcon6WkIFllCgxPVhJ17pR_D0B53Mx5FELTU6Cq41YnTbnm2IMksJZWvd-Nw6k5KVy9NGgCRgTwDwteBAg2sXPQiC-ArTezbSiVO3FcOkamLG64FZnEK2cDz98YO3aijIz1mfCAveOr9_N2XZDNwkWYOsxnrF2IlMMkeiZSncc2pmKQyVc_zzGgukpD_XdHwsWJFs2EHOqthZISnYMwyV9m_EC_OPMgxHbj9n6nbSATJRgaW2IqRaQZbqxJPwoFNWlXcmhkQjtlDp9Vp8RHvUOTTy1BDm2Lx2VHIe1umOrkvBmLrV3R1i6ryIBvJAhcbHQ_r10B26oQSne8X4h17MUPw0RjUC29x3oZl70d3c2Y_7Ei-c0Q0TVewmhOEB_0A7O-Qyw0_gP9kmQbtW_D9kh6fZgdthhLHzfL6csoC0JaiB8FViYWbqzeg52iQEpG8uIyQTWjNbMeyxBCcJzlLCpQVVGfiG8TSffYstazZ-0fXAbzYqDbZVQFVlRzP_I_5DDQ04n9DvZ6Rrcx1yIgKhxBefINJ_pkcybkwHarg4DvddNzWmKovQ9b75cMExMahV8AtfJw-zdNaihdJ4m7471F4HJEZzNzJ9-UmNfsNBmnv2oGEdh7diA2Zbi8uheOzi9Gm4jo6LG3RxN2d5NDVE890tz6T43SUeOjBtz7NK8r_EswxOnZylEzqVmNs2mTs-2qoopZK9mOe6o1472rlZf6_VjZrcEHEfXKkh06oxqj8SNV6xMcONlRQg86_q6xhuIzgcVxnFyStnu4fCH8qoVRtpGZM7edijInk1YBzadLK-TIcCUWJ-Y1XcZzaQdXu5dSwCYVIOla_oeBZjvGuVA1kM3nO1UlmTuB0x3ntW4aA-MYz-_qcrL56FYjN9mxATKvJ_PVs_NcV7NKhs3Yl_TW3H4bctXIh8E_Fii9vJx55iMPu8MIDN_QHHPNmt9huqB3vGv_272f8onhgd_8hIsu8G9HtP1rC-HkQP7m9ZdLB2ODr-wnx3NsV3LbfGT2K2ElEqGSvoPp3kogrQ8ToFbQk8Iwl1UIaoyX2RNbjL8dqnOLygFuyFayHycE_bfqIJX1hu6ZZCQi6xWNhkBJE"
         },
         "now": 1764420000
       },

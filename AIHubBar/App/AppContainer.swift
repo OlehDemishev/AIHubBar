@@ -61,6 +61,7 @@ final class AppContainer {
     let phones: MobilePhones
     /// The computers this one sees through the relay (SPEC-computers-relay).
     let links: MobileLinks
+    let account: MobileAccount
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -121,6 +122,8 @@ final class AppContainer {
         let phones = MobilePhones()
         self.phones = phones
         links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
+        links.projectFolder = { [store] name in store.projects.first { $0.name == name }?.path }
+        account = MobileAccount(phones: phones)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
         newComputerHint.schedule()
@@ -239,6 +242,8 @@ final class AppContainer {
         keepAwake.claudeWorking = { [sessions, runs] in
             ClaudeActivity(sessions: sessions, runs: runs).isWorking
         }
+        keepAwake.seen = { [phones, runs] in (!phones.phones.isEmpty, phones.connected, !runs.running.isEmpty) }
+        phones.onConnectedChange = { [keepAwake] in keepAwake.evaluate() }
         modes.didApply = { [telegramBot] in
             telegramBot.profileChanged()
             // A first profile turns the limits on: the loop would otherwise wait out its 5 minutes.
@@ -355,8 +360,11 @@ final class AppContainer {
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
                 phones.start()
                 links.start()
+                phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
+                account.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
@@ -537,6 +545,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.sessionChanges)
             .environment(app.phones)
             .environment(app.links)
+            .environment(app.account)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)

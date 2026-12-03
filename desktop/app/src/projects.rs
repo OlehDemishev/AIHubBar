@@ -921,8 +921,13 @@ fn spawn(mut command: std::process::Command) -> Result<(), String> {
     Ok(())
 }
 
-/// A folder in the file manager, a link in the browser.
+/// A folder in the file manager, a link in the browser, a document in its program. A file that would run is shown in
+/// its folder instead (`paths::runs_when_opened`).
 pub(crate) fn open_with_system(target: &std::ffi::OsStr) -> Result<(), String> {
+    let path = Path::new(target);
+    if path.is_file() && claudepult_core::paths::runs_when_opened(path) {
+        return reveal(path);
+    }
     let mut command = if cfg!(windows) {
         if Path::new(target).is_dir() {
             let mut command = std::process::Command::new("explorer.exe");
@@ -945,6 +950,26 @@ pub(crate) fn open_with_system(target: &std::ffi::OsStr) -> Result<(), String> {
     };
     command::hide_window(&mut command);
     spawn(command)
+}
+
+/// The file selected in its folder; on Linux the folder alone (file managers don't agree on selecting).
+fn reveal(file: &Path) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // A Windows path can't hold `"`; explorer reads `/select,` only with the path quoted after the comma.
+        let mut command = std::process::Command::new("explorer.exe");
+        command.raw_arg(format!("/select,\"{}\"", file.display()));
+        spawn(command)
+    }
+    #[cfg(not(windows))]
+    {
+        let folder = file.parent().ok_or("no folder")?;
+        let mut command = std::process::Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" });
+        command.arg(folder);
+        command::hide_window(&mut command);
+        spawn(command)
+    }
 }
 
 /// A terminal in the folder: Windows Terminal when it is there, else PowerShell in a console of its own; on Linux the

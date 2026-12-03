@@ -257,7 +257,7 @@ pub fn preferred_model(models: &[String], provider: &Provider) -> Option<String>
 }
 
 fn agent(timeout: Duration) -> ureq::Agent {
-    ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(timeout)).build().into()
+    ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).timeout_global(Some(timeout)).build().into()
 }
 
 fn trimmed_base(base: &str) -> Option<String> {

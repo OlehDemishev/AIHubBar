@@ -6,6 +6,7 @@
 // No console window behind the app in a release build on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_tasks;
 mod assistant;
 mod batch;
 mod calendar;
@@ -515,6 +516,11 @@ fn quit(app: AppHandle) {
 }
 
 fn main() {
+    // Every program started from here — npm's `claude.cmd` and `codex.cmd` call a bare `node` — looks for programs on
+    // PATH only, not first in the project's folder, where a cloned repository could have put its own `node.exe`.
+    // Set before any thread starts; children inherit it.
+    #[cfg(windows)]
+    std::env::set_var("NoDefaultCurrentDirectoryInExePath", "1");
     // A panic of the app leaves a report the next start offers to send (the Mac's crash report).
     claudepult_core::crash::install(crash::dir(), env!("CARGO_PKG_VERSION"));
     // A first start: nothing saved yet, so the assistant makes the first profile (the Mac's empty start).
@@ -538,6 +544,7 @@ fn main() {
         .plugin(quick_prompt::plugin())
         .manage(Limits::new())
         .manage(Sessions::default())
+        .manage(agent_tasks::AgentTasks::default())
         .manage(remote::Remote::default())
         .manage(phones::Phones::default())
         .manage(Projects::default())
@@ -620,7 +627,8 @@ fn main() {
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
             remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
             remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets,
-            computers::open_computers, computers::computers_view, computers::set_computer_color, computers::quick_prompt_on
+            computers::open_computers, computers::computers_view, computers::set_computer_color, computers::quick_prompt_on,
+            agent_tasks::agent_tasks_view, agent_tasks::decide_agent_task, agent_tasks::agent_task_check, agent_tasks::set_agent_task_check
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.
@@ -632,6 +640,7 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
+            handle.state::<agent_tasks::AgentTasks>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());
             handle.state::<phones::Phones>().start(&handle);
@@ -695,6 +704,7 @@ fn main() {
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
             RunEvent::Exit => {
                 sessions::stop();
+                agent_tasks::stop();
                 app.state::<remote::Remote>().stop_all();
                 app.state::<phones::Phones>().stop();
                 app.state::<keep_awake::KeepAwake>().release();

@@ -261,7 +261,7 @@ fn start(app: &AppHandle, request: &Request, service: &Service, suffix: Option<&
                     // With no shell an `.rtf` would be read as markup: its text goes into the prompt instead.
                     let inline = context.file.as_deref().and_then(|f| commands::inline_text(&folder.join(f)));
                     let prompt = commands::agent_prompt(&task, context, &name, inline.as_deref(), language);
-                    let permissions = request.profile.other.get("permissions").and_then(|v| v.as_str()).unwrap_or("filesOnly").to_owned();
+                    let permissions = request.profile.permissions().to_owned();
                     let new = NewRun {
                         project: &request.project.name,
                         project_path: folder,

@@ -21,6 +21,8 @@ final class QuickPromptController {
     private(set) var note: LaunchController.Message?
     /// A computer to start on, from «Компьютеры» → «Фоновая задача…»; nil keeps the window's last choice.
     private(set) var presetComputer: String?
+    /// A project there by its name, from a linked computer's screen.
+    private(set) var presetProject: String?
 
     private let settings: AppSettings
     private let launcher: LaunchController
@@ -52,8 +54,9 @@ final class QuickPromptController {
 
     /// The hot key and `--app-command quick-prompt`: reads what is in front, then brings the window up. With the
     /// module off it opens its Settings page instead.
-    func show(computer: String? = nil) {
+    func show(computer: String? = nil, project: String? = nil) {
         presetComputer = computer
+        presetProject = project
         guard isActive() else {
             AppLog.info("Quick prompt asked for while its module is off: opening its page")
             openSettings?()

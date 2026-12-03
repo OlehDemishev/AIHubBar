@@ -362,7 +362,7 @@ pub fn entries(profile: &Profile, home: &Path, language: &str, s: &Strings) -> V
         let Ok(text) = std::fs::read_to_string(&path) else { continue };
         for row in plan_rows(&text) {
             let Some((date, has_time)) = row.date() else { continue };
-            let file = row.value(Column::File).map(|f| folder.join(f)).filter(|f| f.exists());
+            let file = row.value(Column::File).and_then(|f| crate::paths::inside(&folder, f)).filter(|f| f.exists());
             let detail = [row.value(Column::Platform), row.value(Column::Status)].into_iter().flatten().collect::<Vec<_>>().join(" · ");
             result.push(Entry {
                 date,

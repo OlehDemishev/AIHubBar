@@ -291,7 +291,7 @@ pub fn project(folder: &Path, result_patterns: &[String], language: &str) -> Fol
     let texts: Vec<&(PathBuf, DateTime<Utc>)> = files.iter().filter(|(path, _)| is_text(path)).collect();
     // A command's result is newer than its source, but the next command must still run on the source.
     let own: Vec<&&(PathBuf, DateTime<Utc>)> = texts.iter().filter(|(path, _)| !is_result(&relative(path, folder), result_patterns)).collect();
-    let from_card = card.get(Key::MainFile).map(|file| folder.join(file)).filter(|path| path.is_file());
+    let from_card = card.get(Key::MainFile).and_then(|file| crate::paths::inside(folder, file)).filter(|path| path.is_file());
     let newest = if own.is_empty() {
         texts.iter().max_by_key(|(_, modified)| *modified).map(|(path, _)| path.clone())
     } else {
