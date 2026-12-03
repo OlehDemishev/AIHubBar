@@ -5,7 +5,7 @@
 **Updated:** 2026-12-03
 
 **Now:**
-- the menu bar panel closes when Settings or another window opens from it: `fix/panel-closes-for-settings`, not in a build yet
+- the menu bar panel closes when Settings or another window opens from it: merged (#898, 2026-12-03), not in a build yet; to look at on Oleh's copy after the next build (needs the Accessibility permission, as Esc)
 - crashes: #887, #888 (a ping answered twice, Mac mini and Air) fixed in #889; #876 (sign-in) in 0.17.0-beta.3; the main window cut off at both edges at a large «Масштаб интерфейса» fixed in #894 — all in 0.17.0-beta.6
 - accounts (docs/specs/SPEC-accounts.md, PR #872): the relay's side is deployed (AIHubBar-mobile #23, #25); the Mac's side — Settings → «Аккаунт», sign in with Apple and Google through their pages in the system sign-in window, the account's devices, «Привязать?» on a knock — merged (#873, 2026-12-03 on Oleh's word, not in a release; the first real sign-in stopped the app — fixed in `fix/signin-crash`; main is installed on this Mac as 0.16.0 build 2132); Apple's native sheet is not given to Developer ID apps (DECISIONS.md), so Apple goes through the Services ID `com.demishev.aihubbar.signin` and the relay's return address (AIHubBar-mobile PR #27, deployed 2026-12-02); the phone app's sign-in is written and passed live on the iPad (AIHubBar-mobile PR #29, open); main is installed on this Mac as build 2139
 - «Добавить устройство» — one way in for a phone, a tablet and another computer, the QR code on screen at once (#868, merged 2026-12-02 on Oleh's word, in 0.17.0-beta.2); the phone app's side in AIHubBar-mobile `feat/design-d`
