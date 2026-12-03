@@ -315,6 +315,30 @@ final class MobileLinks {
         return answer
     }
 
+    /// A session there going on with `text` (`session.continue`): in place, or as a copy (`ifOpen: "fork"`) while it is
+    /// open; the hub's note comes with a start («Продолжаю копией», «Продолжу после сброса лимита…»).
+    func continueSession(on pairing: String, session: Session, text: String, whenLimit: String? = nil,
+                         ifOpen: String? = nil) async -> (answer: Mobile.TaskAnswer, note: String?) {
+        guard let client, let record = records[pairing] else { return (.failed(String(localized: "Тот компьютер не ответил.")), nil) }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session.id)), ("text", .string(String(text.prefix(4000))))]
+        if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
+        if let ifOpen { body.append(("if_open", .string(ifOpen))) }
+        let reply = await client.request(.sessionContinue, body: .object(body), to: pairing, timeout: .seconds(75))
+        let answer = Mobile.TaskAnswer(reply, session: true)
+        let project = session.displayProject
+        switch answer {
+        case let .started(run):
+            AppLog.action("Links: session in \(project) goes on on \(record.hub.name) (run \(run ?? "later"))")
+            ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(session.id)] + (run.map { [ActionJournal.sessionKey($0)] } ?? []),
+                                 project: project, computer: record.hub.name, title: Session.taskTitle(text))
+        case let .question(kind, _):
+            AppLog.info("Links: \(record.hub.name) asks first (\(kind)) to continue a session in \(project)")
+        case let .failed(text):
+            AppLog.error("Links: session in \(project) on \(record.hub.name) did not go on: \(text)")
+        }
+        return (answer, reply?.b["note"]?.string)
+    }
+
     func stop(run id: String, on pairing: String) {
         guard let client else { return }
         Task {

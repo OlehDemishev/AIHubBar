@@ -47,6 +47,8 @@ struct BackgroundRun: Codable, Identifiable, Equatable, Sendable {
     /// What the run used, read from the end of its log when it finished. Nil for a run that ended without a word, and
     /// for runs finished before the app kept it — «Журнал» then reads it from the log.
     var usage: RunUsage? = nil
+    /// The session this run goes on with (`session.continue`): resumed in place, or a copy of it when it was open.
+    var continues: String? = nil
 
     var agentTitle: String { agent == CodexExec.agent ? AgentKind.codex.title : AgentKind.claudeCode.title }
 

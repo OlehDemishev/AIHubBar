@@ -264,6 +264,23 @@ struct MobileLinkTests {
         }
     }
 
+    /// What the hub answers `session.continue`: its question about an open session, its own words for a refusal, and
+    /// the task under its session.
+    @Test func sessionContinueAnswers() throws {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("session_open"), "text": .string("Open")])]),
+                                  session: true) == .question(kind: "session_open", text: "Open"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_allowed"), "text": .string("Go on there")])]),
+                                  session: true) == .failed("Go on there"))
+        let project = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]))
+        let session = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]), session: true)
+        #expect(project != session)
+        let run = try #require(Mobile.LinkedRun([
+            "id": .string("r1"), "project": .string("Ambo"), "state": .string("running"), "started_at": .number(1), "session": .string("s1"),
+        ]))
+        #expect(run.session == "s1")
+    }
+
     /// A task there that ended, or stopped for the limit, is told here once: only one seen running before, only the
     /// hub's own.
     @Test func runChangesBetweenTwoStates() throws {

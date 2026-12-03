@@ -242,6 +242,8 @@ final class AppContainer {
         keepAwake.claudeWorking = { [sessions, runs] in
             ClaudeActivity(sessions: sessions, runs: runs).isWorking
         }
+        keepAwake.seen = { [phones, runs] in (!phones.phones.isEmpty, phones.connected, !runs.running.isEmpty) }
+        phones.onConnectedChange = { [keepAwake] in keepAwake.evaluate() }
         modes.didApply = { [telegramBot] in
             telegramBot.profileChanged()
             // A first profile turns the limits on: the loop would otherwise wait out its 5 minutes.
@@ -358,6 +360,7 @@ final class AppContainer {
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
                 phones.start()
                 links.start()
                 phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
