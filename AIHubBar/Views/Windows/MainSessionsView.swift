@@ -88,6 +88,8 @@ struct MainSessionsView: View {
     @State private var picked: SessionPick?
     /// A linked computer's task whose log is open, with the link it came through.
     @State private var linkedLog: LinkedLog?
+    /// A local session whose conversation is open.
+    @State private var conversation: ConversationTarget?
     @FocusState private var searchFocused: Bool
     @FocusState private var listFocused: Bool
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
@@ -211,10 +213,11 @@ struct MainSessionsView: View {
                     list(parts, chosen: chosen, now: now)
                         .frame(maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
-                    SessionInspector(row: chosen, now: now)
+                    SessionInspector(row: chosen, now: now) { conversation = $0 }
                         .sidePaneFrame()
                 }
                 .sidePaneRow()
+                .sheet(item: $conversation) { SessionConversationView(target: $0) }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
             .background {
@@ -320,6 +323,12 @@ struct MainSessionsView: View {
                                       shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
                 }, at: 0)
+            }
+            if let url = SessionTranscript.file(of: item.session) {
+                list.insert(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command)) {
+                    conversation = ConversationTarget(session: item.session, url: url)
+                }, at: list.count - 1)
             }
             return list
         case .run(let run):
@@ -503,6 +512,8 @@ private struct PultSessionRow: View {
 private struct SessionInspector: View {
     let row: MainSessionsView.Row?
     let now: Date
+    /// Opens a local session's whole conversation.
+    var openConversation: (ConversationTarget) -> Void = { _ in }
     @Environment(SessionStore.self) private var sessions
     @Environment(SessionChangesStore.self) private var changesStore
     @Environment(RemoteMachines.self) private var remote
@@ -609,6 +620,10 @@ private struct SessionInspector: View {
                 caption(String(localized: "Сейчас"))
                 mono(action)
             }
+        }
+        if let url = SessionTranscript.file(of: item.session) {
+            ConversationPreview(url: url) { openConversation(ConversationTarget(session: item.session, url: url)) }
+                .id(item.id)
         }
         plan(item)
         let changes = changes(of: item)
@@ -726,5 +741,55 @@ private struct SessionInspector: View {
     private func changes(of item: SessionStore.Item) -> SessionChanges? {
         if item.session.machine != nil { return item.remoteChanges }
         return changesStore.changes(folder: item.session.cwd, since: item.session.startedAt)
+    }
+}
+
+/// The end of a local session's conversation in the inspector: the last things said, and the way to all of it.
+private struct ConversationPreview: View {
+    let url: URL
+    let open: () -> Void
+    @State private var last: [SessionTranscript.Entry] = []
+    @State private var count = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Переписка").sectionCaption()
+                Spacer()
+                Button(action: open) {
+                    HStack(spacing: 4) {
+                        Text("Вся переписка")
+                        Text(verbatim: "⌘L").foregroundStyle(Design.Base.secondary.color)
+                    }
+                    .scaledFont(size: 12, weight: .medium)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Design.Base.action.color)
+            }
+            if last.isEmpty {
+                Text("Пока ничего не сказано").scaledFont(size: 12.5).foregroundStyle(Design.Base.secondary.color)
+            }
+            ForEach(last) { entry in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.kind == .user ? "Вы" : "Агент").sectionCaption()
+                    Text(verbatim: entry.text)
+                        .scaledFont(size: 12.5)
+                        .foregroundStyle(entry.kind == .user ? Design.Base.text.color : Design.Base.secondary.color)
+                        .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2, perform: open)
+        .task(id: url) {
+            while !Task.isCancelled {
+                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
+                    count = read.count
+                    last = Array(read.entries.filter { $0.kind == .user || $0.kind == .assistant }.suffix(2))
+                }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
     }
 }
