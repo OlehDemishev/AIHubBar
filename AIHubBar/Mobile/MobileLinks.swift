@@ -147,7 +147,9 @@ final class MobileLinks {
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
         phones.onLinkOffer = { [weak self] code, computer in self?.linkBack(code: code, computer: computer) }
-        phones.onLinkedBack = { [weak self] computer, name in self?.linkedBack(computer: computer, name: name) }
+        phones.onLinkedBack = { [weak self] computer, name, overSSH in
+            self?.linkedBack(computer: computer, name: name, overSSH: overSSH)
+        }
     }
 
     /// At launch: links made earlier connect again.
@@ -163,11 +165,13 @@ final class MobileLinks {
     // MARK: Linking
 
     /// «Связать через интернет…»: pairs with the code (its `aihubbar://pair?…` link) copied on the other computer.
-    func link(code: String) {
+    /// `showsDigits`: false for a code approved for this computer, which the other side takes with no press.
+    func link(code: String, showsDigits: Bool = true) {
         attempt?.cancel()
         step = .connecting
         let client = running()
         let show: @Sendable (String) -> Void = { [weak self] digits in
+            guard showsDigits else { return }
             Task { @MainActor in self?.showDigits(digits) }
         }
         let reverse = alsoBack
@@ -231,11 +235,51 @@ final class MobileLinks {
         }
     }
 
-    /// The computer this Mac linked to paired back on the approved code: it sees this Mac now.
-    private func linkedBack(computer: String, name: String) {
+    /// A computer paired on a code approved for it: the one this Mac linked to, back («и наоборот»), or one that added
+    /// this Mac over SSH and linked in one click. It sees this Mac now.
+    private func linkedBack(computer: String, name: String, overSSH: Bool) {
+        if overSSH {
+            Notifier.post(id: "link-ssh-\(computer.lowercased())", title: String(localized: "Связь через SSH-ключ"),
+                          body: String(localized: "«\(name)» связан через SSH-ключ и видит этот Mac."))
+            return
+        }
         if case .linked(let shown) = step, Mobile.sameComputer(linkedComputer, computer) { step = .linkedBothWays(shown) }
         Notifier.post(id: "link-back-\(computer.lowercased())", title: String(localized: "Связь в обе стороны"),
                       body: String(localized: "«\(name)» теперь видит этот Mac."))
+    }
+
+    /// One click for a computer added over SSH (SPEC-computers-relay decision 1): its code comes over SSH, approved for
+    /// this computer, so neither the six digits nor a press there.
+    func link(overSSH machine: RemoteMachine) {
+        attempt?.cancel()
+        step = .connecting
+        let remote = remote
+        attempt = Task { [weak self] in
+            guard let identity = try? await Mobile.IdentityStore.load() else {
+                self?.step = .failed(String(localized: "Не получилось прочитать ключ этого Mac."))
+                return
+            }
+            let answer = await remote.pairCode(machineID: machine.id, computer: identity.computer, name: ThisMac.name)
+            guard !Task.isCancelled, let self else { return }
+            switch answer {
+            case .success(let code): link(code: code, showsDigits: false)
+            case .failure(let failure): step = .failed(Self.describe(failure, on: machine.title))
+            }
+        }
+    }
+
+    private static func describe(_ failure: RemoteMachines.PairCodeFailure, on name: String) -> String {
+        switch failure {
+        case .gone: String(localized: "Этого компьютера больше нет в списке.")
+        case .ownKey:
+            String(localized: "«\(name)» добавлен с вашим ключом SSH, а не с ключом AI Hub Bar. Свяжите его кодом: на том компьютере «Привязать компьютер» → «Скопировать код».")
+        case .noAnswer:
+            String(localized: "AI Hub Bar на «\(name)» не ответил. Откройте его там и попробуйте ещё раз.")
+        case .oldHelper:
+            String(localized: "Помощник AI Hub Bar на «\(name)» старый. Подключитесь к нему снова, когда AI Hub Bar попросит, и попробуйте ещё раз.")
+        case .refused(let reason): String(localized: "«\(name)» отказал: \(reason)")
+        case .ssh(let reason): String(localized: "Не получилось связаться по SSH: \(reason)")
+        }
     }
 
     private func showDigits(_ digits: String) {

@@ -6,7 +6,7 @@ import Foundation
 enum RemoteScript {
     /// Raised with every change to `helper`: an older helper on the other computer is replaced on the next connect
     /// (through the person's own key; a computer reached with AI Hub Bar's key asks for the one login in Terminal).
-    static let format = 17
+    static let format = 18
     /// From the home folder, where `ssh` starts: no spaces, the same on macOS and Linux.
     static let helperPath = ".aihubbar/remote.py"
 
@@ -48,17 +48,23 @@ enum RemoteScript {
     #   inspect <folder>      what a project needs before work: install steps from its files, tools, node's version
     #   prepare <folder> <key>  run one of those install steps (only commands from the helper's own table)
     #   receive-secrets <folder>  configuration files from stdin ({"files": [{"path", "data" (base64)}]}), mode 0600
+    #   pair-code --computer <id> --name <name>  through the gate only: a pairing code from AI Hub Bar here, approved for
+    #                         that one computer (it links through the relay with no six digits)
     #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
     import json, os, platform, re, shlex, shutil, subprocess, sys, time, uuid
 
-    FORMAT = 17
+    FORMAT = 18
     MARKER = "aihubbar-hook"
     OLD_MARKER = "claudepult-hook"  # hooks installed before 1.0
     KEY_MARKER = "aihubbar-key:"
-    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets"}
+    GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets", "pair-code"}
     PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
     KEEP = 3 * 3600
     REQUEST_WAIT = 290
+    PAIR_WAIT = 20
+    COMPUTER_ID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+    # Set by `gate`: the call came through AI Hub Bar's restricted key.
+    VIA_GATE = False
 
 
     def root():
@@ -1340,8 +1346,54 @@ enum RemoteScript {
         return 0
 
 
+    def pair_code(computer, name):
+        """One click for a computer added over SSH (protocol README «Without the six digits», `ssh`): AI Hub Bar here
+        makes a code approved for that computer alone; only through the gate, so only AI Hub Bar's own key asks."""
+        if not VIA_GATE:
+            reply({"error": "gate only"})
+            return 3
+        if not COMPUTER_ID.match(computer) or not name.strip() or len(name.encode("utf-8")) > 128 \
+                or any(ord(c) < 32 or ord(c) == 127 for c in name):
+            reply({"error": "bad arguments"})
+            return 2
+        if platform.system() != "Darwin":
+            reply({"error": "no app"})
+            return 4
+        folder = os.path.join(root(), "pair-codes")
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        request_id = uuid.uuid4().hex
+        request = os.path.join(folder, request_id + ".request.json")
+        answer = os.path.join(folder, request_id + ".answer.json")
+        write_atomic(request, json.dumps({"id": request_id, "computer": computer, "name": name, "gate": True,
+                                          "ssh": os.environ.get("SSH_CONNECTION", ""), "created": time.time()}), 0o600)
+        try:
+            deadline = time.time() + PAIR_WAIT
+            while time.time() < deadline:
+                try:
+                    with open(answer, encoding="utf-8") as f:
+                        value = json.load(f)
+                except (OSError, ValueError):
+                    time.sleep(0.25)
+                    continue
+                code = value.get("code") if isinstance(value, dict) else None
+                if isinstance(code, str) and code.startswith("aihubbar://pair?"):
+                    reply({"code": code})
+                    return 0
+                reply({"error": str(value.get("error") or "refused") if isinstance(value, dict) else "refused"})
+                return 5
+            reply({"error": "no answer"})
+            return 4
+        finally:
+            for path in (request, answer):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+
+
     def gate():
         """sshd runs this instead of what AI Hub Bar's key asked for; only the helper's own commands go through."""
+        global VIA_GATE
         try:
             words = shlex.split(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
         except ValueError:
@@ -1354,6 +1406,7 @@ enum RemoteScript {
             sys.stderr.write("AI Hub Bar's key only runs AI Hub Bar's helper here.\n")
             reply({"error": "not allowed", "format": FORMAT})
             return 3
+        VIA_GATE = True
         return main(words)
 
 
@@ -1392,6 +1445,8 @@ enum RemoteScript {
             return prepare(argv[1], argv[2])
         elif command == "receive-secrets" and len(argv) == 2:
             return receive_secrets(argv[1])
+        elif command == "pair-code" and len(argv) == 5 and argv[1] == "--computer" and argv[3] == "--name":
+            return pair_code(argv[2], argv[4])
         elif command == "save-token":
             return save_token()
         else:

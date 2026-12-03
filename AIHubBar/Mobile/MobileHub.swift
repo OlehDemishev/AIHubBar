@@ -239,13 +239,16 @@ actor MobileHub {
     ) async {
         let waiting = (request: request, connection: connection)
         guard let keys = try? open.sessionKeys(for: request) else { return }
-        let record = Mobile.PairingRecord(
+        var record = Mobile.PairingRecord(
             pairing: keys.pairing,
             phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
                          model: request.model, app: request.app, computer: request.computer),
             phoneKey: Libsodium.base64URL(request.phoneKey), tx: Libsodium.base64URL(keys.tx),
             rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow(),
             relay: open.relayID(for: request))
+        if approved, let approval = open.approved {
+            record.consent = .init(why: approval.why.rawValue, from: approval.from, at: now())
+        }
         do {
             try store.save(record)
         } catch {
@@ -286,7 +289,11 @@ actor MobileHub {
         if reverse == true, request.platform.isComputer { reverseAgreed[record.pairing] = (now(), false) }
         send(accept, to: record.pairing, on: [line])
         journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
-        ActionJournal.record(.phonePaired, title: request.name, detail: request.platform.rawValue)
+        if let consent = record.consent {
+            journal("Mobile: \(request.name) paired with no press (\(consent.why)\(consent.from.map { " from " + $0 } ?? ""))")
+        }
+        ActionJournal.record(.phonePaired, title: request.name,
+                             detail: record.consent?.why == "ssh" ? "\(request.platform.rawValue) · ssh" : request.platform.rawValue)
         events(approved ? .linkedBack(record) : .paired(record))
     }
 

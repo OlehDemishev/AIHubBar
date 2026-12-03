@@ -41,6 +41,8 @@ struct MainComputersView: View {
     @State private var pairsPhone = false
     @State private var pairsComputer = false
     @State private var linksComputer = false
+    /// A computer added over SSH with AI Hub Bar's key, linked through the relay in one click.
+    @State private var linkingOverSSH: RemoteMachine?
     @State private var unpairing: Mobile.PairingRecord?
     @State private var unlinking: MobileLinks.Link?
     @FocusState private var searchFocused: Bool
@@ -130,6 +132,7 @@ struct MainComputersView: View {
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
         .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
         .sheet(isPresented: $linksComputer) { LinkSheet() }
+        .sheet(item: $linkingOverSSH) { machine in LinkSheet(overSSH: machine) }
         .modifier(UnlinkDialog(unlinking: $unlinking) { picked = .thisMac })
         .confirmationDialog(
             unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
@@ -361,8 +364,16 @@ struct MainComputersView: View {
             switch remote.links[id] {
             case .connected?:
                 let canRun = remote.places[id]?.agents.claude == true
-                return canRun ? [BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
-                                           shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show(computer: id) }] : []
+                var list = canRun ? [BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
+                                               shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show(computer: id) }] : []
+                // One click (SPEC-computers-relay decision 1): seen from any network, not only while SSH answers.
+                let computer = remote.computerIDs[id]
+                if MobileFeature.isOn, machine.usesAppKey, computer != nil,
+                   !links.links.contains(where: { Mobile.sameComputer($0.computer, computer) }) {
+                    list.append(BarAction(id: "link-ssh", title: String(localized: "Связать через интернет"), keys: ["⌘", "L"],
+                                          shortcut: KeyboardShortcut("l", modifiers: .command)) { linkingOverSSH = machine })
+                }
+                return list
             case .offline?:
                 return [BarAction(id: "reconnect", title: String(localized: "Подключиться снова"), keys: ["⌘", "R"],
                                   shortcut: KeyboardShortcut("r", modifiers: .command), isMain: true) { remote.reconnect(machine) }]

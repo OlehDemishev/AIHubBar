@@ -64,8 +64,12 @@ final class MobilePhones {
     /// A computer this Mac agreed to see back sent its own code (`link.offer`): the code and that computer's id. Set by
     /// `MobileLinks`, which pairs with it as a controller.
     @ObservationIgnored var onLinkOffer: ((_ code: String, _ computer: String) -> Void)?
-    /// A computer paired on a code approved for it (it now sees this Mac): its computer id and name.
-    @ObservationIgnored var onLinkedBack: ((_ computer: String, _ name: String) -> Void)?
+    /// A computer paired on a code approved for it (it now sees this Mac): its computer id, its name, and whether the
+    /// code came over SSH (one click) rather than inside a link («и наоборот»).
+    @ObservationIgnored var onLinkedBack: ((_ computer: String, _ name: String, _ overSSH: Bool) -> Void)?
+    /// `pair-code` requests from the helper being answered, by id.
+    @ObservationIgnored private var answering: Set<String> = []
+    @ObservationIgnored private var pairCodeWatch: Task<Void, Never>?
 
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
@@ -77,6 +81,7 @@ final class MobilePhones {
     /// At launch: phones paired earlier get their server back.
     func start() {
         guard MobileFeature.isOn else { return }
+        watchPairCodes()
         if !store.isEmpty {
             Task { _ = try? await running() }
         } else if usesRelay, Mobile.RelayRemovals.standard.hasPending {
@@ -161,6 +166,46 @@ final class MobilePhones {
         guard usesRelay, let identity = try? await Mobile.IdentityStore.load() else { return nil }
         if let stale { return await madeRelay(identity).authForLinks(replacing: stale) }
         return await madeRelay(identity).authForLinks()
+    }
+
+    // MARK: One click over SSH
+
+    /// The helper's `pair-code` requests (`PairCodeFiles`), read every second: each gets a code approved for the
+    /// computer that asked over SSH, or a refusal.
+    private func watchPairCodes() {
+        guard pairCodeWatch == nil else { return }
+        pairCodeWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                let requests = await Task.detached(priority: .utility) { PairCodeFiles.requests() }.value
+                guard let self else { return }
+                // A request stays in the folder until the helper reads its answer: it is answered once.
+                answering.formIntersection(requests.map(\.id))
+                for request in requests where !answering.contains(request.id) {
+                    answering.insert(request.id)
+                    Task { await self.answer(request) }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func answer(_ request: PairCodeFiles.Request) async {
+        guard let identity = try? await Mobile.IdentityStore.load() else {
+            PairCodeFiles.answer(request.id, .init(error: "no identity"))
+            return
+        }
+        if let refusal = PairCodeFiles.refusal(request, thisComputer: identity.computer) {
+            AppLog.info("Mobile: a pairing code over SSH refused: \(refusal)")
+            PairCodeFiles.answer(request.id, .init(error: refusal))
+            return
+        }
+        let approval = Mobile.Approval(why: .ssh, computer: request.computer, name: request.name, from: request.from)
+        guard let url = await approvedCode(for: approval) else {
+            PairCodeFiles.answer(request.id, .init(error: "failed"))
+            return
+        }
+        AppLog.info("Mobile: a pairing code for \(request.name) over SSH from \(request.from ?? "?")")
+        PairCodeFiles.answer(request.id, .init(code: url))
     }
 
     // MARK: A knock through the account
@@ -290,7 +335,7 @@ final class MobilePhones {
             refresh()
         case .linkedBack(let record):
             refresh()
-            if let computer = record.phone.computer { onLinkedBack?(computer, record.phone.name) }
+            if let computer = record.phone.computer { onLinkedBack?(computer, record.phone.name, record.consent?.why == "ssh") }
         case let .linkOffered(code, _, computer):
             onLinkOffer?(code, computer)
         case .failed(let reason):
