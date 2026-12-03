@@ -47,6 +47,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-03 — A knock from another computer was left unanswered (branch `fix/knock-order`)
+
+Done: Oleh, with 0.17.0-beta.3 on the MacBook Air and both Macs paired to the iPad from the account, pressed the Air under «Добавить устройство» → «Компьютер» on the Mac mini: «Ищу тот компьютер…» hung. The Air's log (read over ssh): its one knock answered at that moment was «from ios» — an older knock of the iPad's left unanswered (the iPad had knocked twice) — and the Mac mini's stayed. `answerKnocks` took the first unanswered knock in the relay's order and looked again only on the next notice. Now the newest knock is answered first (`Mobile.nextKnock`, the knock's `at`), it takes the code from an older knock's unused one, a knock that can't get a code is looked at again every 5 s for 2 minutes, and two notices at once no longer answer the same knock twice.
+Checked: `scripts/check.sh`; the new test `theNewestKnockIsAnsweredFirst`.
+Left: the link between the two Macs through the account has still not gone through once — the Air needs this build (a beta.4, on Oleh's word); why the iPad knocked twice is not known (a second tap is the likeliest).
+
 ## 2026-12-03 — 0.17.0-beta.3 published (branch `chore/status-0-17-beta3`)
 
 Done: on Oleh's word («Выпусти 0.17.0-beta.3») `scripts/release.sh 0.17.0-beta.3 --publish` from main at #881: build 2141, a GitHub pre-release. New against beta.2: accounts (#873, the sign-in crash fix #877, the socket's ping #879) and what else was merged since. Why now: Oleh expected the MacBook Air in the account's list — it needs a build with accounts to sign in.
