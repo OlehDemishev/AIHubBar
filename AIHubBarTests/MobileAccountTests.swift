@@ -152,6 +152,14 @@ struct MobileAccountTests {
         #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te"), state: "st4te") == .none)
     }
 
+    /// A socket nobody answers on is told apart, so the Mac opens a new one instead of waiting on it for ever.
+    @Test @MainActor func aDeadSocketDoesNotAnswerThePing() async throws {
+        let task = URLSession(configuration: .ephemeral).webSocketTask(with: try #require(URL(string: "ws://127.0.0.1:1/")))
+        task.resume()
+        #expect(await MobileAccount.answersPing(task, within: 3) == false)
+        task.cancel(with: .goingAway, reason: nil)
+    }
+
     /// The sign-in window answers on its own queue: an answer that belongs to the main actor stops the app there.
     @Test @MainActor func signInWindowAnswersOffTheMainQueue() async throws {
         let link = try #require(URL(string: "aihubbar://signin/apple?state=st4te&id_token=aaa.bbb.ccc"))
