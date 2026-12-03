@@ -221,6 +221,10 @@ pub fn request_hash(sealed: &[u8]) -> String {
 pub enum Platform {
     Ios,
     Android,
+    /// Another computer pairing as a controller (README «Computers as controllers»).
+    Macos,
+    Windows,
+    Linux,
 }
 
 impl Platform {
@@ -228,8 +232,33 @@ impl Platform {
         match self {
             Platform::Ios => "ios",
             Platform::Android => "android",
+            Platform::Macos => "macos",
+            Platform::Windows => "windows",
+            Platform::Linux => "linux",
         }
     }
+
+    fn parse(text: &str) -> Option<Platform> {
+        Some(match text {
+            "ios" => Platform::Ios,
+            "android" => Platform::Android,
+            "macos" => Platform::Macos,
+            "windows" => Platform::Windows,
+            "linux" => Platform::Linux,
+            _ => return None,
+        })
+    }
+
+    pub fn is_computer(self) -> bool {
+        matches!(self, Platform::Macos | Platform::Windows | Platform::Linux)
+    }
+}
+
+/// A computer id: the random UUID AI Hub Bar keeps per computer, compared ignoring case.
+pub fn is_computer_id(text: &str) -> bool {
+    let groups: Vec<&str> = text.split('-').collect();
+    groups.len() == 5
+        && groups.iter().zip([8, 4, 4, 4, 12]).all(|(group, length)| group.len() == length && group.bytes().all(|c| c.is_ascii_hexdigit()))
 }
 
 /// An opened, checked `pair.request`.
@@ -244,6 +273,10 @@ pub struct PairRequest {
     pub at: i64,
     /// `hex(H16("aihb-req" ‖ sealed))`, which `pair.accept` names.
     pub hash: String,
+    /// A computer's id; a phone has none.
+    pub computer: Option<String>,
+    /// A computer offering to be seen back («Both ways in one step»).
+    pub reverse: Option<bool>,
 }
 
 /// Opens and checks a request for one of the hub's open codes (`now` in seconds): `expired`, `shape`, `size`, `open`,
@@ -267,11 +300,7 @@ pub fn open_pair_request(sealed: &str, hub: &KeyPair, secret: &[u8], expires: i6
     }
     let text = |key: &str| request.get(key).and_then(|v| v.as_str());
     let device = text("device").filter(|d| is_lower_hex(d, 16)).ok_or(Refusal::Shape)?;
-    let platform = match text("platform") {
-        Some("ios") => Platform::Ios,
-        Some("android") => Platform::Android,
-        _ => return Err(Refusal::Shape),
-    };
+    let platform = text("platform").and_then(Platform::parse).ok_or(Refusal::Shape)?;
     let name = text("name").filter(|n| text_fits(n)).ok_or(Refusal::Shape)?;
     let model = text("model").filter(|m| text_fits(m)).ok_or(Refusal::Shape)?;
     let app = text("app").filter(|a| text_fits(a)).ok_or(Refusal::Shape)?;
@@ -281,6 +310,17 @@ pub fn open_pair_request(sealed: &str, hub: &KeyPair, secret: &[u8], expires: i6
         .filter(|k| k.len() == sodium::KEY_BYTES)
         .ok_or(Refusal::Shape)?;
     let given = text("proof").and_then(sodium::from_base64url).ok_or(Refusal::Shape)?;
+    // A computer names itself; a phone has no computer id and offers no reverse pairing.
+    let computer = match (request.get("computer"), platform.is_computer()) {
+        (Some(id), true) => Some(id.as_str().filter(|id| is_computer_id(id)).ok_or(Refusal::Shape)?.to_owned()),
+        (None, false) => None,
+        _ => return Err(Refusal::Shape),
+    };
+    let reverse = match request.get("reverse") {
+        None => None,
+        Some(value) if platform.is_computer() => Some(value.as_bool().ok_or(Refusal::Shape)?),
+        Some(_) => return Err(Refusal::Shape),
+    };
     if !sodium::equal(&given, &proof(secret, &phone_key)) {
         return Err(Refusal::Proof);
     }
@@ -295,6 +335,8 @@ pub fn open_pair_request(sealed: &str, hub: &KeyPair, secret: &[u8], expires: i6
         app: app.to_owned(),
         at,
         hash: request_hash(&bytes),
+        computer,
+        reverse,
     })
 }
 
