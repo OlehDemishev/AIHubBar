@@ -83,6 +83,19 @@ struct MainComputersView: View {
     }
 
     var body: some View {
+        if case .link(let pairing) = chosen, let link = links.links.first(where: { $0.id == pairing }) {
+            // A computer seen through the relay has a screen of its own: its projects, sessions and tasks.
+            LinkedComputerView(link: link) {
+                picked = .thisMac
+                sidebarSelection = MainSection.computers.rawValue
+            }
+            .id(link.id)
+        } else {
+            computersBody
+        }
+    }
+
+    private var computersBody: some View {
         let connected = settings.remoteMachines.filter { remote.links[$0.id] == .connected }.count
         return VStack(spacing: 0) {
             SectionSearchBar(prompt: "Найти компьютер или проект…", text: $search, focus: $searchFocused) {
@@ -157,7 +170,8 @@ struct MainComputersView: View {
                 }
                 ForEach(linkList) { link in
                     row(.link(link.id)) {
-                        GlassTile(symbol: "network", top: Color(white: 0.42), bottom: Color(white: 0.3), size: 30)
+                        let color = Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1)
+                        GlassTile(symbol: "network", top: color.opacity(0.85), bottom: color, size: 30)
                         nameBlock(link.name, note: String(localized: "через интернет"))
                         status(LinkText.state(link), color: link.online || link.viaSSH ? Design.State.done.tint.color
                                : Design.State.ended.tint.color, live: link.online)
@@ -307,6 +321,7 @@ struct MainComputersView: View {
             if let note = phones.relayNote(for: phone.pairing) {
                 Text(verbatim: note).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
+            KeepSeenAwakeToggle()
         }
     }
 

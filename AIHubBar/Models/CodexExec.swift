@@ -17,6 +17,12 @@ enum CodexExec {
             + ["--json", "--skip-git-repo-check", prompt]
     }
 
+    /// `codex exec resume <session> <prompt>`: a Codex session going on in place with its history.
+    static func resumeArguments(session: String, prompt: String, gitDirectory: String? = nil) -> [String] {
+        let exec = arguments(prompt: prompt, gitDirectory: gitDirectory)
+        return Array(exec.dropLast()) + ["resume", session, prompt]
+    }
+
     /// The git folder a commit in `folder` writes to: its own `.git`, or for a worktree (`.git` is a file with
     /// `gitdir: <repo>/.git/worktrees/<name>`) the repository's. Nil outside a repository.
     static func gitDirectory(folder: String) -> String? {
