@@ -471,7 +471,7 @@ struct MobileRelayTests {
         let relay = FakeRelay()
         await hub.attach(relay: relay)
         var phone = try Phone(url: try await hub.newCode(lan: []))
-        #expect(await hub.openRendezvous == Mobile.rendezvous(secret: phone.code.secret))
+        #expect(await hub.openRendezvous == [Mobile.rendezvous(secret: phone.code.secret)])
         let request = try phone.request(at: fixture.clock.now)
         await hub.mailboxRequest(Libsodium.base64URL(request.sealed))
         await hub.mailboxRequest(Libsodium.base64URL(request.sealed)) // read again from the mailbox: the same request
@@ -497,10 +497,10 @@ struct MobileRelayTests {
         let url = try await hub.newCode(lan: [])
         let first = try Phone(url: url), second = try Phone(url: url, name: "Чужой")
         await hub.mailboxRequest(Libsodium.base64URL(try first.request(at: fixture.clock.now).sealed))
-        #expect(await hub.openRendezvous != nil, "still read while the request waits for the press")
+        #expect(!(await hub.openRendezvous).isEmpty, "still read while the request waits for the press")
         await hub.mailboxRequest(Libsodium.base64URL(try second.request(at: fixture.clock.now).sealed))
         #expect(fixture.events.all.contains(.conflict))
-        #expect(await hub.openRendezvous == nil, "the code is dead")
+        #expect((await hub.openRendezvous).isEmpty, "the code is dead")
     }
 
     @Test func mailboxPairingNeedsTheRelay() async throws {

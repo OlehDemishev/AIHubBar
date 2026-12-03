@@ -18636,6 +18636,82 @@
         }
       }
     },
+    "«%@» теперь видит этот Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” now sees this Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» тепер бачить цей Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ sieht jetzt diesen Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » voit désormais ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ya ve este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ora vede questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” agora vê este Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” widzi teraz ten Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」からこのMacを表示できるようになりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 ‘%@’에서 이 Mac을 볼 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرى «%@» الآن جهاز Mac هذا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” kini melihat Mac ini."
+          }
+        }
+      }
+    },
     "«%@» — в корзину?": {
       "localizations": {
         "ar": {
@@ -70571,6 +70647,82 @@
         }
       }
     },
+    "И наоборот: тот компьютер тоже будет видеть этот Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both ways: that computer will see this Mac too"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "І навпаки: той комп’ютер теж бачитиме цей Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In beide Richtungen: Der andere Computer sieht auch diesen Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans les deux sens : l’autre ordinateur verra aussi ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ambos sentidos: ese ordenador también verá este Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In entrambi i sensi: anche l’altro computer vedrà questo Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos dois sentidos: aquele computador também verá este Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W obie strony: tamten komputer też będzie widzieć ten Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双方向：相手のコンピュータからもこのMacを表示する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "양방향: 상대 컴퓨터에서도 이 Mac 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الاتجاهين: سيرى ذلك الكمبيوتر جهاز Mac هذا أيضًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dua arah: komputer itu juga akan melihat Mac ini"
+          }
+        }
+      }
+    },
     "И с закрытой крышкой": {
       "localizations": {
         "ar": {
@@ -70643,6 +70795,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "І з закритою кришкою"
+          }
+        }
+      }
+    },
+    "И этот Mac будет видеть «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "And this Mac will see “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "І цей Mac бачитиме «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac sieht auch „%@“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et ce Mac verra « %@ »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Y este Mac verá «%@»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E questo Mac vedrà «%@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E este Mac verá “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I ten Mac będzie widzieć „%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacからも「%@」を表示する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서도 ‘%@’을(를) 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسيرى جهاز Mac هذا «%@» أيضًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan Mac ini akan melihat “%@”"
           }
         }
       }
@@ -114820,6 +115048,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Безпека: відбиток ключа нового комп’ютера показується до входу, а задачу від агента для іншого комп’ютера ви бачите до її запуску."
+          }
+        }
+      }
+    },
+    "Связь в обе стороны": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked both ways"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зв’язок в обидва боки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In beide Richtungen verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liés dans les deux sens"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinculados en ambos sentidos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegati in entrambi i sensi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinculados nos dois sentidos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączone w obie strony"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双方向でリンク済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "양방향으로 연결됨"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرتبطان في الاتجاهين"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tertaut dua arah"
           }
         }
       }
@@ -216755,6 +217059,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac ini melihat komputer itu lewat Internet. Selama komputer itu menjawab lewat SSH, sesinya datang dari sana."
+          }
+        }
+      }
+    },
+    "Этот Mac и «%@» видят друг друга. Сессии — в панели, в разделе «На других компьютерах».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac and “%@” see each other. Sessions are in the panel, under On Other Computers."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей Mac і «%@» бачать одне одного. Сесії — на панелі, у розділі «На інших комп’ютерах»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac und „%@“ sehen sich gegenseitig. Die Sitzungen stehen im Panel unter „Auf anderen Computern“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac et « %@ » se voient mutuellement. Les sessions sont dans le panneau, sous Sur d’autres ordinateurs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac y «%@» se ven mutuamente. Las sesiones están en el panel, en En otros ordenadores."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac e «%@» si vedono a vicenda. Le sessioni sono nel pannello, in Su altri computer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac e “%@” se veem. As sessões estão no painel, em Em outros computadores."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac i „%@” widzą się nawzajem. Sesje są w panelu, w sekcji Na innych komputerach."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacと「%@」は互いを表示できます。セッションはパネルの「ほかのコンピュータ」にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac과 ‘%@’에서 서로를 볼 수 있습니다. 세션은 패널의 다른 컴퓨터 섹션에 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرى جهاز Mac هذا و«%@» أحدهما الآخر. الجلسات في اللوحة، ضمن «على أجهزة كمبيوتر أخرى»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini dan “%@” saling melihat. Sesi ada di panel, di bagian Di Komputer Lain."
           }
         }
       }

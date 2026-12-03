@@ -71,8 +71,25 @@ final class MobileLinks {
         /// The request went out: the six digits to compare on the other computer, where «Привязать» is pressed.
         case digits(String)
         case linked(String)
+        /// Linked, and that computer sees this one too («и наоборот»).
+        case linkedBothWays(String)
         case failed(String)
     }
+
+    /// «И наоборот»: a link made here offers the other computer to see this one too (README «Both ways in one step»).
+    /// On by default; the person's last choice is kept.
+    var alsoBack: Bool {
+        get {
+            access(keyPath: \.alsoBack)
+            return UserDefaults.standard.object(forKey: Self.alsoBackKey) as? Bool ?? true
+        }
+        set {
+            withMutation(keyPath: \.alsoBack) { UserDefaults.standard.set(newValue, forKey: Self.alsoBackKey) }
+        }
+    }
+    static let alsoBackKey = "links.alsoBack"
+    /// The computer the sheet's last link was made with, for «… видит этот Mac» when it pairs back.
+    @ObservationIgnored private var linkedComputer: String?
 
     struct Link: Identifiable, Equatable {
         let id: String
@@ -129,6 +146,8 @@ final class MobileLinks {
         sessions.decideLinked = { [weak self] machineID, requestID, allow in
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
+        phones.onLinkOffer = { [weak self] code, computer in self?.linkBack(code: code, computer: computer) }
+        phones.onLinkedBack = { [weak self] computer, name in self?.linkedBack(computer: computer, name: name) }
     }
 
     /// At launch: links made earlier connect again.
@@ -151,12 +170,15 @@ final class MobileLinks {
         let show: @Sendable (String) -> Void = { [weak self] digits in
             Task { @MainActor in self?.showDigits(digits) }
         }
+        let reverse = alsoBack
         attempt = Task { [weak self] in
             do {
-                let record = try await client.pair(url: code, digits: show)
+                let record = try await client.pair(url: code, reverse: reverse, digits: show)
                 guard !Task.isCancelled, let self else { return }
+                linkedComputer = record.hub.computer
                 step = .linked(record.hub.name)
                 await refresh()
+                if await client.takeReverseAgreed(record.pairing) { offerBack(record, client: client) }
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 step = .failed(Self.describe((error as? MobileLinkClient.Failure) ?? .failed))
@@ -178,6 +200,42 @@ final class MobileLinks {
             }
             link(code: code)
         }
+    }
+
+    // MARK: Both ways
+
+    /// The other computer agreed to see this one too: this Mac's own code, approved for that computer alone, goes to
+    /// it inside the new link; it pairs back with no press here (README «Both ways in one step»).
+    private func offerBack(_ record: Mobile.LinkRecord, client: MobileLinkClient) {
+        let approval = Mobile.Approval(why: .offer, computer: record.hub.computer, device: record.hub.device)
+        Task {
+            guard let code = await phones.approvedCode(for: approval) else { return }
+            let taken = await client.offer(code, on: record.pairing)
+            AppLog.info("Links: this Mac's code offered to \(record.hub.name): \(taken ? "taken" : "not taken")")
+        }
+    }
+
+    /// A computer that linked to this one sent its own code (`link.offer`), which its hub takes with no press: this Mac
+    /// pairs with it as a controller, unless it already sees that computer.
+    private func linkBack(code: String, computer: String) {
+        guard !records.values.contains(where: { Mobile.sameComputer($0.hub.computer, computer) }) else { return }
+        let client = running()
+        Task {
+            do {
+                let record = try await client.pair(url: code, digits: { _ in })
+                AppLog.info("Links: linked back with \(record.hub.name)")
+            } catch {
+                AppLog.error("Links: linking back failed: \((error as? MobileLinkClient.Failure).map(Self.describe) ?? "\(error)")")
+            }
+            await refresh()
+        }
+    }
+
+    /// The computer this Mac linked to paired back on the approved code: it sees this Mac now.
+    private func linkedBack(computer: String, name: String) {
+        if case .linked(let shown) = step, Mobile.sameComputer(linkedComputer, computer) { step = .linkedBothWays(shown) }
+        Notifier.post(id: "link-back-\(computer.lowercased())", title: String(localized: "Связь в обе стороны"),
+                      body: String(localized: "«\(name)» теперь видит этот Mac."))
     }
 
     private func showDigits(_ digits: String) {
