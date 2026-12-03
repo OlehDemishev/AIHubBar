@@ -27,7 +27,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- accounts security pass: your word to merge AIHubBar-mobile PR 33 and deploy the relay (a Google account carrying someone's non-Google address opens that address's account until then), and to merge this record (branch `chore/accounts-security-audit`); a privacy policy before a store release
+- a privacy policy before a store release (the accounts security pass is merged and the relay's fix deployed 2026-12-03)
 - «Привязать устройство» over every window (#885, merged, in 0.17.0-beta.5): after the update try a knock while another app is in front — not seen with a real knock yet
 - accounts: update both Macs to 0.17.0-beta.5 («Проверить обновления»), then on the Mac mini «Добавить устройство» → «Компьютер» → the MacBook Air, compare the digits and press «Привязать» on the Air — two computers linking through the account has not gone through once yet; both Macs and the iPad are signed in and the iPad is paired with both; Windows has no sign-in yet (a session on the laptop); not tried: Google's sign-in, «Убрать», sign-out, deletion; the unused profile «AI Hub Bar Developer ID» is in Apple Developer and in your Downloads
 - «Добавить устройство» (#868) is in 0.17.0-beta.2: update your copy, open «Компьютеры» → «Добавить устройство» (⌘N) and pair the iPad from the QR code; the sheet was not opened on screen by the agent
@@ -53,7 +53,7 @@
 
 Done: the checklist over accounts before 0.17.0 goes to everyone. The Mac's side read (sign-in, the knock, what is logged and kept) — nothing to fix; written in docs/SECURITY-AUDIT.md. The relay's side in AIHubBar-mobile (PR 33 there): an address Google calls verified no longer opens the account that address already has unless it is Google's own or a Workspace domain's; request bodies read up to their limit; the whole table and the attack are in that repository's docs/SECURITY-AUDIT.md.
 Checked: docs only here, no checks run; on the relay — typecheck, 81 tests, protocol 109 tests, npm audit, gitleaks.
-Left: the relay's fix is not merged or deployed (Oleh's word); the audit's «Left» there (the e-mail code before it is turned on, Pro on a removed device, deleting an account with a paid plan); no privacy policy.
+Left: the relay's fix merged and deployed the same day on Oleh's word («Влить и развернуть», version 645cc5c8); the audit's «Left» there (the e-mail code before it is turned on, Pro on a removed device, deleting an account with a paid plan); no privacy policy.
 
 ## 2026-12-03 — 0.17.0-beta.5 published (branch `chore/status-0-17-beta5`)
 
