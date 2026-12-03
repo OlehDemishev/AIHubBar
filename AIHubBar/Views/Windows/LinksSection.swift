@@ -155,7 +155,10 @@ struct LinkSheet: View {
         knockNote = nil
         Task {
             guard let me = try? await Mobile.IdentityStore.load() else { return }
-            let answer = await Mobile.LANKnock.send(name: ThisMac.name, computer: me.computer, to: hub.endpoint)
+            var answer: Mobile.LANKnock.Answer?
+            if let address = await Mobile.LANKnock.address(of: hub.endpoint) {
+                answer = await Mobile.LANKnock.send(name: ThisMac.name, computer: me.computer, to: address)
+            }
             knockNote = switch answer {
             case .shown?: String(localized: "На «\(hub.name)» открылось окно с кодом. Нажмите там «Скопировать код» — этот Mac возьмёт его сам.")
             case .busy?: String(localized: "На «\(hub.name)» код уже просили только что. Попробуйте через полминуты.")

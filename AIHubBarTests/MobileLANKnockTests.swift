@@ -24,7 +24,7 @@ struct MobileLANKnockTests {
         #expect(try refused(#"{"name": "  ", "computer": "\#(air)"}"#))
         #expect(try refused(#"{"name": "Air\nMini", "computer": "\#(air)"}"#))
         #expect(try refused(#"{"name": "\#(String(repeating: "я", count: 65))", "computer": "\#(air)"}"#), "130 bytes")
-        #expect(try refused(#""Air""#))
+        #expect(try refused(#"["Air"]"#))
         #expect(Mobile.LANKnock.parseAnswer(Mobile.LANKnock.answer(.shown)) == .shown)
         #expect(Mobile.LANKnock.parseAnswer(Mobile.LANKnock.answer(.busy)) == .busy)
         #expect(Mobile.LANKnock.parseAnswer(#"{"knock": "code"}"#) == nil)
@@ -79,15 +79,17 @@ struct MobileLANKnockTests {
         let port = try await server.start()
         defer { server.stop() }
         let endpoint = NWEndpoint.hostPort(host: .ipv4(.loopback), port: try #require(NWEndpoint.Port(rawValue: port)))
-        let answer = await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: endpoint)
+        let address = await Mobile.LANKnock.address(of: endpoint)
+        #expect(address == "127.0.0.1:\(port)")
+        let answer = await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: "127.0.0.1:\(port)")
         #expect(answer == .shown)
         #expect(knocked(fixture.events) == ["MacBook Air"])
-        #expect(await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: endpoint) == .busy)
+        #expect(await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: "127.0.0.1:\(port)") == .busy)
     }
 
     @Test func noHubAnswersNil() async throws {
         // A port nobody listens on: refused at once, or the time runs out.
-        let endpoint = NWEndpoint.hostPort(host: .ipv4(.loopback), port: 9)
-        #expect(await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: endpoint, within: 2) == nil)
+        #expect(await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: "127.0.0.1:9", within: 2) == nil)
+        #expect(await Mobile.LANKnock.send(name: "MacBook Air", computer: air, to: "not an address") == nil)
     }
 }

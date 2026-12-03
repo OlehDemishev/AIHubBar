@@ -43,30 +43,56 @@ extension Mobile {
             return Answer(rawValue: word)
         }
 
-        /// Knocks on a hub found over Bonjour (or any endpoint, in tests): its answer, or nil when it didn't answer.
-        static func send(name: String, computer: String, to endpoint: NWEndpoint,
+        /// Knocks on a hub at `host:port`, as the link's client reaches it (`ws://…/v1`): its answer, or nil when
+        /// it didn't answer.
+        static func send(name: String, computer: String, to address: String,
                          within seconds: Double = 6) async -> Answer? {
+            guard isLANAddress(address), let url = URL(string: "ws://\(address)/v1") else { return nil }
+            let session = URLSession(configuration: .ephemeral)
+            defer { session.invalidateAndCancel() }
+            let task = session.webSocketTask(with: url)
+            task.resume()
+            let text = message(name: name, computer: computer)
+            let answer = await withTaskGroup(of: Answer?.self) { group in
+                group.addTask {
+                    do {
+                        try await task.send(.string(text))
+                        guard case .string(let reply) = try await task.receive() else { return nil }
+                        return parseAnswer(reply)
+                    } catch {
+                        return nil
+                    }
+                }
+                group.addTask {
+                    try? await Task.sleep(for: .seconds(seconds))
+                    return nil
+                }
+                let first = await group.next() ?? nil
+                task.cancel(with: .goingAway, reason: nil)
+                group.cancelAll()
+                return first
+            }
+            return answer
+        }
+
+        /// The IPv4 `host:port` of a hub found over Bonjour, or nil when it can't be reached within `seconds`.
+        static func address(of endpoint: NWEndpoint, within seconds: Double = 4) async -> String? {
             let parameters = NWParameters.tcp
-            let websocket = NWProtocolWebSocket.Options()
-            websocket.maximumMessageSize = maxFrameJSON
-            parameters.defaultProtocolStack.applicationProtocols.insert(websocket, at: 0)
+            (parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options)?.version = .v4
             let connection = NWConnection(to: endpoint, using: parameters)
             let queue = DispatchQueue(label: "com.demishev.aihubbar.lan-knock")
-            let text = message(name: name, computer: computer)
             let result = OneAnswer()
             return await withCheckedContinuation { continuation in
                 result.set(continuation)
                 connection.stateUpdateHandler = { state in
                     switch state {
                     case .ready:
-                        let context = NWConnection.ContentContext(
-                            identifier: "text", metadata: [NWProtocolWebSocket.Metadata(opcode: .text)])
-                        connection.send(content: Data(text.utf8), contentContext: context, isComplete: true,
-                                        completion: .idempotent)
-                        connection.receiveMessage { data, _, _, _ in
-                            result.finish(data.flatMap { parseAnswer(String(decoding: $0, as: UTF8.self)) })
-                            connection.cancel()
+                        if case let .hostPort(host, port)? = connection.currentPath?.remoteEndpoint {
+                            result.finish(String("\(host)".prefix { $0 != "%" }) + ":\(port.rawValue)")
+                        } else {
+                            result.finish(nil)
                         }
+                        connection.cancel()
                     case .failed, .cancelled:
                         result.finish(nil)
                     default:
@@ -83,21 +109,21 @@ extension Mobile {
     }
 }
 
-/// Resumes the knock's continuation once, whichever comes first: the answer, a failure or the time.
+/// Resumes the address's continuation once, whichever comes first: the address, a failure or the time.
 private final class OneAnswer: @unchecked Sendable {
     private let lock = NSLock()
-    private var continuation: CheckedContinuation<Mobile.LANKnock.Answer?, Never>?
+    private var continuation: CheckedContinuation<String?, Never>?
 
-    func set(_ continuation: CheckedContinuation<Mobile.LANKnock.Answer?, Never>) {
+    func set(_ continuation: CheckedContinuation<String?, Never>) {
         lock.withLock { self.continuation = continuation }
     }
 
-    func finish(_ answer: Mobile.LANKnock.Answer?) {
+    func finish(_ address: String?) {
         let waiting = lock.withLock {
             defer { continuation = nil }
             return continuation
         }
-        waiting?.resume(returning: answer)
+        waiting?.resume(returning: address)
     }
 }
 
