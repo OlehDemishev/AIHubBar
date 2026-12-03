@@ -2,6 +2,28 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-02 — Sign in with Apple on the Mac cannot be the native sheet
+
+Oleh chose the system sheet (Touch ID) over a browser window for «Войти с Apple» on the Mac. It cannot be done for
+this app: the sheet needs the `com.apple.developer.applesignin` entitlement, and Apple gives it to Mac apps from the
+App Store and to development builds only, not to apps signed with Developer ID («Supported capabilities (macOS)»:
+Sign in with Apple — Developer ID «—»). Tried the same day: «Sign In with Apple» is on for the App ID
+`com.demishev.aihubbar`, and the Developer ID provisioning profile made for it carries push and app groups but no
+`applesignin`. An app that claims an entitlement its profile lacks is not started by macOS.
+
+- On the Mac, Apple's sign-in goes through Apple's page in the system sign-in window (`ASWebAuthenticationSession`),
+  like Google's (Oleh, 2026-12-02: «Да, делай»): the Services ID `com.demishev.aihubbar.signin` at Apple, grouped with
+  the App ID, with the built-in relay's `/v1/account/apple/return` as its return URL. Apple answers with `form_post`
+  when the address is asked for, so the relay hands the form on to `aihubbar://signin/apple`, which the sign-in window
+  catches; the relay checks and keeps nothing there. Another relay than the built-in one cannot be the return address:
+  Apple's sign-in then fails at Apple's page.
+- iPhone and iPad keep the native sheet: App Store builds get the entitlement.
+- Google goes through `ASWebAuthenticationSession` with the iOS-type OAuth client and PKCE; the client id is public by
+  design and is in the code. The nonce is `sha256("aihubbar:signin:" + relay device id)`.
+- The account is kept as an id in defaults; the device's relay token (Keychain) is what signs every call.
+- The profile «AI Hub Bar Developer ID» stays in Apple Developer unused; it is not among the release keys and
+  `sign-app.sh` is unchanged.
+
 ## 2026-12-02 — The ClaudePult names go before 1.0
 
 Oleh, asked whether the internal «ClaudePult» names go before 1.0: «Да, до 1.0». They carry Anthropic's «Claude» mark and people see them. On 2026-12-02 «claudepult» was in 357 files (1470 places): the Mac app 135 files, `desktop/` 126, docs 31.

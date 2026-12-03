@@ -1,0 +1,261 @@
+import Foundation
+import Observation
+
+/// The person's account on this Mac (docs/specs/SPEC-accounts.md): signing in with Apple or Google (e-mail follows), the list of the
+/// account's devices, and linking through it. A device of the account knocks; this Mac leaves it an ordinary pairing
+/// code sealed to the knocker, and «Привязать?» with the six digits follows as for a code read from the screen.
+@MainActor
+@Observable
+final class MobileAccount {
+    struct Saved: Codable, Equatable, Sendable {
+        var relay: String
+        var account: String
+        var email: String?
+    }
+
+    enum Activity: Equatable {
+        case none
+        case signingIn(Mobile.SignInProvider)
+        case working
+    }
+
+    static let key = "mobileAccount"
+
+    private(set) var saved: Saved?
+    private(set) var view: Mobile.AccountView?
+    private(set) var activity: Activity = .none
+    private(set) var problem: String?
+
+    var isSignedIn: Bool { saved != nil }
+    /// The account's other computers: what «Добавить устройство» offers to link with one click.
+    var otherComputers: [Mobile.AccountDevice] { (view?.devices ?? []).filter { !$0.isSelf && $0.isComputer } }
+
+    @ObservationIgnored private let phones: MobilePhones
+    @ObservationIgnored private let http: Mobile.RelayHTTP
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var listening: Task<Void, Never>?
+    /// Knocks answered already, so a notice repeated by the relay makes no second code.
+    @ObservationIgnored private var answered: Set<String> = []
+
+    init(phones: MobilePhones, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), defaults: UserDefaults = .standard) {
+        self.phones = phones
+        self.http = http
+        self.defaults = defaults
+        if let text = defaults.string(forKey: Self.key),
+           let read = Mobile.RelayKeychain.decoded(Saved.self, from: text), Mobile.isAccountID(read.account),
+           read.relay == Mobile.RelaySetting.url {
+            saved = read
+        }
+    }
+
+    /// At launch: a Mac signed in earlier listens for knocks again.
+    func start() {
+        guard MobileFeature.isOn, saved != nil else { return }
+        listen()
+        Task { await refresh() }
+    }
+
+    // MARK: Signing in and out
+
+    func signIn(_ provider: Mobile.SignInProvider) {
+        // E-mail waits for a sender on the relay.
+        guard activity == .none, provider != .email else { return }
+        activity = .signingIn(provider)
+        problem = nil
+        Task {
+            defer { activity = .none }
+            guard var auth = await phones.relayAuthForLinks() else { return fail(Self.unreachable) }
+            // A provider's token the relay refuses and a device it forgot both answer 401: the device is checked first.
+            if await http.checkDevice(auth) == .unknown {
+                guard let again = await phones.relayAuthForLinks(replacing: auth) else { return fail(Self.unreachable) }
+                auth = again
+            }
+            let nonce = Mobile.signInNonce(device: auth.device)
+            let token: String
+            let asked = provider == .apple
+                ? await AccountSignIn.appleToken(nonce: nonce, relay: auth.url) : await AccountSignIn.googleToken(nonce: nonce)
+            switch asked {
+            case .success(let made): token = made
+            case .failure(.cancelled): return
+            case .failure(.failed):
+                return fail(String(localized: "Не получилось войти. Попробуйте ещё раз."))
+            }
+            switch await http.signIn(auth, provider: provider, token: token, name: Mobile.accountName(ThisMac.name)).result {
+            case let .signedIn(account, email):
+                keep(Saved(relay: auth.url, account: account, email: email))
+                AppLog.info("Account: signed in with \(provider.rawValue)")
+                listen()
+                await refresh()
+            case .refused: fail(String(localized: "Сервер не принял вход. Попробуйте ещё раз."))
+            case .off: fail(String(localized: "Этот способ входа пока выключен."))
+            case .full: fail(String(localized: "В аккаунте уже 32 устройства. Уберите лишние и войдите снова."))
+            case .unreachable: fail(Self.unreachable)
+            }
+        }
+    }
+
+    /// This Mac leaves the account; its pairings stay as they are.
+    func signOut() {
+        guard let saved, activity == .none else { return }
+        activity = .working
+        Task {
+            defer { activity = .none }
+            let status = await call { await (self.http.removeAccountDevice($0, account: saved.account, device: $0.device), ()) }?.status
+            // 404: the relay has let this device go already.
+            guard status == 204 || status == 404 else { return fail(Self.unreachable) }
+            forget()
+        }
+    }
+
+    /// Another device is taken out of the account (lost, sold). Its pairings are removed where they were made.
+    func remove(_ device: Mobile.AccountDevice) {
+        guard let saved, activity == .none, !device.isSelf else { return }
+        activity = .working
+        Task {
+            defer { activity = .none }
+            let status = await call { await (self.http.removeAccountDevice($0, account: saved.account, device: device.id), ()) }?.status
+            if status != 204, status != 404 { fail(Self.unreachable) }
+            await refresh()
+        }
+    }
+
+    /// The account goes from the relay with its devices and sign-ins. Pairings do not depend on it and stay.
+    func deleteAccount() {
+        guard let saved, activity == .none else { return }
+        activity = .working
+        Task {
+            defer { activity = .none }
+            let status = await call { await (self.http.deleteAccount($0, account: saved.account), ()) }?.status
+            guard status == 204 || status == 404 else { return fail(Self.unreachable) }
+            AppLog.info("Account: deleted")
+            forget()
+        }
+    }
+
+    func refresh() async {
+        guard let saved else { return }
+        guard let answer = await call({ auth -> (Int, Mobile.AccountView?) in
+            let read = await self.http.account(auth, account: saved.account)
+            return (read.status, read.view)
+        }) else { return }
+        if answer.status == 404 {
+            // Removed on another device, or the account was deleted there.
+            AppLog.info("Account: this Mac is not in the account any more")
+            forget()
+        } else if let view = answer.value {
+            self.view = view
+            // This Mac was renamed in Sharing: the list shows the new name.
+            let name = Mobile.accountName(ThisMac.name)
+            if let mine = view.devices.first(where: \.isSelf), mine.name != name {
+                _ = await call { await (self.http.renameAccountDevice($0, account: saved.account, name: name), ()) }
+            }
+        }
+    }
+
+    // MARK: Linking through the account
+
+    /// This Mac asks another computer of the account for a pairing code: its answer opened, or nil. The code then goes
+    /// the ordinary way (`MobileLinks.link`), with the six digits and the press there.
+    func codeByKnock(_ device: Mobile.AccountDevice) async -> String? {
+        guard let saved else { return nil }
+        let keys = Libsodium.kxKeyPair()
+        guard let made = await call({ await self.http.knock($0, account: saved.account, to: device.id, key: keys.publicKey) }),
+              let id = made.value else { return nil }
+        // The other computer answers within seconds when it is on; the knock itself lives ten minutes.
+        for _ in 0..<45 {
+            try? await Task.sleep(for: .seconds(2))
+            if Task.isCancelled { return nil }
+            guard let answer = await call({ await self.http.knockAnswer($0, account: saved.account, id: id) }) else { continue }
+            if answer.status == 200, let sealed = answer.value {
+                return Mobile.openKnockAnswer(sealed: sealed, publicKey: keys.publicKey, secretKey: keys.secretKey)
+            }
+            if answer.status == 404 { return nil }
+        }
+        return nil
+    }
+
+    /// The knocks waiting for this Mac get their code. One at a time: the hub has one open code.
+    private func answerKnocks() async {
+        guard let saved, let read = await call({ auth -> (Int, [Mobile.Knock]) in
+            let list = await self.http.knocks(auth, account: saved.account)
+            return (list.status, list.knocks)
+        }) else { return }
+        guard let knock = read.value.first(where: { !answered.contains($0.id) }) else { return }
+        guard let url = await phones.codeForKnock(), let sealed = Mobile.sealKnockAnswer(url: url, key: knock.key) else { return }
+        answered.insert(knock.id)
+        let status = await call { await (self.http.answerKnock($0, account: saved.account, id: knock.id, sealed: sealed), ()) }?.status
+        AppLog.info("Account: a knock from \(knock.platform) answered (\(status ?? 0))")
+        if status != 204 { phones.cancel() }
+    }
+
+    // MARK: The socket
+
+    /// The account's socket while signed in: notices only. It reconnects with a growing pause.
+    private func listen() {
+        listening?.cancel()
+        listening = Task { [weak self] in
+            var pause: Double = 2
+            while !Task.isCancelled {
+                guard let self, let saved = self.saved else { return }
+                var lasted: TimeInterval = 0
+                if let auth = await self.phones.relayAuthForLinks(), let task = self.http.accountSocket(auth, account: saved.account) {
+                    task.resume()
+                    let start = Date.now
+                    while !Task.isCancelled, let message = try? await task.receive() {
+                        guard case .string(let text) = message else { continue }
+                        switch Mobile.accountNotice(Array(text.utf8)) {
+                        case "knock"?: await self.answerKnocks()
+                        case "devices"?: await self.refresh()
+                        default: break
+                        }
+                    }
+                    lasted = Date.now.timeIntervalSince(start)
+                    // 4000: this Mac was removed or the account deleted; any other end may be the same.
+                    let removed = task.closeCode.rawValue == 4000
+                    task.cancel(with: .normalClosure, reason: nil)
+                    if removed || lasted < 10 { await self.refresh() }
+                }
+                guard !Task.isCancelled else { return }
+                pause = lasted >= 10 ? 2 : min(pause * 2, 300)
+                try? await Task.sleep(for: .seconds(pause))
+            }
+        }
+    }
+
+    // MARK: Parts
+
+    private static var unreachable: String {
+        String(localized: "Сервер не отвечает. Проверьте интернет и попробуйте ещё раз.")
+    }
+
+    private func fail(_ text: String) {
+        problem = text
+    }
+
+    private func keep(_ made: Saved) {
+        saved = made
+        problem = nil
+        defaults.set(Mobile.RelayKeychain.encoded(made), forKey: Self.key)
+    }
+
+    private func forget() {
+        listening?.cancel()
+        listening = nil
+        saved = nil
+        view = nil
+        answered = []
+        defaults.removeObject(forKey: Self.key)
+    }
+
+    /// One call with this Mac's device; a 401 has the device registered again and the call made once more. Nil when
+    /// the relay could not be reached.
+    private func call<Value: Sendable>(_ body: @MainActor (Mobile.RelayAuth) async -> (Int, Value)) async
+        -> (status: Int, value: Value)? {
+        guard let auth = await phones.relayAuthForLinks() else { return nil }
+        var answer = await body(auth)
+        if answer.0 == 401, let again = await phones.relayAuthForLinks(replacing: auth) {
+            answer = await body(again)
+        }
+        return answer.0 == 0 ? nil : (answer.0, answer.1)
+    }
+}

@@ -90,7 +90,7 @@ extension Mobile {
             }
         }
 
-        private func request(_ url: String, _ path: String, method: String = "GET", auth: RelayAuth?,
+        func request(_ url: String, _ path: String, method: String = "GET", auth: RelayAuth?,
                              body: JSONOut? = nil) -> URLRequest? {
             guard let address = URL(string: url + path) else { return nil }
             var request = URLRequest(url: address, timeoutInterval: 10)
@@ -104,7 +104,7 @@ extension Mobile {
         }
 
         /// The status and body; nil when the relay could not be reached.
-        private func call(_ request: URLRequest?) async -> (status: Int, body: Data)? {
+        func call(_ request: URLRequest?) async -> (status: Int, body: Data)? {
             guard let request, let (data, response) = try? await session.data(for: request),
                   let http = response as? HTTPURLResponse else { return nil }
             return (http.statusCode, data)
@@ -418,6 +418,12 @@ actor MobileRelay: MobileRelayRoute {
         }
         AppLog.error("Mobile: the relay refused three ids for this Mac")
         return false
+    }
+
+    /// The same after the relay answered 401 to `stale`: registered again (the account's calls, `MobileAccount`).
+    func authForLinks(replacing stale: Mobile.RelayAuth) async -> Mobile.RelayAuth? {
+        if auth == stale { await forgetToken() }
+        return await authForLinks()
     }
 
     /// The token stopped working (401): registered again with the same id (a new one on 409).

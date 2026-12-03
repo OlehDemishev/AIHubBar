@@ -14,7 +14,7 @@ final class AppRequests {
     nonisolated static let notificationName = Notification.Name("com.demishev.aihubbar.app-command")
     /// `--app-command` names that open a window instead of running a command.
     static let windows: [String: WindowID] = {
-        var list: [WindowID] = [.help, .cleanupOutput, .settings, .assistant, .notchSetup, .usageHistory, .pairCompare, .versions, .economics, .computers]
+        var list: [WindowID] = [.help, .cleanupOutput, .settings, .assistant, .notchSetup, .usageHistory, .pairCompare, .versions, .economics, .computers, .pairRequest]
         #if DEBUG
         list.append(.debugPanel)
         #endif

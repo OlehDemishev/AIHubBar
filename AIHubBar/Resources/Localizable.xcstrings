@@ -17600,6 +17600,82 @@
         }
       }
     },
+    "«%@» выйдет из аккаунта. Его привязки останутся: если устройство потеряно, отвяжите его в «Компьютерах».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” will be signed out of the account. Its pairings stay: if the device is lost, unlink it in Computers."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» вийде з акаунта. Його під’єднання залишаться: якщо пристрій втрачено, відв’яжіть його в «Комп’ютерах»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wird vom Account abgemeldet. Die Kopplungen bleiben bestehen: Ist das Gerät verloren, trennen Sie es unter „Computer“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » sera déconnecté du compte. Ses associations sont conservées : si l’appareil est perdu, déliez-le dans « Ordinateurs »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» saldrá de la cuenta. Sus vinculaciones se mantienen: si has perdido el dispositivo, desvincúlalo en «Ordenadores»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» uscirà dall’account. I suoi abbinamenti restano: se il dispositivo è stato smarrito, scollegalo in «Computer»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” sairá da conta. As vinculações dele continuam: se o dispositivo foi perdido, desvincule-o em “Computadores”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” zostanie wylogowane z konta. Jego parowania pozostaną: jeśli urządzenie zaginęło, odłącz je w „Komputerach”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はアカウントからサインアウトされます。ペアリングは残ります。デバイスを紛失した場合は「コンピュータ」でリンクを解除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’이(가) 계정에서 로그아웃됩니다. 연결은 그대로 남습니다. 기기를 분실했다면 ‘컴퓨터’에서 연결을 해제하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيخرج «%@» من الحساب. تبقى عمليات إقرانه: إذا فُقد الجهاز فألغِ ربطه من «أجهزة الكمبيوتر»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” akan keluar dari akun. Pemasangannya tetap ada: jika perangkat hilang, lepas tautannya di “Komputer”."
+          }
+        }
+      }
+    },
     "«%@» запустится в фоне в %@, после сброса лимита.": {
       "localizations": {
         "ar": {
@@ -18082,6 +18158,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» غير موجود على «%@» بعد: سيُنزَّل هناك من GitHub، أو إن لم يتوفر الوصول فسيُنقل من هنا بكل فروعه إلى مجلد Projects."
+          }
+        }
+      }
+    },
+    "«%@» не ответил. Убедитесь, что AI Hub Bar там запущен, и попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” didn’t answer. Make sure AI Hub Bar is running there and try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не відповів. Переконайтеся, що AI Hub Bar там запущено, і спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ hat nicht geantwortet. Stellen Sie sicher, dass AI Hub Bar dort läuft, und versuchen Sie es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas répondu. Vérifiez qu’AI Hub Bar y est ouvert et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» no respondió. Comprueba que AI Hub Bar esté abierto allí e inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» non ha risposto. Assicurati che AI Hub Bar sia in esecuzione lì e riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” não respondeu. Confira se o AI Hub Bar está aberto lá e tente de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” nie odpowiedział. Upewnij się, że AI Hub Bar jest tam uruchomiony, i spróbuj ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」から応答がありません。そちらで AI Hub Bar が起動していることを確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’이(가) 응답하지 않았습니다. 그쪽에서 AI Hub Bar가 실행 중인지 확인하고 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يستجب «%@». تأكد من أن AI Hub Bar يعمل هناك وحاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” tidak menjawab. Pastikan AI Hub Bar berjalan di sana, lalu coba lagi."
           }
         }
       }
@@ -22836,6 +22988,82 @@
         }
       }
     },
+    "Аккаунт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Акаунт"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحساب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun"
+          }
+        }
+      }
+    },
     "Аккаунт Claude Code": {
       "localizations": {
         "ar": {
@@ -26409,6 +26637,82 @@
         }
       }
     },
+    "Был в сети: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last online: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Був у мережі: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt online: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière connexion : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última conexión: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultima connessione: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última conexão: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnio online: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終オンライン：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 접속: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر اتصال: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terakhir online: %@"
+          }
+        }
+      }
+    },
     "Было: %@. Сейчас: %@": {
       "localizations": {
         "ar": {
@@ -27855,6 +28159,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "В адресі можуть бути літери, цифри, крапка й дефіс, без пробілів: host або user@host."
+          }
+        }
+      }
+    },
+    "В аккаунте уже 32 устройства. Уберите лишние и войдите снова.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account already has 32 devices. Remove some and sign in again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В акаунті вже 32 пристрої. Приберіть зайві й увійдіть знову."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Account hat bereits 32 Geräte. Entfernen Sie einige und melden Sie sich erneut an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le compte compte déjà 32 appareils. Retirez-en et reconnectez-vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta ya tiene 32 dispositivos. Quita algunos e inicia sesión de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’account ha già 32 dispositivi. Rimuovine alcuni e accedi di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conta já tem 32 dispositivos. Remova alguns e entre de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto ma już 32 urządzenia. Usuń zbędne i zaloguj się ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントにはすでに 32 台のデバイスがあります。不要なものを削除して、もう一度サインインしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정에 이미 기기가 32대 있습니다. 필요 없는 기기를 제거하고 다시 로그인하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الحساب 32 جهازًا بالفعل. أزِل بعضها ثم سجّل الدخول من جديد."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akun sudah memiliki 32 perangkat. Hapus beberapa lalu masuk lagi."
           }
         }
       }
@@ -32123,6 +32503,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "30 hari Anda dengan harga API"
+          }
+        }
+      }
+    },
+    "Ваши устройства": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Devices"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші пристрої"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Geräte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos appareils"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus dispositivos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dispositivi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus dispositivos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje urządzenia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いのデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 기기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزتك"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat Anda"
           }
         }
       }
@@ -37696,6 +38152,82 @@
         }
       }
     },
+    "Войдите на своих устройствах под одним аккаунтом — и они найдут друг друга без QR-кода. На телефоне выберите этот Mac, здесь сверьте шесть цифр и нажмите «Привязать». Сервер хранит только список устройств: ключи и содержимое сессий остаются на устройствах. Привязка по QR-коду работает и без аккаунта.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to the same account on your devices and they find each other with no QR code. Choose this Mac on the phone, compare the six digits here and click Pair. The server keeps only the list of devices: keys and session content stay on the devices. Pairing by QR code works without an account too."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійдіть на своїх пристроях під одним акаунтом — і вони знайдуть один одного без QR-коду. На телефоні виберіть цей Mac, тут звірте шість цифр і натисніть «Під’єднати». Сервер зберігає лише список пристроїв: ключі та вміст сесій залишаються на пристроях. Під’єднання за QR-кодом працює і без акаунта."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melden Sie sich auf Ihren Geräten mit demselben Account an, und sie finden einander ohne QR-Code. Wählen Sie diesen Mac auf dem Telefon, vergleichen Sie hier die sechs Ziffern und klicken Sie auf „Koppeln“. Der Server speichert nur die Geräteliste: Schlüssel und Sitzungsinhalte bleiben auf den Geräten. Das Koppeln per QR-Code funktioniert auch ohne Account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous au même compte sur vos appareils et ils se trouvent sans code QR. Choisissez ce Mac sur le téléphone, comparez ici les six chiffres et cliquez sur « Associer ». Le serveur ne conserve que la liste des appareils : les clés et le contenu des sessions restent sur les appareils. L’association par code QR fonctionne aussi sans compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con la misma cuenta en tus dispositivos y se encontrarán sin código QR. Elige este Mac en el teléfono, compara aquí los seis dígitos y haz clic en «Vincular». El servidor solo guarda la lista de dispositivos: las claves y el contenido de las sesiones se quedan en los dispositivos. La vinculación por código QR también funciona sin cuenta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi con lo stesso account sui tuoi dispositivi e si troveranno senza codice QR. Scegli questo Mac sul telefono, confronta qui le sei cifre e fai clic su «Abbina». Il server conserva solo l’elenco dei dispositivi: le chiavi e il contenuto delle sessioni restano sui dispositivi. L’abbinamento con codice QR funziona anche senza account."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre com a mesma conta nos seus dispositivos e eles se encontram sem código QR. Escolha este Mac no celular, compare aqui os seis dígitos e clique em “Vincular”. O servidor guarda só a lista de dispositivos: as chaves e o conteúdo das sessões ficam nos dispositivos. A vinculação por código QR também funciona sem conta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na swoich urządzeniach na to samo konto, a znajdą się nawzajem bez kodu QR. Wybierz ten Mac na telefonie, porównaj tutaj sześć cyfr i kliknij „Sparuj”. Serwer przechowuje tylko listę urządzeń: klucze i treść sesji zostają na urządzeniach. Parowanie kodem QR działa także bez konta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いのデバイスで同じアカウントにサインインすると、QR コードなしで互いを見つけられます。電話でこの Mac を選び、ここで 6 桁の数字を照らし合わせて「ペアリング」をクリックしてください。サーバが保存するのはデバイスの一覧だけで、鍵やセッションの内容はデバイスに残ります。QR コードによるペアリングはアカウントなしでも使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 기기들에서 같은 계정으로 로그인하면 QR 코드 없이 서로를 찾습니다. 휴대폰에서 이 Mac을 고르고, 여기에서 여섯 자리 숫자를 비교한 뒤 ‘연결’을 클릭하세요. 서버에는 기기 목록만 저장되며 키와 세션 내용은 기기에 남습니다. QR 코드 연결은 계정 없이도 작동합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب نفسه على أجهزتك لتجد بعضها دون رمز QR. اختر هذا الـ Mac على الهاتف، وطابِق الأرقام الستة هنا ثم انقر «إقران». يحتفظ الخادم بقائمة الأجهزة فقط: المفاتيح ومحتوى الجلسات تبقى على الأجهزة. الإقران برمز QR يعمل دون حساب أيضًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk dengan akun yang sama di perangkat Anda dan semuanya saling menemukan tanpa kode QR. Pilih Mac ini di ponsel, cocokkan enam digit di sini, lalu klik “Pasangkan”. Server hanya menyimpan daftar perangkat: kunci dan isi sesi tetap di perangkat. Pemasangan dengan kode QR juga berfungsi tanpa akun."
+          }
+        }
+      }
+    },
     "Войти": {
       "localizations": {
         "ar": {
@@ -37844,6 +38376,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Увійти в Claude Code"
+          }
+        }
+      }
+    },
+    "Войти с Apple": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Apple"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти з Apple"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple anmelden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec Apple"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi con Apple"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sessão com a Apple"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się przez Apple"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appleでサインイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple로 로그인"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Apple"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk dengan Apple"
+          }
+        }
+      }
+    },
+    "Войти через Google": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Google"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти через Google"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Google anmelden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec Google"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Google"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi con Google"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer login com o Google"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się przez Google"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google でログイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 계정으로 로그인"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Google"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk dengan Google"
           }
         }
       }
@@ -40433,6 +41117,82 @@
         }
       }
     },
+    "Вход и ваши устройства": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in and your devices"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід і ваші пристрої"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung und Ihre Geräte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion et vos appareils"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio de sesión y tus dispositivos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso e i tuoi dispositivi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Login e seus dispositivos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie i Twoje urządzenia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインとお使いのデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 및 내 기기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول وأجهزتك"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk dan perangkat Anda"
+          }
+        }
+      }
+    },
     "Вход у каждого агента свой (его команда в подсказке), AI Hub Bar их токены не трогает. В фоне пока работает только Claude Code: остальные открываются в Терминале, пока их запрет действий не проверен вживую.": {
       "localizations": {
         "ar": {
@@ -40733,6 +41493,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ви бачите текст не в тому порядку, в якому його читає агент, тому видимий зміст може відрізнятися від справжнього."
+          }
+        }
+      }
+    },
+    "Вы вошли как": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in as"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ви увійшли як"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldet als"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté en tant que"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión iniciada como"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso effettuato come"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado como"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano jako"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 계정"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تسجيل الدخول باسم"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk sebagai"
           }
         }
       }
@@ -42482,6 +43318,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вийти з AI Hub Bar."
+          }
+        }
+      }
+    },
+    "Выйти на этом Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Out on This Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти на цьому Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac abmelden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter sur ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sesión en este Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci su questo Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair neste Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyloguj na tym Macu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac でサインアウト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서 로그아웃"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج على هذا الـ Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar di Mac ini"
           }
         }
       }
@@ -65628,6 +66540,82 @@
         }
       }
     },
+    "Запросов на привязку нет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pairing requests."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитів на під’єднання немає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Kopplungsanfragen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune demande d’association."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay solicitudes de vinculación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna richiesta di abbinamento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum pedido de vinculação."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak próśb o sparowanie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングのリクエストはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 요청이 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد طلبات إقران."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada permintaan pemasangan."
+          }
+        }
+      }
+    },
     "Запросы": {
       "localizations": {
         "ar": {
@@ -69731,6 +70719,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "من Claude وTelegram"
+          }
+        }
+      }
+    },
+    "Из вашего аккаунта: видеть этот компьютер из любой сети, без кода.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your account: see this computer from any network, with no code."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З вашого акаунта: бачити цей комп’ютер з будь-якої мережі, без коду."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Ihrem Account: diesen Computer aus jedem Netzwerk sehen, ohne Code."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De votre compte : voir cet ordinateur depuis n’importe quel réseau, sans code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tu cuenta: ver este ordenador desde cualquier red, sin código."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal tuo account: vedi questo computer da qualsiasi rete, senza codice."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da sua conta: ver este computador de qualquer rede, sem código."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z Twojego konta: podgląd tego komputera z dowolnej sieci, bez kodu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのアカウントから：コードなしで、どのネットワークからでもこのコンピュータを表示できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 계정의 기기: 코드 없이 어느 네트워크에서나 이 컴퓨터를 볼 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من حسابك: شاهد هذا الكمبيوتر من أي شبكة، دون رمز."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari akun Anda: lihat komputer ini dari jaringan mana pun, tanpa kode."
           }
         }
       }
@@ -104609,6 +105673,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вийшло"
+          }
+        }
+      }
+    },
+    "Не получилось войти. Попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t sign in. Try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося увійти. Спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion impossible. Réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar sesión. Inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso non riuscito. Riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível entrar. Tente de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zalogować. Spróbuj ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインできませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인하지 못했습니다. 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تسجيل الدخول. حاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa masuk. Coba lagi."
           }
         }
       }
@@ -140257,6 +141397,82 @@
         }
       }
     },
+    "По почте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By email"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поштою"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per E-Mail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par e-mail"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por correo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via email"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por e-mail"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mailem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이메일로"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالبريد الإلكتروني"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dengan email"
+          }
+        }
+      }
+    },
     "По проектам": {
       "localizations": {
         "ar": {
@@ -151127,6 +152343,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasangkan Ponsel…"
+          }
+        }
+      }
+    },
+    "Привязать устройство": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair a Device"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Під’єднати пристрій"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät koppeln"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associer un appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular un dispositivo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina un dispositivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular um dispositivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparuj urządzenie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 연결"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إقران جهاز"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasangkan Perangkat"
           }
         }
       }
@@ -169406,6 +170698,158 @@
         }
       }
     },
+    "Сервер не отвечает. Проверьте интернет и попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server isn’t responding. Check your internet connection and try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не відповідає. Перевірте інтернет і спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server antwortet nicht. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur ne répond pas. Vérifiez votre connexion internet et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor no responde. Comprueba la conexión a internet e inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server non risponde. Controlla la connessione a internet e riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor não está respondendo. Verifique a internet e tente de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie odpowiada. Sprawdź internet i spróbuj ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバが応答しません。インターネット接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 응답하지 않습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم لا يستجيب. تحقق من اتصال الإنترنت وحاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server tidak merespons. Periksa koneksi internet dan coba lagi."
+          }
+        }
+      }
+    },
+    "Сервер не принял вход. Попробуйте ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server didn’t accept the sign-in. Try again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не прийняв вхід. Спробуйте ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat die Anmeldung nicht akzeptiert. Versuchen Sie es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas accepté la connexion. Réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor no aceptó el inicio de sesión. Inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server non ha accettato l’accesso. Riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor não aceitou o login. Tente de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie przyjął logowania. Spróbuj ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバがサインインを受け付けませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 로그인을 받아들이지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل الخادم تسجيل الدخول. حاول مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server tidak menerima proses masuk. Coba lagi."
+          }
+        }
+      }
+    },
     "Сервис": {
       "localizations": {
         "ar": {
@@ -183028,6 +184472,82 @@
         }
       }
     },
+    "Список устройств и способы входа удалятся с сервера сразу. Привязки между устройствами останутся.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list of devices and the sign-in methods are deleted from the server at once. Pairings between devices stay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список пристроїв і способи входу буде видалено із сервера одразу. Під’єднання між пристроями залишаться."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Geräteliste und die Anmeldemethoden werden sofort vom Server gelöscht. Kopplungen zwischen Geräten bleiben bestehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste des appareils et les modes de connexion sont supprimés du serveur immédiatement. Les associations entre appareils sont conservées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de dispositivos y los métodos de inicio de sesión se eliminan del servidor al instante. Las vinculaciones entre dispositivos se mantienen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’elenco dei dispositivi e i metodi di accesso vengono eliminati subito dal server. Gli abbinamenti tra dispositivi restano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista de dispositivos e as formas de login são excluídas do servidor na hora. As vinculações entre dispositivos continuam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista urządzeń i sposoby logowania zostaną od razu usunięte z serwera. Parowania między urządzeniami pozostaną."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの一覧とサインイン方法はすぐにサーバから削除されます。デバイス間のペアリングは残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 목록과 로그인 방법이 서버에서 바로 삭제됩니다. 기기 간 연결은 그대로 남습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف قائمة الأجهزة وطرق تسجيل الدخول من الخادم فورًا. تبقى عمليات الإقران بين الأجهزة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar perangkat dan cara masuk langsung dihapus dari server. Pemasangan antarperangkat tetap ada."
+          }
+        }
+      }
+    },
     "Список цен пришёл в незнакомом виде.": {
       "localizations": {
         "ar": {
@@ -183100,6 +184620,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Список цін надійшов у незнайомому вигляді."
+          }
+        }
+      }
+    },
+    "Способ входа": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in method"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спосіб входу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldemethode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode de connexion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Método de inicio de sesión"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metodo di accesso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma de login"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposób logowania"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 방법"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة تسجيل الدخول"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara masuk"
           }
         }
       }
@@ -196118,6 +197714,82 @@
         }
       }
     },
+    "Убрать устройство из аккаунта?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the device from the account?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати пристрій з акаунта?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät aus dem Account entfernen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer l’appareil du compte ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quitar el dispositivo de la cuenta?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovere il dispositivo dall’account?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover o dispositivo da conta?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunąć urządzenie z konta?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをアカウントから削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기를 계정에서 제거할까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة الجهاز من الحساب؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus perangkat dari akun?"
+          }
+        }
+      }
+    },
     "Убрать файл": {
       "localizations": {
         "ar": {
@@ -197634,6 +199306,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видалити worktree (лише якщо немає незакоміченого і гілку запушено)"
+          }
+        }
+      }
+    },
+    "Удалить аккаунт?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the account?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити акаунт?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account löschen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le compte ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar la cuenta?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare l’account?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir a conta?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunąć konto?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 삭제할까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الحساب؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus akun?"
+          }
+        }
+      }
+    },
+    "Удалить аккаунт…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити акаунт…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account löschen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le compte…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina account…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir conta…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń konto…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 삭제…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الحساب…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Akun…"
           }
         }
       }
@@ -201139,6 +202963,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Застаріло — відкрийте меню знову"
+          }
+        }
+      }
+    },
+    "Устройства аккаунта привязываются без QR-кода: выберите этот Mac на телефоне или другом компьютере, сверьте шесть цифр и нажмите «Привязать» здесь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices of the account pair with no QR code: choose this Mac on the phone or another computer, compare the six digits and click Pair here."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пристрої акаунта під’єднуються без QR-коду: виберіть цей Mac на телефоні або іншому комп’ютері, звірте шість цифр і натисніть «Під’єднати» тут."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte des Accounts werden ohne QR-Code gekoppelt: Wählen Sie diesen Mac auf dem Telefon oder einem anderen Computer, vergleichen Sie die sechs Ziffern und klicken Sie hier auf „Koppeln“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appareils du compte s’associent sans code QR : choisissez ce Mac sur le téléphone ou un autre ordinateur, comparez les six chiffres et cliquez ici sur « Associer »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los dispositivos de la cuenta se vinculan sin código QR: elige este Mac en el teléfono o en otro ordenador, compara los seis dígitos y haz clic aquí en «Vincular»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dispositivi dell’account si abbinano senza codice QR: scegli questo Mac sul telefono o su un altro computer, confronta le sei cifre e fai clic qui su «Abbina»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dispositivos da conta são vinculados sem código QR: escolha este Mac no celular ou em outro computador, compare os seis dígitos e clique aqui em “Vincular”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urządzenia z konta parują się bez kodu QR: wybierz ten Mac na telefonie lub innym komputerze, porównaj sześć cyfr i kliknij tutaj „Sparuj”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントのデバイスは QR コードなしでペアリングできます。電話または別のコンピュータでこの Mac を選び、6 桁の数字を照らし合わせて、ここで「ペアリング」をクリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정의 기기는 QR 코드 없이 연결됩니다. 휴대폰이나 다른 컴퓨터에서 이 Mac을 고르고 여섯 자리 숫자를 비교한 뒤 여기에서 ‘연결’을 클릭하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزة الحساب تُقرن دون رمز QR: اختر هذا الـ Mac على الهاتف أو على كمبيوتر آخر، وطابِق الأرقام الستة ثم انقر «إقران» هنا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat dalam akun dipasangkan tanpa kode QR: pilih Mac ini di ponsel atau komputer lain, cocokkan enam digit, lalu klik “Pasangkan” di sini."
           }
         }
       }
@@ -215238,6 +217138,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей комп’ютер відповідає боту"
+          }
+        }
+      }
+    },
+    "Этот способ входа пока выключен.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This way of signing in is off for now."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей спосіб входу поки вимкнено."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldemethode ist derzeit deaktiviert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mode de connexion est désactivé pour le moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta forma de iniciar sesión está desactivada por ahora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo metodo di accesso è disattivato per ora."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta forma de login está desativada por enquanto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten sposób logowania jest na razie wyłączony."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインイン方法は現在オフです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인 방법은 아직 꺼져 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة تسجيل الدخول هذه متوقفة حاليًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara masuk ini sedang dimatikan."
           }
         }
       }
@@ -236345,6 +238321,82 @@
         }
       }
     },
+    "скоро": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "soon"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "скоро"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bald"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bientôt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pronto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "presto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em breve"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wkrótce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近日対応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곧 제공"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريبًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "segera"
+          }
+        }
+      }
+    },
     "см. cursor.com/cli": {
       "localizations": {
         "ar": {
@@ -240306,6 +242358,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "ini"
+          }
+        }
+      }
+    },
+    "этот Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "this Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "цей Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dieser Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "questo Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ten Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الـ Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini"
           }
         }
       }

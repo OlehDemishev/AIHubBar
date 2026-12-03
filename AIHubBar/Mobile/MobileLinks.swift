@@ -137,6 +137,22 @@ final class MobileLinks {
         }
     }
 
+    /// A computer of the person's own account (`MobileAccount`): it is asked for its code through the account, and the
+    /// code then goes the same way as a pasted one — the six digits here, the press there.
+    func link(knocking device: Mobile.AccountDevice, account: MobileAccount) {
+        attempt?.cancel()
+        step = .connecting
+        attempt = Task { [weak self] in
+            let code = await account.codeByKnock(device)
+            guard !Task.isCancelled, let self else { return }
+            guard let code else {
+                step = .failed(String(localized: "«\(device.name)» не ответил. Убедитесь, что AI Hub Bar там запущен, и попробуйте ещё раз."))
+                return
+            }
+            link(code: code)
+        }
+    }
+
     private func showDigits(_ digits: String) {
         guard step == .connecting else { return }
         step = .digits(digits)

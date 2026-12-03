@@ -10,9 +10,12 @@ struct AddDeviceSheet: View {
 
     private enum Way {
         case ssh, link, code
+        /// A computer of the person's account: linked through it, with no code to copy.
+        case account(Mobile.AccountDevice)
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(MobileAccount.self) private var account
     @State private var kind: Kind
     @State private var way: Way?
 
@@ -28,6 +31,8 @@ struct AddDeviceSheet: View {
             LinkSheet()
         case .code?:
             PhonePairingSheet(forComputer: true)
+        case .account(let device)?:
+            LinkSheet(knocking: device)
         case nil:
             chooser
         }
@@ -60,6 +65,10 @@ struct AddDeviceSheet: View {
             row("network", String(localized: "В этой сети или по адресу"),
                 String(localized: "Другой Mac, сервер или Linux, куда этот Mac входит по SSH. Мастер найдёт компьютеры в сети и проведёт по шагам.")) { way = .ssh }
             if MobileFeature.isOn {
+                ForEach(account.otherComputers) { device in
+                    row("person.crop.circle", device.name,
+                        String(localized: "Из вашего аккаунта: видеть этот компьютер из любой сети, без кода.")) { way = .account(device) }
+                }
                 row("globe", String(localized: "Из любой сети: видеть другой компьютер"),
                     String(localized: "На том компьютере тоже стоит AI Hub Bar. Вставьте сюда код, который он покажет.")) { way = .link }
                 row("qrcode", String(localized: "Из любой сети: показать этот Mac"),
