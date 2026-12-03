@@ -352,15 +352,6 @@ struct MobileLinkTests {
         #expect(LinkTaskFiles.computer(named: "Mac", in: computers) == nil, "more than one has that word")
     }
 
-    /// The system may call a ping's answer twice; the second call stopped the app (2026-12-03).
-    @Test func onlyTheFirstAnswerCounts() async {
-        let answer = await Mobile.onlyFirst { (give: @escaping @Sendable (Int) -> Void) in
-            give(1)
-            give(2)
-        }
-        #expect(answer == 1)
-    }
-
     // MARK: Against the hub
 
     final class Box<Value: Sendable>: @unchecked Sendable {

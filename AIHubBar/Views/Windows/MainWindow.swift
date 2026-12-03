@@ -65,11 +65,19 @@ struct MainWindow: View {
         } detail: {
             // The section's own bar is the top of the window (variant D): no title strip above it. With the sidebar
             // hidden the window's buttons sit over the detail, so the bar goes back under them.
-            detail(current)
-                .ignoresSafeArea(.container, edges: columns == .detailOnly ? [] : .top)
+            // The column's own width, not the section's: a section wider than its column would otherwise measure
+            // itself and keep its side pane wide (`sidePaneFrame`).
+            GeometryReader { proxy in
+                detail(current)
+                    .environment(\.sidePaneRowWidth, proxy.size.width)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+            .ignoresSafeArea(.container, edges: columns == .detailOnly ? [] : .top)
         }
         .modifier(NoWindowToolbar())
-        .frame(minWidth: 860, minHeight: 560)
+        // The sidebar's least width at this «Масштаб интерфейса» and room for a section's two panes at their least
+        // widths, so a large scale makes the window wider instead of cutting its content off.
+        .frame(minWidth: max(860, (210 + Design.mainPaneMin) * scale + Design.sidePaneMin + 1), minHeight: 560)
         .background(Design.Base.window.color)
         .background {
             // ⌘1–⌘6: the sections, from anywhere in the window.

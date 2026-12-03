@@ -375,6 +375,7 @@ final class AppContainer {
             }
             monitor.start()
             PanelOpener.otherItemWindow = { [layoutSwitcher] in layoutSwitcher.statusWindow }
+            PanelOpener.closeForOtherWindows()
             Task {
                 try? await Task.sleep(for: .seconds(5))
                 PanelOpener.logItem()

@@ -209,11 +209,12 @@ struct MainSessionsView: View {
                 }
                 HStack(spacing: 0) {
                     list(parts, chosen: chosen, now: now)
-                        .frame(minWidth: 360, maxWidth: .infinity)
+                        .frame(maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                     SessionInspector(row: chosen, now: now)
-                        .frame(width: Design.sidePane * min(scale, 1.15))
+                        .sidePaneFrame()
                 }
+                .sidePaneRow()
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
             .background {
@@ -411,13 +412,25 @@ private struct PultSessionRow: View {
                 .foregroundColor(Design.Base.secondary.color)
         }
         if !rest.isEmpty { text = text + Text(verbatim: "  " + rest).foregroundColor(Design.Base.secondary.color) }
-        return text.lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+        // The figures and the computer's tag are laid out first; the name keeps a few letters whatever is left.
+        return text.lineLimit(1).truncationMode(.tail)
+            .frame(minWidth: 56 * scale, maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(-1)
     }
 
     /// Another computer's name on its colour; nothing for this Mac, which most rows are.
     @ViewBuilder private var computer: some View {
         // Its own width, up to the tag's limit: the tag alone would take the whole limit from the text beside it.
-        if row.colorIndex != 0 { ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize() }
+        // In a narrow row only its colour, the dot the sidebar shows beside the computer, instead of pushing the
+        // time out of the row.
+        if row.colorIndex != 0 {
+            ViewThatFits(in: .horizontal) {
+                ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize()
+                Circle().fill(Design.computer(row.colorIndex)).frame(width: 8 * scale, height: 8 * scale)
+                    .help(row.computer)
+                    .accessibilityLabel(Text(verbatim: row.computer))
+            }
+        }
     }
 
     /// The trailing columns, the same width in every row so the figures and the times stand under each other.
@@ -609,11 +622,12 @@ private struct SessionInspector: View {
                 if let changes, !changes.isEmpty {
                     let added = changes.files.compactMap(\.added).reduce(0, +)
                     let removed = changes.files.compactMap(\.removed).reduce(0, +)
-                    HStack(spacing: 6) {
-                        Text(verbatim: "+\(added)").foregroundStyle(Design.State.done.tint.color)
-                        Text(verbatim: "−\(removed)").foregroundStyle(Design.State.error.tint.color)
-                    }
-                    .scaledFont(size: 18, weight: .semibold).monospacedDigit()
+                    // One line in a narrow pane: smaller figures rather than «+21» over «9».
+                    (Text(verbatim: "+\(added)").foregroundColor(Design.State.done.tint.color)
+                        + Text(verbatim: "  −\(removed)").foregroundColor(Design.State.error.tint.color))
+                        .scaledFont(size: 18, weight: .semibold).monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Text("файлов: \(changes.files.count)").scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color)
                 } else {
                     Text(verbatim: "—").scaledFont(size: 18, weight: .semibold)

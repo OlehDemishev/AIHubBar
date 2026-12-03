@@ -33,7 +33,7 @@ final class LinkSocket: @unchecked Sendable {
 
     /// Whether the socket opened within `seconds` (a ping answered).
     func opened(within seconds: Double) async -> Bool {
-        await Mobile.answersPing(task, within: .seconds(seconds))
+        await Mobile.answersPing(task, within: seconds)
     }
 
     func close() {
@@ -400,9 +400,6 @@ actor MobileLinkClient {
                     collections[name, default: [:]][id] = item
                 }
             }
-            // Each whole state is written down: what came, and from whom, when a computer seems to show nothing.
-            AppLog.info("Links: state from \(sessions[pairing]?.record.hub.name ?? pairing): "
-                        + "\(collections["sessions"]?.count ?? 0) session(s), \(collections["runs"]?.count ?? 0) task(s)")
             update(pairing) {
                 $0.rev = rev
                 $0.collections = collections

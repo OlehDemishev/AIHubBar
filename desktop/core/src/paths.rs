@@ -35,6 +35,11 @@ pub fn approvals_dir() -> PathBuf {
     data_dir().join("approvals")
 }
 
+/// Tasks agents start on other computers through MCP, waiting for the person (`agent_tasks.rs`).
+pub fn agent_tasks_dir() -> PathBuf {
+    data_dir().join("agent-tasks")
+}
+
 pub fn runs_dir() -> PathBuf {
     data_dir().join("runs")
 }

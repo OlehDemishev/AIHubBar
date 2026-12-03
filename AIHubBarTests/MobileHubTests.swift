@@ -426,6 +426,18 @@ struct MobileHubTests {
 
     // MARK: Over a real socket
 
+    /// A callback the system calls twice — a ping's handler after its socket was cancelled — gives its first answer and
+    /// does not stop the app (#887, #888).
+    @Test func aSecondCallbackIsDropped() async {
+        let answer = await Mobile.firstCallback { (answer: @escaping @Sendable (Bool) -> Void) in
+            answer(true)
+            answer(false)
+            DispatchQueue.global().async { answer(false) }
+        }
+        #expect(answer)
+        try? await Task.sleep(for: .milliseconds(50))
+    }
+
     @Test func pairAndSyncOverTheLANSocket() async throws {
         let fixture = Fixture()
         defer { fixture.cleanUp() }

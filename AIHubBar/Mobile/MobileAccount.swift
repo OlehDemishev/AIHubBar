@@ -291,7 +291,7 @@ final class MobileAccount {
     /// Whether the relay answers a ping on this socket within 10 seconds. Not of the main actor: the system calls the
     /// answer on its own queue.
     nonisolated static func answersPing(_ task: URLSessionWebSocketTask, within seconds: Double = 10) async -> Bool {
-        await Mobile.answersPing(task, within: .seconds(seconds))
+        await Mobile.answersPing(task, within: seconds)
     }
 
     // MARK: Parts
