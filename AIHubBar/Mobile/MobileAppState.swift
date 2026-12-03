@@ -489,7 +489,7 @@ final class MobileAppState: Mobile.HubHandler {
             journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .taskStart(task):
-            if task.computer == computer.id { return (.reply, await start(task, from: from)) }
+            if Mobile.sameComputer(task.computer, computer.id) { return (.reply, await start(task, from: from)) }
             return (.reply, await startRemotely(task, from: from))
         case let .runStop(id):
             if let run = runs.run(id: id), run.state == .running {
@@ -523,6 +523,8 @@ final class MobileAppState: Mobile.HubHandler {
             let entries = await Task.detached(priority: .utility) { StreamJSON.entries(fromLog: text) }.value
             return (.runLog, Mobile.runLog(id: id, entries: entries, after: Int(after ?? 0)))
         case let .runFetchBranch(id):
+            // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
+            if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
             return (.reply, await fetchBranch(id, from: from))
         case let .economicsGet(size):
             // The price list as «Экономика AI» keeps it; speeds only as last read (asking for them takes long).
@@ -623,6 +625,24 @@ final class MobileAppState: Mobile.HubHandler {
         case .done?: return Mobile.reply(ok: true)
         case .failed(let text)?: return Mobile.reply(ok: false, error: "failed", text: text)
         default: return Mobile.reply(ok: false, error: "busy")
+        }
+    }
+
+    /// «Забрать ветку» asked by a computer that sees this one: the run's branch, with what it left uncommitted, pushed to
+    /// the project's remote; that computer fetches it from there.
+    private func pushBranch(_ run: BackgroundRun, from: String) async -> Mobile.JSONOut {
+        guard let branch = run.worktreeBranch, !branch.isEmpty, run.discarded != true else {
+            return Mobile.reply(ok: false, error: "not_found")
+        }
+        guard run.state != .running else { return Mobile.reply(ok: false, error: "busy") }
+        let outcome = await ActionJournal.$origin.withValue(.phone(from)) {
+            await Mobile.pushRunBranch(folder: run.folder, branch: branch, task: run.task)
+        }
+        journal(Mobile.Journal.branchPushed(run.id, project: run.project, pushed: outcome == .pushed, from: from))
+        switch outcome {
+        case .pushed: return Mobile.reply(ok: true)
+        case .noRemote: return Mobile.reply(ok: false, error: "not_allowed", text: "no remote")
+        case .failed(let text): return Mobile.reply(ok: false, error: "failed", text: text)
         }
     }
 
