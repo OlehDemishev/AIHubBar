@@ -66,6 +66,8 @@ extension Mobile {
         /// A controller this hub agreed to see back sent its own hub's code (`link.offer`): pair with it as a
         /// controller, no press there (README «Both ways in one step»).
         case linkOffered(code: String, name: String, computer: String)
+        /// A computer in this network asked for this hub's code (`LANKnock`): the person is shown a fresh one to copy.
+        case lanKnock(name: String, computer: String)
         /// After the press, the pairing could not be made: through the relay only, and the relay refused or was away.
         case failed(RelayRegistration)
         case unpaired(String)
@@ -112,6 +114,8 @@ actor MobileHub {
     private var pending: (request: Mobile.PairRequest, connection: any MobileConnection)?
     private var commandTimes: [String: [Int64]] = [:]
     private var messageTimes: [String: [Int64]] = [:]
+    /// When the last knock over the LAN was acted on (`LANKnock.everySeconds`).
+    private var lastKnock: Int64?
     private var relay: (any MobileRelayRoute)?
     /// How long «Привязать» on the LAN waits for the relay before `pair.accept` (README «Relay»: an unreachable relay
     /// doesn't hold the LAN up; the registration goes on in the background).
@@ -471,6 +475,10 @@ actor MobileHub {
             await pairRequest(sealed, from: connection)
             return
         }
+        if bound[key] == nil, object["p"] == nil, let knock = object["knock"] {
+            lanKnock(knock, from: connection)
+            return
+        }
         let pairing = object["p"]?.string ?? ""
         if let entry = bound[key], entry.pairing != pairing {
             connection.close(code: Mobile.CloseCode.otherPairing.rawValue, reason: "another pairing")
@@ -498,6 +506,26 @@ actor MobileHub {
         case .known(let message):
             await handle(message, pairing: pairing, connection: connection)
         }
+    }
+
+    /// «В этой сети» (`LANKnock`): a computer here asks to be shown this hub's code. Nothing secret goes back; the
+    /// socket is closed after the one answer.
+    private func lanKnock(_ body: Mobile.JSON, from connection: any MobileConnection) {
+        guard let knock = Mobile.LANKnock.parse(body), !Mobile.sameComputer(knock.computer, identity.computer) else {
+            connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.shape.rawValue)
+            return
+        }
+        let at = now()
+        if let last = lastKnock, at - last < Mobile.LANKnock.everySeconds, at >= last {
+            connection.send(Mobile.LANKnock.answer(.busy))
+            connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: "busy")
+            return
+        }
+        lastKnock = at
+        journal("Mobile: \(knock.name) in this network asked for a code")
+        events(.lanKnock(name: knock.name, computer: knock.computer))
+        connection.send(Mobile.LANKnock.answer(.shown))
+        connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: "shown")
     }
 
     private func handle(_ message: Mobile.Message, pairing: String, connection: any MobileConnection) async {

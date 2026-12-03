@@ -287,6 +287,19 @@ final class MobileLinks {
         step = .digits(digits)
     }
 
+    /// Whether this Mac already sees the hub with this device id: «В этой сети» doesn't offer it again.
+    func isLinked(hub device: String) -> Bool {
+        records.values.contains { $0.hub.device == device }
+    }
+
+    /// No link is being made: a code copied now may start one.
+    var canStart: Bool {
+        switch step {
+        case .idle, .failed: true
+        case .connecting, .digits, .linked, .linkedBothWays: false
+        }
+    }
+
     /// The sheet closed: a link still being made is given up here (the other computer's code expires by itself).
     func cancel() {
         attempt?.cancel()

@@ -17600,6 +17600,82 @@
         }
       }
     },
+    "«%@» в этой сети просит код, чтобы видеть этот Mac. Нажмите «Скопировать код»: тот Mac возьмёт его из общего буфера обмена. Не знаете этот компьютер — нажмите «Отмена».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” on this network is asking for the code to see this Mac. Click Copy Code: that Mac will take it from the shared clipboard. Don’t know this computer? Click Cancel."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» у цій мережі просить код, щоб бачити цей Mac. Натисніть «Скопіювати код»: той Mac візьме його зі спільного буфера обміну. Не знаєте цього комп’ютера — натисніть «Скасувати»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ in diesem Netzwerk bittet um den Code, um diesen Mac zu sehen. Klicken Sie auf „Code kopieren“: Jener Mac übernimmt ihn aus der gemeinsamen Zwischenablage. Kennen Sie diesen Computer nicht, klicken Sie auf „Abbrechen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » sur ce réseau demande le code pour voir ce Mac. Cliquez sur Copier le code : ce Mac-là le prendra dans le presse-papiers partagé. Vous ne connaissez pas cet ordinateur ? Cliquez sur Annuler."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» en esta red pide el código para ver este Mac. Haga clic en Copiar código: ese Mac lo tomará del portapapeles compartido. ¿No conoce este equipo? Haga clic en Cancelar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» in questa rete chiede il codice per vedere questo Mac. Fai clic su Copia codice: quel Mac lo prenderà dagli appunti condivisi. Non conosci questo computer? Fai clic su Annulla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” nesta rede está pedindo o código para ver este Mac. Clique em Copiar código: aquele Mac vai pegá-lo da área de transferência compartilhada. Não conhece este computador? Clique em Cancelar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” w tej sieci prosi o kod, aby widzieć ten Mac. Kliknij Kopiuj kod: tamten Mac weźmie go ze wspólnego schowka. Nie znasz tego komputera? Kliknij Anuluj."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このネットワークの「%@」が、このMacを見るためのコードを求めています。「コードをコピー」をクリックすると、そのMacが共有クリップボードから受け取ります。知らないコンピュータなら「キャンセル」をクリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 네트워크의 ‘%@’이(가) 이 Mac을 보기 위한 코드를 요청합니다. 코드 복사를 클릭하면 그 Mac이 공유 클립보드에서 가져갑니다. 모르는 컴퓨터라면 취소를 클릭하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطلب «%@» على هذه الشبكة الرمز ليرى جهاز Mac هذا. انقر «نسخ الرمز»: سيأخذه ذلك الـ Mac من الحافظة المشتركة. إن لم تكن تعرف هذا الكمبيوتر فانقر «إلغاء»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” di jaringan ini meminta kode untuk melihat Mac ini. Klik Salin Kode: Mac itu akan mengambilnya dari papan klip bersama. Tidak mengenal komputer ini? Klik Batal."
+          }
+        }
+      }
+    },
     "«%@» видит этот Mac.": {
       "localizations": {
         "en": {
@@ -18310,6 +18386,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» غير موجود على «%@» بعد: سيُنزَّل هناك من GitHub، أو إن لم يتوفر الوصول فسيُنقل من هنا بكل فروعه إلى مجلد Projects."
+          }
+        }
+      }
+    },
+    "«%@» не ответил. Откройте на нём «Добавить устройство» → «Компьютер» → «Из любой сети: показать этот Mac».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” didn’t answer. On it, open Add Device → Computer → From Any Network: Show This Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не відповів. Відкрийте на ньому «Додати пристрій» → «Комп’ютер» → «З будь-якої мережі: показати цей Mac»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ hat nicht geantwortet. Öffnen Sie dort „Gerät hinzufügen“ → „Computer“ → „Aus jedem Netzwerk: diesen Mac zeigen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas répondu. Sur cet ordinateur, ouvrez Ajouter un appareil → Ordinateur → Depuis n’importe quel réseau : montrer ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» no respondió. En ese equipo, abra Añadir dispositivo → Ordenador → Desde cualquier red: mostrar este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» non ha risposto. Su quel computer apri Aggiungi dispositivo → Computer → Da qualsiasi rete: mostrare questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” não respondeu. Nele, abra Adicionar dispositivo → Computador → De qualquer rede: mostrar este Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” nie odpowiedział. Otwórz na nim Dodaj urządzenie → Komputer → Z dowolnej sieci: pokazać tego Maca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」が応答しませんでした。そのMacで「デバイスを追加」→「コンピュータ」→「どのネットワークからでも：この Mac を見せる」を開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’이(가) 응답하지 않았습니다. 그 컴퓨터에서 기기 추가 → 컴퓨터 → 어느 네트워크에서나: 이 Mac 보여 주기를 여세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُجب «%@». افتح عليه «إضافة جهاز» ← «حاسوب» ← «من أي شبكة: إظهار هذا الـ Mac»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” tidak menjawab. Di sana, buka Tambah perangkat → Komputer → Dari jaringan mana pun: tampilkan Mac ini."
           }
         }
       }
@@ -94307,6 +94459,82 @@
         }
       }
     },
+    "На «%@» код уже просили только что. Попробуйте через полминуты.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code on “%@” was just asked for. Try again in half a minute."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» код уже щойно просили. Спробуйте за пів хвилини."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ wurde der Code gerade erst angefordert. Versuchen Sie es in einer halben Minute erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code de « %@ » vient déjà d’être demandé. Réessayez dans une demi-minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de «%@» se acaba de pedir. Inténtelo de nuevo en medio minuto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il codice di «%@» è appena stato chiesto. Riprova tra mezzo minuto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O código de “%@” acabou de ser pedido. Tente de novo em meio minuto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O kod na „%@” proszono przed chwilą. Spróbuj za pół minuty."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のコードはたった今依頼されたばかりです。30秒後にもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’의 코드는 방금 요청되었습니다. 30초 후에 다시 시도하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طُلب رمز «%@» للتو. حاول مرة أخرى بعد نصف دقيقة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode di “%@” baru saja diminta. Coba lagi dalam setengah menit."
+          }
+        }
+      }
+    },
     "На «%@» нет проекта «%@». Есть: %@. Проект с этого Mac переносится из «Быстрого запроса» на Mac.": {
       "localizations": {
         "ru": {
@@ -94468,6 +94696,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "На «%@» немає проєкту «%@». Є: %@. Проєкт із цього комп’ютера переноситься зі «Швидкого запиту»."
+          }
+        }
+      }
+    },
+    "На «%@» открылось окно с кодом. Нажмите там «Скопировать код» — этот Mac возьмёт его сам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A window with the code opened on “%@”. Click Copy Code there — this Mac will pick it up by itself."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» відкрилося вікно з кодом. Натисніть там «Скопіювати код» — цей Mac візьме його сам."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ hat sich ein Fenster mit dem Code geöffnet. Klicken Sie dort auf „Code kopieren“ – dieser Mac übernimmt ihn von selbst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fenêtre avec le code s’est ouverte sur « %@ ». Cliquez sur Copier le code là-bas : ce Mac le récupérera tout seul."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «%@» se abrió una ventana con el código. Haga clic allí en Copiar código: este Mac lo tomará por sí mismo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «%@» si è aperta una finestra con il codice. Fai clic su Copia codice lì: questo Mac lo prenderà da solo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma janela com o código abriu em “%@”. Clique em Copiar código lá — este Mac vai pegá-lo sozinho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” otworzyło się okno z kodem. Kliknij tam Kopiuj kod — ten Mac sam go pobierze."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」でコードのウインドウが開きました。そこで「コードをコピー」をクリックすると、このMacが自動で受け取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’에서 코드가 있는 창이 열렸습니다. 그곳에서 코드 복사를 클릭하면 이 Mac이 알아서 가져옵니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فُتحت نافذة بالرمز على «%@». انقر «نسخ الرمز» هناك، وسيأخذه جهاز Mac هذا تلقائيًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela berisi kode terbuka di “%@”. Klik Salin Kode di sana — Mac ini akan mengambilnya sendiri."
           }
         }
       }
@@ -115580,6 +115884,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pembantu AI Hub Bar di “%@” sudah usang. Sambungkan lagi saat AI Hub Bar memintanya, lalu coba lagi."
+          }
+        }
+      }
+    },
+    "Попросить код": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for Code"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попросити код"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code anfordern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander le code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir código"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi il codice"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir código"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poproś o kod"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを依頼"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드 요청"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب الرمز"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minta kode"
           }
         }
       }
