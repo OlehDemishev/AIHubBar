@@ -152,6 +152,19 @@ struct MobileAccountTests {
         #expect(AppleFlow.token(from: try link("aihubbar://signin/apple?state=st4te"), state: "st4te") == .none)
     }
 
+    /// The hub has one open code: it goes to the knock the person is waiting on, not to one left behind.
+    @Test func theNewestKnockIsAnsweredFirst() {
+        let key = [UInt8](repeating: 7, count: 32)
+        let old = Mobile.Knock(id: "a", from: "0123456789abcdef", name: "iPad", platform: "ios", key: key, at: 1000)
+        let new = Mobile.Knock(id: "b", from: "fedcba9876543210", name: "Mac mini", platform: "macos", key: key, at: 2000)
+        #expect(Mobile.nextKnock([old, new], answered: []) == new)
+        #expect(Mobile.nextKnock([new, old], answered: []) == new)
+        #expect(Mobile.nextKnock([old, new], answered: ["b"]) == old)
+        #expect(Mobile.nextKnock([old, new], answered: ["a", "b"]) == nil)
+        let read = Mobile.parseKnocks(Mobile.utf8(#"{"knocks":[{"id":"\#(String(repeating: "ab", count: 16))","from":"0123456789abcdef","name":"iPad","platform":"ios","key":"\#(Libsodium.base64URL(key))","at":1796290000000}]}"#))
+        #expect(read.first?.at == 1_796_290_000_000)
+    }
+
     /// A socket nobody answers on is told apart, so the Mac opens a new one instead of waiting on it for ever.
     @Test @MainActor func aDeadSocketDoesNotAnswerThePing() async throws {
         let task = URLSession(configuration: .ephemeral).webSocketTask(with: try #require(URL(string: "ws://127.0.0.1:1/")))

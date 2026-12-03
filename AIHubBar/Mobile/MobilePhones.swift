@@ -138,8 +138,13 @@ final class MobilePhones {
     /// A device of the person's account asked to be linked (README «Accounts»): an ordinary one-use code, made with
     /// no window. The request that follows opens «Привязать?» by itself (`onKnockRequest`); nothing is paired without
     /// that press. Nil while a code of the person's own is on screen: the knock waits.
-    func codeForKnock() async -> String? {
+    func codeForKnock(replacingKnockCode: Bool = false) async -> String? {
         switch step {
+        case .showing where forKnock && replacingKnockCode:
+            // A newer knock: the unused code of an older one gives way (`newCode` below replaces it in the hub).
+            expiry?.cancel()
+            forKnock = false
+            step = .idle
         case .starting, .showing, .waiting: return nil
         case .idle, .expired, .conflict, .paired, .failed: break
         }

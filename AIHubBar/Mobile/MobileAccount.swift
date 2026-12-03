@@ -36,6 +36,14 @@ final class MobileAccount {
     @ObservationIgnored private var listening: Task<Void, Never>?
     /// Knocks answered already, so a notice repeated by the relay makes no second code.
     @ObservationIgnored private var answered: Set<String> = []
+    /// When the knock that holds the hub's code was made: only a newer knock takes the code from it.
+    @ObservationIgnored private var codeGivenFor: Int64?
+    @ObservationIgnored private var answering = false
+    @ObservationIgnored private var askedAgain = false
+    /// The newest «look again» wins; an older one finds another number here and does nothing. Not a cancelled task:
+    /// the look that asks for the next one runs inside the previous one and still has the relay to call.
+    @ObservationIgnored private var laterTurn = 0
+    @ObservationIgnored private var laterTries = 0
 
     init(phones: MobilePhones, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), defaults: UserDefaults = .standard) {
         self.phones = phones
@@ -176,24 +184,58 @@ final class MobileAccount {
 
     /// The knocks waiting for this Mac get their code. One at a time: the hub has one open code.
     private func answerKnocks() async {
+        // One at a time: a notice that comes while a knock is being answered is looked at right after.
+        guard !answering else { return askedAgain = true }
+        answering = true
+        await answerNextKnock()
+        answering = false
+        if askedAgain {
+            askedAgain = false
+            await answerKnocks()
+        }
+    }
+
+    private func answerNextKnock() async {
         guard let saved, let read = await call({ auth -> (Int, [Mobile.Knock]) in
             let list = await self.http.knocks(auth, account: saved.account)
             return (list.status, list.knocks)
         }) else { return AppLog.info("Account: the knocks could not be read") }
-        guard let knock = read.value.first(where: { !answered.contains($0.id) }) else {
-            return AppLog.info("Account: no knock to answer (\(read.status), \(read.value.count) read)")
+        guard let knock = Mobile.nextKnock(read.value, answered: answered) else {
+            if laterTries == 0 { AppLog.info("Account: no knock to answer (\(read.status), \(read.value.count) read)") }
+            laterTries = 0
+            return
         }
-        guard let url = await phones.codeForKnock() else {
-            return AppLog.info("Account: a knock from \(knock.platform) waits — no code can be made now")
+        let newer = codeGivenFor.map { knock.at > $0 } ?? false
+        guard let url = await phones.codeForKnock(replacingKnockCode: newer) else {
+            if laterTries == 0 { AppLog.info("Account: a knock from \(knock.platform) waits — no code can be made now") }
+            return answerLater()
         }
         guard let sealed = Mobile.sealKnockAnswer(url: url, key: knock.key) else {
             phones.cancel()
             return AppLog.error("Account: a knock's code could not be sealed")
         }
         answered.insert(knock.id)
+        codeGivenFor = knock.at
+        laterTries = 0
         let status = await call { await (self.http.answerKnock($0, account: saved.account, id: knock.id, sealed: sealed), ()) }?.status
         AppLog.info("Account: a knock from \(knock.platform) answered (\(status ?? 0))")
         if status != 204 { phones.cancel() }
+        // Older knocks, if any, get their turn when this code is used or gone.
+        if Mobile.nextKnock(read.value, answered: answered) != nil { answerLater() }
+    }
+
+    /// A knock that could not be answered now is looked at again every 5 seconds for 2 minutes: the relay sends no
+    /// second notice for it.
+    private func answerLater() {
+        laterTurn += 1
+        guard laterTries < 24 else { return laterTries = 0 }
+        laterTries += 1
+        let turn = laterTurn
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard let self, self.laterTurn == turn, self.saved != nil else { return }
+            await self.answerKnocks()
+        }
     }
 
     // MARK: The socket
@@ -278,6 +320,9 @@ final class MobileAccount {
         saved = nil
         view = nil
         answered = []
+        codeGivenFor = nil
+        laterTurn += 1
+        laterTries = 0
         defaults.removeObject(forKey: Self.key)
     }
 
