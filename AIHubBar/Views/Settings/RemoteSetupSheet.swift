@@ -179,6 +179,9 @@ struct RemoteSetupSheet: View {
             }
         case let .hostKey(command):
             GroupBox { CopyableCommand(text: command).frame(maxWidth: .infinity, alignment: .leading) }
+        case .fingerprint:
+            // Shown in the login row itself, above its button.
+            EmptyView()
         case .reinstallClaude:
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
@@ -190,6 +193,28 @@ struct RemoteSetupSheet: View {
                 .scaledFont(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// The key of a computer met for the first time: what to compare before the password is typed.
+    private func fingerprintBox(_ key: SSHHostKey) -> some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Сначала убедитесь, что отвечает именно тот компьютер. Отпечаток его ключа:")
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: key.fingerprint)
+                    .font(.system(.callout, design: .monospaced).weight(.semibold))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("На том компьютере выполните в Терминале команду ниже и сравните строку SHA256 — она должна совпасть целиком:")
+                    .fixedSize(horizontal: false, vertical: true)
+                CopyableCommand(text: key.checkCommand)
+                Text("Не совпадает — не продолжайте: кто-то в сети выдаёт себя за этот компьютер.")
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .scaledFont(.callout)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -207,10 +232,19 @@ struct RemoteSetupSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 }
+                if row == .login, model.offersLogin, case let .fingerprint(key) = model.help {
+                    fingerprintBox(key).padding(.top, 2)
+                }
                 if row == .login, model.offersLogin {
-                    Button("Открыть Терминал и войти") { model.openTerminal() }
-                        .buttonStyle(.borderedProminent)
-                        .padding(.top, 2)
+                    Group {
+                        if model.hostKey == nil {
+                            Button("Открыть Терминал и войти") { model.openTerminal() }
+                        } else {
+                            Button("Отпечаток совпадает — открыть Терминал и войти") { model.openTerminal() }
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.top, 2)
                 }
                 if row == .login, model.waitingForTerminal {
                     Text("Когда вход в Терминале закончится, мастер продолжит сам.")

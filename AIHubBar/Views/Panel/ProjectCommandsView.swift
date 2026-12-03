@@ -161,7 +161,7 @@ private struct JobRow: View {
     }
 }
 
-/// «Сравнить»: the results of one command next to each other (SPEC-modes §11.4). No verdicts from ClaudePult.
+/// «Сравнить»: the results of one command next to each other (SPEC-modes §11.4). No verdicts from AI Hub Bar.
 struct CompareView: View {
     @Environment(CommandEngine.self) private var engine
 

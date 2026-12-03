@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
 /// The helper's `FORMAT`: a computer answering with another one gets this helper again, once.
-pub const FORMAT: u64 = 16;
+pub const FORMAT: u64 = 17;
 /// Where the helper lives there, from the home folder.
 pub const HELPER_PATH: &str = ".aihubbar/remote.py";
 pub const HELPER: &str = include_str!("../remote/helper.py");
@@ -132,15 +132,9 @@ pub fn ssh_run(arguments: &[String], input: &[u8], timeout: std::time::Duration)
             let _ = stdin.write_all(&input);
         }
     });
-    let reader = |mut pipe: Box<dyn Read + Send>| {
-        std::thread::spawn(move || {
-            let mut bytes = Vec::new();
-            let _ = pipe.read_to_end(&mut bytes);
-            bytes
-        })
-    };
-    let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?));
-    let stderr = reader(Box::new(child.stderr.take().ok_or("no stderr")?));
+    let reader = |mut pipe: Box<dyn Read + Send>, limit: u64| std::thread::spawn(move || read_limited(&mut pipe, limit));
+    let stdout = reader(Box::new(child.stdout.take().ok_or("no stdout")?), OUTPUT_LIMIT);
+    let stderr = reader(Box::new(child.stderr.take().ok_or("no stderr")?), ERROR_LIMIT);
     let started = std::time::Instant::now();
     let status = loop {
         match child.try_wait() {
@@ -820,6 +814,25 @@ pub struct Snapshot {
     pub computer: Option<String>,
 }
 
+/// The most sessions, requests or runs taken from one snapshot: far above a real computer's, and a broken or hostile
+/// helper can't fill this one's memory.
+const LIST_LIMIT: usize = 200;
+
+/// What is read of one ssh's output: a git bundle fits (the helper's own limit is 4 GiB), an endless stream doesn't.
+pub const OUTPUT_LIMIT: u64 = 4 * 1024 * 1024 * 1024 + 1024;
+/// Error text and one line of the `watch` stream.
+pub const ERROR_LIMIT: u64 = 1024 * 1024;
+pub const LINE_LIMIT: u64 = 8 * 1024 * 1024;
+
+/// At most `limit` bytes of `pipe`; the rest is read and dropped, so the program there is never left blocked.
+pub fn read_limited(pipe: &mut dyn std::io::Read, limit: u64) -> Vec<u8> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    let _ = (&mut *pipe).take(limit).read_to_end(&mut bytes);
+    let _ = std::io::copy(pipe, &mut std::io::sink());
+    bytes
+}
+
 impl Snapshot {
     pub fn parse(line: &str) -> Option<Snapshot> {
         let value: Value = serde_json::from_str(line).ok()?;
@@ -837,11 +850,15 @@ impl Snapshot {
                     changes: record.get("changes").and_then(changes),
                 })
             })
+            .take(LIST_LIMIT)
             .collect();
         let requests = list("requests")
             .into_iter()
             .filter_map(|record| serde_json::from_value::<Request>(record).ok())
             .filter(|request| approvals::is_valid_id(&request.id))
+            // As this computer's hook shows a request (its helper's hook already cut it, « […]» included).
+            .map(|request| Request { summary: approvals::shown(&request.summary, 210), ..request })
+            .take(LIST_LIMIT)
             .collect();
         // Only plain absolute folders: a path is put into a shell command there, quoted, but never an option or a URL.
         let projects = list("projects")
@@ -852,7 +869,7 @@ impl Snapshot {
             .collect();
         let agent = |key: &str| value.get("agents").and_then(|agents| agents.get(key)).and_then(Value::as_bool) == Some(true);
         let agents = Agents { claude: agent("claude"), codex: agent("codex"), background: agent("background") };
-        let runs = list("runs").iter().filter_map(RemoteRun::parse).collect();
+        let runs = list("runs").iter().filter_map(RemoteRun::parse).take(LIST_LIMIT).collect();
         let computer = value.get("computer").and_then(Value::as_str).filter(|id| crate::mobile::identity::is_uuid(id)).map(str::to_owned);
         Some(Snapshot { format, sessions, requests, projects, agents, runs, computer })
     }
@@ -940,7 +957,7 @@ mod tests {
         let result = setup_result(&Strings::default(), 0, &reply, "");
         assert!(!result.is_error && result.text.contains("~/.claude/settings.json"), "{reply}");
         let settings = std::fs::read_to_string(home.join(".claude").join("settings.json")).unwrap();
-        assert!(settings.contains("claudepult-hook") && settings.contains("\"opus\""), "{settings}");
+        assert!(settings.contains("aihubbar-hook") && settings.contains("\"opus\""), "{settings}");
         // Python on Windows writes text with CRLF; the computers it is for are Macs and Linux.
         assert_eq!(std::fs::read_to_string(home.join(HELPER_PATH)).unwrap().replace("\r\n", "\n"), HELPER);
         let line = run(&[&home.join(HELPER_PATH).to_string_lossy(), "snapshot"], "");

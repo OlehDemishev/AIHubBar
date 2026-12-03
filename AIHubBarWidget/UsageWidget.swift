@@ -2,7 +2,7 @@ import OSLog
 import SwiftUI
 import WidgetKit
 
-private let log = Logger(subsystem: "com.demishev.claudepult.widget", category: "usage")
+private let log = Logger(subsystem: "com.demishev.aihubbar.widget", category: "usage")
 
 /// `usage.json` written by AI Hub Bar (spec §2.8): `five_hour`, `seven_day`, `updated`.
 struct WidgetUsage: Decodable, Equatable {
@@ -62,7 +62,7 @@ struct WidgetUsage: Decodable, Equatable {
     /// The real home folder: inside the sandbox `NSHomeDirectory()` points to the widget's container.
     static var fileURL: URL {
         let home = getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_dir) } ?? NSHomeDirectory()
-        return URL(fileURLWithPath: home).appending(path: "Library/Application Support/ClaudePult/usage.json")
+        return URL(fileURLWithPath: home).appending(path: "Library/Application Support/AI Hub Bar/usage.json")
     }
 
     static func load() -> WidgetUsage? {
@@ -300,7 +300,7 @@ struct UsageWidgetView: View {
 
 struct UsageWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ClaudePultUsage", provider: UsageProvider()) { entry in
+        StaticConfiguration(kind: "AIHubBarUsage", provider: UsageProvider()) { entry in
             UsageWidgetView(entry: entry)
         }
         .configurationDisplayName("Лимиты Claude")

@@ -75,6 +75,7 @@ final class RemoteMachines {
     }
 
     func start() {
+        Task { await AppSSHKey.protect() }
         sessions.decideRemotely = { [weak self] machineID, requestID, allow in
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
@@ -85,7 +86,7 @@ final class RemoteMachines {
     private func follow() {
         withObservationTracking {
             _ = settings.remoteMachines
-            _ = settings.approvalsFromClaudePult
+            _ = settings.approvalsFromApp
         } onChange: { [weak self] in
             Task { @MainActor in self?.follow() }
         }
@@ -96,7 +97,7 @@ final class RemoteMachines {
         // The demo copy shows its computer as given (`showDemo`) and never connects.
         guard !DemoMode.isActive else { return }
         let wanted = isActive() ? settings.remoteMachines.filter { $0.isOn && RemoteMachine.isValidHost($0.host) } : []
-        let approvals = settings.approvalsFromClaudePult
+        let approvals = settings.approvalsFromApp
         for (id, _) in streams where !wanted.contains(where: { $0.id == id && Self.key($0, approvals) == started[id] }) {
             stop(id)
         }
@@ -245,7 +246,7 @@ final class RemoteMachines {
             if result.isError {
                 AppLog.error("Remote install on \(machine.host): \(result.text)")
             } else {
-                AppLog.info("Remote install on \(machine.host): \(result.text)")
+                AppLog.action("Remote install on \(machine.host): \(result.text)")
                 reconnect(machine)
             }
         }
@@ -259,7 +260,7 @@ final class RemoteMachines {
         let token = machine.usesAppKey ? AppSSHKey.token() : nil
         let arguments = machine.sshArguments(remote: SSHCommand.helper(token.map { "uninstall --key \($0)" } ?? "uninstall"))
         let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30))
-        AppLog.info("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
+        AppLog.action("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
     }
 
     /// Once per run: seen running and now over, or found over within ten minutes (AI Hub Bar started meanwhile).
@@ -281,6 +282,8 @@ final class RemoteMachines {
             guard before == .running || (before == nil && recent) else { continue }
             announcedRuns = Array((announcedRuns + [key]).suffix(300))
             UserDefaults.standard.set(announcedRuns, forKey: "remoteRunsAnnounced")
+            ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(run.id)], project: run.project, computer: machine.title,
+                                 title: run.task.map(Session.taskTitle), result: ActionJournal.result(run.state), origin: .app)
             let message = RemoteRunMessage(run: run, computer: machine.name.isEmpty ? machine.host : machine.name)
             Notifier.post(id: "run-remote-\(run.id)", title: message.title, body: message.body)
             Telegram.notify(.backgroundResults, html: message.telegramHTML, settings: settings)
@@ -315,7 +318,7 @@ final class RemoteMachines {
 
     nonisolated static func runRequest(_ text: String, machines: [RemoteMachine], projects: [String: [RemoteSnapshot.Project]]) -> RunRequest {
         let names = machines.map { $0.name.isEmpty ? $0.host : $0.name }.joined(separator: ", ")
-        let example = String(localized: "Пример: /run Air ClaudePult прогони тесты")
+        let example = String(localized: "Пример: /run Air AIHubBar прогони тесты")
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .refused(example + (names.isEmpty ? "" : ". " + String(localized: "Компьютеры: \(names)."))) }
         /// The longest of `candidates` that `text` starts with as whole words, and what is left after it.
@@ -380,10 +383,19 @@ final class RemoteMachines {
         let arguments = machine.sshArguments(remote: SSHCommand.helper("run \(id) \(SSHCommand.quote(folder)) claude"))
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(60))
-            return (id, runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText))
+            let failure = runFailure(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+            journalSent(id, machine: machine, folder: folder, task: task, failure: failure)
+            return (id, failure)
         } catch {
+            journalSent(id, machine: machine, folder: folder, task: task, failure: error.localizedDescription)
             return (id, error.localizedDescription)
         }
+    }
+
+    /// «Журнал»: a task sent to another computer, or why it did not start there.
+    private nonisolated static func journalSent(_ id: String, machine: RemoteMachine, folder: String, task: String, failure: String?) {
+        ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(id)], project: (folder as NSString).lastPathComponent,
+                             computer: machine.title, title: Session.taskTitle(task), detail: failure, result: failure == nil ? nil : .failed)
     }
 
     /// One look at a computer (`snapshot`): its sessions, projects, agents and runs; nil when it doesn't answer.
@@ -490,7 +502,7 @@ final class RemoteMachines {
         func outcome(_ reply: TransferReply) -> Result<String, TransferError>? {
             switch reply {
             case let .done(there, viaBundle):
-                AppLog.info("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")")
+                AppLog.action("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")")
                 return .success(there)
             case let .exists(there):
                 return .failure(TransferError(message: String(localized: "На «\(machine.title)» уже есть папка \(there) — поверх неё проект не переносится.")))
@@ -580,7 +592,7 @@ final class RemoteMachines {
                                                     timeout: .seconds(300))
             if fetch.exitCode == 0 {
                 fetched[run.id] = .done(branch: branch, project: project)
-                AppLog.info("Branch \(branch) fetched from \(machine.host) into \(project)")
+                AppLog.action("Branch \(branch) fetched from \(machine.host) into \(project)")
                 // Here now: the worktree there can go.
                 _ = try? await ProcessRunner.run(SSHCommand.executable, machine.sshArguments(remote: SSHCommand.helper("fetched \(run.id)")), timeout: .seconds(60))
             } else {
@@ -711,7 +723,7 @@ final class RemoteMachines {
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(120))
             if result.exitCode == 0 {
-                AppLog.info("\(items.count) configuration file(s) sent to \(machine.host)")
+                AppLog.action("\(items.count) configuration file(s) sent to \(machine.host)")
                 return nil
             }
             let object = SSHCommand.reply(result.stdoutText)
@@ -740,6 +752,7 @@ final class RemoteMachines {
     func stopRun(_ runID: String, machineID: String) {
         guard let machine = machine(machineID), runID.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else { return }
         let arguments = machine.sshArguments(remote: SSHCommand.helper("stop \(runID)"))
+        ActionJournal.record(.taskStopAsked, keys: [ActionJournal.sessionKey(runID)], computer: machine.title)
         Task {
             let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(20))
             if result?.exitCode != 0 {
@@ -821,7 +834,8 @@ final class RemoteStream: @unchecked Sendable {
     init(arguments: [String], executable: String = SSHCommand.executable, environment: [String: String] = [:]) {
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
-        process.environment = ProcessRunner.environment().merging(environment) { $1 }
+        let ssh = executable == "/usr/bin/ssh" ? AppSSHKey.askpassEnvironment : [:]
+        process.environment = ProcessRunner.environment().merging(ssh) { $1 }.merging(environment) { $1 }
         process.standardInput = FileHandle.nullDevice
     }
 

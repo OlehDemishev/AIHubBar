@@ -31,6 +31,27 @@ struct KeepAwakeTests {
     @Test func oldSettingsDecode() throws {
         let rules = try JSONDecoder().decode(KeepAwakeRules.self, from: Data(#"{"whileOnPower": true, "future": 1}"#.utf8))
         #expect(rules.whileOnPower && rules.whileClaudeWorks && rules.whileApps.isEmpty)
+        #expect(rules.whileSeen, "a Mac others see stays awake for them by default, also after an update")
+    }
+
+    /// A Mac phones or other computers see (SPEC-computers-relay stage 2): awake while one is connected or tasks run;
+    /// nothing for a Mac nobody is paired with.
+    @Test func aMacOthersSeeStaysAwakeForThem() {
+        var rules = KeepAwakeRules()
+        rules.whileClaudeWorks = false
+        #expect(rules.reason(manualUntil: nil, situation: Situation(deviceConnected: true, tasksRunning: true)) == nil, "nobody is paired")
+        #expect(rules.reason(manualUntil: nil, situation: Situation(seen: true)) == nil, "paired, but nothing connected or running")
+        #expect(rules.reason(manualUntil: nil, situation: Situation(seen: true, deviceConnected: true)) == .device)
+        #expect(rules.reason(manualUntil: nil, situation: Situation(seen: true, tasksRunning: true)) == .tasks)
+        // The one rule that holds with the module off.
+        #expect(rules.seenReason(Situation(seen: true, deviceConnected: true)) == .device)
+        rules.whileSeen = false
+        #expect(rules.reason(manualUntil: nil, situation: Situation(seen: true, deviceConnected: true, tasksRunning: true)) == nil)
+        #expect(rules.seenReason(Situation(seen: true, deviceConnected: true)) == nil)
+        // «Пока работает Claude» names the reason first when both hold.
+        rules = KeepAwakeRules()
+        #expect(rules.reason(manualUntil: nil, situation: Situation(claudeWorking: true, seen: true, deviceConnected: true)) == .claude)
+        #expect(KeepAwakeText.status(.device) != KeepAwakeText.status(.tasks))
     }
 
     @Test func statusText() {
@@ -66,7 +87,7 @@ struct KeepAwakeTests {
 @MainActor
 struct KeepAwakeControllerTests {
     @Test func nothingWithoutTheModule() {
-        let name = "claudepult-keepawake-\(UUID().uuidString)"
+        let name = "aihubbar-keepawake-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let controller = KeepAwakeController(settings: AppSettings(defaults: defaults), defaults: defaults)
@@ -76,7 +97,7 @@ struct KeepAwakeControllerTests {
     }
 
     @Test func theDisplayIsHeldOnlyWithItsSwitch() {
-        let name = "claudepult-keepawake-\(UUID().uuidString)"
+        let name = "aihubbar-keepawake-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)

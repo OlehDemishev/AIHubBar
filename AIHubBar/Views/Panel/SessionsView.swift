@@ -642,7 +642,7 @@ private struct AgentThreadRow: View {
             }
             do {
                 try await TerminalLauncher.run(thread.resumeCommandLine(path: path))
-                AppLog.info("Resumed \(agent.binary) conversation in Terminal: \(thread.folder)")
+                AppLog.action("Resumed \(agent.binary) conversation in Terminal: \(thread.folder)")
             } catch {
                 AppLog.error("Resume \(agent.binary) failed: \(error.localizedDescription)")
             }
@@ -720,7 +720,9 @@ private struct SessionRowView: View {
                         .frame(maxWidth: 96, alignment: .leading)
                         .fixedSize(horizontal: true, vertical: false)
                         .layoutPriority(0.5)
-                        .help("Сессия на другом компьютере, по SSH")
+                        .help(row.machineID?.hasPrefix(Mobile.linkMachinePrefix) == true
+                              ? String(localized: "Сессия на другом компьютере, через интернет")
+                              : String(localized: "Сессия на другом компьютере, по SSH"))
                 }
                 if let worktree = row.worktree {
                     Label(worktree, systemImage: "arrow.triangle.branch")

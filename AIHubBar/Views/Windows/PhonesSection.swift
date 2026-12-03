@@ -10,10 +10,35 @@ struct PhonesSection: View {
     var body: some View {
         if MobileFeature.isOn, !phones.phones.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Телефоны").scaledFont(.headline)
-                ForEach(phones.phones, id: \.pairing) { phone in
+                list(String(localized: "Телефоны"), phones.phones.filter { !$0.isComputer })
+                list(String(localized: "Видят этот Mac"), phones.phones.filter(\.isComputer))
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.04)))
+            .confirmationDialog(
+                unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
+                isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } })
+            ) {
+                Button("Отвязать", role: .destructive) {
+                    if let unpairing { phones.unpair(unpairing.pairing) }
+                    unpairing = nil
+                }
+                Button("Отмена", role: .cancel) { unpairing = nil }
+            } message: {
+                Text(unpairing?.isComputer == true
+                     ? String(localized: "Тот компьютер перестанет видеть этот Mac. Чтобы вернуть, свяжите их снова.")
+                     : String(localized: "Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова."))
+            }
+        }
+    }
+
+    @ViewBuilder private func list(_ title: String, _ records: [Mobile.PairingRecord]) -> some View {
+        if !records.isEmpty {
+                Text(verbatim: title).scaledFont(.headline)
+                ForEach(records, id: \.pairing) { phone in
                     HStack(spacing: 10) {
-                        Image(systemName: phone.phone.platform == "android" ? "candybarphone" : "iphone")
+                        Image(systemName: phone.isComputer ? "desktopcomputer" : phone.phone.platform == "android" ? "candybarphone" : "iphone")
                             .scaledFont(.title3)
                             .foregroundStyle(Design.Base.secondary.color)
                             .frame(width: 22)
@@ -31,22 +56,6 @@ struct PhonesSection: View {
                         Button("Отвязать…") { unpairing = phone }
                     }
                 }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.04)))
-            .confirmationDialog(
-                unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
-                isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } })
-            ) {
-                Button("Отвязать", role: .destructive) {
-                    if let unpairing { phones.unpair(unpairing.pairing) }
-                    unpairing = nil
-                }
-                Button("Отмена", role: .cancel) { unpairing = nil }
-            } message: {
-                Text("Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова.")
-            }
         }
     }
 }
@@ -56,21 +65,46 @@ struct PhonesSection: View {
 struct PhonePairingSheet: View {
     @Environment(MobilePhones.self) private var phones
     @Environment(\.dismiss) private var dismiss
+    /// «Привязать компьютер»: the same code, copied to another computer's «Связать через интернет…» (SPEC-computers-relay).
+    var forComputer = false
+    /// Inside «Добавить устройство»: that sheet has the title and the edges.
+    var embedded = false
+    /// The window that opens by itself when a device of the person's account asked to be linked: no code is made
+    /// here, the request is already waiting.
+    var passive = false
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Привязать телефон").scaledFont(.title2, weight: .semibold)
+            if !embedded, !passive {
+                Text(forComputer ? String(localized: "Привязать компьютер") : String(localized: "Привязать телефон"))
+                    .scaledFont(.title2, weight: .semibold)
+            }
             content
-                .frame(maxWidth: .infinity, minHeight: 300)
+                .frame(maxWidth: .infinity, minHeight: passive ? 200 : 300)
         }
-        .padding(24)
-        .frame(width: 440)
-        .onAppear { phones.pairPhone() }
+        .padding(embedded ? 0 : 24)
+        .frame(width: embedded ? nil : 440)
+        .onAppear { if !passive { phones.pairPhone() } }
         .onDisappear { phones.cancel() }
+        .background { if passive { WindowReader(onWindow: Self.keepOnTop) } }
+    }
+
+    /// The window that opened by itself must be seen: the person is at another device or in another app, and
+    /// macOS does not let a background app come forward. Over every app, on whichever Space is current.
+    @MainActor private static func keepOnTop(_ window: NSWindow?) {
+        guard let window, window.level != .floating else { return }
+        window.level = .floating
+        window.collectionBehavior.formUnion([.moveToActiveSpace, .fullScreenAuxiliary])
+        window.orderFrontRegardless()
     }
 
     @ViewBuilder private var content: some View {
         switch phones.step {
+        case .idle where passive, .starting where passive, .showing where passive, .expired where passive:
+            VStack(spacing: 12) {
+                Text("Запросов на привязку нет.").foregroundStyle(Design.Base.secondary.color)
+                Button("Закрыть") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
         case .idle, .starting:
             VStack(spacing: 12) {
                 ProgressView()
@@ -88,7 +122,9 @@ struct PhonePairingSheet: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(.white))
                         .accessibilityLabel(String(localized: "QR-код для телефона"))
                 }
-                Text(phones.usesRelay
+                Text(forComputer
+                     ? String(localized: "Скопируйте код и вставьте его на другом компьютере: «Компьютеры» → «Связать через интернет…». Тот компьютер будет видеть сессии этого Mac из любой сети.")
+                     : phones.usesRelay
                      ? String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.")
                      : String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети."))
                     .multilineTextAlignment(.center)
@@ -111,7 +147,9 @@ struct PhonePairingSheet: View {
                 Text(verbatim: "\(request.digits.prefix(3)) \(request.digits.suffix(3))")
                     .scaledFont(size: 44, weight: .semibold, design: .monospaced)
                     .textSelection(.enabled)
-                Text("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")
+                Text(request.platform.isComputer
+                     ? String(localized: "Сверьте шесть цифр с тем компьютером. Привязывайте, только если они совпадают.")
+                     : String(localized: "Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают."))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -129,7 +167,7 @@ struct PhonePairingSheet: View {
         case let .paired(name):
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill").scaledFont(size: 44).foregroundStyle(.success)
-                Text("Телефон «\(name)» привязан.")
+                Text(forComputer ? String(localized: "«\(name)» видит этот Mac.") : String(localized: "Телефон «\(name)» привязан."))
                 Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         case let .failed(text):
@@ -137,7 +175,7 @@ struct PhonePairingSheet: View {
                 Image(systemName: "exclamationmark.triangle.fill").scaledFont(size: 36).foregroundStyle(.attention)
                 Text(verbatim: text).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Ещё раз") { phones.pairPhone() }
+                    if !passive { Button("Ещё раз") { phones.pairPhone() } }
                     Spacer()
                     closeButton
                 }

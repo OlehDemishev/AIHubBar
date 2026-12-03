@@ -41,6 +41,8 @@ final class RemoteSetupModel {
         case remoteLogin
         case python
         case hostKey(String)
+        /// A computer this Mac has not met: its key, to compare with the one on that computer before the password.
+        case fingerprint(SSHHostKey)
         /// Claude Code's command is there but doesn't run: install it again.
         case reinstallClaude
     }
@@ -56,6 +58,8 @@ final class RemoteSetupModel {
     private(set) var help: Help = .none
     /// The login row's button: open Terminal for the one login with a password.
     private(set) var offersLogin = false
+    /// The key of a computer met for the first time, shown for comparing; the login keeps it and takes no other.
+    private(set) var hostKey: SSHHostKey?
     private(set) var waitingForTerminal = false
     private(set) var isConnected = false
     private(set) var isChecking = false
@@ -134,6 +138,7 @@ final class RemoteSetupModel {
     // MARK: - Checks
 
     private func reset() {
+        hostKey = nil
         states = [:]
         help = .none
         offersLogin = false
@@ -193,7 +198,14 @@ final class RemoteSetupModel {
         case .hostKeyChanged:
             hostKeyChanged(host)
         default:
+            states[.login] = .running(String(localized: "читаю ключ компьютера…"))
+            let key = await SSHHostKey.read(host: host)
+            guard !Task.isCancelled else { return }
             needsLogin(String(localized: "Нужно один раз войти с паролем от учётной записи на том компьютере. AI Hub Bar откроет Терминал — введите пароль там (при вводе он не виден). Пароль не попадает в AI Hub Bar; после входа там останется ключ AI Hub Bar, который может только показывать сессии и передавать ваши ответы."))
+            if let key {
+                hostKey = key
+                help = .fingerprint(key)
+            }
         }
     }
 
@@ -276,13 +288,20 @@ final class RemoteSetupModel {
         states[.login] = .running(String(localized: "открываю Терминал…"))
         for row in [Row.install, .claude, .connect] { states[row] = nil }
         let login = TerminalLogin()
+        let compared = hostKey
+        hostKey = nil
         do {
             let key = try await AppSSHKey.ensure(computerName: SSHDiscovery.computerName())
+            try compared?.remember()
+            if let compared { ActionJournal.record(.hostKeyTrusted, computer: host, detail: compared.fingerprint) }
             try login.prepare(
                 host: host, bootstrapText: RemoteScript.bootstrap(key: key),
-                intro: String(localized: "AI Hub Bar: вход на \(host). Если ssh спросит про ключ компьютера, ответьте yes. Затем введите пароль от этой учётной записи (при вводе он не виден)."),
+                intro: compared == nil
+                    ? String(localized: "AI Hub Bar: вход на \(host). Если ssh покажет отпечаток ключа и спросит, продолжать ли, — сравните его с тем, что печатает на том компьютере команда ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub, и только при совпадении ответьте yes. Затем введите пароль от этой учётной записи (при вводе он не виден).")
+                    : String(localized: "AI Hub Bar: вход на \(host). Введите пароль от этой учётной записи (при вводе он не виден)."),
                 done: String(localized: "Готово. Это окно можно закрыть и вернуться в AI Hub Bar."),
-                failed: String(localized: "Не получилось — подробности в AI Hub Bar. Это окно можно закрыть.")
+                failed: String(localized: "Не получилось — подробности в AI Hub Bar. Это окно можно закрыть."),
+                strict: compared != nil
             )
             try await TerminalLauncher.run("/bin/sh \(ShellQuote.quote(login.script.path))")
         } catch {

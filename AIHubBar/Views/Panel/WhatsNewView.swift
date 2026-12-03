@@ -6,14 +6,13 @@ import SwiftUI
 /// `docs/release-notes/` and goes to the release page and Sparkle's window (scripts/release.sh).
 enum WhatsNew {
     /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
-    static let version = "0.16"
+    static let version = "0.17"
 
     static var items: [String] {
-        [String(localized: "Новый вид — графит и стекло: панель, настройки и все окна. Размер текста и строк — Настройки → «Внешний вид» → «Масштаб интерфейса»."),
-         String(localized: "«Пульт» — AI Hub Bar в своём окне: сессии и задачи, компьютеры, лимиты, экономика и скиллы. Кнопка «Пульт» — рядом с поиском панели."),
-         String(localized: "«Где выполнить» в «Быстром запросе»: задача уходит в фон на другой Mac или сервер — проект переносится туда сам, итог приходит уведомлением, ветку можно забрать сюда."),
-         String(localized: "«Привязать телефон…» в окне «Компьютеры»: приложение AI Hub Bar для iPhone, iPad и Android (выходит отдельно) видит сессии, задачи и лимиты этого Mac и отвечает на запросы разрешений."),
-         String(localized: "Скиллы: «Создать скилл» своими словами, «Похожие скиллы» и сколько каждый скилл добавляет к каждой сессии («Порядок»).")]
+        [String(localized: "«Журнал» в «Пульте»: всё, что сделано через AI Hub Bar, одной лентой — сессии, задачи, запросы разрешений и кто на них ответил. Рядом с выбранной записью её цепочка: с чего началось и чем закончилось."),
+         String(localized: "«Связать через интернет…» в «Компьютерах»: сессии и запросы другого компьютера видны здесь без SSH и общей сети."),
+         String(localized: "Безопасность: отпечаток ключа нового компьютера показывается до входа, а задачу от агента для другого компьютера вы видите до её запуска."),
+         String(localized: "Служебные имена приложения теперь «AI Hub Bar»: настройки, профили и ключи перенесены сами. macOS может ещё раз спросить разрешения, выданные раньше.")]
     }
 
     /// Shown to whoever already had a profile and has not seen this version's card. A new person has nothing to compare

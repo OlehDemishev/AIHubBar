@@ -6,7 +6,7 @@ import Foundation
 
 extension Mobile {
     /// The relay the hub uses: AI Hub Bar's own (AIHubBar-mobile `relay/`, deployed 2026-12-01) unless
-    /// `defaults write com.demishev.claudepult mobileRelayURL …` names another; an empty value means the LAN only.
+    /// `defaults write com.demishev.aihubbar mobileRelayURL …` names another; an empty value means the LAN only.
     /// `https://` only; a Debug build may also use a relay run on this Mac (`http://localhost:8787`, `wrangler dev`).
     /// Never plain http to anything else.
     enum RelaySetting {
@@ -90,7 +90,7 @@ extension Mobile {
             }
         }
 
-        private func request(_ url: String, _ path: String, method: String = "GET", auth: RelayAuth?,
+        func request(_ url: String, _ path: String, method: String = "GET", auth: RelayAuth?,
                              body: JSONOut? = nil) -> URLRequest? {
             guard let address = URL(string: url + path) else { return nil }
             var request = URLRequest(url: address, timeoutInterval: 10)
@@ -104,7 +104,7 @@ extension Mobile {
         }
 
         /// The status and body; nil when the relay could not be reached.
-        private func call(_ request: URLRequest?) async -> (status: Int, body: Data)? {
+        func call(_ request: URLRequest?) async -> (status: Int, body: Data)? {
             guard let request, let (data, response) = try? await session.data(for: request),
                   let http = response as? HTTPURLResponse else { return nil }
             return (http.statusCode, data)
@@ -149,6 +149,14 @@ extension Mobile {
             guard answer.status == 200 else { return (answer.status, []) }
             let list = (try? parseJSON(Array(answer.body)))?.object?["sealed"]?.array ?? []
             return (200, list.prefix(8).compactMap(\.string))
+        }
+
+        /// A controller's pairing request into a hub's mailbox (README «Pairing through the relay»): `POST
+        /// /v1/rendezvous/<rv> {sealed}` → 201/202/204; 0 when the relay could not be reached.
+        func postRendezvous(_ auth: RelayAuth, rendezvous: String, sealed: String) async -> Int {
+            let body = JSONOut.object([("sealed", .string(sealed))])
+            return await call(request(auth.url, "/v1/rendezvous/\(rendezvous)", method: "POST", auth: auth, body: body))?
+                .status ?? 0
         }
 
         /// `POST /v1/pairings {relay, pairing, phone}`: 201 new, 200 again, 409 another hub's, 429 over 64.
@@ -360,6 +368,13 @@ actor MobileRelay: MobileRelayRoute {
         self.hub = hub
     }
 
+    /// This Mac's sign-in on the relay, for its links to other computers (README «Computers as controllers»: one
+    /// device id in every role); nil when the relay could not be reached.
+    func authForLinks() async -> Mobile.RelayAuth? {
+        guard await ensureDevice() else { return nil }
+        return auth
+    }
+
     // MARK: The device
 
     /// Registered on this relay (README «Relay»: before the first code; again after 401; a new id on 409). False when
@@ -403,6 +418,12 @@ actor MobileRelay: MobileRelayRoute {
         }
         AppLog.error("Mobile: the relay refused three ids for this Mac")
         return false
+    }
+
+    /// The same after the relay answered 401 to `stale`: registered again (the account's calls, `MobileAccount`).
+    func authForLinks(replacing stale: Mobile.RelayAuth) async -> Mobile.RelayAuth? {
+        if auth == stale { await forgetToken() }
+        return await authForLinks()
     }
 
     /// The token stopped working (401): registered again with the same id (a new one on 409).

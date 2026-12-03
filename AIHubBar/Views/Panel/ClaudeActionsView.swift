@@ -85,7 +85,7 @@ struct ClaudeActionsView: View {
                         Task {
                             do {
                                 try await TerminalLauncher.run(kind.terminalCommandLine(folder: project.path, path: path))
-                                AppLog.info("Opened \(kind.binary) in Terminal: \(project.path)")
+                                AppLog.action("Opened \(kind.binary) in Terminal: \(project.path)")
                             } catch {
                                 AppLog.error("Opening \(kind.binary) failed: \(error.localizedDescription)")
                             }

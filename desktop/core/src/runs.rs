@@ -278,6 +278,12 @@ const COMMAND_DENY: &[&str] = &[
     "git push * master", "git push * master *", "git push *:master", "git push *:master *",
     "git push *HEAD*", "git push *--force*", "git push * -f", "git push * -f *", "git push -f *", "git push *+*",
     "git push *--delete*", "git push * -d *", "git push *--mirror*", "git push *--all*",
+    // Any refspec with a colon (`x:refs/heads/main`, `:branch` deletes) or a full ref name: a run pushes its own branch
+    // by name (the Mac's #841). `@` is HEAD.
+    "git push *:*", "git push *refs/*", "git push * @*",
+    // Options that run a program or write a file outside the project.
+    "git fetch *--upload-pack*", "git fetch *-u *", "git fetch *--recurse-submodules*", "git push *--receive-pack*",
+    "git push *--exec*", "git diff *--output*", "git log *--output*", "git show *--output*", "git -c *",
     "git reset --hard*", "git reset * --hard*", "git clean *", "git checkout -- *",
     "git branch -D *", "git branch -d *", "git branch --delete *",
     "gh pr merge*", "gh repo delete*", "gh api *", "sudo", "sudo *", "rm *",
@@ -329,10 +335,12 @@ pub fn profile_rules(permissions: &str, windows: bool) -> (Vec<String>, Vec<Stri
     if permissions == REVIEW {
         return review_rules(windows);
     }
+    // Only `code` gives the shell: a value this version doesn't know (a file from elsewhere, a typo) is files only,
+    // as Settings shows it.
     let web = match permissions {
-        "filesOnly" => false,
+        "code" => return rules(windows),
         "filesAndWeb" => true,
-        _ => return rules(windows),
+        _ => false,
     };
     let mut allow: Vec<String> = ["Read", "Glob", "Grep", "Edit(./**)", "TodoWrite"].map(String::from).to_vec();
     let mut deny: Vec<String> = vec!["Bash".into()];
@@ -501,7 +509,7 @@ pub fn start(dir: &Path, program: &Path, new: &NewRun) -> io::Result<(Run, Child
     let log = File::create(run.log_path(dir))?;
     let mut process = command::command(program);
     let args = if new.codex { codex::arguments(new.prompt, codex::git_directory(new.folder).as_deref(), new.review_of.is_some()) } else { arguments(new.prompt, &id, &settings) };
-    process.args(args).current_dir(new.folder);
+    process.args(command::arguments_for(program, args)).current_dir(new.folder);
     process.stdin(Stdio::null()).stdout(log.try_clone()?).stderr(log);
     let child = process.spawn()?;
     run.pid = Some(child.id());
@@ -1136,6 +1144,7 @@ not json at all
         let (allow, deny) = profile_rules("filesAndWeb", false);
         assert!(allow.contains(&"WebSearch".to_owned()) && !deny.contains(&"WebFetch".to_owned()) && !deny.contains(&"PowerShell".to_owned()));
         assert_eq!(profile_rules("code", true), rules(true));
+        assert_eq!(profile_rules("x", true), profile_rules("filesOnly", true), "an unknown value is files only, as Settings shows it");
         assert_eq!(settings_json("filesOnly", false)["permissions"]["blockReadsOutsideWorkingDirectories"], true);
         let args = arguments("do it", "id", Path::new("/r/id.settings.json"));
         assert_eq!(args.last().unwrap(), "/r/id.settings.json");

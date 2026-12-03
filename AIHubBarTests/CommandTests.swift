@@ -48,7 +48,7 @@ struct CommonCommandTests {
     }
 
     @Test func executesAgainstAFakeDailyReport() async throws {
-        let dir = FileManager.default.temporaryDirectory.appending(path: "claudepult-dr-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appending(path: "aihubbar-dr-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         try """

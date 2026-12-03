@@ -9,7 +9,7 @@ enum MainWindowFeature {
 
 /// The main window's sections (SPEC-1.0 «What 1.0 is», the mock-ups agreed 2026-11-30).
 enum MainSection: String, CaseIterable, Identifiable {
-    case sessions, computers, limits, economics, skills
+    case sessions, computers, limits, economics, skills, journal
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum MainSection: String, CaseIterable, Identifiable {
         case .limits: String(localized: "Лимиты")
         case .economics: String(localized: "Экономика")
         case .skills: String(localized: "Скиллы")
+        case .journal: String(localized: "Журнал")
         }
     }
 
@@ -30,6 +31,7 @@ enum MainSection: String, CaseIterable, Identifiable {
         case .limits: "gauge.with.dots.needle.33percent"
         case .economics: "chart.bar"
         case .skills: "star"
+        case .journal: "point.3.connected.trianglepath.dotted"
         }
     }
 }
@@ -41,6 +43,7 @@ struct MainWindow: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(UsageStore.self) private var usage
     @Environment(MobilePhones.self) private var phones
+    @Environment(MobileLinks.self) private var links
     /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
     /// the row clicked is highlighted; they all show «Компьютеры»).
     @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
@@ -62,14 +65,22 @@ struct MainWindow: View {
         } detail: {
             // The section's own bar is the top of the window (variant D): no title strip above it. With the sidebar
             // hidden the window's buttons sit over the detail, so the bar goes back under them.
-            detail(current)
-                .ignoresSafeArea(.container, edges: columns == .detailOnly ? [] : .top)
+            // The column's own width, not the section's: a section wider than its column would otherwise measure
+            // itself and keep its side pane wide (`sidePaneFrame`).
+            GeometryReader { proxy in
+                detail(current)
+                    .environment(\.sidePaneRowWidth, proxy.size.width)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+            .ignoresSafeArea(.container, edges: columns == .detailOnly ? [] : .top)
         }
         .modifier(NoWindowToolbar())
-        .frame(minWidth: 860, minHeight: 560)
+        // The sidebar's least width at this «Масштаб интерфейса» and room for a section's two panes at their least
+        // widths, so a large scale makes the window wider instead of cutting its content off.
+        .frame(minWidth: max(860, (210 + Design.mainPaneMin) * scale + Design.sidePaneMin + 1), minHeight: 560)
         .background(Design.Base.window.color)
         .background {
-            // ⌘1–⌘5: the sections, from anywhere in the window.
+            // ⌘1–⌘6: the sections, from anywhere in the window.
             ForEach(Array(MainSection.allCases.enumerated()), id: \.element) { index, item in
                 Button("") { selected = item.rawValue }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
@@ -120,15 +131,43 @@ struct MainWindow: View {
                         .tag("computer:\(machine.id)")
                 }
                 if MobileFeature.isOn {
+                    ForEach(links.links) { link in
+                        Label {
+                            HStack {
+                                Text(verbatim: link.name).scaledFont(.body).lineLimit(1)
+                                Spacer()
+                                let waiting = sessions.approvals.values.filter { $0.machineID == Mobile.linkMachineID(link.computer) }.count
+                                if waiting > 0 {
+                                    Text(verbatim: "\(waiting)")
+                                        .scaledFont(.caption, weight: .semibold)
+                                        .foregroundStyle(Design.State.waiting.chipText.color)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 1)
+                                        .background(Capsule().fill(Design.State.waiting.chip.color))
+                                        .accessibilityLabel(String(localized: "ждут вас: \(waiting)"))
+                                } else {
+                                    Text("через интернет").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                                }
+                            }
+                        } icon: {
+                            Circle()
+                                .fill(Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1))
+                                .opacity(link.online ? 1 : 0.45)
+                                .frame(width: 8 * scale, height: 8 * scale)
+                        }
+                        .tag("link:\(link.id)")
+                    }
                     ForEach(phones.phones, id: \.pairing) { phone in
                         Label {
                             HStack {
                                 Text(verbatim: phone.phone.name).scaledFont(.body)
                                 Spacer()
-                                Text("телефон").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                                Text(phone.isComputer ? String(localized: "видит этот Mac") : String(localized: "телефон"))
+                                    .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                             }
                         } icon: {
-                            Image(systemName: "iphone").scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
+                            Image(systemName: phone.isComputer ? "desktopcomputer" : "iphone")
+                                .scaledFont(.body).foregroundStyle(Design.Base.secondary.color)
                         }
                         .tag("phone:\(phone.pairing)")
                     }
@@ -196,6 +235,7 @@ struct MainWindow: View {
         case .sessions:
             MainSessionsView()
         case .skills: MainSkillsView()
+        case .journal: MainJournalView()
         }
     }
 }

@@ -70,7 +70,7 @@ extension TelegramBotController {
     func run(commandID id: String) async {
         guard let command = settings.quickCommands.first(where: { $0.id == id }) else { return }
         if usesSharedBot, settings.telegramBot.commandsOverShared != true { return }
-        AppLog.info("Telegram: quick command started")
+        AppLog.action("Telegram: quick command started")
         Task {
             let result = await runCommand(command)
             _ = await send(BotMessage(html: BotScreens.commandResult(command, ok: result.ok, text: result.text)))
@@ -97,7 +97,7 @@ extension TelegramBotController {
             let command: CommonCommand = ai ? .reportNow : .quickSummary
             let line = result.map { command.summary(of: $0.output) ?? "" } ?? ""
             let failed = result.map { command.isFailure(exitCode: $0.exitCode, summary: line) } ?? true
-            AppLog.info("Telegram report finished\(failed ? " with error" : "")")
+            AppLog.action("Telegram report finished\(failed ? " with error" : "")")
             let text = failed
                 ? BotScreens.failure(String(localized: "Отчёт не получился"), output: result?.output ?? String(localized: "Не найден report.py в \(directory)"))
                 : "✅ " + RunMessage.escape(String(localized: "Отчёт за \(period) отправлен"))
@@ -119,7 +119,7 @@ extension TelegramBotController {
             if let messageID { await edit(messageID, macScreen) }
             let result = await Self.runScript("cleanup.py", [dryRun ? "--dry-run" : "--now"], in: directory, timeout: .seconds(dryRun ? 300 : 1800))
             job = nil
-            AppLog.info("Telegram cleanup \(dryRun ? "check" : "run") finished")
+            AppLog.action("Telegram cleanup \(dryRun ? "check" : "run") finished")
             let text = result.map { $0.exitCode == 0 ? BotScreens.cleanupOutput($0.output) : BotScreens.failure(String(localized: "Очистка не получилась"), output: $0.output) }
                 ?? BotScreens.failure(String(localized: "Очистка не получилась"), output: String(localized: "Не найден cleanup.py в \(directory)"))
             _ = await send(BotMessage(html: text))

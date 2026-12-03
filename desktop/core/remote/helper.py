@@ -16,8 +16,9 @@
 #   gate                 the only command AI Hub Bar's key may run: one of the above, from SSH_ORIGINAL_COMMAND
 import json, os, platform, re, shlex, shutil, subprocess, sys, time, uuid
 
-FORMAT = 16
-MARKER = "claudepult-hook"
+FORMAT = 17
+MARKER = "aihubbar-hook"
+OLD_MARKER = "claudepult-hook"  # hooks installed before 1.0
 KEY_MARKER = "aihubbar-key:"
 GATED = {"watch", "decide", "snapshot", "check", "uninstall", "run", "stop", "run-log", "clone", "receive-bundle", "send-branch", "fetched", "tidy-run", "inspect", "prepare", "receive-secrets"}
 PROCESS_NAMES = {"claude", "claude.exe", "copilot", "codex"}
@@ -27,14 +28,17 @@ REQUEST_WAIT = 290
 
 def root():
     if platform.system() == "Darwin":
-        return os.path.expanduser("~/Library/Application Support/ClaudePult")
+        # An AI Hub Bar from before 1.0 there still keeps its files under the old name.
+        new = os.path.expanduser("~/Library/Application Support/AI Hub Bar")
+        old = os.path.expanduser("~/Library/Application Support/ClaudePult")
+        return old if not os.path.exists(new) and os.path.isdir(old) else new
     return os.path.expanduser("~/.local/share/aihubbar")
 
 
 def paths():
     base = root()
     return {"sessions": os.path.join(base, "sessions"), "approvals": os.path.join(base, "approvals"),
-            "hook": os.path.join(base, "hooks", "claudepult-hook.py"),
+            "hook": os.path.join(base, "hooks", "aihubbar-hook.py"),
             "ours": os.path.join(base, "remote-installed"),
             "helper": os.path.expanduser("~/.aihubbar/remote.py"),
             "settings": os.path.expanduser("~/.claude/settings.json"),
@@ -58,7 +62,8 @@ def write_atomic(path, text, mode=None):
 
 
 def is_ours(entry):
-    return isinstance(entry, dict) and MARKER in str(entry.get("command") or "")
+    command = str(entry.get("command") or "") if isinstance(entry, dict) else ""
+    return MARKER in command or OLD_MARKER in command
 
 
 def has_hook(settings):
@@ -130,7 +135,7 @@ def write_settings(path, before, after):
         return None
     backup = None
     if os.path.exists(path):
-        name = path + ".claudepult-backup-" + time.strftime("%Y%m%d-%H%M%S")
+        name = path + ".aihubbar-backup-" + time.strftime("%Y%m%d-%H%M%S")
         backup, counter = name, 2
         while os.path.exists(backup):
             backup = "%s-%d" % (name, counter)

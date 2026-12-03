@@ -6,12 +6,16 @@ enum ComputerPick: Hashable {
     case thisMac
     case machine(String)
     case phone(String)
+    /// A computer this one sees through the relay, by its link's pairing id.
+    case link(String)
 
-    /// The main window's sidebar names a computer as `computer:self`, `computer:<id>` or `phone:<pairing>`.
+    /// The main window's sidebar names a computer as `computer:self`, `computer:<id>`, `phone:<pairing>` or
+    /// `link:<pairing>`.
     init?(sidebar: String) {
         if sidebar == "computer:self" { self = .thisMac; return }
         if sidebar.hasPrefix("computer:") { self = .machine(String(sidebar.dropFirst("computer:".count))); return }
         if sidebar.hasPrefix("phone:") { self = .phone(String(sidebar.dropFirst("phone:".count))); return }
+        if sidebar.hasPrefix("link:") { self = .link(String(sidebar.dropFirst("link:".count))); return }
         return nil
     }
 }
@@ -26,14 +30,19 @@ struct MainComputersView: View {
     @Environment(RunStore.self) private var runs
     @Environment(ProjectStore.self) private var store
     @Environment(MobilePhones.self) private var phones
+    @Environment(MobileLinks.self) private var links
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(AppRequests.self) private var requests
     @Environment(\.panelTextScale) private var scale
     @AppStorage("mainWindowSection") private var sidebarSelection = MainSection.computers.rawValue
     @State private var search = ""
     @State private var picked: ComputerPick?
+    @State private var addsDevice = false
     @State private var pairsPhone = false
+    @State private var pairsComputer = false
+    @State private var linksComputer = false
     @State private var unpairing: Mobile.PairingRecord?
+    @State private var unlinking: MobileLinks.Link?
     @FocusState private var searchFocused: Bool
 
     private var thisMac: String { ThisMac.name }
@@ -50,7 +59,16 @@ struct MainComputersView: View {
     }
 
     private var phoneList: [Mobile.PairingRecord] {
-        MobileFeature.isOn ? phones.phones.filter { matches($0.phone.name) } : []
+        MobileFeature.isOn ? phones.phones.filter { !$0.isComputer && matches($0.phone.name) } : []
+    }
+
+    /// Other computers' AI Hub Bar that see this Mac through the relay.
+    private var watcherList: [Mobile.PairingRecord] {
+        MobileFeature.isOn ? phones.phones.filter { $0.isComputer && matches($0.phone.name) } : []
+    }
+
+    private var linkList: [MobileLinks.Link] {
+        MobileFeature.isOn ? links.links.filter { matches($0.name) } : []
     }
 
     /// The one picked, else the one the sidebar names; one that is gone falls back to this Mac.
@@ -60,10 +78,24 @@ struct MainComputersView: View {
         case .thisMac: return pick
         case .machine(let id): return settings.remoteMachines.contains { $0.id == id } ? pick : .thisMac
         case .phone(let pairing): return phones.phones.contains { $0.pairing == pairing } ? pick : .thisMac
+        case .link(let pairing): return links.links.contains { $0.id == pairing } ? pick : .thisMac
         }
     }
 
     var body: some View {
+        if case .link(let pairing) = chosen, let link = links.links.first(where: { $0.id == pairing }) {
+            // A computer seen through the relay has a screen of its own: its projects, sessions and tasks.
+            LinkedComputerView(link: link) {
+                picked = .thisMac
+                sidebarSelection = MainSection.computers.rawValue
+            }
+            .id(link.id)
+        } else {
+            computersBody
+        }
+    }
+
+    private var computersBody: some View {
         let connected = settings.remoteMachines.filter { remote.links[$0.id] == .connected }.count
         return VStack(spacing: 0) {
             SectionSearchBar(prompt: "Найти компьютер или проект…", text: $search, focus: $searchFocused) {
@@ -71,13 +103,13 @@ struct MainComputersView: View {
                 if MobileFeature.isOn {
                     BarStat(title: "Телефоны", value: "\(phones.phones.count)")
                 }
-                PrimaryBarButton(title: "Добавить компьютер", keys: ["⌘", "N"]) { openSettings() }
+                PrimaryBarButton(title: "Добавить устройство", keys: ["⌘", "N"]) { addsDevice = true }
                     .keyboardShortcut("n", modifiers: .command)
                     .padding(.leading, 4)
             }
             HStack(spacing: 0) {
                 list
-                    .frame(width: Design.sidePane * min(scale, 1.15))
+                    .sidePaneFrame()
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     detail
@@ -87,13 +119,18 @@ struct MainComputersView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: note, actions: actions)
         }
         .background {
             Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
         }
         .sectionBackground()
+        .sheet(isPresented: $addsDevice) { AddDeviceSheet() }
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
+        .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
+        .sheet(isPresented: $linksComputer) { LinkSheet() }
+        .modifier(UnlinkDialog(unlinking: $unlinking) { picked = .thisMac })
         .confirmationDialog(
             unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
             isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } })
@@ -105,7 +142,9 @@ struct MainComputersView: View {
             }
             Button("Отмена", role: .cancel) { unpairing = nil }
         } message: {
-            Text("Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова.")
+            Text(unpairing?.isComputer == true
+                 ? String(localized: "Тот компьютер перестанет видеть этот Mac. Чтобы вернуть, свяжите их снова.")
+                 : String(localized: "Телефон перестанет видеть этот Mac. Чтобы вернуть его, привяжите телефон снова."))
         }
     }
 
@@ -128,6 +167,24 @@ struct MainComputersView: View {
                         GlassTile(symbol: "laptopcomputer", top: color.opacity(0.85), bottom: color, size: 30)
                         nameBlock(machine.title, note: machine.host, mono: true)
                         linkStatus(machine)
+                    }
+                }
+                ForEach(linkList) { link in
+                    row(.link(link.id)) {
+                        let color = Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1)
+                        GlassTile(symbol: "network", top: color.opacity(0.85), bottom: color, size: 30)
+                        nameBlock(link.name, note: String(localized: "через интернет"))
+                        status(LinkText.state(link), color: link.online || link.viaSSH ? Design.State.done.tint.color
+                               : Design.State.ended.tint.color, live: link.online)
+                    }
+                }
+                if !watcherList.isEmpty {
+                    ListSectionTitle(title: String(localized: "Видят этот Mac"))
+                    ForEach(watcherList, id: \.pairing) { watcher in
+                        row(.phone(watcher.pairing)) {
+                            GlassTile(symbol: "desktopcomputer", top: Color(white: 0.32), bottom: Color(white: 0.2), size: 30)
+                            nameBlock(watcher.phone.name, note: String(localized: "привязан \(Self.date(watcher.paired))"))
+                        }
                     }
                 }
                 if !phoneList.isEmpty {
@@ -206,6 +263,33 @@ struct MainComputersView: View {
             } else {
                 thisMacDetail
             }
+        case .link(let pairing):
+            if let link = links.links.first(where: { $0.id == pairing }) {
+                linkDetail(link)
+            } else {
+                thisMacDetail
+            }
+        }
+    }
+
+    private func linkDetail(_ link: MobileLinks.Link) -> some View {
+        let ssh = remote.computerIDs.first { Mobile.sameComputer($0.value, link.computer) }?.key
+        let shown = link.openSessions(in: sessions.items, sshMachine: ssh)
+        // Before its first state (just started, or that computer off since) the counts are unknown, not zero.
+        let count = { (n: Int) in link.known || link.viaSSH ? "\(n)" : "—" }
+        return VStack(alignment: .leading, spacing: 18) {
+            DetailHeader(state: LinkText.state(link), stateColor: link.online || link.viaSSH ? Design.State.done.tint.color
+                         : Design.State.ended.tint.color, live: link.online, title: link.name, colorIndex: nil)
+            Text(link.viaSSH
+                 ? String(localized: "Этот Mac видит тот компьютер через интернет. Пока он отвечает по SSH, его сессии приходят оттуда.")
+                 : String(localized: "Этот Mac видит сессии того компьютера из любой сети и отвечает на его запросы. Всё шифруется на компьютерах, ретранслятор ничего не читает."))
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                DetailTile(title: "Сессии") { bigNumber(count(shown.count)) }
+                DetailTile(title: "Ждут ответа") { bigNumber(count(shown.filter { $0.state == .waiting }.count)) }
+                DetailTile(title: "Связан") { bigNumber(link.paired.formatted(date: .abbreviated, time: .omitted)) }
+            }
         }
     }
 
@@ -230,12 +314,15 @@ struct MainComputersView: View {
         VStack(alignment: .leading, spacing: 18) {
             DetailHeader(state: String(localized: "привязан \(Self.date(phone.paired))"), stateColor: Design.State.done.tint.color, live: false,
                          title: phone.phone.name, colorIndex: nil)
-            Text("Телефон видит сессии, лимиты и задачи этого Mac и других компьютеров и отвечает на запросы. Всё шифруется на устройствах.")
+            Text(phone.isComputer
+                 ? String(localized: "Тот компьютер видит сессии этого Mac из любой сети и отвечает на его запросы. Всё шифруется на компьютерах.")
+                 : String(localized: "Телефон видит сессии, лимиты и задачи этого Mac и других компьютеров и отвечает на запросы. Всё шифруется на устройствах."))
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             if let note = phones.relayNote(for: phone.pairing) {
                 Text(verbatim: note).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
+            KeepSeenAwakeToggle()
         }
     }
 
@@ -250,6 +337,7 @@ struct MainComputersView: View {
         case .thisMac: String(localized: "Выбрано: \(thisMac)")
         case .machine(let id): String(localized: "Выбрано: \(settings.remoteMachines.first { $0.id == id }?.title ?? id)")
         case .phone(let pairing): String(localized: "Выбрано: \(phones.phones.first { $0.pairing == pairing }?.phone.name ?? pairing)")
+        case .link(let pairing): String(localized: "Выбрано: \(links.links.first { $0.id == pairing }?.name ?? pairing)")
         }
     }
 
@@ -260,6 +348,10 @@ struct MainComputersView: View {
             if MobileFeature.isOn {
                 list.append(BarAction(id: "pair", title: String(localized: "Привязать телефон"), keys: ["⌘", "P"],
                                       shortcut: KeyboardShortcut("p", modifiers: .command)) { pairsPhone = true })
+                list.append(BarAction(id: "link", title: String(localized: "Связать через интернет"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command)) { linksComputer = true })
+                list.append(BarAction(id: "pair-computer", title: String(localized: "Привязать компьютер"), keys: ["⇧", "⌘", "P"],
+                                      shortcut: KeyboardShortcut("p", modifiers: [.command, .shift])) { pairsComputer = true })
             }
             list.append(BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
                                   shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show() })
@@ -283,6 +375,10 @@ struct MainComputersView: View {
             guard let phone = phones.phones.first(where: { $0.pairing == pairing }) else { return [] }
             return [BarAction(id: "unpair", title: String(localized: "Отвязать…"), keys: ["⌘", "⌫"],
                               shortcut: KeyboardShortcut(.delete, modifiers: .command), isDestructive: true) { unpairing = phone }]
+        case .link(let pairing):
+            guard let link = links.links.first(where: { $0.id == pairing }) else { return [] }
+            return [BarAction(id: "unlink", title: String(localized: "Отвязать…"), keys: ["⌘", "⌫"],
+                              shortcut: KeyboardShortcut(.delete, modifiers: .command), isDestructive: true) { unlinking = link }]
         }
     }
 

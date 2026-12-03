@@ -137,7 +137,7 @@ struct MainLimitsView: View {
             }
             HStack(spacing: 0) {
                 list(shown, chosen: chosen)
-                    .frame(width: Design.sidePane * min(scale, 1.15))
+                    .sidePaneFrame()
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     Group {
@@ -154,6 +154,7 @@ struct MainLimitsView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: String(localized: "Цвет полосы: зелёный до 50 %, оранжевый до 80 %, красный выше — как в строке меню и на телефоне."), actions: [
                 BarAction(id: "history", title: String(localized: "История"), keys: ["⌘", "Y"], shortcut: KeyboardShortcut("y", modifiers: .command)) {
                     NSApp.activate()

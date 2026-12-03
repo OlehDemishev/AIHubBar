@@ -166,7 +166,7 @@ final class TelegramApprovals {
     }
 
     private func apply(requestID: String, allow: Bool, messageID: Int?, token: String) async {
-        sessions.decide(requestID: requestID, allow: allow)
+        ActionJournal.$origin.withValue(.telegram) { sessions.decide(requestID: requestID, allow: allow) }
         if let message = messageID ?? sent[requestID] {
             _ = await call(token, "editMessageReplyMarkup", ["chat_id": chatID, "message_id": message, "reply_markup": ["inline_keyboard": []]])
         }

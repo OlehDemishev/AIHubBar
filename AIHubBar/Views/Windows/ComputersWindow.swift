@@ -5,9 +5,10 @@ import SwiftUI
 /// the «На других компьютерах» heading and Settings; meant to become a section of the app's main window later.
 struct ComputersWindow: View {
     @Environment(AppSettings.self) private var settings
-    @Environment(AppRequests.self) private var requests
     @Environment(MobilePhones.self) private var phones
-    @State private var pairsPhone = false
+    @Environment(MobileLinks.self) private var links
+    /// «Добавить устройство»: which kind it opens on.
+    @State private var adding: AddDeviceSheet.Kind?
     /// Inside the main window: this Mac's card first (the agreed mock-up), and no window-sized minimum.
     var embedded = false
 
@@ -20,13 +21,13 @@ struct ComputersWindow: View {
                         .foregroundStyle(Design.Base.secondary.color)
                 }
                 Spacer()
-                if MobileFeature.isOn {
-                    Button("Привязать телефон…") { pairsPhone = true }
-                }
-                Button("Добавить компьютер…", action: openSettings)
+                Button("Добавить устройство…") { adding = .phone }
             }
             .padding(16)
             Divider()
+            if MobileFeature.isOn, !links.links.isEmpty {
+                LinksSection().padding([.horizontal, .top], 16)
+            }
             if MobileFeature.isOn, !phones.phones.isEmpty {
                 PhonesSection().padding([.horizontal, .top], 16)
             }
@@ -36,7 +37,7 @@ struct ComputersWindow: View {
                         ThisMacCard()
                         ForEach(settings.remoteMachines) { ComputerCard(machine: $0) }
                         if settings.remoteMachines.isEmpty {
-                            Text("«Добавить компьютер…» найдёт Mac в сети и подключит его за пару шагов.")
+                            Text("«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.")
                                 .foregroundStyle(Design.Base.secondary.color)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -47,9 +48,9 @@ struct ComputersWindow: View {
                 ContentUnavailableView {
                     Label("Других компьютеров пока нет", systemImage: "desktopcomputer")
                 } description: {
-                    Text("«Добавить компьютер…» найдёт Mac в сети и подключит его за пару шагов.")
+                    Text("«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.")
                 } actions: {
-                    Button("Добавить компьютер…", action: openSettings)
+                    Button("Добавить устройство…") { adding = .computer }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -64,12 +65,9 @@ struct ComputersWindow: View {
         .frame(minWidth: embedded ? 0 : 560, minHeight: embedded ? 0 : 420)
         // The design's base: white cards on grey, in both themes and both places.
         .background(Design.Base.background.color)
-        .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
-    }
-
-    private func openSettings() {
-        SettingsRoute.open(module: .sessions)
-        requests.openWindow(.settings)
+        .sheet(isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
+            AddDeviceSheet(kind: adding ?? .phone)
+        }
     }
 }
 

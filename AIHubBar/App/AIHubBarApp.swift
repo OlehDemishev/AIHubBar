@@ -9,6 +9,10 @@ struct AIHubBarApp: App {
         // Writing to a child that has already exited (`codex app-server` on an old CLI, `security -i`) must fail with
         // an error, not end the app with SIGPIPE and no crash report.
         signal(SIGPIPE, SIG_IGN)
+        // First, before settings, the log or the MCP server read anything: data under the old «ClaudePult» names.
+        if !TestHost.isActive {
+            for line in LegacyNames.carryOver() { AppLog.info("Carried over from ClaudePult: \(line)") }
+        }
         LanguageFallback.apply()
         RightToLeftLayout.apply()
         _ = InterfaceLanguage.running
@@ -38,7 +42,7 @@ struct AIHubBarApp: App {
         .menuBarExtraStyle(.window)
 
         // `.handlesExternalEvents(matching: [])` on every window: otherwise SwiftUI opens the first one (this search)
-        // for each `aihubbar://` link or `*.claudepult` file, which `AppDelegate` handles itself.
+        // for each `aihubbar://` link or `*.aihubbar` file, which `AppDelegate` handles itself.
         Window("Поиск", id: WindowID.search.rawValue) {
             QuickSearchWindow()
                 .appEnvironment(app)
@@ -118,6 +122,16 @@ struct AIHubBarApp: App {
         }
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 820, height: 520)
+
+        Window("Привязать устройство", id: WindowID.pairRequest.rawValue) {
+            PhonePairingSheet(passive: true)
+                .appEnvironment(app)
+                .interfaceScale(app.settings.panelTextSize.scale)
+                .designWindow()
+                .preferredColorScheme(app.settings.panelTheme.colorScheme)
+        }
+        .handlesExternalEvents(matching: [])
+        .windowResizability(.contentSize)
 
         Window("Версии", id: WindowID.versions.rawValue) {
             VersionsWindow()
@@ -260,7 +274,7 @@ enum TestHost {
     static let isActive = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
     static var defaults: UserDefaults {
-        let name = "com.demishev.claudepult.test-host"
+        let name = "com.demishev.aihubbar.test-host"
         let defaults = UserDefaults(suiteName: name) ?? .standard
         defaults.removePersistentDomain(forName: name)
         return defaults
@@ -273,7 +287,7 @@ enum TestHost {
     }
 }
 
-/// Opens `*.claudepult` files double-clicked in Finder (SPEC-modes §12) and the widgets' `aihubbar://` links, and lets
+/// Opens `*.aihubbar` (and older `*.claudepult`) files double-clicked in Finder (SPEC-modes §12) and the widgets' `aihubbar://` links, and lets
 /// go of the lid hold on quit.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var openFile: ((URL) -> Void)?
@@ -297,7 +311,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             for url in urls {
                 if url.scheme?.lowercased() == WidgetLink.scheme {
                     Self.openLink?(url)
-                } else if url.pathExtension == "claudepult" {
+                } else if ["aihubbar", LegacyNames.fileExtension].contains(url.pathExtension) {
                     Self.openFile?(url)
                 }
             }

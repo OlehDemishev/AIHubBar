@@ -3,7 +3,7 @@ import Testing
 @testable import AIHubBar
 
 /// SPEC-refactor §0: files on people's Macs must read and write the same through the refactor. These pin the keys of
-/// a profile file, `state.json` and a `.claudepult` export; a change here is a format change and needs a migration.
+/// a profile file, `state.json` and a `.aihubbar` export; a change here is a format change and needs a migration.
 @MainActor
 struct FileFormatTests {
     private func keys(_ value: some Encodable) throws -> Set<String> {
@@ -30,7 +30,7 @@ struct FileFormatTests {
     }
 
     @Test func exportKeys() throws {
-        let name = "claudepult-format-\(UUID().uuidString)"
+        let name = "aihubbar-format-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
@@ -41,7 +41,7 @@ struct FileFormatTests {
         for key in ["format", "version", "exportedAt", "general", "appearance", "modes"] {
             #expect(keys.contains(key), "export has \(key)")
         }
-        #expect(bundle.format == "claudepult-settings")
+        #expect(bundle.format == "aihubbar-settings")
         #expect(SettingsBundle.currentVersion == 2)
         // Older versions read the legacy menu bar and block fields: keep writing them.
         let appearance = try self.keys(try #require(bundle.appearance))

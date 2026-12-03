@@ -203,7 +203,7 @@ actor MobileHub {
         let record = Mobile.PairingRecord(
             pairing: keys.pairing,
             phone: .init(device: request.device, name: request.name, platform: request.platform.rawValue,
-                         model: request.model, app: request.app),
+                         model: request.model, app: request.app, computer: request.computer),
             phoneKey: Libsodium.base64URL(request.phoneKey), tx: Libsodium.base64URL(keys.tx),
             rx: Libsodium.base64URL(keys.rx), paired: now(), next: 0, window: Mobile.ReplayWindow(),
             relay: open.relayID(for: request))
@@ -241,11 +241,14 @@ actor MobileHub {
         }
         guard sessions[record.pairing] != nil else { return } // unpaired while the relay answered
         bound[ObjectIdentifier(line)] = (line, record.pairing)
+        // «и наоборот» comes with the reverse pairing (SPEC-computers-relay stage 1, part 2); until then a computer that
+        // asks for it is told no.
         let accept = Mobile.pairAccept(
             hub: identity.device, hubName: info.name, computer: identity.computer, relay: info.relay,
-            request: request.hash, at: now())
+            request: request.hash, reverse: request.reverse.map { _ in false }, at: now())
         send(accept, to: record.pairing, on: [line])
         journal(Mobile.Journal.paired(request.name, platform: request.platform.rawValue, relay: viaMailbox))
+        ActionJournal.record(.phonePaired, title: request.name, detail: request.platform.rawValue)
         events(.paired(record))
     }
 
@@ -265,6 +268,11 @@ actor MobileHub {
         let request: Mobile.PairRequest
         do {
             request = try open.offer(sealed, now: now())
+            // A computer pairing with itself (README «Computers as controllers»): refused, the code stays as it was.
+            if Mobile.sameComputer(request.computer, identity.computer) {
+                connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.shape.rawValue)
+                return
+            }
             code = open
         } catch .conflict {
             code = open
@@ -337,6 +345,7 @@ actor MobileHub {
         }
         if let side {
             journal(name.map { Mobile.Journal.unpaired($0, by: side) } ?? "Mobile: unpaired \(pairing.prefix(8))")
+            ActionJournal.record(.phoneUnpaired, title: name ?? String(pairing.prefix(8)), origin: side == .mac ? .mac : .phone(name ?? ""))
             events(.unpaired(pairing))
         } else {
             journal(Mobile.Journal.pairingDropped(name ?? String(pairing.prefix(8))))
@@ -423,6 +432,9 @@ actor MobileHub {
                  to: pairing, on: [connection])
         case .unpair:
             forget(pairing, by: .phone)
+        case .pushPrefs where sessions[pairing]?.record.isComputer == true:
+            // A computer keeps its socket open and is never pushed to.
+            reply(error: "not_allowed", to: message, pairing: pairing, on: connection)
         case let .pushPrefs(events, quiet):
             // Kept with the pairing here, since the hub is the one that pushes.
             let ok: Bool
@@ -487,7 +499,8 @@ actor MobileHub {
         guard let relay else { return }
         let onLAN = Set(bound.values.filter { !$0.connection.isRelay }.map(\.pairing))
         let date = Date(timeIntervalSince1970: TimeInterval(now()))
-        let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) }
+        // A computer seeing this one keeps its socket open instead and is never pushed to.
+        let targets = sessions.values.filter { !onLAN.contains($0.record.pairing) && !$0.record.isComputer }
             .filter { $0.record.push?.allows(body.kind, at: date) ?? true }
             .compactMap { session in Mobile.RelayTarget(session.record).map { (session.keys, $0) } }
         for (keys, target) in targets {
@@ -546,6 +559,25 @@ extension Mobile {
                 try? await Task.sleep(for: within)
                 once.resume(otherwise)
             }
+        }
+    }
+
+    /// The first value `start` hands its callback; later calls are dropped. For a system callback that may come more
+    /// than once: resuming a continuation twice stops the app.
+    static func firstCallback<T: Sendable>(_ start: (@escaping @Sendable (T) -> Void) -> Void) async -> T {
+        let once = Once<T>()
+        return await withCheckedContinuation { continuation in
+            once.set(continuation)
+            start { once.resume($0) }
+        }
+    }
+
+    /// Whether the other side answers a ping on `task` within `seconds`. A ping's handler has been called twice once
+    /// the socket was cancelled while the ping waited, and the second call stopped the app (#887, #888), so only the
+    /// first counts.
+    static func answersPing(_ task: URLSessionWebSocketTask, within seconds: Double) async -> Bool {
+        await first(within: .seconds(seconds), otherwise: false) {
+            await firstCallback { answer in task.sendPing { error in answer(error == nil) } }
         }
     }
 

@@ -4,7 +4,7 @@ import Testing
 
 struct ServiceTabTests {
     private func freshDefaults() -> UserDefaults {
-        let name = "claudepult-tests-\(UUID().uuidString)"
+        let name = "aihubbar-tests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         return defaults
@@ -59,7 +59,7 @@ struct SettingsPaneTests {
 
     /// A sidebar dragged shut must not stay shut: the remembered split goes, a normal one stays.
     @Test func collapsedSidebarIsForgotten() throws {
-        let name = "claudepult-sidebar-\(UUID().uuidString)"
+        let name = "aihubbar-sidebar-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let shut = ["0.000000, 0.000000, 234.000000, 700.000000, YES, YES", "0.000000, 0.000000, 940.000000, 700.000000, NO, NO"]
@@ -92,7 +92,7 @@ struct SettingsPaneTests {
             (["settingsTab": "menuBar"], .menuBar),
         ]
         for (old, pane) in cases {
-            let name = "claudepult-route-\(UUID().uuidString)"
+            let name = "aihubbar-route-\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: name))
             defer { defaults.removePersistentDomain(forName: name) }
             for (key, value) in old { defaults.set(value, forKey: key) }

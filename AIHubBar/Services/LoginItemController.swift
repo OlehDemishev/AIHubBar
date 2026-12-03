@@ -42,7 +42,7 @@ final class LoginItemController {
     private(set) var lastError: String?
 
     private let service = SMAppService.mainApp
-    private let log = Logger(subsystem: "com.demishev.claudepult", category: "login-item")
+    private let log = Logger(subsystem: "com.demishev.aihubbar", category: "login-item")
 
     init() {
         state = LoginItemState(SMAppService.mainApp.status)

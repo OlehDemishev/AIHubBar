@@ -90,9 +90,10 @@ struct EconomicsWindow: View {
                         .padding(.vertical, 22)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(width: Design.sidePane * min(scale, 1.15))
+                .sidePaneFrame()
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: barNote, actions: [
                 BarAction(id: "years", title: recentOnly ? String(localized: "Показать все годы") : String(localized: "Только за последний год"),
                           keys: ["⌘", "Y"], shortcut: KeyboardShortcut("y", modifiers: .command)) { recentOnly.toggle() },

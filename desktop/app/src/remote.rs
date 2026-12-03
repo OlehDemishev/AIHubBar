@@ -102,8 +102,10 @@ pub(crate) fn machines(app: &AppHandle) -> Vec<Machine> {
     app.state::<AppState>().settings.lock().unwrap().remote_machines.clone()
 }
 
+/// A computer to act on: only with a host ssh can't read as an option or shell syntax (one typed into `settings.json`
+/// or brought by a settings file is not checked anywhere else).
 fn machine(app: &AppHandle, id: &str) -> Option<Machine> {
-    machines(app).into_iter().find(|m| m.id == id)
+    machines(app).into_iter().find(|m| m.id == id && remote::is_valid_host(&m.host))
 }
 
 /// `ssh` with no console window.
@@ -235,16 +237,25 @@ impl Remote {
         let (Some(stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else { return };
         let child = Arc::new(Mutex::new(child));
         self.inner.lock().unwrap().streams.insert(machine.id.clone(), Stream { child: child.clone(), host: machine.host.clone(), generation });
-        let errors = std::thread::spawn(move || {
-            let mut text = String::new();
-            let _ = stderr.read_to_string(&mut text);
-            text
-        });
+        let errors = std::thread::spawn(move || String::from_utf8_lossy(&remote::read_limited(&mut stderr, remote::ERROR_LIMIT)).into_owned());
         let (this, app, id) = (self.clone(), app.clone(), machine.id.clone());
         std::thread::spawn(move || {
-            for line in BufReader::new(stdout).lines() {
-                let Ok(line) = line else { break };
-                this.received(&app, &id, generation, &line);
+            // Line by line, none longer than `LINE_LIMIT`: a longer one ends the stream (the next sync starts it anew).
+            let mut reader = BufReader::new(stdout);
+            let mut bytes = Vec::new();
+            loop {
+                bytes.clear();
+                match (&mut reader).take(remote::LINE_LIMIT).read_until(b'\n', &mut bytes) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) if !bytes.ends_with(b"\n") && bytes.len() as u64 == remote::LINE_LIMIT => {
+                        let _ = child.lock().unwrap().kill();
+                        break;
+                    }
+                    Ok(_) => {
+                        let line = String::from_utf8_lossy(&bytes);
+                        this.received(&app, &id, generation, line.trim_end_matches(['\r', '\n']));
+                    }
+                }
             }
             let code = loop {
                 // The pipe closed; the process is a moment behind.

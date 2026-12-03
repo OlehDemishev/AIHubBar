@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// API keys in the login Keychain, service «ClaudePult API key», account = provider. Written and read with Apple's
+/// API keys in the login Keychain, service «AI Hub Bar API key», account = provider. Written and read with Apple's
 /// `security` tool, like the Claude Code token: its Keychain permission survives AI Hub Bar rebuilds. The key goes
 /// to `security` on stdin, never as an argument (arguments are visible to other processes), and is never logged.
 enum APIKeyStore {
-    static let service = "ClaudePult API key"
+    static let service = "AI Hub Bar API key"
 
     enum KeyError: LocalizedError, Equatable {
         case invalid
@@ -39,16 +39,47 @@ enum APIKeyStore {
 
     // Any secret of AI Hub Bar's: the account names it (a provider, `telegram-approvals`).
 
-    static func save(_ key: String, account: String, label: String) async throws {
+    /// `journal: false` — the app's own copy of a key it already had, nothing the person did.
+    static func save(_ key: String, account: String, label: String, journal: Bool = true) async throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isValid(key) else { throw KeyError.invalid }
         let command = "add-generic-password -U -s \"\(service)\" -a \(account) -l \"AI Hub Bar: \(label)\" -w \(key)\n"
         let result = try await ProcessRunner.run("/usr/bin/security", ["-i"], input: Data(command.utf8), timeout: .seconds(60))
         guard result.exitCode == 0, !result.stderrText.contains("error") else { throw KeyError.failed(result.exitCode) }
         AppLog.info("Key saved for \(account)")
+        if journal { ActionJournal.record(.keyChanged, title: account, result: .on) }
     }
 
+    /// A key stored before 1.0 under «ClaudePult API key» is copied to the new service the first time it is read. The
+    /// old item stays: an older AI Hub Bar on this Mac still reads it (on 2026-12-02 a build of this version beside
+    /// the installed 0.16 took its Telegram keys away). Deleting a key removes both.
     static func read(account: String) async -> String? {
+        if let key = await find(service: service, account: account) { return key }
+        guard let key = await find(service: LegacyNames.keychainService, account: account) else { return nil }
+        if (try? await save(key, account: account, label: account, journal: false)) != nil {
+            AppLog.info("Key for \(account) copied from the ClaudePult Keychain item")
+        }
+        return key
+    }
+
+    static func exists(account: String) async -> Bool {
+        for name in [service, LegacyNames.keychainService] {
+            guard let result = try? await ProcessRunner.run(
+                "/usr/bin/security", ["find-generic-password", "-s", name, "-a", account], timeout: .seconds(20)
+            ) else { continue }
+            if result.exitCode == 0 { return true }
+        }
+        return false
+    }
+
+    static func delete(account: String) async {
+        await remove(service: service, account: account)
+        await remove(service: LegacyNames.keychainService, account: account)
+        AppLog.info("Key deleted for \(account)")
+        ActionJournal.record(.keyChanged, title: account, result: .off)
+    }
+
+    private static func find(service: String, account: String) async -> String? {
         guard let result = try? await ProcessRunner.run(
             "/usr/bin/security", ["find-generic-password", "-s", service, "-a", account, "-w"], timeout: .seconds(120)
         ), result.exitCode == 0 else { return nil }
@@ -56,18 +87,10 @@ enum APIKeyStore {
         return key.isEmpty ? nil : key
     }
 
-    static func exists(account: String) async -> Bool {
-        guard let result = try? await ProcessRunner.run(
-            "/usr/bin/security", ["find-generic-password", "-s", service, "-a", account], timeout: .seconds(20)
-        ) else { return false }
-        return result.exitCode == 0
-    }
-
-    static func delete(account: String) async {
+    private static func remove(service: String, account: String) async {
         _ = try? await ProcessRunner.run(
             "/usr/bin/security", ["delete-generic-password", "-s", service, "-a", account], timeout: .seconds(20)
         )
-        AppLog.info("Key deleted for \(account)")
     }
 }
 

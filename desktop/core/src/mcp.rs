@@ -35,6 +35,8 @@ pub struct Context {
     pub machines: Box<dyn Fn() -> Vec<crate::remote::Machine>>,
     pub look: Box<dyn Fn(&crate::remote::Machine) -> Option<crate::remote::Snapshot> + Send + Sync>,
     pub send: Box<dyn Fn(&crate::remote::Machine, &str, &str) -> (String, Option<String>)>,
+    /// The person's check before a task is sent (`agent_tasks`): computer, project, task.
+    pub confirm: Box<dyn Fn(&str, &str, &str) -> crate::agent_tasks::Outcome>,
 }
 
 impl Context {
@@ -46,9 +48,14 @@ impl Context {
             now: Utc::now(),
             version: version.to_owned(),
             alive: Box::new(crate::process::is_alive),
-            machines: Box::new(|| crate::settings::Settings::load(&crate::paths::settings_file()).remote_machines),
+            machines: Box::new(|| {
+                let mut machines = crate::settings::Settings::load(&crate::paths::settings_file()).remote_machines;
+                machines.retain(|m| crate::remote::is_valid_host(&m.host));
+                machines
+            }),
             look: Box::new(crate::remote::look),
             send: Box::new(move |machine, folder, task| crate::remote::send_run(&texts, machine, folder, task)),
+            confirm: Box::new(crate::agent_tasks::pass_saved),
         }
     }
 }
@@ -253,6 +260,13 @@ fn run_task(context: &Context, arguments: &Value) -> Value {
     let Some(project) = projects.iter().find(|p| p.name.to_lowercase() == project_name.to_lowercase() || p.path == project_name) else {
         return json!({"error": format!("No project «{project_name}» on «{name}». There: {}. A project only on this computer is brought there from AI Hub Bar's Quick Prompt («Перенести с этого компьютера»).", projects.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", "))});
     };
+    // The agent may have taken this order from what it read: the person sees the task first (Settings → «Задачи от
+    // агентов (MCP)»), in the app — this server runs without it.
+    match (context.confirm)(&name, &project.name, &task) {
+        crate::agent_tasks::Outcome::Go => {}
+        crate::agent_tasks::Outcome::Cancelled => return json!({"error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."}),
+        crate::agent_tasks::Outcome::Refused(reason) => return json!({"error": reason}),
+    }
     let (id, failure) = (context.send)(machine, &project.path, &task);
     if let Some(failure) = failure {
         return json!({"error": format!("The task didn't start on «{name}»: {failure}")});
@@ -386,7 +400,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&data);
         std::fs::create_dir_all(data.join("sessions")).unwrap();
         std::fs::create_dir_all(data.join("runs")).unwrap();
-        (Context { data: data.clone(), now: "2026-11-30T12:00:00Z".parse().unwrap(), version: "0.1.17".into(), alive: Box::new(|_| None), machines: Box::new(Vec::new), look: Box::new(|_| None), send: Box::new(|_, _, _| (String::new(), Some("no".into()))) }, data)
+        (Context { data: data.clone(), now: "2026-11-30T12:00:00Z".parse().unwrap(), version: "0.1.17".into(), alive: Box::new(|_| None), machines: Box::new(Vec::new), look: Box::new(|_| None), send: Box::new(|_, _, _| (String::new(), Some("no".into()))), confirm: Box::new(|_, _, _| crate::agent_tasks::Outcome::Go) }, data)
     }
 
     fn answer(line: &str, context: &Context) -> Value {
@@ -446,6 +460,58 @@ mod tests {
         let text = answer(r#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"limits"}}"#, &context)["result"]["content"][0]["text"].as_str().unwrap().to_owned();
         assert!(text.contains("used_percent"));
         let _ = std::fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn run_task_waits_for_the_persons_check() {
+        use crate::agent_tasks::Outcome;
+        use std::sync::{Arc, Mutex};
+        let (mut context, data) = context("check");
+        context.machines = Box::new(|| vec![crate::remote::Machine { id: "m1".into(), name: "MacBook Air".into(), host: "air".into(), is_on: true, uses_app_key: false, color: None }]);
+        context.look = Box::new(|_| Some(crate::remote::Snapshot {
+            format: 16, sessions: Vec::new(), requests: Vec::new(), runs: Vec::new(), computer: None,
+            projects: vec![crate::remote::Project { path: "/Users/o/Projects/ClaudePult".into(), name: "ClaudePult".into() }],
+            agents: crate::remote::Agents { claude: true, codex: false, background: true },
+        }));
+        let sent: Arc<Mutex<Vec<String>>> = Arc::default();
+        let into = sent.clone();
+        context.send = Box::new(move |machine, folder, task| {
+            into.lock().unwrap().push(format!("{} {folder} {task}", machine.host));
+            ("new-run-1".into(), None)
+        });
+        let shown: Arc<Mutex<Vec<String>>> = Arc::default();
+        let answer: Arc<Mutex<Outcome>> = Arc::new(Mutex::new(Outcome::Cancelled));
+        let (seen, given) = (shown.clone(), answer.clone());
+        context.confirm = Box::new(move |computer, project, task| {
+            seen.lock().unwrap().push(format!("{computer} / {project} / {task}"));
+            given.lock().unwrap().clone()
+        });
+        let call = |context: &Context| answer_of(context, r#"{"computer":"air","project":"claudepult","task":"Run the tests"}"#);
+
+        // Stopped by the person: nothing goes out, and the agent is told not to try again.
+        let stopped = call(&context);
+        assert_eq!(stopped["isError"], true);
+        assert!(stopped["structuredContent"]["error"].as_str().unwrap().contains("stopped this task"));
+        assert_eq!(shown.lock().unwrap().as_slice(), ["MacBook Air / ClaudePult / Run the tests"], "the person sees the computer's and project's names");
+        assert!(sent.lock().unwrap().is_empty());
+        // Not confirmed (the app closed, or no answer): the reason is the agent's.
+        *answer.lock().unwrap() = Outcome::Refused("not confirmed".into());
+        assert_eq!(call(&context)["structuredContent"]["error"], "not confirmed");
+        assert!(sent.lock().unwrap().is_empty());
+        // Let go: sent as asked.
+        *answer.lock().unwrap() = Outcome::Go;
+        let started = call(&context);
+        assert_eq!((started["isError"].as_bool(), started["structuredContent"]["id"].as_str()), (Some(false), Some("new-run-1")));
+        assert_eq!(sent.lock().unwrap().as_slice(), ["air /Users/o/Projects/ClaudePult Run the tests"]);
+        // A request the server refuses by itself never reaches the person.
+        shown.lock().unwrap().clear();
+        assert_eq!(answer_of(&context, r#"{"computer":"air","project":"Cantero","task":"x"}"#)["isError"], true);
+        assert!(shown.lock().unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    fn answer_of(context: &Context, arguments: &str) -> Value {
+        answer(&format!(r#"{{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{{"name":"run_task","arguments":{arguments}}}}}"#), context)["result"].clone()
     }
 
     #[test]

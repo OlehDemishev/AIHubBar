@@ -44,18 +44,28 @@ pub fn find(name: &str) -> Option<PathBuf> {
     find_in(name, std::env::var_os("PATH").as_deref(), std::env::var_os("PATHEXT").as_deref())
 }
 
-/// A command for the program with no window: `.cmd` and `.bat` go through `cmd /c`, which is how Windows runs them.
+/// A command for the program with no window. A `.cmd` or `.bat` (npm's `claude.cmd`, `codex.cmd`) is started as it is:
+/// the standard library quotes a batch file's arguments for cmd.exe itself and refuses what can't be passed safely.
+/// Through `cmd /c` they were quoted for a program instead, so `"` in a task ended the quotes and `& …` after it ran,
+/// and `%PATH%` was expanded.
 pub fn command(program: &Path) -> Command {
-    let script = program.extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"));
-    let mut command = if script && cfg!(windows) {
-        let mut command = Command::new("cmd");
-        command.arg("/c").arg(program);
-        command
-    } else {
-        Command::new(program)
-    };
+    let mut command = Command::new(program);
     hide_window(&mut command);
     command
+}
+
+/// A batch file: cmd.exe reads its arguments, and a line break can't reach it.
+pub fn is_batch(program: &Path) -> bool {
+    cfg!(windows) && program.extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"))
+}
+
+/// Arguments for `program`: for a batch file line breaks become spaces (cmd.exe ends a command at one, so before this
+/// a task reached Claude cut to its first line); others as they are.
+pub fn arguments_for(program: &Path, args: Vec<String>) -> Vec<String> {
+    if !is_batch(program) {
+        return args;
+    }
+    args.into_iter().map(|arg| arg.split(['\r', '\n']).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" ")).collect()
 }
 
 /// No console window flashing up behind the call on Windows.
@@ -114,6 +124,24 @@ pub fn run(mut command: Command, timeout: Duration) -> Option<Output> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A task with `"` and `&` reaches a batch file as one argument and runs nothing; `%PATH%` stays as typed.
+    #[cfg(windows)]
+    #[test]
+    fn a_batch_files_arguments_run_nothing() {
+        let dir = std::env::temp_dir().join(format!("claudepult-batch-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let program = dir.join("echo args.cmd");
+        std::fs::write(&program, "@echo off\r\necho [%*]\r\n").unwrap();
+        let task = "fix \"it\" & echo PWNED & \" 100% %PATH%\nsecond line".to_owned();
+        let mut command = command(&program);
+        command.args(arguments_for(&program, vec!["-p".into(), task]));
+        let output = run(command, Duration::from_secs(20)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(output.stdout.lines().count(), 1, "{}", output.stdout);
+        assert!(output.stdout.contains("%PATH%") && output.stdout.contains("second line"), "{}", output.stdout);
+        assert!(arguments_for(Path::new("claude.exe"), vec!["a\nb".into()]) == ["a\nb"], "a program gets its lines");
+    }
 
     #[test]
     fn finds_programs_on_path() {

@@ -71,7 +71,7 @@ struct NotchGeometry: Equatable, Sendable {
 
 extension NotchGeometry {
     /// Pretends the main screen has a notch, for checking the island on a Mac without one:
-    /// `defaults write com.demishev.claudepult notchSimulate -bool YES`. Not in the interface.
+    /// `defaults write com.demishev.aihubbar notchSimulate -bool YES`. Not in the interface.
     static let simulateKey = "notchSimulate"
 
     /// A screen as the island needs it.

@@ -226,8 +226,8 @@ final class AppSettings {
     }
 
     /// Answer Claude Code's permission requests from notifications and the panel (`ApprovalFiles`).
-    var approvalsFromClaudePult: Bool {
-        didSet { defaults.set(approvalsFromClaudePult, forKey: Keys.approvalsFromClaudePult) }
+    var approvalsFromApp: Bool {
+        didSet { defaults.set(approvalsFromApp, forKey: Keys.approvalsFromApp) }
     }
 
     var clipboardExcludedApps: [String] {
@@ -269,6 +269,11 @@ final class AppSettings {
 
     var panelTheme: PanelTheme {
         didSet { defaults.set(panelTheme.rawValue, forKey: Keys.panelTheme) }
+    }
+
+    /// How a task an agent starts through MCP is checked with the person; the MCP server reads the same key.
+    var agentTaskCheck: AgentTaskCheck {
+        didSet { defaults.set(agentTaskCheck.rawValue, forKey: AgentTaskCheck.key) }
     }
 
     var panelBackground: PanelBackground {
@@ -382,6 +387,7 @@ final class AppSettings {
         panelDensity = .normal
         panelTheme = .system
         panelBackground = .standard
+        agentTaskCheck = .cancelWindow
         panelAnimations = true
     }
 
@@ -412,7 +418,7 @@ final class AppSettings {
         resourceAlerts = defaults.bool(Keys.resourceAlerts, default: true)
         clipboardLimit = defaults.positiveInt(Keys.clipboardLimit, default: 50)
         clipboardRemember = defaults.bool(forKey: Keys.clipboardRemember)
-        approvalsFromClaudePult = defaults.bool(Keys.approvalsFromClaudePult, default: true)
+        approvalsFromApp = defaults.bool(Keys.approvalsFromApp, default: true)
         telegramApprovals = defaults.bool(forKey: Keys.telegramApprovals)
         pullRequestAlerts = defaults.bool(Keys.pullRequestAlerts, default: true)
         nightStartHour = defaults.int(Keys.nightStartHour, default: 1)
@@ -423,7 +429,7 @@ final class AppSettings {
         pullRequestAlertsToTelegram = defaults.bool(forKey: Keys.pullRequestAlertsToTelegram)
         telegramApprovalsChatID = defaults.string(forKey: Keys.telegramApprovalsChatID) ?? ""
         clipboardExcludedApps = defaults.stringArray(forKey: Keys.clipboardExcludedApps) ?? ClipboardPolicy.defaultExcludedApps
-        notesFolder = defaults.string(forKey: Keys.notesFolder) ?? "~/Documents/ClaudePult Notes"
+        notesFolder = defaults.string(forKey: Keys.notesFolder) ?? "~/Documents/AI Hub Bar Notes"
         quickCommands = defaults.decoded([QuickCommand].self, forKey: Keys.quickCommands) ?? QuickCommand.examples
         claudeAccounts = defaults.decoded([ClaudeAccount].self, forKey: Keys.claudeAccounts) ?? []
         remoteMachines = RemoteMachine.saved(in: defaults, forKey: Keys.remoteMachines)
@@ -451,6 +457,7 @@ final class AppSettings {
         limitsStyle = defaults.value(LimitsStyle.self, forKey: Keys.limitsStyle) ?? .bars
         panelTheme = defaults.value(PanelTheme.self, forKey: Keys.panelTheme) ?? .system
         panelBackground = defaults.value(PanelBackground.self, forKey: Keys.panelBackground) ?? .standard
+        agentTaskCheck = AgentTaskCheck.saved(in: defaults)
         panelAnimations = defaults.bool(Keys.panelAnimations, default: true)
         hiddenBlocks = Set((defaults.stringArray(forKey: Keys.hiddenBlocks) ?? []).compactMap(PanelBlock.init(rawValue:)))
         hubDisabled = Set(defaults.stringArray(forKey: Keys.hubDisabled) ?? [])
@@ -494,7 +501,8 @@ final class AppSettings {
         static let resourceAlerts = "resourceAlerts"
         static let clipboardLimit = "clipboardLimit"
         static let clipboardRemember = "clipboardRemember"
-        static let approvalsFromClaudePult = "approvalsFromClaudePult"
+        /// The stored name predates the rename (not shown anywhere).
+        static let approvalsFromApp = "approvalsFromClaudePult"
         static let telegramApprovals = "telegramApprovals"
         static let pullRequestAlerts = "pullRequestAlerts"
         static let panelHotKey = "panelHotKey"

@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct ProfileStoreTests {
     private func environment() -> (AppSettings, URL) {
-        let name = "claudepult-modes-\(UUID().uuidString)"
+        let name = "aihubbar-modes-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
@@ -172,7 +172,7 @@ struct ProfileStoreTests {
 
     @Test func aFileCannotNameAProfileOutsideTheFolder() throws {
         let json = #"""
-        {"format": "claudepult-settings", "version": 3, "exportedAt": "2026-10-30T00:00:00Z",
+        {"format": "aihubbar-settings", "version": 3, "exportedAt": "2026-10-30T00:00:00Z",
          "general": {"backgroundTimeLimitMinutes": 0, "telegramForBackground": false, "limitThresholds": [80], "limitAlertsToTelegram": false},
          "modes": [{"id": "../../evil", "name": "A"}, {"id": "ok-1", "name": "B"}, {"id": "ok-1", "name": "C"}],
          "enabled": ["../../evil", "ok-1"], "current": "../../evil"}
@@ -190,7 +190,7 @@ struct ProfileStoreTests {
         #expect(ProfileStore.decodeBundle(Data(#"{"format": "other", "version": 1, "exportedAt": "2026-10-30T00:00:00Z", "modes": []}"#.utf8)) == nil)
         #expect(ProfileStore.decodeBundle(Data("garbage".utf8)) == nil)
         let json = #"""
-        {"format": "claudepult-mode", "version": 3, "exportedAt": "2026-10-30T00:00:00Z",
+        {"format": "aihubbar-mode", "version": 3, "exportedAt": "2026-10-30T00:00:00Z",
          "modes": [{"id": "x", "name": "Видео", "source": {"hologram": {}}, "calendar": "quantum", "futureBlock": 42}]}
         """#
         let bundle = try #require(ProfileStore.decodeBundle(Data(json.utf8)))

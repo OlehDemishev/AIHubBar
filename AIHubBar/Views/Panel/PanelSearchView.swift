@@ -322,7 +322,7 @@ struct QuickSearchWindow: View {
         let file = prompt.needsFile ? FinderSelection.path() : nil
         let text = prompt.filled(project: project.name, branch: project.branch, file: file)
         launcher.launch(.customTask(text), in: project, mode: settings.defaultLaunchMode ?? .terminal)
-        AppLog.info("Saved prompt «\(prompt.title)» started in \(project.name)")
+        AppLog.action("Saved prompt «\(prompt.title)» started in \(project.name)")
         dismiss()
     }
 

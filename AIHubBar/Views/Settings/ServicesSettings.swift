@@ -271,7 +271,7 @@ private struct AgentStatesSection: View {
             AppLog.error("\(agent.binary) hook install/uninstall failed: \(error.localizedDescription)")
         }
         refresh()
-        AppLog.info("\(agent.binary) hook: \(status)")
+        AppLog.action("\(agent.binary) hook: \(status)")
     }
 }
 
@@ -361,7 +361,7 @@ private struct ProvidersSection: View {
         } header: {
             Text("Модели по API — получают только текст")
         } footer: {
-            Footnote(text: String(localized: "Ключ хранится только в связке ключей macOS (запись «ClaudePult API key»), не пишется в журнал и не попадает в экспорт. «Проверить» запрашивает список моделей — токены на это не тратятся. Модели по API выполняют команды проектов-папок."))
+            Footnote(text: String(localized: "Ключ хранится только в связке ключей macOS (запись «AI Hub Bar API key»), не пишется в журнал и не попадает в экспорт. «Проверить» запрашивает список моделей — токены на это не тратятся. Модели по API выполняют команды проектов-папок."))
         }
     }
 }

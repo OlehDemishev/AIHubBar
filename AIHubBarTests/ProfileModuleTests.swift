@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct ProfileModuleTests {
     private func environment() -> (AppSettings, URL) {
-        let name = "claudepult-profiles-\(UUID().uuidString)"
+        let name = "aihubbar-profiles-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
@@ -81,7 +81,7 @@ struct ProfileModuleTests {
         #expect(decoded == bundle)
 
         // A version 1 file: modes without modules, no installed list — the profiles get modules on import.
-        let v1 = #"{"format": "claudepult-settings", "version": 1, "exportedAt": "2026-10-30T10:00:00Z", "modes": [{"id": "a", "name": "Тексты", "source": {"folders": {"_0": "~/Writing"}}}]}"#
+        let v1 = #"{"format": "aihubbar-settings", "version": 1, "exportedAt": "2026-10-30T10:00:00Z", "modes": [{"id": "a", "name": "Тексты", "source": {"folders": {"_0": "~/Writing"}}}]}"#
         let old = try #require(ProfileStore.decodeBundle(Data(v1.utf8)))
         let (settings2, dir2) = environment()
         defer { try? FileManager.default.removeItem(at: dir2) }

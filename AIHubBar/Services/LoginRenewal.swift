@@ -19,11 +19,11 @@ enum LoginRenewal {
 
     /// Runs the request in a fixed folder (Claude Code keeps one empty folder per working directory).
     static func run(claudePath: String) async -> Bool {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "claudepult-renew")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "aihubbar-renew")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let result = try? await ProcessRunner.run(claudePath, arguments, currentDirectory: folder, timeout: .seconds(60))
         let ok = result?.exitCode == 0
-        AppLog.info("Claude Code sign-in renewal: " + (ok ? "done" : "failed (exit \(result.map { "\($0.exitCode)" } ?? "none"))"))
+        AppLog.action("Claude Code sign-in renewal: " + (ok ? "done" : "failed (exit \(result.map { "\($0.exitCode)" } ?? "none"))"), by: .app)
         return ok
     }
 }

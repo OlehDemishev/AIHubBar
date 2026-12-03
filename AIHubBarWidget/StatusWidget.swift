@@ -167,7 +167,7 @@ struct KeepAwakeButton: View {
 
 struct StatusWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ClaudePultStatus", provider: StatusProvider()) { entry in
+        StaticConfiguration(kind: "AIHubBarStatus", provider: StatusProvider()) { entry in
             StatusWidgetView(entry: entry)
         }
         .configurationDisplayName("Сессии и проекты")
@@ -180,7 +180,7 @@ struct StatusWidget: Widget {
 
 @available(macOS 26.0, *)
 struct KeepAwakeControl: ControlWidget {
-    static let kind = "com.demishev.claudepult.keepawake"
+    static let kind = "com.demishev.aihubbar.keepawake"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind, provider: KeepAwakeValue()) { isOn in
@@ -201,7 +201,7 @@ struct KeepAwakeValue: ControlValueProvider {
 }
 
 /// Runs in the sandboxed extension: it can't touch the app's files, so it posts a Darwin notification
-/// (`com.demishev.claudepult.keepawake.on` / `.off`) that AI Hub Bar listens for. Also the status widget's ☕ button.
+/// (`com.demishev.aihubbar.keepawake.on` / `.off`) that AI Hub Bar listens for. Also the status widget's ☕ button.
 struct SetKeepAwakeIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Не спать"
 
@@ -215,7 +215,7 @@ struct SetKeepAwakeIntent: SetValueIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let name = value ? "com.demishev.claudepult.keepawake.on" : "com.demishev.claudepult.keepawake.off"
+        let name = value ? "com.demishev.aihubbar.keepawake.on" : "com.demishev.aihubbar.keepawake.off"
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
         // WidgetKit redraws when this returns: give the app a moment to write the new state, so ☕ doesn't flicker back.
         await WidgetWait.until(seconds: 2) { WidgetStatusData.load()?.keepAwake == value }
@@ -231,7 +231,7 @@ struct RefreshLimitsIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         let before = WidgetUsage.load()?.updated
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
-                                             CFNotificationName("com.demishev.claudepult.limits.refresh" as CFString), nil, nil, true)
+                                             CFNotificationName("com.demishev.aihubbar.limits.refresh" as CFString), nil, nil, true)
         await WidgetWait.until(seconds: 4) { WidgetUsage.load()?.updated != before }
         return .result()
     }

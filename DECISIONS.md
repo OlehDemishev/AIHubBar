@@ -2,6 +2,46 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-02 — Sign in with Apple on the Mac cannot be the native sheet
+
+Oleh chose the system sheet (Touch ID) over a browser window for «Войти с Apple» on the Mac. It cannot be done for
+this app: the sheet needs the `com.apple.developer.applesignin` entitlement, and Apple gives it to Mac apps from the
+App Store and to development builds only, not to apps signed with Developer ID («Supported capabilities (macOS)»:
+Sign in with Apple — Developer ID «—»). Tried the same day: «Sign In with Apple» is on for the App ID
+`com.demishev.aihubbar`, and the Developer ID provisioning profile made for it carries push and app groups but no
+`applesignin`. An app that claims an entitlement its profile lacks is not started by macOS.
+
+- On the Mac, Apple's sign-in goes through Apple's page in the system sign-in window (`ASWebAuthenticationSession`),
+  like Google's (Oleh, 2026-12-02: «Да, делай»): the Services ID `com.demishev.aihubbar.signin` at Apple, grouped with
+  the App ID, with the built-in relay's `/v1/account/apple/return` as its return URL. Apple answers with `form_post`
+  when the address is asked for, so the relay hands the form on to `aihubbar://signin/apple`, which the sign-in window
+  catches; the relay checks and keeps nothing there. Another relay than the built-in one cannot be the return address:
+  Apple's sign-in then fails at Apple's page.
+- iPhone and iPad keep the native sheet: App Store builds get the entitlement.
+- Google goes through `ASWebAuthenticationSession` with the iOS-type OAuth client and PKCE; the client id is public by
+  design and is in the code. The nonce is `sha256("aihubbar:signin:" + relay device id)`.
+- The account is kept as an id in defaults; the device's relay token (Keychain) is what signs every call.
+- The profile «AI Hub Bar Developer ID» stays in Apple Developer unused; it is not among the release keys and
+  `sign-app.sh` is unchanged.
+
+## 2026-12-02 — The ClaudePult names go before 1.0
+
+Oleh, asked whether the internal «ClaudePult» names go before 1.0: «Да, до 1.0». They carry Anthropic's «Claude» mark and people see them. On 2026-12-02 «claudepult» was in 357 files (1470 places): the Mac app 135 files, `desktop/` 126, docs 31.
+
+- **New names, proposed** (to confirm with Oleh in the first PR): bundle id `com.demishev.aihubbar` (and `.debug`, `.widget`, `.tests`); the command `aihubbar` (Mac and Windows); settings files `.aihubbar`; data folders `AI Hub Bar` (`~/Library/Application Support`, `%LOCALAPPDATA%`), logs the same; the Rust crate `aihubbar_core`; the Keychain service «AI Hub Bar API key»; the hook `aihubbar-hook`; `/etc/sudoers.d/aihubbar`. The checkout folder `~/Projects/ClaudePult` last.
+- **What a bundle id change breaks, and must be carried over**: preferences (`com.demishev.claudepult.plist` → the new domain, copied once on first launch), Application Support and logs (moved), Keychain items (read under the old service, written under the new one), privacy permissions (Accessibility, Automation, notifications — macOS asks again; say so in the release notes), start at login, the widget's group container, the session hooks in `~/.claude/settings.json`, `~/.codex`, `~/.copilot` (rewritten to the new hook, old entries removed), the MCP server's registered name, Sparkle (the appcast must update the old app into the new id), the Homebrew cask's `zap` paths (both old and new). On Windows: the Tauri identifier and install folder, `%LOCALAPPDATA%\ClaudePult`, Credential Manager entries, the Path entry or alias, the `.claudepult` association, the updater manifest. The phone's protocol: the Mac and Windows accept the old names and the new for a while.
+- **Before the stores**: the App IDs, APNs key, push topics and the Microsoft Store identity are registered with the new names only — nothing new is registered under `claudepult`.
+- **Order**: (1) Mac and docs with the migration and tests, released as a 0.x first and seen updating a real install; (2) Windows in `desktop/` (a session on the Windows laptop), with its own migration; (3) the repository folder, scripts and CI paths. The mobile repository follows the protocol names in its own PR.
+
+## 2026-12-02 — The name stays AI Hub Bar
+
+Oleh: «Запиши AI Hub Bar». «AI Pult», chosen on 2026-12-01 with the rename postponed, is dropped.
+
+- **Why keep it.** Everything public already carries it: the repository, the releases (about 525 downloads), the Homebrew cask, the website, the SignPath Foundation application and the Microsoft Store developer account (both 2026-12-02). As a whole phrase it is distinctive enough to be found.
+- **Why decide now.** After 1.0 the App Store, Google Play and Microsoft Store pages would add reviews, search ranking and subscriptions to what a rename loses, so «later» meant «never» anyway. The Microsoft Store app name is to be reserved as «AI Hub Bar».
+- **Known downsides, accepted.** «Bar» fits the Mac's menu bar better than the main window, the phone or the Windows tray; «AI Hub» alone is generic (the Microsoft Store has its own «AI Hub» section), so listings use the full name.
+- **«ClaudePult» is a separate question.** The internal names a person still sees — the `claudepult` command, `.claudepult` files, the bundle id, `%LOCALAPPDATA%\ClaudePult` — carry Anthropic's «Claude» mark. Taking them out before 1.0 (with data migration) is suggested, not yet agreed with Oleh.
+
 ## 2026-12-01 — Mobile protocol on Windows and Linux
 
 The hub's side of mobile protocol v1 for `desktop/` (SPEC-1.0 «The computers»), ported from `AIHubBar/Mobile/` into `desktop/core/src/mobile/`.

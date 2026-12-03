@@ -45,6 +45,8 @@ final class AppContainer {
     let antigravityWaits: AntigravityWaitWatcher
     let telegramApprovals: TelegramApprovals
     let remoteMachines: RemoteMachines
+    /// Shows the tasks agents start through MCP, for «Отменить» or «Запустить» (`AgentTaskGate`).
+    let agentTasks = AgentTaskWatch()
     let newComputerHint: NewComputerHint
     let telegramBot: TelegramBotController
     let widgetStatus: WidgetStatusWriter
@@ -56,7 +58,10 @@ final class AppContainer {
     let hub: HubLimitsStore
     let claudeAccounts: ClaudeAccountsStore
     let sessionChanges = SessionChangesStore()
-    let phones = MobilePhones()
+    let phones: MobilePhones
+    /// The computers this one sees through the relay (SPEC-computers-relay).
+    let links: MobileLinks
+    let account: MobileAccount
     let modelPrices = ModelPriceStore()
     let claudeConfig: ClaudeConfigStore
     let weeklySummary: WeeklySummarySender
@@ -114,6 +119,11 @@ final class AppContainer {
         let remoteMachines = RemoteMachines(settings: settings, sessions: sessions)
         remoteMachines.isActive = { [modes] in modes.isOn(.sessions) }
         self.remoteMachines = remoteMachines
+        let phones = MobilePhones()
+        self.phones = phones
+        links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
+        links.projectFolder = { [store] name in store.projects.first { $0.name == name }?.path }
+        account = MobileAccount(phones: phones)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
         newComputerHint.schedule()
@@ -215,7 +225,7 @@ final class AppContainer {
         Notifier.island = { [notchIsland] id, kind, title, body, target in
             notchIsland.notification(id: id, kind: kind, title: title, body: body, target: target)
         }
-        sessions.approvalsEnabled = { [settings] in settings.approvalsFromClaudePult }
+        sessions.approvalsEnabled = { [settings] in settings.approvalsFromApp }
         self.widgetStatus = WidgetStatusWriter { [sessions, runs, store, keepAwake, modes] in
             WidgetStatus(
                 waiting: sessions.items.filter { $0.state == .waiting }.map(\.session.displayProject),
@@ -232,6 +242,8 @@ final class AppContainer {
         keepAwake.claudeWorking = { [sessions, runs] in
             ClaudeActivity(sessions: sessions, runs: runs).isWorking
         }
+        keepAwake.seen = { [phones, runs] in (!phones.phones.isEmpty, phones.connected, !runs.running.isEmpty) }
+        phones.onConnectedChange = { [keepAwake] in keepAwake.evaluate() }
         modes.didApply = { [telegramBot] in
             telegramBot.profileChanged()
             // A first profile turns the limits on: the loop would otherwise wait out its 5 minutes.
@@ -327,10 +339,11 @@ final class AppContainer {
                 Updates.start()
                 sessions.start()
                 remoteMachines.start()
+                agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
                 widgetStatus.start { [keepAwake, widgetStatus] on in
-                    AppLog.info("Keep awake \(on ? "on" : "off") from the widget or Control Center")
+                    AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center")
                     if on { keepAwake.holdManually(for: nil) } else { keepAwake.stopManual() }
                     widgetStatus.update()
                 } onRefreshLimits: { [usage, hub] in
@@ -347,7 +360,11 @@ final class AppContainer {
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
                 phones.start()
+                links.start()
+                phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
+                account.start()
                 weeklySummary.start()
                 keepAwake.start()
                 // The demo copy leaves the keys to the installed app.
@@ -410,6 +427,8 @@ final class AppContainer {
                     if let session = items.first(where: { $0.id == id })?.session { SessionActions.show(session) }
                 case let .decide(requestID, allow):
                     sessions.decide(requestID: requestID, allow: allow)
+                case let .decideAgentTask(id, allow):
+                    AgentTaskFiles.decide(id, allow: allow)
                 case let .openURL(url):
                     NSWorkspace.shared.open(url)
                 case let .openRunLog(id):
@@ -525,6 +544,8 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.claudeAccounts)
             .environment(app.sessionChanges)
             .environment(app.phones)
+            .environment(app.links)
+            .environment(app.account)
             .environment(app.claudeConfig)
             .environment(app.weeklySummary)
             .environment(app.monitor)

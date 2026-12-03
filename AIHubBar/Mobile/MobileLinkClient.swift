@@ -1,0 +1,494 @@
+import Foundation
+
+/// One WebSocket of a link: to the hub's LAN address, or the link's pairing socket on the relay.
+final class LinkSocket: @unchecked Sendable {
+    let task: URLSessionWebSocketTask
+    let isRelay: Bool
+
+    init(task: URLSessionWebSocketTask, isRelay: Bool) {
+        self.task = task
+        self.isRelay = isRelay
+        task.maximumMessageSize = 128 * 1024
+        task.resume()
+    }
+
+    /// `ws://<host:port>/v1` (README «Same network»).
+    static func lan(_ address: String, session: URLSession) -> LinkSocket? {
+        guard Mobile.isLANAddress(address), let url = URL(string: "ws://\(address)/v1") else { return nil }
+        return LinkSocket(task: session.webSocketTask(with: url), isRelay: false)
+    }
+
+    func send(_ text: String) {
+        task.send(.string(text)) { _ in }
+    }
+
+    /// The next text message; nil once the socket closed.
+    func receive() async -> String? {
+        switch try? await task.receive() {
+        case .string(let text)?: text
+        case .data(let data)?: String(bytes: data, encoding: .utf8) ?? ""
+        default: nil
+        }
+    }
+
+    /// Whether the socket opened within `seconds` (a ping answered).
+    func opened(within seconds: Double) async -> Bool {
+        await Mobile.answersPing(task, within: seconds)
+    }
+
+    func close() {
+        task.cancel(with: .normalClosure, reason: nil)
+    }
+}
+
+/// This computer's links to other computers' hubs (protocol README «Computers as controllers»): pairing with a code
+/// as a controller, each link's connection kept open (the hub's LAN addresses first, then the relay), the hub's state
+/// and patches, requests answered by `reply`, `unpair` from either side.
+actor MobileLinkClient {
+    enum Failure: Error, Equatable {
+        /// Not a pairing code at all.
+        case badCode
+        case expired
+        /// The code is this computer's own.
+        case itself
+        /// Neither a LAN address nor the relay answered.
+        case unreachable
+        /// The code names another relay than this Mac's.
+        case otherRelay
+        /// `pair.reject` with its reason, or the hub closed the socket on the request.
+        case refused(String)
+        case timeout
+        case failed
+    }
+
+    enum Route: String, Sendable {
+        case lan, relay
+    }
+
+    /// What this side knows of one hub, from its `state` and `patch` frames.
+    struct HubState: Sendable, Equatable {
+        var rev: Int64?
+        /// Collection → item id → the item.
+        var collections: [String: [String: Mobile.JSON]] = [:]
+        /// The hub answers now: on its LAN socket, or present on the relay.
+        var online = false
+        var route: Route?
+        /// The last frame from the hub.
+        var lastSeen: Date?
+    }
+
+    enum Event: Sendable, Equatable {
+        /// A link's state changed (its items, online or not).
+        case changed(String)
+        case linked(Mobile.LinkRecord)
+        case unpaired(String)
+        /// Links dropped because their file could not be trusted.
+        case lost([String])
+    }
+
+    private let store: Mobile.LinkStore
+    private let http: Mobile.RelayHTTP
+    private let urlSession: URLSession
+    private let me: @Sendable () async -> Mobile.ControllerInfo?
+    private let relayAuth: @Sendable () async -> Mobile.RelayAuth?
+    private let events: @Sendable (Event) -> Void
+    private let now: @Sendable () -> Int64
+    /// How long a LAN address gets to answer before the next one.
+    private let lanWait: Double
+    private let pairWait: Duration
+
+    private var sessions: [String: Mobile.LinkSession] = [:]
+    private(set) var states: [String: HubState] = [:]
+    private var lines: [String: Task<Void, Never>] = [:]
+    private var sockets: [String: LinkSocket] = [:]
+    private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
+
+    init(
+        store: Mobile.LinkStore, http: Mobile.RelayHTTP = Mobile.RelayHTTP(),
+        urlSession: URLSession = URLSession(configuration: .ephemeral),
+        me: @escaping @Sendable () async -> Mobile.ControllerInfo?,
+        relayAuth: @escaping @Sendable () async -> Mobile.RelayAuth?,
+        now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
+        lanWait: Double = 3, pairWait: Duration = .seconds(Mobile.codeLifetime),
+        events: @escaping @Sendable (Event) -> Void = { _ in }
+    ) {
+        self.store = store
+        self.http = http
+        self.urlSession = urlSession
+        self.me = me
+        self.relayAuth = relayAuth
+        self.now = now
+        self.lanWait = lanWait
+        self.pairWait = pairWait
+        self.events = events
+        let loaded = store.loadAll()
+        for record in loaded.records {
+            if let session = Mobile.LinkSession(record: record, store: store) { sessions[record.pairing] = session }
+        }
+        if !loaded.lost.isEmpty {
+            AppLog.info("Links: \(loaded.lost.count) link(s) dropped, their files could not be trusted")
+            events(.lost(loaded.lost))
+        }
+    }
+
+    var links: [Mobile.LinkRecord] {
+        sessions.values.map(\.record).sorted { $0.paired < $1.paired }
+    }
+
+    /// Every kept link gets its connection.
+    func start() {
+        for pairing in sessions.keys { connect(pairing) }
+    }
+
+    /// Every connection closed (the app stops); the links are kept.
+    func stop() {
+        for task in lines.values { task.cancel() }
+        lines = [:]
+        for socket in sockets.values { socket.close() }
+        sockets = [:]
+    }
+
+    // MARK: Pairing
+
+    /// Pairs with the hub of a code as its controller. `digits` gets the six digits once the request went out; the
+    /// person compares them with the other computer's and presses «Привязать» there.
+    func pair(url: String, reverse: Bool? = nil, digits: @escaping @Sendable (String) -> Void) async throws(Failure)
+        -> Mobile.LinkRecord {
+        guard let code = try? Mobile.parsePairingURL(url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw .badCode
+        }
+        guard code.expires >= now() else { throw .expired }
+        guard let me = await me() else { throw .failed }
+        guard code.hub != me.device else { throw .itself }
+        let request: Mobile.OutgoingRequest
+        do {
+            request = try Mobile.controllerRequest(code: code, me: me, reverse: reverse, at: now())
+        } catch {
+            throw .failed
+        }
+        let draft = Mobile.LinkRecord(
+            pairing: request.keys.pairing, relayID: request.relayID,
+            hub: .init(device: code.hub, name: code.name, computer: ""), lan: code.lan, relay: code.relay,
+            tx: Libsodium.base64URL(request.keys.tx), rx: Libsodium.base64URL(request.keys.rx), paired: now(), next: 0,
+            window: Mobile.ReplayWindow())
+        guard var session = Mobile.LinkSession(record: draft, store: nil) else { throw .failed }
+        let deadline = ContinuousClock.now + pairWait
+
+        // The hub's LAN addresses in turn; the first that opens takes the request and is kept until the press there.
+        for address in code.lan {
+            guard let socket = LinkSocket.lan(address, session: urlSession) else { continue }
+            guard await socket.opened(within: lanWait) else {
+                socket.close()
+                continue
+            }
+            socket.send(request.text)
+            digits(request.digits)
+            let answer = await Self.answer(on: socket, session: &session, hash: request.hash, until: deadline)
+            socket.close()
+            // A LAN socket closed before any answer: the hub refused the request (or went away), unless time ran out.
+            let closed: Result<Mobile.PairAnswer, Failure> = ContinuousClock.now >= deadline ? .failure(.timeout) : .failure(.refused(""))
+            return try finish(answer ?? closed, request: request, code: code, session: session)
+        }
+
+        // Through the relay: the request into the hub's mailbox, then the link's socket until `pair.accept` waits there.
+        guard let auth = await relayAuth() else { throw .unreachable }
+        guard auth.url == code.relay else { throw .otherRelay }
+        let status = await http.postRendezvous(auth, rendezvous: request.rendezvous, sealed: request.sealed)
+        guard (200..<300).contains(status) else { throw status == 0 ? .unreachable : .failed }
+        digits(request.digits)
+        while ContinuousClock.now < deadline {
+            if let task = http.socket(auth, relay: request.relayID) {
+                let socket = LinkSocket(task: task, isRelay: true)
+                let answer = await Self.answer(on: socket, session: &session, hash: request.hash, until: deadline)
+                socket.close()
+                if answer != nil { return try finish(answer, request: request, code: code, session: session) }
+            }
+            try? await Task.sleep(for: .seconds(2))
+        }
+        throw .timeout
+    }
+
+    /// The hub's answer on one socket: `pair.accept` or `pair.reject` for this request; nil when the socket closed
+    /// first or the time ran out.
+    private static func answer(
+        on socket: LinkSocket, session: inout Mobile.LinkSession, hash: String, until deadline: ContinuousClock.Instant
+    ) async -> Result<Mobile.PairAnswer, Failure>? {
+        let timer = Task {
+            try? await Task.sleep(until: deadline)
+            socket.close()
+        }
+        defer { timer.cancel() }
+        while let text = await socket.receive() {
+            let bytes = Array(text.utf8)
+            if Mobile.relayNotice(bytes) != nil { continue }
+            guard case .known(let message)? = try? session.open(bytes) else { continue }
+            do {
+                if let answer = try Mobile.pairAnswer(message, requestHash: hash) { return .success(answer) }
+            } catch {
+                return .failure(.refused(error.rawValue))
+            }
+        }
+        // The hub closes the socket with a reason when it refuses the request outright (4003, e.g. `expired`).
+        if socket.task.closeCode.rawValue == Int(Mobile.CloseCode.pairingRefused.rawValue) {
+            let reason = socket.task.closeReason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            return .failure(.refused(reason))
+        }
+        return nil
+    }
+
+    private func finish(
+        _ answer: Result<Mobile.PairAnswer, Failure>?, request: Mobile.OutgoingRequest, code: Mobile.PairingCode,
+        session: Mobile.LinkSession
+    ) throws(Failure) -> Mobile.LinkRecord {
+        switch answer {
+        case nil: throw .timeout
+        case .failure(let failure)?: throw failure
+        case .success(.rejected(let reason))?: throw .refused(reason)
+        case .success(.accepted(let accept))?:
+            var record = session.record
+            record.hub = .init(device: accept.hub, name: accept.hubName, computer: accept.computer)
+            record.relay = Mobile.isRelayURL(accept.relay) ? accept.relay : code.relay
+            record.paired = now()
+            do {
+                try store.save(record)
+            } catch {
+                AppLog.error("Links: the link with \(accept.hubName) could not be written: \(error)")
+                throw .failed
+            }
+            guard let kept = Mobile.LinkSession(record: record, store: store) else { throw .failed }
+            sessions[record.pairing] = kept
+            AppLog.info("Links: linked with \(accept.hubName) (\(record.pairing.prefix(8)))")
+            ActionJournal.record(.computerLinked, computer: accept.hubName)
+            events(.linked(record))
+            connect(record.pairing)
+            return record
+        }
+    }
+
+    // MARK: Unpairing
+
+    /// Removes a link here: the hub is told, and the link goes on the relay.
+    func unpair(_ pairing: String) async {
+        if let socket = sockets[pairing] {
+            _ = seal(Mobile.message(Mobile.MessageType.unpair.rawValue, body: .object([]), at: now()), pairing: pairing)
+                .map(socket.send)
+        }
+        await forget(pairing, removeOnRelay: true)
+        events(.unpaired(pairing))
+    }
+
+    private func forget(_ pairing: String, removeOnRelay: Bool) async {
+        let record = sessions[pairing]?.record
+        lines[pairing]?.cancel()
+        lines[pairing] = nil
+        sessions[pairing] = nil
+        states[pairing] = nil
+        store.remove(pairing)
+        let socket = sockets.removeValue(forKey: pairing)
+        guard removeOnRelay, let record else {
+            socket?.close()
+            return
+        }
+        // A moment for the sealed `unpair` to leave before the socket and the pairing on the relay go.
+        try? await Task.sleep(for: .seconds(1))
+        socket?.close()
+        if let auth = await relayAuth(), auth.url == record.relay {
+            _ = await http.removePairing(auth, relay: record.relayID)
+        }
+    }
+
+    // MARK: The connection
+
+    private func connect(_ pairing: String) {
+        guard lines[pairing] == nil else { return }
+        lines[pairing] = Task { await self.keepConnected(pairing) }
+    }
+
+    /// One link's connection for as long as it is kept: 1 s, doubling, at most 30 s between tries.
+    private func keepConnected(_ pairing: String) async {
+        var pause: Double = 1
+        while !Task.isCancelled, let record = sessions[pairing]?.record {
+            var socket: LinkSocket?
+            for address in record.lan {
+                guard let candidate = LinkSocket.lan(address, session: urlSession) else { continue }
+                if await candidate.opened(within: lanWait) {
+                    socket = candidate
+                    break
+                }
+                candidate.close()
+            }
+            if socket == nil, let auth = await relayAuth(), auth.url == record.relay,
+               let task = http.socket(auth, relay: record.relayID) {
+                socket = LinkSocket(task: task, isRelay: true)
+            }
+            var lasted: TimeInterval = 0
+            if let socket {
+                let start = Date.now
+                await run(socket, pairing: pairing)
+                lasted = Date.now.timeIntervalSince(start)
+            }
+            guard !Task.isCancelled, sessions[pairing] != nil else { return }
+            pause = lasted >= 10 ? 1 : min(pause * 2, 30)
+            try? await Task.sleep(for: .seconds(pause))
+        }
+    }
+
+    /// Reads one socket until it closes.
+    private func run(_ socket: LinkSocket, pairing: String) async {
+        sockets[pairing] = socket
+        var greeted = false
+        func greet() {
+            guard !greeted, let me = cachedMe else { return }
+            greeted = true
+            for message in [Self.hello(me, at: now()), Mobile.message(Mobile.MessageType.sync.rawValue,
+                                                                        body: .object([("rev", .null)]), at: now())] {
+                guard let frame = seal(message, pairing: pairing) else { return }
+                socket.send(frame)
+            }
+        }
+        if cachedMe == nil { cachedMe = await me() }
+        if !socket.isRelay {
+            update(pairing) { $0.online = true; $0.route = .lan }
+            greet()
+        }
+        while let text = await socket.receive() {
+            guard sessions[pairing] != nil else { break }
+            let bytes = Array(text.utf8)
+            if socket.isRelay, !greeted {
+                // The relay's presence notice comes first: the socket is open.
+                update(pairing) { $0.route = .relay }
+                greet()
+            }
+            if let notice = Mobile.relayNotice(bytes) {
+                if let notice, notice.side == "hub" { update(pairing) { $0.online = notice.online } }
+                continue
+            }
+            guard var session = sessions[pairing] else { break }
+            let envelope: Mobile.Envelope
+            do {
+                envelope = try session.open(bytes)
+                sessions[pairing] = session
+            } catch {
+                if !(error is Mobile.Refusal) { AppLog.error("Links: a frame's window could not be written: \(error)") }
+                continue
+            }
+            guard case .known(let message) = envelope else { continue }
+            await handle(message, pairing: pairing, socket: socket)
+        }
+        if sockets[pairing] === socket { sockets[pairing] = nil }
+        if states[pairing] != nil { update(pairing) { $0.online = false; $0.route = nil } }
+    }
+
+    private var cachedMe: Mobile.ControllerInfo?
+
+    private static func hello(_ me: Mobile.ControllerInfo, at: Int64) -> [UInt8] {
+        Mobile.message(Mobile.MessageType.hello.rawValue, body: .object([
+            ("device", .string(me.device)), ("name", .string(Mobile.cutToBytes(me.name))), ("role", .string("phone")),
+            ("platform", .string(me.platform.rawValue)), ("app", .string(String(me.app.prefix(32)))),
+            ("protocols", .array([.integer(1)])), ("computer", .string(me.computer)),
+        ]), at: at)
+    }
+
+    private func handle(_ message: Mobile.Message, pairing: String, socket: LinkSocket) async {
+        switch message.t {
+        case .state:
+            guard let rev = message.b["rev"]?.safeInteger, let c = message.b["c"]?.object else { return }
+            var collections: [String: [String: Mobile.JSON]] = [:]
+            for (name, value) in c {
+                for item in value.array ?? [] {
+                    guard let id = item.object?["id"]?.string else { continue }
+                    collections[name, default: [:]][id] = item
+                }
+            }
+            update(pairing) {
+                $0.rev = rev
+                $0.collections = collections
+                $0.lastSeen = .now
+                $0.online = true
+            }
+        case .patch:
+            guard let rev = message.b["rev"]?.safeInteger, let base = message.b["base"]?.safeInteger,
+                  let ops = message.b["ops"]?.array else { return }
+            guard states[pairing]?.rev == base else {
+                // A patch on a base this side doesn't have: the whole state again.
+                if let frame = seal(Mobile.message(Mobile.MessageType.sync.rawValue, body: .object([("rev", .null)]),
+                                                   at: now()), pairing: pairing) { socket.send(frame) }
+                return
+            }
+            update(pairing) { state in
+                for op in ops {
+                    guard let object = op.object, let name = object["c"]?.string else { continue }
+                    switch object["op"]?.string {
+                    case "put":
+                        if let item = object["v"], let id = item.object?["id"]?.string { state.collections[name, default: [:]][id] = item }
+                    case "del":
+                        if let id = object["id"]?.string { state.collections[name]?[id] = nil }
+                    default: break
+                    }
+                }
+                state.rev = rev
+                state.lastSeen = .now
+                state.online = true
+            }
+        case .reply, .economics, .runLog:
+            if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
+        case .unpair:
+            AppLog.info("Links: \(sessions[pairing]?.record.hub.name ?? pairing) unlinked this computer")
+            ActionJournal.record(.computerUnlinked, computer: sessions[pairing]?.record.hub.name, origin: .app)
+            await forget(pairing, removeOnRelay: false)
+            events(.unpaired(pairing))
+        default:
+            break
+        }
+    }
+
+    private func update(_ pairing: String, _ change: (inout HubState) -> Void) {
+        var state = states[pairing] ?? HubState()
+        change(&state)
+        guard state != states[pairing] else { return }
+        states[pairing] = state
+        events(.changed(pairing))
+    }
+
+    private func seal(_ message: [UInt8], pairing: String) -> String? {
+        guard var session = sessions[pairing] else { return nil }
+        do {
+            let frame = try session.seal(message)
+            sessions[pairing] = session
+            return frame
+        } catch {
+            AppLog.error("Links: a frame's counter could not be written: \(error)")
+            return nil
+        }
+    }
+
+    // MARK: Requests
+
+    /// A request to the hub and its answer (`reply`, `economics`, `run.log`); nil when the hub isn't connected or
+    /// didn't answer within `timeout`.
+    func request(_ t: Mobile.MessageType, body: Mobile.JSONOut, to pairing: String, timeout: Duration = .seconds(10)) async
+        -> Mobile.Message? {
+        guard let socket = sockets[pairing] else { return nil }
+        let id = Mobile.newMessageID()
+        guard let frame = seal(Mobile.message(t.rawValue, body: body, id: id, at: now()), pairing: pairing) else { return nil }
+        let timer = Task {
+            try? await Task.sleep(for: timeout)
+            self.giveUp(id)
+        }
+        defer { timer.cancel() }
+        return await withCheckedContinuation { continuation in
+            waiting[id] = continuation
+            socket.send(frame)
+        }
+    }
+
+    private func giveUp(_ id: String) {
+        waiting.removeValue(forKey: id)?.resume(returning: nil)
+    }
+
+    /// «Разрешить» / «Отклонить» on a request of the hub: whether the hub took it.
+    func answer(request id: String, allow: Bool, on pairing: String) async -> Bool {
+        let reply = await request(.approvalAnswer, body: .object([("id", .string(id)), ("allow", .bool(allow))]), to: pairing)
+        return reply?.b["ok"]?.bool == true
+    }
+}

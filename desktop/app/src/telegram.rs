@@ -162,7 +162,9 @@ fn read_loop(app: AppHandle) {
         let binding = app.state::<Telegram>().state.lock().unwrap().binding.is_some();
         let Some((token, chat)) = bot(&app).filter(|_| answers_here(&app) && !binding) else {
             set_reading(&app, false, None, false);
+            // Presses made while nothing read are as old as after a sleep.
             offset = None;
+            last_read = None;
             std::thread::sleep(Duration::from_secs(5));
             continue;
         };
@@ -186,11 +188,13 @@ fn read_loop(app: AppHandle) {
             Err(telegram::Error::Http(409)) => {
                 let texts = crate::strings(&app);
                 set_reading(&app, false, Some(texts.t("Этого бота уже читает другой Mac или программа").to_owned()), true);
+                last_read = None;
                 std::thread::sleep(Duration::from_secs(60));
             }
             Err(telegram::Error::Http(401)) | Err(telegram::Error::Http(404)) => {
                 let texts = crate::strings(&app);
                 set_reading(&app, false, Some(texts.t("Telegram не принял токен").to_owned()), false);
+                last_read = None;
                 std::thread::sleep(Duration::from_secs(60));
             }
             Err(error) => {

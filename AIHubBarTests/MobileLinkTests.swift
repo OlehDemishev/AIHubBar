@@ -1,0 +1,438 @@
+import Foundation
+import Testing
+@testable import AIHubBar
+
+/// This computer as a controller of another computer's hub (SPEC-computers-relay stage 1): the request it sends, what
+/// the hub accepts from a computer, the answer it checks, and the other computer's sessions in the panel.
+struct MobileLinkTests {
+    typealias JSON = Mobile.JSON
+    typealias JSONOut = Mobile.JSONOut
+
+    private let hub = Mobile.KeyPair.generate()
+    private let now: Int64 = 1_764_420_000
+    private let hubComputer = "C0FFEE00-0000-4000-8000-000000000001"
+    private let myComputer = "B0BA0000-0000-4000-8000-000000000002"
+
+    private var me: Mobile.ControllerInfo {
+        Mobile.ControllerInfo(device: "1111222233334444", name: "MacBook Air", app: "0.17", computer: myComputer)
+    }
+
+    private func code() throws -> (open: Mobile.OpenCode, code: Mobile.PairingCode) {
+        let made = try Mobile.OpenCode.make(
+            hubID: "fedcba9876543210", hub: hub, name: "Mac mini", relay: "https://relay.example",
+            lan: ["192.168.1.20:47321"], now: now)
+        return (made.code, try Mobile.parsePairingURL(made.url))
+    }
+
+    /// A request sealed by hand, to send what the controller itself never would.
+    private func sealed(platform: String, computer: String?, reverse: JSONOut?, secret: [UInt8]) throws -> String {
+        let phone = Mobile.KeyPair.generate()
+        var fields: [(String, JSONOut)] = [
+            ("v", .integer(1)), ("t", .string("pair.request")), ("phone_key", .string(Libsodium.base64URL(phone.publicKey))),
+            ("device", .string("0123456789abcdef")), ("name", .string("x")), ("platform", .string(platform)),
+            ("model", .string("x")), ("app", .string("1")),
+            ("proof", .string(Libsodium.base64URL(Mobile.proof(secret: secret, phoneKey: phone.publicKey)))),
+            ("at", .integer(now)),
+        ]
+        if let computer { fields.append(("computer", .string(computer))) }
+        if let reverse { fields.append(("reverse", reverse)) }
+        let bytes = try #require(Libsodium.seal(JSONOut.object(fields).bytes, publicKey: hub.publicKey))
+        return Libsodium.base64URL(bytes)
+    }
+
+    // MARK: The request
+
+    @Test func hubOpensTheControllersRequest() throws {
+        let (open, code) = try code()
+        let out = try Mobile.controllerRequest(code: code, me: me, reverse: true, at: now)
+        let request = try Mobile.openPairRequest(
+            sealed: out.sealed, hub: hub, secret: open.secret, expires: open.expires, now: now + 10)
+        #expect(request.platform == .macos && request.platform.isComputer)
+        #expect(request.computer == myComputer)
+        #expect(request.reverse == true)
+        #expect(request.name == "MacBook Air" && request.device == "1111222233334444")
+        #expect(request.hash == out.hash)
+        // Both sides see the same six digits, the same relay address and keys that talk to each other.
+        #expect(out.digits == Mobile.sas(hubKey: hub.publicKey, phoneKey: request.phoneKey, secret: open.secret))
+        #expect(out.relayID == Mobile.relayID(hubKey: hub.publicKey, phoneKey: request.phoneKey, secret: open.secret))
+        let hubKeys = try Mobile.hubSessionKeys(hub: hub, phoneKey: request.phoneKey, secret: open.secret)
+        #expect(hubKeys.tx == out.keys.rx && hubKeys.rx == out.keys.tx && hubKeys.pairing == out.keys.pairing)
+        // The LAN text carries the same sealed request under the code's rendezvous.
+        let text = try #require(Mobile.parseJSON(Array(out.text.utf8)).object)
+        #expect(text["rv"]?.string == Mobile.rendezvous(secret: open.secret) && text["sealed"]?.string == out.sealed)
+    }
+
+    @Test func noReverseUnlessAsked() throws {
+        let (open, code) = try code()
+        let out = try Mobile.controllerRequest(code: code, me: me, reverse: nil, at: now)
+        let request = try Mobile.openPairRequest(
+            sealed: out.sealed, hub: hub, secret: open.secret, expires: open.expires, now: now)
+        #expect(request.reverse == nil && request.computer == myComputer)
+    }
+
+    @Test func hubRefusesRequestsOfTheWrongShape() throws {
+        let (open, _) = try code()
+        let cases: [(String, String?, JSONOut?, String)] = [
+            ("macos", nil, nil, "a computer without its id"),
+            ("windows", "not-a-uuid", nil, "a computer id that is not a UUID"),
+            ("ios", myComputer, nil, "a phone naming a computer"),
+            ("android", nil, .bool(true), "a phone asking for the reverse pairing"),
+            ("linux", myComputer, .string("yes"), "reverse that is not a bool"),
+        ]
+        for (platform, computer, reverse, why) in cases {
+            let request = try sealed(platform: platform, computer: computer, reverse: reverse, secret: open.secret)
+            #expect(throws: Mobile.Refusal.shape, "\(why)") {
+                try Mobile.openPairRequest(sealed: request, hub: hub, secret: open.secret, expires: open.expires, now: now)
+            }
+        }
+        let fine = try sealed(platform: "linux", computer: myComputer.lowercased(), reverse: .bool(false), secret: open.secret)
+        let request = try Mobile.openPairRequest(sealed: fine, hub: hub, secret: open.secret, expires: open.expires, now: now)
+        #expect(request.platform == .linux && request.reverse == false)
+    }
+
+    @Test func sameComputerIgnoresCase() {
+        #expect(Mobile.sameComputer(myComputer, myComputer.lowercased()))
+        #expect(!Mobile.sameComputer(myComputer, hubComputer))
+        #expect(!Mobile.sameComputer(nil, hubComputer))
+    }
+
+    @Test func namesAreCutToWholeCharacters() {
+        #expect(Mobile.cutToBytes(String(repeating: "я", count: 100)).utf8.count == 128)
+        #expect(Mobile.cutToBytes("  Mac\u{7}mini ") == "Macmini")
+        #expect(Mobile.cutToBytes("\u{1}") == "?")
+    }
+
+    // MARK: The answer
+
+    private func answer(_ bytes: [UInt8]) throws -> Mobile.Message {
+        guard case .known(let message) = try Mobile.parseMessage(bytes) else { throw Mobile.Refusal.shape }
+        return message
+    }
+
+    @Test func pairAcceptForThisRequest() throws {
+        let accept = try answer(Mobile.pairAccept(
+            hub: "fedcba9876543210", hubName: "Mac mini", computer: hubComputer, relay: "https://relay.example",
+            request: "abc", reverse: false, at: now))
+        #expect(try Mobile.pairAnswer(accept, requestHash: "abc") == .accepted(Mobile.PairAccept(
+            hub: "fedcba9876543210", hubName: "Mac mini", computer: hubComputer, relay: "https://relay.example",
+            reverse: false)))
+        #expect(throws: Mobile.Refusal.proof) { try Mobile.pairAnswer(accept, requestHash: "other") }
+        let reject = try answer(Mobile.pairReject(.declined, at: now))
+        #expect(try Mobile.pairAnswer(reject, requestHash: "abc") == .rejected("declined"))
+        let hello = try answer(Mobile.message("hello", body: .object([]), at: now))
+        #expect(try Mobile.pairAnswer(hello, requestHash: "abc") == nil)
+    }
+
+    // MARK: Sessions in the panel
+
+    @Test func onlyTheHubsOwnSessionsAndRequests() throws {
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer)
+        func item(_ fields: [String: JSON]) -> JSON { .object(fields) }
+        var state = MobileLinkClient.HubState(rev: 3)
+        state.collections["sessions"] = [
+            "s1": item(["id": .string("s1"), "computer": .string(hubComputer.lowercased()), "state": .string("stuck"),
+                        "updated_at": .number(Double(now)), "project": .string("ClaudePult"),
+                        "task": .string("Fix the bar"), "context_percent": .number(42)]),
+            "s2": item(["id": .string("s2"), "computer": .string(myComputer), "state": .string("running"),
+                        "updated_at": .number(Double(now))]),
+            "s3": item(["id": .string("s3"), "computer": .string(hubComputer), "state": .string("ended"),
+                        "updated_at": .number(Double(now))]),
+        ]
+        state.collections["requests"] = [
+            "r1": item(["id": .string("r1"), "session": .string("s1"), "computer": .string(hubComputer),
+                        "tool": .string("Bash"), "summary": .string("ls"), "created_at": .number(Double(now))]),
+            "r2": item(["id": .string("r2"), "session": .string("s2"), "computer": .string(myComputer),
+                        "tool": .string("Bash"), "created_at": .number(Double(now))]),
+        ]
+        let items = Mobile.linkedItems(state, hub: hubInfo)
+        #expect(items.entries.map(\.session.id) == ["s1", "s3"])
+        let first = try #require(items.entries.first)
+        #expect(first.session.state == .running && first.alive == true)
+        #expect(first.session.project == "ClaudePult" && first.session.firstPrompt == "Fix the bar")
+        #expect(first.context == 0.42)
+        #expect(first.session.machine == SessionMachine(id: "link:" + hubComputer.lowercased(), name: "Mac mini", host: ""))
+        #expect(items.entries.last?.alive == nil)
+        #expect(items.requests.map(\.id) == ["r1"])
+        #expect(items.requests.first?.machineID == Mobile.linkMachineID(hubComputer))
+    }
+
+    /// «Сессии 0» on the Air (2026-12-03): a session as the hub writes it reaches the link's card as one open session,
+    /// and so does the same computer's row while it answers over SSH instead.
+    @Test func hubSessionCountsOnTheLinksCard() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let hubItem = SessionStore.Item(session: session, state: .waiting, context: 0.3)
+        let wire = try Mobile.parseJSON(Mobile.session(hubItem, computer: hubComputer).bytes)
+        var state = MobileLinkClient.HubState(rev: 1)
+        state.collections["sessions"] = ["s1": wire]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let entries = Mobile.linkedItems(state, hub: hubInfo).entries
+        let items = SessionStore.merged(local: [], remote: entries, now: Date(timeIntervalSince1970: TimeInterval(now + 60)))
+        let link = MobileLinks.Link(id: "p", name: "Mac mini", computer: hubComputer, paired: .now, online: true,
+                                    route: .relay, lastSeen: .now, viaSSH: false, known: true)
+        #expect(link.openSessions(in: items, sshMachine: nil).map(\.id) == ["s1"])
+
+        var overSSH = session
+        overSSH.machine = SessionMachine(id: "ssh-mini", name: "Mac mini", host: "mini.local")
+        let sshItems = [SessionStore.Item(session: overSSH, state: .running)]
+        #expect(link.openSessions(in: sshItems, sshMachine: "ssh-mini").isEmpty)
+        var both = link
+        both.viaSSH = true
+        #expect(both.openSessions(in: sshItems, sshMachine: "ssh-mini").map(\.id) == ["s1"])
+    }
+
+    /// The linked computer's screen: its projects, the one waiting for you first, then by their last move, empty ones
+    /// last; another computer's task (the hub passes its workers' on) is not this one's.
+    @Test func linkedComputerPutsWaitingProjectsFirst() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now - 600)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let wire = try Mobile.parseJSON(Mobile.session(SessionStore.Item(session: session, state: .waiting), computer: hubComputer).bytes)
+        func json(_ value: Any) throws -> JSON { try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: value))) }
+        var state = MobileLinkClient.HubState(rev: 3)
+        state.collections["sessions"] = ["s1": wire]
+        state.collections["computers"] = ["c": try json([
+            "id": hubComputer, "name": "Mac mini",
+            "projects": [["key": "a", "name": "Quiet"], ["key": "b", "name": "Papiro"], ["key": "c", "name": "Busy"]],
+        ])]
+        state.collections["runs"] = [
+            "r1": try json(["id": "r1", "computer": hubComputer.lowercased(), "project": "Busy", "task": "Fix it", "state": "running",
+                            "paused_by_limit": false, "started_at": now - 60, "branch": "aihubbar/fix", "cost_usd": 0.42]),
+            "r2": try json(["id": "r2", "computer": "someone-else", "project": "Busy", "task": "Theirs", "state": "succeeded",
+                            "started_at": now - 30, "finished_at": now - 10]),
+        ]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let computer = Mobile.LinkedComputer(state, hub: hubInfo)
+        #expect(computer.projects.map(\.name) == ["Papiro", "Busy", "Quiet"])
+        #expect(computer.projects[0].waits)
+        let busy = computer.projects[1]
+        #expect(busy.runs.map(\.id) == ["r1"])
+        #expect(busy.runningRuns == 1)
+        #expect(busy.runs[0].cost == 0.42)
+        #expect(busy.runs[0].branch == "aihubbar/fix")
+        #expect(computer.projects[2].sessions.isEmpty && computer.projects[2].runs.isEmpty)
+    }
+
+    /// The last state is kept on disk, readable only by this user, so the screen shows it with its time after a restart.
+    @Test func linkStateCacheKeepsTheLastState() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "LinkStates-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = Mobile.LinkStateCache(folder: folder)
+        let pairing = "0123456789abcdef0123456789abcdef"
+        var state = MobileLinkClient.HubState(rev: 7)
+        state.collections["runs"] = ["r1": .object(["id": .string("r1"), "state": .string("running"), "started_at": .number(1000)])]
+        state.lastSeen = Date(timeIntervalSince1970: TimeInterval(now))
+        state.online = true
+        cache.save(state, pairing: pairing)
+
+        let loaded = try #require(cache.load(pairing))
+        #expect(loaded.rev == 7)
+        #expect(loaded.collections == state.collections)
+        #expect(loaded.lastSeen == state.lastSeen)
+        #expect(!loaded.online)
+        let file = folder.appending(path: pairing + ".json").path
+        let mode = try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int
+        #expect(mode == 0o600)
+
+        cache.save(state, pairing: "../elsewhere")
+        #expect(cache.load("../elsewhere") == nil)
+        cache.remove(pairing)
+        #expect(cache.load(pairing) == nil)
+    }
+
+    /// What the hub answers `task.start`: the run, its question (asked the person here, then sent again), or why not.
+    @Test func taskStartAnswers() {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(true), "id": .string("run-1")])) == .started(run: "run-1"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("limit"), "text": .string("Almost out")])]))
+                == .question(kind: "limit", text: "Almost out"))
+        guard case .failed = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])])) else {
+            Issue.record("not_found is a failure")
+            return
+        }
+        guard case .failed(let text) = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("failed"), "text": .string("no claude")])])) else {
+            Issue.record("failed is a failure")
+            return
+        }
+        #expect(text.contains("no claude"))
+        guard case .failed = Mobile.TaskAnswer(nil) else {
+            Issue.record("no answer is a failure")
+            return
+        }
+    }
+
+    /// What the hub answers `session.continue`: its question about an open session, its own words for a refusal, and
+    /// the task under its session.
+    @Test func sessionContinueAnswers() throws {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("session_open"), "text": .string("Open")])]),
+                                  session: true) == .question(kind: "session_open", text: "Open"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_allowed"), "text": .string("Go on there")])]),
+                                  session: true) == .failed("Go on there"))
+        let project = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]))
+        let session = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]), session: true)
+        #expect(project != session)
+        let run = try #require(Mobile.LinkedRun([
+            "id": .string("r1"), "project": .string("Ambo"), "state": .string("running"), "started_at": .number(1), "session": .string("s1"),
+        ]))
+        #expect(run.session == "s1")
+    }
+
+    /// A task there that ended, or stopped for the limit, is told here once: only one seen running before, only the
+    /// hub's own.
+    @Test func runChangesBetweenTwoStates() throws {
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        func state(_ runs: [String: (String, Bool)], computer: String? = nil) throws -> MobileLinkClient.HubState {
+            var state = MobileLinkClient.HubState(rev: 1)
+            state.collections["runs"] = try runs.mapValues { value in
+                try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: [
+                    "id": "", "computer": computer ?? hubComputer, "project": "Papiro", "task": "t", "state": value.0,
+                    "paused_by_limit": value.1, "started_at": now,
+                ])))
+            }
+            for key in state.collections["runs"]!.keys {
+                if case .object(var fields)? = state.collections["runs"]?[key] {
+                    fields["id"] = .string(key)
+                    state.collections["runs"]?[key] = .object(fields)
+                }
+            }
+            return state
+        }
+        let before = try state(["a": ("running", false), "b": ("running", false), "c": ("succeeded", false)])
+        let after = try state(["a": ("succeeded", false), "b": ("running", true), "c": ("succeeded", false), "d": ("failed", false)])
+        let changes = Mobile.runChanges(before: before, after: after, hub: hubInfo)
+        #expect(changes.finished.map(\.id) == ["a"])
+        #expect(changes.paused.map(\.id) == ["b"])
+        #expect(Mobile.runChanges(before: nil, after: after, hub: hubInfo) == Mobile.RunChanges(), "nothing for a first state")
+        let theirs = Mobile.runChanges(before: try state(["a": ("running", false)], computer: "other"),
+                                       after: try state(["a": ("succeeded", false)], computer: "other"), hub: hubInfo)
+        #expect(theirs.finished.isEmpty)
+        let notice = Mobile.RunNotice(finished: changes.finished[0], computer: "Mac mini")
+        #expect(notice.title.contains("Mac mini") && notice.title.contains("Papiro"))
+    }
+
+    /// MCP's way to a linked computer: a request beside the app, its answer back; only the MCP server's own request
+    /// while it runs.
+    @Test func linkTaskFilesCarryARequestAndItsAnswer() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "link-tasks-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let request = LinkTaskFiles.Request(id: "req-1", pairing: "p", project: "Papiro", task: "Run", created: Date.now.timeIntervalSince1970,
+                                            pid: ProcessInfo.processInfo.processIdentifier, thread: nil)
+        let app = Task { () -> LinkTaskFiles.Request? in
+            for _ in 0..<100 {
+                if let found = LinkTaskFiles.requests(in: folder).first {
+                    LinkTaskFiles.answer(found.id, .init(run: "run-9"), in: folder)
+                    return found
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return nil
+        }
+        let answer = await LinkTaskFiles.ask(request, in: folder, wait: 5, poll: .milliseconds(20))
+        #expect(answer == LinkTaskFiles.Answer(run: "run-9"))
+        #expect(await app.value == request)
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "nothing is left behind")
+
+        var dead = request
+        dead.id = "req-2"
+        dead.pid = 999_999
+        LinkTaskFiles.answer("x", .init(), in: folder) // makes the folder
+        try JSONEncoder().encode(dead).write(to: folder.appending(path: "req-2.request.json"))
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "a request whose server is gone is not sent")
+
+        let computers = [("Mac mini", "a"), ("MacBook Air", "b"), ("Mac Studio", "c")].map {
+            LinkTaskFiles.Computer(pairing: $0.1, name: $0.0, online: true, lastSeen: nil, claude: true, codex: false,
+                                   backgroundAllowed: true, projects: [], runs: [])
+        }
+        #expect(LinkTaskFiles.computer(named: "mac mini", in: computers)?.pairing == "a")
+        #expect(LinkTaskFiles.computer(named: "Air", in: computers)?.pairing == "b")
+        #expect(LinkTaskFiles.computer(named: "Mac", in: computers) == nil, "more than one has that word")
+    }
+
+    // MARK: Against the hub
+
+    final class Box<Value: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _value: Value
+        init(_ value: Value) { _value = value }
+        var value: Value {
+            get { lock.withLock { _value } }
+            set { lock.withLock { _value = newValue } }
+        }
+    }
+
+    private func waitFor(_ condition: () async -> Bool) async throws {
+        for _ in 0..<250 where !(await condition()) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(await condition())
+    }
+
+    @Test func hubRefusesItsOwnComputer() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let code = try Mobile.parsePairingURL(try await hub.newCode(lan: []))
+        var itself = me
+        itself.computer = fixture.identity.computer.lowercased()
+        let out = try Mobile.controllerRequest(code: code, me: itself, reverse: nil, at: fixture.clock.now)
+        let socket = MobileHubTests.FakeConnection()
+        await hub.received(Mobile.utf8(out.text), from: socket)
+        #expect(socket.closed?.code == 4003)
+        #expect(!fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } })
+    }
+
+    @Test func linksOverTheLANSocketAndSyncs() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pairWait: .seconds(20))
+        let shown = Box<String?>(nil)
+        let linking = Task { try await client.pair(url: url, reverse: true) { shown.value = $0 } }
+
+        // The hub shows the request as a computer's, with the digits the controller shows.
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        let pending = fixture.events.all.compactMap { if case .pending(let request?) = $0 { request } else { nil } }.first
+        #expect(pending?.platform == .macos && pending?.name == "MacBook Air")
+        try await waitFor { shown.value != nil }
+        #expect(pending?.digits == shown.value)
+        await hub.decide(true)
+
+        let record = try await linking.value
+        #expect(record.hub == Mobile.LinkRecord.Hub(device: "0123456789abcdef", name: "Mac mini", computer: fixture.identity.computer))
+        #expect(record.relay == "https://relay.example" && record.lan == ["127.0.0.1:\(port)"])
+        let kept = fixture.store.loadAll().records
+        #expect(kept.count == 1 && kept.first?.isComputer == true && kept.first?.phone.computer == myComputer)
+        #expect(Mobile.LinkStore(folder: folder, machine: "MAC-B").loadAll().records.map(\.pairing) == [record.pairing])
+
+        // Connected after the press: hello and sync, the hub's state, online on the LAN.
+        try await waitFor { await client.states[record.pairing]?.rev != nil }
+        let state = await client.states[record.pairing]
+        #expect(state?.online == true && state?.route == .lan)
+
+        await client.unpair(record.pairing)
+        #expect(await client.links.isEmpty)
+        try await waitFor { fixture.store.loadAll().records.isEmpty }
+        await client.stop()
+    }
+
+    @Test @MainActor func onlyAPairingCodeIsTakenFromTheClipboard() {
+        #expect(MobileLinks.codeOnClipboard("  aihubbar://pair?v=1&h=x \n") == "aihubbar://pair?v=1&h=x")
+        #expect(MobileLinks.codeOnClipboard("https://example.com") == nil)
+        #expect(MobileLinks.codeOnClipboard(nil) == nil)
+        #expect(MobileLinks.codeOnClipboard("aihubbar://pair?" + String(repeating: "a", count: 3000)) == nil)
+    }
+}

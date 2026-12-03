@@ -41,7 +41,7 @@
               "name" : "Novidades"
             },
             {
-              "detail" : "Com mais de um perfil ativado, há um seletor no topo do painel. Os perfis são configurados em Ajustes → “Perfis”; todos os ajustes podem ser salvos em um arquivo .claudepult (Geral → “Exportar ajustes…”); um clique duplo nesse arquivo o importa.",
+              "detail" : "Com mais de um perfil ativado, há um seletor no topo do painel. Os perfis são configurados em Ajustes → “Perfis”; todos os ajustes podem ser salvos em um arquivo .aihubbar (Geral → “Exportar ajustes…”); um clique duplo nesse arquivo o importa.",
               "name" : "Perfis"
             }
           ],
@@ -825,7 +825,7 @@
             },
             {
               "detail" : "Salvar todos os ajustes em um arquivo.",
-              "name" : "--export-settings <arquivo.claudepult>"
+              "name" : "--export-settings <arquivo.aihubbar>"
             }
           ],
           "monospaced" : true,

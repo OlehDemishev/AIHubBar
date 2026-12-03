@@ -23,7 +23,7 @@ enum ScreenLock {
             let deadline = clock.now + settle
             repeat {
                 if isLocked() {
-                    AppLog.info("Lock screen: done by \(step.name)")
+                    AppLog.action("Lock screen: done by \(step.name)")
                     return true
                 }
                 try? await Task.sleep(for: .milliseconds(100))

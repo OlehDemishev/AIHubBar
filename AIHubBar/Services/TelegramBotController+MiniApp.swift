@@ -50,7 +50,7 @@ extension TelegramBotController {
         case let .stopRun(id):
             guard tasksAllowed else { return .failure(String(localized: "Задачи через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Задачи через общий бот».")) }
             if runs.run(id: id)?.state == .running {
-                runs.stop(id)
+                ActionJournal.$origin.withValue(.telegram) { runs.stop(id) }
                 note = String(localized: "Остановлено")
             }
         case let .log(id):
@@ -62,7 +62,7 @@ extension TelegramBotController {
                 return .failure(String(localized: "Быстрые команды через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Быстрые команды через общий бот»."))
             }
             guard let command = settings.quickCommands.first(where: { $0.id == id }) else { return .failure(String(localized: "Команда не найдена")) }
-            AppLog.info("Telegram Mini App: quick command started")
+            AppLog.action("Telegram Mini App: quick command started")
             let result = await runCommand(command)
             return MiniAppReply(ok: result.ok, error: result.ok ? nil : result.text, note: result.ok ? result.text : nil, state: miniAppState)
         case let .event(event, on):

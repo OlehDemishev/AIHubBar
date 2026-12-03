@@ -51,7 +51,7 @@ struct CodexHooks {
         if let current, NSDictionary(dictionary: current).isEqual(to: hooks) { return nil }
         let backup = try file.backup()
         try file.write(hooks)
-        AppLog.info("Codex hooks installed into \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        AppLog.action("Codex hooks installed into \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
         return backup
     }
 
@@ -67,7 +67,7 @@ struct CodexHooks {
         } else {
             try file.write(hooks)
         }
-        AppLog.info("Codex hooks removed from \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        AppLog.action("Codex hooks removed from \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
         return backup
     }
 
@@ -82,4 +82,12 @@ struct CodexHooks {
     }
 
     private var scriptIsCurrent: Bool { HookScript.isCurrent(at: scriptURL) }
+
+    /// Entries installed before 1.0 under the old script name, rewritten once (Codex asks to trust the new command).
+    @discardableResult
+    func moveOffLegacyName() throws -> Bool {
+        guard let hooks = try? file.read(), HookInstaller.hasLegacyEntries(hooks) else { return false }
+        try install()
+        return true
+    }
 }

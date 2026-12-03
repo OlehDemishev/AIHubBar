@@ -60,6 +60,11 @@ extension Mobile {
             }
         }
 
+        /// «Забрать ветку» from a computer that sees this one: the run's branch pushed to the project's remote for it.
+        static func branchPushed(_ id: String, project: String, pushed: Bool, from name: String) -> String {
+            "Mobile: branch of run \(plain(id)) in \(plain(project)) \(pushed ? "pushed" : "not pushed") for \(phone(name))"
+        }
+
         static func branch(_ id: String, project: String, computer: String, fetched: Bool?, from name: String) -> String {
             let what = "branch of run \(plain(id)) from \(plain(computer)) into \(plain(project))"
             return switch fetched {

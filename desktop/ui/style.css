@@ -371,7 +371,8 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .session .quiet { flex: none; font-size: 11px; color: #ff9500; }
 .session .context.full { color: #d92d20; }
 .request { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px 14px; }
-.request .text { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* All of it, wrapped: «Разрешить» answers the whole command, so none of it hides behind an ellipsis. */
+.request .text { flex: 1 1 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .request button { padding: 3px 10px; font-size: 12px; }
 .request .allow { background: var(--accent); border-color: var(--accent); color: #fff; }
 .request .error { flex-basis: 100%; }

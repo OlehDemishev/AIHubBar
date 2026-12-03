@@ -62,7 +62,8 @@ final class RunStore {
     func launch(
         title: String, prompt: String, project: String, projectPath: String, folder: String, worktreeBranch: String?,
         profile: PermissionProfile, resultFile: String?, claudePath: String, taskTitle: String? = nil,
-        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false
+        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false,
+        resume: (session: String, fork: Bool)? = nil
     ) throws -> BackgroundRun {
         let id = UUID().uuidString.lowercased()
         var run = BackgroundRun(
@@ -71,6 +72,7 @@ final class RunStore {
             timeLimitMinutes: settings.backgroundTimeLimitMinutes, pid: nil, state: .running, notified: quiet,
             resultFile: resultFile, agent: codexPath == nil ? nil : CodexExec.agent, prompt: prompt, reviewOf: reviewOf, pair: pair
         )
+        run.continues = resume?.session
 
         try FileManager.default.createDirectory(at: BackgroundRun.runsDirectory, withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: run.logURL.path, contents: nil)
@@ -78,12 +80,19 @@ final class RunStore {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: codexPath ?? claudePath)
-        process.arguments = codexPath == nil
-            ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
-            : CodexExec.arguments(
-                prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
-                gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
-            )
+        if let resume {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.resuming(BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile),
+                                                 session: resume.session, fork: resume.fork)
+                : CodexExec.resumeArguments(session: resume.session, prompt: prompt, gitDirectory: CodexExec.gitDirectory(folder: folder))
+        } else {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
+                : CodexExec.arguments(
+                    prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
+                    gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
+                )
+        }
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         process.environment = ProcessRunner.environment()
         process.standardInput = FileHandle.nullDevice
@@ -105,6 +114,8 @@ final class RunStore {
         save(run)
         runs.insert(run, at: 0)
         AppLog.info("Background run \(id) (\(run.agent ?? "claude")) started: «\(title)» in \(folder), profile \(profile.rawValue), limit \(run.timeLimitMinutes) min")
+        ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(id)] + [reviewOf, pair].compactMap { $0.map(ActionJournal.sessionKey) },
+                             project: project, title: run.task, detail: reviewOf == nil ? run.agentTitle : "\(run.agentTitle): \(title)")
         return run
     }
 
@@ -116,6 +127,8 @@ final class RunStore {
         guard isOurs(run, pid: pid) else { finish(id: id); return }
         stopReasons[id] = reason
         AppLog.info("Background run \(id): stopping (\(reason.rawValue))")
+        ActionJournal.record(.taskStopAsked, keys: [ActionJournal.sessionKey(id)], project: run.project, title: run.task,
+                             result: reason == .timedOut ? .timedOut : nil, origin: reason == .stopped ? nil : .app)
         kill(pid, SIGTERM)
         // A stopped process only gets the signal once it runs again.
         if run.pausedAt != nil { kill(pid, SIGCONT) }
@@ -131,7 +144,7 @@ final class RunStore {
     @discardableResult
     func stopAll() -> Int {
         let ids = running.map(\.id)
-        if !ids.isEmpty { AppLog.info("Background runs: stopping all \(ids.count)") }
+        if !ids.isEmpty { AppLog.action("Background runs: stopping all \(ids.count)") }
         ids.forEach { stop($0) }
         return ids.count
     }
@@ -142,7 +155,7 @@ final class RunStore {
         kill(pid, SIGSTOP)
         run.pausedAt = .now
         update(run)
-        AppLog.info("Background run \(id): paused by the limit guard")
+        AppLog.action("Background run \(id): paused by the limit guard", by: .app)
     }
 
     func resume(_ id: String) {
@@ -151,7 +164,7 @@ final class RunStore {
         run.pausedSeconds = (run.pausedSeconds ?? 0) + Date.now.timeIntervalSince(pausedAt)
         run.pausedAt = nil
         update(run)
-        AppLog.info("Background run \(id): resumed")
+        AppLog.action("Background run \(id): resumed")
     }
 
     /// Whether `pid` is still this run's process: started by this app instance, or alive with the run's start time.
@@ -167,7 +180,7 @@ final class RunStore {
         try await GitService.discardWorktree(other.folder, branch: branch, projectPath: other.projectPath)
         other.discarded = true
         update(other)
-        AppLog.info("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")")
+        AppLog.action("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")")
     }
 
     /// «Влить в …»: the variant's branch goes into the branch the project's folder is on.
@@ -241,6 +254,8 @@ final class RunStore {
             run.summary = [run.summary, String(localized: "Файл результата не появился: \((file as NSString).lastPathComponent)")].compactMap { $0 }.joined(separator: "\n")
         }
         AppLog.info("Background run \(id) finished: \(run.state.rawValue)")
+        ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(id)], project: run.project, title: run.task,
+                             detail: run.pullRequestURL, result: ActionJournal.result(run.state), origin: .app)
         announce(&run)
         save(run)
         if let index = runs.firstIndex(where: { $0.id == id }) { runs[index] = run }
