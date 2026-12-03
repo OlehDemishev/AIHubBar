@@ -183,6 +183,66 @@ struct MobileLinkTests {
         #expect(both.openSessions(in: sshItems, sshMachine: "ssh-mini").map(\.id) == ["s1"])
     }
 
+    /// The linked computer's screen: its projects, the one waiting for you first, then by their last move, empty ones
+    /// last; another computer's task (the hub passes its workers' on) is not this one's.
+    @Test func linkedComputerPutsWaitingProjectsFirst() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now - 600)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let wire = try Mobile.parseJSON(Mobile.session(SessionStore.Item(session: session, state: .waiting), computer: hubComputer).bytes)
+        func json(_ value: Any) throws -> JSON { try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: value))) }
+        var state = MobileLinkClient.HubState(rev: 3)
+        state.collections["sessions"] = ["s1": wire]
+        state.collections["computers"] = ["c": try json([
+            "id": hubComputer, "name": "Mac mini",
+            "projects": [["key": "a", "name": "Quiet"], ["key": "b", "name": "Papiro"], ["key": "c", "name": "Busy"]],
+        ])]
+        state.collections["runs"] = [
+            "r1": try json(["id": "r1", "computer": hubComputer.lowercased(), "project": "Busy", "task": "Fix it", "state": "running",
+                            "paused_by_limit": false, "started_at": now - 60, "branch": "aihubbar/fix", "cost_usd": 0.42]),
+            "r2": try json(["id": "r2", "computer": "someone-else", "project": "Busy", "task": "Theirs", "state": "succeeded",
+                            "started_at": now - 30, "finished_at": now - 10]),
+        ]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let computer = Mobile.LinkedComputer(state, hub: hubInfo)
+        #expect(computer.projects.map(\.name) == ["Papiro", "Busy", "Quiet"])
+        #expect(computer.projects[0].waits)
+        let busy = computer.projects[1]
+        #expect(busy.runs.map(\.id) == ["r1"])
+        #expect(busy.runningRuns == 1)
+        #expect(busy.runs[0].cost == 0.42)
+        #expect(busy.runs[0].branch == "aihubbar/fix")
+        #expect(computer.projects[2].sessions.isEmpty && computer.projects[2].runs.isEmpty)
+    }
+
+    /// The last state is kept on disk, readable only by this user, so the screen shows it with its time after a restart.
+    @Test func linkStateCacheKeepsTheLastState() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "LinkStates-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = Mobile.LinkStateCache(folder: folder)
+        let pairing = "0123456789abcdef0123456789abcdef"
+        var state = MobileLinkClient.HubState(rev: 7)
+        state.collections["runs"] = ["r1": .object(["id": .string("r1"), "state": .string("running"), "started_at": .number(1000)])]
+        state.lastSeen = Date(timeIntervalSince1970: TimeInterval(now))
+        state.online = true
+        cache.save(state, pairing: pairing)
+
+        let loaded = try #require(cache.load(pairing))
+        #expect(loaded.rev == 7)
+        #expect(loaded.collections == state.collections)
+        #expect(loaded.lastSeen == state.lastSeen)
+        #expect(!loaded.online)
+        let file = folder.appending(path: pairing + ".json").path
+        let mode = try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int
+        #expect(mode == 0o600)
+
+        cache.save(state, pairing: "../elsewhere")
+        #expect(cache.load("../elsewhere") == nil)
+        cache.remove(pairing)
+        #expect(cache.load(pairing) == nil)
+    }
+
     /// The system may call a ping's answer twice; the second call stopped the app (2026-12-03).
     @Test func onlyTheFirstAnswerCounts() async {
         let answer = await Mobile.onlyFirst { (give: @escaping @Sendable (Int) -> Void) in

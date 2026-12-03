@@ -106,12 +106,21 @@ final class MobileLinks {
     @ObservationIgnored private var attempt: Task<Void, Never>?
     @ObservationIgnored private var records: [String: Mobile.LinkRecord] = [:]
     @ObservationIgnored private var states: [String: MobileLinkClient.HubState] = [:]
+    @ObservationIgnored private let cache: Mobile.LinkStateCache
+    /// The last state of each link that came, live or from the cache, with its time.
+    private(set) var lastStates: [String: MobileLinkClient.HubState] = [:]
+    /// «Забрать ветку» on a linked computer's task, by run id.
+    private(set) var fetches: [String: RemoteMachines.FetchState] = [:]
+    /// Found by the screen: the project here a linked computer's branch comes into, by its name.
+    @ObservationIgnored var projectFolder: (String) -> String? = { _ in nil }
 
-    init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard) {
+    init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard,
+         cache: Mobile.LinkStateCache = .standard) {
         self.phones = phones
         self.sessions = sessions
         self.remote = remote
         self.store = store
+        self.cache = cache
         sessions.decideLinked = { [weak self] machineID, requestID, allow in
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
@@ -120,7 +129,11 @@ final class MobileLinks {
     /// At launch: links made earlier connect again.
     func start() {
         guard MobileFeature.isOn, !store.isEmpty else { return }
-        Task { await running().start() }
+        Task {
+            await running().start()
+            // What came last from each linked computer, before its first state now.
+            await refresh()
+        }
     }
 
     // MARK: Linking
@@ -224,6 +237,17 @@ final class MobileLinks {
         let kept = await client.links
         states = await client.states
         records = Dictionary(kept.map { ($0.pairing, $0) }) { first, _ in first }
+        var last: [String: MobileLinkClient.HubState] = [:]
+        for record in kept {
+            if let live = states[record.pairing], live.rev != nil {
+                if live.rev != lastStates[record.pairing]?.rev { cache.save(live, pairing: record.pairing) }
+                last[record.pairing] = live
+            } else if let earlier = lastStates[record.pairing] ?? cache.load(record.pairing) {
+                last[record.pairing] = earlier
+            }
+        }
+        for gone in Set(lastStates.keys).subtracting(records.keys) { cache.remove(gone) }
+        if last != lastStates { lastStates = last }
         let ssh = sshComputers
         links = kept.map { record in
             let state = states[record.pairing]
@@ -240,6 +264,71 @@ final class MobileLinks {
             requests += items.requests
         }
         sessions.setLinked(entries: entries, requests: requests)
+    }
+
+    /// The linked computer's screen: its projects from its last state, live or kept.
+    func computer(_ pairing: String) -> Mobile.LinkedComputer? {
+        guard let record = records[pairing], let state = lastStates[pairing] else { return nil }
+        return Mobile.LinkedComputer(state, hub: record.hub)
+    }
+
+    // MARK: Its background tasks
+
+    func stop(run id: String, on pairing: String) {
+        guard let client else { return }
+        Task {
+            let reply = await client.request(.runStop, body: .object([("id", .string(id))]), to: pairing)
+            AppLog.info("Links: stop of a task on \(records[pairing]?.hub.name ?? "?"): \(reply?.b["ok"]?.bool == true ? "taken" : "not taken")")
+        }
+    }
+
+    /// A task's log from `after` on: its lines and whether more follow; nil when that computer doesn't answer.
+    func log(run id: String, on pairing: String, after: Int) async -> (entries: [StreamJSON.Entry], more: Bool)? {
+        guard let client else { return nil }
+        let reply = await client.request(.runLog, body: .object([("id", .string(id)), ("after", .integer(Int64(after)))]), to: pairing)
+        guard let reply, reply.t == .runLog, let lines = reply.b["lines"]?.array else { return nil }
+        let entries = lines.enumerated().compactMap { index, line -> StreamJSON.Entry? in
+            guard let object = line.object, let text = object["text"]?.string else { return nil }
+            let kind: StreamJSON.Entry.Kind = switch object["kind"]?.string {
+            case "tool": .tool
+            case "result": .result
+            case "error": .error
+            default: .text
+            }
+            return StreamJSON.Entry(id: after + index, kind: kind, text: text)
+        }
+        return (entries, reply.b["more"]?.bool ?? false)
+    }
+
+    /// «Забрать ветку»: that computer pushes the task's branch to the project's remote (`run.fetch_branch`), then it
+    /// is fetched from there into the project of the same name here.
+    func fetchBranch(_ run: Mobile.LinkedRun, on pairing: String) {
+        guard let client, let branch = run.branch, fetches[run.id] != .fetching else { return }
+        guard let folder = projectFolder(run.project) else {
+            fetches[run.id] = .failed(String(localized: "Проекта «\(run.project)» на этом Mac нет."))
+            return
+        }
+        fetches[run.id] = .fetching
+        Task {
+            let reply = await client.request(.runFetchBranch, body: .object([("id", .string(run.id))]), to: pairing,
+                                             timeout: .seconds(330))
+            guard let reply else {
+                fetches[run.id] = .failed(String(localized: "Тот компьютер не ответил."))
+                return
+            }
+            guard reply.b["ok"]?.bool == true else {
+                let code = reply.b["error"]?.object?["code"]?.string
+                fetches[run.id] = .failed(code == "not_allowed"
+                    ? String(localized: "У проекта там нет удалённого репозитория: забрать ветку можно, когда компьютеры в одной сети.")
+                    : String(localized: "Тот компьютер не отправил ветку."))
+                return
+            }
+            if let failure = await Mobile.fetchPushedBranch(branch, into: folder) {
+                fetches[run.id] = .failed(String(localized: "git fetch здесь не прошёл: \(failure)"))
+            } else {
+                fetches[run.id] = .done(branch: branch, project: run.project)
+            }
+        }
     }
 
     /// Computer ids of the computers added over SSH that answer there now.

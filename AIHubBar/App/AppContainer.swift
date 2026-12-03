@@ -122,6 +122,7 @@ final class AppContainer {
         let phones = MobilePhones()
         self.phones = phones
         links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
+        links.projectFolder = { [store] name in store.projects.first { $0.name == name }?.path }
         account = MobileAccount(phones: phones)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
