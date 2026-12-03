@@ -10,6 +10,7 @@ struct LinkedComputerView: View {
     @Environment(MobileLinks.self) private var links
     @Environment(SessionStore.self) private var sessions
     @Environment(AppSettings.self) private var settings
+    @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(\.panelTextScale) private var scale
     @State private var search = ""
     @State private var picked: String?
@@ -59,6 +60,10 @@ struct LinkedComputerView: View {
             ActionBar(note: note(chosen), actions: [
                 BarAction(id: "back", title: String(localized: "Все компьютеры"), keys: ["⌘", "["],
                           shortcut: KeyboardShortcut("[", modifiers: .command), perform: onBack),
+                BarAction(id: "task", title: String(localized: "Новая задача…"), keys: ["⌘", "N"],
+                          shortcut: KeyboardShortcut("n", modifiers: .command), isMain: true) {
+                    quickPrompt.show(computer: "link:" + link.id, project: chosen?.name)
+                },
             ])
         }
         .background {

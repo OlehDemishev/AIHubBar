@@ -243,6 +243,98 @@ struct MobileLinkTests {
         #expect(cache.load(pairing) == nil)
     }
 
+    /// What the hub answers `task.start`: the run, its question (asked the person here, then sent again), or why not.
+    @Test func taskStartAnswers() {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(true), "id": .string("run-1")])) == .started(run: "run-1"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("limit"), "text": .string("Almost out")])]))
+                == .question(kind: "limit", text: "Almost out"))
+        guard case .failed = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])])) else {
+            Issue.record("not_found is a failure")
+            return
+        }
+        guard case .failed(let text) = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("failed"), "text": .string("no claude")])])) else {
+            Issue.record("failed is a failure")
+            return
+        }
+        #expect(text.contains("no claude"))
+        guard case .failed = Mobile.TaskAnswer(nil) else {
+            Issue.record("no answer is a failure")
+            return
+        }
+    }
+
+    /// A task there that ended, or stopped for the limit, is told here once: only one seen running before, only the
+    /// hub's own.
+    @Test func runChangesBetweenTwoStates() throws {
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        func state(_ runs: [String: (String, Bool)], computer: String? = nil) throws -> MobileLinkClient.HubState {
+            var state = MobileLinkClient.HubState(rev: 1)
+            state.collections["runs"] = try runs.mapValues { value in
+                try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: [
+                    "id": "", "computer": computer ?? hubComputer, "project": "Papiro", "task": "t", "state": value.0,
+                    "paused_by_limit": value.1, "started_at": now,
+                ])))
+            }
+            for key in state.collections["runs"]!.keys {
+                if case .object(var fields)? = state.collections["runs"]?[key] {
+                    fields["id"] = .string(key)
+                    state.collections["runs"]?[key] = .object(fields)
+                }
+            }
+            return state
+        }
+        let before = try state(["a": ("running", false), "b": ("running", false), "c": ("succeeded", false)])
+        let after = try state(["a": ("succeeded", false), "b": ("running", true), "c": ("succeeded", false), "d": ("failed", false)])
+        let changes = Mobile.runChanges(before: before, after: after, hub: hubInfo)
+        #expect(changes.finished.map(\.id) == ["a"])
+        #expect(changes.paused.map(\.id) == ["b"])
+        #expect(Mobile.runChanges(before: nil, after: after, hub: hubInfo) == Mobile.RunChanges(), "nothing for a first state")
+        let theirs = Mobile.runChanges(before: try state(["a": ("running", false)], computer: "other"),
+                                       after: try state(["a": ("succeeded", false)], computer: "other"), hub: hubInfo)
+        #expect(theirs.finished.isEmpty)
+        let notice = Mobile.RunNotice(finished: changes.finished[0], computer: "Mac mini")
+        #expect(notice.title.contains("Mac mini") && notice.title.contains("Papiro"))
+    }
+
+    /// MCP's way to a linked computer: a request beside the app, its answer back; only the MCP server's own request
+    /// while it runs.
+    @Test func linkTaskFilesCarryARequestAndItsAnswer() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "link-tasks-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let request = LinkTaskFiles.Request(id: "req-1", pairing: "p", project: "Papiro", task: "Run", created: Date.now.timeIntervalSince1970,
+                                            pid: ProcessInfo.processInfo.processIdentifier, thread: nil)
+        let app = Task { () -> LinkTaskFiles.Request? in
+            for _ in 0..<100 {
+                if let found = LinkTaskFiles.requests(in: folder).first {
+                    LinkTaskFiles.answer(found.id, .init(run: "run-9"), in: folder)
+                    return found
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return nil
+        }
+        let answer = await LinkTaskFiles.ask(request, in: folder, wait: 5, poll: .milliseconds(20))
+        #expect(answer == LinkTaskFiles.Answer(run: "run-9"))
+        #expect(await app.value == request)
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "nothing is left behind")
+
+        var dead = request
+        dead.id = "req-2"
+        dead.pid = 999_999
+        LinkTaskFiles.answer("x", .init(), in: folder) // makes the folder
+        try JSONEncoder().encode(dead).write(to: folder.appending(path: "req-2.request.json"))
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "a request whose server is gone is not sent")
+
+        let computers = [("Mac mini", "a"), ("MacBook Air", "b"), ("Mac Studio", "c")].map {
+            LinkTaskFiles.Computer(pairing: $0.1, name: $0.0, online: true, lastSeen: nil, claude: true, codex: false,
+                                   backgroundAllowed: true, projects: [], runs: [])
+        }
+        #expect(LinkTaskFiles.computer(named: "mac mini", in: computers)?.pairing == "a")
+        #expect(LinkTaskFiles.computer(named: "Air", in: computers)?.pairing == "b")
+        #expect(LinkTaskFiles.computer(named: "Mac", in: computers) == nil, "more than one has that word")
+    }
+
     /// The system may call a ping's answer twice; the second call stopped the app (2026-12-03).
     @Test func onlyTheFirstAnswerCounts() async {
         let answer = await Mobile.onlyFirst { (give: @escaping @Sendable (Int) -> Void) in

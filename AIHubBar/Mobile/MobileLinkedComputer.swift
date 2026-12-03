@@ -44,6 +44,9 @@ extension Mobile {
     /// One project of the hub with what is open in it.
     struct LinkedProject: Identifiable, Equatable, Sendable {
         var name: String
+        /// Its key in the hub's `computers[].projects`, which `task.start` names it by; nil for a name only seen in a
+        /// session or a task (a folder the hub doesn't list as a project).
+        var key: String?
         var sessions: [RemoteSnapshot.Entry] = []
         var requests: [ApprovalRequest] = []
         var runs: [LinkedRun] = []
@@ -65,6 +68,15 @@ extension Mobile {
     struct LinkedComputer: Equatable, Sendable {
         var projects: [LinkedProject]
         var keepsAwake: Bool?
+        /// The hub's own id as its state writes it, for `task.start`.
+        var computerID: String?
+        var hasClaude = false
+        var hasCodex = false
+        /// Background tasks allowed there (a Claude sign-in for work without a window).
+        var backgroundAllowed = false
+
+        /// Projects a task can go to: those the hub lists.
+        var startable: [LinkedProject] { projects.filter { $0.key != nil }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending } }
 
         init(_ state: MobileLinkClient.HubState, hub: LinkRecord.Hub) {
             let items = linkedItems(state, hub: hub)
@@ -73,7 +85,7 @@ extension Mobile {
             let computer = state.collections["computers"]?.values.compactMap(\.object).first(where: { sameComputer($0["id"]?.string, hub.computer) })
             for project in computer?["projects"]?.array ?? [] {
                 guard let name = project.object?["name"]?.string else { continue }
-                byName[name] = byName[name] ?? LinkedProject(name: name)
+                byName[name, default: LinkedProject(name: name)].key = project.object?["key"]?.string
             }
             for entry in items.entries {
                 let name = entry.session.displayProject
@@ -100,6 +112,93 @@ extension Mobile {
                 return a.name.localizedStandardCompare(b.name) == .orderedAscending
             }
             keepsAwake = state.collections["hub"]?["hub"]?.object?["keep_awake"]?.bool
+            computerID = computer?["id"]?.string
+            let agents = computer?["agents"]?.object
+            hasClaude = agents?["claude"]?.bool ?? false
+            hasCodex = agents?["codex"]?.bool ?? false
+            backgroundAllowed = computer?["background_allowed"]?.bool ?? false
+        }
+    }
+
+    /// The hub's tasks that ended, or stopped for the limit, between two of its states.
+    struct RunChanges: Equatable, Sendable {
+        var finished: [LinkedRun] = []
+        var paused: [LinkedRun] = []
+    }
+
+    /// Only a task seen running before: a state kept from an earlier launch counts, so one that ended while this
+    /// Mac was away is told once it is back; nothing is told for a link's first state.
+    static func runChanges(before: MobileLinkClient.HubState?, after: MobileLinkClient.HubState, hub: LinkRecord.Hub) -> RunChanges {
+        guard let before else { return RunChanges() }
+        func runs(_ state: MobileLinkClient.HubState) -> [String: LinkedRun] {
+            let own = (state.collections["runs"] ?? [:]).values.compactMap(\.object).filter { sameComputer($0["computer"]?.string, hub.computer) }
+            return Dictionary(own.compactMap(LinkedRun.init).map { ($0.id, $0) }) { first, _ in first }
+        }
+        let was = runs(before)
+        var changes = RunChanges()
+        for run in runs(after).values.sorted(by: { $0.started < $1.started }) {
+            guard let earlier = was[run.id], earlier.state == .running else { continue }
+            if run.state != .running {
+                changes.finished.append(run)
+            } else if run.pausedByLimit, !earlier.pausedByLimit {
+                changes.paused.append(run)
+            }
+        }
+        return changes
+    }
+
+    /// The notification for a linked computer's task, in the words of the SSH computers' ones.
+    struct RunNotice: Equatable, Sendable {
+        var title: String
+        var body: String
+
+        init(finished run: LinkedRun, computer: String) {
+            title = switch run.state {
+            case .succeeded: String(localized: "Готово на «\(computer)»: \(run.project)")
+            case .stopped: String(localized: "Остановлено на «\(computer)»: \(run.project)")
+            case .failed, .timedOut, .running: String(localized: "Ошибка на «\(computer)»: \(run.project)")
+            }
+            body = [run.summary, run.task].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
+        }
+
+        init(paused run: LinkedRun, computer: String) {
+            title = String(localized: "Ждёт сброса лимита на «\(computer)»: \(run.project)")
+            body = run.task
+        }
+    }
+
+    /// What the hub answered `task.start`.
+    enum TaskAnswer: Equatable, Sendable {
+        case started(run: String?)
+        /// The hub asks first, as it asks a phone: `limit` or `busy_folder`, with its text. The same task goes again
+        /// with the answer (`when_limit`, `worktree`).
+        case question(kind: String, text: String)
+        case failed(String)
+
+        init(_ reply: Mobile.Message?) {
+            guard let reply else {
+                self = .failed(String(localized: "Тот компьютер не ответил."))
+                return
+            }
+            if reply.b["ok"]?.bool == true {
+                self = .started(run: reply.b["id"]?.string)
+                return
+            }
+            if let question = reply.b["question"]?.object, let kind = question["kind"]?.string {
+                self = .question(kind: kind, text: question["text"]?.string ?? "")
+                return
+            }
+            let error = reply.b["error"]?.object
+            let text = error?["text"]?.string
+            let words: String = switch error?["code"]?.string {
+            case "not_found": String(localized: "Такого проекта или агента там нет.")
+            case "not_allowed": String(localized: "Тот компьютер не разрешает фоновые задачи этому агенту.")
+            case "busy": String(localized: "Тот компьютер сейчас занят: попробуйте чуть позже.")
+            case "rate_limited": String(localized: "Слишком много задач подряд: попробуйте через минуту.")
+            case "needs_pro": String(localized: "Для этого на том компьютере нужен AI Hub Bar Pro.")
+            default: text.map { String(localized: "Задача не запустилась: \($0)") } ?? String(localized: "Задача не запустилась.")
+            }
+            self = .failed(words)
         }
     }
 
