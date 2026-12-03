@@ -430,6 +430,13 @@
           <h2><span data-t="Сессии на других компьютерах"></span> <span class="badge" id="remote-beta"></span></h2>
           <div id="remote-rows"></div>
           <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button> <button id="remote-window" data-t="Окно «Компьютеры»…" hidden></button></p>
+          <div id="agent-task-check-box" hidden>
+            <div class="row">
+              <label for="agent-task-check" data-t="Задачи от агентов (MCP)"></label>
+              <select id="agent-task-check"></select>
+            </div>
+            <p class="secondary" data-t="Когда агент сам запускает задачу на другом компьютере (run_task), AI Hub Bar показывает её вам: 15 секунд на «Отменить», вопрос «Запустить?» или ничего."></p>
+          </div>
           <p class="secondary" id="remote-user-hint" data-t="Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы»." hidden></p>
           <div id="remote-nearby">
             <div class="row"><strong data-t="В этой сети"></strong> <button id="remote-nearby-again" data-t="Обновить" hidden></button></div>
@@ -1344,7 +1351,17 @@
     document.getElementById("remote-window").onclick = () => invoke("open_computers");
     // «Привязать телефон» lives in that window too, so it opens without another computer once the phones show.
     const phonesOn = (await invoke("phones_view")).on;
+    // «Задачи от агентов (MCP)» (the Mac's picker under the computers): how a task an agent starts there through
+    // `claudepult --mcp` is shown first. Only with a computer to start it on.
+    async function showAgentTaskCheck(view) {
+      const select = document.getElementById("agent-task-check");
+      select.replaceChildren(...view.choices.map((choice) => Object.assign(document.createElement("option"), { value: choice.id, textContent: choice.title })));
+      select.value = view.check;
+    }
+    document.getElementById("agent-task-check").onchange = async (event) => showAgentTaskCheck(await invoke("set_agent_task_check", { check: event.target.value }));
+    showAgentTaskCheck(await invoke("agent_task_check"));
     function showRemote(list) {
+      document.getElementById("agent-task-check-box").hidden = list.length === 0;
       document.getElementById("remote-window").hidden = list.length === 0 && !phonesOn;
       document.getElementById("remote-rows").replaceChildren(...list.map((machine) => {
         const box = Object.assign(document.createElement("div"), { className: "remote-machine" });

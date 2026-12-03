@@ -84,6 +84,8 @@ pub struct Settings {
     pub claude_accounts: Vec<crate::claude_accounts::ClaudeAccount>,
     /// «Сессии на других компьютерах» (the Mac's `remoteMachines`): computers reached over SSH.
     pub remote_machines: Vec<crate::remote::Machine>,
+    /// «Задачи от агентов (MCP)» (`agent_tasks::Check`'s id, the Mac's `agentTaskCheck`); `claudepult --mcp` reads it here.
+    pub agent_task_check: String,
     /// Background runs on other computers already announced («machine/run», the last 300): a restart doesn't repeat them.
     pub remote_runs_announced: Vec<String>,
     /// Runs already warned about a day before their untaken changes go there (the last 300).
@@ -166,6 +168,7 @@ impl Default for Settings {
             saved_prompts: None,
             claude_accounts: Vec::new(),
             remote_machines: Vec::new(),
+            agent_task_check: crate::agent_tasks::Check::CancelWindow.id().to_owned(),
             remote_runs_announced: Vec::new(),
             remote_runs_expiry_warned: Vec::new(),
             new_computer_hint_at: 0,
@@ -255,6 +258,7 @@ impl Settings {
             saved_prompts: crate::search::saved_prompts(value.get("saved_prompts")),
             claude_accounts: crate::claude_accounts::accounts(value.get("claude_accounts")),
             remote_machines: crate::remote::machines(value.get("remote_machines")),
+            agent_task_check: crate::agent_tasks::Check::parse(&text("agent_task_check").unwrap_or_default()).id().to_owned(),
             remote_runs_announced: value.get("remote_runs_announced").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             remote_secret_choices: value.get("remote_secret_choices").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default(),
             remote_runs_expiry_warned: value.get("remote_runs_expiry_warned").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
