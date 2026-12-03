@@ -210,6 +210,12 @@ Done: PR #873 merged on Oleh's word («Да, вливай»); main built and ins
 Checked: the installed copy runs; Settings → «Аккаунт» seen in it signed out (window capture): «Войти с Apple», «Войти через Google», «По почте — скоро».
 Left: nobody has signed in yet — Oleh's click; whether the sign-in window catches the relay's 303 to `aihubbar://`; Google needs his address among the consent screen's test users; the signed-in page and a knock live.
 
+## 2026-12-02 — Windows 0.1.17 published (branch `chore/desktop-0.1.17-published`)
+
+Done: tag `desktop-v0.1.17` on main after #845; the release workflow built and checked the installer; the draft was given its notes and published as an unsigned pre-release (https://github.com/OlehDemishev/AIHubBar/releases/tag/desktop-v0.1.17), on Oleh's word («Да, выпускай»). «Latest» stays the Mac's v0.16.0.
+Checked: the workflow green; the update manifest (`desktop-updates/latest.json`) says 0.1.17 with a signature; this laptop's installed 0.1.16 was offered it in Settings → «Проверить сейчас», installed it and restarted as 0.1.17 with the new «Что нового» card.
+Left: not signed (SignPath). The notes say what was not run on a real second computer. The card is still open on the laptop for Oleh to read.
+
 ## 2026-12-02 — SPEC-accounts.md: an account on every device (branch `docs/spec-accounts`)
 
 Done: Oleh, after pairing by QR code felt like too many steps: «давай реализовывать аккаунт… и Google, и Apple, и аккаунты просто зарегистрировать», with QR pairing kept for people who do not sign in. The spec: the account is a directory of the person's devices and a way to knock on one from any network; it never holds keys or content; linking through it is today's pairing with the QR code replaced by a knock (the computer leaves an ordinary one-use code sealed to the knocker's key), the six digits and «Привязать» on the computer stay; sign-in by Apple, Google or an e-mail code without a password; what the server keeps, deleting the account, five stages, what is needed from Oleh, three decisions.
