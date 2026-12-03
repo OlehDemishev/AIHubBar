@@ -84,7 +84,8 @@ pub fn claude_dir() -> PathBuf {
 /// written there never makes Windows connect to that host.
 pub fn inside(folder: &Path, relative: &str) -> Option<PathBuf> {
     let relative = relative.trim();
-    if relative.is_empty() || relative.contains(':') || relative.starts_with(['/', '\\']) {
+    // `\` too on every system: a plan written on Windows is read on Linux, where it is no separator.
+    if relative.is_empty() || relative.contains(':') || relative.starts_with(['/', '\\']) || relative.split(['/', '\\']).any(|part| part == "..") {
         return None;
     }
     let path = Path::new(relative);
