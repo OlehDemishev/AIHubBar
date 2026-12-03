@@ -79,6 +79,50 @@ pub fn claude_dir() -> PathBuf {
     claude_dir_from(std::env::var("CLAUDE_CONFIG_DIR").ok().as_deref(), &home)
 }
 
+/// A file named by text in a project (a plan's «Файл», a card's main file), only as a plain relative path inside
+/// `folder`: no drive, no `\\host\share`, no `..`, no `:`. Checked before the disk is touched, so a network path
+/// written there never makes Windows connect to that host.
+pub fn inside(folder: &Path, relative: &str) -> Option<PathBuf> {
+    let relative = relative.trim();
+    if relative.is_empty() || relative.contains(':') || relative.starts_with(['/', '\\']) {
+        return None;
+    }
+    let path = Path::new(relative);
+    if !path.components().all(|c| matches!(c, std::path::Component::Normal(_) | std::path::Component::CurDir)) {
+        return None;
+    }
+    Some(folder.join(path))
+}
+
+/// A file that the system would run, not show, when it is opened: a program, a script, a shortcut. Files of a project
+/// or a session are written by agents, so «Открыть» shows such a file in its folder instead (the Mac shows an `X.app` in
+/// Finder). Windows drops trailing dots and spaces from a name (`x.bat.` runs `x.bat`), so they don't hide the kind.
+pub fn runs_when_opened(path: &Path) -> bool {
+    const RUN: [&str; 35] = [
+        "exe", "com", "bat", "cmd", "pif", "scr", "cpl", "msi", "msp", "mst", "msc", "lnk", "url", "appref-ms", "hta", "js",
+        "jse", "vbs", "vbe", "wsf", "wsh", "ws", "ps1", "psm1", "reg", "inf", "jar", "settingcontent-ms", "library-ms",
+        "search-ms", "application", "gadget", "desktop", "sh", "appimage",
+    ];
+    let Some(name) = path.file_name().map(|n| n.to_string_lossy().trim_end_matches(['.', ' ']).to_lowercase()) else { return false };
+    let extension = name.rsplit_once('.').map(|(_, e)| e.to_owned()).unwrap_or_default();
+    if RUN.contains(&extension.as_str()) {
+        return true;
+    }
+    let listed = std::env::var("PATHEXT").unwrap_or_default();
+    if !extension.is_empty() && listed.split(';').any(|e| e.trim_start_matches('.').eq_ignore_ascii_case(&extension)) {
+        return true;
+    }
+    // Linux: a file with the executable bit runs under some file managers' «open».
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0) {
+            return true;
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -103,5 +147,25 @@ mod tests {
         assert_eq!(claude_dir_from(None, home), home.join(".claude"));
         assert_eq!(claude_dir_from(Some("  "), home), home.join(".claude"));
         assert_eq!(claude_dir_from(Some("/elsewhere"), home), PathBuf::from("/elsewhere"));
+    }
+
+    #[test]
+    fn files_that_run_are_not_opened() {
+        for name in ["setup.EXE", "notes.bat", "x.bat.", "x.cmd .", "README.md.lnk", "site.url", "a.ps1", "run.vbs", "x.desktop"] {
+            assert!(super::runs_when_opened(Path::new(name)), "{name}");
+        }
+        for name in ["README.md", "plan.docx", "photo.jpg", "Makefile", "x.txt", ".gitignore"] {
+            assert!(!super::runs_when_opened(Path::new(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn only_plain_paths_inside() {
+        let folder = Path::new("proj");
+        assert_eq!(super::inside(folder, "docs/plan.md"), Some(folder.join("docs/plan.md")));
+        assert!(super::inside(folder, "./a.md").is_some());
+        for bad in ["", r"..\x.bat", "a/../../b", r"C:\Windows\System32\cmd.exe", r"\\host\share\x","//host/share/x", "/etc/passwd", "x.txt:stream"] {
+            assert_eq!(super::inside(folder, bad), None, "{bad}");
+        }
     }
 }

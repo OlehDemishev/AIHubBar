@@ -30,9 +30,19 @@ pub fn cmd_quote(text: &str) -> String {
     format!("\"{text}\"")
 }
 
-/// `'…'` for PowerShell: `'` doubled.
+/// `'…'` for PowerShell: every quote doubled. PowerShell takes the typographic `‘ ’ ‚ ‛` for `'` too, so a folder or a
+/// translation with `’` (an apostrophe in Ukrainian, French, Italian) would end the string and run the rest as code.
 pub fn ps_quote(text: &str) -> String {
-    format!("'{}'", text.replace('\'', "''"))
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('\'');
+    for c in text.chars() {
+        if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') {
+            out.push(c);
+        }
+        out.push(c);
+    }
+    out.push('\'');
+    out
 }
 
 fn args(agent: &str, projects_dir: &Path, quote: fn(&str) -> String) -> String {
@@ -142,6 +152,8 @@ mod tests {
         assert_eq!(cmd_quote(r"C:\a b\"), r#""C:\a b""#, "a trailing backslash would escape the quote");
         assert_eq!(cmd_quote(r"C:\"), r#""C:\""#, "a drive root keeps its backslash");
         assert_eq!(ps_quote("C:\\O'Neil"), "'C:\\O''Neil'");
+        assert_eq!(ps_quote("/home/x’; calc; ‘"), "'/home/x’’; calc; ‘‘'", "PowerShell ends a string on a typographic quote too");
+        assert_eq!(ps_quote("‚‛"), "'‚‚‛‛'");
     }
 
     #[test]

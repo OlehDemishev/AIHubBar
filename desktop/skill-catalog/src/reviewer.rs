@@ -108,7 +108,7 @@ pub fn via_api(request: &Request, key: &str, model: &str) -> Result<Answer, Stri
 
 /// Asks the Anthropic API. The key is sent in its header and nowhere else, never logged.
 pub fn ask_api(prompt: &Prompt, key: &str, model: &str) -> Result<Answer, String> {
-    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(TIMEOUT)).build().into();
+    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).timeout_global(Some(TIMEOUT)).build().into();
     let mut response = agent
         .post(API)
         .header("Content-Type", "application/json")
