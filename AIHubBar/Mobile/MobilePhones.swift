@@ -55,6 +55,9 @@ final class MobilePhones {
     @ObservationIgnored private var forKnock = false
     /// Opens the «Привязать?» window when a knock's request arrives; set by the app.
     @ObservationIgnored var onKnockRequest: (() -> Void)?
+    /// A computer in this network asked for the code (`LANKnock`): its name while that code is on screen in the
+    /// window that opened by itself.
+    private(set) var knockedOverLAN: String?
     /// The app's data for the phones; set by the app once its stores exist.
     @ObservationIgnored var appState: MobileAppState?
     /// A phone or another computer is connected right now (read every second while the hub listens).
@@ -97,6 +100,7 @@ final class MobilePhones {
 
     func pairPhone() {
         forKnock = false
+        knockedOverLAN = nil
         step = .starting
         Task {
             do {
@@ -144,6 +148,7 @@ final class MobilePhones {
     func cancel() {
         expiry?.cancel()
         forKnock = false
+        knockedOverLAN = nil
         step = .idle
         guard let hub else { return }
         Task {
@@ -235,6 +240,18 @@ final class MobilePhones {
             AppLog.error("Mobile: no code for a knock: \(Self.describe(error))")
             return nil
         }
+    }
+
+    // MARK: A knock in this network
+
+    /// A computer found this Mac over Bonjour and asked for its code: the window «Привязать устройство» opens with a
+    /// fresh code to copy there. Nothing when a code is already on screen or being compared: the person is busy here.
+    private func answerLANKnock(from name: String) async {
+        guard await codeForKnock() != nil else {
+            return AppLog.info("Mobile: \(name) in this network asked for a code — one is already open")
+        }
+        knockedOverLAN = name
+        onKnockRequest?()
     }
 
     // MARK: The hub and the server
@@ -338,6 +355,8 @@ final class MobilePhones {
             if let computer = record.phone.computer { onLinkedBack?(computer, record.phone.name, record.consent?.why == "ssh") }
         case let .linkOffered(code, _, computer):
             onLinkOffer?(code, computer)
+        case let .lanKnock(name, _):
+            Task { await self.answerLANKnock(from: name) }
         case .failed(let reason):
             step = .failed(Self.describe(reason))
         case .unpaired, .lost:
