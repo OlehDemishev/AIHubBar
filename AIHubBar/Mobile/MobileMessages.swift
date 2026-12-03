@@ -10,6 +10,7 @@ extension Mobile {
         case hello, sync, state, patch, reply
         case approvalAnswer = "approval.answer"
         case taskStart = "task.start"
+        case sessionContinue = "session.continue"
         case runStop = "run.stop"
         case runStopAll = "run.stop_all"
         case runFetchBranch = "run.fetch_branch"
@@ -20,11 +21,13 @@ extension Mobile {
         case unpair
         /// Hub → phone, only sealed inside a push (README «Push»), never on a socket.
         case push
+        /// A computer's own code, offered right after a pairing that asked for the reverse one («Both ways in one step»).
+        case linkOffer = "link.offer"
 
         /// What changes something on a computer: refused when its `at` is far from now (README «Commands»).
         var isCommand: Bool {
             switch self {
-            case .approvalAnswer, .taskStart, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair: true
+            case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer: true
             default: false
             }
         }
@@ -106,6 +109,15 @@ extension Mobile {
         let worktree: String?
     }
 
+    /// `session.continue`: one of the hub's sessions goes on with a new instruction, in the background.
+    struct SessionContinue: Sendable, Equatable {
+        let session: String
+        let text: String
+        let whenLimit: String?
+        /// `ask` (the default) or `fork`: an open session is never typed into, a copy of it goes on.
+        let ifOpen: String?
+    }
+
     struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
@@ -118,6 +130,7 @@ extension Mobile {
         case sync(rev: Int64?)
         case approvalAnswer(id: String, allow: Bool)
         case taskStart(TaskStart)
+        case sessionContinue(SessionContinue)
         case runStop(id: String)
         case runStopAll
         case runFetchBranch(id: String)
@@ -125,6 +138,7 @@ extension Mobile {
         case economicsGet(size: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
+        case linkOffer(code: String)
         /// Only the hub sends these; a phone that sends one is ignored.
         case notForHub(MessageType)
     }
@@ -171,6 +185,14 @@ extension Mobile {
                 text: try b.required("text") { (1...4000).contains($0.unicodeScalars.count) },
                 whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
                 worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .sessionContinue:
+            return .sessionContinue(SessionContinue(
+                session: try b.required("session", isID),
+                text: try b.required("text") { (1...4000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
+                ifOpen: try b.optional("if_open") { ["ask", "fork"].contains($0) }))
+        case .linkOffer:
+            return .linkOffer(code: try b.required("code") { $0.unicodeScalars.count <= 2048 && $0.hasPrefix("aihubbar://pair?") })
         case .runStop:
             return .runStop(id: try b.required("id", isID))
         case .runStopAll:

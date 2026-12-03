@@ -19,6 +19,8 @@ extension Mobile {
         var branch: String?
         var cost: Double?
         var codex: Bool
+        /// The session it goes on with (`session.continue`): shown under that session.
+        var session: String?
 
         init?(_ item: [String: JSON]) {
             guard let id = item["id"]?.string, let project = item["project"]?.string,
@@ -36,6 +38,7 @@ extension Mobile {
             branch = item["branch"]?.string
             if case .number(let value)? = item["cost_usd"] { cost = value } else { cost = nil }
             codex = item["agent"]?.string == "codex"
+            session = item["session"]?.string
         }
 
         var latest: Date { finished ?? started }
@@ -175,7 +178,8 @@ extension Mobile {
         case question(kind: String, text: String)
         case failed(String)
 
-        init(_ reply: Mobile.Message?) {
+        /// `session`: the answer to `session.continue`, whose «not found» is the session, not a project.
+        init(_ reply: Mobile.Message?, session: Bool = false) {
             guard let reply else {
                 self = .failed(String(localized: "Тот компьютер не ответил."))
                 return
@@ -191,6 +195,8 @@ extension Mobile {
             let error = reply.b["error"]?.object
             let text = error?["text"]?.string
             let words: String = switch error?["code"]?.string {
+            case "not_found" where session: String(localized: "Этой сессии или её папки там уже нет.")
+            case "not_allowed" where session: text ?? String(localized: "Эту сессию оттуда продолжить нельзя.")
             case "not_found": String(localized: "Такого проекта или агента там нет.")
             case "not_allowed": String(localized: "Тот компьютер не разрешает фоновые задачи этому агенту.")
             case "busy": String(localized: "Тот компьютер сейчас занят: попробуйте чуть позже.")
