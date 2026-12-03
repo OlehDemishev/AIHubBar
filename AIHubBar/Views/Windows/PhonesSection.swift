@@ -86,6 +86,16 @@ struct PhonePairingSheet: View {
         .frame(width: embedded ? nil : 440)
         .onAppear { if !passive { phones.pairPhone() } }
         .onDisappear { phones.cancel() }
+        .background { if passive { WindowReader(onWindow: Self.keepOnTop) } }
+    }
+
+    /// The window that opened by itself must be seen: the person is at another device or in another app, and
+    /// macOS does not let a background app come forward. Over every app, on whichever Space is current.
+    @MainActor private static func keepOnTop(_ window: NSWindow?) {
+        guard let window, window.level != .floating else { return }
+        window.level = .floating
+        window.collectionBehavior.formUnion([.moveToActiveSpace, .fullScreenAuxiliary])
+        window.orderFrontRegardless()
     }
 
     @ViewBuilder private var content: some View {

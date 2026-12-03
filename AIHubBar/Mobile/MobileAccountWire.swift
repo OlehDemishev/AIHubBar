@@ -41,6 +41,14 @@ extension Mobile {
         let platform: String
         /// The knocker's fresh X25519 public key: the code is sealed to it.
         let key: [UInt8]
+        /// When the relay took the knock, in milliseconds: the newest is the one the person is waiting on.
+        var at: Int64 = 0
+    }
+
+    /// The knock to answer now: the newest not answered yet. The hub has one open code, so an older knock left
+    /// behind (the person gave up on it, or pressed twice) must not take the code from the one they wait on.
+    static func nextKnock(_ waiting: [Knock], answered: Set<String>) -> Knock? {
+        waiting.filter { !answered.contains($0.id) }.max { $0.at < $1.at }
     }
 
     /// The nonce asked of Apple or Google: the identity token then names the device it was made for, so a token taken
@@ -105,7 +113,8 @@ extension Mobile {
                   !Libsodium.isZero(key) else { return nil }
             let name = fields["name"]?.string ?? ""
             return Knock(id: id, from: from, name: name.utf8.count <= 128 ? name : "",
-                         platform: fields["platform"]?.string ?? "", key: key)
+                         platform: fields["platform"]?.string ?? "", key: key,
+                         at: Int64(fields["at"]?.safeInteger ?? 0))
         }
     }
 
