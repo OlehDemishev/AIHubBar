@@ -27,7 +27,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- accounts on the Mac (PR #873): merged 2026-12-03 and installed on this Mac (main, build 2126): press «Войти с Apple» in Settings → «Аккаунт» — the first real sign-in; Google's consent screen is in testing: your address has to be added as a test user; nobody has signed in with a real token yet — that is your click in a build; the unused profile «AI Hub Bar Developer ID» is in Apple Developer and in your Downloads
+- accounts on the Mac (PR #873): merged 2026-12-03 and installed on this Mac (main, build 2126): press «Войти с Apple» in Settings → «Аккаунт» — the first real sign-in; Google's consent screen is in testing and your address is its test user since 2026-12-03, so «Войти через Google» can be pressed too; nobody has signed in with a real token yet — that is your click in a build; the unused profile «AI Hub Bar Developer ID» is in Apple Developer and in your Downloads
 - «Добавить устройство» (#868) is in 0.17.0-beta.2: update your copy, open «Компьютеры» → «Добавить устройство» (⌘N) and pair the iPad from the QR code; the sheet was not opened on screen by the agent
 - 0.17.0-beta.1 is out: update your copy (Настройки → Основные → «Бета-версии» on, «Проверить обновления»), look that profiles, sessions, limits, Telegram and the keys are in place after it, allow again what macOS asks («Раскладка», notifications), open «Журнал» (⌘6); then your word for 0.17.0; GitHub Actions starts no runs since 2026-12-02 16:06 UTC — look at Settings → Billing (minutes or the spending limit)
 - «Журнал» (#860, #863): passed live on a copy 2026-12-02 (session, permission, background task); left for you — the window itself on screen, ⌘6, after 0.17 is installed
@@ -46,6 +46,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-03 — Oleh is a test user of Google's consent screen (branch `chore/status-google-test-user`)
+
+Done: on Oleh's word («Да, добавляй») his address was added to the test users of the Google Auth Platform project `ai-hub-bar` (Audience; the consent screen stays in testing).
+Checked: the Audience page lists it — «1 user (1 test, 0 other) / 100 user cap».
+Left: the first real sign-in with Google and with Apple — Oleh's click in Settings → «Аккаунт».
 
 ## 2026-12-03 — Accounts on the Mac merged and installed here (branch `chore/status-account-merged`)
 
