@@ -179,9 +179,17 @@ final class MobileAccount {
         guard let saved, let read = await call({ auth -> (Int, [Mobile.Knock]) in
             let list = await self.http.knocks(auth, account: saved.account)
             return (list.status, list.knocks)
-        }) else { return }
-        guard let knock = read.value.first(where: { !answered.contains($0.id) }) else { return }
-        guard let url = await phones.codeForKnock(), let sealed = Mobile.sealKnockAnswer(url: url, key: knock.key) else { return }
+        }) else { return AppLog.info("Account: the knocks could not be read") }
+        guard let knock = read.value.first(where: { !answered.contains($0.id) }) else {
+            return AppLog.info("Account: no knock to answer (\(read.status), \(read.value.count) read)")
+        }
+        guard let url = await phones.codeForKnock() else {
+            return AppLog.info("Account: a knock from \(knock.platform) waits — no code can be made now")
+        }
+        guard let sealed = Mobile.sealKnockAnswer(url: url, key: knock.key) else {
+            phones.cancel()
+            return AppLog.error("Account: a knock's code could not be sealed")
+        }
         answered.insert(knock.id)
         let status = await call { await (self.http.answerKnock($0, account: saved.account, id: knock.id, sealed: sealed), ()) }?.status
         AppLog.info("Account: a knock from \(knock.platform) answered (\(status ?? 0))")
@@ -201,6 +209,18 @@ final class MobileAccount {
                 if let auth = await self.phones.relayAuthForLinks(), let task = self.http.accountSocket(auth, account: saved.account) {
                     task.resume()
                     let start = Date.now
+                    // An idle socket dies quietly (a router, sleep): without a ping this Mac would wait on it for ever
+                    // and never hear a knock.
+                    let pings = Task {
+                        while !Task.isCancelled {
+                            try? await Task.sleep(for: .seconds(Self.pingEvery))
+                            guard !Task.isCancelled else { return }
+                            if await Self.answersPing(task) { continue }
+                            AppLog.info("Account: the socket does not answer, opening it again")
+                            return task.cancel(with: .goingAway, reason: nil)
+                        }
+                    }
+                    if await Self.answersPing(task) { AppLog.info("Account: listening for knocks") }
                     while !Task.isCancelled, let message = try? await task.receive() {
                         guard case .string(let text) = message else { continue }
                         switch Mobile.accountNotice(Array(text.utf8)) {
@@ -209,7 +229,9 @@ final class MobileAccount {
                         default: break
                         }
                     }
+                    pings.cancel()
                     lasted = Date.now.timeIntervalSince(start)
+                    AppLog.info("Account: the socket closed (\(task.closeCode.rawValue)) after \(Int(lasted)) s")
                     // 4000: this Mac was removed or the account deleted; any other end may be the same.
                     let removed = task.closeCode.rawValue == 4000
                     task.cancel(with: .normalClosure, reason: nil)
@@ -218,6 +240,18 @@ final class MobileAccount {
                 guard !Task.isCancelled else { return }
                 pause = lasted >= 10 ? 2 : min(pause * 2, 300)
                 try? await Task.sleep(for: .seconds(pause))
+            }
+        }
+    }
+
+    private static let pingEvery: Double = 25
+
+    /// Whether the relay answers a ping on this socket within 10 seconds. Not of the main actor: the system calls the
+    /// answer on its own queue.
+    nonisolated static func answersPing(_ task: URLSessionWebSocketTask, within seconds: Double = 10) async -> Bool {
+        await Mobile.first(within: .seconds(seconds), otherwise: false) {
+            await withCheckedContinuation { continuation in
+                task.sendPing { error in continuation.resume(returning: error == nil) }
             }
         }
     }

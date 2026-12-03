@@ -47,6 +47,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-03 — The Mac did not hear the phone's knock (branch `fix/knock-socket`)
+
+Done: Oleh signed in on the iPad (the phone app's branch `feat/phone-account`), saw the Mac mini in «Ваши компьютеры» and pressed «Привязать»: the iPad waited, the Mac showed nothing and its log had no line about a knock — 22 minutes after the Mac's sign-in. The account's socket had no ping, so a connection dropped quietly while idle left the Mac waiting on it for ever; and `answerKnocks` returned without a word at every step. Now the socket is pinged every 25 s (an answer within 10 s, else it is opened again — the relay then repeats a waiting knock), and the log says when it listens, when the socket closes and with which code, and why a knock was not answered.
+Checked: `scripts/check.sh`; the new test `aDeadSocketDoesNotAnswerThePing`.
+Left: the cause is the likeliest one, not a proven one — the first knock after this build shows it in the log; then the pairing itself with the digits.
+
 ## 2026-12-03 — The app stopped on the first real sign-in (branch `fix/signin-crash`)
 
 Done: Oleh signed in in the installed build (2126) and the app quit. The crash report (10:37): `EXC_BREAKPOINT` in the completion closure of `WebSignIn.callback(from:scheme:)`, called by `ASWebAuthenticationSession` on the queue of its XPC connection — the closure was written inside a `@MainActor` method, so Swift 6 checked for the main actor and stopped the app. The answer is now built by `WebSignIn.completion(_:)`, `nonisolated` and `@Sendable`. The report also shows what was not known before: the sign-in window does catch the link back to `aihubbar://`.
