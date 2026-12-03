@@ -156,6 +156,42 @@ struct MobileLinkTests {
         #expect(items.requests.first?.machineID == Mobile.linkMachineID(hubComputer))
     }
 
+    /// «Сессии 0» on the Air (2026-12-03): a session as the hub writes it reaches the link's card as one open session,
+    /// and so does the same computer's row while it answers over SSH instead.
+    @Test func hubSessionCountsOnTheLinksCard() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let hubItem = SessionStore.Item(session: session, state: .waiting, context: 0.3)
+        let wire = try Mobile.parseJSON(Mobile.session(hubItem, computer: hubComputer).bytes)
+        var state = MobileLinkClient.HubState(rev: 1)
+        state.collections["sessions"] = ["s1": wire]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let entries = Mobile.linkedItems(state, hub: hubInfo).entries
+        let items = SessionStore.merged(local: [], remote: entries, now: Date(timeIntervalSince1970: TimeInterval(now + 60)))
+        let link = MobileLinks.Link(id: "p", name: "Mac mini", computer: hubComputer, paired: .now, online: true,
+                                    route: .relay, lastSeen: .now, viaSSH: false, known: true)
+        #expect(link.openSessions(in: items, sshMachine: nil).map(\.id) == ["s1"])
+
+        var overSSH = session
+        overSSH.machine = SessionMachine(id: "ssh-mini", name: "Mac mini", host: "mini.local")
+        let sshItems = [SessionStore.Item(session: overSSH, state: .running)]
+        #expect(link.openSessions(in: sshItems, sshMachine: "ssh-mini").isEmpty)
+        var both = link
+        both.viaSSH = true
+        #expect(both.openSessions(in: sshItems, sshMachine: "ssh-mini").map(\.id) == ["s1"])
+    }
+
+    /// The system may call a ping's answer twice; the second call stopped the app (2026-12-03).
+    @Test func onlyTheFirstAnswerCounts() async {
+        let answer = await Mobile.onlyFirst { (give: @escaping @Sendable (Int) -> Void) in
+            give(1)
+            give(2)
+        }
+        #expect(answer == 1)
+    }
+
     // MARK: Against the hub
 
     final class Box<Value: Sendable>: @unchecked Sendable {

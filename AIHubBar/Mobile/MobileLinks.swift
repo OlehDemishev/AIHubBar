@@ -84,6 +84,15 @@ final class MobileLinks {
         var lastSeen: Date?
         /// Also added over SSH and answering there: its rows come from SSH, not twice.
         var viaSSH: Bool
+        /// A state came from it since this app started: until then its counts are unknown, not zero.
+        var known = false
+
+        /// Its sessions that aren't over, as the panel has them: from the link, or from SSH while it answers there.
+        func openSessions(in items: [SessionStore.Item], sshMachine: String?) -> [SessionStore.Item] {
+            var ids: Set<String> = [Mobile.linkMachineID(computer)]
+            if viaSSH, let sshMachine { ids.insert(sshMachine) }
+            return items.filter { $0.state != .ended && $0.session.machine.map { ids.contains($0.id) } == true }
+        }
     }
 
     private(set) var links: [Link] = []
@@ -221,7 +230,7 @@ final class MobileLinks {
             return Link(id: record.pairing, name: record.hub.name, computer: record.hub.computer,
                         paired: Date(timeIntervalSince1970: TimeInterval(record.paired)), online: state?.online ?? false,
                         route: state?.route, lastSeen: state?.lastSeen,
-                        viaSSH: ssh.contains(record.hub.computer.lowercased()))
+                        viaSSH: ssh.contains(record.hub.computer.lowercased()), known: state?.rev != nil)
         }
         var entries: [RemoteSnapshot.Entry] = [], requests: [ApprovalRequest] = []
         for record in kept where !ssh.contains(record.hub.computer.lowercased()) {

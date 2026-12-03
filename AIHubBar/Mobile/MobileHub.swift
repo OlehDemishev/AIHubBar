@@ -562,6 +562,24 @@ extension Mobile {
         }
     }
 
+    /// Whether the other side answers a ping on this socket within `within`. The system may call a ping's answer more
+    /// than once (once more when the socket is cancelled after a ping that went unanswered): only the first counts.
+    /// That second call stopped the app on 2026-12-03 and left the Mac mini unseen for hours.
+    nonisolated static func answersPing(_ task: URLSessionWebSocketTask, within: Duration) async -> Bool {
+        await first(within: within, otherwise: false) {
+            await onlyFirst { answer in task.sendPing { error in answer(error == nil) } }
+        }
+    }
+
+    /// The first value a callback gives; later calls of it are dropped.
+    nonisolated static func onlyFirst<T: Sendable>(_ start: (@escaping @Sendable (T) -> Void) -> Void) async -> T {
+        let once = Once<T>()
+        return await withCheckedContinuation { continuation in
+            once.set(continuation)
+            start { once.resume($0) }
+        }
+    }
+
     /// Resumes a continuation once, whichever side comes first; later answers are dropped.
     private final class Once<T: Sendable>: @unchecked Sendable {
         private let lock = NSLock()

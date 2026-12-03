@@ -258,8 +258,10 @@ struct MainComputersView: View {
     }
 
     private func linkDetail(_ link: MobileLinks.Link) -> some View {
-        let machine = Mobile.linkMachineID(link.computer)
-        let shown = sessions.items.filter { $0.session.machine?.id == machine && $0.state != .ended }
+        let ssh = remote.computerIDs.first { Mobile.sameComputer($0.value, link.computer) }?.key
+        let shown = link.openSessions(in: sessions.items, sshMachine: ssh)
+        // Before its first state (just started, or that computer off since) the counts are unknown, not zero.
+        let count = { (n: Int) in link.known || link.viaSSH ? "\(n)" : "—" }
         return VStack(alignment: .leading, spacing: 18) {
             DetailHeader(state: LinkText.state(link), stateColor: link.online || link.viaSSH ? Design.State.done.tint.color
                          : Design.State.ended.tint.color, live: link.online, title: link.name, colorIndex: nil)
@@ -269,8 +271,8 @@ struct MainComputersView: View {
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                DetailTile(title: "Сессии") { bigNumber("\(shown.count)") }
-                DetailTile(title: "Ждут ответа") { bigNumber("\(shown.filter { $0.state == .waiting }.count)") }
+                DetailTile(title: "Сессии") { bigNumber(count(shown.count)) }
+                DetailTile(title: "Ждут ответа") { bigNumber(count(shown.filter { $0.state == .waiting }.count)) }
                 DetailTile(title: "Связан") { bigNumber(link.paired.formatted(date: .abbreviated, time: .omitted)) }
             }
         }
