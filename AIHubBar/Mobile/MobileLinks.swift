@@ -60,6 +60,38 @@ extension Mobile {
     }
 }
 
+extension Mobile {
+    /// A page of `session.log`'s answer (README «Reading and working in a session»).
+    struct SessionLogPage: Sendable, Equatable {
+        var lines: [SessionTranscript.Line]
+        var more: Bool
+        var rev: Int64?
+    }
+
+    /// What a hub said to `session.log`: a page, or the code of its refusal (`not_allowed`, `not_found`, `unknown` from a
+    /// hub too old to know the message).
+    enum SessionLogAnswer: Sendable, Equatable {
+        case page(SessionLogPage)
+        case refused(String)
+    }
+
+    static func sessionLogAnswer(_ message: Message) -> SessionLogAnswer? {
+        if message.t == .reply {
+            return .refused(message.b["error"]?.object?["code"]?.string ?? "failed")
+        }
+        guard message.t == .sessionLog, let items = message.b["lines"]?.array else { return nil }
+        let lines = items.compactMap { item -> SessionTranscript.Line? in
+            guard let line = item.object, let n = line["n"]?.safeInteger, n >= 0,
+                  let kind = line["kind"]?.string.flatMap(SessionTranscript.Kind.init(rawValue:)),
+                  let text = line["text"]?.string else { return nil }
+            return SessionTranscript.Line(
+                n: Int(n), kind: kind, at: line["at"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false)
+        }
+        return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
+    }
+}
+
 /// The computers this one sees through the relay (SPEC-computers-relay stage 1): linking with a code, each link's
 /// state in the panel beside the other computers' sessions, answers to their requests, unlinking.
 @MainActor
@@ -460,6 +492,27 @@ final class MobileLinks {
             let reply = await client.request(.runStop, body: .object([("id", .string(id))]), to: pairing)
             AppLog.info("Links: stop of a task on \(records[pairing]?.hub.name ?? "?"): \(reply?.b["ok"]?.bool == true ? "taken" : "not taken")")
         }
+    }
+
+    /// The link a linked computer's session row came through (its `SessionMachine.id` is `link:<computer>`).
+    func pairing(forMachine machineID: String) -> String? {
+        records.values.first { Mobile.linkMachineID($0.hub.computer) == machineID }?.pairing
+    }
+
+    /// A session's `log_rev` as that computer's last state gave it.
+    func logRev(session: String, on pairing: String) -> Int64? {
+        states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
+    }
+
+    /// A page of a session's conversation there: the newest, older than line `before`, or newer than line `after`; nil
+    /// when that computer doesn't answer.
+    func sessionLog(_ session: String, on pairing: String, before: Int? = nil, after: Int? = nil) async -> Mobile.SessionLogAnswer? {
+        guard let client else { return nil }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session))]
+        if let before { body.append(("before", .integer(Int64(before)))) }
+        if let after { body.append(("after", .integer(Int64(after)))) }
+        guard let reply = await client.request(.sessionLog, body: .object(body), to: pairing) else { return nil }
+        return Mobile.sessionLogAnswer(reply)
     }
 
     /// A task's log from `after` on: its lines and whether more follow; nil when that computer doesn't answer.
