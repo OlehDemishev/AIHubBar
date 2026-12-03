@@ -5,6 +5,7 @@
 **Updated:** 2026-12-03
 
 **Now:**
+- the menu bar panel closes when Settings or another window opens from it: `fix/panel-closes-for-settings`, not in a build yet
 - crashes: #887, #888 (a ping answered twice, Mac mini and Air) fixed in #889; #876 (sign-in) in 0.17.0-beta.3; the main window cut off at both edges at a large «Масштаб интерфейса» fixed in #894 — all in 0.17.0-beta.6
 - accounts (docs/specs/SPEC-accounts.md, PR #872): the relay's side is deployed (AIHubBar-mobile #23, #25); the Mac's side — Settings → «Аккаунт», sign in with Apple and Google through their pages in the system sign-in window, the account's devices, «Привязать?» on a knock — merged (#873, 2026-12-03 on Oleh's word, not in a release; the first real sign-in stopped the app — fixed in `fix/signin-crash`; main is installed on this Mac as 0.16.0 build 2132); Apple's native sheet is not given to Developer ID apps (DECISIONS.md), so Apple goes through the Services ID `com.demishev.aihubbar.signin` and the relay's return address (AIHubBar-mobile PR #27, deployed 2026-12-02); the phone app's sign-in is written and passed live on the iPad (AIHubBar-mobile PR #29, open); main is installed on this Mac as build 2139
 - «Добавить устройство» — one way in for a phone, a tablet and another computer, the QR code on screen at once (#868, merged 2026-12-02 on Oleh's word, in 0.17.0-beta.2); the phone app's side in AIHubBar-mobile `feat/design-d`
@@ -50,6 +51,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-03 — the panel closes when a window opens from it (branch `fix/panel-closes-for-settings`)
+
+Done: «Настройки…» in the menu bar panel (and the main window, help, «Экономика AI», a run's window…) opened the window and left the panel over it, so it took one more click (Oleh: «само окно бара приложения должно пропадать»). Now a titled window of the app becoming key while the panel is shown closes the panel the way Esc does — a click on the app's menu bar item (`PanelOpener.closeForOtherWindows`), at most once a second; sheets and child windows of the panel leave it open.
+Checked: `scripts/check.sh` passed; new test `whichWindowsCloseThePanel` (a titled window yes; the panel's kind of window and a child window no).
+Left: not seen live — the click needs the Accessibility permission, which a fresh Debug build does not have; without it the panel stays, as Esc does. To look at after the next build on Oleh's copy.
 
 ## 2026-12-03 — 0.17.0-beta.6 published (branch `chore/status-0-17-beta6`)
 
