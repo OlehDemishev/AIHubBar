@@ -140,8 +140,8 @@ struct MobileBothWaysTests {
         await second.decide(true, reverse: false)
         #expect(accept(unticked.messages(line.sent))?["reverse"]?.bool == false)
         let code = try offeredURL(device: controllerDevice, now: other.clock.now)
-        await second.received(try unticked.frame(.linkOffer, .object([("code", .string(code))]), id: "offer-1", at: other.clock.now), from: line)
-        #expect(replyError(unticked.messages(line.sent), to: "offer-1") == "not_allowed")
+        await second.received(try unticked.frame(.linkOffer, .object([("code", .string(code))]), id: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", at: other.clock.now), from: line)
+        #expect(replyError(unticked.messages(line.sent), to: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1") == "not_allowed")
     }
 
     @Test func requestWithoutReverseIsAnsweredWithout() async throws {
@@ -181,20 +181,20 @@ struct MobileBothWaysTests {
 
         // Another hub's code is refused; the offer stays open for the right one.
         let foreign = try offeredURL(device: "9999888877776666", now: now)
-        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(foreign))]), id: "o1", at: now), from: socket)
-        #expect(replyError(controller.messages(socket.sent), to: "o1") == "invalid")
+        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(foreign))]), id: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", at: now), from: socket)
+        #expect(replyError(controller.messages(socket.sent), to: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1") == "invalid")
 
         let own = try offeredURL(device: controllerDevice, now: now)
-        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "o2", at: now), from: socket)
-        #expect(replyError(controller.messages(socket.sent), to: "o2") == nil)
+        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", at: now), from: socket)
+        #expect(replyError(controller.messages(socket.sent), to: "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2") == nil)
         let offered = fixture.events.all.compactMap { event -> (String, String)? in
             if case let .linkOffered(code, _, computer) = event { (code, computer) } else { nil }
         }
         #expect(offered.count == 1 && offered.first?.0 == own && offered.first?.1 == controllerComputer)
 
         // Once only.
-        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "o3", at: now), from: socket)
-        #expect(replyError(controller.messages(socket.sent), to: "o3") == "not_allowed")
+        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3", at: now), from: socket)
+        #expect(replyError(controller.messages(socket.sent), to: "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3") == "not_allowed")
     }
 
     @Test func linkOfferAfterFiveMinutesIsNotTaken() async throws {
@@ -206,8 +206,8 @@ struct MobileBothWaysTests {
         await hub.decide(true, reverse: true)
         fixture.clock.now += MobileHub.offerWindow + 1
         let own = try offeredURL(device: controllerDevice, now: fixture.clock.now)
-        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "late", at: fixture.clock.now), from: socket)
-        #expect(replyError(controller.messages(socket.sent), to: "late") == "not_allowed")
+        await hub.received(try controller.frame(.linkOffer, .object([("code", .string(own))]), id: "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1", at: fixture.clock.now), from: socket)
+        #expect(replyError(controller.messages(socket.sent), to: "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1") == "not_allowed")
     }
 
     @Test func approvedCodePairsItsComputerWithNoPress() async throws {
