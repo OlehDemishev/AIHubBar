@@ -27,6 +27,7 @@
 - Windows: the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- «Привязать устройство» over every window (#885, branch `fix/knock-window-on-top`): your word to merge; then it goes into the next beta — try a knock while another app is in front
 - accounts: update both Macs to 0.17.0-beta.4 («Проверить обновления»), then on the Mac mini «Добавить устройство» → «Компьютер» → the MacBook Air, compare the digits and press «Привязать» on the Air — two computers linking through the account has not gone through once yet; both Macs and the iPad are signed in and the iPad is paired with both; Windows has no sign-in yet (a session on the laptop); not tried: Google's sign-in, «Убрать», sign-out, deletion; the unused profile «AI Hub Bar Developer ID» is in Apple Developer and in your Downloads
 - «Добавить устройство» (#868) is in 0.17.0-beta.2: update your copy, open «Компьютеры» → «Добавить устройство» (⌘N) and pair the iPad from the QR code; the sheet was not opened on screen by the agent
 - 0.17.0-beta.1 is out: update your copy (Настройки → Основные → «Бета-версии» on, «Проверить обновления»), look that profiles, sessions, limits, Telegram and the keys are in place after it, allow again what macOS asks («Раскладка», notifications), open «Журнал» (⌘6); then your word for 0.17.0; GitHub Actions starts no runs since 2026-12-02 16:06 UTC — look at Settings → Billing (minutes or the spending limit)
@@ -46,6 +47,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-03 — «Привязать устройство» over every window (branch `fix/knock-window-on-top`)
+
+Done: the window that opens by itself on a knock from a device of the account now floats over every app, on the current Space and beside a full-screen app, and comes forward once without waiting for macOS to activate the app (Oleh, after linking the iPhone signed in with Google: «надо сделать так, чтобы окошечко всплывало понад всеми окнами»). Before, a background app's window stayed behind the app in front.
+Checked: `scripts/check.sh` passed. Live on the Debug copy with a game in front: `--app-command pair-request` gave the window at the floating level (CGWindowList layer 3, on screen); the installed build's same window stayed at layer 0. Oleh's own pass the same day on the phone app (AIHubBar-mobile main, built for the iPhone): sign in with Google and linking a computer through the account work.
+Left: not seen with a real knock (the Debug copy has no account) and not looked at by eye over a full-screen app; the window does not take the keyboard when the app is not active — «Привязать» is pressed with the mouse.
 
 ## 2026-12-03 — 0.17.0-beta.4 published (branch `chore/status-0-17-beta4`)
 
