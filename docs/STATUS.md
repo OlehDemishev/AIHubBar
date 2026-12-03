@@ -210,6 +210,12 @@ Done: PR #873 merged on Oleh's word («Да, вливай»); main built and ins
 Checked: the installed copy runs; Settings → «Аккаунт» seen in it signed out (window capture): «Войти с Apple», «Войти через Google», «По почте — скоро».
 Left: nobody has signed in yet — Oleh's click; whether the sign-in window catches the relay's 303 to `aihubbar://`; Google needs his address among the consent screen's test users; the signed-in page and a knock live.
 
+## 2026-12-02 — SPEC-accounts.md: an account on every device (branch `docs/spec-accounts`)
+
+Done: Oleh, after pairing by QR code felt like too many steps: «давай реализовывать аккаунт… и Google, и Apple, и аккаунты просто зарегистрировать», with QR pairing kept for people who do not sign in. The spec: the account is a directory of the person's devices and a way to knock on one from any network; it never holds keys or content; linking through it is today's pairing with the QR code replaced by a knock (the computer leaves an ordinary one-use code sealed to the knocker's key), the six digits and «Привязать» on the computer stay; sign-in by Apple, Google or an e-mail code without a password; what the server keeps, deleting the account, five stages, what is needed from Oleh, three decisions.
+Checked: read against the wire's rules in AIHubBar-mobile (`protocol/README.md` «Pairing», «Relay», «Plans»: the account id the relay already takes for Pro). No code.
+Left: Oleh's three decisions; then stage 1 on the relay in AIHubBar-mobile.
+
 ## 2026-12-02 — Accounts on the Mac: sign in with Apple and Google (branch `feat/account-mac`)
 
 Done: the Mac's side of docs/specs/SPEC-accounts.md. Settings → «Аккаунт»: «Войти с Apple» and «Войти через Google», each the provider's page in the system sign-in window (Google: PKCE, no secret; Apple: the Services ID `com.demishev.aihubbar.signin`, its `form_post` answer handed back by the relay's `/v1/account/apple/return` through `aihubbar://signin/apple`); e-mail is marked «скоро»; signed in: the address, the ways in, the account's devices with «Убрать», «Выйти на этом Mac», «Удалить аккаунт…». `MobileAccount` keeps the account id in defaults, listens on the account's socket and answers a knock with an ordinary one-use pairing code sealed to the knocker; the request that follows opens the window «Привязать устройство» with the six digits by itself — nothing pairs without the press. «Добавить устройство» → «Компьютер» lists the account's other computers: one click asks that computer for its code through the account. 28 texts in 12 languages.
