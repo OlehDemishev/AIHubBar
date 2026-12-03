@@ -95,6 +95,20 @@ struct MobileJournalTests {
         #expect(!mac.lines.joined().contains("rm -rf"))
     }
 
+    /// The phone and the other computer see whether «Не спать» holds this Mac (`hub.keep_awake`); not known is null.
+    @Test func theHubSaysWhetherItIsKeptAwake() throws {
+        let mac = Mac()
+        func keepAwake() throws -> Mobile.JSON? {
+            let hub = try #require(mac.state.collections()["hub"]?.first)
+            return try Mobile.parseJSON(hub.value.bytes).object?["keep_awake"]
+        }
+        #expect(try keepAwake() == .null)
+        mac.state.keepsAwake = { true }
+        #expect(try keepAwake() == .bool(true))
+        mac.state.keepsAwake = { false }
+        #expect(try keepAwake() == .bool(false))
+    }
+
     @Test func stoppedRunsAreWritten() async {
         let mac = Mac()
         defer { mac.cleanUp() }

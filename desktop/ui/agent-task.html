@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 10px; }
+    .agent-task { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .agent-task .body { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; max-height: 6.2em; overflow-y: auto; }
+    .agent-task .buttons { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+    .agent-task .buttons .secondary { margin-inline-end: auto; }
+    .agent-task button.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <!-- Tasks an agent wants started on another computer (`agent_tasks.rs`): the Mac's notification buttons, here. -->
+  <div id="tasks"></div>
+  <script type="module">
+    import { loadTexts, invoke, t } from "./app.js";
+    await loadTexts();
+
+    const element = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? "", textContent: text ?? "" });
+    // Ids already drawn: the rows are kept, only the seconds change, so a press never lands on a row built anew.
+    let drawn = "";
+
+    async function show() {
+      const tasks = await invoke("agent_tasks_view");
+      const ids = tasks.map((task) => task.id).join(",");
+      if (ids !== drawn) {
+        drawn = ids;
+        document.getElementById("tasks").replaceChildren(...tasks.map((task) => {
+          const card = element("section", "card agent-task");
+          card.dataset.id = task.id;
+          card.append(element("h1", "", task.title), element("p", "body", task.body));
+          const buttons = element("div", "buttons");
+          const left = element("span", "secondary left");
+          const answer = (allow) => async () => {
+            for (const button of buttons.querySelectorAll("button")) button.disabled = true;
+            await invoke("decide_agent_task", { id: task.id, allow }).catch(() => {});
+            show();
+          };
+          // «Спрашивать»: «Запустить» is the one way to start it. The cancel window: «Отменить задачу» first.
+          const pair = task.asks
+            ? [[t("Отклонить"), false, ""], [t("Запустить"), true, "go"]]
+            : [[t("Пусть идёт"), true, ""], [t("Отменить задачу"), false, "go"]];
+          buttons.append(left, ...pair.map(([title, allow, className]) => {
+            const button = element("button", className, title);
+            button.onclick = answer(allow);
+            return button;
+          }));
+          card.append(buttons);
+          return card;
+        }));
+      }
+      for (const task of tasks) {
+        const left = document.querySelector(`.agent-task[data-id="${task.id}"] .left`);
+        if (left) left.textContent = t("%lld с", task.secondsLeft);
+      }
+    }
+    await show();
+    setInterval(show, 1000);
+    window.__TAURI__.event.listen("agent-tasks-changed", show);
+  </script>
+</body>

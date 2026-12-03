@@ -206,7 +206,7 @@ struct MainJournalView: View {
             }
             HStack(spacing: 0) {
                 feed(shown, chosen: chosen)
-                    .frame(width: Design.sidePane * min(scale, 1.15))
+                    .sidePaneFrame()
                 Rectangle().fill(Design.Base.separator.color).frame(width: 1)
                 ScrollView {
                     Group {
@@ -226,6 +226,7 @@ struct MainJournalView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: String(localized: "Журнал хранится только на этом Mac: названия задач, кто и что разрешил. Ответов агентов в нём нет."), actions: [
                 BarAction(id: "clear", title: String(localized: "Очистить журнал…"), isDestructive: true) { confirmingClear = true },
             ])
@@ -328,7 +329,7 @@ private struct JournalThread: View {
                 if index > 0 { connector(JournalText.link(step.event.kind)) }
                 HStack(alignment: .top, spacing: 10) {
                     card(step.event)
-                        .frame(width: 330 * scale, alignment: .leading)
+                        .frame(minWidth: 200 * scale, idealWidth: 330 * scale, maxWidth: 330 * scale, alignment: .leading)
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(step.decisions) { decision($0) }
                     }

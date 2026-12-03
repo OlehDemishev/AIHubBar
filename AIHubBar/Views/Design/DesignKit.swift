@@ -77,6 +77,19 @@ struct SectionSearchBar<Trailing: View>: View {
     @Environment(\.panelTextScale) private var scale
 
     var body: some View {
+        // A narrow window (or a large «Масштаб интерфейса») drops the figures before anything is cut off (the lists
+        // show the same counts), then folds the tabs into a menu and the main button's keys (`barCompact`).
+        ViewThatFits(in: .horizontal) {
+            row(figures: true)
+            row(figures: false)
+            row(figures: false, compact: true)
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 58 * scale)
+        .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
+    }
+
+    private func row(figures: Bool, compact: Bool = false) -> some View {
         HStack(spacing: 14) {
             Image(systemName: "magnifyingglass")
                 .scaledFont(size: 15, weight: .medium)
@@ -86,12 +99,20 @@ struct SectionSearchBar<Trailing: View>: View {
                 .textFieldStyle(.plain)
                 .scaledFont(size: 16)
                 .focused(focus)
+                .frame(minWidth: (compact ? 110 : 160) * scale, idealWidth: 220 * scale, maxWidth: .infinity)
             trailing()
+                .environment(\.barFiguresShown, figures)
+                .environment(\.barCompact, compact)
         }
-        .padding(.horizontal, 18)
-        .frame(height: 58 * scale)
-        .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
     }
+}
+
+extension EnvironmentValues {
+    /// False when the search bar has no room for its `BarStat`s.
+    @Entry var barFiguresShown = true
+    /// True when even without its figures the search bar has no room: `ChoiceBar` becomes a menu and
+    /// `PrimaryBarButton` loses its keys.
+    @Entry var barCompact = false
 }
 
 /// «Работают 3» in the search bar: a quiet word and a number.
@@ -99,13 +120,56 @@ struct BarStat: View {
     let title: LocalizedStringKey
     let value: String
     var tint: Color?
+    @Environment(\.barFiguresShown) private var shown
 
     var body: some View {
-        HStack(spacing: 5) {
-            Text(title).foregroundStyle(Design.Base.secondary.color)
-            Text(verbatim: value).fontWeight(.semibold).foregroundStyle(tint ?? Design.Base.text.color).monospacedDigit()
+        if shown {
+            HStack(spacing: 5) {
+                Text(title).foregroundStyle(Design.Base.secondary.color)
+                Text(verbatim: value).fontWeight(.semibold).foregroundStyle(tint ?? Design.Base.text.color).monospacedDigit()
+            }
+            .scaledFont(size: 12)
+            .fixedSize()
         }
-        .scaledFont(size: 12)
+    }
+}
+
+extension View {
+    /// A section's side pane: its full width while the other pane has `Design.mainPaneMin`, then narrower down to
+    /// `Design.sidePaneMin`, so a narrow window or a large «Масштаб интерфейса» squeezes it instead of cutting the
+    /// window's content off at both edges. Its row needs `sidePaneRow()`.
+    func sidePaneFrame() -> some View { modifier(SidePaneFrame()) }
+
+    /// The row of a section's two panes: lets its `sidePaneFrame` know how wide the row is, unless the main window
+    /// gave the width of its column already.
+    func sidePaneRow() -> some View { modifier(SidePaneRow()) }
+}
+
+extension EnvironmentValues {
+    /// The width of the row of a section's two panes, once it is laid out.
+    @Entry var sidePaneRowWidth: CGFloat?
+}
+
+private struct SidePaneRow: ViewModifier {
+    @Environment(\.sidePaneRowWidth) private var given
+    @State private var width: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.sidePaneRowWidth, given ?? width)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+private struct SidePaneFrame: ViewModifier {
+    @Environment(\.panelTextScale) private var scale
+    @Environment(\.sidePaneRowWidth) private var row
+
+    func body(content: Content) -> some View {
+        let full = Design.sidePane * min(scale, 1.15)
+        // The other pane and the 1-point line keep their room first.
+        let spare = row.map { $0 - Design.mainPaneMin * scale - 1 } ?? full
+        return content.frame(width: min(full, max(Design.sidePaneMin, spare)))
     }
 }
 
@@ -115,13 +179,14 @@ struct PrimaryBarButton: View {
     let keys: [String]
     let action: () -> Void
     @Environment(\.panelTextScale) private var scale
+    @Environment(\.barCompact) private var compact
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(title).fontWeight(.semibold)
                 HStack(spacing: 2) {
-                    ForEach(keys, id: \.self) { key in
+                    ForEach(compact ? [] : keys, id: \.self) { key in
                         Text(verbatim: key)
                             .scaledFont(size: 11, weight: .medium)
                             .foregroundStyle(Design.Base.onPrimary.color.opacity(0.6))
@@ -227,25 +292,71 @@ struct ActionBar: View {
                 .foregroundStyle(Design.Base.secondary.color)
                 .lineLimit(1)
             Spacer(minLength: 8)
+            // The key caps go first when the window is narrow; the buttons and their shortcuts stay.
+            ViewThatFits(in: .horizontal) {
+                buttons(keys: true)
+                buttons(keys: false)
+                folded
+            }
+            .layoutPriority(1)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 44 * scale)
+        .background(Design.Base.text.color.opacity(0.02))
+        .overlay(alignment: .top) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
+    }
+
+    /// The last step for a narrow window: the main action (else the first) as a button, the others in «Ещё».
+    private var folded: some View {
+        let main = actions.first(where: \.isMain) ?? actions.first
+        let rest = actions.filter { $0.id != main?.id }
+        return HStack(spacing: 14) {
+            if !rest.isEmpty {
+                Menu {
+                    ForEach(rest) { action in
+                        let item = Button(action.title, role: action.isDestructive ? .destructive : nil, action: action.perform)
+                        if let shortcut = action.shortcut { item.keyboardShortcut(shortcut) } else { item }
+                    }
+                } label: {
+                    Text("Ещё").scaledFont(size: 13)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.visible)
+                .fixedSize()
+            }
+            if let main {
+                let button = Button(action: main.perform) {
+                    Text(verbatim: main.title)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(main.isDestructive ? Design.State.error.tint.color : Design.Base.text.color)
+                        .scaledFont(size: 13)
+                        .fixedSize()
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScale())
+                if let shortcut = main.shortcut { button.keyboardShortcut(shortcut) } else { button }
+            }
+        }
+    }
+
+    private func buttons(keys: Bool) -> some View {
+        HStack(spacing: 14) {
             ForEach(actions) { action in
                 let button = Button(action: action.perform) {
                     HStack(spacing: 8) {
                         Text(verbatim: action.title)
                             .fontWeight(action.isMain ? .semibold : .regular)
                             .foregroundStyle(action.isDestructive ? Design.State.error.tint.color : Design.Base.text.color)
-                        if !action.keys.isEmpty { KeyCaps(keys: action.keys) }
+                        if keys && !action.keys.isEmpty { KeyCaps(keys: action.keys) }
                     }
                     .scaledFont(size: 13)
+                    .fixedSize()
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScale())
                 if let shortcut = action.shortcut { button.keyboardShortcut(shortcut) } else { button }
             }
         }
-        .padding(.horizontal, 16)
-        .frame(height: 44 * scale)
-        .background(Design.Base.text.color.opacity(0.02))
-        .overlay(alignment: .top) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
     }
 }
 

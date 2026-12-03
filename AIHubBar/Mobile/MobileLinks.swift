@@ -84,6 +84,15 @@ final class MobileLinks {
         var lastSeen: Date?
         /// Also added over SSH and answering there: its rows come from SSH, not twice.
         var viaSSH: Bool
+        /// A state came from it since this app started: until then its counts are unknown, not zero.
+        var known = false
+
+        /// Its sessions that aren't over, as the panel has them: from the link, or from SSH while it answers there.
+        func openSessions(in items: [SessionStore.Item], sshMachine: String?) -> [SessionStore.Item] {
+            var ids: Set<String> = [Mobile.linkMachineID(computer)]
+            if viaSSH, let sshMachine { ids.insert(sshMachine) }
+            return items.filter { $0.state != .ended && $0.session.machine.map { ids.contains($0.id) } == true }
+        }
     }
 
     private(set) var links: [Link] = []
@@ -97,12 +106,26 @@ final class MobileLinks {
     @ObservationIgnored private var attempt: Task<Void, Never>?
     @ObservationIgnored private var records: [String: Mobile.LinkRecord] = [:]
     @ObservationIgnored private var states: [String: MobileLinkClient.HubState] = [:]
+    @ObservationIgnored private let cache: Mobile.LinkStateCache
+    /// The last state of each link that came, live or from the cache, with its time.
+    private(set) var lastStates: [String: MobileLinkClient.HubState] = [:]
+    @ObservationIgnored private var announced: Set<String> = []
+    /// MCP's side (`LinkTaskFiles`): what was written for it last, the requests being sent, the watch.
+    @ObservationIgnored private var writtenForMCP: [LinkTaskFiles.Computer]?
+    @ObservationIgnored private var mcpTaking: Set<String> = []
+    @ObservationIgnored private var mcpWatch: Task<Void, Never>?
+    /// «Забрать ветку» on a linked computer's task, by run id.
+    private(set) var fetches: [String: RemoteMachines.FetchState] = [:]
+    /// Found by the screen: the project here a linked computer's branch comes into, by its name.
+    @ObservationIgnored var projectFolder: (String) -> String? = { _ in nil }
 
-    init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard) {
+    init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard,
+         cache: Mobile.LinkStateCache = .standard) {
         self.phones = phones
         self.sessions = sessions
         self.remote = remote
         self.store = store
+        self.cache = cache
         sessions.decideLinked = { [weak self] machineID, requestID, allow in
             self?.decide(machineID: machineID, requestID: requestID, allow: allow)
         }
@@ -111,7 +134,11 @@ final class MobileLinks {
     /// At launch: links made earlier connect again.
     func start() {
         guard MobileFeature.isOn, !store.isEmpty else { return }
-        Task { await running().start() }
+        Task {
+            await running().start()
+            // What came last from each linked computer, before its first state now.
+            await refresh()
+        }
     }
 
     // MARK: Linking
@@ -215,13 +242,30 @@ final class MobileLinks {
         let kept = await client.links
         states = await client.states
         records = Dictionary(kept.map { ($0.pairing, $0) }) { first, _ in first }
+        var last: [String: MobileLinkClient.HubState] = [:]
         let ssh = sshComputers
+        for record in kept {
+            if let live = states[record.pairing], live.rev != nil {
+                if live.rev != lastStates[record.pairing]?.rev {
+                    cache.save(live, pairing: record.pairing)
+                    // A computer added over SSH as well tells its tasks' ends from there.
+                    if !ssh.contains(record.hub.computer.lowercased()) {
+                        announce(Mobile.runChanges(before: lastStates[record.pairing], after: live, hub: record.hub), on: record.hub.name)
+                    }
+                }
+                last[record.pairing] = live
+            } else if let earlier = lastStates[record.pairing] ?? cache.load(record.pairing) {
+                last[record.pairing] = earlier
+            }
+        }
+        for gone in Set(lastStates.keys).subtracting(records.keys) { cache.remove(gone) }
+        if last != lastStates { lastStates = last }
         links = kept.map { record in
             let state = states[record.pairing]
             return Link(id: record.pairing, name: record.hub.name, computer: record.hub.computer,
                         paired: Date(timeIntervalSince1970: TimeInterval(record.paired)), online: state?.online ?? false,
                         route: state?.route, lastSeen: state?.lastSeen,
-                        viaSSH: ssh.contains(record.hub.computer.lowercased()))
+                        viaSSH: ssh.contains(record.hub.computer.lowercased()), known: state?.rev != nil)
         }
         var entries: [RemoteSnapshot.Entry] = [], requests: [ApprovalRequest] = []
         for record in kept where !ssh.contains(record.hub.computer.lowercased()) {
@@ -231,6 +275,214 @@ final class MobileLinks {
             requests += items.requests
         }
         sessions.setLinked(entries: entries, requests: requests)
+        writeForMCP()
+    }
+
+    /// The linked computer's screen: its projects from its last state, live or kept.
+    func computer(_ pairing: String) -> Mobile.LinkedComputer? {
+        guard let record = records[pairing], let state = lastStates[pairing] else { return nil }
+        return Mobile.LinkedComputer(state, hub: record.hub)
+    }
+
+    // MARK: Its background tasks
+
+    /// A new background task there (`task.start`), as the phone sends it: by the project's key, with the answer to an
+    /// earlier question when there was one (`whenLimit` `force` / `after_reset`, `worktree` `yes`). No project goes
+    /// through the link: only one the hub has. Up to a minute and a quarter: the hub waits for its launcher.
+    func startTask(on pairing: String, project key: String, agent: String, text: String, whenLimit: String? = nil,
+                   worktree: String? = nil) async -> Mobile.TaskAnswer {
+        guard let client, let record = records[pairing], let computer = computer(pairing), let id = computer.computerID else {
+            return .failed(String(localized: "Тот компьютер не ответил."))
+        }
+        let project = computer.projects.first { $0.key == key }?.name ?? key
+        var body: [(String, Mobile.JSONOut)] = [
+            ("computer", .string(id)), ("project", .string(key)), ("agent", .string(agent)), ("text", .string(String(text.prefix(4000)))),
+        ]
+        if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
+        if let worktree { body.append(("worktree", .string(worktree))) }
+        let reply = await client.request(.taskStart, body: .object(body), to: pairing, timeout: .seconds(75))
+        let answer = Mobile.TaskAnswer(reply)
+        switch answer {
+        case let .started(run):
+            AppLog.action("Links: task started on \(record.hub.name) in \(project) (run \(run ?? "?"))")
+            ActionJournal.record(.taskStarted, keys: run.map { [ActionJournal.sessionKey($0)] } ?? [], project: project,
+                                 computer: record.hub.name, title: Session.taskTitle(text))
+        case let .question(kind, _):
+            AppLog.info("Links: \(record.hub.name) asks first (\(kind)) for a task in \(project)")
+        case let .failed(text):
+            AppLog.error("Links: task on \(record.hub.name) in \(project) did not start: \(text)")
+        }
+        return answer
+    }
+
+    /// A session there going on with `text` (`session.continue`): in place, or as a copy (`ifOpen: "fork"`) while it is
+    /// open; the hub's note comes with a start («Продолжаю копией», «Продолжу после сброса лимита…»).
+    func continueSession(on pairing: String, session: Session, text: String, whenLimit: String? = nil,
+                         ifOpen: String? = nil) async -> (answer: Mobile.TaskAnswer, note: String?) {
+        guard let client, let record = records[pairing] else { return (.failed(String(localized: "Тот компьютер не ответил.")), nil) }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session.id)), ("text", .string(String(text.prefix(4000))))]
+        if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
+        if let ifOpen { body.append(("if_open", .string(ifOpen))) }
+        let reply = await client.request(.sessionContinue, body: .object(body), to: pairing, timeout: .seconds(75))
+        let answer = Mobile.TaskAnswer(reply, session: true)
+        let project = session.displayProject
+        switch answer {
+        case let .started(run):
+            AppLog.action("Links: session in \(project) goes on on \(record.hub.name) (run \(run ?? "later"))")
+            ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(session.id)] + (run.map { [ActionJournal.sessionKey($0)] } ?? []),
+                                 project: project, computer: record.hub.name, title: Session.taskTitle(text))
+        case let .question(kind, _):
+            AppLog.info("Links: \(record.hub.name) asks first (\(kind)) to continue a session in \(project)")
+        case let .failed(text):
+            AppLog.error("Links: session in \(project) on \(record.hub.name) did not go on: \(text)")
+        }
+        return (answer, reply?.b["note"]?.string)
+    }
+
+    func stop(run id: String, on pairing: String) {
+        guard let client else { return }
+        Task {
+            let reply = await client.request(.runStop, body: .object([("id", .string(id))]), to: pairing)
+            AppLog.info("Links: stop of a task on \(records[pairing]?.hub.name ?? "?"): \(reply?.b["ok"]?.bool == true ? "taken" : "not taken")")
+        }
+    }
+
+    /// A task's log from `after` on: its lines and whether more follow; nil when that computer doesn't answer.
+    func log(run id: String, on pairing: String, after: Int) async -> (entries: [StreamJSON.Entry], more: Bool)? {
+        guard let client else { return nil }
+        let reply = await client.request(.runLog, body: .object([("id", .string(id)), ("after", .integer(Int64(after)))]), to: pairing)
+        guard let reply, reply.t == .runLog, let lines = reply.b["lines"]?.array else { return nil }
+        let entries = lines.enumerated().compactMap { index, line -> StreamJSON.Entry? in
+            guard let object = line.object, let text = object["text"]?.string else { return nil }
+            let kind: StreamJSON.Entry.Kind = switch object["kind"]?.string {
+            case "tool": .tool
+            case "result": .result
+            case "error": .error
+            default: .text
+            }
+            return StreamJSON.Entry(id: after + index, kind: kind, text: text)
+        }
+        return (entries, reply.b["more"]?.bool ?? false)
+    }
+
+    /// «Забрать ветку»: that computer pushes the task's branch to the project's remote (`run.fetch_branch`), then it
+    /// is fetched from there into the project of the same name here.
+    func fetchBranch(_ run: Mobile.LinkedRun, on pairing: String) {
+        guard let client, let branch = run.branch, fetches[run.id] != .fetching else { return }
+        guard let folder = projectFolder(run.project) else {
+            fetches[run.id] = .failed(String(localized: "Проекта «\(run.project)» на этом Mac нет."))
+            return
+        }
+        fetches[run.id] = .fetching
+        Task {
+            let reply = await client.request(.runFetchBranch, body: .object([("id", .string(run.id))]), to: pairing,
+                                             timeout: .seconds(330))
+            guard let reply else {
+                fetches[run.id] = .failed(String(localized: "Тот компьютер не ответил."))
+                return
+            }
+            guard reply.b["ok"]?.bool == true else {
+                let code = reply.b["error"]?.object?["code"]?.string
+                fetches[run.id] = .failed(code == "not_allowed"
+                    ? String(localized: "У проекта там нет удалённого репозитория: забрать ветку можно, когда компьютеры в одной сети.")
+                    : String(localized: "Тот компьютер не отправил ветку."))
+                return
+            }
+            if let failure = await Mobile.fetchPushedBranch(branch, into: folder) {
+                fetches[run.id] = .failed(String(localized: "git fetch здесь не прошёл: \(failure)"))
+            } else {
+                fetches[run.id] = .done(branch: branch, project: run.project)
+            }
+        }
+    }
+
+    // MARK: MCP
+
+    /// The linked computers for MCP `list_computers` and `task_status`, and the watch for its `run_task`.
+    private func writeForMCP() {
+        guard !AgentTaskFiles.underTests else { return }
+        let computers = links.filter { !$0.viaSSH }.compactMap { link in
+            computer(link.id).map { LinkTaskFiles.Computer(link: link, computer: $0) }
+        }
+        if computers != writtenForMCP {
+            writtenForMCP = computers
+            LinkTaskFiles.writeComputers(computers)
+        }
+        guard mcpWatch == nil, !links.isEmpty else { return }
+        mcpWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                let requests = await Task.detached(priority: .utility) { LinkTaskFiles.requests() }.value
+                guard let self else { return }
+                for request in requests where !mcpTaking.contains(request.id) {
+                    mcpTaking.insert(request.id)
+                    Task { await self.take(request) }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// An agent's task for a linked computer: the person's check here first (the one for every agent's task), then
+    /// `task.start`. The hub's questions are not the agent's to answer: they come back as text for the person.
+    private func take(_ request: LinkTaskFiles.Request) async {
+        defer { mcpTaking.remove(request.id) }
+        let thread = request.thread.map { [$0] } ?? []
+        guard let record = records[request.pairing], let computer = computer(request.pairing),
+              let project = computer.startable.first(where: { $0.name == request.project }), let key = project.key else {
+            LinkTaskFiles.answer(request.id, .init(error: "That computer or project is no longer linked here."))
+            return
+        }
+        let task = String(request.task.prefix(HubMCP.longestTask))
+        let check = AgentTaskCheck.saved()
+        let outcome = await AgentTaskFiles.passSaved(computer: record.hub.name, project: project.name, task: task)
+        func decided(_ result: JournalEvent.Result, by origin: JournalEvent.Origin, _ detail: String? = nil) {
+            ActionJournal.$thread.withValue(thread) {
+                ActionJournal.record(.agentDecided, project: project.name, computer: record.hub.name, title: Session.taskTitle(task),
+                                     detail: detail, result: result, origin: origin)
+            }
+        }
+        switch outcome {
+        case .go:
+            if check != .none { decided(check == .ask ? .allowed : .notCancelled, by: check == .ask ? .mac : .app) }
+        case .cancelled:
+            decided(.denied, by: .mac)
+            LinkTaskFiles.answer(request.id, .init(error: "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."))
+            return
+        case let .refused(reason):
+            decided(.denied, by: .app, reason)
+            LinkTaskFiles.answer(request.id, .init(error: reason))
+            return
+        }
+        let agent = computer.hasClaude ? "claude" : "codex"
+        let answer = await ActionJournal.$thread.withValue(thread) {
+            await ActionJournal.$origin.withValue(.agent) {
+                await startTask(on: request.pairing, project: key, agent: agent, text: task)
+            }
+        }
+        switch answer {
+        case let .started(run):
+            LinkTaskFiles.answer(request.id, .init(run: run ?? ""))
+        case let .question(_, text):
+            LinkTaskFiles.answer(request.id, .init(question: text))
+        case let .failed(text):
+            LinkTaskFiles.answer(request.id, .init(error: text))
+        }
+    }
+
+    /// A notification here when a task there ends or stops for its limit: once each, from the state's changes (no push).
+    private func announce(_ changes: Mobile.RunChanges, on computer: String) {
+        for run in changes.finished where !announced.contains(run.id) {
+            announced.insert(run.id)
+            let notice = Mobile.RunNotice(finished: run, computer: computer)
+            Notifier.post(id: "run-link-\(run.id)", title: notice.title, body: notice.body)
+            ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(run.id)], project: run.project, computer: computer,
+                                 title: Session.taskTitle(run.task), result: ActionJournal.result(run.state), origin: .app)
+        }
+        for run in changes.paused where !announced.contains(run.id + "/paused") {
+            announced.insert(run.id + "/paused")
+            let notice = Mobile.RunNotice(paused: run, computer: computer)
+            Notifier.post(id: "run-link-paused-\(run.id)", title: notice.title, body: notice.body)
+        }
     }
 
     /// Computer ids of the computers added over SSH that answer there now.
