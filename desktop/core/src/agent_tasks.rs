@@ -100,6 +100,23 @@ impl Request {
     }
 }
 
+/// Shows a hidden window where it stands, above the others, without taking the focus from the program in front: a key
+/// pressed for that program answers nothing here.
+#[cfg(windows)]
+pub fn show_without_focus(window: *mut std::ffi::c_void) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetWindowLongPtrW, ShowWindow, GWL_EXSTYLE, SW_SHOWNOACTIVATE, WS_EX_NOACTIVATE};
+    if window.is_null() {
+        return false;
+    }
+    // Never activated, also not by a click or by WebView2 taking the keyboard: the buttons still take clicks.
+    unsafe {
+        let style = GetWindowLongPtrW(window, GWL_EXSTYLE);
+        SetWindowLongPtrW(window, GWL_EXSTYLE, style | WS_EX_NOACTIVATE as isize);
+        ShowWindow(window, SW_SHOWNOACTIVATE);
+    }
+    true
+}
+
 /// What the MCP server does with the task.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {

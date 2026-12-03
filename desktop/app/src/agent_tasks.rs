@@ -79,17 +79,25 @@ fn show_window(app: &AppHandle) {
     crate::off_main_thread(move || {
         let built = WebviewWindowBuilder::new(&app, WINDOW, WebviewUrl::App("agent-task.html".into()))
             .title(title)
-            .inner_size(440.0, 210.0)
+            .inner_size(440.0, 150.0)
             .resizable(false)
             .minimizable(false)
             .maximizable(false)
             .always_on_top(true)
-            // Shown as it is built: a `show()` afterwards would take the focus on Windows.
+            // Built hidden and shown below without activation: `focused(false)` on a visible window shows it minimized
+            // on Windows, `show()` takes the focus, and without `focused(false)` WebView2 takes the keyboard.
+            .visible(false)
             .focused(false)
             .build();
-        if let Ok(window) = built {
-            let _ = window.move_window(crate::corner());
-            crate::keep_off_the_taskbar(&window);
+        let Ok(window) = built else { return };
+        let _ = window.move_window(crate::corner());
+        crate::keep_off_the_taskbar(&window);
+        #[cfg(windows)]
+        let shown = window.hwnd().is_ok_and(|hwnd| agent_tasks::show_without_focus(hwnd.0));
+        #[cfg(not(windows))]
+        let shown = false;
+        if !shown {
+            let _ = window.show();
         }
     });
 }
