@@ -34,7 +34,8 @@ struct CompanionView: View {
     }
 
     private var character: some View {
-        LumenView(mood: controller.mood, animating: controller.isVisible && !reduceMotion && !controller.isDragging)
+        LumenView(mood: controller.mood, animating: controller.isVisible && !reduceMotion && !controller.isDragging,
+                  ear: controller.hearsName)
             .frame(width: controller.side, height: controller.side)
             // A file dragged over it: Lumen leans in to take it.
             .scaleEffect(controller.dropTarget ? 1.12 : 1)
@@ -48,6 +49,9 @@ struct CompanionView: View {
             .contextMenu {
                 Button("Спрятать на час", systemImage: "clock") { controller.hideForAnHour() }
                 Button("Спрятать", systemImage: "eye.slash") { controller.hide() }
+                if controller.answersToName {
+                    Button("Не откликаться на имя", systemImage: "ear") { controller.setAnswersToName(false) }
+                }
                 Picker("Размер", selection: Binding(get: { controller.size }, set: { controller.setSize($0) })) {
                     ForEach(CompanionSize.allCases, id: \.self) { Text($0.title).tag($0) }
                 }

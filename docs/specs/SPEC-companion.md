@@ -273,6 +273,19 @@ PR. Stages 0–4 are part of 1.0.
    Personal Voice, the usage texts in other languages (Info.plist is Russian only).
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
+   **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in
+   the app's language; a warning under two syllables or over four — `CompanionWake.warning`) and «Откликаться на имя»,
+   off by default, its first switch asking for the microphone and recognition. `CompanionWakeListener`: the microphone
+   open, `SFSpeechRecognizer` on the device only with the name as a contextual string, started afresh every 50 s and
+   after each phrase so nothing heard piles up; the name found in the text a letter off at most for a word of five
+   letters or more (`CompanionWake.phrase`), the phrase after it until a pause of 1.2 s, the name with nothing after it
+   given up after 4 s; «<name>, стоп» stops the voice and closes the bubble. On the name: «Слушает», the voice stops, the
+   bubble shows the phrase; the phrase is asked as a spoken question. Not listening: at night hours, the screen asleep or
+   locked, hidden or «Спрятать на час», the talk key held, while it thinks or speaks (it would hear itself), while
+   another app records from a microphone (Core Audio's process list, checked every 10 s, macOS 14.2+). A small ear by its
+   side while it listens; «Не откликаться на имя» in its menu. The prompt calls it by its name. Left: the energy
+   measurement of §7 with the permission given (Mac mini, the Air on battery), `SpeechAnalyzer` on macOS 26+, screen
+   sharing, the name in the bubble's and the menu's texts (still «Люмен»).
 5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
    character drawn in the web view); the phone and iPad: a widget and Live Activity with the same moods, and the
    conversation in the mobile app (AIHubBar-mobile).

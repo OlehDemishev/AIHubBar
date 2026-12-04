@@ -45,10 +45,14 @@ final class CompanionController {
     private(set) var talkNote: String?
     /// The voice and the ears (SPEC-companion §5); silent until the person switches them on.
     @ObservationIgnored let voice = CompanionVoice()
-    /// The talk key is held: the microphone is open.
-    var listening: Bool { voice.isListening }
-    /// What was heard so far while the key is held.
-    var heard: String { voice.heard }
+    /// Listens for its name (SPEC-companion §5.1) while «Откликаться на имя» is on and nothing stops it.
+    @ObservationIgnored let wake = CompanionWakeListener()
+    /// The talk key is held or the name was heard: it takes a phrase.
+    var listening: Bool { voice.isListening || wake.isAwake }
+    /// What was heard so far.
+    var heard: String { wake.isAwake ? wake.phrase : voice.heard }
+    /// The microphone waits for the name: the small ear.
+    var hearsName: Bool { wake.isOn }
 
     // Set by the app.
     /// Whether the module is installed.
@@ -107,6 +111,10 @@ final class CompanionController {
     @ObservationIgnored private var dragCount = 0
     @ObservationIgnored private var fileDragging = false
     @ObservationIgnored private var talkKey: CompanionTalkKey??
+    @ObservationIgnored private var screenAsleep = false
+    @ObservationIgnored private var screenLocked = false
+    /// The bubble was opened by the name: it closes again if nothing follows.
+    @ObservationIgnored private var openedByName = false
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
@@ -129,12 +137,34 @@ final class CompanionController {
                 MainActor.assumeIsolated { self?.spaceChanged() }
             })
         }
-        // Lumen sleeps with the screen and wakes with it.
+        // Lumen sleeps with the screen and wakes with it; it does not listen while the screen sleeps or is locked (§5.1).
         for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification] {
+            let asleep = name == NSWorkspace.screensDidSleepNotification
             observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateVisibility() }
+                MainActor.assumeIsolated {
+                    self?.screenAsleep = asleep
+                    self?.updateVisibility()
+                    self?.updateWake()
+                }
             })
         }
+        let distributed = DistributedNotificationCenter.default()
+        for name in ["com.apple.screenIsLocked", "com.apple.screenIsUnlocked"] {
+            let locked = name == "com.apple.screenIsLocked"
+            observers.append(distributed.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.screenLocked = locked
+                    self?.updateWake()
+                }
+            })
+        }
+        wake.onWake = { [weak self] in self?.heardName() }
+        wake.onPhrase = { [weak self] phrase in self?.ask(phrase, byVoice: true) }
+        wake.onStop = { [weak self] in
+            self?.voice.stopSpeaking()
+            self?.close()
+        }
+        wake.onGiveUp = { [weak self] in self?.gaveUp() }
         observe()
     }
 
@@ -149,6 +179,7 @@ final class CompanionController {
             _ = islandOn()
             _ = voice.isListening
             _ = voice.isSpeaking
+            _ = wake.isAwake
             return (readInputs(), openRequests(), workStates())
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -157,6 +188,7 @@ final class CompanionController {
         noticeFinished(states)
         noticeReset(inputs.limitPercent)
         registerKey()
+        updateWake()
         layout()
         guard panel != nil else { return }
         answered.formIntersection(requests.map(\.id))
@@ -192,9 +224,10 @@ final class CompanionController {
         inputs.isNight = settings.companion.isNight(hour: Calendar.current.component(.hour, from: now))
         inputs.happyUntil = happyUntil
         inputs.eatingUntil = eatingUntil
-        inputs.listening = voice.isListening
+        inputs.listening = voice.isListening || wake.isAwake
         inputs.speaking = voice.isSpeaking
         inputs.thinking = thinking
+        updateWake(isNight: inputs.isNight)
         let new = CompanionMood.resolve(inputs, now: now)
         if new != mood {
             AppLog.info("Companion: \(mood.rawValue) → \(new.rawValue) (requests \(inputs.requests), waiting \(inputs.waiting), stuck \(inputs.stuck), running \(inputs.running), context \(inputs.fullestContext.map { "\(Int($0 * 100)) %" } ?? "—"), resources low \(inputs.resourcesLow), limit \(inputs.limitPercent.map { "\(Int($0)) %" } ?? "—"))")
@@ -440,13 +473,14 @@ final class CompanionController {
     /// task in the answer waits for its button.
     func ask(_ question: String, byVoice: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        openedByName = false
         guard !question.isEmpty, !thinking else { return }
         talk = remembered
         talkNote = nil
         thinking = true
         refreshMood()
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
-        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: String(localized: "Люмен"),
+        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: settings.companion.displayName,
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce())
         AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
@@ -481,6 +515,42 @@ final class CompanionController {
         guard talkKey != .some(key) else { return }
         talkKey = .some(key)
         _ = registerTalkKey(key)
+    }
+
+    /// Listens for the name while it is switched on and allowed, and not at night, with the screen asleep or locked,
+    /// hidden, while the key is held, while it thinks or speaks — it would hear itself (§5.1).
+    private func updateWake(isNight: Bool? = nil) {
+        let night = isNight ?? settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now))
+        let companion = settings.companion
+        let wanted = isActive() && companion.answersToName && !companion.hidden && hiddenUntil == nil && CompanionVoice.permitted
+            && !night && !screenAsleep && !screenLocked && !voice.isListening && !voice.isSpeaking && !thinking
+        wake.update(wanted: wanted, name: companion.displayName)
+    }
+
+    /// The name was heard: it turns to the person, the voice stops, the bubble shows the phrase as it comes.
+    private func heardName() {
+        voice.stopSpeaking()
+        talkNote = nil
+        openedByName = !isOpen
+        if !isOpen { toggle() }
+        refreshMood()
+    }
+
+    /// The name and nothing after it: back to its mood, the bubble closes if the name opened it.
+    private func gaveUp() {
+        if openedByName { close() }
+        openedByName = false
+        refreshMood()
+    }
+
+    var answersToName: Bool { settings.companion.answersToName }
+
+    /// The microphone or recognition was just allowed: the name may be listened for now.
+    func permissionsChanged() { updateWake() }
+
+    /// «Не откликаться на имя» from its menu.
+    func setAnswersToName(_ on: Bool) {
+        settings.companion.answersToName = on
     }
 
     /// The talk key went down: Lumen listens, the bubble shows what it hears.

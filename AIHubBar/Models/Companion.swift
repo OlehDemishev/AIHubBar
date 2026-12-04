@@ -167,8 +167,15 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// «Говорить, удерживая клавишу» (§5.1): the microphone and on-device recognition while the key is held.
     var talksByKey = false
     var talkKey: CompanionTalkKey = .controlOptionSpace
+    /// Its name (§5.1); nil — «Люмен» in the app's language.
+    var name: String?
+    /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
+    var answersToName = false
 
     init() {}
+
+    /// The name it answers to and calls itself.
+    var displayName: String { CompanionWake.name(name) }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -186,6 +193,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         speaksEvents = (try? c.decodeIfPresent(Bool.self, forKey: .speaksEvents)) ?? defaults.speaksEvents
         talksByKey = (try? c.decodeIfPresent(Bool.self, forKey: .talksByKey)) ?? defaults.talksByKey
         talkKey = (try? c.decodeIfPresent(CompanionTalkKey.self, forKey: .talkKey)) ?? defaults.talkKey
+        name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
+        answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
     }
