@@ -1,18 +1,20 @@
-# SPEC: the companion — a small character on the Mac's screen
+# SPEC: the companion — a small character on the Mac's screen that you can talk to
 
 Asked by Oleh on 2026-12-04: «Мы можем сделать "джарвиса" на экране мака как тамагочи? От нашей программы?», then
-«Сначала спека». **Draft, not agreed.** Everything here is **(proposed)** until Oleh answers the questions in §11; the
-character's look is chosen from a mock-up after that (§10, stage 0), code comes last.
+«Сначала спека». **Answered the same day** (§11): all three characters to a mock-up; voice — yes, and more: it answers
+to its name and to any question, about the work or not; **before 1.0**; island or companion or both — the person
+chooses; other computers — yes. Open: the name (options in §11). Points still marked **(proposed)** are details Oleh
+has not looked at; the character's look is chosen from the mock-up (§10, stage 0).
 
 «Джарвис» is the working nickname in conversation only. JARVIS is Marvel's character, so the product gets its own name
-and its own character (§11, question 1).
+and its own character.
 
 ## 1. What it is and why
 
 A new optional module, **«Компаньон»** (working name, `ModuleKind.companion`): a small animated character that lives
 on the desktop, always above windows, and shows with its mood and gestures what the agents and the limits are doing.
 Click it — it says what happened and offers the one action that matters; drop a file on it — it offers the profile's AI
-commands.
+commands; call it by name — it listens and answers, by voice and in its bubble (§5).
 
 Why AI Hub Bar needs it, beside the island at the notch (SPEC-notch.md):
 - **The Mac mini has no notch.** The island there is only the pill, which appears for an event and is gone at rest.
@@ -22,27 +24,33 @@ Why AI Hub Bar needs it, beside the island at the notch (SPEC-notch.md):
 - **The tamagotchi part comes from real data, nothing invented.** It gets «hungry» when a limit runs out and «eats»
   when it resets; it «sweats» when the context or the Mac's memory is full. There is no care routine, no chores, no
   guilt: nothing dies, nothing needs feeding by hand.
+- **The «Джарвис» part.** A voice in the room that knows what the agents, limits and computers are doing and can talk
+  about anything else too.
 
 The companion is **another face of the same events**, not a second panel: it reads the island's queue
 (`NotchEventQueue`, SPEC-notch §3.2) and the same session, limit and resource stores the panel uses.
 
+**Part of 1.0** (Oleh, 2026-12-04: «До 1.0»): stages 0–4 of §10 go into SPEC-1.0's plan; Windows and the phone (stage
+5) on Oleh's word.
+
 ## 2. Where it sits and how the window works
 
-- **Window.** The island's recipe (SPEC-notch §2): a borderless `NSPanel`, `.nonactivatingPanel` (never takes focus),
-  transparent, `collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]`, SwiftUI
-  inside through `NSHostingView`. Level `.floating` — above ordinary windows, below the menu bar and the island.
+- **Window.** The island's recipe (SPEC-notch §2): a borderless `NSPanel`, `.nonactivatingPanel` (never takes focus;
+  the bubble's text field takes it only while typed into), transparent,
+  `collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]`, SwiftUI inside
+  through `NSHostingView`. Level `.floating` — above ordinary windows, below the menu bar and the island.
 - **Size.** About 72 pt tall by default; «Размер»: small 56 · medium 72 · large 96 (it also follows «Масштаб
-  интерфейса»). The speech bubble grows beside it, up to ~320 pt wide.
+  интерфейса»). The speech bubble grows beside it, up to ~360 pt wide.
 - **Mouse.** Only the character's own shape and its bubble take clicks; everything around it passes through (the
   island's `NotchHostingView` hit-testing, reused). No Accessibility or Screen Recording permission.
 - **Place.** Dragged anywhere with the mouse; it remembers the screen and the corner it is nearest to, so after a
   screen change it returns to the same corner of the same screen (or of the main screen if that one is gone). Default:
   the bottom right corner of the main screen, above the Dock.
-- **Getting out of the way.** When the pointer comes close (~40 pt) while dragging something else or while it covers
-  a window's button, it fades to 30 % and lets clicks through (proposed). «Спрятать на час» in its menu; «Компаньон»
-  in «Быстрые переключатели» and in the panel's header, like «Скрыть остров».
+- **Getting out of the way.** While something else is being dragged near it, it fades to 30 % and lets the drop
+  through unless the drop is on it (proposed). «Спрятать на час» in its menu; «Компаньон» in «Быстрые переключатели»
+  and in the panel's header, like «Скрыть остров».
 - **Full-screen apps.** Hidden over a full-screen app on that screen, except for a permission request or «ждёт
-  ответа» — the island's rule (SPEC-notch §5), the same `CGWindowList` check.
+  ответа» — the island's rule (SPEC-notch §5), the same `CGWindowList` check. Called by name, it appears there too.
 - **Screen sharing and recording.** Nothing special: it shows like any window; «Спрятать» is one click.
 
 ## 3. Moods — what it shows, from which data
@@ -52,6 +60,8 @@ animation when it starts.
 
 | Mood | When | Data it comes from | What it does |
 |---|---|---|---|
+| **Слушает** | it was called by name or its key is held (§5) | the voice part | turns to the person, an ear or a level meter glows |
+| **Думает / говорит** | an answer is on its way or being spoken | the voice part | thinking dots, then the mouth or face moves with the speech |
 | **Зовёт** | a permission request is open | `ApprovalFiles` (as the island, SPEC-notch §4) | waves with both arms, a «!» above; the bubble opens by itself with the request |
 | **Ждёт** | a session waits for an answer | `Session.State.waiting` | turns to the screen, taps its foot; the bubble «ClaudePult ждёт ответа» for 6 s |
 | **Застрял?** | an agent may be stuck | `NotificationKind.stuck` | scratches its head |
@@ -61,57 +71,114 @@ animation when it starts.
 | **Работает** | at least one session is running or a background task is going | `Session.State.running`, background tasks | types on a tiny laptop; with several, a small number on the laptop |
 | **Радуется** | a session or a background task just finished | the island's «Сессия закончила», `background` | a short jump, then back; it carries the island's line «Готово: ClaudePult · 3/3 · 12 мин» |
 | **Скучает** | nothing running, the Mac in use | — | looks around, blinks now and then |
-| **Спит** | nothing running and no input for 10 min, or night hours | `CGEventSource.secondsSinceLastEventType` | sleeps, «z z z» |
+| **Спит** | nothing running and no input for 10 min, or night hours | `CGEventSource.secondsSinceLastEventType` | sleeps, «z z z»; wakes up when called by name |
 
-- **Other computers.** Sessions of linked computers (SPEC-computers-relay, SPEC-remote-sessions) count too; their
-  bubble line carries the computer's name and colour. A switch «Учитывать другие компьютеры», on by default (proposed).
+- **Other computers** (Oleh: yes). Sessions, tasks and limits of linked computers (SPEC-computers-relay,
+  SPEC-remote-sessions) count too; their bubble line carries the computer's name and colour, and the voice can be
+  asked about them (§5). A switch «Учитывать другие компьютеры», on by default.
 - **Nothing invented.** No mood without a source. If a service gives no «waiting» signal (Antigravity), the companion
   does not guess.
-- **Which events at all** — the island's per-kind ticks are reused: an event switched off for the island is off for
-  the companion too (proposed; one list of what is worth attention, not two).
 
-## 4. Talking to it
+### 3.1 Island, companion or both
+
+Oleh: «Настраивает сам пользователь. И там и там.» Each kind of event (the island's list, SPEC-notch §3.2) has a choice
+**«Где показывать»: «В острове» · «У компаньона» · «И там и там» · «Нигде»**, in one table in the companion's settings
+(and the same table in the island's, so it is one setting seen from two places).
+- An event shown in both: the island's banner and the companion's bubble appear together; an answer to a request in
+  one closes it in the other (they read the same `ApprovalFiles`).
+- An event not shown at the companion still changes its mood; only the bubble is left out.
+- Defaults (proposed): on a Mac with a notch and the island installed — requests and waiting in both, the rest in the
+  island; with no island — everything at the companion.
+- Notifications keep their own switches (SPEC-notch §4: «вместо уведомлений» counts the companion as a place where the
+  request is seen, when it is visible).
+
+## 4. Talking to it with the mouse
 
 - **Hover** — a tooltip with the summary line: «2 сессии работают · лимит 64 % · сброс в 16:40».
 - **Click** — the bubble with the current event and its buttons, the same as the island's banner (SPEC-notch §3.2):
   «Открыть», for a request «Отклонить» / «Разрешить» with the island's guard (live after ~0.6 s and a pointer move;
   the companion is under the pointer more often than the notch, so the guard matters more). With nothing happening —
-  the bubble shows up to three sessions and the limits, like the island's card, in short.
+  up to three sessions and the limits, and the field «Спросить…» (§5).
 - **Double-click** — «Быстрый запрос» (SPEC-quick-prompt), on the current profile.
 - **A file dropped on it** — the island's file card (SPEC-notch §9, stage 5): the profile's AI commands and «Своя
   задача».
-- **Right-click** — a small menu: «Спрятать на час», «Спрятать», «Размер», «Настройки компаньона…».
+- **Right-click** — a small menu: «Спрятать на час», «Спрятать», «Размер», «Не слушать» (while the wake word is on),
+  «Настройки компаньона…».
 - **Answering requests** — only by an explicit click; ⌃⌥Y / ⌃⌥N act on a request the companion shows, as on the island,
   if they are switched on. The companion itself never allows anything.
 
-## 5. Voice — the «Джарвис» part (stage 3)
+## 5. Voice and conversation — the «Джарвис» part
 
-Off by default; switched on in the module's settings.
-- **It speaks.** A chosen set of events is read aloud by the system voice (`AVSpeechSynthesizer`, offline, the voice of
-  the app's language): «Сессия в ClaudePult закончила», «Claude просит разрешение: npm test». The text is the same as
-  the bubble's; commands are read only by their tool name, never the whole command. Not while the Mac is in a call or
-  sharing the screen (proposed; how to detect a call reliably is to be checked in that stage), not at night hours.
-- **It listens.** Holding a key (or clicking the microphone in the bubble) records a phrase; `SFSpeechRecognizer` with
-  `requiresOnDeviceRecognition = true` turns it into text, which goes into «Быстрый запрос» to be read and sent by hand
-  (proposed: never sent without a look). Microphone and speech recognition permissions are asked only when this is
-  switched on.
-- **No wake word** in this spec: an always-listening microphone is a different product and a privacy question.
-- **Answers read aloud** (Claude's reply spoken back) — not in this spec; maybe after stage 3, on Oleh's word.
+Oleh, 2026-12-04: «Делать, ещё и настройки должны быть, чтобы он откликался на своё имя и отвечал на любые вопросы, как
+по делу, так и нет». All of it is off until switched on in the module's settings; the first switch asks for the
+microphone and speech recognition permissions, and nothing listens before that.
+
+### 5.1 Calling it
+
+- **By name.** The character has a name (default from §11, question 1; the person can rename it). With «Откликаться на
+  имя» on, the Mac listens for the name **on the device**: `SpeechAnalyzer` / `SpeechTranscriber` on macOS 26 and later,
+  `SFSpeechRecognizer` with `requiresOnDeviceRecognition` on macOS 14–15 (proposed; a dedicated keyword spotter only if
+  this costs too much energy, §7). Nothing heard before the name leaves the Mac or is kept.
+- **By a key.** Hold a key (default ⌃⌥Space, changeable) — always works, also with «Откликаться на имя» off.
+- **By typing.** The bubble's field «Спросить…»: the same conversation, without voice.
+- After the name it turns to the person (mood «Слушает») and takes the phrase until a pause of ~1 s; «Имя, стоп» or
+  Esc stops it. A wrong wake-up is cheap: if nothing follows the name within 4 s it goes back to its mood.
+- **Not listening** while the screen is locked or asleep, during a call or screen sharing (proposed; to be checked how
+  to tell a call reliably — the microphone used by another app), at night hours if «Спит ночью» is on, and while
+  «Не слушать» is chosen. macOS's own orange microphone dot shows while it listens; the character shows a small ear.
+- The name must be two or three syllables and not a common word, so it does not wake up from conversation; settings
+  warn about a name that is too short.
+
+### 5.2 Answering
+
+- **Any question.** About the work («сколько осталось лимита?», «что сейчас делает сессия в ClaudePult?», «что
+  нового на Mac mini?», «какая задача упала ночью?») and not about it («какая погода в выходные», «переведи фразу»,
+  «расскажи анекдот»).
+- **Who answers.** The AI service chosen for the companion (`AIService`, the same list as a profile's: Claude Code
+  through `claude -p` on the person's subscription, or an API with the person's key — Anthropic, OpenRouter and the
+  others in «Сервисы AI»), default — the current profile's. A quick model is the default for speech (latency matters
+  more than depth); «Подробнее» in the bubble asks again with the bigger one (proposed).
+- **What it knows about the work.** With each question goes a short read-only summary of the state: sessions (project,
+  state, current action, last prompt's first line), background tasks, limits and their resets, linked computers and
+  their sessions, today's «Журнал» headlines. No file contents, no transcripts, no keys. A switch «Рассказывать AI о
+  сессиях» (on by default) leaves the summary out, and then it answers only general questions well.
+- **No tools, no acting by itself.** The model is asked as the skill reviewer asks it (`SkillReviewer`: `--tools ""`,
+  no settings, no MCP, an empty folder). When the answer means doing something («запусти тесты в ClaudePult»,
+  «разреши запрос»), the bubble offers it as a button — «Отправить как задачу…» opens «Быстрый запрос» filled in, a
+  request shows its own «Разрешить» with the guard. Nothing runs from a spoken word alone.
+- **Answer by voice and in the bubble.** The bubble shows the text as it comes; the voice reads it — `AVSpeechSynthesizer`,
+  the best voice installed for the app's language (Premium / Enhanced if downloaded; Personal Voice if the person allows
+  it). Long answers: the first two or three sentences are spoken, the rest is in the bubble with «Читать дальше».
+  Commands and paths are not read aloud character by character.
+- **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
+  of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
+  (proposed).
+- **Spoken events.** Apart from questions, chosen events can be spoken on their own: «Сессия в ClaudePult закончила»,
+  «Claude просит разрешение: Bash» — by the tool's name, never the whole command.
+- **Personality.** Short, friendly, a little dry, in the app's language; a system prompt with its name and manner, which
+  the person can add to in settings («Характер») (proposed).
+
+### 5.3 Privacy and cost
+
+- Listening for the name is on the device; only the phrase after the name, the summary of §5.2 and the conversation so
+  far go to the chosen AI service — said once, in plain words, when the voice is switched on.
+- Every answer counts in «Экономика AI» like the app's other model calls, under «Компаньон».
+- In «Журнал»: that a question was asked and which service answered (not the text, unless «Хранить разговоры»).
 
 ## 6. The character
 
 - **Our own.** Not a copy or a look-alike of any existing character, mascot or game (Clippy, Marvel, Tamagotchi's own
-  creatures, Claude's or other companies' mascots). The name is ours too (§11, question 1).
+  creatures, Claude's or other companies' mascots).
 - **The look follows design D** (SPEC-1.0, the graphite and glass of the main window): a small object made of the same
   materials, a soft glow for live state in the app's state colours (blue working, orange waiting, green done), so it
-  sits well next to the panel and the island. Three directions for the mock-up (§10, stage 0) — proposed:
+  sits well next to the panel and the island. Three directions, all three to the mock-up (Oleh, 2026-12-04):
   1. **Глиф** — the ✦ of the menu bar grown into a small creature: a glass star with eyes; the most «ours».
   2. **Робот** — a small graphite robot with a screen for a face; the face shows the mood; closest to «Джарвис».
   3. **Капля** — a soft glass blob that changes shape; the least literal, the calmest.
-- **How it is drawn.** Vector, in SwiftUI (`Canvas` and shapes, or a small set of layered SF Symbol-like paths), with
-  springs for movement — no video, no sprite sheets, no third-party animation runtime (proposed; Rive or Lottie only if
-  the mock-up proves SwiftUI cannot do it). Sharp at every size and «Масштаб интерфейса».
-- **Skins later** (proposed): the character's colour follows the profile's colour; more characters are a later wave.
+- **How it is drawn.** Vector, in SwiftUI (`Canvas` and shapes), with springs for movement — no video, no sprite
+  sheets, no third-party animation runtime (proposed; Rive or Lottie only if the mock-up proves SwiftUI cannot do it).
+  Sharp at every size and «Масштаб интерфейса».
+- **Later** (proposed): the character's colour follows the profile's colour; the other two characters as a choice.
 
 ## 7. Energy
 
@@ -121,66 +188,84 @@ The island's rule (SPEC-notch §2): nothing runs on a timer at rest.
   low rate, paused when the screen sleeps or the Mac is locked.
 - Mood changes come from the stores' own updates; the «no input for 10 min» check is one timer, run only while the mood
   could become «Спит».
-- Check in the stage: CPU of the app with the companion at rest ≤ the app without it + 0.5 % on the Mac mini, and no
-  wake-ups on the Air on battery (`powermetrics` / Activity Monitor «Energy Impact»).
+- **Listening for the name** is the one thing that runs all the time while it is on; it stops in the cases of §5.1. To
+  be measured in its stage: CPU and «Energy Impact» with listening on, on the Mac mini and on the Air on battery. If it
+  is too much, the plan B is a small on-device keyword model for the name only, with the transcriber started after it.
+- Checks: with the companion at rest and listening off, CPU ≤ the app without it + 0.5 % on the Mac mini, no extra
+  wake-ups on the Air on battery.
 
 ## 8. Settings
 
 Settings → «Модули» → «Компаньон»:
-- show it: on / off; on which screen (main · the screen with the pointer at launch · a chosen screen);
-- size; «Масштаб интерфейса» applies on top;
+- show it: on / off; on which screen (main · a chosen screen); size;
 - moods: «Спит ночью» with the hours (default 23:00–08:00), «Учитывать другие компьютеры»;
-- events — the island's list (§3), with a note that it is shared;
-- voice (§5): speak — which events; listen — the key;
+- «Где показывать» per kind of event (§3.1);
+- **voice and conversation** (§5): the name; «Откликаться на имя»; the key; the AI service and model; «Рассказывать AI
+  о сессиях»; the voice and its speed; which events to speak; «Хранить разговоры»; «Характер»;
 - «Сбросить место» — back to the default corner.
 
-First install: no setup window (the island needed one for its notification choice; the companion replaces nothing), it
-appears in the default corner and its first bubble says «Я здесь. Перетащите меня куда удобно» (proposed). In the setup
-assistant — a tick «Компаньон»; the template «Разработчик с Claude» ticks it itself on a Mac with no notch (proposed).
+First install: no setup window; it appears in the default corner and its first bubble says «Я здесь. Перетащите меня
+куда удобно» (proposed). The voice part has its own short first step when switched on (§5.3). In the setup assistant — a
+tick «Компаньон»; the template «Разработчик с Claude» ticks it itself on a Mac with no notch (proposed).
 
 Not in a profile and not in the `.aihubbar` file: it depends on the Mac and its screens, like the island
-(SPEC-notch §6).
+(SPEC-notch §6). The name and «Характер» are the exception — they travel with the settings file (proposed).
 
 ## 9. Accessibility, languages, what not to do
 
 - **VoiceOver:** one element, «Компаньон: работает, 2 сессии»; a mood change is announced only for a request or
-  «ждёт ответа», like the island. The bubble's buttons are labelled.
+  «ждёт ответа», like the island. The bubble's buttons are labelled; its answers are read by VoiceOver when the
+  companion's own voice is off.
 - **Reduce Motion:** no loops and no jumps — the mood is a still pose, changed with a fade.
 - **Increase Contrast:** an outline around the character and the bubble.
-- Every text in the String Catalog, all the app's languages; the voice speaks the app's language.
-- **Not to do:** private APIs; Accessibility or Screen Recording permissions; telemetry; an always-on microphone; the
-  companion clicking or typing anything by itself; mini-games or chores to keep it alive; a second panel (the island's
-  rule, SPEC-notch §8).
+- Every text in the String Catalog, all the app's languages; it listens and speaks in the app's language (proposed: a
+  separate «Язык разговора» if people ask).
+- **Not to do:** private APIs; Accessibility or Screen Recording permissions; telemetry; sending what is heard before
+  the name; the companion clicking, typing or allowing anything by itself; mini-games or chores to keep it alive; a
+  second panel (the island's rule, SPEC-notch §8).
 
 ## 10. Stages
 
 Each stage: a branch, the checks, an install, a live look on the Debug copy (memory: UI check before release), STATUS,
-PR.
+PR. Stages 0–4 are part of 1.0.
 
-0. **Mock-up.** The three directions of §6 animated in an artifact page: each in four moods (Спит, Работает, Ждёт /
-   Зовёт, Радуется), dark and light desktop, at 56 and 96 pt. Oleh picks one; that becomes the character.
+0. **Mock-up.** The three directions of §6 animated in an artifact page: each in its moods (Спит, Работает, Ждёт /
+   Зовёт, Голодный, Радуется, Слушает / говорит), on a dark and a light desktop, at 56 and 96 pt, with the bubble. Oleh
+   picks one; that becomes the character.
 1. **The companion on the Mac.** The module, the window, dragging and the remembered place, the moods of §3 from this
    Mac's data, hover, click with the bubble and its buttons, double-click → «Быстрый запрос», the right-click menu,
-   «Спрятать», settings §8, Reduce Motion and VoiceOver, the energy check §7. Tests: the mood order from given
-   states, the place after a screen change, the guard on «Разрешить».
-2. **More of it.** Files dropped on it, other computers' sessions, night hours, «Компаньон» in «Быстрые
-   переключатели» and the panel's header, the assistant's tick.
-3. **Voice** (§5): speaking chosen events, listening into «Быстрый запрос».
-4. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
-   character drawn in the web view); the phone and iPad: a widget and Live Activity with the same moods (AIHubBar-mobile).
+   «Спрятать», settings §8 without the voice, Reduce Motion and VoiceOver, the energy check §7. Tests: the mood order
+   from given states, the place after a screen change, the guard on «Разрешить».
+2. **More of it.** «Где показывать» per event with the island (§3.1), files dropped on it, other computers, night hours,
+   «Компаньон» in «Быстрые переключатели» and the panel's header, the assistant's tick.
+3. **Conversation.** The field «Спросить…», the state summary, the AI service, answers in the bubble and spoken,
+   follow-ups, buttons instead of actions, spoken events, «Экономика» and «Журнал». The key to talk (⌃⌥Space).
+   Tests: the summary has no file contents or keys, an action is only ever a button.
+4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
+   the energy measurement of §7 (plan B if needed).
+5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
+   character drawn in the web view); the phone and iPad: a widget and Live Activity with the same moods, and the
+   conversation in the mobile app (AIHubBar-mobile).
 
-**Where to check live.** The Mac mini with the LG monitor (no notch: the main case); the Air for the battery check and
-next to the notch's island.
+**Where to check live.** The Mac mini with the LG monitor (no notch: the main case); the Air for the battery checks
+and next to the notch's island.
 
 ## 11. Questions for Oleh
 
-1. **Name.** The module and the character: «Компаньон» as the module and a name of its own for the character
-   (proposed), or something else? «Джарвис» stays a nickname only (Marvel's).
-2. **Character.** Mock-ups of all three directions of §6 (proposed), or one of them right away?
-3. **Voice.** Stage 3 in this plan, or not at all for now?
-4. **When.** Before 1.0 as an extra, or after 1.0 (the 1.0 plan in SPEC-1.0 is already full)? Proposed: stage 0 (the
-   mock-up) now, stages 1–2 after 1.0's main window and mobile parts, unless Oleh wants it in 1.0 as a showcase feature.
-5. **Island and companion together.** On a Mac with a notch both can be on; should events then show on one of them only
-   (the island, with the companion just changing its mood) — proposed — or on both?
-6. **Other computers.** Should the Mac mini's companion react to the Air's sessions and the other way round (proposed:
-   yes, with the computer's name in the bubble)?
+Answered 2026-12-04:
+- the character — all three directions to the mock-up (§6, §10 stage 0);
+- the voice — yes, with its name and any questions (§5);
+- when — before 1.0 (§1, §10);
+- island and companion — the person chooses per event, both is allowed (§3.1);
+- other computers — yes (§3).
+
+Open:
+1. **The name** — Oleh: «Предложи варианты». The default name of the character (the person can rename it, §5.1); the
+   module stays «Компаньон». Two or three syllables, not a common word in Russian or English, easy for the recogniser,
+   ours (not a known product or character). Proposed:
+   - **Люмен** (Lumen) — light, the glow of live state; fits «Глиф».
+   - **Зефир** (Zephyr) — soft and calm; fits «Капля».
+   - **Оникс** (Onyx) — the graphite of design D; fits «Робот».
+   - **Кварк** (Quark) — small, quick, a little nerdy; fits any.
+   - **Пульсик** — from «пульт», the app's own word, homely, tamagotchi-like; Russian only, other languages would
+     get a translation.
