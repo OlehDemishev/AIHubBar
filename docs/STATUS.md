@@ -58,6 +58,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — «Экономика» asks linked computers again when they come on line (branch `fix/economics-linked-retry`)
+
+Done: Oleh did not see «На других компьютерах» — he looked on the Mac mini, which is not linked to the Air through the relay (the Air is linked to it; the Mini sees the Air over SSH only), so the block is empty there by design; on the Air it is under the chosen model's «Ваши 30 дней по цене API». Found on the way: the window asked the linked computers once, when the section first appeared, so a link that came up later (right after a launch) was never asked; now it asks again whenever the set of links on line changes, and the log says «Links: <name>'s month read / not read».
+Checked: `scripts/check.sh` — all passed.
+Left: not seen on the Air's screen yet; SSH-only computers are not in the block.
+
 ## 2026-12-04 — 0.17.0-beta.10 published (branch `chore/status-beta10`)
 
 Done: `scripts/release.sh 0.17.0-beta.10 --publish` from main e1b0dfee (after #949) on Oleh's «Да» — build 2313, notarized, https://github.com/OlehDemishev/AIHubBar/releases/tag/v0.17.0-beta.10, the beta channel's appcast updated; the notes are docs/release-notes/0.17.0.md (#948).

@@ -112,12 +112,15 @@ struct EconomicsWindow: View {
         }
         .sectionBackground()
         .task { await prices.refreshIfStale() }
-        .task { await readLinkedMonths() }
+        // Again whenever a linked computer comes on line: right after a launch the links aren't up yet.
+        .task(id: onlineLinks) { await readLinkedMonths() }
     }
+
+    private var onlineLinks: [String] { links.links.filter(\.online).map(\.id) }
 
     /// Asks every linked computer that is on line now for its month; one that doesn't answer is left out.
     private func readLinkedMonths() async {
-        for link in links.links where link.online {
+        for link in links.links where link.online && linkedMonths[link.id] == nil {
             if let month = await links.month(on: link.id) { linkedMonths[link.id] = month }
         }
     }
