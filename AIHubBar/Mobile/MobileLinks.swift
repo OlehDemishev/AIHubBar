@@ -680,9 +680,12 @@ final class MobileLinks {
     /// That computer's month of Claude Code («Экономика AI»); nil when it doesn't answer.
     func month(on pairing: String) async -> Mobile.LinkedMonth? {
         guard let client else { return nil }
-        guard let reply = await client.request(.economicsGet, body: .object([("size", .string("task"))]), to: pairing, timeout: .seconds(20))
-        else { return nil }
-        return Mobile.linkedMonth(reply)
+        let reply = await client.request(.economicsGet, body: .object([("size", .string("task"))]), to: pairing, timeout: .seconds(20))
+        let month = reply.flatMap(Mobile.linkedMonth)
+        let name = records[pairing]?.hub.name ?? "?"
+        if let month { AppLog.info("Links: \(name)'s month read, \(month.days) days") }
+        else { AppLog.info("Links: \(name)'s month not read (\(reply.map { "reply \($0.t.rawValue)" } ?? "no answer"))") }
+        return month
     }
 
     /// A task's log from `after` on: its lines and whether more follow; nil when that computer doesn't answer.
