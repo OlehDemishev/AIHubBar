@@ -491,6 +491,8 @@ impl HubHandler for PhoneState {
             HubCommand::SessionLog { .. } | HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
                 reply(false, Some("not_allowed"))
             }
+            // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
+            HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
             HubCommand::Hello(_)
             | HubCommand::Sync { .. }
             | HubCommand::Unpair
