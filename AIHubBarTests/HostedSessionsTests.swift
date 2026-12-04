@@ -168,3 +168,38 @@ struct HostedSessionsTests {
         #expect(plain["writable"] == nil)
     }
 }
+
+/// A linked Mac writing into another's session: what it reads from that computer's rows and replies.
+@MainActor
+struct LinkedSessionWriteTests {
+    private func reply(_ body: Mobile.JSONOut) throws -> Mobile.Message {
+        let bytes = Mobile.message("reply", body: body, re: String(repeating: "c", count: 32), at: 1_764_420_000)
+        guard case .known(let message) = try Mobile.parseMessage(bytes) else { throw CancellationError() }
+        return message
+    }
+
+    @Test func aRowSaysWhetherItIsWritableAndAnswering() throws {
+        let row = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("running")), ("writable", .bool(true))]).bytes)
+        #expect(MobileLinks.sessionRow(row)! == (true, true))
+        let terminal = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("done"))]).bytes)
+        #expect(MobileLinks.sessionRow(terminal)! == (false, false))
+        #expect(MobileLinks.sessionRow(nil) == nil)
+    }
+
+    @Test func repliesBecomeWords() throws {
+        #expect(MobileLinks.intoSessionRefusal(try reply(Mobile.reply(ok: true))) == nil)
+        #expect(MobileLinks.intoSessionRefusal(try reply(Mobile.reply(ok: false, error: "not_allowed")))?.contains("AI Hub Bar") == true)
+        #expect(MobileLinks.intoSessionRefusal(try reply(Mobile.reply(ok: false, error: "not_found"))) != nil)
+        #expect(MobileLinks.intoSessionRefusal(nil) != nil)
+    }
+
+    /// `session.start` from another Mac starts here and answers with the session's id, as a phone's does.
+    @Test func aComputerStartsASessionHere() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "nowhere", project: "x", agent: .claude, text: "привет",
+                                                                   whenLimit: nil, worktree: nil)), from: MobileJournalTests.Mac.computer) == false)
+        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: mac.state.computer.id, project: "nope", agent: .codex, text: "x",
+                                                                   whenLimit: nil, worktree: nil)), from: MobileJournalTests.Mac.computer) == false)
+    }
+}

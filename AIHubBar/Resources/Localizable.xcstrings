@@ -250888,6 +250888,310 @@
           }
         }
       }
+    },
+    "В эту сессию оттуда писать нельзя: её ведёт не AI Hub Bar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can't write to this session from here: AI Hub Bar isn't running it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цю сесію звідси писати не можна: її веде не AI Hub Bar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diese Sitzung können Sie von hier nicht schreiben: AI Hub Bar führt sie nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’écrire dans cette session d’ici : AI Hub Bar ne la gère pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes escribir en esta sesión desde aquí: no la lleva AI Hub Bar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non puoi scrivere in questa sessione da qui: non la gestisce AI Hub Bar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível escrever nesta sessão daqui: o AI Hub Bar não a conduz."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do tej sesji nie można stąd pisać: nie prowadzi jej AI Hub Bar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここからはこのセッションに書き込めません。AI Hub Bar が実行しているセッションではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 이 세션에 쓸 수 없습니다. AI Hub Bar가 실행하는 세션이 아닙니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكنك الكتابة في هذه الجلسة من هنا: لا يديرها AI Hub Bar."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda tidak dapat menulis ke sesi ini dari sini: sesi ini tidak dijalankan AI Hub Bar."
+          }
+        }
+      }
+    },
+    "На том компьютере AI Hub Bar старше: обновите его, чтобы писать в сессии.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar on that computer is older: update it to write to sessions."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На тому комп’ютері AI Hub Bar старіший: оновіть його, щоб писати в сесії."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem anderen Computer ist AI Hub Bar älter: Aktualisieren Sie es, um in Sitzungen zu schreiben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar est plus ancien sur cet ordinateur : mettez-le à jour pour écrire dans les sessions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar es más antiguo en ese ordenador: actualízalo para escribir en las sesiones."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel computer AI Hub Bar è più vecchio: aggiornalo per scrivere nelle sessioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AI Hub Bar naquele computador é mais antigo: atualize-o para escrever nas sessões."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tamtym komputerze AI Hub Bar jest starszy: zaktualizuj go, aby pisać do sesji."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータの AI Hub Bar は古いバージョンです。セッションに書き込むには更新してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 AI Hub Bar가 이전 버전입니다. 세션에 쓰려면 업데이트하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار AI Hub Bar على ذلك الكمبيوتر أقدم: حدّثه لتكتب في الجلسات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar di komputer itu lebih lama: perbarui agar bisa menulis ke sesi."
+          }
+        }
+      }
+    },
+    "Тот компьютер не принял сообщение.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That computer didn't take the message."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Той комп’ютер не прийняв повідомлення."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der andere Computer hat die Nachricht nicht angenommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur n’a pas accepté le message."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese ordenador no aceptó el mensaje."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel computer non ha accettato il messaggio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquele computador não aceitou a mensagem."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamten komputer nie przyjął wiadomości."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータはメッセージを受け付けませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터가 메시지를 받지 않았습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل ذلك الكمبيوتر الرسالة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer itu tidak menerima pesan."
+          }
+        }
+      }
+    },
+    "Сессия на «%@» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session on “%@” over the internet: write to it from here, the phone or that computer itself"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія на «%@» через інтернет: писати в неї можна звідси, з телефона й із самого комп’ютера"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Sitzung auf „%@“ über das Internet: Schreiben Sie von hier, vom Telefon oder vom Computer selbst hinein"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une session sur « %@ » via Internet : écrivez-y d’ici, depuis le téléphone ou depuis cet ordinateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sesión en «%@» por internet: escribe en ella desde aquí, el teléfono o ese mismo ordenador"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sessione su «%@» via internet: scrivici da qui, dal telefono o da quel computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma sessão em “%@” pela internet: escreva nela daqui, do telefone ou do próprio computador"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja na „%@” przez internet: pisz do niej stąd, z telefonu albo z tamtego komputera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インターネット経由の「%@」のセッション：ここ、電話、そのコンピュータから書き込めます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인터넷을 통한 “%@”의 세션: 여기, 휴대폰, 그 컴퓨터에서 쓸 수 있습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة على «%@» عبر الإنترنت: اكتب فيها من هنا أو من الهاتف أو من ذلك الكمبيوتر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di “%@” lewat internet: tulis ke sesi dari sini, ponsel, atau komputer itu sendiri"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

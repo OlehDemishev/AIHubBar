@@ -13,6 +13,7 @@ struct QuickPromptWindow: View {
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(RemoteMachines.self) private var remote
     @Environment(MobileLinks.self) private var links
+    @Environment(HostedSessions.self) private var hosted
     @Environment(UsageStore.self) private var usage
     @Environment(\.panelTextScale) private var scale
     /// The project of the window in front when this one opened, for «тот, что в окне впереди».
@@ -55,6 +56,8 @@ struct QuickPromptWindow: View {
     @State private var projectPath: String?
     @State private var agent: AgentKind = .claudeCode
     @State private var mode: LaunchMode = .background
+    /// «Как» → «Сессия»: a Claude Code session AI Hub Bar runs (SPEC-remote-sessions stage 2) instead of a run that ends.
+    @State private var asSession = false
     /// The same task to Codex as well, each service in its own worktree.
     @State private var alsoCodex = false
     /// The project a Claude Code launch went to: the window waits for its answer there.
@@ -345,10 +348,10 @@ struct QuickPromptWindow: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 }
-                let modes = QuickPrompt.modes(for: agent)
-                TaskChip(label: "Как", value: mode.title, isMenu: modes.count > 1) {
-                    Picker("Как", selection: $mode) {
-                        ForEach(modes, id: \.self) { Text($0.title).tag($0) }
+                let modes = QuickPrompt.modes(for: agent).map(\.rawValue) + (agent == .claudeCode ? [Self.sessionChoice] : [])
+                TaskChip(label: "Как", value: how.wrappedValue == Self.sessionChoice ? Self.sessionTitle : mode.title, isMenu: modes.count > 1) {
+                    Picker("Как", selection: how) {
+                        ForEach(modes, id: \.self) { Text(Self.howTitle($0)).tag($0) }
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
@@ -418,11 +421,40 @@ struct QuickPromptWindow: View {
             .pickerStyle(.inline)
             .labelsHidden()
         }
-        TaskChip(label: "Как", value: LaunchMode.background.title, isMenu: false) { EmptyView() }
+        let choices = [LaunchMode.background.rawValue] + (linkedAgent == "claude" ? [Self.sessionChoice] : [])
+        let chosen = asSession && linkedAgent == "claude"
+        TaskChip(label: "Как", value: chosen ? Self.sessionTitle : LaunchMode.background.title, isMenu: choices.count > 1) {
+            Picker("Как", selection: Binding(get: { chosen ? Self.sessionChoice : LaunchMode.background.rawValue },
+                                             set: { asSession = $0 == Self.sessionChoice })) {
+                ForEach(choices, id: \.self) { Text(Self.howTitle($0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+    }
+
+    // MARK: «Как» with «Сессия»
+
+    private static let sessionChoice = "session"
+    private static var sessionTitle: String { String(localized: "Сессия") }
+
+    private static func howTitle(_ choice: String) -> String {
+        choice == sessionChoice ? sessionTitle : (LaunchMode(rawValue: choice)?.title ?? choice)
+    }
+
+    /// This Mac's «Как»: a launch mode, or «Сессия» for Claude Code.
+    private var how: Binding<String> {
+        Binding(get: { asSession && agent == .claudeCode ? Self.sessionChoice : mode.rawValue },
+                set: { choice in
+                    asSession = choice == Self.sessionChoice
+                    if let launch = LaunchMode(rawValue: choice) { mode = launch }
+                })
     }
 
     @ViewBuilder private func linkedDetails(_ linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)) -> some View {
-        Text("В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда")
+        Text(asSession && linkedAgent == "claude"
+             ? "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера"
+             : "В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда")
             .scaledFont(.caption)
             .foregroundStyle(Design.Base.secondary.color)
             .fixedSize(horizontal: false, vertical: true)
@@ -756,10 +788,13 @@ struct QuickPromptWindow: View {
         guard !task.isEmpty, task.count <= HubMCP.longestTask else { return }
         sendingRemote = true
         remoteFailure = nil
+        let session = asSession && linkedAgent == "claude"
         Task {
             defer { sendingRemote = false }
-            switch await links.startTask(on: linked.link.id, project: key, agent: linkedAgent, text: task,
-                                         whenLimit: whenLimit, worktree: worktree) {
+            let answer = session
+                ? await links.startSession(on: linked.link.id, project: key, text: task, whenLimit: whenLimit)
+                : await links.startTask(on: linked.link.id, project: key, agent: linkedAgent, text: task, whenLimit: whenLimit, worktree: worktree)
+            switch answer {
             case .started:
                 linkedQuestion = nil
                 dismiss()
@@ -825,6 +860,15 @@ struct QuickPromptWindow: View {
         }
         guard canSend, let project else { return }
         let task = QuickPrompt.task(text, files: files)
+        if asSession, agent == .claudeCode {
+            do {
+                try hosted.start(folder: project.path, project: project.name, text: task)
+                dismiss()
+            } catch {
+                remoteFailure = error.localizedDescription
+            }
+            return
+        }
         quickPrompt.send(task, project: project, agent: agent, mode: mode, alsoCodex: alsoCodex)
         guard agent == .claudeCode || (agent == .codex && mode == .background) else { return }
         sentPath = project.path

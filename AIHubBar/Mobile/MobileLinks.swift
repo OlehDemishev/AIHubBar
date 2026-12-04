@@ -534,6 +534,68 @@ final class MobileLinks {
         states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
     }
 
+    /// A session there as that computer's last state gave it: whether its hub runs it itself (`writable`) and whether it
+    /// is answering now.
+    func sessionRow(_ session: String, on pairing: String) -> (writable: Bool, running: Bool)? {
+        Self.sessionRow(states[pairing]?.collections["sessions"]?[session])
+    }
+
+    nonisolated static func sessionRow(_ row: Mobile.JSON?) -> (writable: Bool, running: Bool)? {
+        guard let row = row?.object else { return nil }
+        return (row["writable"]?.bool == true, row["state"]?.string == "running")
+    }
+
+    /// The hub's answer to `session.send` / `session.interrupt`: nil when it took it, else why not, in words.
+    nonisolated static func intoSessionRefusal(_ reply: Mobile.Message?) -> String? {
+        guard let reply else { return String(localized: "Тот компьютер не ответил.") }
+        if reply.b["ok"]?.bool == true { return nil }
+        return switch reply.b["error"]?.object?["code"]?.string {
+        case "not_allowed": String(localized: "В эту сессию оттуда писать нельзя: её ведёт не AI Hub Bar.")
+        case "not_found": String(localized: "Этой сессии там уже нет.")
+        case "unknown": String(localized: "На том компьютере AI Hub Bar старше: обновите его, чтобы писать в сессии.")
+        default: String(localized: "Тот компьютер не принял сообщение.")
+        }
+    }
+
+    /// `session.send` (a text) or `session.interrupt` (nil) into a session that computer runs itself: nil once it took it,
+    /// else why not, in words.
+    func intoSession(_ session: String, text: String?, on pairing: String) async -> String? {
+        guard let client, let record = records[pairing] else { return String(localized: "Тот компьютер не ответил.") }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session))]
+        if let text { body.append(("text", .string(String(text.prefix(16_000))))) }
+        let reply = await client.request(text == nil ? .sessionInterrupt : .sessionSend, body: .object(body), to: pairing)
+        let refusal = Self.intoSessionRefusal(reply)
+        if refusal == nil {
+            AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)")
+        }
+        return refusal
+    }
+
+    /// `session.start` there: a Claude Code session its AI Hub Bar runs, with the first message; `.started` carries the
+    /// session's id. Its limit question comes back as `.question`, answered by sending again with `whenLimit`.
+    func startSession(on pairing: String, project key: String, text: String, whenLimit: String? = nil) async -> Mobile.TaskAnswer {
+        guard let client, let record = records[pairing], let computer = computer(pairing), let id = computer.computerID else {
+            return .failed(String(localized: "Тот компьютер не ответил."))
+        }
+        let project = computer.projects.first { $0.key == key }?.name ?? key
+        var body: [(String, Mobile.JSONOut)] = [
+            ("computer", .string(id)), ("project", .string(key)), ("agent", .string("claude")), ("text", .string(String(text.prefix(16_000)))),
+        ]
+        if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
+        let answer = Mobile.TaskAnswer(await client.request(.sessionStart, body: .object(body), to: pairing, timeout: .seconds(30)))
+        switch answer {
+        case let .started(session):
+            AppLog.action("Links: session started on \(record.hub.name) in \(project) (\(session ?? "?"))")
+            ActionJournal.record(.sessionStarted, keys: session.map { [ActionJournal.sessionKey($0)] } ?? [], project: project,
+                                 computer: record.hub.name, title: Session.taskTitle(text))
+        case let .question(kind, _):
+            AppLog.info("Links: \(record.hub.name) asks first (\(kind)) for a session in \(project)")
+        case let .failed(text):
+            AppLog.error("Links: session on \(record.hub.name) in \(project) did not start: \(text)")
+        }
+        return answer
+    }
+
     /// A page of a session's conversation there: the newest, older than line `before`, or newer than line `after`; nil
     /// when that computer doesn't answer.
     func sessionLog(_ session: String, on pairing: String, before: Int? = nil, after: Int? = nil) async -> Mobile.SessionLogAnswer? {
