@@ -6,12 +6,14 @@ import SwiftUI
 struct LumenView: View {
     let mood: CompanionMood
     let animating: Bool
+    /// The microphone waits for its name: a small ear by its side (SPEC-companion §5.1).
+    var ear = false
 
     var body: some View {
         TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
             let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
             Canvas { context, size in
-                LumenDrawing(mood: mood, time: time).draw(in: &context, size: size)
+                LumenDrawing(mood: mood, time: time, ear: ear).draw(in: &context, size: size)
             }
         }
         .accessibilityHidden(true)
@@ -22,6 +24,7 @@ struct LumenView: View {
 struct LumenDrawing {
     let mood: CompanionMood
     let time: TimeInterval
+    var ear = false
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -104,6 +107,16 @@ struct LumenDrawing {
         drawBody(&body)
         drawFace(&body)
         drawExtras(&context)
+        if ear, mood != .listening { drawEar(&context) }
+    }
+
+    /// The small ear while it listens for its name: a dot with one arc, quiet so it does not pull the eye.
+    private func drawEar(_ context: inout GraphicsContext) {
+        let ink = GraphicsContext.Shading.color(tint.opacity(0.85))
+        context.fill(Path(ellipseIn: CGRect(x: 19, y: 35, width: 5, height: 5)), with: ink)
+        var arc = Path()
+        arc.addArc(center: CGPoint(x: 21.5, y: 37.5), radius: 6.5, startAngle: .degrees(150), endAngle: .degrees(270), clockwise: false)
+        context.stroke(arc, with: ink, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
     }
 
     private func drawGlow(_ context: inout GraphicsContext) {

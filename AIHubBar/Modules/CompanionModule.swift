@@ -68,6 +68,7 @@ struct CompanionSection: View {
             Footnote(text: String(localized: "Кликните по Люмену и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Люмен ничего не запускает сам: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется."))
         }
         voice
+        name
         EventPlacesSection()
     }
 
@@ -80,14 +81,7 @@ struct CompanionSection: View {
             Toggle("Озвучивать события", systemImage: "bell.and.waves.left.and.right", isOn: $settings.companion.speaksEvents)
                 .help("События, которые показываются у Люмена, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.")
             Toggle("Говорить, удерживая клавишу", systemImage: "mic", isOn: $settings.companion.talksByKey)
-                .onChange(of: settings.companion.talksByKey) { _, on in
-                    guard on, !CompanionVoice.permitted else { return }
-                    Task { @MainActor in
-                        let allowed = await CompanionVoice.requestPermissions()
-                        refused = !allowed
-                        AppLog.info("Companion voice permissions \(allowed ? "granted" : "refused")")
-                    }
-                }
+                .onChange(of: settings.companion.talksByKey) { _, on in askPermissions(on) }
             Picker("Клавиша", systemImage: "keyboard", selection: $settings.companion.talkKey) {
                 ForEach(CompanionTalkKey.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -95,7 +89,7 @@ struct CompanionSection: View {
             if settings.companion.talksByKey, settings.companion.talkKey.clashes(with: settings.panelHotKey) {
                 Footnote(text: String(localized: "Эта же клавиша открывает панель — выберите другую здесь или в «Клавишах»."))
             }
-            if settings.companion.talksByKey, refused {
+            if settings.companion.talksByKey || settings.companion.answersToName, refused {
                 Button("Открыть «Конфиденциальность»", systemImage: "hand.raised") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
                         NSWorkspace.shared.open(url)
@@ -110,6 +104,37 @@ struct CompanionSection: View {
             Text("Голос")
         } footer: {
             Footnote(text: String(localized: "Удерживайте клавишу и говорите, отпустите — Люмен ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь."))
+        }
+    }
+
+    /// «Имя» (SPEC-companion §5.1): what it is called and whether it answers to it; off until switched on.
+    @ViewBuilder private var name: some View {
+        @Bindable var settings = settings
+        Section {
+            TextField("Имя", text: Binding(get: { settings.companion.name ?? "" },
+                                           set: { settings.companion.name = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }),
+                      prompt: Text(CompanionWake.name(nil)))
+            if let warning = CompanionWake.warning(for: settings.companion.displayName) {
+                Footnote(text: warning)
+            }
+            Toggle("Откликаться на имя", systemImage: "ear", isOn: $settings.companion.answersToName)
+                .onChange(of: settings.companion.answersToName) { _, on in askPermissions(on) }
+                .help("Микрофон включён всё время и ждёт имени — в строке меню горит оранжевая точка, у Люмена — маленькое ушко.")
+        } header: {
+            Text("Имя")
+        } footer: {
+            Footnote(text: String(localized: "Скажите имя и сразу вопрос: «Люмен, сколько осталось лимита?» — он дослушает до паузы и ответит. «Люмен, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам."))
+        }
+    }
+
+    /// The first switch-on of the voice asks the system for the microphone and speech recognition.
+    private func askPermissions(_ on: Bool) {
+        guard on, !CompanionVoice.permitted else { return }
+        Task { @MainActor in
+            let allowed = await CompanionVoice.requestPermissions()
+            refused = !allowed
+            AppLog.info("Companion voice permissions \(allowed ? "granted" : "refused")")
+            companion.permissionsChanged()
         }
     }
 
