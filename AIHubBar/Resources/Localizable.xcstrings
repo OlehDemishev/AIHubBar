@@ -251192,6 +251192,234 @@
           }
         }
       }
+    },
+    "Сессии в AI Hub Bar: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions in AI Hub Bar: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії в AI Hub Bar: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen in AI Hub Bar: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions dans AI Hub Bar : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones en AI Hub Bar: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni in AI Hub Bar: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões no AI Hub Bar: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje w AI Hub Bar: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar のセッション：%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar의 세션: %lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسات في AI Hub Bar: %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di AI Hub Bar: %lld"
+          }
+        }
+      }
+    },
+    "Без AI Hub Bar они не идут. Продолжить их при следующем запуске или завершить? Ответ, который идёт сейчас, прервётся.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They don't run without AI Hub Bar. Continue them at the next launch or end them? An answer in progress will be cut off."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без AI Hub Bar вони не працюють. Продовжити їх під час наступного запуску чи завершити? Відповідь, що йде зараз, перерветься."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne AI Hub Bar laufen sie nicht. Beim nächsten Start fortsetzen oder beenden? Eine laufende Antwort wird abgebrochen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elles ne tournent pas sans AI Hub Bar. Les reprendre au prochain lancement ou les terminer ? Une réponse en cours sera interrompue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin AI Hub Bar no funcionan. ¿Continuarlas en el próximo inicio o terminarlas? Una respuesta en curso se interrumpirá."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza AI Hub Bar non vanno avanti. Continuarle al prossimo avvio o terminarle? Una risposta in corso verrà interrotta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elas não rodam sem o AI Hub Bar. Continuar na próxima abertura ou encerrar? Uma resposta em andamento será interrompida."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez AI Hub Bar nie działają. Kontynuować je przy następnym uruchomieniu czy zakończyć? Trwająca odpowiedź zostanie przerwana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar がないと動きません。次回の起動時に続けますか、それとも終了しますか？進行中の応答は中断されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar 없이는 실행되지 않습니다. 다음 실행 때 계속할까요, 아니면 끝낼까요? 진행 중인 응답은 중단됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تعمل بدون AI Hub Bar. هل تتابعها عند التشغيل التالي أم تنهيها؟ سيتوقف الرد الجاري."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi tidak berjalan tanpa AI Hub Bar. Lanjutkan saat peluncuran berikutnya atau akhiri? Jawaban yang sedang berjalan akan terputus."
+          }
+        }
+      }
+    },
+    "Продолжить при запуске": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue at launch"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжити під час запуску"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Start fortsetzen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre au lancement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar al iniciar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua all’avvio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar ao abrir"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontynuuj przy uruchomieniu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動時に続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 시 계속"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتابعة عند التشغيل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan saat peluncuran"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

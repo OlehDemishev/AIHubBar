@@ -264,9 +264,10 @@ final class AppContainer {
         }
         AppDelegate.willTerminate = {
             keepAwake.releaseOnQuit()
-            // Their conversations stay in their transcripts; «Продолжить здесь» or `claude --resume` goes on with them.
-            hosted.endAll()
+            // Not asked (an update, a logout): they go on at the next launch.
+            if !hosted.quitting { hosted.quit(keep: true) }
         }
+        AppDelegate.shouldTerminate = { HostedQuit.ask(hosted) }
         GlobalHotKey.action = { QuickSearch.show() }
         QuickSearch.open = { [requests] in requests.openWindow(.search) }
         quickPrompt.openWindow = { [requests] in requests.openWindow(.quickPrompt) }
@@ -349,6 +350,7 @@ final class AppContainer {
                 followBetaUpdates()
                 Updates.start()
                 sessions.start()
+                hosted.restore()
                 remoteMachines.start()
                 agentTasks.start()
                 antigravityWaits.start()

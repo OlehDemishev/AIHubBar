@@ -302,6 +302,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    /// Before the app quits: may ask first (sessions AI Hub Bar runs).
+    @MainActor static var shouldTerminate: (() -> NSApplication.TerminateReply)?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainActor.assumeIsolated { Self.shouldTerminate?() ?? .terminateNow }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { Self.willTerminate?() }
     }

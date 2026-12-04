@@ -1,3 +1,4 @@
+import AppKit
 import Darwin
 import Foundation
 import Observation
@@ -23,6 +24,21 @@ final class HostedSessions {
     /// The `claude` binary to run.
     @ObservationIgnored var claudePath: () -> String = { ClaudeLocator.resolve(configured: "") }
     @ObservationIgnored var approvalsDirectory = ApprovalFiles.directory
+    /// Where their list and their processes' stderr go (a test gives its own).
+    @ObservationIgnored var directory = HostedSessions.logDirectory
+    /// The sessions running here, kept so a quit or a crash of the app doesn't lose them: resumed at the next launch.
+    private var listURL: URL { directory.appending(path: "sessions.json") }
+    /// A crashed process is resumed in place, at most this many times in `restartWindow`.
+    @ObservationIgnored var restartLimit = 3
+    @ObservationIgnored var restartWindow: TimeInterval = 600
+    @ObservationIgnored var restartDelay: Duration = .seconds(2)
+
+    /// What `sessions.json` keeps of a session.
+    struct Kept: Codable, Equatable, Sendable {
+        let id: String
+        let folder: String
+        let project: String
+    }
 
     private struct Running {
         let process: Process
@@ -34,6 +50,11 @@ final class HostedSessions {
     }
 
     @ObservationIgnored private var running: [String: Running] = [:]
+    /// Ended on purpose («Завершить», the quit): not restarted.
+    @ObservationIgnored private var ending: Set<String> = []
+    @ObservationIgnored private var restarts: [String: [Date]] = [:]
+    /// The app is quitting: the list stays as `quit(keep:)` left it.
+    @ObservationIgnored private(set) var quitting = false
 
     nonisolated static let logDirectory = SessionFiles.supportDirectory.appending(path: "hosted", directoryHint: .isDirectory)
 
@@ -59,8 +80,8 @@ final class HostedSessions {
         _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         process.standardInput = stdin
         process.standardOutput = stdout
-        try? FileManager.default.createDirectory(at: Self.logDirectory, withIntermediateDirectories: true)
-        let errorURL = Self.logDirectory.appending(path: "\(id).stderr.log")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let errorURL = directory.appending(path: "\(id).stderr.log")
         FileManager.default.createFile(atPath: errorURL.path, contents: nil)
         process.standardError = (try? FileHandle(forWritingTo: errorURL)) ?? FileHandle.nullDevice
 
@@ -94,6 +115,7 @@ final class HostedSessions {
         }
         running[id] = Running(process: process, input: stdin.fileHandleForWriting, reader: reader)
         sessions[id] = Info(id: id, folder: folder, project: project, answering: false)
+        saveList()
         AppLog.info("Hosted session \(id) started in \(folder)\(resume == nil ? "" : " (resumed)")")
         ActionJournal.record(.sessionStarted, keys: [ActionJournal.sessionKey(id)], project: project,
                              detail: resume == nil ? "AI Hub Bar" : "AI Hub Bar, resumed")
@@ -121,12 +143,48 @@ final class HostedSessions {
     /// Ends the session's process: its conversation stays in its transcript, `claude --resume` opens it later.
     func end(_ id: String) {
         guard let session = running[id] else { return }
+        ending.insert(id)
         try? session.input.close()
         session.process.terminate()
     }
 
     func endAll() {
         for id in running.keys { end(id) }
+    }
+
+    /// The app quits: its sessions end; `keep` leaves them in the list, to be resumed at the next launch.
+    func quit(keep: Bool) {
+        if !keep {
+            sessions.removeAll()
+            saveList()
+        }
+        quitting = true
+        endAll()
+    }
+
+    /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped.
+    func restore() {
+        let kept = (try? JSONDecoder().decode([Kept].self, from: Data(contentsOf: listURL))) ?? []
+        for session in kept where running[session.id] == nil {
+            guard FileManager.default.fileExists(atPath: session.folder) else { continue }
+            do {
+                try start(folder: session.folder, project: session.project, text: nil, resume: session.id)
+            } catch {
+                AppLog.error("Hosted session \(session.id) not resumed: \(error.localizedDescription)")
+            }
+        }
+        saveList()
+    }
+
+    private func saveList() {
+        guard !quitting else { return }
+        let kept = sessions.values.map { Kept(id: $0.id, folder: $0.folder, project: $0.project) }.sorted { $0.id < $1.id }
+        do {
+            try FileManager.default.createDirectory(at: listURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(kept).write(to: listURL, options: .atomic)
+        } catch {
+            AppLog.error("Hosted sessions list not written: \(error.localizedDescription)")
+        }
     }
 
     // MARK: - What Claude says
@@ -193,9 +251,35 @@ final class HostedSessions {
         guard let session = running.removeValue(forKey: id) else { return }
         session.reader.cancel()
         for asked in session.asked.values { ApprovalFiles.close(asked.approval, in: approvalsDirectory) }
-        let project = sessions.removeValue(forKey: id)?.project
+        let wanted = ending.remove(id) != nil
+        let info = sessions.removeValue(forKey: id)
         AppLog.info("Hosted session \(id) ended (status \(status))")
-        ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: project, detail: "AI Hub Bar")
+        // A process that died by itself goes on, in place (the spec's «Sessions in AI Hub Bar survive the app»).
+        if !wanted, !quitting, status != 0, let info, restartAllowed(id) {
+            AppLog.info("Hosted session \(id): resumed after it stopped")
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                try? await Task.sleep(for: restartDelay)
+                guard !quitting, running[id] == nil else { return }
+                do {
+                    try start(folder: info.folder, project: info.project, text: nil, resume: id)
+                } catch {
+                    AppLog.error("Hosted session \(id) not resumed: \(error.localizedDescription)")
+                    saveList()
+                }
+            }
+            return
+        }
+        saveList()
+        ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: info?.project, detail: "AI Hub Bar")
+    }
+
+    private func restartAllowed(_ id: String) -> Bool {
+        let now = Date.now
+        let recent = (restarts[id] ?? []).filter { now.timeIntervalSince($0) < restartWindow }
+        guard recent.count < restartLimit else { return false }
+        restarts[id] = recent + [now]
+        return true
     }
 
     private func write(_ data: Data, to handle: FileHandle) -> Bool {
@@ -225,5 +309,31 @@ private final class LineSplitter: @unchecked Sendable {
             carry.removeSubrange(carry.startIndex...end)
         }
         return out
+    }
+}
+
+/// The quit while sessions AI Hub Bar runs are going (SPEC-remote-sessions stage 2): asked when the person quits — ⌘Q,
+/// the menu; an update or a logout is not asked and keeps them for the next launch.
+@MainActor
+enum HostedQuit {
+    static func ask(_ hosted: HostedSessions) -> NSApplication.TerminateReply {
+        guard !hosted.sessions.isEmpty, !hosted.quitting else { return .terminateNow }
+        let byPerson: Set<NSEvent.EventType> = [.keyDown, .leftMouseDown, .leftMouseUp]
+        guard let event = NSApp.currentEvent, byPerson.contains(event.type) else {
+            hosted.quit(keep: true)
+            return .terminateNow
+        }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Сессии в AI Hub Bar: \(hosted.sessions.count)")
+        alert.informativeText = String(localized: "Без AI Hub Bar они не идут. Продолжить их при следующем запуске или завершить? Ответ, который идёт сейчас, прервётся.")
+        alert.addButton(withTitle: String(localized: "Продолжить при запуске"))
+        alert.addButton(withTitle: String(localized: "Завершить"))
+        alert.addButton(withTitle: String(localized: "Отмена"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: hosted.quit(keep: true)
+        case .alertSecondButtonReturn: hosted.quit(keep: false)
+        default: return .terminateCancel
+        }
+        return .terminateNow
     }
 }
