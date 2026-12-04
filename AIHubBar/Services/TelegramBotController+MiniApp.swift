@@ -101,7 +101,7 @@ extension TelegramBotController {
                     since: item.session.updatedAt
                 )
             },
-            requests: sessions.approvals.values.filter { answeredHere[$0.id] == nil }.sorted { $0.created < $1.created }.map { request in
+            requests: sessions.approvals.values.filter { answeredHere[$0.id] == nil && $0.questions == nil }.sorted { $0.created < $1.created }.map { request in
                 MiniAppState.Request(id: request.id, project: projectName(request), tool: request.tool, summary: request.summary,
                                      task: sessions.items.first { $0.id == request.sessionID }?.session.task)
             },

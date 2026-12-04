@@ -114,6 +114,8 @@ struct BotRequestLine: Equatable, Sendable {
     var project: String
     var tool: String
     var summary: String
+    /// A question with options: no ✅, its options are in «Подробнее».
+    var question = false
 }
 
 /// A project to start a 🚀 task in.

@@ -342,6 +342,11 @@ extension TelegramBotController {
             }
             await answer(requestID, allow: allow, messageID: messageID)
             return
+        case let .choose(requestID, option):
+            // Only this bot sends options: the separate approvals bot has none to press.
+            guard handlesRequests else { return }
+            await choose(requestID, option: option, messageID: messageID)
+            return
         }
         if let messageID { await edit(messageID, screen) } else { _ = await send(screen) }
     }

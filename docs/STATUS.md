@@ -58,11 +58,18 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — Telegram shows the agent's questions with their options (branch `fix/telegram-questions`)
+
+Done: a question with options (Claude's `AskUserQuestion`, Codex's `requestUserInput`) came to Telegram as a permission request with «Разрешить», which only made the agent ask again in text. Now the bot's message shows the question and its numbered options; one question with one answer gets a button per option (`opt:<n>:<id>`, the option's text goes back as the answer) and «Отклонить»; several questions or several answers get «Отклонить» and «Ответить можно в AI Hub Bar или на телефоне.». The 🤖 list offers ❌ and ℹ️ on a question, «Подробнее» shows its options, the closed message says «Ответ на вопрос»; the separate approvals bot offers only «Отклонить» on a question; the Mini App leaves questions out (answered in the chat).
+Checked: `TelegramBotTests` (a new one: options, several answers, the list, the approvals bot, bad button data), `TelegramApprovalTests`, `TelegramBotControllerTests`, `TelegramMiniAppTests`; `scripts/check.sh`.
+Left: not tried with the real bot; the Mini App shows no questions.
+
 ## 2026-12-04 — Codex sessions in AI Hub Bar through `codex app-server` (branch `feat/hosted-codex`, merged #942)
 
 Done: «Сессия» works for Codex as for Claude Code — from «Новая задача» («Как → Сессия» with Codex, here and on a linked Mac), from the phone (`session.start` with `agent: codex`) and «Продолжить здесь» on an ended Codex session. AI Hub Bar runs `codex app-server --disable hooks` (JSON-RPC: `thread/start` / `thread/resume`, `turn/start`, `turn/interrupt`; `CodexAppServer`, `CodexConnection`) and writes the session's row itself (`HostedRow`: the hook's keys, `agent: codex`, the rollout as `transcript_path`), so the panel, the main window, the phone and other Macs see it and read its conversation as any session's. A command or file change to allow comes as the usual card («Разрешить» → `accept`, else `decline`); `requestUserInput` comes as a question card with options (answers under Codex's question ids); other requests (MCP elicitation, dynamic tools) are refused at once so Codex doesn't wait. A message sent while it answers waits its turn (Claude's queue); «Стоп» stops the answer and drops the queue, also when it comes before Codex named the answer. A crashed `app-server` is resumed in place (`thread/resume`), the list keeps `agent: codex`, a quit with «Продолжить при запуске» resumes it at the next launch. The hooks were installed into `~/.codex/hooks.json` for the probe on Oleh's «Да, ставь»; they stay untrusted until trusted in Codex's `/hooks`, and hosted sessions don't need them.
 Checked: `HostedCodexTests` (lines both ways, the row, a fake `app-server`: card → accept, question → answers, MCP refused, queue, «Стоп», quit → resume) three runs; `HostedSessionsTests`, `HostedQuestionsTests`; live against the real Codex 0.173.0 (`HostedCodexLiveTests`, `TEST_RUNNER_AIHB_CODEX_LIVE=<folder>`): one message, a permission card allowed, the file made, the row's rollout read (6 lines) — 11 s; `scripts/check.sh`.
 Left: not seen on screen in the app (the «Сессия» choice for Codex, the conversation, a card from Codex); `requestUserInput` comes only in Codex's experimental API / plan mode — not seen live, only with the fake; Codex's own approval policy and sandbox from `config.toml` apply (no choice in AI Hub Bar); Windows next.
+
 
 ## 2026-12-04 — Live check of today's merges (no branch of code)
 
