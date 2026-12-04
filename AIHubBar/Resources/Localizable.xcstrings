@@ -11032,6 +11032,82 @@
         }
       }
     },
+    "Claude Code там за 30 дней, по прейскуранту этой модели": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code هناك خلال 30 يومًا، بأسعار هذا النموذج"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code dort in 30 Tagen, zu den Preisen dieses Modells"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code there over 30 days, at this model’s prices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code allí en 30 días, a los precios de este modelo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code là-bas sur 30 jours, aux tarifs de ce modèle"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code di sana selama 30 hari, dengan harga model ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code lì in 30 giorni, ai prezzi di questo modello"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータの Claude Code の30日分、このモデルの料金で"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 Claude Code 30일분, 이 모델의 가격 기준"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code tam przez 30 dni, według cennika tego modelu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code lá em 30 dias, pelos preços deste modelo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code там за 30 днів, за прейскурантом цієї моделі"
+          }
+        }
+      }
+    },
     "Claude Code там не найден: сессии появятся, когда он будет установлен.": {
       "localizations": {
         "ar": {

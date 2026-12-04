@@ -126,8 +126,8 @@ struct EconomicsWindow: View {
     }
 
     /// The linked computers' own 30 days, under the month here: Claude Code's tokens there and their cost at the
-    /// Anthropic API price set on that computer.
-    @ViewBuilder private var otherComputers: some View {
+    /// chosen model's price, as the card above; a computer on an older version — at the Anthropic API price set there.
+    @ViewBuilder private func otherComputers(_ row: ModelPriceRow) -> some View {
         let shown = links.links.compactMap { link in linkedMonths[link.id].map { (link, $0) } }
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
@@ -136,19 +136,23 @@ struct EconomicsWindow: View {
                 ForEach(shown, id: \.0.id) { link, month in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: link.name).scaledFont(size: 12.5, weight: .medium)
-                        Text(verbatim: Self.monthText(month)).scaledFont(size: 12.5).monospacedDigit()
+                        Text(verbatim: Self.monthText(month, at: row.price)).scaledFont(size: 12.5).monospacedDigit()
                             .foregroundStyle(Design.Base.secondary.color)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Claude Code там, по цене Anthropic API, заданной на том компьютере")
-                    .scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+                Group {
+                    if shown.contains(where: { $0.1.byKind != nil }) { Text("Claude Code там за 30 дней, по прейскуранту этой модели") }
+                    if shown.contains(where: { $0.1.byKind == nil }) { Text("Claude Code там, по цене Anthropic API, заданной на том компьютере") }
+                }
+                .scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    static func monthText(_ month: Mobile.LinkedMonth) -> String {
-        guard let cost = month.cost else { return String(localized: "цена API там не задана") }
+    static func monthText(_ month: Mobile.LinkedMonth, at model: ModelPrice) -> String {
+        let cost = month.byKind.map { model.cost($0) } ?? month.cost
+        guard let cost else { return String(localized: "цена API там не задана") }
         return String(localized: "\(TokenBreakdown.tokensText(Int(month.tokens))) токенов") + " · " + ModelPriceRow.money(cost)
     }
 
@@ -179,7 +183,7 @@ struct EconomicsWindow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
-                otherComputers
+                otherComputers(row)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     DetailTile(title: "Цена задачи") { figure(ModelPriceRow.money(row.taskCost)) }
                     DetailTile(title: "Время задачи") { figure(ModelPriceRow.durationText(row.taskSeconds)) }
