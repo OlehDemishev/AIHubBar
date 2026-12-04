@@ -58,6 +58,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — A rule for other sessions in this project (branch `chore/rule-other-sessions`)
+
+Done: Oleh asked for a project rule: look at what the other sessions do before starting, decide briefly whether their branches clash with yours, and go on. Added CLAUDE.md at the repository root (it had none): what to look at (worktrees, open PRs, the app's sessions, the files each branch changes), how to decide in one line, STATUS and the string catalog as insert-only files with conflicts resolved by keeping both sides, `mergeable` checked before merging, never touch another session's checkout.
+Checked: text only.
+Left: —
+
 ## 2026-12-04 — The files of a session for other devices, the hub's side (branch `feat/session-files`, merged #952)
 
 Done: stage 4 of SPEC-remote-sessions, the hub's side of AIHubBar-mobile#52. The hub answers `session.diff` (what a session changed since it started — committed, uncommitted and new files, statuses and lines from `git diff -z --name-status/--numstat -M`; a file's unified diff from the `@@` lines, a new untracked file as all lines added), `files.list` (folders first, `.git` and secret names left out, 1000 a page), `files.read` (48 KB pages cut on a character and smaller when escapes would pass a frame, SHA-256 `version`, binary shown not decoded, `editable` up to 1 MB) and `files.write` (byte-range edits against the version read, refused `changed` when the file changed meanwhile, `busy` while the agent answers, written aside and moved over the file keeping its mode). Every path is resolved inside the session's own folder (`SessionFolderFiles`): no `..`, no link out, no `.git/`, no `.env*` or keys; another computer's session is `not_allowed`. «Журнал» writes who wrote which file in which session (never the text). The vectors fixture is brought up to AIHubBar-mobile#52 (72 valid, 44 invalid); the Windows parser reads the four messages and answers `not_allowed`.
