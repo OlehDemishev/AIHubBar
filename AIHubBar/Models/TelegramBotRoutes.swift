@@ -262,7 +262,12 @@ enum BotCommand: Equatable, Sendable {
     /// `/run <computer> <project> <task>` (SPEC-remote-tasks stage 3): everything after the command, read against the
     /// computers and their projects by the controller.
     case remoteRun(String)
+    /// `/journal [N]`: the last N records of «Журнал» (15 when none is given, at most 30).
+    case journal(count: Int)
     case unknown
+
+    static let journalCount = 15
+    static let journalMax = 30
 
     /// The commands in the bot's Menu button, for `setMyCommands`.
     static var menuList: [(command: String, description: String)] {
@@ -272,6 +277,7 @@ enum BotCommand: Equatable, Sendable {
             ("status", String(localized: "Быстрая сводка без AI")),
             ("clean", String(localized: "Очистка сборок (/clean check — только показать)")),
             ("run", String(localized: "Задача на другом компьютере: /run Air проект что сделать")),
+            ("journal", String(localized: "Что сделано через AI Hub Bar: последние записи «Журнала» (или /journal 30)")),
             ("help", String(localized: "Команды бота")),
         ]
     }
@@ -298,6 +304,9 @@ enum BotCommand: Equatable, Sendable {
             }
         case "clean": self = .clean(check: argument.map { ["check", "dry", "проверка", "?"].contains($0.lowercased()) } ?? false)
         case "cancel", "отмена": self = .cancel
+        case "journal", "log", "журнал":
+            let asked = argument.flatMap { Int($0) } ?? Self.journalCount
+            self = .journal(count: min(Self.journalMax, max(1, asked)))
         case "run":
             let rest = text.drop { !$0.isWhitespace }.trimmingCharacters(in: .whitespacesAndNewlines)
             self = .remoteRun(rest)

@@ -193,6 +193,8 @@ extension TelegramBotController {
             }
             let reply = await ActionJournal.$origin.withValue(.telegram, operation: { await startRemoteRun(text) })
             _ = await send(BotMessage(html: RunMessage.escape(reply)))
+        case let .journal(count):
+            _ = await send(BotScreens.journal(ActionJournal.load(), count: count))
         case .unknown:
             _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Не знаю такой команды. Все команды: /help"))))
         }
