@@ -183,4 +183,30 @@ struct MobileStateTests {
             size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now)).object)
         #expect(noPrice["days"]?.array?.isEmpty == true && noPrice["read_at"] == .null)
     }
+
+    /// The controller reads a linked computer's month from the same `economics`: tokens and cost summed, no price there
+    /// — no cost; a broken day is skipped, anything but `economics` is nothing.
+    @Test func aLinkedComputersMonthIsReadFromItsEconomics() throws {
+        let now = Date(timeIntervalSince1970: 1_764_460_800)
+        let days = [
+            UsageDay(day: "2025-11-28", input: 1_000_000, output: 100_000, cacheWrite: 0, cacheRead: 0),
+            UsageDay(day: "2025-11-29", input: 2_000_000, output: 0, cacheWrite: 0, cacheRead: 0),
+        ]
+        func message(_ out: Mobile.JSONOut, _ t: Mobile.MessageType = .economics) throws -> Mobile.Message {
+            Mobile.Message(t: t, id: "m1", re: "m0", at: 0, b: try #require(try json(out).object))
+        }
+        let priced = try message(Mobile.economics(size: "task", days: days, price: APIPrice(input: 3, output: 15), models: [], speeds: [:],
+                                                  readAt: nil, now: now))
+        let month = try #require(Mobile.linkedMonth(priced))
+        #expect(month.tokens == 3_100_000 && month.days == 2)
+        #expect(abs((month.cost ?? 0) - 10.5) < 0.001) // 4.5 + 6
+        let unpriced = try message(Mobile.economics(size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now))
+        #expect(Mobile.linkedMonth(unpriced) == Mobile.LinkedMonth(tokens: 0, cost: nil, days: 0))
+        let broken = Mobile.Message(t: .economics, id: "m1", re: nil, at: 0, b: ["days": .array([
+            .object(["day": .string("2025-11-29"), "tokens": .number(-5), "cost_usd": .number(1)]),
+            .object(["day": .string("2025-11-29"), "tokens": .number(10), "cost_usd": .number(0.5)]),
+        ])])
+        #expect(Mobile.linkedMonth(broken) == Mobile.LinkedMonth(tokens: 10, cost: 0.5, days: 1))
+        #expect(Mobile.linkedMonth(try message(.object([("ok", .bool(false))]), .reply)) == nil)
+    }
 }

@@ -9,6 +9,9 @@ struct EconomicsWindow: View {
     var embedded = false
     @Environment(ModelPriceStore.self) private var prices
     @Environment(UsageStore.self) private var usage
+    @Environment(MobileLinks.self) private var links
+    /// Each linked computer's own month of Claude Code, by link, as it answered (SPEC-computers-relay stage 3).
+    @State private var linkedMonths: [String: Mobile.LinkedMonth] = [:]
     @Environment(\.openSettingsPage) private var openSettings
     @State private var size = TaskSize.task
     @State private var provider = ""
@@ -109,6 +112,40 @@ struct EconomicsWindow: View {
         }
         .sectionBackground()
         .task { await prices.refreshIfStale() }
+        .task { await readLinkedMonths() }
+    }
+
+    /// Asks every linked computer that is on line now for its month; one that doesn't answer is left out.
+    private func readLinkedMonths() async {
+        for link in links.links where link.online {
+            if let month = await links.month(on: link.id) { linkedMonths[link.id] = month }
+        }
+    }
+
+    /// The linked computers' own 30 days, under the month here: Claude Code's tokens there and their cost at the
+    /// Anthropic API price set on that computer.
+    @ViewBuilder private var otherComputers: some View {
+        let shown = links.links.compactMap { link in linkedMonths[link.id].map { (link, $0) } }
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("На других компьютерах, 30 дней").sectionCaption()
+                ForEach(shown, id: \.0.id) { link, month in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: link.name).scaledFont(size: 12.5, weight: .medium).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(verbatim: Self.monthText(month)).scaledFont(size: 12.5).monospacedDigit()
+                            .foregroundStyle(Design.Base.secondary.color).lineLimit(1)
+                    }
+                }
+                Text("Claude Code там, по цене Anthropic API, заданной на том компьютере")
+                    .scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    static func monthText(_ month: Mobile.LinkedMonth) -> String {
+        guard let cost = month.cost else { return String(localized: "цена API там не задана") }
+        return String(localized: "\(TokenBreakdown.tokensText(Int(month.tokens))) токенов") + " · " + ModelPriceRow.money(cost)
     }
 
     private var barNote: String {
@@ -138,6 +175,7 @@ struct EconomicsWindow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+                otherComputers
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     DetailTile(title: "Цена задачи") { figure(ModelPriceRow.money(row.taskCost)) }
                     DetailTile(title: "Время задачи") { figure(ModelPriceRow.durationText(row.taskSeconds)) }
