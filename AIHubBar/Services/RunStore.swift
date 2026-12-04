@@ -144,7 +144,7 @@ final class RunStore {
     @discardableResult
     func stopAll() -> Int {
         let ids = running.map(\.id)
-        if !ids.isEmpty { AppLog.action("Background runs: stopping all \(ids.count)") }
+        if !ids.isEmpty { AppLog.action("Background runs: stopping all \(ids.count)", says: String(localized: "«Остановить все»: фоновых задач — \(ids.count)")) }
         ids.forEach { stop($0) }
         return ids.count
     }
@@ -155,7 +155,7 @@ final class RunStore {
         kill(pid, SIGSTOP)
         run.pausedAt = .now
         update(run)
-        AppLog.action("Background run \(id): paused by the limit guard", by: .app)
+        AppLog.action("Background run \(id): paused by the limit guard", says: String(localized: "Фоновая задача приостановлена у лимита"), by: .app)
     }
 
     func resume(_ id: String) {
@@ -164,7 +164,7 @@ final class RunStore {
         run.pausedSeconds = (run.pausedSeconds ?? 0) + Date.now.timeIntervalSince(pausedAt)
         run.pausedAt = nil
         update(run)
-        AppLog.action("Background run \(id): resumed")
+        AppLog.action("Background run \(id): resumed", says: String(localized: "Фоновая задача продолжена"))
     }
 
     /// Whether `pid` is still this run's process: started by this app instance, or alive with the run's start time.
@@ -180,7 +180,7 @@ final class RunStore {
         try await GitService.discardWorktree(other.folder, branch: branch, projectPath: other.projectPath)
         other.discarded = true
         update(other)
-        AppLog.action("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")")
+        AppLog.action("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")", says: String(localized: "Пара: оставлен \(keep.agent ?? "claude"), убран \(other.agent ?? "claude")"))
     }
 
     /// «Влить в …»: the variant's branch goes into the branch the project's folder is on.

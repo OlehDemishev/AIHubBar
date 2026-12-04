@@ -468,7 +468,7 @@ struct MenuPanelView: View {
             let muted = settings.telegramBot.isMuted(now: .now)
             Button {
                 settings.telegramBot.toggleMute(now: .now)
-                AppLog.action("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel's header")
+                AppLog.action("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel's header", says: (settings.telegramBot.mutedUntil == nil ? String(localized: "Уведомления Telegram включены") : String(localized: "Уведомления Telegram выключены")))
             } label: {
                 Image(systemName: muted ? "bell.slash.fill" : "bell")
                     .foregroundStyle(muted ? Color.attention : Color.primary)

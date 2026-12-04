@@ -87,7 +87,7 @@ struct CalendarWindow: View {
         exportError = nil
         do {
             try CalendarICS.text(entries).write(to: url, atomically: true, encoding: .utf8)
-            AppLog.action("Calendar exported: \(entries.count) dates to \(url.lastPathComponent)")
+            AppLog.action("Calendar exported: \(entries.count) dates to \(url.lastPathComponent)", says: String(localized: "Календарь экспортирован в \(url.lastPathComponent)"))
         } catch {
             exportError = String(localized: "Не удалось записать \(url.lastPathComponent): \(error.localizedDescription)")
         }

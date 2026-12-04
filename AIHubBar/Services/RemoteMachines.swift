@@ -246,7 +246,7 @@ final class RemoteMachines {
             if result.isError {
                 AppLog.error("Remote install on \(machine.host): \(result.text)")
             } else {
-                AppLog.action("Remote install on \(machine.host): \(result.text)")
+                AppLog.action("Remote install on \(machine.host): \(result.text)", says: String(localized: "AI Hub Bar установлен на \(machine.name)"))
                 reconnect(machine)
             }
         }
@@ -260,7 +260,7 @@ final class RemoteMachines {
         let token = machine.usesAppKey ? AppSSHKey.token() : nil
         let arguments = machine.sshArguments(remote: SSHCommand.helper(token.map { "uninstall --key \($0)" } ?? "uninstall"))
         let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30))
-        AppLog.action("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
+        AppLog.action("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")", says: String(localized: "AI Hub Bar удаляется с \(machine.name)"))
     }
 
     /// Once per run: seen running and now over, or found over within ten minutes (AI Hub Bar started meanwhile).
@@ -553,7 +553,7 @@ final class RemoteMachines {
         func outcome(_ reply: TransferReply) -> Result<String, TransferError>? {
             switch reply {
             case let .done(there, viaBundle):
-                AppLog.action("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")")
+                AppLog.action("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")", says: (viaBundle ? String(localized: "Проект \(name) перенесён на \(machine.name) с этого Mac") : String(localized: "Проект \(name) перенесён на \(machine.name) из репозитория")))
                 return .success(there)
             case let .exists(there):
                 return .failure(TransferError(message: String(localized: "На «\(machine.title)» уже есть папка \(there) — поверх неё проект не переносится.")))
@@ -643,7 +643,7 @@ final class RemoteMachines {
                                                     timeout: .seconds(300))
             if fetch.exitCode == 0 {
                 fetched[run.id] = .done(branch: branch, project: project)
-                AppLog.action("Branch \(branch) fetched from \(machine.host) into \(project)")
+                AppLog.action("Branch \(branch) fetched from \(machine.host) into \(project)", says: String(localized: "Ветка \(branch) забрана с \(machine.name) в \(project)"))
                 // Here now: the worktree there can go.
                 _ = try? await ProcessRunner.run(SSHCommand.executable, machine.sshArguments(remote: SSHCommand.helper("fetched \(run.id)")), timeout: .seconds(60))
             } else {
@@ -814,7 +814,7 @@ final class RemoteMachines {
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(120))
             if result.exitCode == 0 {
-                AppLog.action("\(items.count) configuration file(s) sent to \(machine.host)")
+                AppLog.action("\(items.count) configuration file(s) sent to \(machine.host)", says: String(localized: "Файлы настроек отправлены на \(machine.name): \(items.count)"))
                 return nil
             }
             let object = SSHCommand.reply(result.stdoutText)
