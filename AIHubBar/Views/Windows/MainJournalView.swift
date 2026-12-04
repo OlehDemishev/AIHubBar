@@ -208,7 +208,7 @@ struct MainJournalView: View {
             HStack(spacing: 0) {
                 feed(shown, chosen: chosen)
                     .sidePaneFrame()
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                PaneDivider(side: .leading)
                 ScrollView {
                     Group {
                         if let chosen {

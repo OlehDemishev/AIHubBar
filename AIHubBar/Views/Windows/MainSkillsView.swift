@@ -215,7 +215,7 @@ struct MainSkillsView: View {
                 .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity)
-            Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+            PaneDivider(side: .trailing)
             ScrollView {
                 contextCard
                     .padding(.horizontal, 24)

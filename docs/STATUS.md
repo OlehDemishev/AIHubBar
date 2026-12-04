@@ -68,6 +68,12 @@ Oleh's pick from the mock-up: «Глиф», named «Люмен» — in the spec
 Left: stage 1 (the companion on the Mac). The mock-up is not looked at by the agent in a browser.
 
 
+## 2026-12-04 — The main window behaves like a Mac window (branch `fix/window-chrome`)
+
+Done: Oleh: a double click on the top doesn't fill the screen and the blocks inside can't be resized. The main window has no title strip (#823): a section's search bar is its top, so neither the double click nor dragging the window reached the system. The search bar now acts as a title bar (`TitleBarArea`): dragging its empty part moves the window, a double click does what System Settings asks for a title bar (zoom, minimize or nothing). The line between a section's two panes (`PaneDivider`, six sections) is dragged now: one side pane width for every section, kept (`sidePaneWidth`), clamped as before; a double click on the line gives the design's width back.
+Checked: `scripts/check.sh` — all passed. Not seen working live: an isolated copy was opened, but a game was in front of it on the Mac mini, so the two posted double clicks went to the game's empty area and the check was stopped.
+Left: look live after a build — the double click on the bar's empty part (above and below the search field, the edges), dragging the divider in each section.
+
 ## 2026-12-04 — A rule for other sessions in this project (branch `chore/rule-other-sessions`)
 
 Done: Oleh asked for a project rule: look at what the other sessions do before starting, decide briefly whether their branches clash with yours, and go on. Added CLAUDE.md at the repository root (it had none): what to look at (worktrees, open PRs, the app's sessions, the files each branch changes), how to decide in one line, STATUS and the string catalog as insert-only files with conflicts resolved by keeping both sides, `mergeable` checked before merging, never touch another session's checkout.

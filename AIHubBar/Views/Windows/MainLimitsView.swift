@@ -138,7 +138,7 @@ struct MainLimitsView: View {
             HStack(spacing: 0) {
                 list(shown, chosen: chosen)
                     .sidePaneFrame()
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                PaneDivider(side: .leading)
                 ScrollView {
                     Group {
                         if let chosen {

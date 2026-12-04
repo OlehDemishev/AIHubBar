@@ -112,7 +112,7 @@ struct MainComputersView: View {
             HStack(spacing: 0) {
                 list
                     .sidePaneFrame()
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                PaneDivider(side: .leading)
                 ScrollView {
                     detail
                         .padding(.horizontal, 26)

@@ -215,7 +215,7 @@ struct MainSessionsView: View {
                 HStack(spacing: 0) {
                     list(parts, chosen: chosen, now: now)
                         .frame(maxWidth: .infinity)
-                    Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                    PaneDivider(side: .trailing)
                     SessionInspector(row: chosen, now: now, openConversation: { conversation = $0 }, manage: { manageAsk = $0 })
                         .sidePaneFrame()
                 }

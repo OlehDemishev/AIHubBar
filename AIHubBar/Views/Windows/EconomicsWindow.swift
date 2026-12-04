@@ -86,7 +86,7 @@ struct EconomicsWindow: View {
                     if prices.list == nil { empty } else { table.scrollContentBackground(.hidden).alternatingRowBackgrounds(.disabled) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                PaneDivider(side: .trailing)
                 ScrollView {
                     modelDetail(chosen)
                         .padding(.horizontal, 24)
