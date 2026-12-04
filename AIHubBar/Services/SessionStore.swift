@@ -39,7 +39,7 @@ final class SessionStore {
     private var linkedEntries: [RemoteSnapshot.Entry] = []
     private var linkedRequests: [ApprovalRequest] = []
     /// Set by the app: sends an answer to the linked computer that asked.
-    var decideLinked: (_ machineID: String, _ requestID: String, _ allow: Bool) -> Void = { _, _, _ in }
+    var decideLinked: (_ machineID: String, _ requestID: String, _ decision: ApprovalDecision) -> Void = { _, _, _ in }
 
     private let directory: URL
     private let approvalsDirectory: URL
@@ -163,6 +163,16 @@ final class SessionStore {
 
     /// «Разрешить» / «Отклонить» from the panel or a notification.
     func decide(requestID: String, allow: Bool) {
+        answer(requestID: requestID, decision: allow ? .allow : .deny)
+    }
+
+    /// «Ответить» on a question with options: one text per question.
+    func answer(requestID: String, answers: [String]) {
+        answer(requestID: requestID, decision: .answers(answers))
+    }
+
+    private func answer(requestID: String, decision: ApprovalDecision) {
+        let allow = decision != .deny
         if isDemo {
             // No hook waits for the answer: the sample session just goes on, as a real one would.
             guard let request = approvals.values.first(where: { $0.id == requestID }) else { return }
@@ -172,9 +182,11 @@ final class SessionStore {
         }
         let asked = approvals.values.first { $0.id == requestID }
         if let machineID = asked?.machineID, machineID.hasPrefix(Mobile.linkMachinePrefix) {
-            decideLinked(machineID, requestID, allow)
+            decideLinked(machineID, requestID, decision)
         } else if let machineID = asked?.machineID {
             decideRemotely(machineID, requestID, allow)
+        } else if case .answers(let answers) = decision {
+            guard ApprovalFiles.answer(requestID, answers: answers, in: approvalsDirectory) else { return }
         } else {
             guard ApprovalFiles.decide(requestID, allow: allow, in: approvalsDirectory) else { return }
         }
@@ -182,11 +194,11 @@ final class SessionStore {
             approvals[request.sessionID] = nil
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["waiting-\(request.sessionID)"])
         }
-        AppLog.info("Permission \(allow ? "allowed" : "denied") from AI Hub Bar")
+        AppLog.info("Request answered from AI Hub Bar (\(decision.logWord))")
         if let request = asked {
             ActionJournal.record(.permissionAnswered, keys: [ActionJournal.askKey(request.id), ActionJournal.sessionKey(request.sessionID)],
                                  project: request.project, computer: computerName(request), title: request.tool,
-                                 result: allow ? .allowed : .denied)
+                                 result: decision == .deny ? .denied : decision == .allow ? .allowed : .answered)
         }
     }
 
@@ -368,6 +380,12 @@ final class SessionStore {
     }
 
     private func post(_ session: Session) {
+        if let request = approvals[session.id], request.questions != nil {
+            // Answered by choosing, in the panel or the main window: the banner has no «Разрешить / Отклонить».
+            Notifier.post(id: "waiting-\(session.id)", title: "\(request.asksQuestionTitle) — \(session.placeTitle)",
+                          body: request.summary, target: .session(id: session.id))
+            return
+        }
         if let request = approvals[session.id] {
             Notifier.post(
                 id: "waiting-\(session.id)",

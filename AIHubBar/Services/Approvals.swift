@@ -19,8 +19,11 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
     var agent: String?
     /// The other computer that asks (`RemoteMachine`); nil on this Mac. Not in the hook's file.
     var machineID: String?
+    /// A question with options the agent asks (`AskUserQuestion` in a session AI Hub Bar runs): answered by choosing,
+    /// not by «Разрешить». Never in the hook's own requests.
+    var questions: [ApprovalQuestion]?
 
-    enum CodingKeys: String, CodingKey { case id, sessionID = "session_id", project, tool, summary, created, pid, agent }
+    enum CodingKeys: String, CodingKey { case id, sessionID = "session_id", project, tool, summary, created, pid, agent, questions }
 
     /// «Codex просит разрешение»; Claude keeps its own, older wording.
     var asksTitle: String {
@@ -28,6 +31,11 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
     }
 
     var text: String { summary.isEmpty ? tool : "\(tool): \(summary)" }
+
+    /// «Claude спрашивает»: a question with options, answered by choosing.
+    var asksQuestionTitle: String {
+        agent == "codex" ? String(localized: "\(HubLimit.Source.codex.shortTitle) спрашивает") : String(localized: "Claude спрашивает")
+    }
 
     /// The hook's limit for `summary` (`PROMPT_LIMIT`).
     static let summaryLimit = 200
@@ -54,6 +62,71 @@ extension ApprovalRequest {
                   project: try c.decodeIfPresent(String.self, forKey: .project), tool: try c.decode(String.self, forKey: .tool),
                   summary: Self.shown(try c.decode(String.self, forKey: .summary)), created: try c.decode(Double.self, forKey: .created),
                   pid: try c.decodeIfPresent(Int32.self, forKey: .pid), agent: try c.decodeIfPresent(String.self, forKey: .agent))
+        questions = (try? c.decodeIfPresent([ApprovalQuestion].self, forKey: .questions)).flatMap(ApprovalQuestion.fitted)
+    }
+}
+
+/// One question of `AskUserQuestion`, cut to the wire's limits (AIHubBar-mobile protocol, «A question with options»).
+struct ApprovalQuestion: Codable, Equatable, Sendable {
+    struct Option: Codable, Equatable, Sendable {
+        var label: String
+        var description: String?
+    }
+
+    var question: String
+    var header: String?
+    var multi: Bool
+    var options: [Option]
+
+    static let questionLimit = 500, headerLimit = 32, labelLimit = 80, descriptionLimit = 200, answerLimit = 1000
+    static let questionsRange = 1...4, optionsRange = 2...4
+
+    /// The questions as they may be shown and sent: texts cut, options past the fourth dropped; nil when they don't
+    /// make a question (none, more than four, or one with fewer than two options), so the agent is told to ask in text.
+    static func fitted(_ questions: [ApprovalQuestion]) -> [ApprovalQuestion]? {
+        guard questionsRange.contains(questions.count) else { return nil }
+        let cut = questions.map { q in
+            ApprovalQuestion(
+                question: String(visible(q.question).prefix(questionLimit)),
+                header: q.header.map { String(visible($0).prefix(headerLimit)) }.flatMap { $0.isEmpty ? nil : $0 },
+                multi: q.multi,
+                options: q.options.prefix(optionsRange.upperBound).map {
+                    Option(label: String(visible($0.label).prefix(labelLimit)),
+                           description: $0.description.map { String(visible($0).prefix(descriptionLimit)) }.flatMap { $0.isEmpty ? nil : $0 })
+                })
+        }
+        guard cut.allSatisfy({ !$0.question.isEmpty && $0.options.count >= optionsRange.lowerBound && $0.options.allSatisfy { !$0.label.isEmpty } })
+        else { return nil }
+        return cut
+    }
+
+    /// Without invisible or direction-changing characters, as a request's summary (`ApprovalRequest.shown`), not marked as cut.
+    private static func visible(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            $0.properties.generalCategory != .format && $0.properties.generalCategory != .control
+        })).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The answer to one question as Claude takes it: the chosen labels joined with ", ", or the person's own words.
+    static func answer(choices: [String], own: String) -> String? {
+        let text = own.trimmingCharacters(in: .whitespacesAndNewlines)
+        let answer = text.isEmpty ? choices.joined(separator: ", ") : text
+        return answer.isEmpty ? nil : String(answer.prefix(answerLimit))
+    }
+}
+
+/// The answer to a request: «Разрешить», «Отклонить», or the choices for its questions, one text per question.
+enum ApprovalDecision: Equatable, Sendable {
+    case allow, deny
+    case answers([String])
+
+    /// For the log: never the answers themselves.
+    var logWord: String {
+        switch self {
+        case .allow: "allowed"
+        case .deny: "denied"
+        case .answers: "answered"
+        }
     }
 }
 
@@ -109,13 +182,40 @@ enum ApprovalFiles {
         try JSONEncoder().encode(request).write(to: directory.appending(path: "\(request.id).request.json"), options: .atomic)
     }
 
-    /// The answer given to a request: true allow, false deny, nil none yet.
+    /// The answer given to a request: true allow, false deny, nil none yet (or answers to its questions).
     nonisolated static func decision(_ id: String, in directory: URL = directory) -> Bool? {
+        switch answer(id, in: directory) {
+        case .allow?: true
+        case .deny?: false
+        default: nil
+        }
+    }
+
+    /// The answer given to a request, its questions' answers included; nil none yet.
+    nonisolated static func answer(_ id: String, in directory: URL = directory) -> ApprovalDecision? {
         guard isValidID(id), let data = try? Data(contentsOf: directory.appending(path: "\(id).decision")) else { return nil }
+        if let answers = try? JSONDecoder().decode(Answers.self, from: data) { return .answers(answers.answers) }
         switch String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) {
-        case "allow": return true
-        case "deny": return false
+        case "allow": return .allow
+        case "deny": return .deny
         default: return nil
+        }
+    }
+
+    private struct Answers: Codable { var answers: [String] }
+
+    /// Writes the choices for a request's questions (only a hosted session's requests have them: the hook never reads
+    /// this form); false when it could not be written.
+    @discardableResult
+    nonisolated static func answer(_ id: String, answers: [String], in directory: URL = directory) -> Bool {
+        guard isValidID(id), !answers.isEmpty, let data = try? JSONEncoder().encode(Answers(answers: answers)) else { return false }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try data.write(to: directory.appending(path: "\(id).decision"), options: .atomic)
+            return true
+        } catch {
+            AppLog.error("Answer to a question not written: \(error.localizedDescription)")
+            return false
         }
     }
 

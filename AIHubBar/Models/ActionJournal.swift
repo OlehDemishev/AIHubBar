@@ -43,6 +43,8 @@ nonisolated struct JournalEvent: Codable, Equatable, Identifiable, Sendable {
     /// How it ended, for the kinds that end one way or another.
     enum Result: String, Codable, Sendable {
         case allowed, denied
+        /// A question with options answered by choosing.
+        case answered
         case succeeded, failed, stopped, timedOut
         /// The cancel window passed with nobody pressing «Отменить».
         case notCancelled

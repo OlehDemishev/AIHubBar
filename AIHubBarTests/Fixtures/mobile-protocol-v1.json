@@ -1562,6 +1562,120 @@
             "text": "Сессия открыта в терминале: продолжите её через «Продолжить…»"
           }
         }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 45,
+          "base": 44,
+          "ops": [
+            {
+              "op": "put",
+              "c": "requests",
+              "v": {
+                "id": "req-2",
+                "session": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "tool": "AskUserQuestion",
+                "summary": "Где хранить кэш?",
+                "created_at": 1764420000,
+                "expires_at": 1764420290,
+                "questions": [
+                  {
+                    "question": "Где хранить кэш?",
+                    "header": "Кэш",
+                    "multi": false,
+                    "options": [
+                      {
+                        "label": "В памяти",
+                        "description": "Быстро, пропадает при перезапуске"
+                      },
+                      {
+                        "label": "На диске"
+                      }
+                    ]
+                  },
+                  {
+                    "question": "Какие тесты добавить?",
+                    "multi": true,
+                    "options": [
+                      {
+                        "label": "Юнит"
+                      },
+                      {
+                        "label": "Интеграционные"
+                      },
+                      {
+                        "label": "UI"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "approval.answer",
+        "id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "id": "req-2",
+          "allow": true,
+          "answers": [
+            "На диске",
+            "Юнит, UI"
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+        "re": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": "Ответ отправлен"
+        }
+      },
+      {
+        "v": 1,
+        "t": "approval.answer",
+        "id": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "id": "req-2",
+          "allow": true,
+          "answers": [
+            "В памяти",
+            "Только юнит, остальное потом"
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+        "re": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "invalid",
+            "text": "Ответов не столько, сколько вопросов"
+          }
+        }
       }
     ],
     "invalid": [
@@ -1835,6 +1949,229 @@
           "re": null,
           "at": 1764420000,
           "b": {}
+        }
+      },
+      {
+        "why": "question with one option",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "five questions",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "question without multi",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "answer with an empty choice",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "approval.answer",
+          "id": "a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "id": "req-2",
+            "allow": true,
+            "answers": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "why": "answer too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "approval.answer",
+          "id": "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "id": "req-2",
+            "allow": true,
+            "answers": [
+              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            ]
+          }
         }
       },
       {

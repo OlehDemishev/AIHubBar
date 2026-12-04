@@ -33,6 +33,12 @@ extension Mobile {
             return "Mobile: permission \(allow ? "allowed" : "denied") from \(phone(name)): \(what)"
         }
 
+        /// A question with options answered (never the answers themselves).
+        static func answered(tool: String, project: String?, from name: String) -> String {
+            let what = [plain(tool), project.map { "in \(plain($0))" }].compactMap { $0 }.joined(separator: " ")
+            return "Mobile: question answered from \(phone(name)): \(what)"
+        }
+
         static func runStopped(_ id: String, project: String, computer: String? = nil, from name: String) -> String {
             let place = computer.map { ", \(plain($0))" } ?? ""
             return "Mobile: background run \(plain(id)) (\(plain(project))\(place)) stopped from \(phone(name))"

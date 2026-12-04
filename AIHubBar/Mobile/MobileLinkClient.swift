@@ -509,8 +509,10 @@ actor MobileLinkClient {
     }
 
     /// «Разрешить» / «Отклонить» on a request of the hub: whether the hub took it.
-    func answer(request id: String, allow: Bool, on pairing: String) async -> Bool {
-        let reply = await request(.approvalAnswer, body: .object([("id", .string(id)), ("allow", .bool(allow))]), to: pairing)
+    func answer(request id: String, allow: Bool, answers: [String]? = nil, on pairing: String) async -> Bool {
+        var body: [(String, Mobile.JSONOut)] = [("id", .string(id)), ("allow", .bool(allow))]
+        if let answers { body.append(("answers", .array(answers.map { .string($0) }))) }
+        let reply = await request(.approvalAnswer, body: .object(body), to: pairing)
         return reply?.b["ok"]?.bool == true
     }
 }

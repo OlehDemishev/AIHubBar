@@ -71,8 +71,8 @@ says so and offers the copy, as «Продолжить…» does now — two pro
   (`session.interrupt`), the session stays. In a terminal session the field is «Продолжить…» with its question about
   the copy, as today.
 - **Permission requests and the agent's questions** in the conversation itself, where they are asked: «Разрешить» /
-  «Отклонить» as today; a question with options (Claude Code's `AskUserQuestion`) as buttons — to check how
-  stream-json mode gives it before the stage.
+  «Отклонить» as today; a question with options (Claude Code's `AskUserQuestion`) as buttons — stream-json asks it as
+  `can_use_tool` and takes the choice back in `updatedInput.answers` (checked 2026-12-04; the wire: AIHubBar-mobile#45).
 - **A new session** anywhere: «Новая сессия» — computer, project, agent, the first message — starts a session in AI
   Hub Bar there (`session.start`), unlike «Новая задача», which is a background run that ends.
 - **Sessions in AI Hub Bar survive the app**: the hub restarts a crashed process with `--resume`; quitting the app asks

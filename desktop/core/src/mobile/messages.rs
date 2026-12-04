@@ -261,7 +261,7 @@ pub struct Quiet {
 pub enum HubCommand {
     Hello(Hello),
     Sync { rev: Option<i64> },
-    ApprovalAnswer { id: String, allow: bool },
+    ApprovalAnswer { id: String, allow: bool, answers: Option<Vec<String>> },
     TaskStart(TaskStart),
     SessionContinue(SessionContinue),
     RunStop { id: String },
@@ -362,7 +362,21 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         MessageType::ApprovalAnswer => {
             let id = b.required("id", |id| ascii(id, 1..=64, |c| c.is_ascii_alphanumeric() || c == b'-'))?;
             let allow = b.value("allow").and_then(Value::as_bool).ok_or(Refusal::Shape)?;
-            HubCommand::ApprovalAnswer { id, allow }
+            // A question's answers (README «A question with options»): checked here; this hub asks no questions, so
+            // an answer that carries them is refused `invalid` where it is carried out.
+            let answers = match b.value("answers") {
+                None => None,
+                Some(value) => {
+                    let list = value.as_array().filter(|list| (1..=4).contains(&list.len())).ok_or(Refusal::Shape)?;
+                    let texts = list
+                        .iter()
+                        .map(|item| item.as_str().filter(|text| (1..=1000).contains(&text.chars().count())).map(str::to_owned))
+                        .collect::<Option<Vec<_>>>()
+                        .ok_or(Refusal::Shape)?;
+                    Some(texts)
+                }
+            };
+            HubCommand::ApprovalAnswer { id, allow, answers }
         }
         MessageType::TaskStart => {
             let agent = b.string("agent").and_then(Agent::parse).ok_or(Refusal::Shape)?;
