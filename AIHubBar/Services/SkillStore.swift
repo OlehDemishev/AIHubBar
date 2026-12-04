@@ -249,7 +249,7 @@ final class SkillStore {
             }
         }
         if changes {
-            if case .success = result { AppLog.action("skills: changed what is installed") }
+            if case .success = result { AppLog.action("skills: changed what is installed", says: String(localized: "Установленные скиллы изменены")) }
             await refresh(force: true)
             marksVersion += 1
         }
@@ -607,7 +607,7 @@ final class SkillStore {
             let saved: Outcome<Int> = await act(changes: true) { catalog, place in try catalog.saveDraft(draft, in: drafts, now: place.now) }
             switch saved {
             case .success(let id):
-                AppLog.action("skills: wrote the draft «\(draft.name)» via \(who.via)")
+                AppLog.action("skills: wrote the draft «\(draft.name)» via \(who.via)", says: String(localized: "Черновик скилла «\(draft.name)» написан"))
                 return .success(.skill(id))
             case .failure(let refusal):
                 return .failure(refusal)
@@ -672,7 +672,7 @@ final class SkillStore {
         }
         SkillGitHub.token.withLock { $0 = token }
         githubLimit = limit
-        AppLog.action("skills: signed in to GitHub, \(limit) requests an hour")
+        AppLog.action("skills: signed in to GitHub, \(limit) requests an hour", says: String(localized: "Скиллы: вход в GitHub"))
         return .success(limit)
     }
 

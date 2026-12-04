@@ -476,7 +476,7 @@ final class MobileLinks {
         let answer = Mobile.TaskAnswer(reply)
         switch answer {
         case let .started(run):
-            AppLog.action("Links: task started on \(record.hub.name) in \(project) (run \(run ?? "?"))")
+            AppLog.action("Links: task started on \(record.hub.name) in \(project) (run \(run ?? "?"))", says: String(localized: "Задача отправлена на \(record.hub.name), проект \(project)"))
             ActionJournal.record(.taskStarted, keys: run.map { [ActionJournal.sessionKey($0)] } ?? [], project: project,
                                  computer: record.hub.name, title: Session.taskTitle(text))
         case let .question(kind, _):
@@ -500,7 +500,7 @@ final class MobileLinks {
         let project = session.displayProject
         switch answer {
         case let .started(run):
-            AppLog.action("Links: session in \(project) goes on on \(record.hub.name) (run \(run ?? "later"))")
+            AppLog.action("Links: session in \(project) goes on on \(record.hub.name) (run \(run ?? "later"))", says: String(localized: "Сессия в \(project) продолжается на \(record.hub.name)"))
             ActionJournal.record(.taskStarted, keys: [ActionJournal.sessionKey(session.id)] + (run.map { [ActionJournal.sessionKey($0)] } ?? []),
                                  project: project, computer: record.hub.name, title: Session.taskTitle(text))
         case let .question(kind, _):
@@ -589,7 +589,7 @@ final class MobileLinks {
         let reply = await client.request(text == nil ? .sessionInterrupt : .sessionSend, body: .object(body), to: pairing)
         let refusal = Self.intoSessionRefusal(reply)
         if refusal == nil {
-            AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)")
+            AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)", says: (text == nil ? String(localized: "Ответ в сессии на \(record.hub.name) остановлен") : String(localized: "Сообщение отправлено в сессию на \(record.hub.name)")))
         }
         return refusal
     }
@@ -608,7 +608,7 @@ final class MobileLinks {
         let answer = Mobile.TaskAnswer(await client.request(.sessionStart, body: .object(body), to: pairing, timeout: .seconds(30)))
         switch answer {
         case let .started(session):
-            AppLog.action("Links: session started on \(record.hub.name) in \(project) (\(session ?? "?"))")
+            AppLog.action("Links: session started on \(record.hub.name) in \(project) (\(session ?? "?"))", says: String(localized: "Сессия начата на \(record.hub.name), проект \(project)"))
             ActionJournal.record(.sessionStarted, keys: session.map { [ActionJournal.sessionKey($0)] } ?? [], project: project,
                                  computer: record.hub.name, title: Session.taskTitle(text))
         case let .question(kind, _):

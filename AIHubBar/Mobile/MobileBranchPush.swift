@@ -39,7 +39,7 @@ extension Mobile {
         }
         let pushed = await git(["push", "-q", "origin", "refs/heads/\(branch):refs/heads/\(branch)"], timeout: .seconds(300))
         guard pushed?.exitCode == 0 else { return .failed("git push: " + detail(pushed)) }
-        AppLog.action("Branch \(branch) pushed to the project's remote for a computer that sees this Mac")
+        AppLog.action("Branch \(branch) pushed to the project's remote for a computer that sees this Mac", says: String(localized: "Ветка \(branch) отправлена в репозиторий проекта для компьютера, который видит этот Mac"))
         return .pushed
     }
 }

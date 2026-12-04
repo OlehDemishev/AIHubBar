@@ -58,7 +58,7 @@ struct AntigravityStatusLine {
         let backup = try file.backup()
         try FileManager.default.createDirectory(at: settingsURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try file.write(settings)
-        AppLog.action("Antigravity status line installed into \(settingsURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        AppLog.action("Antigravity status line installed into \(settingsURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""), says: String(localized: "Строка состояния Antigravity установлена"))
         return backup
     }
 

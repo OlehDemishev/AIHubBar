@@ -256,7 +256,7 @@ final class KeepAwakeController {
 
     private func apply(_ newReason: KeepAwakeRules.Reason?) {
         if newReason != reason {
-            AppLog.action("Keep awake: " + (newReason.map { "\($0)" } ?? "off"), by: .app)
+            AppLog.action("Keep awake: " + (newReason.map { "\($0)" } ?? "off"), says: (newReason == nil ? String(localized: "«Не спать» выключено") : String(localized: "«Не спать» включено")), by: .app)
         }
         reason = newReason
         // Shown by `pmset -g assertions`, which leaves non-ASCII names empty: a fixed technical name.
