@@ -294,6 +294,33 @@ enum BotScreens {
         return BotMessage(html: lines.joined(separator: "\n"), buttons: rows)
     }
 
+    /// `/journal`: the last records of «Журнал», newest first, under their day — the time, what was done, where and
+    /// who. Older ones are left out when the message would pass Telegram's length.
+    static func journal(_ events: [JournalEvent], count: Int, now: Date = .now, limit: Int = 3800) -> BotMessage {
+        let last = events.suffix(count).reversed()
+        guard !last.isEmpty else {
+            return BotMessage(html: "📓 " + RunMessage.escape(String(localized: "В «Журнале» пока пусто.")))
+        }
+        var lines = ["📓 <b>" + RunMessage.escape(String(localized: "Журнал")) + "</b>"]
+        var length = lines[0].count
+        var day: String?
+        for event in last {
+            var block: [String] = []
+            let today = JournalText.day(event.at, now: now)
+            if today != day { block += ["", "<i>" + RunMessage.escape(today) + "</i>"] }
+            var line = event.at.formatted(date: .omitted, time: .shortened) + " " + JournalText.title(event)
+            if let place = JournalText.place(event) { line += " — " + place }
+            line += " · " + JournalText.origin(event.origin)
+            block.append(RunMessage.escape(line))
+            let added = block.reduce(0) { $0 + $1.count + 1 }
+            guard length + added <= limit else { break }
+            length += added
+            lines += block
+            day = today
+        }
+        return BotMessage(html: lines.joined(separator: "\n"))
+    }
+
     static var cleanupConfirm: BotMessage {
         BotMessage(html: "⚠️ " + RunMessage.escape(String(localized: "Удалить сборки, кэши и сбросить симуляторы? Не во время сборки.")), buttons: [
             [button("✅", String(localized: "Да, очистить"), .cleanupRun), button("✖️", String(localized: "Отмена"), .show(.mac))],
