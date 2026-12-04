@@ -21472,6 +21472,82 @@
         }
       }
     },
+    "«Автоматически» — Claude Code по вашей подписке, а без него — Anthropic API с вашим ключом. Другие сервисы — те, чей ключ есть в «Сервисы AI»; модель у них — оттуда же.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Automatic” is Claude Code on your subscription, or without it the Anthropic API with your key. Other services are those whose key is in “AI Services”; their model comes from there too."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Автоматично» — Claude Code за вашою підпискою, а без нього — Anthropic API з вашим ключем. Інші сервіси — ті, чий ключ є в «Сервіси AI»; модель у них — звідти ж."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Automatisch“ ist Claude Code mit Ihrem Abo, ohne es die Anthropic API mit Ihrem Schlüssel. Andere Dienste sind die, deren Schlüssel unter „KI-Dienste“ hinterlegt ist; ihr Modell kommt ebenfalls von dort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Automatique » : Claude Code avec votre abonnement, sinon l'API Anthropic avec votre clé. Les autres services sont ceux dont la clé est dans « Services d’IA » ; leur modèle vient aussi de là."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Automático» es Claude Code con tu suscripción o, sin él, la API de Anthropic con tu clave. Los demás servicios son los que tienen clave en «Servicios de IA»; su modelo también se toma de ahí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Automatico» è Claude Code con il tuo abbonamento o, senza, l'API Anthropic con la tua chiave. Gli altri servizi sono quelli con la chiave in «Servizi IA»; anche il modello viene da lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Automático” é o Claude Code com sua assinatura ou, sem ele, a API da Anthropic com sua chave. Os outros serviços são os que têm chave em “Serviços de IA”; o modelo deles também vem de lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Automatycznie” to Claude Code w ramach subskrypcji, a bez niego Anthropic API z Twoim kluczem. Inne usługi to te, których klucz jest w „Usługi AI”; ich model też jest stamtąd."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「自動」はサブスクリプションのClaude Code、なければあなたのキーでAnthropic APIを使います。ほかのサービスは「AI サービス」にキーがあるもので、モデルもそこから取ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘자동’은 구독 중인 Claude Code, 없으면 내 키로 Anthropic API를 씁니다. 다른 서비스는 ‘AI 서비스’에 키가 있는 서비스이며 모델도 그곳 설정을 따릅니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«تلقائي» يعني Claude Code باشتراكك، وبدونه Anthropic API بمفتاحك. الخدمات الأخرى هي التي لها مفتاح في «خدمات الذكاء الاصطناعي»، ونموذجها من هناك أيضًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Otomatis” berarti Claude Code dengan langganan Anda, atau tanpa itu Anthropic API dengan kunci Anda. Layanan lain adalah yang kuncinya ada di “Layanan AI”; modelnya juga dari sana."
+          }
+        }
+      }
+    },
     "«Бета-версии» включены": {
       "localizations": {
         "ar": {
@@ -30539,6 +30615,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Швидке зведення без AI"
+          }
+        }
+      }
+    },
+    "Быстрая — Haiku 5.5": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast — Haiku 5.5"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидка — Haiku 5.5"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnell — Haiku 5.5"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapide — Haiku 5.5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rápido — Haiku 5.5"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veloce — Haiku 5.5"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rápido — Haiku 5.5"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybki — Haiku 5.5"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高速 — Haiku 5.5"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빠름 — Haiku 5.5"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سريع — Haiku 5.5"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cepat — Haiku 5.5"
           }
         }
       }
@@ -56901,6 +57053,82 @@
         }
       }
     },
+    "Для голоса важнее скорость, чем глубина. «Подробнее» в пузыре спросит модель на ступень умнее.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a voice, speed matters more than depth. “Details” in the bubble asks a model one step smarter."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для голосу швидкість важливіша за глибину. «Докладніше» в бульбашці спитає модель на щабель розумнішу."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Stimme zählt Tempo mehr als Tiefe. „Details“ in der Sprechblase fragt ein Modell eine Stufe klüger."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la voix, la vitesse compte plus que la profondeur. « Détails » dans la bulle interroge un modèle un cran plus intelligent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la voz importa más la rapidez que la profundidad. «Detalles» en la burbuja pregunta a un modelo un nivel más listo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per la voce conta più la velocità che la profondità. «Dettagli» nel fumetto chiede a un modello un gradino più intelligente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a voz, velocidade importa mais que profundidade. “Detalhes” no balão pergunta a um modelo um nível mais inteligente."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przy głosie szybkość jest ważniejsza niż głębia. „Szczegóły” w dymku zapyta model o stopień mądrzejszy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声では深さより速さが大切です。吹き出しの「詳細」は一段賢いモデルに聞き直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성에는 깊이보다 속도가 중요합니다. 말풍선의 ‘자세히’는 한 단계 더 똑똑한 모델에게 다시 묻습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الصوت تهم السرعة أكثر من العمق. «التفاصيل» في الفقاعة يسأل نموذجًا أذكى بدرجة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk suara, kecepatan lebih penting daripada kedalaman. “Detail” di gelembung bertanya ke model yang setingkat lebih pintar."
+          }
+        }
+      }
+    },
     "Для инструмента с API-ключом это нормально, но проверьте, что ключ уходит только своему сервису.": {
       "localizations": {
         "ar": {
@@ -76857,6 +77085,82 @@
         }
       }
     },
+    "Из них «Компаньон»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of which “Companion”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З них «Компаньйон»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davon „Begleiter“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dont « Compagnon »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De ello, «Compañero»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di cui «Compagno»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disso, “Companheiro”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W tym „Towarzysz”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うち「コンパニオン」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그중 ‘컴패니언’"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منها «الرفيق»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di antaranya “Pendamping”"
+          }
+        }
+      }
+    },
     "Из списков": {
       "localizations": {
         "ar": {
@@ -81795,6 +82099,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як у системі"
+          }
+        }
+      }
+    },
+    "Как Люмену с вами разговаривать: тон, обращение, шутки. Добавляется к его инструкциям; правила (ничего не делать самому) остаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How Lumen should talk to you: tone, how it addresses you, jokes. Added to its instructions; the rules (do nothing by itself) stay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як Люмену з вами розмовляти: тон, звертання, жарти. Додається до його інструкцій; правила (нічого не робити самому) лишаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie Lumen mit Ihnen sprechen soll: Ton, Anrede, Witze. Wird seinen Anweisungen hinzugefügt; die Regeln (nichts selbst tun) bleiben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment Lumen doit vous parler : ton, tutoiement, plaisanteries. Ajouté à ses instructions ; les règles (ne rien faire lui-même) restent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo debe hablarte Lumen: tono, trato, bromas. Se añade a sus instrucciones; las reglas (no hacer nada por su cuenta) se mantienen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come Lumen deve parlarti: tono, modo di rivolgersi, battute. Si aggiunge alle sue istruzioni; le regole (non fare nulla da solo) restano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como o Lumen deve falar com você: tom, tratamento, piadas. É somado às instruções dele; as regras (não fazer nada sozinho) continuam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak Lumen ma z Tobą rozmawiać: ton, zwracanie się, żarty. Dodawane do jego instrukcji; zasady (nic nie robi sam) zostają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンの話し方：口調、呼び方、冗談。指示に追加されますが、ルール（自分では何もしない）はそのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘이 말하는 방식: 말투, 호칭, 농담. 지시에 덧붙여지며, 규칙(스스로 아무것도 하지 않기)은 그대로입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يتحدث لومن معك: النبرة وطريقة المخاطبة والمزاح. يُضاف إلى تعليماته، وتبقى القواعد (لا يفعل شيئًا بنفسه)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara Lumen berbicara dengan Anda: nada, sapaan, candaan. Ditambahkan ke instruksinya; aturannya (tidak melakukan apa pun sendiri) tetap."
           }
         }
       }
@@ -93446,6 +93826,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Хто чекає відповіді"
+          }
+        }
+      }
+    },
+    "Кто отвечает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who Answers"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хто відповідає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer antwortet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui répond"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién responde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi risponde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem responde"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kto odpowiada"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答するAI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답하는 서비스"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من يجيب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapa yang menjawab"
           }
         }
       }
@@ -108760,6 +109216,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напрямки"
+          }
+        }
+      }
+    },
+    "Например: обращайся на «ты», шути чаще, отвечай короче": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: be informal, joke more, answer shorter"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наприклад: звертайся на «ти», жартуй частіше, відповідай коротше"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel: duz mich, mach öfter Witze, antworte kürzer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple : tutoie-moi, plaisante plus, réponds plus court"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: tutéame, bromea más, responde más corto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per esempio: dammi del tu, scherza di più, rispondi più breve"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por exemplo: fale de forma informal, brinque mais, responda mais curto"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na przykład: mów mi na „ty”, żartuj częściej, odpowiadaj krócej"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：くだけた口調で、もっと冗談を、短めに答えて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 반말로, 농담 더 많이, 더 짧게 답해"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثلًا: خاطبني بلا رسميات، امزح أكثر، أجب باختصار"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misalnya: bicara santai, lebih sering bercanda, jawab lebih singkat"
           }
         }
       }
@@ -127924,6 +128456,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скіли: вхід у GitHub"
+          }
+        }
+      }
+    },
+    "Скорость голоса": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice Speed"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкість голосу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechtempo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse de la voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de la voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità della voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidade da voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybkość głosu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声の速さ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 속도"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة الصوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecepatan suara"
           }
         }
       }
@@ -199406,6 +200014,82 @@
         }
       }
     },
+    "Спросить то же ещё раз у модели умнее и с более длинным ответом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask the same again, of a smarter model and with a longer answer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спитати те саме ще раз у моделі розумнішої і з довшою відповіддю."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dasselbe noch einmal fragen, bei einem klügeren Modell und mit längerer Antwort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reposer la même question à un modèle plus intelligent, avec une réponse plus longue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar lo mismo otra vez a un modelo más listo y con una respuesta más larga."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedere di nuovo la stessa cosa a un modello più intelligente, con una risposta più lunga."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar o mesmo de novo a um modelo mais inteligente e com uma resposta mais longa."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapytać o to samo jeszcze raz mądrzejszy model, z dłuższą odpowiedzią."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ質問をより賢いモデルにもう一度、長めの回答で聞きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 질문을 더 똑똑한 모델에게 더 긴 답으로 다시 묻습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل السؤال نفسه مرة أخرى لنموذج أذكى وبإجابة أطول."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan hal yang sama lagi ke model yang lebih pintar dengan jawaban lebih panjang."
+          }
+        }
+      }
+    },
     "Спросить…": {
       "localizations": {
         "en": {
@@ -200390,6 +201074,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sedang"
+          }
+        }
+      }
+    },
+    "Средняя — Sonnet 5.5": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced — Sonnet 5.5"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Середня — Sonnet 5.5"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewogen — Sonnet 5.5"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Équilibré — Sonnet 5.5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equilibrado — Sonnet 5.5"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilanciato — Sonnet 5.5"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equilibrado — Sonnet 5.5"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrównoważony — Sonnet 5.5"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準 — Sonnet 5.5"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "균형 — Sonnet 5.5"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوازن — Sonnet 5.5"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seimbang — Sonnet 5.5"
           }
         }
       }
@@ -216144,6 +216904,82 @@
         }
       }
     },
+    "Умная — Opus 5.5": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart — Opus 5.5"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розумна — Opus 5.5"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klug — Opus 5.5"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelligent — Opus 5.5"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligente — Opus 5.5"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelligente — Opus 5.5"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligente — Opus 5.5"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mądry — Opus 5.5"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "賢い — Opus 5.5"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "똑똑함 — Opus 5.5"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكي — Opus 5.5"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pintar — Opus 5.5"
+          }
+        }
+      }
+    },
     "Упирался в лимит: %lld": {
       "localizations": {
         "ar": {
@@ -223022,6 +223858,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Формат"
+          }
+        }
+      }
+    },
+    "Характер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Character"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Характер"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charakter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caractère"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carácter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carattere"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalidade"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charakter"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "性格"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "성격"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشخصية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karakter"
           }
         }
       }

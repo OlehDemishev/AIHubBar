@@ -379,6 +379,11 @@ private struct SpendSection: View {
         Section {
             IconRow("Сегодня", systemImage: "sun.max", value: SpendText.line(today))
             IconRow("В этом месяце", systemImage: "calendar", value: SpendText.line(month))
+            let companion = SpendSummary.of(engine.spend.filter { $0.source == SpendRecord.companion }, since: engine.monthStart,
+                                            prices: settings.aiServices.prices)
+            if companion.tokens > 0 {
+                IconRow("Из них «Компаньон»", systemImage: "sparkle", value: SpendText.line(companion))
+            }
             IconRow("Бюджет в месяц, $", systemImage: "dollarsign.circle") {
                 TextField("", value: $settings.aiServices.monthlyBudget, format: .number, prompt: Text("нет"))
                     .multilineTextAlignment(.trailing)

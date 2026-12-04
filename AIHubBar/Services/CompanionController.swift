@@ -64,7 +64,7 @@ final class CompanionController {
     /// The work as the summary sent with a question has it (SPEC-companion §5.2).
     @ObservationIgnored var readWork: () -> CompanionTalk.Work = { CompanionTalk.Work() }
     /// Asks the model; the app sends it through Claude Code or the Anthropic API, as the skills do.
-    @ObservationIgnored var askModel: @MainActor (SkillReviewer.Prompt) async -> Swift.Result<CompanionTalk.Reply, CompanionTalk.Refusal> = { _ in
+    @ObservationIgnored var askModel: @MainActor (CompanionTalk.Ask) async -> Swift.Result<CompanionTalk.Reply, CompanionTalk.Refusal> = { _ in
         .failure(CompanionTalk.Refusal(code: "nobody"))
     }
     /// «Отправить как задачу…»: «Быстрый запрос» with the text filled in.
@@ -471,7 +471,7 @@ final class CompanionController {
 
     /// A typed question: asked with the summary of the work and the conversation so far. Nothing is run from here; a
     /// task in the answer waits for its button.
-    func ask(_ question: String, byVoice: Bool = false) {
+    func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
         guard !question.isEmpty, !thinking else { return }
@@ -480,26 +480,29 @@ final class CompanionController {
         thinking = true
         refreshMood()
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
-        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: settings.companion.displayName,
-                                          language: SkillReviewer.languageName, nonce: SkillReview.nonce())
+        let companion = settings.companion
+        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: companion.displayName,
+                                          language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
+                                          character: companion.character, detailed: detailed)
+        let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
         AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
         let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
             guard let self else { return }
-            let result = await askModel(prompt)
+            let result = await askModel(request)
             thinking = false
             switch result {
             case .success(let reply):
                 let (answer, task) = CompanionTalk.parse(reply.text)
                 talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
-                if aloud { voice.speak(CompanionSpeech.spoken(answer)) }
+                if aloud { voice.speak(CompanionSpeech.spoken(answer), rate: settings.companion.voiceRate) }
             case .failure(let refusal):
                 let note = CompanionTalk.failure(refusal.code)
                 talkNote = note
                 AppLog.info("Companion got no answer: \(refusal.code)")
-                if aloud { voice.speak(note) }
+                if aloud { voice.speak(note, rate: settings.companion.voiceRate) }
             }
             refreshMood()
             // The answer shows even if the bubble was closed meanwhile.
@@ -593,7 +596,14 @@ final class CompanionController {
     private func say(_ event: NotchEvent) {
         guard settings.companion.speaksEvents, !voice.isListening, !thinking,
               !settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now)) else { return }
-        voice.speak(CompanionSpeech.event(event), interrupting: false)
+        voice.speak(CompanionSpeech.event(event), interrupting: false, rate: settings.companion.voiceRate)
+    }
+
+    /// «Подробнее»: the last question again, with the bigger model and room for a longer answer; it replaces the short one.
+    func more() {
+        guard !thinking, let last = remembered.last else { return }
+        talk = Array(remembered.dropLast())
+        ask(last.question, detailed: true)
     }
 
     /// «Забыть»: the conversation goes.

@@ -285,6 +285,10 @@ struct CompanionConversation: View {
                             .help(task)
                     }
                     Spacer(minLength: 0)
+                    Button("Подробнее") { controller.more() }
+                        .buttonStyle(.borderless)
+                        .disabled(controller.thinking)
+                        .help("Спросить то же ещё раз у модели умнее и с более длинным ответом.")
                     Button("Забыть") { controller.forget() }
                         .buttonStyle(.borderless)
                         .help("Начать разговор заново: прошлые вопросы больше не отправляются.")
