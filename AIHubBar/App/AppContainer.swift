@@ -374,6 +374,7 @@ final class AppContainer {
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
                 phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
+                phones.appState?.resumeLaterContinues()
                 phones.start()
                 links.start()
                 phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
