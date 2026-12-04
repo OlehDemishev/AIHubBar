@@ -132,13 +132,14 @@ struct EconomicsWindow: View {
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("На других компьютерах, 30 дней").sectionCaption()
+                // Name and figure one under the other: in the side pane both are cut off on one line.
                 ForEach(shown, id: \.0.id) { link, month in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(verbatim: link.name).scaledFont(size: 12.5, weight: .medium).lineLimit(1)
-                        Spacer(minLength: 8)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: link.name).scaledFont(size: 12.5, weight: .medium)
                         Text(verbatim: Self.monthText(month)).scaledFont(size: 12.5).monospacedDigit()
-                            .foregroundStyle(Design.Base.secondary.color).lineLimit(1)
+                            .foregroundStyle(Design.Base.secondary.color)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Claude Code там, по цене Anthropic API, заданной на том компьютере")
                     .scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
