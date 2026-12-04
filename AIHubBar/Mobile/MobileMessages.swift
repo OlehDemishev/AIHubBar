@@ -20,6 +20,10 @@ extension Mobile {
         case sessionSend = "session.send"
         case sessionInterrupt = "session.interrupt"
         case sessionStart = "session.start"
+        /// Managing a session (README «Managing a session»).
+        case sessionRename = "session.rename"
+        case sessionEnd = "session.end"
+        case sessionHide = "session.hide"
         case economicsGet = "economics.get"
         case economics
         case pushPrefs = "push.prefs"
@@ -33,7 +37,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart: true
+                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionRename, .sessionEnd, .sessionHide: true
             default: false
             }
         }
@@ -157,6 +161,10 @@ extension Mobile {
         case sessionSend(session: String, text: String)
         case sessionInterrupt(session: String)
         case sessionStart(SessionStart)
+        /// An empty title takes the person's title away.
+        case sessionRename(session: String, title: String)
+        case sessionEnd(session: String)
+        case sessionHide(session: String)
         case economicsGet(size: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
@@ -290,6 +298,13 @@ extension Mobile {
                 text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) },
                 whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
                 worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .sessionRename:
+            return .sessionRename(session: try b.required("session", isID),
+                                  title: try b.required("title") { $0.unicodeScalars.count <= SessionMarks.titleLimit })
+        case .sessionEnd:
+            return .sessionEnd(session: try b.required("session", isID))
+        case .sessionHide:
+            return .sessionHide(session: try b.required("session", isID))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
         case .pushPrefs:

@@ -86,6 +86,9 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
     var agent: AgentKind = .claudeCode
     /// The other computer the session runs on (`RemoteMachine`); nil on this Mac. Not in the hook's file.
     var machine: SessionMachine?
+    /// The person's own name for it (`SessionMarks`, or a linked hub's `title`), shown in place of the task. Not in the
+    /// hook's file; the agent's own name is not touched.
+    var title: String?
 
     enum CodingKeys: String, CodingKey {
         case cwd, project, state, event, message, tty, entrypoint, agent
@@ -182,9 +185,12 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         return cwd[range.upperBound...].split(separator: "/").first.map(String.init)
     }
 
-    /// The task: the first prompt of the session, else the latest one. Prompts sent by AI Hub Bar's own commands
-    /// are shown without their wrapper («Задача: …. Работай по правилам …»).
-    var task: String? {
+    /// What the list shows for it: the person's title, else the task from its prompts.
+    var task: String? { title ?? promptTask }
+
+    /// The task: the first prompt of the session, else the latest one, whatever the person called it. Prompts sent by
+    /// AI Hub Bar's own commands are shown without their wrapper («Задача: …. Работай по правилам …»).
+    var promptTask: String? {
         [firstPrompt, lastPrompt].compactMap { $0.map(Self.withoutSystemText) }
             .first { !$0.isEmpty }
             .map(Self.taskTitle)

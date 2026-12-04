@@ -88,13 +88,14 @@ extension Mobile {
             ("id", .string(session.id)), ("computer", .string(computer)), ("agent", .string(agent(session.agent))),
             ("project", .string(String(session.displayProject.prefix(128)))),
             ("worktree", optional(session.worktreeName.map { String($0.prefix(128)) })), ("state", .string(state)),
-            ("task", optional(session.task.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
+            ("task", optional(session.promptTask.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
             ("context_percent", item.context.map { .number(($0 * 1000).rounded() / 10) } ?? .null),
             ("started_at", session.startedAt.map(seconds) ?? .null), ("updated_at", seconds(session.updatedAt)),
         ]
         // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
         if writable { fields.append(("writable", .bool(true))) }
+        if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
         return .object(fields)
     }
 
@@ -609,6 +610,16 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
+        case let .sessionRename(id, title):
+            return (.reply, manage(id, "renamed", from: from) { sessions.rename(id, to: title) })
+        case let .sessionHide(id):
+            return (.reply, manage(id, "hidden", from: from) { sessions.hide(id) })
+        case let .sessionEnd(id):
+            guard hosted.isHosted(id) else {
+                // A terminal session ends in its terminal; another computer's on that computer.
+                return (.reply, Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found"))
+            }
+            return (.reply, manage(id, "ended", from: from) { hosted.end(id); return true })
         case let .sessionStart(request):
             return (.reply, await startSession(request, from: from))
         case let .runFetchBranch(id):
@@ -637,6 +648,18 @@ final class MobileAppState: Mobile.HubHandler {
         let project = hosted.sessions[id]?.project ?? "?"
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
         journal(Mobile.Journal.intoSession(id, project: project, interrupt: interrupt, from: from))
+        return Mobile.reply(ok: true)
+    }
+
+    /// `session.rename` / `session.hide` / `session.end` (stage 3): only this Mac's own sessions — another computer's
+    /// is managed there (`not_allowed`). «Журнал» says who and which session, never the title.
+    private func manage(_ id: String, _ what: String, from: String, _ act: () -> Bool) -> Mobile.JSONOut {
+        guard sessions.isLocal(id) else {
+            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+        }
+        let project = (sessions.items + sessions.hiddenItems).first { $0.id == id }?.session.displayProject ?? "?"
+        guard act() else { return Mobile.reply(ok: false, error: "failed") }
+        journal(Mobile.Journal.managed(what, id, project: project, from: from))
         return Mobile.reply(ok: true)
     }
 

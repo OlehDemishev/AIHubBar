@@ -91,6 +91,8 @@ struct MainSessionsView: View {
     @State private var linkedLog: LinkedLog?
     /// A local session whose conversation is open.
     @State private var conversation: ConversationTarget?
+    /// A session's menu waiting on a title, a confirmation or a refusal.
+    @State private var manageAsk: SessionManageAsk?
     @FocusState private var searchFocused: Bool
     @FocusState private var listFocused: Bool
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
@@ -214,7 +216,7 @@ struct MainSessionsView: View {
                     list(parts, chosen: chosen, now: now)
                         .frame(maxWidth: .infinity)
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
-                    SessionInspector(row: chosen, now: now) { conversation = $0 }
+                    SessionInspector(row: chosen, now: now, openConversation: { conversation = $0 }, manage: { manageAsk = $0 })
                         .sidePaneFrame()
                 }
                 .sidePaneRow()
@@ -228,6 +230,7 @@ struct MainSessionsView: View {
                 Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
             }
             .sectionBackground()
+            .sessionManageSheets($manageAsk)
             .sheet(item: $linkedLog) { log in LinkedRunLogView(run: log.run, pairing: log.link.id, computer: log.link.name) }
             .task {
                 while !Task.isCancelled {
@@ -251,6 +254,15 @@ struct MainSessionsView: View {
                 if !parts.done.isEmpty {
                     ListSectionTitle(title: String(localized: "Готово · \(parts.done.count)"))
                     ForEach(parts.done) { rowView($0, chosen: chosen, now: now) }
+                }
+                if !sessions.hiddenItems.isEmpty {
+                    Button("Показать скрытые · \(sessions.hiddenItems.count)") { sessions.showHidden() }
+                        .buttonStyle(.plain)
+                        .scaledFont(size: 12)
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .padding(.horizontal, 12)
+                        .padding(.top, 14)
+                        .help("Скрытые сессии возвращаются и сами, когда снова работают или ждут вас")
                 }
                 if parts.all.isEmpty {
                     ContentUnavailableView(
@@ -285,6 +297,9 @@ struct MainSessionsView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(row.pick == chosen?.pick ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { picked = row.pick }
+            .contextMenu {
+                if case .session(let item) = row.kind { SessionManageItems(item: item) { manageAsk = $0 } }
+            }
     }
 
     /// The one picked; else what waits for you, else the first working one, else the newest.
@@ -542,6 +557,8 @@ private struct SessionInspector: View {
     let now: Date
     /// Opens a local session's whole conversation.
     var openConversation: (ConversationTarget) -> Void = { _ in }
+    /// A session's menu asks the window for a title, a confirmation or shows a refusal.
+    var manage: (SessionManageAsk) -> Void = { _ in }
     @Environment(SessionStore.self) private var sessions
     @Environment(SessionChangesStore.self) private var changesStore
     @Environment(RemoteMachines.self) private var remote
@@ -643,7 +660,21 @@ private struct SessionInspector: View {
         VStack(alignment: .leading, spacing: 8) {
             stateLine(MainState.title(state) + (item.session.startedAt.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state,
                       live: state == .running || state == .waiting)
-            title(item.session.displayProject)
+            HStack(alignment: .firstTextBaseline) {
+                title(item.session.displayProject)
+                Spacer(minLength: 8)
+                if SessionManageItems.manageable(item, links: links) {
+                    Menu {
+                        SessionManageItems(item: item, ask: manage)
+                    } label: {
+                        Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Действия с сессией"))
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Переименовать, завершить, скрыть")
+                }
+            }
             meta([item.session.worktreeName ?? "", item.session.agent.title, row.computer])
         }
         if let task = item.session.task {

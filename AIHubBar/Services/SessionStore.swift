@@ -41,6 +41,14 @@ final class SessionStore {
     /// Set by the app: sends an answer to the linked computer that asked.
     var decideLinked: (_ machineID: String, _ requestID: String, _ decision: ApprovalDecision) -> Void = { _, _, _ in }
 
+    /// The person's titles and hidden sessions (`SessionMarks`, stage 3 of SPEC-remote-sessions).
+    private(set) var marks: SessionMarks
+    /// This Mac's sessions hidden now; «Показать скрытые» brings them back.
+    private(set) var hiddenItems: [Item] = []
+    private let marksURL: URL
+    /// Every session as loaded, hidden ones too: «Журнал» compares these, so hiding is not an end.
+    private var loadedAll: [Item] = []
+
     private let directory: URL
     private let approvalsDirectory: URL
     private var watcher: DispatchSourceFileSystemObject?
@@ -58,9 +66,12 @@ final class SessionStore {
     /// The «мог застрять» alerts of sessions still working: the phone's `stuck` push.
     private(set) var stuckAlerts = StuckWatch.Kept()
 
-    init(directory: URL = SessionFiles.sessionsDirectory, approvalsDirectory: URL = ApprovalFiles.directory) {
+    init(directory: URL = SessionFiles.sessionsDirectory, approvalsDirectory: URL = ApprovalFiles.directory, marksURL: URL? = nil) {
         self.directory = directory
         self.approvalsDirectory = approvalsDirectory
+        let marksURL = marksURL ?? directory.deletingLastPathComponent().appending(path: "session-marks.json")
+        self.marksURL = marksURL
+        marks = SessionMarks.load(from: marksURL)
     }
 
     func start() {
@@ -131,11 +142,11 @@ final class SessionStore {
         return SessionRules.sorted((local + added).map { ($0.session, $0.state) }).compactMap { all[$0.session.id] }
     }
 
-    private func apply(_ loaded: [Item], requests: [String: ApprovalRequest]) {
-        if loaded != items {
-            if !isDemo { Self.journal(from: items, to: loaded) }
-            items = loaded
-        }
+    private func apply(_ all: [Item], requests: [String: ApprovalRequest]) {
+        if !isDemo, all != loadedAll { Self.journal(from: loadedAll, to: all) }
+        loadedAll = all
+        let loaded = marked(all, requests: requests)
+        if loaded != items { items = loaded }
         // A request only counts while its session still waits; answered in Claude, it is over.
         let open = requests.filter { id, _ in loaded.contains { $0.id == id && $0.state == .waiting } }
         if open != approvals {
@@ -150,6 +161,101 @@ final class SessionStore {
         announceWaiting(loaded)
         announceFullContext(loaded)
         announceStuck(loaded)
+    }
+
+    // MARK: - Managing (SPEC-remote-sessions stage 3)
+
+    /// Titles on this Mac's sessions; hidden ones left out until they work again (they come back by themselves).
+    private func marked(_ all: [Item], requests: [String: ApprovalRequest]) -> [Item] {
+        var shown: [Item] = [], hidden: [Item] = [], cameBack = false
+        for var item in all {
+            if item.session.machine == nil {
+                item.session.title = marks.titles[item.id]
+                if let at = marks.hidden[item.id] {
+                    if SessionMarks.staysHidden(item.session, state: item.state, hiddenAt: at, asks: requests[item.id] != nil) {
+                        hidden.append(item)
+                        continue
+                    }
+                    marks.hidden[item.id] = nil
+                    cameBack = true
+                }
+            }
+            shown.append(item)
+        }
+        if cameBack { marks.save(to: marksURL) }
+        if hidden != hiddenItems { hiddenItems = hidden }
+        return shown
+    }
+
+    /// This Mac's session, shown or hidden.
+    private func local(_ id: String) -> Item? {
+        (loadedAll.isEmpty ? items + hiddenItems : loadedAll).first { $0.id == id && $0.session.machine == nil }
+    }
+
+    func isLocal(_ id: String) -> Bool { local(id) != nil }
+
+    /// Gives one of this Mac's sessions the person's own title; an empty one takes it away. False — not this Mac's.
+    @discardableResult
+    func rename(_ id: String, to text: String) -> Bool {
+        guard let item = local(id) else { return false }
+        let title = SessionMarks.title(text)
+        marks.titles[id] = title
+        marks.keepOnly(Set(loadedAll.map(\.id)))
+        marks.save(to: marksURL)
+        AppLog.action("Session \(id) renamed", says: title.map { String(localized: "Сессия «\(item.session.displayProject)» названа «\($0)»") }
+            ?? String(localized: "У сессии «\(item.session.displayProject)» убрано своё название"))
+        reload()
+        return true
+    }
+
+    /// Takes one of this Mac's sessions out of the lists, here and on every device, until it works again.
+    @discardableResult
+    func hide(_ id: String) -> Bool {
+        guard let item = local(id) else { return false }
+        marks.hidden[id] = .now
+        marks.keepOnly(Set(loadedAll.map(\.id)))
+        marks.save(to: marksURL)
+        AppLog.action("Session \(id) hidden", says: String(localized: "Сессия «\(item.session.displayProject)» скрыта"))
+        if !isDemo { items.removeAll { $0.id == id } }
+        reload()
+        return true
+    }
+
+    /// «Показать скрытые»: every hidden session back in the lists.
+    func showHidden() {
+        guard !marks.hidden.isEmpty else { return }
+        marks.hidden.removeAll()
+        marks.save(to: marksURL)
+        AppLog.action("Hidden sessions shown", says: String(localized: "Скрытые сессии снова в списке"))
+        reload()
+    }
+
+    enum DeleteRefusal: LocalizedError {
+        case notHere, running
+        var errorDescription: String? {
+            switch self {
+            case .notHere: String(localized: "Переписку удаляют на том компьютере, где идёт сессия.")
+            case .running: String(localized: "Сессия ещё идёт: сначала завершите её.")
+            }
+        }
+    }
+
+    /// Deletes an ended session of this Mac: its conversation file goes to the Trash and its row away (the person
+    /// confirmed it first). Never asked from another device.
+    func deleteConversation(_ id: String) throws {
+        guard let item = local(id) else { throw DeleteRefusal.notHere }
+        guard item.state == .ended else { throw DeleteRefusal.running }
+        if let transcript = SessionTranscript.file(of: item.session) {
+            try FileManager.default.trashItem(at: transcript, resultingItemURL: nil)
+        }
+        try? FileManager.default.removeItem(at: directory.appending(path: "\(id).json"))
+        marks.titles[id] = nil
+        marks.hidden[id] = nil
+        marks.save(to: marksURL)
+        AppLog.action("Session \(id) conversation deleted", says: String(localized: "Переписка сессии «\(item.session.displayProject)» удалена в Корзину"))
+        items.removeAll { $0.id == id }
+        hiddenItems.removeAll { $0.id == id }
+        reload()
     }
 
     /// The demo copy (`DemoMode`) shows sample sessions; it never starts the watcher, so they stay as they are.

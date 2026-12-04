@@ -71,6 +71,11 @@ extension Mobile {
             "Mobile: \(interrupt ? "answer stopped in" : "message sent into") session \(plain(id)) (\(plain(project))) from \(phone(name))"
         }
 
+        /// `session.rename` / `session.end` / `session.hide` (never the title itself).
+        static func managed(_ what: String, _ id: String, project: String, from name: String) -> String {
+            "Mobile: session \(plain(id)) (\(plain(project))) \(what) from \(phone(name))"
+        }
+
         static func sessionStarted(_ id: String, project: String, from name: String) -> String {
             "Mobile: session \(plain(id)) started in \(plain(project)) from \(phone(name))"
         }

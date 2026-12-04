@@ -1676,6 +1676,125 @@
             "text": "Ответов не столько, сколько вопросов"
           }
         }
+      },
+      {
+        "v": 1,
+        "t": "session.rename",
+        "id": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "title": "Кэш календаря"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "re": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": null
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 46,
+          "base": 45,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "waiting",
+                "task": "Посмотри, почему падает сборка",
+                "title": "Кэш календаря",
+                "doing": null,
+                "context_percent": 9,
+                "changed_files": 2,
+                "started_at": 1764420000,
+                "updated_at": 1764420000,
+                "log_rev": 6,
+                "writable": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.rename",
+        "id": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "title": ""
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.end",
+        "id": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "re": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "not_allowed",
+            "text": "Сессия открыта в терминале: завершите её там"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.hide",
+        "id": "e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 47,
+          "base": 46,
+          "ops": [
+            {
+              "op": "del",
+              "c": "sessions",
+              "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f"
+            }
+          ]
+        }
       }
     ],
     "invalid": [
@@ -1936,6 +2055,63 @@
             "agent": "claude",
             "text": "Привет"
           }
+        }
+      },
+      {
+        "why": "rename without a title",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.rename",
+          "id": "e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "title too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.rename",
+          "id": "e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      {
+        "why": "end without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.end",
+          "id": "eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaea",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
+        "why": "hide without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.hide",
+          "id": "ebebebebebebebebebebebebebebebeb",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
         }
       },
       {
