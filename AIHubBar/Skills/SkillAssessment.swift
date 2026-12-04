@@ -70,6 +70,9 @@ struct SkillAssessment: Equatable, Sendable {
     var otherFindings: Int
     var capabilities: [Capability: Level]
     var advice: [Advice]
+    /// Vouched for by the agent's maker (`SkillCatalog.vouchedSQL`): the static check alone doesn't call it dangerous, and
+    /// «looks like an attack» is not said about it.
+    var official = false
 
     func level(_ capability: Capability) -> Level { capabilities[capability] ?? .none }
 
@@ -112,8 +115,9 @@ struct SkillAssessment: Equatable, Sendable {
         "decode-exec", "persistence", "shell-rc", "rm-rf-home", "secret-read", "exfil-endpoint",
     ]
 
-    init(_ report: SkillReport, llmVerdict: SkillVerdict? = nil) {
-        verdict = max(report.verdict, llmVerdict ?? .safe)
+    init(_ report: SkillReport, llmVerdict: SkillVerdict? = nil, official: Bool = false) {
+        verdict = SkillCatalog.shownVerdict(static: report.verdict, llm: llmVerdict, official: official)
+        self.official = official
         riskScore = report.riskScore
         let worth = report.findings.filter { $0.severity >= .low }
 
@@ -143,7 +147,7 @@ struct SkillAssessment: Equatable, Sendable {
         }
         capabilities = levels
 
-        let attack = report.verdict == .dangerous && report.findings.contains { $0.severity >= .high && Self.attackRules.contains($0.rule) }
+        let attack = !official && report.verdict == .dangerous && report.findings.contains { $0.severity >= .high && Self.attackRules.contains($0.rule) }
         if attack {
             advice = [.doNotInstall]
         } else {
