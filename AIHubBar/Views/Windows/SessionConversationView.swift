@@ -127,9 +127,7 @@ struct SessionConversationView: View {
             } else {
                 ConversationList(entries: feed.entries)
             }
-            if case .file = target.source {
-                ConversationComposer(session: target.session)
-            }
+            ConversationComposer(target: target)
         }
         .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
         .sectionBackground()
@@ -275,40 +273,64 @@ struct ConversationRow: View {
     }
 }
 
-/// The bottom of a local session's conversation: a session AI Hub Bar runs gets a field and «Стоп»; a Claude Code
-/// session no longer open anywhere can go on here («Продолжить здесь»); one open in a terminal goes on there.
+/// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
+/// field and «Стоп»; a Claude Code session of this Mac no longer open anywhere can go on here («Продолжить здесь»); one
+/// open in a terminal goes on there.
 struct ConversationComposer: View {
-    let session: Session
+    let target: ConversationTarget
     @Environment(HostedSessions.self) private var hosted
     @Environment(SessionStore.self) private var sessions
+    @Environment(MobileLinks.self) private var links
     @State private var text = ""
     @State private var problem: String?
+    @State private var sending = false
 
-    private var hostedInfo: HostedSessions.Info? { hosted.sessions[session.id] }
-    private var state: Session.State? { sessions.items.first { $0.id == session.id }?.state }
+    private var session: Session { target.session }
+
+    /// Whether the field shows, and whether the session answers now («Стоп»).
+    private var writable: (on: Bool, answering: Bool) {
+        switch target.source {
+        case .file:
+            guard let info = hosted.sessions[session.id] else { return (false, false) }
+            return (true, info.answering)
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing), row.writable else { return (false, false) }
+            return (true, row.running)
+        }
+    }
+
+    private var resumable: Bool {
+        guard case .file = target.source, session.agent == .claudeCode, !hosted.isHosted(session.id) else { return false }
+        return sessions.items.first { $0.id == session.id }?.state == .ended
+    }
 
     var body: some View {
-        if let info = hostedInfo {
-            VStack(spacing: 0) {
+        let state = writable
+        if state.on {
+            VStack(alignment: .leading, spacing: 0) {
                 Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                if let problem {
+                    Text(verbatim: problem).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
                 HStack(alignment: .bottom, spacing: 10) {
                     TextField("Написать в сессию", text: $text, axis: .vertical)
                         .textFieldStyle(.plain)
                         .scaledFont(size: 13.5)
                         .lineLimit(1...8)
                         .onSubmit(send)
-                    if info.answering {
-                        Button("Стоп") { hosted.interrupt(session.id) }
+                    if state.answering {
+                        Button("Стоп", action: stop)
                             .help("Остановить ответ; сессия останется")
                     }
                     Button("Отправить", action: send)
                         .keyboardShortcut(.return, modifiers: .command)
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             }
-        } else if session.machine == nil, session.agent == .claudeCode, state == .ended {
+        } else if resumable {
             VStack(spacing: 0) {
                 Rectangle().fill(Design.Base.separator.color).frame(height: 1)
                 HStack(spacing: 10) {
@@ -326,8 +348,28 @@ struct ConversationComposer: View {
 
     private func send() {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty, hosted.send(session.id, message) else { return }
-        text = ""
+        guard !message.isEmpty, !sending else { return }
+        switch target.source {
+        case .file:
+            guard hosted.send(session.id, message) else { return }
+            text = ""
+        case .link(let pairing):
+            sending = true
+            Task {
+                problem = await links.intoSession(session.id, text: message, on: pairing)
+                if problem == nil { text = "" }
+                sending = false
+            }
+        }
+    }
+
+    private func stop() {
+        switch target.source {
+        case .file:
+            hosted.interrupt(session.id)
+        case .link(let pairing):
+            Task { problem = await links.intoSession(session.id, text: nil, on: pairing) }
+        }
     }
 
     private func resume() {
