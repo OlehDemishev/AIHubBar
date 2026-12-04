@@ -143,6 +143,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var otherComputers = true
     /// A file or folder dropped on Lumen opens the profile's AI commands for it (SPEC-companion §4).
     var fileDrop = true
+    /// «Рассказывать AI о сессиях» (SPEC-companion §5.2): the summary of the work goes with a question.
+    var tellsAboutWork = true
     /// The island's events that get a bubble here (SPEC-companion §3.1); nil — the default, which depends on whether
     /// the island is on (`defaultEvents`). An event left out still changes the mood.
     var events: [NotchEventKind]?
@@ -160,6 +162,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         nightTo = (try? c.decodeIfPresent(Int.self, forKey: .nightTo)) ?? defaults.nightTo
         otherComputers = (try? c.decodeIfPresent(Bool.self, forKey: .otherComputers)) ?? defaults.otherComputers
         fileDrop = (try? c.decodeIfPresent(Bool.self, forKey: .fileDrop)) ?? defaults.fileDrop
+        tellsAboutWork = (try? c.decodeIfPresent(Bool.self, forKey: .tellsAboutWork)) ?? defaults.tellsAboutWork
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
     }

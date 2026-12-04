@@ -83,17 +83,23 @@ struct CompanionBubble: View {
                 buttons(for: event)
             } else {
                 header(controller.mood.title, state: controller.mood.state)
-                let lines = controller.sessionLines() + controller.summary()
-                if lines.isEmpty {
-                    Text("Тихо: сессий нет")
-                        .font(.system(size: 13))
-                } else {
-                    ForEach(Array(lines.prefix(4).enumerated()), id: \.offset) { _, line in
-                        Text(line)
+                let talk = controller.remembered
+                if talk.isEmpty && !controller.thinking {
+                    let lines = controller.sessionLines() + controller.summary()
+                    if lines.isEmpty {
+                        Text("Тихо: сессий нет")
                             .font(.system(size: 13))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                    } else {
+                        ForEach(Array(lines.prefix(4).enumerated()), id: \.offset) { _, line in
+                            Text(line)
+                                .font(.system(size: 13))
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
                     }
+                }
+                if controller.isOpen {
+                    CompanionConversation(controller: controller)
                 }
             }
         }
@@ -232,5 +238,68 @@ struct CompanionDropCard: View {
         if command.asks != nil, input?.trimmingCharacters(in: .whitespaces).isEmpty != false { return }
         let result = engine.run(command, project: .dropped(url), mode: mode, service: service(for: command), text: input)
         controller.started(command.title, file: "\(url.lastPathComponent) → \((result as NSString).lastPathComponent)")
+    }
+}
+
+/// The bubble's conversation (SPEC-companion §5.2): the last answer, «Отправить как задачу…» when it proposes one, and
+/// the field «Спросить…». Typed only; the voice comes in stage 4.
+struct CompanionConversation: View {
+    let controller: CompanionController
+    @State private var question = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let last = controller.remembered.last {
+                Text(last.question)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .lineLimit(2)
+                ScrollView {
+                    Text(last.answer)
+                        .font(.system(size: 13))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 180)
+                .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    if let task = last.task {
+                        Button("Отправить как задачу…") { controller.send(task: task) }
+                            .help(task)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Забыть") { controller.forget() }
+                        .buttonStyle(.borderless)
+                        .help("Начать разговор заново: прошлые вопросы больше не отправляются.")
+                }
+                .controlSize(.small)
+            }
+            if let note = controller.talkNote {
+                Text(note)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Design.State.error.tint.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 6) {
+                TextField("Спросить…", text: $question)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+                    .onSubmit(send)
+                    .disabled(controller.thinking)
+                if controller.thinking {
+                    ProgressView().controlSize(.small)
+                        .accessibilityLabel("Люмен думает")
+                }
+            }
+        }
+        .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
+        .padding(.top, 2)
+    }
+
+    private func send() {
+        let text = question
+        question = ""
+        controller.ask(text)
     }
 }

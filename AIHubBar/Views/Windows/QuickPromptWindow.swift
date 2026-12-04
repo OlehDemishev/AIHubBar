@@ -754,7 +754,7 @@ struct QuickPromptWindow: View {
 
     /// A new request: empty text, Claude Code, the project in front (or the last one).
     private func reset() {
-        text = ""
+        text = quickPrompt.presetText ?? ""
         files = []
         sentPath = nil
         agent = .claudeCode
