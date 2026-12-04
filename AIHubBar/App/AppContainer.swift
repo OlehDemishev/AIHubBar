@@ -166,6 +166,8 @@ final class AppContainer {
         let launcher = LaunchController(settings: settings, store: store, runs: runs, usage: usage)
         let telegramBot = TelegramBotController(settings: settings, sessions: sessions, runs: runs, usage: usage, approvals: telegramApprovals)
         telegramBot.remote = remoteMachines
+        telegramBot.links = links
+        links.toTelegram = { [settings] html in Telegram.notify(.backgroundResults, html: html, settings: settings) }
         self.telegramBot = telegramBot
         telegramApprovals.botReads = { [telegramBot] token in telegramBot.reads(token) }
         self.weeklySummary = WeeklySummarySender(settings: settings, usage: usage, runs: runs, hub: hub, sessions: sessions, projects: store)

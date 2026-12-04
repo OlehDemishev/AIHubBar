@@ -118,6 +118,24 @@ struct HubMCPTests {
         #expect(home.contains("«~»") && !home.contains("~,") && !home.hasSuffix("~."))
     }
 
+    /// `/run` names a linked computer too (SPEC-computers-relay stage 2): of a computer added over SSH and linked, the
+    /// one that answers takes the task.
+    @Test func runInTelegramReachesALinkedComputer() {
+        typealias Target = RemoteMachines.RunTarget
+        let sshAsleep = Target(id: "5D1C3E2A-0000-4000-8000-0000000000A1", name: "MacBook Air", host: "oleh@air.local", projects: nil)
+        let linked = Target(id: "link:c0ffee", name: "MacBook Air", pairing: "p-1", projects: ["Papiro", "AI Hub"])
+        let mini = Target(id: "link:beef", name: "Mac mini", pairing: "p-2", projects: nil)
+        let targets = [linked, mini, sshAsleep]
+        #expect(RemoteMachines.parseRun("MacBook Air Papiro fix the header", targets: targets) == .run(target: linked, project: "Papiro", task: "fix the header"))
+        #expect(RemoteMachines.parseRun("MacBook Air Papiro go", targets: [sshAsleep, linked]) == .run(target: linked, project: "Papiro", task: "go"),
+                "the one that answers, whichever comes first")
+        #expect(RemoteMachines.parseRun("air ai hub go", targets: targets) == .run(target: linked, project: "AI Hub", task: "go"), "one word of two names")
+        guard case let .refused(asleep) = RemoteMachines.parseRun("mini Papiro go", targets: targets) else { Issue.record("not online"); return }
+        #expect(asleep.contains("не на связи"))
+        guard case let .refused(empty) = RemoteMachines.parseRun("", targets: targets) else { Issue.record("an empty /run explains itself"); return }
+        #expect(empty.contains("MacBook Air, Mac mini") && !empty.contains("MacBook Air, Mac mini, MacBook Air"), "each name once")
+    }
+
     @Test func aTaskGoesToAnotherComputerAndItsStateComesBack() throws {
         let bench = try Bench()
         defer { bench.cleanUp() }

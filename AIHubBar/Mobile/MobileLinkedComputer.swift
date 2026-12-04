@@ -164,6 +164,14 @@ extension Mobile {
             body = [run.summary, run.task].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
         }
 
+        /// The same in Telegram: the title, the task, its summary.
+        func telegramHTML(_ run: LinkedRun) -> String {
+            ["<b>\(RunMessage.escape(title))</b>", "<i>\(RunMessage.escape(run.task))</i>", run.summary.map(RunMessage.escape)]
+                .compactMap { $0 }
+                .filter { !$0.isEmpty && $0 != "<i></i>" }
+                .joined(separator: "\n")
+        }
+
         init(paused run: LinkedRun, computer: String) {
             title = String(localized: "Ждёт сброса лимита на «\(computer)»: \(run.project)")
             body = run.task

@@ -19010,6 +19010,82 @@
         }
       }
     },
+    "«%@» спрашивает: %@ Ответить можно в AI Hub Bar на Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” asks: %@ You can answer in AI Hub Bar on the Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» питає: %@ Відповісти можна в AI Hub Bar на Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ fragt: %@ Antworten können Sie in AI Hub Bar auf dem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » demande : %@ Vous pouvez répondre dans AI Hub Bar sur le Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» pregunta: %@ Puede responder en AI Hub Bar en el Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» chiede: %@ Puoi rispondere in AI Hub Bar sul Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” pergunta: %@ Você pode responder no AI Hub Bar no Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” pyta: %@ Odpowiedzieć można w AI Hub Bar na Macu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」からの質問: %@ MacのAI Hub Barで回答できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’의 질문: %@ Mac의 AI Hub Bar에서 답할 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسأل «%@»: %@ يمكنك الرد في AI Hub Bar على جهاز Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” bertanya: %@ Anda dapat menjawab di AI Hub Bar pada Mac."
+          }
+        }
+      }
+    },
     "«%@» станет таким, как в версии от %@. То, что есть сейчас, сначала сохранится отдельной версией.": {
       "localizations": {
         "ar": {
