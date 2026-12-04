@@ -168,7 +168,7 @@ final class WeeklySummarySender {
         let input = dayInput(now: now)
         if !evenIfEmpty, DaySummary.isEmpty(input) { return true }
         let ok = await Telegram.deliver(html: DaySummary.html(input), settings: settings)
-        AppLog.action("Day summary sent: \(ok)", by: .app)
+        AppLog.action("Day summary sent: \(ok)", says: (ok ? String(localized: "Сводка за день отправлена") : String(localized: "Сводка за день не отправлена")), by: .app)
         return ok
     }
 
@@ -204,7 +204,7 @@ final class WeeklySummarySender {
             runs: runs.runs.filter { $0.startedAt >= weekAgo && $0.state.isFinished }, others: hub.usages, now: now
         )
         let ok = await Telegram.deliver(html: WeeklySummary.html(input), settings: settings)
-        AppLog.action("Weekly summary sent: \(ok)", by: .app)
+        AppLog.action("Weekly summary sent: \(ok)", says: (ok ? String(localized: "Недельная сводка отправлена") : String(localized: "Недельная сводка не отправлена")), by: .app)
         return ok
     }
 }

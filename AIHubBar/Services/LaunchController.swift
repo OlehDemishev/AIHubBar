@@ -188,7 +188,7 @@ final class LaunchController {
                         try await TerminalLauncher.run(
                             ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: command.prompt(request.style, rulesFile: request.rulesFile))
                         )
-                        AppLog.action("Launched «\(command.title)» in Terminal: \(folder)")
+                        AppLog.action("Launched «\(command.title)» in Terminal: \(folder)", says: String(localized: "«\(command.title)» запущено в Терминале"))
                     case .background:
                         _ = try runs.launch(
                             title: command.title, prompt: command.prompt(request.style, rulesFile: request.rulesFile), project: target.name,
@@ -233,7 +233,7 @@ final class LaunchController {
     func handOverPending(in project: Project) {
         guard let pending = pendingLimit[project.id], pending.codexPath == nil, let path = codexPath() else { return }
         pendingLimit[project.id] = nil
-        AppLog.action("Handing «\(pending.command.title)» for \(pending.target.name) to Codex: Claude is near its limit")
+        AppLog.action("Handing «\(pending.command.title)» for \(pending.target.name) to Codex: Claude is near its limit", says: String(localized: "«\(pending.command.title)» для \(pending.target.name) передано Codex: Claude у лимита"))
         launch(pending.command, target: pending.target, mode: .background, codexPath: path)
     }
 
@@ -259,7 +259,7 @@ final class LaunchController {
                 )
             }
             messages[run.projectPath] = Message(text: String(localized: "«\(run.task)» передана \(AgentKind.codex.title): продолжит в той же папке."))
-            AppLog.action("Run \(run.id) handed to Codex in \(run.folder)")
+            AppLog.action("Run \(run.id) handed to Codex in \(run.folder)", says: String(localized: "Фоновая задача передана Codex"))
         } catch {
             messages[run.projectPath] = Message(text: error.localizedDescription, isError: true)
         }
@@ -296,7 +296,7 @@ final class LaunchController {
                     branches.append(plan.branch)
                 }
                 messages[id] = Message(text: String(localized: "«\(command.title)» запущен в фоне у Claude и Codex, каждый в своём worktree: \(branches.joined(separator: ", ")). Итог придёт, когда закончат оба."))
-                AppLog.action("Pair \(pair) started for \(target.name): \(branches.joined(separator: ", "))")
+                AppLog.action("Pair \(pair) started for \(target.name): \(branches.joined(separator: ", "))", says: String(localized: "Пара Claude и Codex запущена для \(target.name)"))
                 await store.refresh()
             } catch {
                 messages[id] = Message(text: error.localizedDescription, isError: true)
@@ -349,7 +349,7 @@ final class LaunchController {
                 profile: .code, resultFile: nil, claudePath: ClaudeLocator.resolve(configured: settings.claudePath),
                 taskTitle: String(localized: "Проверка: \(run.task)"), codexPath: codex, reviewOf: run.id
             )
-            AppLog.action("Review of run \(run.id) started by \(codex == nil ? "claude" : "codex")")
+            AppLog.action("Review of run \(run.id) started by \(codex == nil ? "claude" : "codex")", says: (codex == nil ? String(localized: "Проверка фоновой задачи запущена в Claude") : String(localized: "Проверка фоновой задачи запущена в Codex")))
         } catch {
             messages[run.projectPath] = Message(text: error.localizedDescription, isError: true)
         }
@@ -453,7 +453,7 @@ final class LaunchController {
         Notifier.post(id: "night-summary", title: summary.title, body: summary.body)
         let html = "🌙 <b>\(RunMessage.escape(summary.title))</b>\n" + batch.map { RunMessage.telegramHTML($0) }.joined(separator: "\n")
         Telegram.notify(.backgroundResults, html: html, settings: settings)
-        AppLog.action("Night summary: \(batch.count) runs", by: .app)
+        AppLog.action("Night summary: \(batch.count) runs", says: String(localized: "Ночная сводка: задач — \(batch.count)"), by: .app)
     }
 
     func cancelQueued(_ id: String) {

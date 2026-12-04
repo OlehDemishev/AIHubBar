@@ -642,7 +642,7 @@ private struct AgentThreadRow: View {
             }
             do {
                 try await TerminalLauncher.run(thread.resumeCommandLine(path: path))
-                AppLog.action("Resumed \(agent.binary) conversation in Terminal: \(thread.folder)")
+                AppLog.action("Resumed \(agent.binary) conversation in Terminal: \(thread.folder)", says: String(localized: "Разговор \(agent.binary) продолжен в Терминале: \((thread.folder as NSString).lastPathComponent)"))
             } catch {
                 AppLog.error("Resume \(agent.binary) failed: \(error.localizedDescription)")
             }

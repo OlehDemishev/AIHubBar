@@ -223,7 +223,7 @@ final class VersionKeeper {
         let restored = try await Task.detached(priority: .userInitiated) {
             try store.restore(projectPath: projectPath, version: version, paths: paths, sizeLimit: limit)
         }.value
-        AppLog.action("Versions: \(restored.count) file(s) of \(version.id) put back in \(projectPath)")
+        AppLog.action("Versions: \(restored.count) file(s) of \(version.id) put back in \(projectPath)", says: String(localized: "«Версии»: файлов возвращено — \(restored.count), \((projectPath as NSString).lastPathComponent)"))
         await folders.refresh()
         return restored
     }
@@ -237,7 +237,7 @@ final class VersionKeeper {
     func clear() async {
         let store = store
         await Task.detached(priority: .utility) { store.clear() }.value
-        AppLog.action("Versions: cleared")
+        AppLog.action("Versions: cleared", says: String(localized: "«Версии» очищены"))
         await refreshSize()
     }
 }

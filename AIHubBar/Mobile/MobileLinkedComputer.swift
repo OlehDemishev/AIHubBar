@@ -269,7 +269,7 @@ extension Mobile {
         guard fetched.exitCode == 0 else {
             return String(fetched.stderrText.trimmingCharacters(in: .whitespacesAndNewlines).suffix(300))
         }
-        AppLog.action("Branch \(branch) fetched from the project's remote into \((folder as NSString).lastPathComponent)")
+        AppLog.action("Branch \(branch) fetched from the project's remote into \((folder as NSString).lastPathComponent)", says: String(localized: "Ветка \(branch) забрана в \((folder as NSString).lastPathComponent)"))
         return nil
     }
 }

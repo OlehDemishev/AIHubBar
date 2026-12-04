@@ -271,7 +271,7 @@ private struct AgentStatesSection: View {
             AppLog.error("\(agent.binary) hook install/uninstall failed: \(error.localizedDescription)")
         }
         refresh()
-        AppLog.action("\(agent.binary) hook: \(status)")
+        AppLog.action("\(agent.binary) hook: \(status)", says: String(localized: "Отслеживание \(agent.binary): \(status.title)"))
     }
 }
 

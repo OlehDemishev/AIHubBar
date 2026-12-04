@@ -112,7 +112,7 @@ final class CalendarStore {
             entries[index].date = date
             entries.sort { $0.date < $1.date }
         }
-        AppLog.action("Calendar: «\(entry.title)» moved to \(CalendarScanner.text(date, withTime: entry.hasTime))")
+        AppLog.action("Calendar: «\(entry.title)» moved to \(CalendarScanner.text(date, withTime: entry.hasTime))", says: String(localized: "Календарь: «\(entry.title)» перенесено на \(CalendarScanner.text(date, withTime: entry.hasTime))"))
     }
 
     /// A new row in a mode's own `контент-план.md` (created if missing).

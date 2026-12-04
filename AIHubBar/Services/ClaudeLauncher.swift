@@ -68,7 +68,7 @@ enum ClaudeLauncher {
             try await TerminalLauncher.run(
                 ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: request.command.prompt(request.style, rulesFile: request.rulesFile))
             )
-            AppLog.action("Launched «\(request.command.title)» in Terminal: \(folder)")
+            AppLog.action("Launched «\(request.command.title)» in Terminal: \(folder)", says: String(localized: "«\(request.command.title)» запущено в Терминале"))
             return .launched(folder: folder, worktree: worktree)
         }
     }
