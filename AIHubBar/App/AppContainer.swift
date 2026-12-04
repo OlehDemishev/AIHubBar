@@ -268,6 +268,13 @@ final class AppContainer {
             if !hosted.quitting { hosted.quit(keep: true) }
         }
         AppDelegate.shouldTerminate = { HostedQuit.ask(hosted) }
+        SessionActions.openConversation = { [hosted, requests] id in
+            guard hosted.isHosted(id) else { return false }
+            MainRoute.shared.conversation = id
+            UserDefaults.standard.set(MainSection.sessions.rawValue, forKey: MainSection.storageKey)
+            requests.openWindow(.main)
+            return true
+        }
         GlobalHotKey.action = { QuickSearch.show() }
         QuickSearch.open = { [requests] in requests.openWindow(.search) }
         quickPrompt.openWindow = { [requests] in requests.openWindow(.quickPrompt) }

@@ -11,6 +11,9 @@ enum MainWindowFeature {
 enum MainSection: String, CaseIterable, Identifiable {
     case sessions, computers, limits, economics, skills, journal
 
+    /// The section shown, kept between launches.
+    static let storageKey = "mainWindowSection"
+
     var id: String { rawValue }
 
     var title: String {
@@ -46,7 +49,7 @@ struct MainWindow: View {
     @Environment(MobileLinks.self) private var links
     /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
     /// the row clicked is highlighted; they all show «Компьютеры»).
-    @AppStorage("mainWindowSection") private var selected = MainSection.sessions.rawValue
+    @AppStorage(MainSection.storageKey) private var selected = MainSection.sessions.rawValue
     @Environment(\.panelTextScale) private var scale
     @State private var columns = NavigationSplitViewVisibility.all
 

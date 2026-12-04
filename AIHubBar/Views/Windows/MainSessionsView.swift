@@ -80,6 +80,7 @@ struct MainSessionsView: View {
     @Environment(RunStore.self) private var runs
     @Environment(RemoteMachines.self) private var remote
     @Environment(MobileLinks.self) private var links
+    @Environment(HostedSessions.self) private var hosted
     @Environment(AppSettings.self) private var settings
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(ProjectStore.self) private var store
@@ -218,6 +219,8 @@ struct MainSessionsView: View {
                 }
                 .sidePaneRow()
                 .sheet(item: $conversation) { SessionConversationView(target: $0) }
+                .onChange(of: MainRoute.shared.conversation, initial: true) { openAsked() }
+                .onChange(of: sessions.items.contains { $0.id == MainRoute.shared.conversation }) { openAsked() }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
             .background {
@@ -292,6 +295,14 @@ struct MainSessionsView: View {
 
     // MARK: The action bar
 
+    /// A conversation asked from outside the window (`MainRoute`), once its session is in the list.
+    private func openAsked() {
+        guard let id = MainRoute.shared.conversation, let item = sessions.items.first(where: { $0.id == id }),
+              let target = ConversationTarget.of(item.session, links: links) else { return }
+        MainRoute.shared.conversation = nil
+        conversation = target
+    }
+
     private func note(for row: Row?) -> String {
         guard let row else { return "" }
         switch row.kind {
@@ -321,6 +332,17 @@ struct MainSessionsView: View {
                 BarAction(id: "allow", title: String(localized: "Разрешить"), keys: ["⌘", "↩"], shortcut: KeyboardShortcut(.return, modifiers: .command),
                           isMain: true) { sessions.decide(requestID: request.id, allow: true) },
             ]
+        case .session(let item) where item.session.machine == nil && hosted.isHosted(item.id):
+            // A session AI Hub Bar runs has no terminal: its conversation is where it is written to.
+            var list = [BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
+                                  shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
+            }]
+            if let target = ConversationTarget.of(item.session, links: links) {
+                list.append(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command), isMain: true) { conversation = target })
+            }
+            return list
         case .session(let item):
             var list = [BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
                                   shortcut: KeyboardShortcut("t", modifiers: .command), isMain: true) { SessionActions.show(item.session) }]

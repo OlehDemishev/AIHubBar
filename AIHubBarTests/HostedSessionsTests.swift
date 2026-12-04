@@ -245,6 +245,19 @@ struct HostedSessionsTests {
         #expect(!mac.lines.joined().contains("секретный"))
     }
 
+    /// «Открыть» from a notification, the notch or the panel: a session AI Hub Bar runs opens its conversation, not
+    /// Finder (it has no terminal).
+    @Test func showingAHostedSessionOpensItsConversation() throws {
+        let file: [String: Any] = ["session_id": "hosted-1", "cwd": "/nowhere", "state": "running", "updated_at": Date().ISO8601Format()]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let before = SessionActions.openConversation
+        defer { SessionActions.openConversation = before }
+        var asked: [String] = []
+        SessionActions.openConversation = { asked.append($0); return true }
+        SessionActions.show(session)
+        #expect(asked == ["hosted-1"])
+    }
+
     @Test func aHostedSessionRowIsWritable() throws {
         let file: [String: Any] = ["session_id": "s1", "cwd": "/repo", "state": "running", "updated_at": Date().ISO8601Format()]
         let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
