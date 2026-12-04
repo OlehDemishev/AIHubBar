@@ -113,11 +113,25 @@ struct SessionConversationView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(HostedSessions.self) private var hosted
     @State private var feed = ConversationFeed()
+    /// The conversation, or the session's files beside it (stage 4).
+    @State private var showsFiles = false
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            if showsFiles, let source = FilesSource.of(target.session, links: links) {
+                SessionFilesPane(session: target.session, source: source)
+            } else {
+                conversation
+            }
+        }
+        .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
+        .sectionBackground()
+        .task(id: target.id) { await feed.follow(target, links: links) }
+    }
+
+    @ViewBuilder private var conversation: some View {
             if feed.entries.isEmpty, let problem = feed.problem {
                 ContentUnavailableView(problem, systemImage: "exclamationmark.bubble")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -145,10 +159,6 @@ struct SessionConversationView: View {
                 .id(request.id)
             }
             ConversationComposer(target: target)
-        }
-        .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
-        .sectionBackground()
-        .task(id: target.id) { await feed.follow(target, links: links) }
     }
 
     private var header: some View {
@@ -163,6 +173,15 @@ struct SessionConversationView: View {
                     .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer()
+            if FilesSource.of(target.session, links: links) != nil {
+                Picker("Показать", selection: $showsFiles) {
+                    Text("Переписка").tag(false)
+                    Text("Файлы").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
             // A session AI Hub Bar runs has no terminal: it is written to here.
             if target.session.machine == nil, !hosted.isHosted(target.session.id) {
                 Button("Открыть в Терминале") { SessionActions.show(target.session) }

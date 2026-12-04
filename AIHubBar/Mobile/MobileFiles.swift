@@ -47,3 +47,50 @@ extension Mobile {
         .object([("session", .string(session)), ("path", .string(path)), ("version", .string(version))])
     }
 }
+
+/// The answers read back by a Mac that looks at another one's session (the controller's side).
+extension Mobile {
+    static func changes(_ message: Message) -> (changes: [SessionFolderFiles.Change], more: Bool)? {
+        guard message.t == .sessionDiff, let items = message.b["files"]?.array else { return nil }
+        let changes = items.compactMap { item -> SessionFolderFiles.Change? in
+            guard let file = item.object, let path = file["path"]?.string,
+                  let status = file["status"]?.string.flatMap(SessionFolderFiles.Change.Status.init(rawValue:)) else { return nil }
+            return SessionFolderFiles.Change(path: path, status: status, from: file["from"]?.string,
+                                             added: file["added"]?.safeInteger.map(Int.init), removed: file["removed"]?.safeInteger.map(Int.init))
+        }
+        return (changes, message.b["more"]?.bool ?? false)
+    }
+
+    static func diff(_ message: Message) -> (text: String, cut: Bool)? {
+        guard message.t == .sessionDiff, let text = message.b["diff"]?.string else { return nil }
+        return (text, message.b["cut"]?.bool ?? false)
+    }
+
+    static func entries(_ message: Message) -> (entries: [SessionFolderFiles.Entry], more: Bool)? {
+        guard message.t == .filesList, let items = message.b["entries"]?.array else { return nil }
+        let entries = items.compactMap { item -> SessionFolderFiles.Entry? in
+            guard let entry = item.object, let name = entry["name"]?.string,
+                  let kind = entry["kind"]?.string.flatMap(SessionFolderFiles.Entry.Kind.init(rawValue:)) else { return nil }
+            return SessionFolderFiles.Entry(name: name, kind: kind, size: entry["size"]?.safeInteger,
+                                            modified: entry["modified"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) })
+        }
+        return (entries, message.b["more"]?.bool ?? false)
+    }
+
+    static func page(_ message: Message) -> SessionFolderFiles.Page? {
+        guard message.t == .filesRead, let version = message.b["version"]?.string, let size = message.b["size"]?.safeInteger else { return nil }
+        return SessionFolderFiles.Page(size: Int(size), version: version, offset: Int(message.b["offset"]?.safeInteger ?? 0),
+                                       text: message.b["text"]?.string, more: message.b["more"]?.bool ?? false,
+                                       editable: message.b["editable"]?.bool ?? false)
+    }
+
+    static func written(_ message: Message) -> String? {
+        message.t == .filesWrite ? message.b["version"]?.string : nil
+    }
+
+    /// The refusal a `reply` carries, as the hub's code.
+    static func refusal(_ message: Message) -> SessionFolderFiles.Refusal? {
+        guard message.t == .reply else { return nil }
+        return message.b["error"]?.object?["code"]?.string.flatMap(SessionFolderFiles.Refusal.init(rawValue:)) ?? .failed
+    }
+}

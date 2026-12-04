@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 // The parts every section of the main window is built from in variant D (the mock-ups chosen 2026-11-30): a search
@@ -86,6 +87,7 @@ struct SectionSearchBar<Trailing: View>: View {
         }
         .padding(.horizontal, 18)
         .frame(height: 58 * scale)
+        .background { TitleBarArea() }
         .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.separator.color).frame(height: 1) }
     }
 
@@ -164,12 +166,86 @@ private struct SidePaneRow: ViewModifier {
 private struct SidePaneFrame: ViewModifier {
     @Environment(\.panelTextScale) private var scale
     @Environment(\.sidePaneRowWidth) private var row
+    @AppStorage(Design.sidePaneWidthKey) private var dragged = 0.0
 
     func body(content: Content) -> some View {
-        let full = Design.sidePane * min(scale, 1.15)
-        // The other pane and the 1-point line keep their room first.
-        let spare = row.map { $0 - Design.mainPaneMin * scale - 1 } ?? full
-        return content.frame(width: min(full, max(Design.sidePaneMin, spare)))
+        content.frame(width: Self.width(dragged: dragged, scale: scale, row: row))
+    }
+
+    /// The width the person dragged the divider to (0: none), else the design's; the other pane and the 1-point line
+    /// keep their room first, down to `Design.sidePaneMin`.
+    static func width(dragged: Double, scale: CGFloat, row: CGFloat?) -> CGFloat {
+        let wanted = dragged > 0 ? CGFloat(dragged) : Design.sidePane * min(scale, 1.15)
+        return min(wanted, max(Design.sidePaneMin, spare(scale: scale, row: row) ?? wanted))
+    }
+
+    static func spare(scale: CGFloat, row: CGFloat?) -> CGFloat? { row.map { $0 - Design.mainPaneMin * scale - 1 } }
+}
+
+/// The line between a section's two panes. Dragged, it sets the side pane's width — one width for every section,
+/// kept between launches; a double click gives the side pane the design's width back.
+struct PaneDivider: View {
+    enum Side { case leading, trailing }
+    /// Where the side pane is: on the left of the line or on its right.
+    let side: Side
+    @Environment(\.panelTextScale) private var scale
+    @Environment(\.sidePaneRowWidth) private var row
+    @AppStorage(Design.sidePaneWidthKey) private var dragged = 0.0
+    @State private var start: CGFloat?
+    @State private var hovering = false
+
+    var body: some View {
+        Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+            .overlay {
+                Color.clear
+                    .frame(width: 9)
+                    .contentShape(Rectangle())
+                    .onHover { inside in
+                        guard inside != hovering else { return }
+                        hovering = inside
+                        if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+                    }
+                    .onDisappear { if hovering { NSCursor.pop(); hovering = false } }
+                    .gesture(TapGesture(count: 2).onEnded { dragged = 0 }.exclusively(before: drag))
+            }
+            .zIndex(1)
+            .accessibilityHidden(true)
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .global)
+            .onChanged { value in
+                let from = start ?? SidePaneFrame.width(dragged: dragged, scale: scale, row: row)
+                start = from
+                let moved = side == .leading ? value.translation.width : -value.translation.width
+                let most = SidePaneFrame.spare(scale: scale, row: row) ?? .greatestFiniteMagnitude
+                dragged = Double(max(Design.sidePaneMin, min(from + moved, most)).rounded())
+            }
+            .onEnded { _ in start = nil }
+    }
+}
+
+/// The top bar of a section stands where a window's title bar is: dragging it moves the window and a double click
+/// does what System Settings → Desktop & Dock asks for a title bar (zoom, minimize or nothing).
+struct TitleBarArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { TitleBarView() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class TitleBarView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            guard let window else { return super.mouseDown(with: event) }
+            if event.clickCount == 2 {
+                switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+                case "Minimize": window.performMiniaturize(nil)
+                case "None": break
+                default: window.performZoom(nil)
+                }
+            } else {
+                window.performDrag(with: event)
+            }
+        }
     }
 }
 
