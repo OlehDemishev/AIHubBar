@@ -191,7 +191,7 @@ extension TelegramBotController {
                 _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Задачи через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Задачи через общий бот»."))))
                 break
             }
-            let reply = await ActionJournal.$origin.withValue(.telegram, operation: { await remote?.startRun(fromTelegram: text) }) ?? String(localized: "Другие компьютеры недоступны.")
+            let reply = await ActionJournal.$origin.withValue(.telegram, operation: { await startRemoteRun(text) })
             _ = await send(BotMessage(html: RunMessage.escape(reply)))
         case .unknown:
             _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Не знаю такой команды. Все команды: /help"))))

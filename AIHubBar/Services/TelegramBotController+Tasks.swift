@@ -19,6 +19,22 @@ extension TelegramBotController {
         return BotScreens.task(projects: projects, runs: recent, locked: !tasksAllowed, now: .now)
     }
 
+    /// `/run <computer> <project> <task>`: a computer added over SSH or linked through the relay (SPEC-computers-relay
+    /// stage 2: SSH where it answers, else the link).
+    func startRemoteRun(_ text: String) async -> String {
+        let targets = (links?.runTargets ?? []) + (remote?.runTargets ?? [])
+        guard !targets.isEmpty else { return String(localized: "Другие компьютеры недоступны.") }
+        switch RemoteMachines.parseRun(text, targets: targets) {
+        case let .refused(reason):
+            return reason
+        case let .run(target, project, task):
+            if let pairing = target.pairing {
+                return await links?.startRun(fromTelegram: pairing, project: project, task: task) ?? String(localized: "Другие компьютеры недоступны.")
+            }
+            return await remote?.startRun(fromTelegram: target.id, project: project, task: task) ?? String(localized: "Другие компьютеры недоступны.")
+        }
+    }
+
     func runLine(_ run: BackgroundRun) -> BotRunLine {
         var line = BotRunLine(id: run.id, project: run.project, task: run.task, state: run.state, paused: run.isPaused,
                               startedAt: run.startedAt, pullRequestURL: run.pullRequestURL)

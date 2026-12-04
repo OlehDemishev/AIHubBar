@@ -167,6 +167,8 @@ final class MobileLinks {
     private(set) var fetches: [String: RemoteMachines.FetchState] = [:]
     /// Found by the screen: the project here a linked computer's branch comes into, by its name.
     @ObservationIgnored var projectFolder: (String) -> String? = { _ in nil }
+    /// A task there ended: its message for Telegram («Итоги фоновых задач»), as for a computer added over SSH.
+    @ObservationIgnored var toTelegram: (String) -> Void = { _ in }
 
     init(phones: MobilePhones, sessions: SessionStore, remote: RemoteMachines, store: Mobile.LinkStore = .standard,
          cache: Mobile.LinkStateCache = .standard) {
@@ -486,6 +488,34 @@ final class MobileLinks {
         return (answer, reply?.b["note"]?.string)
     }
 
+    // MARK: Telegram
+
+    /// The linked computers `/run` in Telegram may name; one that answers over SSH is named there.
+    var runTargets: [RemoteMachines.RunTarget] {
+        links.filter { !$0.viaSSH }.map { link in
+            RemoteMachines.RunTarget(id: Mobile.linkMachineID(link.computer), name: link.name, pairing: link.id,
+                                     projects: link.online ? computer(link.id)?.startable.map(\.name) : nil)
+        }
+    }
+
+    /// `/run …` from Telegram on a linked computer: `task.start`, as an agent's task goes there; the reply in words.
+    /// The hub's questions (the limit, a busy folder) are answered on the Mac, not in the chat.
+    func startRun(fromTelegram pairing: String, project name: String, task: String) async -> String {
+        guard let link = links.first(where: { $0.id == pairing }), let computer = computer(pairing),
+              let key = computer.startable.first(where: { $0.name == name })?.key else {
+            return String(localized: "Тот компьютер не ответил.")
+        }
+        let agent = computer.hasClaude ? "claude" : "codex"
+        switch await startTask(on: pairing, project: key, agent: agent, text: task) {
+        case .started:
+            return "🚀 " + String(localized: "Задача ушла на «\(link.name)», проект \(name). Итог придёт, когда она закончится.")
+        case let .question(_, text):
+            return String(localized: "«\(link.name)» спрашивает: \(text) Ответить можно в AI Hub Bar на Mac.")
+        case let .failed(text):
+            return String(localized: "Не запустилась на «\(link.name)»: \(text)")
+        }
+    }
+
     func stop(run id: String, on pairing: String) {
         guard let client else { return }
         Task {
@@ -643,6 +673,7 @@ final class MobileLinks {
             announced.insert(run.id)
             let notice = Mobile.RunNotice(finished: run, computer: computer)
             Notifier.post(id: "run-link-\(run.id)", title: notice.title, body: notice.body)
+            toTelegram(notice.telegramHTML(run))
             ActionJournal.record(.taskFinished, keys: [ActionJournal.sessionKey(run.id)], project: run.project, computer: computer,
                                  title: Session.taskTitle(run.task), result: ActionJournal.result(run.state), origin: .app)
         }
