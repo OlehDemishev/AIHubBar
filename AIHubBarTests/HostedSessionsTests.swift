@@ -105,6 +105,7 @@ struct HostedSessionsTests {
         let hosted = HostedSessions()
         hosted.claudePath = { claude.path }
         hosted.approvalsDirectory = approvals
+        hosted.directory = folder.appending(path: "hosted")
 
         let id = try hosted.start(folder: folder.path, project: "Ambo", text: "почини тест")
         #expect(hosted.isHosted(id) && hosted.sessions[id]?.answering == true)
@@ -130,6 +131,91 @@ struct HostedSessionsTests {
         #expect(!hosted.send(id, "ещё"))
     }
 
+    /// A stand-in that dies on its first message (exit 3), then answers like `fakeClaude` once resumed.
+    private func crashingClaude(in folder: URL) throws -> URL {
+        let script = folder.appending(path: "claude")
+        try """
+        #!/usr/bin/python3 -I
+        import json, os, sys
+        here = os.path.dirname(sys.argv[0])
+        open(os.path.join(here, "argv.jsonl"), "a").write(json.dumps(sys.argv[1:]) + "\\n")
+        crashed = os.path.join(here, "crashed")
+        for line in sys.stdin:
+            if json.loads(line).get("type") == "user":
+                if not os.path.exists(crashed):
+                    open(crashed, "w").close()
+                    sys.exit(3)
+                print(json.dumps({"type": "result", "subtype": "success"}), flush=True)
+        """.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        return script
+    }
+
+    private func kept(_ hosted: HostedSessions) throws -> [HostedSessions.Kept] {
+        try JSONDecoder().decode([HostedSessions.Kept].self, from: Data(contentsOf: hosted.directory.appending(path: "sessions.json")))
+    }
+
+    @Test func aCrashedSessionIsResumedInPlace() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "hosted-crash-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let claude = try crashingClaude(in: folder)
+        let hosted = HostedSessions()
+        hosted.claudePath = { claude.path }
+        hosted.directory = folder.appending(path: "hosted")
+        hosted.approvalsDirectory = folder.appending(path: "approvals")
+        hosted.restartDelay = .milliseconds(50)
+
+        let id = try hosted.start(folder: folder.path, project: "Ambo", text: "почини")
+        await wait { FileManager.default.fileExists(atPath: folder.appending(path: "crashed").path) }
+        await wait { ((try? String(contentsOf: folder.appending(path: "argv.jsonl"), encoding: .utf8)) ?? "").split(separator: "\n").count == 2 }
+        let runs = try String(contentsOf: folder.appending(path: "argv.jsonl"), encoding: .utf8).split(separator: "\n")
+        #expect(runs.count == 2 && runs.last?.contains("\"--resume\", \"\(id)\"") == true)
+        #expect(hosted.isHosted(id))
+        #expect(try kept(hosted) == [HostedSessions.Kept(id: id, folder: folder.path, project: "Ambo")])
+
+        // Ended on purpose: not resumed, out of the list.
+        hosted.end(id)
+        await wait { !hosted.isHosted(id) }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!hosted.isHosted(id))
+        #expect(try kept(hosted).isEmpty)
+    }
+
+    @Test func aQuitKeepsSessionsForTheNextLaunchOrEndsThem() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "hosted-quit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let claude = try fakeClaude(in: folder)
+        func make() -> HostedSessions {
+            let hosted = HostedSessions()
+            hosted.claudePath = { claude.path }
+            hosted.directory = folder.appending(path: "hosted")
+            hosted.approvalsDirectory = folder.appending(path: "approvals")
+            return hosted
+        }
+        let first = make()
+        let id = try first.start(folder: folder.path, project: "Ambo", text: nil)
+        first.quit(keep: true)
+        await wait { !first.isHosted(id) }
+        #expect(try kept(first).map(\.id) == [id])
+
+        // The next launch resumes it in place.
+        let second = make()
+        second.restore()
+        #expect(second.isHosted(id))
+        let got = { (try? String(contentsOf: folder.appending(path: "got.jsonl"), encoding: .utf8)) ?? "" }
+        await wait { got().contains("\"--resume\", \"\(id)\"") }
+        #expect(got().contains("\"--resume\", \"\(id)\""))
+
+        second.quit(keep: false)
+        await wait { !second.isHosted(id) }
+        #expect(try kept(second).isEmpty)
+        let third = make()
+        third.restore()
+        #expect(third.sessions.isEmpty)
+    }
+
     // MARK: The hub's commands
 
     @Test func onlyAHostedSessionIsTypedInto() async throws {
@@ -147,6 +233,7 @@ struct HostedSessionsTests {
         defer { mac.cleanUp() }
         let claude = try fakeClaude(in: mac.folder)
         mac.hosted.claudePath = { claude.path }
+        mac.hosted.directory = mac.folder.appending(path: "hosted")
         let id = try mac.hosted.start(folder: mac.folder.path, project: "Ambo", text: nil)
         defer { mac.hosted.end(id) }
         #expect(await mac.send(.sessionSend(session: id, text: "секретный текст")) == true)
