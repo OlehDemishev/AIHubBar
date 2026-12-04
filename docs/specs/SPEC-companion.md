@@ -249,6 +249,15 @@ PR. Stages 0–4 are part of 1.0.
 3. **Conversation.** The field «Спросить…», the state summary, the AI service, answers in the bubble and spoken,
    follow-ups, buttons instead of actions, spoken events, «Экономика» and «Журнал». The key to talk (⌃⌥Space).
    Tests: the summary has no file contents or keys, an action is only ever a button.
+   **Part 1, 2026-12-04 (branch `feat/companion-talk`), typed:** «Спросить…» in the bubble opened by a click; the
+   summary (`CompanionTalk.summary`: sessions with their place, state, action and the task's first line, background tasks,
+   limits; keys scrubbed; inside nonce markers as data); Claude Code (`claude -p`, no tools, an empty folder) or the
+   Anthropic API with the person's key, as the skills ask, `claude-haiku-5-5` at low effort; the answer as JSON
+   `{answer, task}`, a task only as «Отправить как задачу…» → «Быстрый запрос» filled in; the last ten exchanges for
+   follow-ups, forgotten after 10 minutes or on «Забыть», never on disk; «Рассказывать AI о сессиях»; the API's tokens in
+   «Экономика AI», a line in «Журнал». Left for part 2: the voice (`AVSpeechSynthesizer`), ⌃⌥Space, spoken events, the
+   service and model picker («Подробнее»), «Характер», the moods «Думает / говорит», streaming the answer, «Экономика» under
+   its own name.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
 5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same

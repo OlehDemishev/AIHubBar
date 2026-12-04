@@ -276,6 +276,40 @@ final class AppContainer {
             return lines
         }
         companion.scale = { [settings] in settings.panelTextSize.scale }
+        // What a question to Lumen knows about the work: names, states and first lines only (SPEC-companion §5.2).
+        companion.readWork = { [companion, runs, remoteMachines, settings] in
+            var work = CompanionTalk.Work()
+            work.sessions = companionItems().filter { $0.state != .ended }.map { item in
+                CompanionTalk.Work.Session(place: item.session.placeTitle, state: item.state.title,
+                                           action: item.session.actionText, task: item.session.task)
+            }
+            work.tasks = runs.running.map { "\($0.project): \($0.task)" }
+            if settings.companion.otherComputers {
+                for (machine, list) in remoteMachines.runs {
+                    let name = settings.remoteMachines.first { $0.id == machine }?.name ?? machine
+                    work.tasks += list.filter { $0.state == .running }.map { "\(($0.folder as NSString).lastPathComponent) · \(name): \($0.task ?? "")" }
+                }
+            }
+            work.limits = companion.summary()
+            return work
+        }
+        companion.askModel = { [engine] prompt in
+            guard let who = await SkillReviewer.who() else { return .failure(CompanionTalk.Refusal(code: "nobody")) }
+            let scratch = FileManager.default.temporaryDirectory.appending(path: "aihubbar-companion-\(UUID().uuidString)")
+            switch await SkillReviewer.ask(prompt, who: who, model: CompanionTalk.model, scratch: scratch) {
+            case .success(let answer):
+                // The API's tokens count in «Экономика AI» like the app's other model calls (§5.3).
+                if case .api = who {
+                    engine.record(SpendRecord(date: .now, provider: .anthropic, model: answer.model,
+                                              inputTokens: answer.inputTokens, outputTokens: answer.outputTokens))
+                }
+                let service = if case .api = who { "Anthropic API" } else { "Claude Code" }
+                AppLog.action("Companion answered a question via \(who.via)", says: String(localized: "Люмен ответил на вопрос (\(service))"))
+                return .success(CompanionTalk.Reply(text: answer.text))
+            case .failure(let refusal):
+                return .failure(CompanionTalk.Refusal(code: refusal.code))
+            }
+        }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
         hosted.codexPath = { [services] in services.agents[.codex]?.path }
         launcher.codexLimits = { [hub] in hub.usages.first { $0.hubSource == .codex }?.rings ?? [] }
@@ -545,6 +579,7 @@ final class AppContainer {
             notchIsland.perform = handle
             companion.perform = handle
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
+            companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
             companion.openSettings = { [requests] in
                 SettingsRoute.open(module: .companion)
                 NSApp.activate()

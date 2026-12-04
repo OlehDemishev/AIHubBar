@@ -37,6 +37,12 @@ final class CompanionController {
     private(set) var dropped: URL?
     /// A file is dragged over Lumen: it leans in.
     private(set) var dropTarget = false
+    /// The conversation typed in the bubble (SPEC-companion §5): kept in memory only, dropped after a silence.
+    private(set) var talk: [CompanionExchange] = []
+    /// A question is on its way to the model.
+    private(set) var thinking = false
+    /// Why the last question got no answer, in the person's words.
+    private(set) var talkNote: String?
 
     // Set by the app.
     /// Whether the module is installed.
@@ -45,6 +51,14 @@ final class CompanionController {
     @ObservationIgnored var readInputs: () -> CompanionInputs = { CompanionInputs() }
     /// The open permission requests, as the island has them.
     @ObservationIgnored var openRequests: () -> [NotchEvent] = { [] }
+    /// The work as the summary sent with a question has it (SPEC-companion §5.2).
+    @ObservationIgnored var readWork: () -> CompanionTalk.Work = { CompanionTalk.Work() }
+    /// Asks the model; the app sends it through Claude Code or the Anthropic API, as the skills do.
+    @ObservationIgnored var askModel: @MainActor (SkillReviewer.Prompt) async -> Swift.Result<CompanionTalk.Reply, CompanionTalk.Refusal> = { _ in
+        .failure(CompanionTalk.Refusal(code: "nobody"))
+    }
+    /// «Отправить как задачу…»: «Быстрый запрос» with the text filled in.
+    @ObservationIgnored var sendAsTask: (String) -> Void = { _ in }
     /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
     @ObservationIgnored var islandOn: () -> Bool = { false }
     /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
@@ -402,6 +416,53 @@ final class CompanionController {
         showNext()
     }
 
+    // MARK: - Conversation (SPEC-companion §5.2)
+
+    /// The exchanges still remembered: the last ten, none after ten minutes of silence.
+    var remembered: [CompanionExchange] { CompanionTalk.remembered(talk, now: .now) }
+
+    /// A typed question: asked with the summary of the work and the conversation so far. Nothing is run from here; a
+    /// task in the answer waits for its button.
+    func ask(_ question: String) {
+        let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, !thinking else { return }
+        talk = remembered
+        talkNote = nil
+        thinking = true
+        let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
+        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: String(localized: "Люмен"),
+                                          language: SkillReviewer.languageName, nonce: SkillReview.nonce())
+        AppLog.info("Companion asked (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let result = await askModel(prompt)
+            thinking = false
+            switch result {
+            case .success(let reply):
+                let (answer, task) = CompanionTalk.parse(reply.text)
+                talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
+                talk = Array(talk.suffix(CompanionTalk.memory))
+            case .failure(let refusal):
+                talkNote = CompanionTalk.failure(refusal.code)
+                AppLog.info("Companion got no answer: \(refusal.code)")
+            }
+            // The answer shows even if the bubble was closed meanwhile.
+            if !isOpen { toggle() }
+        }
+    }
+
+    /// «Забыть»: the conversation goes.
+    func forget() {
+        talk = []
+        talkNote = nil
+    }
+
+    /// «Отправить как задачу…»: only ever a button press.
+    func send(task: String) {
+        close()
+        sendAsTask(task)
+    }
+
     // MARK: - Dragging
 
     func dragChanged() {
@@ -475,6 +536,8 @@ final class CompanionController {
             return
         }
         isOpen = true
+        // «Спросить…» is typed: the panel takes the keyboard without bringing the app forward.
+        panel?.takesKeys = true
         resetGuard()
         AppLog.info("Companion bubble opened")
         updateMouse(at: NSEvent.mouseLocation)
@@ -483,11 +546,9 @@ final class CompanionController {
     func close() {
         guard isOpen else { return }
         isOpen = false
-        if dropped != nil {
-            dropped = nil
-            panel?.takesKeys = false
-            panel?.resignKey()
-        }
+        dropped = nil
+        panel?.takesKeys = false
+        panel?.resignKey()
         showNext()
     }
 

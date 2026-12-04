@@ -23,6 +23,8 @@ final class QuickPromptController {
     private(set) var presetComputer: String?
     /// A project there by its name, from a linked computer's screen.
     private(set) var presetProject: String?
+    /// The task's text, from Lumen's «Отправить как задачу…» (SPEC-companion §5.2); the person still sends it.
+    private(set) var presetText: String?
 
     private let settings: AppSettings
     private let launcher: LaunchController
@@ -54,9 +56,10 @@ final class QuickPromptController {
 
     /// The hot key and `--app-command quick-prompt`: reads what is in front, then brings the window up. With the
     /// module off it opens its Settings page instead.
-    func show(computer: String? = nil, project: String? = nil) {
+    func show(computer: String? = nil, project: String? = nil, text: String? = nil) {
         presetComputer = computer
         presetProject = project
+        presetText = text
         guard isActive() else {
             AppLog.info("Quick prompt asked for while its module is off: opening its page")
             openSettings?()

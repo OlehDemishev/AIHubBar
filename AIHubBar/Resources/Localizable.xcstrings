@@ -10195,6 +10195,82 @@
         }
       }
     },
+    "Claude Code не запустился.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code did not start."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code не запустився."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code ist nicht gestartet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code n’a pas démarré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code no se inició."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code non si è avviato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Claude Code não iniciou."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code się nie uruchomił."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code が起動しませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code가 시작되지 않았습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يبدأ Claude Code."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code tidak berjalan."
+          }
+        }
+      }
+    },
     "CLAUDE.md и MCP": {
       "localizations": {
         "ar": {
@@ -65656,6 +65732,82 @@
         }
       }
     },
+    "Забыть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergessen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimentica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnij"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잊기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسَ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan"
+          }
+        }
+      }
+    },
     "Завершить": {
       "localizations": {
         "ar": {
@@ -83934,6 +84086,82 @@
         }
       }
     },
+    "Кликните по Люмену и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Люмен ничего не запускает сам: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Lumen and ask anything, about work or not. The question goes to Claude Code on your subscription, or without it to the Anthropic API with your key, along with the summary. Lumen runs nothing by itself: if something needs doing, it offers the button “Send as a Task…”. The conversation is remembered for 10 minutes and not saved."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клікніть на Люмена й запитайте що завгодно — про роботу чи ні. Запитання йде в Claude Code за вашою підпискою, а без нього — в Anthropic API з вашим ключем, разом зі зведенням. Люмен нічого не запускає сам: якщо треба щось зробити, він запропонує кнопку «Надіслати як завдання…». Розмова пам’ятається 10 хвилин і не зберігається."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie auf Lumen und fragen Sie, was Sie möchten – zur Arbeit oder nicht. Die Frage geht mit der Übersicht an Claude Code über Ihr Abo, ohne es an die Anthropic API mit Ihrem Schlüssel. Lumen startet nichts selbst: Wenn etwas zu tun ist, bietet er die Taste „Als Aufgabe senden …“ an. Das Gespräch bleibt 10 Minuten im Gedächtnis und wird nicht gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur Lumen et demandez ce que vous voulez, sur le travail ou non. La question part avec le résumé vers Claude Code sur votre abonnement, ou sinon vers l’API Anthropic avec votre clé. Lumen ne lance rien de lui-même : s’il faut agir, il propose le bouton « Envoyer comme tâche… ». La conversation est gardée en mémoire 10 minutes et n’est pas enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en Lumen y pregunta lo que quieras, sobre el trabajo o no. La pregunta va con el resumen a Claude Code con tu suscripción o, sin él, a la API de Anthropic con tu clave. Lumen no ejecuta nada por sí mismo: si hay que hacer algo, ofrece el botón «Enviar como tarea…». La conversación se recuerda 10 minutos y no se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic su Lumen e chiedi qualsiasi cosa, sul lavoro o no. La domanda va con il riepilogo a Claude Code con il tuo abbonamento o, senza, all’API Anthropic con la tua chiave. Lumen non avvia nulla da solo: se c’è qualcosa da fare, propone il pulsante «Invia come attività…». La conversazione viene ricordata per 10 minuti e non viene salvata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique no Lumen e pergunte o que quiser, sobre trabalho ou não. A pergunta vai com o resumo para o Claude Code na sua assinatura ou, sem ele, para a API da Anthropic com sua chave. O Lumen não executa nada sozinho: se algo precisar ser feito, ele oferece o botão “Enviar como tarefa…”. A conversa fica na memória por 10 minutos e não é salva."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij Lumena i zapytaj o cokolwiek — o pracę lub nie. Pytanie idzie razem z podsumowaniem do Claude Code w Twojej subskrypcji, a bez niego do API Anthropic z Twoim kluczem. Lumen niczego nie uruchamia sam: jeśli trzeba coś zrobić, zaproponuje przycisk „Wyślij jako zadanie…”. Rozmowa jest pamiętana przez 10 minut i nie jest zapisywana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンをクリックして、仕事のことでもそうでなくても何でも聞いてください。質問は概要と一緒に、サブスクリプションの Claude Code へ、なければあなたのキーで Anthropic API へ送られます。ルーメンは自分では何も実行しません。何かする必要があれば「タスクとして送信…」ボタンを出します。会話は10分間だけ覚えていて、保存されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘을 클릭하고 일과 관련이 있든 없든 무엇이든 물어보세요. 질문은 요약과 함께 구독 중인 Claude Code로, 없으면 사용자 키로 Anthropic API로 전송됩니다. 루멘은 스스로 아무것도 실행하지 않습니다. 해야 할 일이 있으면 ‘작업으로 보내기…’ 버튼을 제안합니다. 대화는 10분 동안 기억하며 저장되지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر على لومن واسأل عن أي شيء، عن العمل أو غيره. يذهب السؤال مع الملخص إلى Claude Code باشتراكك، أو من دونه إلى Anthropic API بمفتاحك. لا يشغّل لومن شيئًا بنفسه: إذا كان هناك ما يجب فعله، يقترح زر «إرسال كمهمة…». تُحفظ المحادثة في الذاكرة 10 دقائق ولا تُخزَّن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik Lumen dan tanyakan apa saja, soal pekerjaan atau bukan. Pertanyaan dikirim bersama ringkasan ke Claude Code dengan langganan Anda, atau tanpanya ke Anthropic API dengan kunci Anda. Lumen tidak menjalankan apa pun sendiri: jika ada yang perlu dilakukan, ia menawarkan tombol “Kirim sebagai tugas…”. Percakapan diingat selama 10 menit dan tidak disimpan."
+          }
+        }
+      }
+    },
     "Кликните элемент в «Порядке» — появятся его настройки: число, кольцо или полоска, порог.": {
       "localizations": {
         "ar": {
@@ -84234,6 +84462,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ключ (якщо потрібен)"
+          }
+        }
+      }
+    },
+    "Ключ Anthropic не подошёл: проверьте его в «Сервисы AI».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Anthropic key did not work: check it in “AI Services”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ Anthropic не підійшов: перевірте його в «Сервіси AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Anthropic-Schlüssel passt nicht: Prüfen Sie ihn unter „KI-Dienste“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé Anthropic n’a pas fonctionné : vérifiez-la dans « Services d’IA »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de Anthropic no funcionó: revísala en «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiave Anthropic non è valida: controllala in «Servizi IA»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave da Anthropic não funcionou: verifique-a em “Serviços de IA”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz Anthropic nie zadziałał: sprawdź go w „Usługi AI”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic のキーが使えませんでした。「AI サービス」で確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic 키가 맞지 않습니다. ‘AI 서비스’에서 확인하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعمل مفتاح Anthropic: تحقّق منه في «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci Anthropic tidak berfungsi: periksa di “Layanan AI”."
           }
         }
       }
@@ -95587,6 +95891,82 @@
         }
       }
     },
+    "Люмен думает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen is thinking"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен думає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen denkt nach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen réfléchit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen está pensando"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen sta pensando"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen está pensando"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen myśli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンが考えています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘이 생각하는 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لومن يفكر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen sedang berpikir"
+          }
+        }
+      }
+    },
     "Люмен на рабочем столе": {
       "localizations": {
         "en": {
@@ -95659,6 +96039,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumen di desktop"
+          }
+        }
+      }
+    },
+    "Люмен ответил на вопрос (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen answered a question (%@)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен відповів на запитання (%@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen hat eine Frage beantwortet (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen a répondu à une question (%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen respondió a una pregunta (%@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ha risposto a una domanda (%@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen respondeu a uma pergunta (%@)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen odpowiedział na pytanie (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンが質問に答えました（%@）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘이 질문에 답했습니다(%@)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجاب لومن عن سؤال (%@)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen menjawab pertanyaan (%@)"
           }
         }
       }
@@ -109676,6 +110132,82 @@
         }
       }
     },
+    "Начать разговор заново: прошлые вопросы больше не отправляются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the conversation over: earlier questions are no longer sent."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати розмову знову: попередні запитання більше не надсилаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gespräch neu beginnen: frühere Fragen werden nicht mehr gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommencer la conversation : les questions précédentes ne sont plus envoyées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar la conversación de nuevo: las preguntas anteriores ya no se envían."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricomincia la conversazione: le domande precedenti non vengono più inviate."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomeçar a conversa: as perguntas anteriores não são mais enviadas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zacznij rozmowę od nowa: wcześniejsze pytania nie są już wysyłane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話をやり直します。前の質問はもう送信されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화를 새로 시작합니다. 이전 질문은 더 이상 보내지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ المحادثة من جديد: لن تُرسل الأسئلة السابقة بعد الآن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai percakapan dari awal: pertanyaan sebelumnya tidak dikirim lagi."
+          }
+        }
+      }
+    },
     "Начнётся в час ночного запуска из настроек; утром одна сводка": {
       "localizations": {
         "ar": {
@@ -113036,6 +113568,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidak dapat terhubung lewat SSH: %@"
+          }
+        }
+      }
+    },
+    "Не получилось спросить: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not ask: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося спитати: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen nicht möglich: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de demander : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo preguntar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile chiedere: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível perguntar: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapytać: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問できませんでした: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "질문하지 못했습니다: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر السؤال: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat bertanya: %@"
           }
         }
       }
@@ -118994,6 +119602,82 @@
         }
       }
     },
+    "Нет связи с сервисом AI.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection to the AI service."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає зв’язку із сервісом AI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum KI-Dienst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion au service d’IA."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay conexión con el servicio de IA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna connessione al servizio IA."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem conexão com o serviço de IA."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak połączenia z usługą AI."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI サービスに接続できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 서비스에 연결할 수 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا اتصال بخدمة الذكاء الاصطناعي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada koneksi ke layanan AI."
+          }
+        }
+      }
+    },
     "Нет связи: %@": {
       "localizations": {
         "ar": {
@@ -122262,6 +122946,82 @@
         }
       }
     },
+    "Отправить как задачу…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send as a Task…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати як завдання…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Aufgabe senden …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer comme tâche…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar como tarea…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia come attività…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar como tarefa…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyślij jako zadanie…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクとして送信…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업으로 보내기…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال كمهمة…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirim sebagai tugas…"
+          }
+        }
+      }
+    },
     "Отслеживание %@: %@": {
       "localizations": {
         "ar": {
@@ -123806,6 +124566,82 @@
         }
       }
     },
+    "Разговор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversazione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحادثة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan"
+          }
+        }
+      }
+    },
     "Разговор %@ продолжен в Терминале: %@": {
       "localizations": {
         "ar": {
@@ -123964,6 +124800,82 @@
         }
       }
     },
+    "Рассказывать AI о сессиях": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell the AI About Sessions"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розповідати AI про сесії"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der KI von Sitzungen erzählen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parler des sessions à l’IA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contar a la IA sobre las sesiones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informa l’IA sulle sessioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contar à IA sobre as sessões"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mów AI o sesjach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションについて AI に伝える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI에 세션 알려 주기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخبار الذكاء الاصطناعي عن الجلسات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beri tahu AI tentang sesi"
+          }
+        }
+      }
+    },
     "С": {
       "localizations": {
         "en": {
@@ -124036,6 +124948,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dari"
+          }
+        }
+      }
+    },
+    "С вопросом уходит короткая сводка: проекты, состояние сессий, их задачи первой строкой, фоновые задачи и лимиты. Без файлов, переписок и ключей.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short summary goes with a question: projects, the sessions’ states, their tasks’ first lines, background tasks and limits. No files, conversations or keys."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Із запитанням іде коротке зведення: проєкти, стан сесій, перший рядок їхніх завдань, фонові завдання й ліміти. Без файлів, переписок і ключів."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer Frage geht eine kurze Übersicht: Projekte, Zustand der Sitzungen, die erste Zeile ihrer Aufgaben, Hintergrundaufgaben und Limits. Keine Dateien, Gespräche oder Schlüssel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un court résumé part avec la question : projets, état des sessions, première ligne de leurs tâches, tâches de fond et limites. Ni fichiers, ni conversations, ni clés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la pregunta va un breve resumen: proyectos, estado de las sesiones, la primera línea de sus tareas, tareas en segundo plano y límites. Sin archivos, conversaciones ni claves."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la domanda parte un breve riepilogo: progetti, stato delle sessioni, la prima riga delle loro attività, attività in background e limiti. Niente file, conversazioni o chiavi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com a pergunta vai um resumo curto: projetos, estado das sessões, a primeira linha das tarefas, tarefas em segundo plano e limites. Sem arquivos, conversas ou chaves."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z pytaniem idzie krótkie podsumowanie: projekty, stan sesji, pierwsza linia ich zadań, zadania w tle i limity. Bez plików, rozmów i kluczy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問と一緒に短い概要が送られます：プロジェクト、セッションの状態、タスクの1行目、バックグラウンドタスク、上限。ファイル、会話、キーは含みません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "질문과 함께 짧은 요약이 전송됩니다: 프로젝트, 세션 상태, 작업의 첫 줄, 백그라운드 작업과 한도. 파일, 대화, 키는 포함하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُرسل مع السؤال ملخص قصير: المشاريع وحالة الجلسات والسطر الأول من مهامها والمهام في الخلفية والحدود. بلا ملفات ولا محادثات ولا مفاتيح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ringkasan singkat ikut dikirim bersama pertanyaan: proyek, status sesi, baris pertama tugasnya, tugas latar belakang, dan batas. Tanpa berkas, percakapan, atau kunci."
           }
         }
       }
@@ -124416,6 +125404,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tertaut lewat kunci SSH"
+          }
+        }
+      }
+    },
+    "Сервис AI не ответил вовремя.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI service did not answer in time."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервіс AI не відповів вчасно."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der KI-Dienst hat nicht rechtzeitig geantwortet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service d’IA n’a pas répondu à temps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de IA no respondió a tiempo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il servizio IA non ha risposto in tempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O serviço de IA não respondeu a tempo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usługa AI nie odpowiedziała na czas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI サービスが時間内に応答しませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 서비스가 제때 응답하지 않았습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تردّ خدمة الذكاء الاصطناعي في الوقت المناسب."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layanan AI tidak menjawab tepat waktu."
           }
         }
       }
@@ -195986,6 +197050,82 @@
         }
       }
     },
+    "Спросить некого: нужен Claude Code или ключ Anthropic в «Сервисы AI».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No one to ask: Lumen needs Claude Code or an Anthropic key in “AI Services”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нема кого спитати: потрібен Claude Code або ключ Anthropic у «Сервіси AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niemand zu fragen: Lumen braucht Claude Code oder einen Anthropic-Schlüssel unter „KI-Dienste“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne à qui demander : il faut Claude Code ou une clé Anthropic dans « Services d’IA »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay a quién preguntar: hace falta Claude Code o una clave de Anthropic en «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno a cui chiedere: serve Claude Code o una chiave Anthropic in «Servizi IA»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há a quem perguntar: é preciso o Claude Code ou uma chave da Anthropic em “Serviços de IA”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma kogo zapytać: potrzebny jest Claude Code lub klucz Anthropic w „Usługi AI”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問先がありません。Claude Code か「AI サービス」の Anthropic キーが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물어볼 곳이 없습니다. Claude Code 또는 ‘AI 서비스’의 Anthropic 키가 필요합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أحد للسؤال: يلزم Claude Code أو مفتاح Anthropic في «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang bisa ditanya: perlu Claude Code atau kunci Anthropic di “Layanan AI”."
+          }
+        }
+      }
+    },
     "Спросить перед запуском": {
       "localizations": {
         "ar": {
@@ -196058,6 +197198,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спитати перед запуском"
+          }
+        }
+      }
+    },
+    "Спросить…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитати…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapytaj…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "질문…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya…"
           }
         }
       }
