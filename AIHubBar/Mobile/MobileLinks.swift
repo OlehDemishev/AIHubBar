@@ -242,9 +242,15 @@ final class MobileLinks {
                 if await client.takeReverseAgreed(record.pairing) { offerBack(record, client: client) }
             } catch {
                 guard !Task.isCancelled, let self else { return }
-                step = .failed(Self.describe((error as? MobileLinkClient.Failure) ?? .failed))
+                failed(error)
             }
         }
+    }
+
+    /// Kept out of `link(code:)`'s task: there, `(error as? Failure) ?? .failed` crashed the Swift 6.4.2 optimizer
+    /// (CopyPropagation) in the Release build of 0.17.0-beta.10.
+    private func failed(_ error: any Error) {
+        step = .failed(Self.describe((error as? MobileLinkClient.Failure) ?? .failed))
     }
 
     /// A computer of the person's own account (`MobileAccount`): it is asked for its code through the account, and the

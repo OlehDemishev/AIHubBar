@@ -58,6 +58,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — Release build crash before 0.17.0-beta.10 (branch `fix/release-build-crash`)
+
+Done: `scripts/release.sh 0.17.0-beta.10 --publish` stopped at the Release build: Swift 6.4.2's optimizer (CopyPropagation, an ownership leak) crashed on the task's `catch` in `MobileLinks.link(code:showsDigits:)` — `(error as? MobileLinkClient.Failure) ?? .failed` behind `guard let self`. The conversion moved into a plain method, `failed(_:)`; nothing else changed. Debug builds and tests never showed it.
+Checked: the Release build with the release script's arguments (`-configuration Release`, generic macOS, both architectures) — BUILD SUCCEEDED; before the change it failed the same way twice.
+Left: publish 0.17.0-beta.10 after the merge.
+
 ## 2026-12-04 — Telegram shows the agent's questions with their options (branch `fix/telegram-questions`, merged #944)
 
 Done: a question with options (Claude's `AskUserQuestion`, Codex's `requestUserInput`) came to Telegram as a permission request with «Разрешить», which only made the agent ask again in text. Now the bot's message shows the question and its numbered options; one question with one answer gets a button per option (`opt:<n>:<id>`, the option's text goes back as the answer) and «Отклонить»; several questions or several answers get «Отклонить» and «Ответить можно в AI Hub Bar или на телефоне.». The 🤖 list offers ❌ and ℹ️ on a question, «Подробнее» shows its options, the closed message says «Ответ на вопрос»; the separate approvals bot offers only «Отклонить» on a question; the Mini App leaves questions out (answered in the chat).
