@@ -308,6 +308,12 @@ struct MainSessionsView: View {
     private func actions(for row: Row?) -> [BarAction] {
         guard let row else { return [] }
         switch row.kind {
+        case .request(let request) where request.questions != nil:
+            // Answered on the card in the side pane; the bar only declines.
+            return [
+                BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
+                          isDestructive: true) { sessions.decide(requestID: request.id, allow: false) },
+            ]
         case .request(let request):
             return [
                 BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
@@ -588,10 +594,17 @@ private struct SessionInspector: View {
         let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
         VStack(alignment: .leading, spacing: 8) {
             stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
-            title("\(request.project ?? request.tool) — \(request.asksTitle)")
+            title("\(request.project ?? request.tool) — \(request.questions == nil ? request.asksTitle : request.asksQuestionTitle)")
             meta([request.tool, row.computer])
         }
-        if !request.summary.isEmpty { mono(request.summary) }
+        if request.questions != nil {
+            QuestionCard(request: request,
+                         onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
+                         onDecline: { sessions.decide(requestID: request.id, allow: false) })
+                .id(request.id)
+        } else if !request.summary.isEmpty {
+            mono(request.summary)
+        }
         if let item = sessions.items.first(where: { $0.id == request.sessionID }) {
             if let task = item.session.task {
                 VStack(alignment: .leading, spacing: 6) {

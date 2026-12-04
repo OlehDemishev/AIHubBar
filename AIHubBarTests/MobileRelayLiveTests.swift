@@ -20,7 +20,7 @@ struct MobileRelayLiveTests {
 
         func answer(_ command: Mobile.HubCommand, to message: Mobile.Message, from pairing: Mobile.PairingRecord) async
             -> (Mobile.MessageType, Mobile.JSONOut)? {
-            if case .approvalAnswer(let id, let allow) = command {
+            if case .approvalAnswer(let id, let allow, _) = command {
                 AppLog.info("Mobile live test: \(allow ? "allow" : "deny") \(id)")
                 return (.reply, .object([("ok", .bool(true)), ("note", .string(allow ? "Разрешено" : "Отклонено"))]))
             }

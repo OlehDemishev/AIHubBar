@@ -6,7 +6,8 @@ import Foundation
 ///   answers wait in Claude's own queue; the turn ends with a `result` line;
 /// - with `--permission-prompt-tool stdio` a permission is asked as `control_request` `can_use_tool` (with its
 ///   `request_id`, `tool_name`, `input`) and answered by `control_response` `{behavior: allow, updatedInput}` or
-///   `{behavior: deny, message}`; `AskUserQuestion` is asked the same way, its choice going back in `updatedInput.answers`;
+///   `{behavior: deny, message}`; `AskUserQuestion` is asked the same way, its choice going back in `updatedInput.answers`
+///   (question text → answer, several options joined with ", "; Claude reads them back as the tool's result);
 /// - the PermissionRequest hook runs at the same time: when it answers first, Claude withdraws the request with
 ///   `control_cancel_request` — so the hook leaves a hosted session's permissions to the host (`environmentKey`);
 /// - `control_request` `interrupt` stops the answer in progress; the process stays and takes the next message.
@@ -31,7 +32,7 @@ enum HostedStream {
         line(["type": "control_request", "request_id": requestID, "request": ["subtype": "interrupt"]])
     }
 
-    /// The answer to `can_use_tool`. Allowing gives the tool its input back unchanged.
+    /// The answer to `can_use_tool`. Allowing gives the tool its input back (with a question's answers added).
     static func permission(_ requestID: String, allow: Bool, input: Data, message: String? = nil) -> Data {
         let response: [String: Any] = allow
             ? ["behavior": "allow", "updatedInput": (try? JSONSerialization.jsonObject(with: input)) ?? [String: Any]()]
@@ -40,8 +41,46 @@ enum HostedStream {
                      "response": ["subtype": "success", "request_id": requestID, "response": response]])
     }
 
-    /// Why a question with options is turned down for now: the agent asks it in its text, the person answers by typing.
-    static let questionRefusal = "AI Hub Bar can't show a question with options yet. Ask it in plain text and wait for the person's reply."
+    /// Why a question with options is turned down: AI Hub Bar couldn't show it as one, or the answer came as a plain
+    /// «Разрешить» (an older app, a notification's button). The agent asks in its text, the person answers by typing.
+    static let questionRefusal = "AI Hub Bar couldn't show this question with options. Ask it in plain text and wait for the person's reply."
+    /// The person turned the question down.
+    static let questionDeclined = "The person chose not to answer these questions. Go on without the answers, or ask in plain text."
+
+    // MARK: AskUserQuestion (checked live against Claude Code 2.1.330 on 2026-12-04)
+
+    static let questionTool = "AskUserQuestion"
+
+    /// The questions of `AskUserQuestion`'s input (`questions[]`: `question`, `header`, `multiSelect`, `options[]`:
+    /// `label`, `description`) as they may be shown; nil when they don't fit (`ApprovalQuestion.fitted`).
+    static func questions(_ input: Data) -> [ApprovalQuestion]? {
+        guard let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+              let list = object["questions"] as? [[String: Any]] else { return nil }
+        var questions: [ApprovalQuestion] = []
+        for item in list {
+            guard let question = item["question"] as? String, let options = item["options"] as? [[String: Any]] else { return nil }
+            let shown = options.compactMap { option in
+                (option["label"] as? String).map { ApprovalQuestion.Option(label: $0, description: option["description"] as? String) }
+            }
+            questions.append(ApprovalQuestion(question: question, header: item["header"] as? String,
+                                              multi: item["multiSelect"] as? Bool ?? false, options: shown))
+        }
+        return ApprovalQuestion.fitted(questions)
+    }
+
+    /// The tool's input with the person's answers added: `answers` maps each question's own text (as Claude sent it,
+    /// not as cut for the card) to its answer; nil when the counts differ.
+    static func answered(_ input: Data, answers: [String]) -> Data? {
+        guard var object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+              let list = object["questions"] as? [[String: Any]], list.count == answers.count else { return nil }
+        var map: [String: String] = [:]
+        for (item, answer) in zip(list, answers) {
+            guard let question = item["question"] as? String else { return nil }
+            map[question] = answer
+        }
+        object["answers"] = map
+        return try? JSONSerialization.data(withJSONObject: object)
+    }
 
     private static func line(_ object: [String: Any]) -> Data {
         var data = (try? JSONSerialization.data(withJSONObject: object, options: [.withoutEscapingSlashes])) ?? Data()

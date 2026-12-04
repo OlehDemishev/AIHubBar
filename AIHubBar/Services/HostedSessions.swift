@@ -45,7 +45,7 @@ final class HostedSessions {
         let input: FileHandle
         let reader: Task<Void, Never>
         /// Claude's `request_id` → the approval card's id and the tool's input.
-        var asked: [String: (approval: String, input: Data)] = [:]
+        var asked: [String: (approval: String, tool: String, input: Data)] = [:]
         var interrupts = 0
     }
 
@@ -193,15 +193,19 @@ final class HostedSessions {
         guard var session = running[id] else { return }
         switch event {
         case .permission(let asked):
-            if asked.tool == "AskUserQuestion" {
-                _ = write(HostedStream.permission(asked.requestID, allow: false, input: asked.input, message: HostedStream.questionRefusal),
-                          to: session.input)
-                return
+            var questions: [ApprovalQuestion]?
+            if asked.tool == HostedStream.questionTool {
+                questions = HostedStream.questions(asked.input)
+                guard questions != nil else {
+                    _ = write(HostedStream.permission(asked.requestID, allow: false, input: asked.input, message: HostedStream.questionRefusal),
+                              to: session.input)
+                    return
+                }
             }
             let approval = UUID().uuidString.lowercased()
             let request = ApprovalRequest(id: approval, sessionID: id, project: sessions[id]?.project, tool: asked.tool,
-                                          summary: asked.summary, created: Date.now.timeIntervalSince1970,
-                                          pid: session.process.processIdentifier, agent: "claude")
+                                          summary: questions?.first?.question ?? asked.summary, created: Date.now.timeIntervalSince1970,
+                                          pid: session.process.processIdentifier, agent: "claude", questions: questions)
             do {
                 try ApprovalFiles.open(request, in: approvalsDirectory)
             } catch {
@@ -209,7 +213,7 @@ final class HostedSessions {
                 _ = write(HostedStream.permission(asked.requestID, allow: false, input: asked.input), to: session.input)
                 return
             }
-            session.asked[asked.requestID] = (approval, asked.input)
+            session.asked[asked.requestID] = (approval, asked.tool, asked.input)
             running[id] = session
             watch(id, requestID: asked.requestID, approval: approval)
         case .cancelled(let requestID):
@@ -229,22 +233,41 @@ final class HostedSessions {
         let directory = approvalsDirectory
         Task { @MainActor [weak self] in
             let deadline = Date.now.addingTimeInterval(Double(ApprovalFiles.waitSeconds))
-            var allow: Bool?
-            while allow == nil, Date.now < deadline {
+            var decision: ApprovalDecision?
+            while decision == nil, Date.now < deadline {
                 guard self?.running[id]?.asked[requestID] != nil else { return }
-                allow = ApprovalFiles.decision(approval, in: directory)
-                if allow == nil { try? await Task.sleep(for: .milliseconds(400)) }
+                decision = ApprovalFiles.answer(approval, in: directory)
+                if decision == nil { try? await Task.sleep(for: .milliseconds(400)) }
             }
-            self?.answer(id, requestID: requestID, allow: allow)
+            self?.answer(id, requestID: requestID, decision: decision)
         }
     }
 
-    private func answer(_ id: String, requestID: String, allow: Bool?) {
+    private func answer(_ id: String, requestID: String, decision: ApprovalDecision?) {
         guard var session = running[id], let asked = session.asked.removeValue(forKey: requestID) else { return }
         running[id] = session
         ApprovalFiles.close(asked.approval, in: approvalsDirectory)
-        let message = allow == nil ? "No answer in AI Hub Bar in time" : nil
-        _ = write(HostedStream.permission(requestID, allow: allow == true, input: asked.input, message: message), to: session.input)
+        _ = write(Self.reply(requestID, tool: asked.tool, input: asked.input, decision: decision), to: session.input)
+    }
+
+    /// What Claude is told: a permission allowed or denied; a question answered, declined, or (a plain «Разрешить»,
+    /// answers that don't fit) turned down so the agent asks it in text.
+    nonisolated static func reply(_ requestID: String, tool: String, input: Data, decision: ApprovalDecision?) -> Data {
+        let question = tool == HostedStream.questionTool
+        switch decision {
+        case nil:
+            return HostedStream.permission(requestID, allow: false, input: input, message: "No answer in AI Hub Bar in time")
+        case .deny:
+            return HostedStream.permission(requestID, allow: false, input: input, message: question ? HostedStream.questionDeclined : nil)
+        case .allow:
+            return question ? HostedStream.permission(requestID, allow: false, input: input, message: HostedStream.questionRefusal)
+                : HostedStream.permission(requestID, allow: true, input: input)
+        case .answers(let answers):
+            guard question, let answered = HostedStream.answered(input, answers: answers) else {
+                return HostedStream.permission(requestID, allow: false, input: input, message: HostedStream.questionRefusal)
+            }
+            return HostedStream.permission(requestID, allow: true, input: answered)
+        }
     }
 
     private func ended(_ id: String, status: Int32) {
