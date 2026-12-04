@@ -462,6 +462,16 @@ struct MenuPanelView: View {
             .help(settings.notch.hidden ? String(localized: "Показать остров у чёлки") : String(localized: "Скрыть остров у чёлки"))
             .accessibilityLabel(settings.notch.hidden ? String(localized: "Показать остров у чёлки") : String(localized: "Скрыть остров у чёлки"))
         }
+        // «Спрятать Люмена» in one click, as the island's (SPEC-companion §10, stage 2), while the companion is installed.
+        if modes.isOn(.companion) {
+            Button { settings.companion.hidden.toggle() } label: {
+                // No crossed-out sparkle among the symbols: hidden, it is drawn faint.
+                Image(systemName: "sparkle")
+                    .foregroundStyle(settings.companion.hidden ? Color.secondary.opacity(0.5) : Color.primary)
+            }
+            .help(settings.companion.hidden ? String(localized: "Показать Люмена") : String(localized: "Спрятать Люмена"))
+            .accessibilityLabel(settings.companion.hidden ? String(localized: "Показать Люмена") : String(localized: "Спрятать Люмена"))
+        }
         // Telegram notifications off and on in one click (asked by Oleh 2026-11-19). Here and not only as a tile:
         // «Быстрые переключатели» is switched off in his profile, so the tile alone was out of sight.
         if modes.isOn(.telegram) {

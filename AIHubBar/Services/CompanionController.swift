@@ -33,6 +33,10 @@ final class CompanionController {
     /// The bubble on screen: the current event while it lasts, or what the click opened.
     var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
     var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil) }
+    /// A file or folder dropped on Lumen: the bubble holds its AI commands until one starts or it closes (§4).
+    private(set) var dropped: URL?
+    /// A file is dragged over Lumen: it leans in.
+    private(set) var dropTarget = false
 
     // Set by the app.
     /// Whether the module is installed.
@@ -77,6 +81,9 @@ final class CompanionController {
     @ObservationIgnored private var dragOffset: CGPoint = .zero
     @ObservationIgnored private var characterFrame: CGRect = .zero
     @ObservationIgnored private var pointerOnBubble = false
+    /// The drag pasteboard at the last mouse down: a new one holding files means a file drag.
+    @ObservationIgnored private var dragCount = 0
+    @ObservationIgnored private var fileDragging = false
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
@@ -224,6 +231,8 @@ final class CompanionController {
             let panel = CompanionPanel()
             let host = CompanionHostingView(rootView: content())
             host.sizingOptions = []
+            host.onDragOver = { [weak self] point in self?.dragOver(point) ?? false }
+            host.onDrop = { [weak self] urls in self?.drop(urls) ?? false }
             panel.contentView = host
             observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: panel, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.updateVisibility() }
@@ -296,7 +305,7 @@ final class CompanionController {
     // MARK: - Mouse
 
     private func watchPointer() {
-        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .rightMouseDown]
+        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.pointer(event.type, outside: true) }
         }) { monitors.append(global) }
@@ -324,13 +333,15 @@ final class CompanionController {
 
     private func updateMouse(at location: CGPoint) {
         guard let panel else { return }
-        let ignores = !isDragging && !interactive(location)
+        // A file dragged from another app reaches the window only while it takes the mouse.
+        let ignores = !isDragging && !interactive(location) && !(fileDragging && characterFrame.insetBy(dx: -12, dy: -12).contains(location))
         if panel.ignoresMouseEvents != ignores { panel.ignoresMouseEvents = ignores }
     }
 
     private func pointer(_ type: NSEvent.EventType, outside: Bool) {
         guard panel != nil else { return }
         let location = NSEvent.mouseLocation
+        trackFileDrag(type)
         clickGuard?.pointer(at: location)
         updateArmed()
         updateMouse(at: location)
@@ -341,6 +352,54 @@ final class CompanionController {
             pointerOnBubble = onBubble
             showNext()
         }
+    }
+
+    // MARK: - A dropped file (SPEC-companion §4, as the island's SPEC-notch §9)
+
+    private func trackFileDrag(_ type: NSEvent.EventType) {
+        let board = NSPasteboard(name: .drag)
+        switch type {
+        case .leftMouseDown:
+            dragCount = board.changeCount
+            fileDragging = false
+        case .leftMouseDragged:
+            fileDragging = settings.companion.fileDrop && board.changeCount != dragCount
+                && board.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+        case .leftMouseUp:
+            fileDragging = false
+            if dropTarget { dropTarget = false }
+        default: break
+        }
+    }
+
+    /// A drag over the window (`point` in screen coordinates, nil when it left): whether it is over Lumen.
+    func dragOver(_ point: CGPoint?) -> Bool {
+        let inside = settings.companion.fileDrop && point.map { characterFrame.insetBy(dx: -12, dy: -12).contains($0) } == true
+        if inside != dropTarget { dropTarget = inside }
+        return inside
+    }
+
+    /// A file or folder let go over Lumen: the bubble opens with the profile's AI commands for it.
+    func drop(_ urls: [URL]) -> Bool {
+        guard settings.companion.fileDrop, let url = urls.first(where: \.isFileURL) else { return false }
+        AppLog.info("Companion: «\(url.lastPathComponent)» dropped\(urls.count > 1 ? " (first of \(urls.count))" : "")")
+        dropTarget = false
+        fileDragging = false
+        dropped = url
+        isOpen = true
+        // «Своя задача» is typed: the panel takes the keyboard without bringing the app forward.
+        panel?.takesKeys = true
+        panel?.makeKey()
+        updateMouse(at: NSEvent.mouseLocation)
+        return true
+    }
+
+    /// A command was started on the dropped file: the bubble says so for a moment.
+    func started(_ title: String, file: String) {
+        close()
+        queue.push(NotchEvent(id: "started-\(UUID().uuidString)", kind: .commands, title: String(localized: "Запущено: \(title)"),
+                              body: file, target: .none, arrived: .now))
+        showNext()
     }
 
     // MARK: - Dragging
@@ -424,6 +483,11 @@ final class CompanionController {
     func close() {
         guard isOpen else { return }
         isOpen = false
+        if dropped != nil {
+            dropped = nil
+            panel?.takesKeys = false
+            panel?.resignKey()
+        }
         showNext()
     }
 
@@ -482,7 +546,33 @@ final class CompanionController {
 
 /// The companion's content view; it takes the mouse only where `CompanionController` lets it.
 final class CompanionHostingView: NSHostingView<AnyView> {
+    var onDrop: ([URL]) -> Bool = { _ in false }
+    /// Screen point of a file drag (nil: it left) → whether it is over Lumen.
+    var onDragOver: (CGPoint?) -> Bool = { _ in false }
+
+    required init(rootView: AnyView) {
+        super.init(rootView: rootView)
+        registerForDraggedTypes([.fileURL])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    private func urls(_ sender: NSDraggingInfo) -> [URL] {
+        sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+    }
+
+    private func operation(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard !urls(sender).isEmpty, let window else { return [] }
+        return onDragOver(window.convertPoint(toScreen: sender.draggingLocation)) ? .copy : []
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { operation(sender) }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { operation(sender) }
+    override func draggingExited(_ sender: NSDraggingInfo?) { _ = onDragOver(nil) }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { operation(sender) == .copy && onDrop(urls(sender)) }
 }
 
 /// A panel above ordinary windows on every desktop that never activates the app (SPEC-companion §2).
@@ -502,6 +592,9 @@ final class CompanionPanel: NSPanel {
         setAccessibilityLabel(String(localized: "Компаньон"))
     }
 
-    override var canBecomeKey: Bool { false }
+    /// Only while a dropped file's bubble is open: «Своя задача» is typed there.
+    var takesKeys = false
+
+    override var canBecomeKey: Bool { takesKeys }
     override var canBecomeMain: Bool { false }
 }

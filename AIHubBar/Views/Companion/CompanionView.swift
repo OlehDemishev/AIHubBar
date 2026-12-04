@@ -36,6 +36,9 @@ struct CompanionView: View {
     private var character: some View {
         LumenView(mood: controller.mood, animating: controller.isVisible && !reduceMotion && !controller.isDragging)
             .frame(width: controller.side, height: controller.side)
+            // A file dragged over it: Lumen leans in to take it.
+            .scaleEffect(controller.dropTarget ? 1.12 : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.22, bounce: 0.2), value: controller.dropTarget)
             .contentShape(Circle().scale(0.8))
             .onTapGesture(count: 2) { controller.openQuickPrompt() }
             .onTapGesture { controller.toggle() }
@@ -67,7 +70,9 @@ struct CompanionBubble: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let event = controller.bubbleEvent {
+            if let url = controller.dropped {
+                CompanionDropCard(url: url, controller: controller)
+            } else if let event = controller.bubbleEvent {
                 header(event.title, state: event.kind == .request || event.kind == .waiting ? .waiting : controller.mood.state)
                 if !event.body.isEmpty {
                     Text(event.body)
@@ -134,5 +139,98 @@ struct CompanionBubble: View {
             .controlSize(.small)
             .padding(.top, 2)
         }
+    }
+}
+
+/// A file or folder dropped on Lumen (SPEC-companion §4, the island's card of SPEC-notch §9): the current profile's AI
+/// commands and «Своя задача» for it, run the way a folder project's commands are; the result is a new file next to it.
+struct CompanionDropCard: View {
+    let url: URL
+    let controller: CompanionController
+    @Environment(ProfileStore.self) private var modes
+    @Environment(CommandEngine.self) private var engine
+    @Environment(AppSettings.self) private var settings
+    @State private var asking: CommandTemplate?
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var mode: Profile { modes.current ?? Profile(name: String(localized: "Профиль")) }
+
+    private func service(for command: CommandTemplate) -> AIService {
+        (command.service ?? mode.service).flatMap(AIService.init(id:)) ?? .claudeCode
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                    .resizable()
+                    .frame(width: 26, height: 26)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(url.lastPathComponent)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(PathText.tilde(url.deletingLastPathComponent().path))
+                        .font(.system(size: 11))
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
+                Spacer(minLength: 0)
+                Button("Отмена") { controller.close() }
+                    .buttonStyle(.borderless)
+                    .keyboardShortcut(.cancelAction)
+            }
+            Text("Команды профиля «\(mode.name)» · \(service(for: .customTask).shortName(compatibleName: settings.aiServices.compatibleName))")
+                .font(.system(size: 11))
+                .foregroundStyle(Design.Base.secondary.color)
+                .lineLimit(1)
+            FlowLayout(spacing: 6) {
+                ForEach(mode.commands + [.customTask]) { command in
+                    Button(command.title) { start(command) }
+                        .buttonStyle(.bordered)
+                        .tint(asking == command ? .accentColor : nil)
+                        .help(command.hint)
+                }
+            }
+            .controlSize(.small)
+            if let asking {
+                HStack(spacing: 6) {
+                    TextField(asking.asks ?? String(localized: "Текст"), text: $text)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($focused)
+                        .onSubmit { perform(asking) }
+                    Button("Запустить") { perform(asking) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                .controlSize(.small)
+            }
+            Text("Результат — новый файл рядом; существующие файлы не меняются.")
+                .font(.system(size: 11))
+                .foregroundStyle(Design.Base.secondary.color)
+        }
+        .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "AI-команды для \(url.lastPathComponent)"))
+    }
+
+    private func start(_ command: CommandTemplate) {
+        if command.asks != nil {
+            asking = command
+            text = ""
+            focused = true
+        } else {
+            perform(command)
+        }
+    }
+
+    private func perform(_ command: CommandTemplate) {
+        let input = command.asks == nil ? nil : text
+        if command.asks != nil, input?.trimmingCharacters(in: .whitespaces).isEmpty != false { return }
+        let result = engine.run(command, project: .dropped(url), mode: mode, service: service(for: command), text: input)
+        controller.started(command.title, file: "\(url.lastPathComponent) → \((result as NSString).lastPathComponent)")
     }
 }
