@@ -610,7 +610,7 @@ final class MobileAppState: Mobile.HubHandler {
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
         case let .sessionStart(request):
-            return (.reply, startSession(request, from: from))
+            return (.reply, await startSession(request, from: from))
         case let .runFetchBranch(id):
             // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
             if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
@@ -640,9 +640,9 @@ final class MobileAppState: Mobile.HubHandler {
         return Mobile.reply(ok: true)
     }
 
-    /// `session.start`: a session the hub runs itself, in one of this Mac's projects, with its first message. Claude Code
-    /// only for now (Codex's `app-server` comes later); the limit question is `task.start`'s.
-    private func startSession(_ request: Mobile.SessionStart, from: String) -> Mobile.JSONOut {
+    /// `session.start`: a session the hub runs itself, in one of this Mac's projects, with its first message — Claude Code
+    /// or Codex (`app-server`); the limit question is `task.start`'s.
+    private func startSession(_ request: Mobile.SessionStart, from: String) async -> Mobile.JSONOut {
         guard Mobile.sameComputer(request.computer, computer.id) else {
             // Another computer's session is started there (Mac ↔ Mac comes next).
             return Mobile.reply(ok: false, error: "not_allowed")
@@ -650,14 +650,19 @@ final class MobileAppState: Mobile.HubHandler {
         guard let project = projects.projects.first(where: { Mobile.projectKey($0.path) == request.project }) else {
             return Mobile.reply(ok: false, error: "not_found")
         }
-        guard request.agent == .claude else { return Mobile.reply(ok: false, error: "not_allowed") }
-        if request.whenLimit != "force", let limit = limitHold(codex: false) {
+        let agent: AgentKind
+        switch request.agent {
+        case .claude: agent = .claudeCode
+        case .codex: agent = .codex
+        default: return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        if request.whenLimit != "force", let limit = limitHold(codex: agent == .codex) {
             journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
             return question("limit", limit.text)
         }
         do {
-            let id = try ActionJournal.$origin.withValue(.phone(from)) {
-                try hosted.start(folder: project.path, project: project.name, text: request.text)
+            let id = try await ActionJournal.$origin.withValue(.phone(from)) {
+                try await hosted.start(agent, folder: project.path, project: project.name, text: request.text)
             }
             journal(Mobile.Journal.sessionStarted(id, project: project.name, from: from))
             return Mobile.reply(ok: true, id: id)

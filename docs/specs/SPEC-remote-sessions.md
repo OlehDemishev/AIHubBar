@@ -37,8 +37,10 @@ process it owns.
    uses): the process stays, takes the person's messages on stdin and gives every message, tool call and result as a
    line. The hub keeps it running, so any device can type into it, stop the answer in progress, and read it as it
    comes. The conversation is the same Claude Code session (same id, same transcript file): `claude --resume` in a
-   terminal opens it later as usual. Codex: through `codex app-server` (experimental in 0.173.0 — checked before its
-   stage; until then Codex sessions are read and continued as today).
+   terminal opens it later as usual. Codex: through `codex app-server` (JSON-RPC over stdio, experimental in 0.173.0;
+   checked live 2026-12-04), run with `--disable hooks` — AI Hub Bar writes the session's row itself, so the person's
+   Codex hooks (trusted in `/hooks` or not) open no second card; its approvals and `requestUserInput` questions are the
+   same cards as Claude's, its rollout file is the conversation.
 
 **Taking a terminal session over** («Продолжить здесь»): when it is not running there (`ended`, `done`, or the person
 closed the window), the hub resumes it as a session in AI Hub Bar, in place. While it is open in a terminal, the app
