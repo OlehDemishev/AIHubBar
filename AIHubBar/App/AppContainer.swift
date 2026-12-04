@@ -580,6 +580,11 @@ final class AppContainer {
             companion.perform = handle
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
             companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
+            // Hold the talk key (SPEC-companion §5.1): registered by the companion while its setting is on.
+            companion.registerTalkKey = { GlobalHotKey.registerTalk($0) }
+            GlobalHotKey.talkAction = { [companion] pressed in
+                if pressed { companion.startTalking() } else { companion.stopTalking() }
+            }
             companion.openSettings = { [requests] in
                 SettingsRoute.open(module: .companion)
                 NSApp.activate()
@@ -699,5 +704,6 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.calendar)
             .environment(app.skills)
             .environment(app.modelPrices)
+            .environment(app.companion)
     }
 }

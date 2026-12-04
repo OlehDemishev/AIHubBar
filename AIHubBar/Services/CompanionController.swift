@@ -43,6 +43,12 @@ final class CompanionController {
     private(set) var thinking = false
     /// Why the last question got no answer, in the person's words.
     private(set) var talkNote: String?
+    /// The voice and the ears (SPEC-companion §5); silent until the person switches them on.
+    @ObservationIgnored let voice = CompanionVoice()
+    /// The talk key is held: the microphone is open.
+    var listening: Bool { voice.isListening }
+    /// What was heard so far while the key is held.
+    var heard: String { voice.heard }
 
     // Set by the app.
     /// Whether the module is installed.
@@ -59,6 +65,8 @@ final class CompanionController {
     }
     /// «Отправить как задачу…»: «Быстрый запрос» with the text filled in.
     @ObservationIgnored var sendAsTask: (String) -> Void = { _ in }
+    /// Registers the talk key (nil: none); false when it is taken.
+    @ObservationIgnored var registerTalkKey: (CompanionTalkKey?) -> Bool = { _ in true }
     /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
     @ObservationIgnored var islandOn: () -> Bool = { false }
     /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
@@ -98,6 +106,7 @@ final class CompanionController {
     /// The drag pasteboard at the last mouse down: a new one holding files means a file drag.
     @ObservationIgnored private var dragCount = 0
     @ObservationIgnored private var fileDragging = false
+    @ObservationIgnored private var talkKey: CompanionTalkKey??
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
@@ -138,6 +147,8 @@ final class CompanionController {
             _ = settings.companion
             _ = scale()
             _ = islandOn()
+            _ = voice.isListening
+            _ = voice.isSpeaking
             return (readInputs(), openRequests(), workStates())
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -145,6 +156,7 @@ final class CompanionController {
         // What just finished or reset first, so the mood goes straight to «Радуется» or «Ест».
         noticeFinished(states)
         noticeReset(inputs.limitPercent)
+        registerKey()
         layout()
         guard panel != nil else { return }
         answered.formIntersection(requests.map(\.id))
@@ -180,6 +192,9 @@ final class CompanionController {
         inputs.isNight = settings.companion.isNight(hour: Calendar.current.component(.hour, from: now))
         inputs.happyUntil = happyUntil
         inputs.eatingUntil = eatingUntil
+        inputs.listening = voice.isListening
+        inputs.speaking = voice.isSpeaking
+        inputs.thinking = thinking
         let new = CompanionMood.resolve(inputs, now: now)
         if new != mood {
             AppLog.info("Companion: \(mood.rawValue) → \(new.rawValue) (requests \(inputs.requests), waiting \(inputs.waiting), stuck \(inputs.stuck), running \(inputs.running), context \(inputs.fullestContext.map { "\(Int($0 * 100)) %" } ?? "—"), resources low \(inputs.resourcesLow), limit \(inputs.limitPercent.map { "\(Int($0)) %" } ?? "—"))")
@@ -231,7 +246,7 @@ final class CompanionController {
     private var shouldShow: Bool {
         guard isActive(), !settings.companion.hidden else { return false }
         if let hiddenUntil, hiddenUntil > .now { return false }
-        return !fullScreen || mood.isUrgent
+        return !fullScreen || mood.isUrgent || mood.isTalk
     }
 
     func layout() {
@@ -423,16 +438,19 @@ final class CompanionController {
 
     /// A typed question: asked with the summary of the work and the conversation so far. Nothing is run from here; a
     /// task in the answer waits for its button.
-    func ask(_ question: String) {
+    func ask(_ question: String, byVoice: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty, !thinking else { return }
         talk = remembered
         talkNote = nil
         thinking = true
+        refreshMood()
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: String(localized: "Люмен"),
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce())
-        AppLog.info("Companion asked (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
+        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
+        // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
+        let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
             guard let self else { return }
             let result = await askModel(prompt)
@@ -442,13 +460,70 @@ final class CompanionController {
                 let (answer, task) = CompanionTalk.parse(reply.text)
                 talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
+                if aloud { voice.speak(CompanionSpeech.spoken(answer)) }
             case .failure(let refusal):
-                talkNote = CompanionTalk.failure(refusal.code)
+                let note = CompanionTalk.failure(refusal.code)
+                talkNote = note
                 AppLog.info("Companion got no answer: \(refusal.code)")
+                if aloud { voice.speak(note) }
             }
+            refreshMood()
             // The answer shows even if the bubble was closed meanwhile.
             if !isOpen { toggle() }
         }
+    }
+
+    // MARK: - Voice (SPEC-companion §5.1)
+
+    /// Registers the talk key while the module is on and «Говорить, удерживая клавишу» is chosen.
+    private func registerKey() {
+        let key = isActive() && settings.companion.talksByKey ? settings.companion.talkKey : nil
+        guard talkKey != .some(key) else { return }
+        talkKey = .some(key)
+        _ = registerTalkKey(key)
+    }
+
+    /// The talk key went down: Lumen listens, the bubble shows what it hears.
+    func startTalking() {
+        guard isActive(), settings.companion.talksByKey, !voice.isListening, !thinking else { return }
+        if let refusal = voice.startListening() {
+            talkNote = Self.note(refusal)
+            AppLog.info("Companion cannot listen: \(refusal.rawValue)")
+        } else {
+            talkNote = nil
+        }
+        if !isOpen { toggle() }
+        refreshMood()
+    }
+
+    /// The talk key was let go: what was heard is asked like a typed question, and answered aloud.
+    func stopTalking() {
+        guard voice.isListening else { return }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let text = await voice.stopListening()
+            refreshMood()
+            if text.isEmpty {
+                talkNote = String(localized: "Не расслышал. Держите клавишу, пока говорите.")
+            } else {
+                ask(text, byVoice: true)
+            }
+        }
+    }
+
+    static func note(_ refusal: CompanionVoice.Refusal) -> String {
+        switch refusal {
+        case .permission: String(localized: "Нет доступа к микрофону или распознаванию речи. Разрешите их в Системных настройках → Конфиденциальность и безопасность.")
+        case .unsupported: String(localized: "На этом Mac нет распознавания речи без интернета для языка приложения. Скачайте его в Системных настройках → Клавиатура → Диктовка.")
+        case .microphone: String(localized: "Микрофон не включился. Проверьте, что он подключён и выбран в Системных настройках → Звук.")
+        }
+    }
+
+    /// «Озвучивать события»: an event that just got its bubble is said too — not at night, not over the person's words.
+    private func say(_ event: NotchEvent) {
+        guard settings.companion.speaksEvents, !voice.isListening, !thinking,
+              !settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now)) else { return }
+        voice.speak(CompanionSpeech.event(event), interrupting: false)
     }
 
     /// «Забыть»: the conversation goes.
@@ -516,6 +591,7 @@ final class CompanionController {
             shownEventID = event.id
             resetGuard()
             AppLog.info("Companion bubble: \(event.kind.rawValue)")
+            say(event)
         } else if queue.current == nil {
             shownEventID = nil
         }
@@ -544,6 +620,8 @@ final class CompanionController {
     }
 
     func close() {
+        // Esc or a click away also stops the voice.
+        voice.stopSpeaking()
         guard isOpen else { return }
         isOpen = false
         dropped = nil

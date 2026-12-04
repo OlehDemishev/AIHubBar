@@ -258,6 +258,19 @@ PR. Stages 0–4 are part of 1.0.
    «Экономика AI», a line in «Журнал». Left for part 2: the voice (`AVSpeechSynthesizer`), ⌃⌥Space, spoken events, the
    service and model picker («Подробнее»), «Характер», the moods «Думает / говорит», streaming the answer, «Экономика» under
    its own name.
+   **Part 2, 2026-12-04 (branch `feat/companion-voice`), the voice:** Settings → «Компаньон» → «Голос», all off by
+   default: «Отвечать голосом» (the first three sentences, without code, commands, paths or links —
+   `CompanionSpeech.spoken`), «Озвучивать события» (the events that get a bubble here, queued, a request as «<project>
+   просит разрешение: <tool>», never its command; quiet at night hours), «Говорить, удерживая клавишу» with the key
+   (⌃⌥Space, ⌃⌥L or ⌃⌥M; a warning when the panel's key is the same) — the first switch asks for the microphone and
+   speech recognition. Held: `SFSpeechRecognizer` on the device only (`requiresOnDeviceRecognition`; no recognition for
+   the language — said in plain words), the bubble shows what it hears; let go: the text is asked like a typed question
+   and answered aloud. `AVSpeechSynthesizer` with the best installed voice for the app's language (premium, enhanced,
+   then default; the region wins a tie), «Проверить голос». The moods «Слушает» (a level meter), «Думает» (thought dots)
+   and «Говорит» (the mouth and sound arcs) come before every other and show over a full-screen app. Esc or closing the
+   bubble stops the voice. The release's entitlements get `com.apple.security.device.audio-input`. Left: the service and
+   model picker, «Характер», streaming, «Экономика» under its own name, the voice's speed and choice, a real level meter,
+   Personal Voice, the usage texts in other languages (Info.plist is Russian only).
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
 5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
