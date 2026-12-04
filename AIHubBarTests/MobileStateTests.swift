@@ -182,6 +182,9 @@ struct MobileStateTests {
         let noPrice = try #require(try json(Mobile.economics(
             size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now)).object)
         #expect(noPrice["days"]?.array?.isEmpty == true && noPrice["read_at"] == .null)
+        // The month by kind goes with or without a price: another computer prices it at its own models.
+        #expect(noPrice["month_tokens"]?.object == ["input": .number(1_000_000), "output": .number(100_000),
+                                                    "cache_read": .number(0), "cache_write": .number(0)])
     }
 
     /// The controller reads a linked computer's month from the same `economics`: tokens and cost summed, no price there
@@ -200,8 +203,17 @@ struct MobileStateTests {
         let month = try #require(Mobile.linkedMonth(priced))
         #expect(month.tokens == 3_100_000 && month.days == 2)
         #expect(abs((month.cost ?? 0) - 10.5) < 0.001) // 4.5 + 6
+        #expect(month.byKind == TaskTokens(input: 3_000_000, output: 100_000))
         let unpriced = try message(Mobile.economics(size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now))
-        #expect(Mobile.linkedMonth(unpriced) == Mobile.LinkedMonth(tokens: 0, cost: nil, days: 0))
+        let unpricedMonth = Mobile.linkedMonth(unpriced)
+        #expect(unpricedMonth == Mobile.LinkedMonth(tokens: 3_100_000, cost: nil, days: 0, byKind: TaskTokens(input: 3_000_000, output: 100_000)))
+        // Priced here at the chosen model, whatever is set there: 3M × $15 + 0.1M × $75.
+        let opus = ModelPrice(provider: "anthropic", model: "claude-opus", name: "Claude Opus", input: 15, output: 75, released: "2025-10-01")
+        #expect(abs(opus.cost(try #require(unpricedMonth?.byKind)) - 52.5) < 0.001)
+        // A kind missing or below zero: no month by kind (a computer on an older version sends none).
+        let bad = Mobile.Message(t: .economics, id: "m1", re: nil, at: 0, b: ["days": .array([]), "month_tokens": .object([
+            "input": .number(-1), "output": .number(0), "cache_read": .number(0), "cache_write": .number(0)])])
+        #expect(Mobile.linkedMonth(bad)?.byKind == nil)
         let broken = Mobile.Message(t: .economics, id: "m1", re: nil, at: 0, b: ["days": .array([
             .object(["day": .string("2025-11-29"), "tokens": .number(-5), "cost_usd": .number(1)]),
             .object(["day": .string("2025-11-29"), "tokens": .number(10), "cost_usd": .number(0.5)]),
