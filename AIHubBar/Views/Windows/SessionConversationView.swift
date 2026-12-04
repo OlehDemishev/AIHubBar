@@ -292,7 +292,7 @@ struct ConversationRow: View {
 }
 
 /// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
-/// field and «Стоп»; a Claude Code session of this Mac no longer open anywhere can go on here («Продолжить здесь»); one
+/// field and «Стоп»; a Claude Code or Codex session of this Mac no longer open anywhere can go on here («Продолжить здесь»); one
 /// open in a terminal goes on there.
 struct ConversationComposer: View {
     let target: ConversationTarget
@@ -318,7 +318,7 @@ struct ConversationComposer: View {
     }
 
     private var resumable: Bool {
-        guard case .file = target.source, session.agent == .claudeCode, !hosted.isHosted(session.id) else { return false }
+        guard case .file = target.source, [.claudeCode, .codex].contains(session.agent), !hosted.isHosted(session.id) else { return false }
         return sessions.items.first { $0.id == session.id }?.state == .ended
     }
 
@@ -391,11 +391,14 @@ struct ConversationComposer: View {
     }
 
     private func resume() {
-        do {
-            try hosted.start(folder: session.cwd, project: session.displayProject, text: nil, resume: session.id)
-            problem = nil
-        } catch {
-            problem = error.localizedDescription
+        let session = session
+        Task {
+            do {
+                try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: nil, resume: session.id)
+                problem = nil
+            } catch {
+                problem = error.localizedDescription
+            }
         }
     }
 }
