@@ -728,7 +728,7 @@ struct MenuPanelView: View {
             SkillsBlockView(openSection: { id in withAnimation(calm ? nil : .snappy(duration: 0.2)) { section = .skills(id) } })
                 .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
-        case .notch, .layout, .quickPrompt, .telegram, .versions:
+        case .notch, .companion, .layout, .quickPrompt, .telegram, .versions:
             EmptyView()
         }
     }

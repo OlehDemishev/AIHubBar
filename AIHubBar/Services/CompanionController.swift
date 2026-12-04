@@ -1,0 +1,496 @@
+import AppKit
+import Observation
+import SwiftUI
+
+/// «Компаньон» (docs/specs/SPEC-companion.md, stage 1): Lumen, a small character in a borderless panel above ordinary
+/// windows on every desktop. It never takes focus; only the character and its bubble take the mouse, everything
+/// around them passes through. Its mood comes from the same stores as the panel and the island (§3); events and open
+/// permission requests come as a bubble (§4). Nothing runs on a timer at rest: the idle check runs only while Lumen
+/// could fall asleep, a bubble's end is one sleep, and the animation is drawn only while the window is visible (§7).
+@MainActor
+@Observable
+final class CompanionController {
+    private(set) var mood: CompanionMood = .bored
+    /// The window is on screen and not covered: the animation runs only then.
+    private(set) var isVisible = false
+    /// The bubble opened by a click: the current event, or the sessions and the limit.
+    private(set) var isOpen = false
+    /// The bubble goes under the character (near the top of the screen).
+    private(set) var bubbleBelow = false
+    /// The character's place inside the window, from its top left.
+    private(set) var characterOrigin: CGPoint = .zero
+    private(set) var side: CGFloat = CompanionSize.medium.points
+    /// «Разрешить» / «Отклонить» are live (the island's guard, SPEC-notch §4).
+    private(set) var armed = false
+    /// Being dragged: no bubble, no hover.
+    private(set) var isDragging = false
+    /// Set from outside only by the tests.
+    var queue = NotchEventQueue()
+    /// The bubble's size, measured by the view.
+    private(set) var bubbleSize: CGSize = .zero
+    var size: CompanionSize { settings.companion.size }
+
+    /// The bubble on screen: the current event while it lasts, or what the click opened.
+    var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
+    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil) }
+
+    // Set by the app.
+    /// Whether the module is installed.
+    @ObservationIgnored var isActive: () -> Bool = { false }
+    /// What the mood is made of, from the stores; idle, night, «Радуется» and «Ест» are this controller's own.
+    @ObservationIgnored var readInputs: () -> CompanionInputs = { CompanionInputs() }
+    /// The open permission requests, as the island has them.
+    @ObservationIgnored var openRequests: () -> [NotchEvent] = { [] }
+    /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
+    @ObservationIgnored var workStates: () -> [String: Session.State] = { [:] }
+    /// The sessions and the limit in words: the tooltip and the bubble with nothing happening.
+    @ObservationIgnored var summary: () -> [String] = { [] }
+    /// The open bubble's first lines: up to three sessions.
+    @ObservationIgnored var sessionLines: () -> [String] = { [] }
+    @ObservationIgnored var perform: (NotificationAction.Resolution) -> Void = { _ in }
+    @ObservationIgnored var openQuickPrompt: () -> Void = {}
+    @ObservationIgnored var openSettings: () -> Void = {}
+    /// The interface scale (Settings → «Масштаб интерфейса»).
+    @ObservationIgnored var scale: () -> CGFloat = { 1 }
+
+    @ObservationIgnored private let settings: AppSettings
+    @ObservationIgnored private var panel: CompanionPanel?
+    @ObservationIgnored private var content: (() -> AnyView)?
+    @ObservationIgnored private var monitors: [Any] = []
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var idleTask: Task<Void, Never>?
+    @ObservationIgnored private var moodTask: Task<Void, Never>?
+    @ObservationIgnored private var bubbleTimer: Task<Void, Never>?
+    @ObservationIgnored private var settle: Task<Void, Never>?
+    /// Set from outside only by the tests.
+    @ObservationIgnored var clickGuard: NotchClickGuard?
+    @ObservationIgnored private var shownEventID: String?
+    @ObservationIgnored private var answered: Set<String> = []
+    @ObservationIgnored private var lastStates: [String: Session.State]?
+    @ObservationIgnored private var lastLimit: Double?
+    @ObservationIgnored private var happyUntil: Date?
+    @ObservationIgnored private var eatingUntil: Date?
+    @ObservationIgnored private var hiddenUntil: Date?
+    @ObservationIgnored private var fullScreen = false
+    @ObservationIgnored private var dragOffset: CGPoint = .zero
+    @ObservationIgnored private var characterFrame: CGRect = .zero
+    @ObservationIgnored private var pointerOnBubble = false
+
+    /// Room for the bubble beside the character, before it is measured.
+    static let bubbleRoom = CGSize(width: 320, height: 150)
+    /// Between the character and its bubble.
+    static let gap: CGFloat = 12
+
+    init(settings: AppSettings) {
+        self.settings = settings
+    }
+
+    func start(content: @escaping () -> AnyView) {
+        self.content = content
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.layout() }
+        })
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.spaceChanged() }
+            })
+        }
+        // Lumen sleeps with the screen and wakes with it.
+        for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification] {
+            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateVisibility() }
+            })
+        }
+        observe()
+    }
+
+    // MARK: - Mood (SPEC-companion §3)
+
+    /// Re-runs when the module, its settings or the stores change.
+    private func observe() {
+        let (inputs, requests, states) = withObservationTracking {
+            _ = isActive()
+            _ = settings.companion
+            _ = scale()
+            return (readInputs(), openRequests(), workStates())
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.observe() }
+        }
+        // What just finished or reset first, so the mood goes straight to «Радуется» or «Ест».
+        noticeFinished(states)
+        noticeReset(inputs.limitPercent)
+        layout()
+        guard panel != nil else { return }
+        answered.formIntersection(requests.map(\.id))
+        let changed = queue.syncRequests(requests.filter { !answered.contains($0.id) })
+        if changed, isOpen { resetGuard() }
+        refreshMood(inputs)
+        showNext()
+    }
+
+    /// A session that went from working to done, or a background task that finished: Lumen is glad for a moment.
+    private func noticeFinished(_ states: [String: Session.State]) {
+        defer { lastStates = states }
+        guard let lastStates else { return }
+        let finished = lastStates.contains { id, before in
+            [.running, .waiting].contains(before) && states[id] == .done
+        }
+        if finished { happyUntil = .now.addingTimeInterval(CompanionMood.happyFor) }
+    }
+
+    /// The limit was nearly full and is low again: it reset, and Lumen eats.
+    private func noticeReset(_ percent: Double?) {
+        defer { lastLimit = percent }
+        guard let before = lastLimit, let now = percent, before >= CompanionMood.ateFrom, now < CompanionMood.ateBelow else { return }
+        eatingUntil = .now.addingTimeInterval(CompanionMood.eatingFor)
+    }
+
+    private func refreshMood(_ base: CompanionInputs? = nil) {
+        var inputs = base ?? readInputs()
+        let now = Date.now
+        inputs.idle = Self.idleSeconds()
+        inputs.isNight = settings.companion.isNight(hour: Calendar.current.component(.hour, from: now))
+        inputs.happyUntil = happyUntil
+        inputs.eatingUntil = eatingUntil
+        let new = CompanionMood.resolve(inputs, now: now)
+        if new != mood {
+            AppLog.info("Companion: \(mood.rawValue) → \(new.rawValue) (requests \(inputs.requests), waiting \(inputs.waiting), stuck \(inputs.stuck), running \(inputs.running), context \(inputs.fullestContext.map { "\(Int($0 * 100)) %" } ?? "—"), resources low \(inputs.resourcesLow), limit \(inputs.limitPercent.map { "\(Int($0)) %" } ?? "—"))")
+            mood = new
+            if fullScreen { layout() }
+        }
+        // «Радуется» and «Ест» end by themselves: one sleep until then.
+        moodTask?.cancel()
+        if let end = [happyUntil, eatingUntil].compactMap({ $0 }).filter({ $0 > now }).min() {
+            moodTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow + 0.05))
+                guard !Task.isCancelled else { return }
+                self?.refreshMood()
+            }
+        }
+        // The idle check runs only while nothing could keep Lumen awake.
+        if inputs.mayFallAsleep, panel != nil {
+            if idleTask == nil {
+                idleTask = Task { @MainActor [weak self] in
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(60))
+                        guard !Task.isCancelled else { return }
+                        self?.refreshMood()
+                    }
+                }
+            }
+        } else {
+            idleTask?.cancel()
+            idleTask = nil
+        }
+    }
+
+    /// Seconds since the last keyboard or mouse input anywhere (no permission needed).
+    static func idleSeconds() -> TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
+    /// The mood and the summary in one line: the tooltip and VoiceOver.
+    var accessibilityText: String {
+        ([String(localized: "Люмен: \(mood.title)")] + sessionLines() + summary()).joined(separator: " · ")
+    }
+
+    // MARK: - Window (SPEC-companion §2)
+
+    private var screens: [CompanionPlacement.Screen] {
+        NSScreen.screens.map { .init(name: $0.localizedName, visible: $0.visibleFrame) }
+    }
+
+    private var shouldShow: Bool {
+        guard isActive(), !settings.companion.hidden else { return false }
+        if let hiddenUntil, hiddenUntil > .now { return false }
+        return !fullScreen || mood.isUrgent
+    }
+
+    func layout() {
+        guard shouldShow, let content else {
+            tearDown()
+            return
+        }
+        let side = (settings.companion.size.points * scale()).rounded()
+        if side != self.side { self.side = side }
+        if panel == nil {
+            let panel = CompanionPanel()
+            let host = CompanionHostingView(rootView: content())
+            host.sizingOptions = []
+            panel.contentView = host
+            observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: panel, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateVisibility() }
+            })
+            self.panel = panel
+            AppLog.info("Companion shown")
+            watchPointer()
+        }
+        if !isDragging, let frame = CompanionPlacement.frame(for: settings.companion.place, side: side, screens: screens) {
+            place(character: frame)
+        }
+        panel?.orderFrontRegardless()
+        updateVisibility()
+        refreshMood()
+    }
+
+    /// Puts the window around the character's frame (screen coordinates).
+    private func place(character frame: CGRect) {
+        guard let panel else { return }
+        characterFrame = frame
+        let visible = NSScreen.screens.first { $0.visibleFrame.intersects(frame) }?.visibleFrame ?? frame
+        let room = CGSize(width: max(bubbleSize.width, Self.bubbleRoom.width), height: max(bubbleSize.height, Self.bubbleRoom.height) + Self.gap)
+        let window = CompanionPlacement.window(around: frame, visible: visible, bubble: room)
+        if window.character != characterOrigin { characterOrigin = window.character }
+        if window.bubbleBelow != bubbleBelow { bubbleBelow = window.bubbleBelow }
+        if panel.frame != window.frame { panel.setFrame(window.frame, display: true) }
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    private func tearDown() {
+        guard let panel else { return }
+        for monitor in monitors { NSEvent.removeMonitor(monitor) }
+        monitors = []
+        idleTask?.cancel()
+        idleTask = nil
+        moodTask?.cancel()
+        bubbleTimer?.cancel()
+        panel.orderOut(nil)
+        self.panel = nil
+        isOpen = false
+        isVisible = false
+        AppLog.info("Companion hidden")
+    }
+
+    private func spaceChanged() {
+        checkFullScreen()
+        settle?.cancel()
+        settle = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            self?.checkFullScreen()
+        }
+    }
+
+    /// Over a full-screen app on its screen Lumen steps aside, except for a request or a wait (SPEC-companion §2).
+    private func checkFullScreen() {
+        guard isActive(), !settings.companion.hidden else { return }
+        let screen = NSScreen.screens.first { $0.visibleFrame.intersects(characterFrame) } ?? NSScreen.main
+        let now = screen.map { FullScreenDetector.isFullScreen(screen: $0.frame, notchHeight: $0.safeAreaInsets.top) } ?? false
+        guard now != fullScreen else { return }
+        fullScreen = now
+        layout()
+    }
+
+    private func updateVisibility() {
+        let visible = panel.map { $0.occlusionState.contains(.visible) } ?? false
+        if visible != isVisible { isVisible = visible }
+    }
+
+    // MARK: - Mouse
+
+    private func watchPointer() {
+        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .rightMouseDown]
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.pointer(event.type, outside: true) }
+        }) { monitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: events.union(.keyDown), handler: { [weak self] event in
+            MainActor.assumeIsolated {
+                if event.type == .keyDown, event.keyCode == 53 { self?.close() } else { self?.pointer(event.type, outside: false) }
+            }
+            return event
+        }) { monitors.append(local) }
+    }
+
+    /// Where the window takes the mouse: the character, and the bubble while it shows.
+    private func interactive(_ point: CGPoint) -> Bool {
+        if characterFrame.contains(point) { return true }
+        return bubbleFrame?.contains(point) ?? false
+    }
+
+    private var bubbleFrame: CGRect? {
+        guard showsBubble, let panel, bubbleSize != .zero else { return nil }
+        let window = panel.frame
+        let x = window.minX + max(min(characterOrigin.x + side / 2 - bubbleSize.width / 2, window.width - bubbleSize.width), 0)
+        let y = bubbleBelow ? characterFrame.minY - Self.gap - bubbleSize.height : characterFrame.maxY + Self.gap
+        return CGRect(x: x, y: y, width: bubbleSize.width, height: bubbleSize.height)
+    }
+
+    private func updateMouse(at location: CGPoint) {
+        guard let panel else { return }
+        let ignores = !isDragging && !interactive(location)
+        if panel.ignoresMouseEvents != ignores { panel.ignoresMouseEvents = ignores }
+    }
+
+    private func pointer(_ type: NSEvent.EventType, outside: Bool) {
+        guard panel != nil else { return }
+        let location = NSEvent.mouseLocation
+        clickGuard?.pointer(at: location)
+        updateArmed()
+        updateMouse(at: location)
+        // A click elsewhere closes what the click opened; an event's bubble keeps its own time.
+        if type == .leftMouseDown, isOpen, outside || !interactive(location) { close() }
+        let onBubble = bubbleFrame?.contains(location) ?? false
+        if onBubble != pointerOnBubble {
+            pointerOnBubble = onBubble
+            showNext()
+        }
+    }
+
+    // MARK: - Dragging
+
+    func dragChanged() {
+        let mouse = NSEvent.mouseLocation
+        if !isDragging {
+            isDragging = true
+            dragOffset = CGPoint(x: mouse.x - characterFrame.minX, y: mouse.y - characterFrame.minY)
+        }
+        let frame = CGRect(x: mouse.x - dragOffset.x, y: mouse.y - dragOffset.y, width: side, height: side)
+        place(character: frame)
+    }
+
+    func dragEnded() {
+        guard isDragging else { return }
+        isDragging = false
+        let place = CompanionPlacement.place(of: characterFrame, screens: screens)
+        AppLog.info("Companion moved to \(place.map { "\($0.screen) \($0.corner.rawValue) \($0.dx),\($0.dy)" } ?? "nowhere")")
+        settings.companion.place = place
+        layout()
+    }
+
+    // MARK: - Bubble (SPEC-companion §4)
+
+    /// The view measured the bubble: a taller one than the room left for it makes the window taller.
+    func measured(_ size: CGSize) {
+        guard size != bubbleSize else { return }
+        let grows = size.height > max(bubbleSize.height, Self.bubbleRoom.height) || size.width > max(bubbleSize.width, Self.bubbleRoom.width)
+        bubbleSize = size
+        if grows, !isDragging { place(character: characterFrame) }
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// A notification that got through (`Notifier.companion`): its bubble for the kind's time.
+    func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) {
+        guard panel != nil else { return }
+        if case .approval = target { return }
+        queue.push(NotchEvent(id: id, kind: NotchEventKind(kind), title: title, body: body, target: target, arrived: .now))
+        showNext()
+    }
+
+    /// Starts the current event's time, re-arms the guard for a new one, sleeps until it runs out.
+    private func showNext() {
+        queue.tick(now: .now, paused: pointerOnBubble || isOpen)
+        if let event = queue.current, event.id != shownEventID {
+            shownEventID = event.id
+            resetGuard()
+            AppLog.info("Companion bubble: \(event.kind.rawValue)")
+        } else if queue.current == nil {
+            shownEventID = nil
+        }
+        updateMouse(at: NSEvent.mouseLocation)
+        bubbleTimer?.cancel()
+        guard let deadline = queue.deadline else { return }
+        bubbleTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(max(deadline.timeIntervalSinceNow, 0.05)))
+            guard !Task.isCancelled else { return }
+            self?.showNext()
+        }
+    }
+
+    /// A click on Lumen: the bubble opens or closes.
+    func toggle() {
+        if isOpen {
+            close()
+            return
+        }
+        isOpen = true
+        resetGuard()
+        AppLog.info("Companion bubble opened")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    func close() {
+        guard isOpen else { return }
+        isOpen = false
+        showNext()
+    }
+
+    func answer(_ event: NotchEvent, allow: Bool) {
+        guard armed, case let .approval(_, requestID) = event.target else { return }
+        AppLog.info("Permission \(allow ? "allowed" : "denied") from the companion")
+        perform(.decide(requestID: requestID, allow: allow))
+        answered.insert(event.id)
+        queue.remove(event.id)
+        resetGuard()
+        showNext()
+    }
+
+    func openTarget(of event: NotchEvent) {
+        perform(NotificationAction.resolve(event.target, action: NotificationAction.show))
+        if event.kind != .request { queue.remove(event.id) }
+        isOpen = false
+        showNext()
+    }
+
+    private func resetGuard() {
+        clickGuard = NotchClickGuard(shownAt: .now, pointer: NSEvent.mouseLocation)
+        armed = false
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(NotchClickGuard.delay))
+            self?.updateArmed()
+        }
+    }
+
+    func updateArmed() {
+        let now = clickGuard?.isArmed(now: .now) ?? false
+        if now != armed { armed = now }
+    }
+
+    // MARK: - Menu
+
+    func hideForAnHour() {
+        hiddenUntil = .now.addingTimeInterval(3600)
+        AppLog.info("Companion hidden for an hour")
+        layout()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3600))
+            self?.hiddenUntil = nil
+            self?.layout()
+        }
+    }
+
+    func hide() {
+        settings.companion.hidden = true
+    }
+
+    func setSize(_ size: CompanionSize) {
+        settings.companion.size = size
+    }
+}
+
+/// The companion's content view; it takes the mouse only where `CompanionController` lets it.
+final class CompanionHostingView: NSHostingView<AnyView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+/// A panel above ordinary windows on every desktop that never activates the app (SPEC-companion §2).
+final class CompanionPanel: NSPanel {
+    init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        level = .floating
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        isMovable = false
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        ignoresMouseEvents = true
+        acceptsMouseMovedEvents = true
+        setAccessibilityLabel(String(localized: "Компаньон"))
+    }
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}

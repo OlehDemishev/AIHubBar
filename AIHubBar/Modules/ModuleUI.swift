@@ -29,6 +29,7 @@ struct ModuleUI {
         case .telegram: .telegram
         case .versions: .versions
         case .skills: .skills
+        case .companion: .companion
         }
     }
 }
