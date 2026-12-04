@@ -58,6 +58,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — The main window behaves like a Mac window (branch `fix/window-chrome`)
+
+Done: Oleh: a double click on the top doesn't fill the screen and the blocks inside can't be resized. The main window has no title strip (#823): a section's search bar is its top, so neither the double click nor dragging the window reached the system. The search bar now acts as a title bar (`TitleBarArea`): dragging its empty part moves the window, a double click does what System Settings asks for a title bar (zoom, minimize or nothing). The line between a section's two panes (`PaneDivider`, six sections) is dragged now: one side pane width for every section, kept (`sidePaneWidth`), clamped as before; a double click on the line gives the design's width back.
+Checked: `scripts/check.sh` — all passed. Not seen working live: an isolated copy was opened, but a game was in front of it on the Mac mini, so the two posted double clicks went to the game's empty area and the check was stopped.
+Left: look live after a build — the double click on the bar's empty part (above and below the search field, the edges), dragging the divider in each section.
+
 ## 2026-12-04 — 0.17.0-beta.10 published (branch `chore/status-beta10`)
 
 Done: `scripts/release.sh 0.17.0-beta.10 --publish` from main e1b0dfee (after #949) on Oleh's «Да» — build 2313, notarized, https://github.com/OlehDemishev/AIHubBar/releases/tag/v0.17.0-beta.10, the beta channel's appcast updated; the notes are docs/release-notes/0.17.0.md (#948).
