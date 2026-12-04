@@ -46,7 +46,8 @@
 - Windows SSH sessions: to see them live, this laptop needs ssh access by key to the Mac mini or the Air (Remote Login on there, the laptop's public key in its `~/.ssh/authorized_keys`); then «Установить» in Settings → «Сервисы AI» → Claude
 - 1.0: start the mobile session on the Air — `+` → the Air → ClaudePult in the Debug panel (the Air's password once); the accounts for the paid part; Apple (the Developer Program is paid): Paid Apps agreement, bank and tax, App Small Business Program, the App ID and APNs key; Google (the Play Console account is paid, 2026-11-29): its payments profile, a Firebase project for FCM
 - mobile relay: deployed 2026-12-01 (https://aihubbar-relay.oleh-demishev.workers.dev), built into the Mac as the default; left for real pushes and Pro: the APNs key, a Firebase project (FCM), RevenueCat — as `wrangler secret put` on the relay (AIHubBar-mobile relay/README.md «At deploy»)
-- Telegram: the bot answers 401 (log 2026-11-27, 2026-11-29 05:20) — its token in AI Hub Bar's Settings needs a look; then `/run` can be tried
+- Telegram: works on the Mac mini (checked 2026-12-04: 401s only 2026-12-03 23:00 – 2026-12-04 00:51, messages sent since 00:54); `/run` and `/journal` (in main, not in a build) are yours to try — the agent doesn't type into Telegram
+- «Экономика» on the Air (#938): the linked Mac mini's 30 days not seen yet — after the next beta on the Air, open the main window → «Экономика», the block is under «Ваши 30 дней» on the right
 - claude.ai/settings/claude-code: revoke the Air's tokens from the failed tries on 2026-11-29, keep the newest
 - OpenRouter: delete the two unused «Default key» (…ba3, …ba4) if they are still there; the key in the app is the third one
 - MCP: added to Claude Code for ClaudePult (2026-11-29, local scope); `--scope user` makes it every project's; the computers tools come with 0.16
@@ -55,6 +56,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-04 — Live check of today's merges (no branch of code)
+
+Done: on Oleh's «Проверь ты». Telegram on the Mac mini: the 401s in the log are from 2026-12-03 23:00 to 2026-12-04 00:51 only, every message since 00:54 went out — the token is fine. main (d7b1bc20) built as Debug here and run on the Air in place of the installed app for a few minutes: «Журнал» got «"Не спать" включено» from it (#936's words live; the installed beta.9 still writes English). «Экономика» in the main window opened (snapshots), but the linked computers' block (#938) did not show: a Debug build keeps its links apart (`Mobile-debug`), and a renamed copy that read the Air's real link never got on line in 2½ minutes (a new bundle id; its Local Network permission is a guess, not checked) — the installed app sees the Mac mini on line, so the block waits for a real build.
+Checked: the Air's log and journal, the main window's snapshots (`DebugPanelSnapshot`), MCP `list_computers` from each copy; after: the copies, their defaults, snapshots and widget registrations removed, the installed app started again and on line with the Mac mini.
+Left: the block itself on screen (next beta on the Air); the «Журнал» window not looked at (the snapshot fires only when the window opens, switching its section from outside didn't redraw it); `/journal` and `/run` with the real bot.
 ## 2026-12-04 — «Открыть» on a session in AI Hub Bar opens its conversation (branch `fix/hosted-open`)
 
 Done: a session AI Hub Bar runs has no terminal, so «Открыть» on it — from a notification (a question's too), the notch, the panel — opened its folder in Finder. Now `SessionActions.show` hands such a session to the main window: «Сессии и задачи» opens with its conversation (`MainRoute`), where the field and a question's card are. In the main window its main action is «Переписка» (⌘L) instead of «Открыть в Терминале», and the conversation's header has no «Открыть в Терминале» for it.
