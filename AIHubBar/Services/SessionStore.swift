@@ -410,6 +410,10 @@ final class SessionStore {
 
 @MainActor
 enum SessionActions {
+    /// Set by the app: opens the conversation of a session AI Hub Bar runs itself (it has no terminal); false for
+    /// any other session.
+    static var openConversation: (_ sessionID: String) -> Bool = { _ in false }
+
     /// A finished Claude Code session goes on in Terminal, in its own folder.
     static func resume(_ session: Session, claudePath: String) {
         if let machine = session.machine {
@@ -431,6 +435,7 @@ enum SessionActions {
     /// lives in Claude too, so Claude comes forward rather than Finder. Otherwise (or if the tab is gone): the folder.
     static func show(_ session: Session) {
         AppLog.info("Show session \(session.id) (\(session.entrypoint ?? "-"))")
+        if session.machine == nil, openConversation(session.id) { return }
         if let machine = session.machine {
             openRemotely(session, on: machine, run: nil)
             return

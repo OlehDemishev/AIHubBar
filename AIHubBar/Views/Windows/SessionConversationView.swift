@@ -111,6 +111,7 @@ struct SessionConversationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(MobileLinks.self) private var links
     @Environment(SessionStore.self) private var sessions
+    @Environment(HostedSessions.self) private var hosted
     @State private var feed = ConversationFeed()
 
     var body: some View {
@@ -162,7 +163,8 @@ struct SessionConversationView: View {
                     .foregroundStyle(Design.Base.secondary.color)
             }
             Spacer()
-            if target.session.machine == nil {
+            // A session AI Hub Bar runs has no terminal: it is written to here.
+            if target.session.machine == nil, !hosted.isHosted(target.session.id) {
                 Button("Открыть в Терминале") { SessionActions.show(target.session) }
                     .help("Продолжить эту сессию там, где она идёт")
             }
