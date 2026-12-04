@@ -1,0 +1,237 @@
+import CoreGraphics
+import Foundation
+
+// «Компаньон» (docs/specs/SPEC-companion.md): Lumen's mood, what it is made of, and where it stands on the screen.
+
+/// One mood at a time; the most important first (SPEC-companion §3). Listening and speaking come with the voice
+/// (stages 3–4).
+enum CompanionMood: String, CaseIterable, Sendable {
+    case calling, waiting, stuck, sweating, hungry, eating, working, happy, bored, sleeping
+
+    var title: String {
+        switch self {
+        case .calling: String(localized: "Зовёт")
+        case .waiting: String(localized: "Ждёт")
+        case .stuck: String(localized: "Застрял?")
+        case .sweating: String(localized: "Потеет")
+        case .hungry: String(localized: "Голодный")
+        case .eating: String(localized: "Ест")
+        case .working: String(localized: "За работой")
+        case .happy: String(localized: "Радуется")
+        case .bored: String(localized: "Скучает")
+        case .sleeping: String(localized: "Спит")
+        }
+    }
+
+    /// The state colour of design D it glows with.
+    var state: Design.State {
+        switch self {
+        case .calling, .waiting: .waiting
+        case .stuck, .sweating: .stuck
+        case .hungry: .error
+        case .eating, .happy: .done
+        case .working: .running
+        case .bored, .sleeping: .ended
+        }
+    }
+
+    /// A request or a wait: shown over a full-screen app too (SPEC-companion §2).
+    var isUrgent: Bool { self == .calling || self == .waiting }
+
+    /// How often its animation is drawn: the calm moods slowly (SPEC-companion §7).
+    var frameInterval: TimeInterval {
+        switch self {
+        case .sleeping, .bored, .hungry: 1.0 / 12
+        default: 1.0 / 30
+        }
+    }
+
+    static let contextFull = 0.85
+    static let hungryAt = 90.0
+    static let sleepAfter: TimeInterval = 10 * 60
+    /// How long «Радуется» and «Ест» last.
+    static let happyFor: TimeInterval = 3
+    static let eatingFor: TimeInterval = 3.5
+    /// A limit that was at least this full and is now under `ateBelow` has reset: Lumen eats.
+    static let ateFrom = 70.0
+    static let ateBelow = 30.0
+
+    static func resolve(_ inputs: CompanionInputs, now: Date) -> CompanionMood {
+        if inputs.requests > 0 { return .calling }
+        if inputs.waiting > 0 { return .waiting }
+        if inputs.stuck > 0 { return .stuck }
+        if (inputs.fullestContext ?? 0) >= contextFull || inputs.resourcesLow { return .sweating }
+        if let limit = inputs.limitPercent, limit >= hungryAt { return .hungry }
+        if let until = inputs.eatingUntil, until > now { return .eating }
+        if inputs.running > 0 { return .working }
+        if let until = inputs.happyUntil, until > now { return .happy }
+        if inputs.isNight || inputs.idle >= sleepAfter { return .sleeping }
+        return .bored
+    }
+}
+
+/// What the mood is made of, read from the app's stores (SPEC-companion §3).
+struct CompanionInputs: Equatable, Sendable {
+    var requests = 0
+    var waiting = 0
+    var stuck = 0
+    /// Sessions working plus background runs.
+    var running = 0
+    /// How full the fullest working session's context is, 0…1.
+    var fullestContext: Double?
+    /// The Mac is short of memory or disk.
+    var resourcesLow = false
+    /// The limit the menu bar shows, 0…100.
+    var limitPercent: Double?
+    /// Seconds since the last keyboard or mouse input.
+    var idle: TimeInterval = 0
+    var isNight = false
+    var happyUntil: Date?
+    var eatingUntil: Date?
+
+    /// Nothing is going on that could keep Lumen awake: the idle check is worth running.
+    var mayFallAsleep: Bool { requests == 0 && waiting == 0 && stuck == 0 && running == 0 }
+}
+
+/// Lumen's size on screen (SPEC-companion §2), before «Масштаб интерфейса».
+enum CompanionSize: String, Codable, CaseIterable, Sendable {
+    case small, medium, large
+
+    var points: CGFloat {
+        switch self {
+        case .small: 56
+        case .medium: 72
+        case .large: 96
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .small: String(localized: "Маленький")
+        case .medium: String(localized: "Средний")
+        case .large: String(localized: "Большой")
+        }
+    }
+}
+
+/// Where Lumen stands: the screen, the corner of its visible frame it is nearest to, and how far in from that corner.
+/// Kept by corner so a screen that changes size keeps it in the same corner (SPEC-companion §2).
+struct CompanionPlace: Codable, Equatable, Sendable {
+    enum Corner: String, Codable, Sendable {
+        case topLeft, topRight, bottomLeft, bottomRight
+    }
+
+    var screen: String
+    var corner: Corner
+    /// From the corner inwards, in points.
+    var dx: Double
+    var dy: Double
+}
+
+/// The person's settings for the companion (SPEC-companion §8).
+struct CompanionSettings: Codable, Equatable, Sendable {
+    /// «Спрятать»: nothing on screen.
+    var hidden = false
+    var size: CompanionSize = .medium
+    /// Where it was put; nil — the default corner.
+    var place: CompanionPlace?
+    /// «Спит ночью» between these hours.
+    var sleepsAtNight = true
+    var nightFrom = 23
+    var nightTo = 8
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = CompanionSettings()
+        hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hidden)) ?? defaults.hidden
+        size = (try? c.decodeIfPresent(CompanionSize.self, forKey: .size)) ?? defaults.size
+        place = (try? c.decodeIfPresent(CompanionPlace.self, forKey: .place)) ?? nil
+        sleepsAtNight = (try? c.decodeIfPresent(Bool.self, forKey: .sleepsAtNight)) ?? defaults.sleepsAtNight
+        nightFrom = (try? c.decodeIfPresent(Int.self, forKey: .nightFrom)) ?? defaults.nightFrom
+        nightTo = (try? c.decodeIfPresent(Int.self, forKey: .nightTo)) ?? defaults.nightTo
+    }
+
+    /// The night hours, across midnight too (23 → 8).
+    func isNight(hour: Int) -> Bool {
+        guard sleepsAtNight, nightFrom != nightTo else { return false }
+        return nightFrom < nightTo ? (nightFrom..<nightTo).contains(hour) : hour >= nightFrom || hour < nightTo
+    }
+}
+
+/// Lumen's frame on the screens, from a place and back (SPEC-companion §2). Pure, for the tests.
+enum CompanionPlacement {
+    struct Screen: Equatable, Sendable {
+        var name: String
+        /// The visible frame: without the menu bar and the Dock.
+        var visible: CGRect
+    }
+
+    /// How far from the corner it stands by default: the bottom right of the main screen, above the Dock.
+    static let margin: CGFloat = 24
+
+    /// The character's frame. Its screen gone — the same corner of the main (first) screen; always kept inside.
+    static func frame(for place: CompanionPlace?, side: CGFloat, screens: [Screen]) -> CGRect? {
+        guard let main = screens.first else { return nil }
+        let place = place ?? CompanionPlace(screen: main.name, corner: .bottomRight, dx: margin, dy: margin)
+        let visible = (screens.first { $0.name == place.screen } ?? main).visible
+        let x = switch place.corner {
+        case .topLeft, .bottomLeft: visible.minX + place.dx
+        case .topRight, .bottomRight: visible.maxX - place.dx - side
+        }
+        let y = switch place.corner {
+        case .bottomLeft, .bottomRight: visible.minY + place.dy
+        case .topLeft, .topRight: visible.maxY - place.dy - side
+        }
+        return clamp(CGRect(x: x, y: y, width: side, height: side), to: visible)
+    }
+
+    /// The place of a frame where it was dropped: the screen under its middle (else the nearest), its nearest corner.
+    static func place(of frame: CGRect, screens: [Screen]) -> CompanionPlace? {
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        guard let screen = screens.first(where: { $0.visible.contains(center) })
+            ?? screens.min(by: { distance(center, $0.visible) < distance(center, $1.visible) }) else { return nil }
+        let frame = clamp(frame, to: screen.visible)
+        let visible = screen.visible
+        let left = frame.midX < visible.midX, bottom = frame.midY < visible.midY
+        let corner: CompanionPlace.Corner = switch (left, bottom) {
+        case (true, true): .bottomLeft
+        case (false, true): .bottomRight
+        case (true, false): .topLeft
+        case (false, false): .topRight
+        }
+        let dx = left ? frame.minX - visible.minX : visible.maxX - frame.maxX
+        let dy = bottom ? frame.minY - visible.minY : visible.maxY - frame.maxY
+        return CompanionPlace(screen: screen.name, corner: corner, dx: Double(dx.rounded()), dy: Double(dy.rounded()))
+    }
+
+    static func clamp(_ frame: CGRect, to visible: CGRect) -> CGRect {
+        var frame = frame
+        frame.origin.x = min(max(frame.minX, visible.minX), max(visible.maxX - frame.width, visible.minX))
+        frame.origin.y = min(max(frame.minY, visible.minY), max(visible.maxY - frame.height, visible.minY))
+        return frame
+    }
+
+    private static func distance(_ point: CGPoint, _ rect: CGRect) -> CGFloat {
+        let dx = max(rect.minX - point.x, 0, point.x - rect.maxX)
+        let dy = max(rect.minY - point.y, 0, point.y - rect.maxY)
+        return hypot(dx, dy)
+    }
+
+    /// The window around the character: room for the bubble above it (below it near the top of the screen), as wide
+    /// as the bubble and kept on the screen. Returns the window's frame and the character's origin inside it.
+    static func window(around character: CGRect, visible: CGRect, bubble: CGSize)
+        -> (frame: CGRect, character: CGPoint, bubbleBelow: Bool) {
+        let width = max(bubble.width, character.width)
+        let height = character.height + bubble.height
+        let below = character.maxY + bubble.height > visible.maxY
+        var x = character.midX - width / 2
+        x = min(max(x, visible.minX), max(visible.maxX - width, visible.minX))
+        let y = below ? character.minY - bubble.height : character.minY
+        let frame = CGRect(x: x, y: y, width: width, height: height)
+        // Inside the window, y from the top (SwiftUI's way).
+        let inside = CGPoint(x: character.minX - x, y: below ? 0 : bubble.height)
+        return (frame, inside, below)
+    }
+}

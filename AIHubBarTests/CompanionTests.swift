@@ -1,0 +1,137 @@
+import AppKit
+import Foundation
+import Testing
+@testable import AIHubBar
+
+/// «Компаньон» (docs/specs/SPEC-companion.md, stage 1): Lumen's mood from the app's state, where it stands after the
+/// screens change, and that its «Разрешить» waits like the island's.
+@MainActor
+struct CompanionTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func mood(_ configure: (inout CompanionInputs) -> Void) -> CompanionMood {
+        var inputs = CompanionInputs()
+        configure(&inputs)
+        return CompanionMood.resolve(inputs, now: now)
+    }
+
+    @Test func theMostImportantMoodWins() {
+        #expect(mood { $0.requests = 1; $0.waiting = 2; $0.running = 3; $0.limitPercent = 95 } == .calling)
+        #expect(mood { $0.waiting = 1; $0.stuck = 1; $0.running = 1 } == .waiting)
+        #expect(mood { $0.stuck = 1; $0.fullestContext = 0.9 } == .stuck)
+        #expect(mood { $0.fullestContext = 0.86; $0.limitPercent = 95 } == .sweating)
+        #expect(mood { $0.resourcesLow = true; $0.running = 1 } == .sweating)
+        #expect(mood { $0.limitPercent = 90; $0.running = 2 } == .hungry, "a limit at its end is said before work")
+        #expect(mood { $0.running = 1; $0.happyUntil = now.addingTimeInterval(2) } == .working, "joy waits for the work to end")
+        #expect(mood { $0.happyUntil = now.addingTimeInterval(2) } == .happy)
+        #expect(mood { $0.eatingUntil = now.addingTimeInterval(1); $0.running = 1 } == .eating)
+        #expect(mood { _ in } == .bored)
+    }
+
+    @Test func joyAndMealsEndByThemselves() {
+        #expect(mood { $0.happyUntil = now.addingTimeInterval(-1) } == .bored)
+        #expect(mood { $0.eatingUntil = now } == .bored)
+    }
+
+    @Test func itSleepsWhenNothingHappens() {
+        #expect(mood { $0.idle = CompanionMood.sleepAfter } == .sleeping)
+        #expect(mood { $0.idle = CompanionMood.sleepAfter - 1 } == .bored)
+        #expect(mood { $0.isNight = true } == .sleeping)
+        #expect(mood { $0.isNight = true; $0.running = 1 } == .working, "work at night keeps it awake")
+        #expect(mood { $0.isNight = true; $0.requests = 1 } == .calling)
+        #expect(CompanionInputs().mayFallAsleep)
+        #expect(!CompanionInputs(running: 1).mayFallAsleep)
+    }
+
+    @Test func nightHoursGoOverMidnight() {
+        var settings = CompanionSettings()
+        #expect(settings.isNight(hour: 23) && settings.isNight(hour: 3) && settings.isNight(hour: 7))
+        #expect(!settings.isNight(hour: 8) && !settings.isNight(hour: 22))
+        settings.nightFrom = 1
+        settings.nightTo = 6
+        #expect(settings.isNight(hour: 1) && !settings.isNight(hour: 6) && !settings.isNight(hour: 0))
+        settings.sleepsAtNight = false
+        #expect(!settings.isNight(hour: 3))
+    }
+
+    @Test func settingsFromAnOlderVersionKeepTheirDefaults() throws {
+        let decoded = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"hidden":true,"size":"huge"}"#.utf8))
+        #expect(decoded.hidden && decoded.size == .medium && decoded.sleepsAtNight && decoded.place == nil)
+    }
+
+    // MARK: - Place (SPEC-companion §2)
+
+    private let main = CompanionPlacement.Screen(name: "LG", visible: CGRect(x: 0, y: 70, width: 2560, height: 1345))
+    private let side = CompanionPlacement.Screen(name: "Built-in", visible: CGRect(x: 2560, y: 0, width: 1470, height: 919))
+
+    @Test func byDefaultItStandsBottomRightAboveTheDock() throws {
+        let frame = try #require(CompanionPlacement.frame(for: nil, side: 72, screens: [main, side]))
+        #expect(frame == CGRect(x: 2560 - 24 - 72, y: 70 + 24, width: 72, height: 72))
+    }
+
+    @Test func aDroppedPlaceComesBackTheSame() throws {
+        let dropped = CGRect(x: 2560 + 100, y: 700, width: 72, height: 72)
+        let place = try #require(CompanionPlacement.place(of: dropped, screens: [main, side]))
+        #expect(place.screen == "Built-in" && place.corner == .topLeft)
+        #expect(CompanionPlacement.frame(for: place, side: 72, screens: [main, side]) == dropped)
+    }
+
+    @Test func aResizedScreenKeepsTheCorner() throws {
+        let place = try #require(CompanionPlacement.place(of: CGRect(x: 2400, y: 100, width: 72, height: 72), screens: [main]))
+        #expect(place.corner == .bottomRight && place.dx == 88 && place.dy == 30)
+        let smaller = CompanionPlacement.Screen(name: "LG", visible: CGRect(x: 0, y: 25, width: 1920, height: 1030))
+        #expect(CompanionPlacement.frame(for: place, side: 72, screens: [smaller]) == CGRect(x: 1920 - 88 - 72, y: 25 + 30, width: 72, height: 72))
+    }
+
+    @Test func aScreenThatIsGoneSendsItToTheMainOne() throws {
+        let place = CompanionPlace(screen: "Built-in", corner: .topLeft, dx: 40, dy: 40)
+        #expect(CompanionPlacement.frame(for: place, side: 72, screens: [main]) == CGRect(x: 40, y: 70 + 1345 - 40 - 72, width: 72, height: 72))
+    }
+
+    @Test func itStaysOnTheScreen() throws {
+        let off = CompanionPlace(screen: "LG", corner: .bottomRight, dx: 5000, dy: -300)
+        let frame = try #require(CompanionPlacement.frame(for: off, side: 96, screens: [main]))
+        #expect(main.visible.contains(frame))
+        let dropped = try #require(CompanionPlacement.place(of: CGRect(x: -50, y: 60, width: 72, height: 72), screens: [main]))
+        #expect(dropped.corner == .bottomLeft && dropped.dx == 0 && dropped.dy == 0)
+    }
+
+    @Test func theBubbleGoesBelowNearTheTop() {
+        let visible = main.visible
+        let low = CompanionPlacement.window(around: CGRect(x: 2464, y: 94, width: 72, height: 72), visible: visible, bubble: CGSize(width: 320, height: 160))
+        #expect(!low.bubbleBelow && low.frame.maxX <= visible.maxX && low.frame.minY == 94)
+        #expect(low.character == CGPoint(x: 2464 - low.frame.minX, y: 160))
+        let high = CompanionPlacement.window(around: CGRect(x: 100, y: 1300, width: 72, height: 72), visible: visible, bubble: CGSize(width: 320, height: 160))
+        #expect(high.bubbleBelow && high.frame.minY == 1300 - 160 && high.frame.minX == visible.minX && high.character.y == 0)
+    }
+
+    // MARK: - Requests (SPEC-companion §4)
+
+    @MainActor final class Decisions {
+        var all: [NotificationAction.Resolution] = []
+    }
+
+    @Test func allowWaitsForTheGuard() {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        let companion = CompanionController(settings: settings)
+        let decisions = Decisions()
+        companion.perform = { decisions.all.append($0) }
+        let request = NotchEvent(id: "request-r1", kind: .request, title: "Ambo · Bash", body: "npm test",
+                                 target: .approval(sessionID: "s1", requestID: "r1"), arrived: .now)
+        companion.queue.syncRequests([request])
+        companion.clickGuard = NotchClickGuard(shownAt: .now, pointer: .zero)
+        companion.updateArmed()
+        companion.answer(request, allow: true)
+        #expect(decisions.all.isEmpty, "a fresh bubble under the pointer answers nothing")
+
+        var guardian = NotchClickGuard(shownAt: .now.addingTimeInterval(-NotchClickGuard.delay - 1), pointer: .zero)
+        guardian.pointer(at: CGPoint(x: 50, y: 50))
+        companion.clickGuard = guardian
+        companion.updateArmed()
+        companion.answer(request, allow: true)
+        #expect(decisions.all == [.decide(requestID: "r1", allow: true)])
+        #expect(companion.queue.isEmpty)
+        companion.answer(request, allow: true)
+        #expect(decisions.all.count == 1, "the next one waits again")
+    }
+}

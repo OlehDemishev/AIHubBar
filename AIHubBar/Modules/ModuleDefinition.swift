@@ -84,7 +84,7 @@ extension ModuleDefinition {
     static let all: [ModuleDefinition] = [
         .limits, .sessions, .skills, .quickPrompt, .telegram,
         .upcoming, .projects, .reports, .quickCommands, .notes, .clipboard, .versions,
-        .resources, .keepAwake, .toggles, .layout, .notch,
+        .resources, .keepAwake, .toggles, .layout, .notch, .companion,
     ]
 
     static func of(_ kind: ModuleKind) -> ModuleDefinition {
@@ -106,6 +106,7 @@ extension ModuleDefinition {
         case .telegram: .telegram
         case .versions: .versions
         case .skills: .skills
+        case .companion: .companion
         }
     }
 }

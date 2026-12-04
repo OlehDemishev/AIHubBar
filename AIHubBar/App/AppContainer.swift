@@ -14,6 +14,7 @@ extension KeepAwakeController: ModuleService {}
 extension ClipboardHistory: ModuleService {}
 extension NotesStore: ModuleService {}
 extension NotchIsland: ModuleService {}
+extension CompanionController: ModuleService {}
 extension LayoutSwitcher: ModuleService {}
 extension VersionKeeper: ModuleService {}
 extension QuickPromptController: ModuleService {}
@@ -74,6 +75,7 @@ final class AppContainer {
     let clipboard: ClipboardHistory
     let notesStore: NotesStore
     let notchIsland: NotchIsland
+    let companion: CompanionController
     let layoutSwitcher: LayoutSwitcher
     let quickPrompt: QuickPromptController
     let notifications = NotificationPermission()
@@ -148,6 +150,8 @@ final class AppContainer {
         self.keepAwake = keepAwake
         let notchIsland = NotchIsland(settings: settings)
         self.notchIsland = notchIsland
+        let companion = CompanionController(settings: settings)
+        self.companion = companion
         let layoutSwitcher = LayoutSwitcher(settings: settings)
         self.layoutSwitcher = layoutSwitcher
         let runs = RunStore(settings: settings)
@@ -190,7 +194,7 @@ final class AppContainer {
         // Each module's service works only while its module does (SPEC-settings §1): one table, not a closure each.
         let moduleServices: [(ModuleKind, any ModuleService)] = [
             (.limits, usage), (.limits, hub), (.resources, monitor), (.keepAwake, keepAwake), (.clipboard, clipboard),
-            (.notes, notesStore), (.notch, notchIsland), (.layout, layoutSwitcher), (.quickPrompt, quickPrompt),
+            (.notes, notesStore), (.notch, notchIsland), (.companion, companion), (.layout, layoutSwitcher), (.quickPrompt, quickPrompt),
             (.versions, versionKeeper),
             (.telegram, telegramBot),
             (.skills, skills),
@@ -215,6 +219,42 @@ final class AppContainer {
             }
         }
         notchIsland.sessionItems = { [sessions] in sessions.items }
+        companion.openRequests = notchIsland.openRequests
+        companion.readInputs = { [sessions, runs, monitor, usage, hub, settings, modes] in
+            var inputs = CompanionInputs()
+            inputs.requests = sessions.approvals.count
+            inputs.waiting = sessions.waitingCount
+            inputs.stuck = sessions.stuckAlerts.entries.count
+            let working = sessions.items.filter { $0.state == .running }
+            inputs.running = working.count + runs.running.count
+            inputs.fullestContext = working.compactMap(\.context).max()
+            // The Mac's memory and disk count only with «Ресурсы» on, as its alerts do.
+            if modes.isOn(.resources), let snapshot = monitor.snapshot {
+                inputs.resourcesLow = snapshot.pressure == .critical || snapshot.diskFree < Int64(settings.resourceDiskBelowGB) * 1_000_000_000
+            }
+            inputs.limitPercent = MainService.current(usage: usage, hub: hub, settings: settings)?.firstLimit?.percent
+            return inputs
+        }
+        companion.workStates = { [sessions, runs] in
+            var states = Dictionary(sessions.items.map { ($0.id, $0.state) }) { first, _ in first }
+            for run in runs.runs.suffix(50) {
+                states["run:\(run.id)"] = run.state == .running ? .running : run.state == .succeeded ? .done : .error
+            }
+            return states
+        }
+        companion.sessionLines = { [sessions] in
+            sessions.items.filter { [.waiting, .running].contains($0.state) }.prefix(3).map { item in
+                "\(item.session.displayProject) · \(item.session.actionText ?? item.state.title)"
+            }
+        }
+        companion.summary = { [usage, hub, runs, settings] in
+            let main = MainService.current(usage: usage, hub: hub, settings: settings)
+            var lines: [String] = []
+            if main?.firstLimit?.percent != nil { lines.append(NotchText.earSummary(.sessionLimit, main: main, sessions: [], background: 0)) }
+            if !runs.running.isEmpty { lines.append(NotchText.earSummary(.background, main: main, sessions: [], background: runs.running.count)) }
+            return lines
+        }
+        companion.scale = { [settings] in settings.panelTextSize.scale }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
         hosted.codexPath = { [services] in services.agents[.codex]?.path }
         launcher.codexLimits = { [hub] in hub.usages.first { $0.hubSource == .codex }?.rings ?? [] }
@@ -232,6 +272,9 @@ final class AppContainer {
         }
         Notifier.island = { [notchIsland] id, kind, title, body, target in
             notchIsland.notification(id: id, kind: kind, title: title, body: body, target: target)
+        }
+        Notifier.companion = { [companion] id, kind, title, body, target in
+            companion.notification(id: id, kind: kind, title: title, body: body, target: target)
         }
         sessions.approvalsEnabled = { [settings] in settings.approvalsFromApp }
         self.widgetStatus = WidgetStatusWriter { [sessions, runs, store, keepAwake, modes] in
@@ -414,6 +457,9 @@ final class AppContainer {
                 notchIsland.start { [unowned self] index in
                     AnyView(NotchIslandView(index: index).appEnvironment(self))
                 }
+                companion.start { [unowned self] in
+                    AnyView(CompanionView(controller: companion).appEnvironment(self))
+                }
             }
             // The shell lookup first: the scan reports which agents it found.
             Task {
@@ -476,6 +522,13 @@ final class AppContainer {
             }
             NotificationRouter.shared.install(handle)
             notchIsland.perform = handle
+            companion.perform = handle
+            companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
+            companion.openSettings = { [requests] in
+                SettingsRoute.open(module: .companion)
+                NSApp.activate()
+                requests.openWindow(.settings)
+            }
             notchIsland.needsSetup = { [requests] in
                 NSApp.activate()
                 requests.openWindow(.notchSetup)
