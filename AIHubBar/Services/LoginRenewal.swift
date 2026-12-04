@@ -23,7 +23,7 @@ enum LoginRenewal {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let result = try? await ProcessRunner.run(claudePath, arguments, currentDirectory: folder, timeout: .seconds(60))
         let ok = result?.exitCode == 0
-        AppLog.action("Claude Code sign-in renewal: " + (ok ? "done" : "failed (exit \(result.map { "\($0.exitCode)" } ?? "none"))"), by: .app)
+        AppLog.action("Claude Code sign-in renewal: " + (ok ? "done" : "failed (exit \(result.map { "\($0.exitCode)" } ?? "none"))"), says: (ok ? String(localized: "Вход Claude Code продлён") : String(localized: "Вход Claude Code не продлён")), by: .app)
         return ok
     }
 }

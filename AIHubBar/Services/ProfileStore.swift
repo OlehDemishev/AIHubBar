@@ -163,7 +163,7 @@ final class ProfileStore {
         select(mode.id)
         for starter in modes where starter.template == "starter" && starter.id != mode.id { delete(starter.id) }
         needsAssistant = false
-        AppLog.action("Profile «\(mode.name)» added by the assistant")
+        AppLog.action("Profile «\(mode.name)» added by the assistant", says: String(localized: "Профиль «\(mode.name)» добавлен помощником"))
         return mode
     }
 
@@ -241,7 +241,7 @@ final class ProfileStore {
             switchedOff = ModuleKind.allCases.filter { switchedOff.contains($0) || $0 == kind }
         }
         saveState()
-        AppLog.action("Module \(kind.rawValue) switched \(on ? "on" : "off")")
+        AppLog.action("Module \(kind.rawValue) switched \(on ? "on" : "off")", says: (on ? String(localized: "Модуль «\(kind.title)» включён") : String(localized: "Модуль «\(kind.title)» выключен")))
         if let current { apply(current) }
     }
 
@@ -262,7 +262,7 @@ final class ProfileStore {
         currentID = id
         saveState()
         apply(mode)
-        AppLog.action("Profile switched to «\(mode.name)»")
+        AppLog.action("Profile switched to «\(mode.name)»", says: String(localized: "Включён профиль «\(mode.name)»"))
     }
 
     /// Saves edits from Settings → Режимы; the active mode is applied at once.
@@ -316,7 +316,7 @@ final class ProfileStore {
         save(mode)
         saveState()
         select(mode.id)
-        AppLog.action("Profile «\(mode.name)» added from template \(template.id)")
+        AppLog.action("Profile «\(mode.name)» added from template \(template.id)", says: String(localized: "Профиль «\(mode.name)» добавлен из шаблона"))
         return mode
     }
 
@@ -348,7 +348,7 @@ final class ProfileStore {
         if !installedModules.contains(kind) {
             installedModules = ModuleKind.allCases.filter { installedModules.contains($0) || $0 == kind }
             saveState()
-            AppLog.action("Module installed: \(kind.rawValue)")
+            AppLog.action("Module installed: \(kind.rawValue)", says: String(localized: "Модуль «\(kind.title)» установлен"))
         }
         if kind.isPanelBlock, let current { addModule(kind, to: current.id) }
     }
@@ -364,7 +364,7 @@ final class ProfileStore {
         installedModules.removeAll { $0 == kind }
         switchedOff.removeAll { $0 == kind }
         saveState()
-        AppLog.action("Module removed: \(kind.rawValue)")
+        AppLog.action("Module removed: \(kind.rawValue)", says: String(localized: "Модуль «\(kind.title)» удалён"))
     }
 
     func addModule(_ kind: ModuleKind, to profileID: String) {
@@ -597,7 +597,7 @@ final class ProfileStore {
         guard !missing.isEmpty else { return }
         installedModules = ModuleKind.allCases.filter { installedModules.contains($0) || missing.contains($0) }
         saveState()
-        AppLog.action("Modules installed: \(missing.map(\.rawValue).joined(separator: ", "))")
+        AppLog.action("Modules installed: \(missing.map(\.rawValue).joined(separator: ", "))", says: String(localized: "Модули установлены: \(missing.map(\.title).joined(separator: ", "))"))
     }
 
     private func saveState() {

@@ -91,7 +91,7 @@ enum LocalServers {
     static func stop(_ server: LocalServer) async -> Bool {
         guard server.pid > 0, await scan().contains(server) else { return false }
         let done = kill(server.pid, SIGTERM) == 0
-        AppLog.action("Local server \(server.command) :\(server.port) (pid \(server.pid)) asked to quit: \(done)")
+        AppLog.action("Local server \(server.command) :\(server.port) (pid \(server.pid)) asked to quit: \(done)", says: String(localized: "Локальному серверу \(server.command) отправлена команда завершиться"))
         return done
     }
 }

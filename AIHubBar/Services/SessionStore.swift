@@ -474,7 +474,7 @@ enum SessionActions {
     static func startRemotely(on machine: RemoteMachine, folder: String, agent: String) {
         guard ["claude", "codex"].contains(agent) else { return }
         let commandLine = SSHCommand.terminalCommandLine(host: machine.host, folder: folder, run: SSHCommand.withKeychain(agent))
-        AppLog.action("Start \(agent) on \(machine.name)")
+        AppLog.action("Start \(agent) on \(machine.name)", says: String(localized: "Запуск \(agent) на \(machine.name)"))
         Task {
             do {
                 try await TerminalLauncher.run(commandLine)
