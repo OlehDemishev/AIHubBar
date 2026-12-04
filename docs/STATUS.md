@@ -56,6 +56,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — Linked computers' month in «Экономика» (branch `feat/linked-economics`)
+
+Done: SPEC-computers-relay stage 3, economics part 1. «Экономика» in the main window asks each linked computer that is on line for `economics` (`MobileLinks.month(on:)`, 20 s) and shows «На других компьютерах, 30 дней» in the right pane under the month here: its name, Claude Code's tokens there and their cost at the Anthropic API price set on that computer, or «цена API там не задана». `Mobile.linkedMonth` sums the days and skips a broken one. 3 new texts in 12 languages; the spec says what is left.
+Checked: `scripts/check.sh` — all green, with `aLinkedComputersMonthIsReadFromItsEconomics` (the hub's own `economics` read back: sums, no price, a broken day, a refusal).
+Left: not seen on screen and not tried between two real computers (needs the Air linked and on line); repricing their month with other models needs the tokens by kind — not in `economics` yet (a wire change in AIHubBar-mobile).
+
 ## 2026-12-04 — «Журнал»: plain records in the person's words (branch `feat/journal-own-words`)
 
 Done: every `AppLog.action` (83 places: worktrees, Quick Prompt, profiles and modules, skills, plugins and MCP switched, Telegram, «Не спать», background tasks, other computers, links…) now says in «Журнал» what was done in the app's language (`says:`), not the log's English line; the log keeps its English. Paths are shown by their last part. 95 new texts, translated into the 12 languages; the catalog has insertions only.
