@@ -90,6 +90,29 @@ extension Mobile {
         }
         return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
     }
+
+    /// A linked computer's own month from its `economics`: Claude Code's tokens of the last 30 days and what they cost
+    /// at the Anthropic API price set there — no days come when none is set (`cost` nil then).
+    struct LinkedMonth: Equatable, Sendable {
+        let tokens: Int64
+        let cost: Double?
+        let days: Int
+    }
+
+    static func linkedMonth(_ message: Message) -> LinkedMonth? {
+        guard message.t == .economics, let items = message.b["days"]?.array else { return nil }
+        var tokens: Int64 = 0
+        var cost = 0.0
+        var days = 0
+        for item in items {
+            guard let day = item.object, let count = day["tokens"]?.safeInteger, count >= 0,
+                  case .number(let usd)? = day["cost_usd"], usd.isFinite, usd >= 0 else { continue }
+            tokens += count
+            cost += usd
+            days += 1
+        }
+        return LinkedMonth(tokens: tokens, cost: days > 0 ? cost : nil, days: days)
+    }
 }
 
 /// The computers this one sees through the relay (SPEC-computers-relay stage 1): linking with a code, each link's
@@ -605,6 +628,14 @@ final class MobileLinks {
         if let after { body.append(("after", .integer(Int64(after)))) }
         guard let reply = await client.request(.sessionLog, body: .object(body), to: pairing) else { return nil }
         return Mobile.sessionLogAnswer(reply)
+    }
+
+    /// That computer's month of Claude Code («Экономика AI»); nil when it doesn't answer.
+    func month(on pairing: String) async -> Mobile.LinkedMonth? {
+        guard let client else { return nil }
+        guard let reply = await client.request(.economicsGet, body: .object([("size", .string("task"))]), to: pairing, timeout: .seconds(20))
+        else { return nil }
+        return Mobile.linkedMonth(reply)
     }
 
     /// A task's log from `after` on: its lines and whether more follow; nil when that computer doesn't answer.

@@ -105,6 +105,10 @@ Unlinking from either side, as a phone: «Отвязать» on the card; the ot
 
 - `desktop/` (Windows, Linux) gets the controller's side — the same steps, after the Mac's.
 - History and economics of linked computers in «Экономика AI» (`economics.get` exists).
+  Economics part 1 (2026-12-04, `feat/linked-economics`): «Экономика» in the main window asks each linked computer
+  on line for `economics` and shows its own 30 days under the month here — Claude Code's tokens there and their cost at
+  the Anthropic API price set on that computer («цена API там не задана» without one). Repricing their month with
+  other models needs the tokens by kind, which `economics` doesn't carry — a wire change, later.
 
 ## What it asks of the wire (`AIHubBar-mobile`, a PR there that both sides read)
 
