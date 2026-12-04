@@ -31379,6 +31379,82 @@
         }
       }
     },
+    "В острове": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the island"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На острові"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Insel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’île"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la isla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nell’isola"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na ilha"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na wyspie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드에"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الجزيرة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di pulau"
+          }
+        }
+      }
+    },
     "В Терминале — видно, что он делает": {
       "localizations": {
         "ar": {
@@ -75489,6 +75565,82 @@
         }
       }
     },
+    "И там и там": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "І там, і там"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beides"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les deux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ambos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrambi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos dois"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu i tu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "両方"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘 다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلاهما"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keduanya"
+          }
+        }
+      }
+    },
     "И этот Mac будет видеть «%@»": {
       "localizations": {
         "en": {
@@ -81491,6 +81643,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Які перемикачі показувати"
+          }
+        }
+      }
+    },
+    "Какие события Люмен показывает пузырём. Остальные всё равно меняют его настроение.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which events Lumen shows in a bubble. The others still change its mood."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Які події Люмен показує бульбашкою. Решта однаково змінюють його настрій."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Ereignisse Lumen in einer Sprechblase zeigt. Die übrigen ändern trotzdem seine Stimmung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les événements que Lumen affiche dans une bulle. Les autres changent quand même son humeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué eventos muestra Lumen en un bocadillo. Los demás cambian igualmente su estado de ánimo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quali eventi Lumen mostra in un fumetto. Gli altri cambiano comunque il suo umore."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quais eventos o Lumen mostra num balão. Os outros ainda mudam o humor dele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Które zdarzenia Lumen pokazuje w dymku. Pozostałe i tak zmieniają jego nastrój."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンが吹き出しで表示するイベントです。それ以外のイベントも気分は変えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘이 말풍선으로 보여 주는 이벤트입니다. 나머지도 기분은 바꿉니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحداث التي يعرضها لومن في فقاعة. أما البقية فتغيّر مزاجه مع ذلك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peristiwa yang ditampilkan Lumen dalam gelembung. Yang lain tetap mengubah suasana hatinya."
           }
         }
       }
@@ -119146,6 +119374,82 @@
         }
       }
     },
+    "Нигде": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowhere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ніде"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nirgends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nulle part"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ningún sitio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da nessuna parte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em nenhum lugar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nigdzie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시 안 함"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا مكان"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak di mana pun"
+          }
+        }
+      }
+    },
     "Нигде не встречается": {
       "localizations": {
         "ar": {
@@ -121806,6 +122110,82 @@
         }
       }
     },
+    "Одна настройка для острова и Люмена. Ответ на запрос в одном месте закрывает его и в другом. Событие, которого нет у Люмена, всё равно меняет его настроение — не появляется только пузырь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One setting for the island and Lumen. Answering a request in one place closes it in the other. An event left out at Lumen still changes its mood; only the bubble does not appear."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одне налаштування для острова й Люмена. Відповідь на запит в одному місці закриває його й в іншому. Подія, якої немає в Люмена, однаково змінює його настрій — не з’являється лише бульбашка."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Einstellung für die Insel und Lumen. Eine Antwort auf eine Anfrage an einer Stelle schließt sie auch an der anderen. Ein Ereignis, das Lumen nicht zeigt, ändert trotzdem seine Stimmung – nur die Sprechblase erscheint nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul réglage pour l’île et Lumen. Répondre à une demande à un endroit la ferme aussi à l’autre. Un événement absent chez Lumen change quand même son humeur ; seule la bulle n’apparaît pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo ajuste para la isla y Lumen. Responder a una solicitud en un sitio la cierra también en el otro. Un evento que Lumen no muestra cambia igualmente su estado de ánimo; solo no aparece el bocadillo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’unica impostazione per l’isola e Lumen. Rispondere a una richiesta in un punto la chiude anche nell’altro. Un evento che Lumen non mostra cambia comunque il suo umore: manca solo il fumetto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um só ajuste para a ilha e o Lumen. Responder a uma solicitação em um lugar a fecha também no outro. Um evento que o Lumen não mostra ainda muda o humor dele; só o balão não aparece."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno ustawienie dla wyspy i Lumena. Odpowiedź na prośbę w jednym miejscu zamyka ją też w drugim. Zdarzenie, którego Lumen nie pokazuje, i tak zmienia jego nastrój — nie pojawia się tylko dymek."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドとルーメンで共通の設定です。一方でリクエストに答えると、もう一方でも閉じます。ルーメンに表示しないイベントでも気分は変わります。吹き出しが出ないだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드와 루멘에 공통인 설정입니다. 한 곳에서 요청에 답하면 다른 곳에서도 닫힙니다. 루멘에 표시하지 않는 이벤트도 기분은 바꿉니다. 말풍선만 나타나지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد واحد للجزيرة ولومن. الرد على طلب في مكان يغلقه في الآخر أيضًا. الحدث الذي لا يظهر عند لومن يغيّر مزاجه مع ذلك؛ فقط لا تظهر الفقاعة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu pengaturan untuk pulau dan Lumen. Menjawab permintaan di satu tempat juga menutupnya di tempat lain. Peristiwa yang tidak ditampilkan Lumen tetap mengubah suasana hatinya; hanya gelembungnya yang tidak muncul."
+          }
+        }
+      }
+    },
     "Ответ в сессии на %@ остановлен": {
       "localizations": {
         "ar": {
@@ -123884,6 +124264,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tertaut lewat kunci SSH"
+          }
+        }
+      }
+    },
+    "Сессии, запросы и фоновые задачи других компьютеров тоже меняют настроение; в пузыре — имя компьютера.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other computers’ sessions, requests and background tasks change the mood too; the bubble shows the computer’s name."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесії, запити й фонові завдання інших комп’ютерів теж змінюють настрій; у бульбашці — ім’я комп’ютера."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen, Anfragen und Hintergrundaufgaben anderer Computer ändern die Stimmung ebenfalls; in der Sprechblase steht der Name des Computers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions, demandes et tâches de fond des autres ordinateurs changent aussi l’humeur ; la bulle affiche le nom de l’ordinateur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones, solicitudes y tareas en segundo plano de otros ordenadores también cambian el estado de ánimo; el bocadillo muestra el nombre del ordenador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche sessioni, richieste e attività in background degli altri computer cambiano l’umore; il fumetto mostra il nome del computer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões, solicitações e tarefas em segundo plano de outros computadores também mudam o humor; o balão mostra o nome do computador."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje, prośby i zadania w tle innych komputerów też zmieniają nastrój; w dymku widać nazwę komputera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他のコンピュータのセッション、リクエスト、バックグラウンドタスクも気分を変えます。吹き出しにはコンピュータ名が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터의 세션, 요청, 백그라운드 작업도 기분을 바꿉니다. 말풍선에 컴퓨터 이름이 표시됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر جلسات أجهزة الكمبيوتر الأخرى وطلباتها ومهامها في الخلفية المزاجَ أيضًا؛ ويظهر اسم الكمبيوتر في الفقاعة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi, permintaan, dan tugas latar belakang komputer lain juga mengubah suasana hati; gelembung menampilkan nama komputernya."
           }
         }
       }
@@ -205960,6 +206416,82 @@
         }
       }
     },
+    "У компаньона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the companion"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У компаньйона"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Begleiter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec le compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el compañero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con il compagno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o companheiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U towarzysza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언에"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند الرفيق"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di pendamping"
+          }
+        }
+      }
+    },
     "У настоящего сервиса есть имя. Адрес цифрами — обычно чей-то личный сервер.": {
       "localizations": {
         "ar": {
@@ -214022,6 +214554,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ранковий звіт: %@ (змінюється в _daily-report)"
+          }
+        }
+      }
+    },
+    "Учитывать другие компьютеры": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count Other Computers"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Враховувати інші комп’ютери"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Computer berücksichtigen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenir compte des autres ordinateurs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tener en cuenta otros ordenadores"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considera gli altri computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Considerar outros computadores"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uwzględniaj inne komputery"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他のコンピュータも含める"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터 포함"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتساب أجهزة الكمبيوتر الأخرى"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertakan komputer lain"
           }
         }
       }

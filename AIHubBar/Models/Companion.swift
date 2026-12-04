@@ -139,6 +139,11 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var sleepsAtNight = true
     var nightFrom = 23
     var nightTo = 8
+    /// «Учитывать другие компьютеры» (SPEC-companion §3): linked computers' sessions, requests and tasks count too.
+    var otherComputers = true
+    /// The island's events that get a bubble here (SPEC-companion §3.1); nil — the default, which depends on whether
+    /// the island is on (`defaultEvents`). An event left out still changes the mood.
+    var events: [NotchEventKind]?
 
     init() {}
 
@@ -151,12 +156,64 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         sleepsAtNight = (try? c.decodeIfPresent(Bool.self, forKey: .sleepsAtNight)) ?? defaults.sleepsAtNight
         nightFrom = (try? c.decodeIfPresent(Int.self, forKey: .nightFrom)) ?? defaults.nightFrom
         nightTo = (try? c.decodeIfPresent(Int.self, forKey: .nightTo)) ?? defaults.nightTo
+        otherComputers = (try? c.decodeIfPresent(Bool.self, forKey: .otherComputers)) ?? defaults.otherComputers
+        // Kinds from a newer version are skipped rather than dropping the whole list.
+        events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
+    }
+
+    /// With the island on, requests and waits show in both and the rest only in the island; without it, everything the
+    /// island would show by default shows here (SPEC-companion §3.1).
+    static func defaultEvents(islandOn: Bool) -> [NotchEventKind] {
+        islandOn ? [.request, .waiting] : NotchEventKind.defaultOn
+    }
+
+    func shows(_ kind: NotchEventKind, islandOn: Bool) -> Bool {
+        (events ?? Self.defaultEvents(islandOn: islandOn)).contains(kind)
     }
 
     /// The night hours, across midnight too (23 → 8).
     func isNight(hour: Int) -> Bool {
         guard sleepsAtNight, nightFrom != nightTo else { return false }
         return nightFrom < nightTo ? (nightFrom..<nightTo).contains(hour) : hour >= nightFrom || hour < nightTo
+    }
+}
+
+/// «Где показывать» one kind of event (SPEC-companion §3.1): one choice over two settings, the island's
+/// `NotchSettings.events` and the companion's `CompanionSettings.events`, so it reads the same from either module.
+enum CompanionEventPlace: String, CaseIterable, Sendable {
+    case island, companion, both, nowhere
+
+    init(island: Bool, companion: Bool) {
+        self = switch (island, companion) {
+        case (true, true): .both
+        case (true, false): .island
+        case (false, true): .companion
+        case (false, false): .nowhere
+        }
+    }
+
+    var inIsland: Bool { self == .island || self == .both }
+    var atCompanion: Bool { self == .companion || self == .both }
+
+    var title: String {
+        switch self {
+        case .island: String(localized: "В острове")
+        case .companion: String(localized: "У компаньона")
+        case .both: String(localized: "И там и там")
+        case .nowhere: String(localized: "Нигде")
+        }
+    }
+
+    /// The place of `kind` now.
+    static func of(_ kind: NotchEventKind, notch: NotchSettings, companion: CompanionSettings, islandOn: Bool) -> Self {
+        Self(island: notch.events.contains(kind), companion: companion.shows(kind, islandOn: islandOn))
+    }
+
+    /// Puts `kind` here: both lists change, the companion's taken from its default first, each kept in the kinds' order.
+    func apply(to kind: NotchEventKind, notch: inout NotchSettings, companion: inout CompanionSettings, islandOn: Bool) {
+        let shown = companion.events ?? CompanionSettings.defaultEvents(islandOn: islandOn)
+        notch.events = NotchEventKind.allCases.filter { $0 == kind ? inIsland : notch.events.contains($0) }
+        companion.events = NotchEventKind.allCases.filter { $0 == kind ? atCompanion : shown.contains($0) }
     }
 }
 

@@ -134,4 +134,45 @@ struct CompanionTests {
         companion.answer(request, allow: true)
         #expect(decisions.all.count == 1, "the next one waits again")
     }
+
+    // MARK: - Where events show (SPEC-companion §3.1)
+
+    @Test func defaultPlacesFollowTheIsland() {
+        let companion = CompanionSettings()
+        let notch = NotchSettings()
+        #expect(CompanionEventPlace.of(.request, notch: notch, companion: companion, islandOn: true) == .both)
+        #expect(CompanionEventPlace.of(.waiting, notch: notch, companion: companion, islandOn: true) == .both)
+        #expect(CompanionEventPlace.of(.limits, notch: notch, companion: companion, islandOn: true) == .island)
+        #expect(CompanionEventPlace.of(.resources, notch: notch, companion: companion, islandOn: true) == .nowhere)
+        #expect(companion.shows(.limits, islandOn: false), "without the island, what it would show shows here")
+        #expect(!companion.shows(.commands, islandOn: false))
+    }
+
+    @Test func aPlaceChangesBothLists() {
+        var notch = NotchSettings(), companion = CompanionSettings()
+        CompanionEventPlace.companion.apply(to: .limits, notch: &notch, companion: &companion, islandOn: true)
+        #expect(!notch.events.contains(.limits))
+        #expect(companion.events == [.request, .waiting, .limits], "the default is kept for the others, in order")
+        CompanionEventPlace.nowhere.apply(to: .request, notch: &notch, companion: &companion, islandOn: true)
+        #expect(CompanionEventPlace.of(.request, notch: notch, companion: companion, islandOn: true) == .nowhere)
+        CompanionEventPlace.both.apply(to: .commands, notch: &notch, companion: &companion, islandOn: true)
+        #expect(CompanionEventPlace.of(.commands, notch: notch, companion: companion, islandOn: true) == .both)
+        #expect(CompanionEventPlace.of(.waiting, notch: notch, companion: companion, islandOn: true) == .both, "others untouched")
+    }
+
+    @Test func eventsAndOtherComputersDecode() throws {
+        let old = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"size":"large"}"#.utf8))
+        #expect(old.otherComputers && old.events == nil)
+        let new = try JSONDecoder().decode(CompanionSettings.self,
+                                           from: Data(#"{"otherComputers":false,"events":["limits","future","request"]}"#.utf8))
+        #expect(!new.otherComputers)
+        #expect(new.events == [.limits, .request], "a kind from a newer version is skipped")
+    }
+
+    @Test func aLeftOutRequestKeepsTheMoodButNotTheBubble() {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        settings.companion.events = [.waiting]
+        #expect(!settings.companion.shows(.request, islandOn: true))
+        #expect(mood { $0.requests = 1 } == .calling)
+    }
 }

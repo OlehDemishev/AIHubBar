@@ -219,14 +219,27 @@ final class AppContainer {
             }
         }
         notchIsland.sessionItems = { [sessions] in sessions.items }
-        companion.openRequests = notchIsland.openRequests
-        companion.readInputs = { [sessions, runs, monitor, usage, hub, settings, modes] in
+        // «Учитывать другие компьютеры» off: only this Mac's sessions, requests and tasks (SPEC-companion §3).
+        let companionItems = { [sessions, settings] in
+            sessions.items.filter { settings.companion.otherComputers || $0.session.machine == nil }
+        }
+        companion.openRequests = { [notchIsland, sessions, settings] in
+            guard !settings.companion.otherComputers else { return notchIsland.openRequests() }
+            let others = Set(sessions.approvals.values.filter { $0.machineID != nil }.map { "request-\($0.id)" })
+            return notchIsland.openRequests().filter { !others.contains($0.id) }
+        }
+        companion.islandOn = { [modes] in modes.isOn(.notch) }
+        companion.readInputs = { [sessions, runs, remoteMachines, monitor, usage, hub, settings, modes] in
             var inputs = CompanionInputs()
-            inputs.requests = sessions.approvals.count
-            inputs.waiting = sessions.waitingCount
-            inputs.stuck = sessions.stuckAlerts.entries.count
-            let working = sessions.items.filter { $0.state == .running }
-            inputs.running = working.count + runs.running.count
+            let others = settings.companion.otherComputers
+            let items = companionItems()
+            inputs.requests = sessions.approvals.values.filter { others || $0.machineID == nil }.count
+            inputs.waiting = items.filter { $0.state == .waiting }.count
+            let ids = Set(items.map(\.id))
+            inputs.stuck = sessions.stuckAlerts.entries.keys.filter(ids.contains).count
+            let working = items.filter { $0.state == .running }
+            let remoteRuns = others ? remoteMachines.runs.values.joined().filter { $0.state == .running }.count : 0
+            inputs.running = working.count + runs.running.count + remoteRuns
             inputs.fullestContext = working.compactMap(\.context).max()
             // The Mac's memory and disk count only with «Ресурсы» on, as its alerts do.
             if modes.isOn(.resources), let snapshot = monitor.snapshot {
@@ -235,16 +248,24 @@ final class AppContainer {
             inputs.limitPercent = MainService.current(usage: usage, hub: hub, settings: settings)?.firstLimit?.percent
             return inputs
         }
-        companion.workStates = { [sessions, runs] in
-            var states = Dictionary(sessions.items.map { ($0.id, $0.state) }) { first, _ in first }
+        companion.workStates = { [runs, remoteMachines, settings] in
+            var states = Dictionary(companionItems().map { ($0.id, $0.state) }) { first, _ in first }
             for run in runs.runs.suffix(50) {
                 states["run:\(run.id)"] = run.state == .running ? .running : run.state == .succeeded ? .done : .error
             }
+            if settings.companion.otherComputers {
+                for (machine, list) in remoteMachines.runs {
+                    for run in list.suffix(20) {
+                        states["run:\(machine):\(run.id)"] = run.state == .running ? .running : run.state == .succeeded ? .done : .error
+                    }
+                }
+            }
             return states
         }
-        companion.sessionLines = { [sessions] in
-            sessions.items.filter { [.waiting, .running].contains($0.state) }.prefix(3).map { item in
-                "\(item.session.displayProject) · \(item.session.actionText ?? item.state.title)"
+        companion.sessionLines = {
+            companionItems().filter { [.waiting, .running].contains($0.state) }.prefix(3).map { item in
+                // Another computer's session carries its name: «AIHubBar · Air».
+                "\(item.session.placeTitle) · \(item.session.actionText ?? item.state.title)"
             }
         }
         companion.summary = { [usage, hub, runs, settings] in
