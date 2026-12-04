@@ -146,11 +146,14 @@ enum GlobalHotKey {
     static var quickPromptAction: (() -> Void)?
 
     private static let signature: OSType = 0x4350_5554
-    private enum ID: UInt32 { case panel = 1, allow, deny, quickPrompt, openPanel, mainWindow }
+    private enum ID: UInt32 { case panel = 1, allow, deny, quickPrompt, openPanel, mainWindow, talk }
     private static var openPanelReference: EventHotKeyRef?
     private static var mainWindowReference: EventHotKeyRef?
     /// The main window's key: opens it.
     static var mainWindowAction: (() -> Void)?
+    private static var talkReference: EventHotKeyRef?
+    /// The key held to talk to Lumen (SPEC-companion §5.1): true when pressed, false when let go.
+    static var talkAction: ((Bool) -> Void)?
 
     static func register(_ key: PanelHotKey) {
         if let reference {
@@ -214,6 +217,20 @@ enum GlobalHotKey {
         AppLog.info(quickPromptReference != nil ? "Quick prompt hot key \(key.rawValue) registered" : "Quick prompt hot key \(key.rawValue) not registered (another app may use it)")
     }
 
+    /// The companion's talk key; nil unregisters it. False when another app (or the panel's own key) holds it.
+    @discardableResult
+    static func registerTalk(_ key: CompanionTalkKey?) -> Bool {
+        if let talkReference {
+            UnregisterEventHotKey(talkReference)
+            self.talkReference = nil
+        }
+        guard let key else { return true }
+        installHandler()
+        talkReference = add(key.keyCode, key.modifiers, .talk)
+        AppLog.info(talkReference != nil ? "Companion talk key \(key.rawValue) registered" : "Companion talk key \(key.rawValue) not registered (another app may use it)")
+        return talkReference != nil
+    }
+
     private static func add(_ keyCode: UInt32, _ modifiers: UInt32, _ id: ID) -> EventHotKeyRef? {
         var reference: EventHotKeyRef?
         let status = RegisterEventHotKey(keyCode, modifiers, EventHotKeyID(signature: signature, id: id.rawValue),
@@ -275,14 +292,23 @@ enum GlobalHotKey {
 
     private static func installHandler() {
         guard handler == nil else { return }
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        // Released too, for the talk key that is held; every other key acts on the press only.
+        var specs = [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
+                     EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))]
         InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
             var hotKey = EventHotKeyID()
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
                               MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
             let id = hotKey.id
+            let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
+                    // While a shortcut is being recorded, the talk key goes to the recorder like any other.
+                    if ID(rawValue: id) == .talk, GlobalHotKey.recorder == nil {
+                        GlobalHotKey.talkAction?(pressed)
+                        return
+                    }
+                    guard pressed else { return }
                     if GlobalHotKey.handleCommand(id) { return }
                     switch ID(rawValue: id) {
                     case .allow: GlobalHotKey.islandAction?(true)
@@ -295,7 +321,7 @@ enum GlobalHotKey {
                 }
             }
             return noErr
-        }, 1, &spec, nil, &handler)
+        }, specs.count, &specs, nil, &handler)
     }
 }
 

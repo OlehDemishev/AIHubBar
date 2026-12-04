@@ -2254,6 +2254,82 @@
         }
       }
     },
+    "%@ просит разрешение: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ asks for permission: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ просить дозвіл: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bittet um Erlaubnis: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demande une autorisation : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pide permiso: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ chiede il permesso: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pede permissão: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ prosi o pozwolenie: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が許可を求めています: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 권한을 요청합니다: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ يطلب إذنًا: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ meminta izin: %@"
+          }
+        }
+      }
+    },
     "%@ снова доступна": {
       "localizations": {
         "ar": {
@@ -51952,6 +52028,158 @@
         }
       }
     },
+    "Говорит": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaking"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорить"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spricht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falando"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mówi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話し中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말하는 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحدث"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berbicara"
+          }
+        }
+      }
+    },
+    "Говорить, удерживая клавишу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talk While Holding a Key"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорити, утримуючи клавішу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechen, solange eine Taste gedrückt ist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parler en maintenant une touche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hablar manteniendo una tecla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parla tenendo premuto un tasto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falar mantendo uma tecla pressionada"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mów, przytrzymując klawisz"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを押している間に話す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 누른 채 말하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحدث مع الضغط على مفتاح"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicara sambil menahan tombol"
+          }
+        }
+      }
+    },
     "Голодный": {
       "localizations": {
         "en": {
@@ -52024,6 +52252,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lapar"
+          }
+        }
+      }
+    },
+    "Голос": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara"
           }
         }
       }
@@ -61463,6 +61767,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дублювати в Telegram; бот — модуль «Telegram»"
+          }
+        }
+      }
+    },
+    "Думает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinking"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Думає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denkt nach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réfléchit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piensa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensando"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Myśli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "考え中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생각하는 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفكر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berpikir"
           }
         }
       }
@@ -83478,6 +83858,82 @@
         }
       }
     },
+    "Клавиша": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавіша"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tecla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tecla"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klawisz"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tombol"
+          }
+        }
+      }
+    },
     "Клавишей легко разрешить, не прочитав команду.": {
       "localizations": {
         "ar": {
@@ -96119,6 +96575,82 @@
         }
       }
     },
+    "Люмен слушает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen is listening"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен слухає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen hört zu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen écoute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen escucha"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ascolta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen está ouvindo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen słucha"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンが聞いています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘이 듣고 있습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لومن يستمع"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen mendengarkan"
+          }
+        }
+      }
+    },
     "Люмен — маленький персонаж на рабочем столе: по его настроению видно, что делают агенты и лимиты; клик — что случилось, двойной клик — «Быстрый запрос».": {
       "localizations": {
         "en": {
@@ -97940,6 +98472,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Місяць або тиждень. Перетягніть запис на інший день — дата перепишеться у файлі. Подвійний клік по дню — новий запис."
+          }
+        }
+      }
+    },
+    "Микрофон не включился. Проверьте, что он подключён и выбран в Системных настройках → Звук.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone didn't start. Check that it's connected and selected in System Settings → Sound."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон не ввімкнувся. Перевірте, що його підключено й вибрано в Системних параметрах → Звук."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon ist nicht angegangen. Prüfen Sie, ob es angeschlossen und unter Systemeinstellungen → Ton ausgewählt ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro n'a pas démarré. Vérifiez qu'il est branché et sélectionné dans Réglages Système → Son."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micrófono no se activó. Comprueba que está conectado y seleccionado en Ajustes del Sistema → Sonido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il microfono non si è attivato. Controlla che sia collegato e selezionato in Impostazioni di Sistema → Suono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone não ligou. Verifique se ele está conectado e selecionado em Ajustes do Sistema → Som."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon się nie włączył. Sprawdź, czy jest podłączony i wybrany w Ustawieniach systemowych → Dźwięk."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが起動しませんでした。接続されていて、システム設定 → サウンドで選択されているか確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크가 켜지지 않았습니다. 연결되어 있고 시스템 설정 → 사운드에서 선택되어 있는지 확인하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعمل الميكروفون. تأكد من أنه متصل ومحدد في إعدادات النظام ← الصوت."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tidak menyala. Pastikan mikrofon terhubung dan dipilih di Pengaturan Sistem → Suara."
           }
         }
       }
@@ -103437,6 +104045,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "У цій системі ще ніде зберігати ключі API: працюють лише сервери без ключа (Ollama, LM Studio)."
+          }
+        }
+      }
+    },
+    "На этом Mac нет распознавания речи без интернета для языка приложения. Скачайте его в Системных настройках → Клавиатура → Диктовка.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac has no offline speech recognition for the app's language. Download it in System Settings → Keyboard → Dictation."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому Mac немає розпізнавання мовлення без інтернету для мови застосунку. Завантажте його в Системних параметрах → Клавіатура → Диктування."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac hat keine Offline-Spracherkennung für die Sprache der App. Laden Sie sie unter Systemeinstellungen → Tastatur → Diktat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac n'a pas de reconnaissance vocale hors ligne pour la langue de l'app. Téléchargez-la dans Réglages Système → Clavier → Dictée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac no tiene reconocimiento de voz sin conexión para el idioma de la app. Descárgalo en Ajustes del Sistema → Teclado → Dictado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac non ha il riconoscimento vocale offline per la lingua dell'app. Scaricalo in Impostazioni di Sistema → Tastiera → Dettatura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não tem reconhecimento de fala offline para o idioma do app. Baixe-o em Ajustes do Sistema → Teclado → Ditado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac nie ma rozpoznawania mowy offline dla języka aplikacji. Pobierz je w Ustawieniach systemowych → Klawiatura → Dyktowanie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacにはアプリの言語のオフライン音声認識がありません。システム設定 → キーボード → 音声入力でダウンロードしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에는 앱 언어의 오프라인 음성 인식이 없습니다. 시스템 설정 → 키보드 → 받아쓰기에서 다운로드하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتوفر على هذا الـ Mac تعرّف على الكلام دون إنترنت للغة التطبيق. نزّله من إعدادات النظام ← لوحة المفاتيح ← الإملاء."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini tidak punya pengenalan ucapan offline untuk bahasa aplikasi. Unduh di Pengaturan Sistem → Papan Ketik → Dikte."
           }
         }
       }
@@ -113876,6 +114560,82 @@
         }
       }
     },
+    "Не расслышал. Держите клавишу, пока говорите.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn't catch that. Hold the key while you speak."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не розчув. Тримайте клавішу, поки говорите."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das habe ich nicht verstanden. Halten Sie die Taste gedrückt, während Sie sprechen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n'ai pas entendu. Maintenez la touche pendant que vous parlez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No te he oído. Mantén la tecla pulsada mientras hablas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho sentito. Tieni premuto il tasto mentre parli."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não ouvi. Mantenha a tecla pressionada enquanto fala."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie dosłyszałem. Trzymaj klawisz, kiedy mówisz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞き取れませんでした。話している間はキーを押したままにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘 못 들었습니다. 말하는 동안 키를 누르고 있으세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم أسمع جيدًا. اضغط مع الاستمرار على المفتاح أثناء حديثك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terdengar. Tahan tombol selama Anda berbicara."
+          }
+        }
+      }
+    },
     "Не сейчас": {
       "localizations": {
         "ar": {
@@ -118462,6 +119222,82 @@
         }
       }
     },
+    "Нет доступа к микрофону или распознаванию речи. Разрешите их в Системных настройках → Конфиденциальность и безопасность.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access to the microphone or speech recognition. Allow them in System Settings → Privacy & Security."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає доступу до мікрофона або розпізнавання мовлення. Дозвольте їх у Системних параметрах → Приватність і безпека."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf Mikrofon oder Spracherkennung. Erlauben Sie beides unter Systemeinstellungen → Datenschutz & Sicherheit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d'accès au micro ou à la reconnaissance vocale. Autorisez-les dans Réglages Système → Confidentialité et sécurité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay acceso al micrófono o al reconocimiento de voz. Permítelos en Ajustes del Sistema → Privacidad y seguridad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun accesso al microfono o al riconoscimento vocale. Consentili in Impostazioni di Sistema → Privacy e sicurezza."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem acesso ao microfone ou ao reconhecimento de fala. Permita-os em Ajustes do Sistema → Privacidade e Segurança."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak dostępu do mikrofonu lub rozpoznawania mowy. Zezwól na nie w Ustawieniach systemowych → Prywatność i ochrona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクまたは音声認識にアクセスできません。システム設定 → プライバシーとセキュリティで許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크나 음성 인식에 접근할 수 없습니다. 시스템 설정 → 개인정보 보호 및 보안에서 허용하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد وصول إلى الميكروفون أو التعرّف على الكلام. اسمح بهما في إعدادات النظام ← الخصوصية والأمن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada akses ke mikrofon atau pengenalan ucapan. Izinkan di Pengaturan Sistem → Privasi & Keamanan."
+          }
+        }
+      }
+    },
     "Нет доступа к связке ключей: разрешите AI Hub Bar читать «Claude Code-credentials»": {
       "localizations": {
         "ar": {
@@ -122870,6 +123706,82 @@
         }
       }
     },
+    "Озвучивать события": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speak Events"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Озвучувати події"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignisse ansagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annoncer les événements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anunciar eventos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuncia gli eventi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falar os eventos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odczytuj zdarzenia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イベントを読み上げる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이벤트 읽어 주기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة الأحداث بصوت عالٍ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ucapkan peristiwa"
+          }
+        }
+      }
+    },
     "Ответ в сессии на %@ остановлен": {
       "localizations": {
         "ar": {
@@ -122942,6 +123854,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відповідь у сесії на %@ зупинено"
+          }
+        }
+      }
+    },
+    "Отвечать голосом": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer Aloud"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідати голосом"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laut antworten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre à voix haute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder en voz alta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rispondi ad alta voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder em voz alta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiadaj na głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声で答える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성으로 답하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرد بصوت عالٍ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawab dengan suara"
+          }
+        }
+      }
+    },
+    "Открыть «Конфиденциальность»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Privacy Settings"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити «Приватність»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz öffnen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Confidentialité"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Privacidad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Privacy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Privacidade"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Prywatność"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシー設定を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 보호 설정 열기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح إعدادات الخصوصية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Privasi"
           }
         }
       }
@@ -123410,6 +124474,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пара: залишено %@, прибрано %@"
+          }
+        }
+      }
+    },
+    "Первые две-три фразы ответа Люмен читает вслух, остальное — в пузыре. Команды и пути не читаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen reads the first two or three sentences of an answer aloud; the rest is in the bubble. Commands and paths aren't read."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перші дві-три фрази відповіді Люмен читає вголос, решта — у бульбашці. Команди й шляхи не читаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen liest die ersten zwei, drei Sätze einer Antwort vor, der Rest steht in der Sprechblase. Befehle und Pfade werden nicht vorgelesen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen lit à voix haute les deux ou trois premières phrases d'une réponse, le reste est dans la bulle. Les commandes et les chemins ne sont pas lus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen lee en voz alta las dos o tres primeras frases de la respuesta; el resto queda en la burbuja. Los comandos y las rutas no se leen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen legge ad alta voce le prime due o tre frasi della risposta, il resto è nel fumetto. Comandi e percorsi non vengono letti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen lê em voz alta as duas ou três primeiras frases da resposta; o resto fica no balão. Comandos e caminhos não são lidos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen czyta na głos dwa, trzy pierwsze zdania odpowiedzi, reszta jest w dymku. Polecenia i ścieżki nie są czytane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンは答えの最初の2〜3文を読み上げ、残りは吹き出しに表示します。コマンドとパスは読み上げません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘은 답의 처음 두세 문장을 소리 내어 읽고 나머지는 말풍선에 보여 줍니다. 명령과 경로는 읽지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرأ لومن أول جملتين أو ثلاث من الإجابة بصوت عالٍ، والباقي في الفقاعة. لا تُقرأ الأوامر والمسارات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen membacakan dua atau tiga kalimat pertama jawaban; sisanya ada di gelembung. Perintah dan path tidak dibacakan."
           }
         }
       }
@@ -124018,6 +125158,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Berkeringat"
+          }
+        }
+      }
+    },
+    "Привет, я Люмен. Так звучит мой голос.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, I'm Lumen. This is what my voice sounds like."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привіт, я Люмен. Так звучить мій голос."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallo, ich bin Lumen. So klingt meine Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour, je suis Lumen. Voici ma voix."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola, soy Lumen. Así suena mi voz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciao, sono Lumen. Ecco come suona la mia voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oi, eu sou o Lumen. Esta é a minha voz."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cześć, jestem Lumen. Tak brzmi mój głos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こんにちは、ルーメンです。これが私の声です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안녕하세요, 루멘입니다. 제 목소리는 이렇습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبًا، أنا لومن. هكذا يبدو صوتي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halo, saya Lumen. Beginilah suara saya."
+          }
+        }
+      }
+    },
+    "Проверить голос": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test Voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити голос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme testen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester la voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar la voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova la voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testar a voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdź głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声を試す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 테스트"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجربة الصوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji suara"
           }
         }
       }
@@ -124796,6 +126088,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ukuran"
+          }
+        }
+      }
+    },
+    "Разрешите AI Hub Bar микрофон и распознавание речи, затем вернитесь сюда.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow AI Hub Bar the microphone and speech recognition, then come back here."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте AI Hub Bar мікрофон і розпізнавання мовлення, потім поверніться сюди."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben Sie AI Hub Bar Mikrofon und Spracherkennung und kehren Sie dann hierher zurück."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez le micro et la reconnaissance vocale pour AI Hub Bar, puis revenez ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite a AI Hub Bar el micrófono y el reconocimiento de voz, y vuelve aquí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti ad AI Hub Bar il microfono e il riconoscimento vocale, poi torna qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita ao AI Hub Bar o microfone e o reconhecimento de fala e volte aqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól AI Hub Bar na mikrofon i rozpoznawanie mowy, a potem wróć tutaj."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Barにマイクと音声認識を許可してから、ここに戻ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar에 마이크와 음성 인식을 허용한 뒤 여기로 돌아오세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح لـ AI Hub Bar بالميكروفون والتعرّف على الكلام، ثم عُد إلى هنا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan AI Hub Bar menggunakan mikrofon dan pengenalan ucapan, lalu kembali ke sini."
           }
         }
       }
@@ -191951,6 +193319,158 @@
         }
       }
     },
+    "Слушает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слухає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hört zu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascolta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvindo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Słucha"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞いている"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "듣는 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستمع"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mendengarkan"
+          }
+        }
+      }
+    },
+    "Слушаю…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слухаю…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich höre …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'écoute…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te escucho…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti ascolto…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvindo…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Słucham…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "듣고 있어요…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أستمع…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mendengarkan…"
+          }
+        }
+      }
+    },
     "Сменить профиль": {
       "localizations": {
         "ar": {
@@ -193087,6 +194607,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Події на острові"
+          }
+        }
+      }
+    },
+    "События, которые показываются у Люмена, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen also says the events it shows. A request by the tool's name, without the command. Quiet at night."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Події, які показуються в Люмена, він ще й промовляє. Запит — за назвою інструмента, без команди. Уночі мовчить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen spricht die Ereignisse, die er zeigt, auch aus. Eine Anfrage nur mit dem Namen des Werkzeugs, ohne den Befehl. Nachts schweigt er."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen annonce aussi les événements qu'il affiche. Une demande par le nom de l'outil, sans la commande. Silencieux la nuit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen también dice en voz alta los eventos que muestra. Una solicitud, por el nombre de la herramienta, sin el comando. De noche calla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen pronuncia anche gli eventi che mostra. Una richiesta con il nome dello strumento, senza il comando. Di notte tace."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen também fala os eventos que mostra. Um pedido pelo nome da ferramenta, sem o comando. À noite fica em silêncio."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen wypowiada też zdarzenia, które pokazuje. Prośbę — nazwą narzędzia, bez polecenia. W nocy milczy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンは表示したイベントを読み上げもします。リクエストはツール名だけで、コマンドは読みません。夜は静かです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘은 보여 주는 이벤트를 소리 내어 말하기도 합니다. 요청은 도구 이름만 말하고 명령은 말하지 않습니다. 밤에는 조용합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينطق لومن أيضًا الأحداث التي يعرضها. الطلب باسم الأداة فقط، دون الأمر. يصمت ليلًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen juga mengucapkan peristiwa yang ditampilkannya. Permintaan disebut dengan nama alatnya, tanpa perintah. Diam di malam hari."
           }
         }
       }
@@ -213332,6 +214928,82 @@
         }
       }
     },
+    "Удерживайте клавишу и говорите, отпустите — Люмен ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the key and speak, let go — Lumen answers aloud and in the bubble. Speech is recognized on this Mac without the internet; only the question's text goes to the AI, as if typed. The voice is the best one installed for the app's language; better ones can be downloaded in System Settings → Accessibility → Spoken Content."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утримуйте клавішу й говоріть, відпустіть — Люмен відповість голосом і в бульбашці. Мовлення розпізнається на цьому Mac без інтернету; в AI іде лише текст запитання, як надрукований. Голос — найкращий зі встановлених для мови застосунку: якісніші завантажуються в Системних параметрах → Універсальний доступ → Озвучений вміст."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten Sie die Taste gedrückt und sprechen Sie, lassen Sie los — Lumen antwortet laut und in der Sprechblase. Die Sprache wird auf diesem Mac ohne Internet erkannt; an die KI geht nur der Text der Frage, wie getippt. Die Stimme ist die beste installierte für die Sprache der App; bessere laden Sie unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez la touche et parlez, relâchez : Lumen répond à voix haute et dans la bulle. La parole est reconnue sur ce Mac sans Internet ; seul le texte de la question part vers l'IA, comme s'il était tapé. La voix est la meilleure installée pour la langue de l'app ; de meilleures se téléchargent dans Réglages Système → Accessibilité → Contenu énoncé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la tecla y habla; al soltarla, Lumen responde en voz alta y en la burbuja. La voz se reconoce en este Mac sin internet; a la IA solo llega el texto de la pregunta, como si lo escribieras. La voz es la mejor instalada para el idioma de la app; puedes descargar otras mejores en Ajustes del Sistema → Accesibilidad → Contenido leído."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto il tasto e parla, rilascialo: Lumen risponde ad alta voce e nel fumetto. Il parlato viene riconosciuto su questo Mac senza internet; all'IA va solo il testo della domanda, come se fosse scritto. La voce è la migliore installata per la lingua dell'app; quelle migliori si scaricano in Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha a tecla pressionada e fale; ao soltar, o Lumen responde em voz alta e no balão. A fala é reconhecida neste Mac sem internet; para a IA vai só o texto da pergunta, como se fosse digitado. A voz é a melhor instalada para o idioma do app; vozes melhores podem ser baixadas em Ajustes do Sistema → Acessibilidade → Conteúdo Falado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przytrzymaj klawisz i mów, puść — Lumen odpowie na głos i w dymku. Mowa jest rozpoznawana na tym Macu bez internetu; do AI trafia tylko tekst pytania, jak wpisany. Głos to najlepszy zainstalowany dla języka aplikacji; lepsze pobierzesz w Ustawieniach systemowych → Dostępność → Odczytywana zawartość."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを押したまま話し、離すとルーメンが音声と吹き出しで答えます。音声はインターネットなしでこのMac上で認識され、AIには入力したのと同じく質問のテキストだけが送られます。声はアプリの言語用にインストールされた中で最も良いものです。より良い声はシステム設定 → アクセシビリティ → 読み上げコンテンツでダウンロードできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 누른 채 말하고 떼면 루멘이 음성과 말풍선으로 답합니다. 음성은 인터넷 없이 이 Mac에서 인식되며, AI에는 입력한 것처럼 질문 텍스트만 전송됩니다. 음성은 앱 언어에 설치된 것 중 가장 좋은 음성이며, 더 좋은 음성은 시스템 설정 → 손쉬운 사용 → 콘텐츠 읽기에서 다운로드할 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط مع الاستمرار على المفتاح وتحدث، ثم اتركه، فيجيب لومن بصوت عالٍ وفي الفقاعة. يُتعرّف على الكلام على هذا الـ Mac دون إنترنت، ولا يذهب إلى الذكاء الاصطناعي سوى نص السؤال كأنه مكتوب. الصوت هو الأفضل بين المثبّت للغة التطبيق، ويمكن تنزيل أصوات أفضل من إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahan tombol dan bicaralah, lalu lepaskan — Lumen menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suaranya adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan."
+          }
+        }
+      }
+    },
     "Уже выполняется": {
       "localizations": {
         "ar": {
@@ -228427,6 +230099,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Елементи модуля в рядку меню; порядок і вигляд — «Рядок меню»"
+          }
+        }
+      }
+    },
+    "Эта же клавиша открывает панель — выберите другую здесь или в «Клавишах».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same key opens the panel — choose another one here or in Shortcuts."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця ж клавіша відкриває панель — виберіть іншу тут або в «Клавішах»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieselbe Taste öffnet das Panel — wählen Sie hier oder unter „Kurzbefehle“ eine andere."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La même touche ouvre le panneau — choisissez-en une autre ici ou dans Raccourcis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La misma tecla abre el panel: elige otra aquí o en Atajos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo stesso tasto apre il pannello: scegline un altro qui o in Scorciatoie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mesma tecla abre o painel — escolha outra aqui ou em Atalhos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten sam klawisz otwiera panel — wybierz inny tutaj albo w Skrótach."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じキーでパネルが開きます。ここか「ショートカット」で別のキーを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 키가 패널을 엽니다. 여기나 단축키에서 다른 키를 선택하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح نفسه يفتح اللوحة، اختر مفتاحًا آخر هنا أو في الاختصارات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tombol yang sama membuka panel — pilih tombol lain di sini atau di Pintasan."
           }
         }
       }

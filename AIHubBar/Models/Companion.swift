@@ -3,13 +3,15 @@ import Foundation
 
 // «Компаньон» (docs/specs/SPEC-companion.md): Lumen's mood, what it is made of, and where it stands on the screen.
 
-/// One mood at a time; the most important first (SPEC-companion §3). Listening and speaking come with the voice
-/// (stages 3–4).
+/// One mood at a time; the most important first (SPEC-companion §3): the voice's three while the person talks to it.
 enum CompanionMood: String, CaseIterable, Sendable {
-    case calling, waiting, stuck, sweating, hungry, eating, working, happy, bored, sleeping
+    case listening, speaking, thinking, calling, waiting, stuck, sweating, hungry, eating, working, happy, bored, sleeping
 
     var title: String {
         switch self {
+        case .listening: String(localized: "Слушает")
+        case .speaking: String(localized: "Говорит")
+        case .thinking: String(localized: "Думает")
         case .calling: String(localized: "Зовёт")
         case .waiting: String(localized: "Ждёт")
         case .stuck: String(localized: "Застрял?")
@@ -30,13 +32,16 @@ enum CompanionMood: String, CaseIterable, Sendable {
         case .stuck, .sweating: .stuck
         case .hungry: .error
         case .eating, .happy: .done
-        case .working: .running
+        case .working, .listening, .speaking, .thinking: .running
         case .bored, .sleeping: .ended
         }
     }
 
     /// A request or a wait: shown over a full-screen app too (SPEC-companion §2).
     var isUrgent: Bool { self == .calling || self == .waiting }
+
+    /// The person is talking to it: it shows over a full-screen app too (§2, «called by name, it appears there too»).
+    var isTalk: Bool { self == .listening || self == .speaking || self == .thinking }
 
     /// How often its animation is drawn: the calm moods slowly (SPEC-companion §7).
     var frameInterval: TimeInterval {
@@ -57,6 +62,9 @@ enum CompanionMood: String, CaseIterable, Sendable {
     static let ateBelow = 30.0
 
     static func resolve(_ inputs: CompanionInputs, now: Date) -> CompanionMood {
+        if inputs.listening { return .listening }
+        if inputs.speaking { return .speaking }
+        if inputs.thinking { return .thinking }
         if inputs.requests > 0 { return .calling }
         if inputs.waiting > 0 { return .waiting }
         if inputs.stuck > 0 { return .stuck }
@@ -88,9 +96,13 @@ struct CompanionInputs: Equatable, Sendable {
     var isNight = false
     var happyUntil: Date?
     var eatingUntil: Date?
+    /// The voice (§5): its key is held; an answer is on its way; it is being read aloud.
+    var listening = false
+    var thinking = false
+    var speaking = false
 
     /// Nothing is going on that could keep Lumen awake: the idle check is worth running.
-    var mayFallAsleep: Bool { requests == 0 && waiting == 0 && stuck == 0 && running == 0 }
+    var mayFallAsleep: Bool { requests == 0 && waiting == 0 && stuck == 0 && running == 0 && !listening && !thinking && !speaking }
 }
 
 /// Lumen's size on screen (SPEC-companion §2), before «Масштаб интерфейса».
@@ -148,6 +160,13 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// The island's events that get a bubble here (SPEC-companion §3.1); nil — the default, which depends on whether
     /// the island is on (`defaultEvents`). An event left out still changes the mood.
     var events: [NotchEventKind]?
+    /// «Отвечать голосом» (§5.2): answers are read aloud, the first sentences. Off until switched on.
+    var speaksAnswers = false
+    /// «Озвучивать события» (§5.2): the events that get a bubble here are said too — a request by its tool's name.
+    var speaksEvents = false
+    /// «Говорить, удерживая клавишу» (§5.1): the microphone and on-device recognition while the key is held.
+    var talksByKey = false
+    var talkKey: CompanionTalkKey = .controlOptionSpace
 
     init() {}
 
@@ -163,6 +182,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         otherComputers = (try? c.decodeIfPresent(Bool.self, forKey: .otherComputers)) ?? defaults.otherComputers
         fileDrop = (try? c.decodeIfPresent(Bool.self, forKey: .fileDrop)) ?? defaults.fileDrop
         tellsAboutWork = (try? c.decodeIfPresent(Bool.self, forKey: .tellsAboutWork)) ?? defaults.tellsAboutWork
+        speaksAnswers = (try? c.decodeIfPresent(Bool.self, forKey: .speaksAnswers)) ?? defaults.speaksAnswers
+        speaksEvents = (try? c.decodeIfPresent(Bool.self, forKey: .speaksEvents)) ?? defaults.speaksEvents
+        talksByKey = (try? c.decodeIfPresent(Bool.self, forKey: .talksByKey)) ?? defaults.talksByKey
+        talkKey = (try? c.decodeIfPresent(CompanionTalkKey.self, forKey: .talkKey)) ?? defaults.talkKey
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
     }

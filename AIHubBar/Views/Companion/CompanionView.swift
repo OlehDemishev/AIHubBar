@@ -250,7 +250,19 @@ struct CompanionConversation: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let last = controller.remembered.last {
+            if controller.listening {
+                // The talk key is held: what it hears, as it hears it.
+                Label {
+                    Text(controller.heard.isEmpty ? String(localized: "Слушаю…") : controller.heard)
+                        .font(.system(size: 13))
+                        .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "mic.fill")
+                        .foregroundStyle(Design.State.running.tint.color)
+                }
+                .accessibilityLabel(String(localized: "Люмен слушает"))
+            } else if let last = controller.remembered.last {
                 Text(last.question)
                     .font(.system(size: 11))
                     .foregroundStyle(Design.Base.secondary.color)
@@ -286,7 +298,7 @@ struct CompanionConversation: View {
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
                     .onSubmit(send)
-                    .disabled(controller.thinking)
+                    .disabled(controller.thinking || controller.listening)
                 if controller.thinking {
                     ProgressView().controlSize(.small)
                         .accessibilityLabel("Люмен думает")

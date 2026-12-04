@@ -26,6 +26,9 @@ extension ModuleUI {
 /// «Компаньон» (SPEC-companion §8, stage 1): whether Lumen shows, how big, when it sleeps, its place.
 struct CompanionSection: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(CompanionController.self) private var companion
+    /// The system said no to the microphone or speech recognition.
+    @State private var refused = CompanionVoice.refused
 
     var body: some View {
         @Bindable var settings = settings
@@ -64,7 +67,50 @@ struct CompanionSection: View {
         } footer: {
             Footnote(text: String(localized: "Кликните по Люмену и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Люмен ничего не запускает сам: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется."))
         }
+        voice
         EventPlacesSection()
+    }
+
+    /// «Голос» (SPEC-companion §5): all off until switched on; the key asks for the microphone and recognition once.
+    @ViewBuilder private var voice: some View {
+        @Bindable var settings = settings
+        Section {
+            Toggle("Отвечать голосом", systemImage: "speaker.wave.2", isOn: $settings.companion.speaksAnswers)
+                .help("Первые две-три фразы ответа Люмен читает вслух, остальное — в пузыре. Команды и пути не читаются.")
+            Toggle("Озвучивать события", systemImage: "bell.and.waves.left.and.right", isOn: $settings.companion.speaksEvents)
+                .help("События, которые показываются у Люмена, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.")
+            Toggle("Говорить, удерживая клавишу", systemImage: "mic", isOn: $settings.companion.talksByKey)
+                .onChange(of: settings.companion.talksByKey) { _, on in
+                    guard on, !CompanionVoice.permitted else { return }
+                    Task { @MainActor in
+                        let allowed = await CompanionVoice.requestPermissions()
+                        refused = !allowed
+                        AppLog.info("Companion voice permissions \(allowed ? "granted" : "refused")")
+                    }
+                }
+            Picker("Клавиша", systemImage: "keyboard", selection: $settings.companion.talkKey) {
+                ForEach(CompanionTalkKey.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .disabled(!settings.companion.talksByKey)
+            if settings.companion.talksByKey, settings.companion.talkKey.clashes(with: settings.panelHotKey) {
+                Footnote(text: String(localized: "Эта же клавиша открывает панель — выберите другую здесь или в «Клавишах»."))
+            }
+            if settings.companion.talksByKey, refused {
+                Button("Открыть «Конфиденциальность»", systemImage: "hand.raised") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .help("Разрешите AI Hub Bar микрофон и распознавание речи, затем вернитесь сюда.")
+            }
+            Button("Проверить голос", systemImage: "play.circle") {
+                companion.voice.speak(String(localized: "Привет, я Люмен. Так звучит мой голос."))
+            }
+        } header: {
+            Text("Голос")
+        } footer: {
+            Footnote(text: String(localized: "Удерживайте клавишу и говорите, отпустите — Люмен ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь."))
+        }
     }
 
     private var hours: some View {

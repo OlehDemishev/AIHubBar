@@ -50,6 +50,13 @@ struct LumenDrawing {
     /// The body's movement: offset, squash and turn around its bottom.
     private var pose: (dx: CGFloat, dy: CGFloat, sx: CGFloat, sy: CGFloat, turn: Angle) {
         switch mood {
+        case .listening:
+            // Leans towards the person, still.
+            return (0, -1, 1, 1, .degrees(-5 + wave(2.4)))
+        case .thinking:
+            return (0, 0, 1, 1, .degrees(3 * wave(2.2)))
+        case .speaking:
+            return (0, -1.4 * abs(wave(0.7)), 1, 1, .zero)
         case .sleeping:
             let b = (wave(3.2) + 1) / 2
             return (0, 0, 1 + 0.04 * b, 1 - 0.03 * b, .zero)
@@ -126,6 +133,8 @@ struct LumenDrawing {
         case .calling, .waiting: look = CGPoint(x: 0, y: -1)
         case .bored: look = CGPoint(x: 2.5 * wave(6, phase: 0.25), y: 0)
         case .stuck: look = CGPoint(x: -1.5, y: -1.5)
+        case .listening: look = CGPoint(x: 1.5, y: -0.5)
+        case .thinking: look = CGPoint(x: 1.8, y: -2.4)
         default: break
         }
         switch mood {
@@ -144,7 +153,7 @@ struct LumenDrawing {
             let phase = time.truncatingRemainder(dividingBy: 4.2) / 4.2
             var open: CGFloat = phase > 0.94 && phase < 0.99 ? 0.12 : 1
             if mood == .hungry { open = 0.42 }
-            if mood == .calling { open = 1.12 }
+            if mood == .calling || mood == .listening { open = 1.12 }
             for x in [54.5, 65.5] {
                 let height = 7.2 * open
                 context.fill(Path(ellipseIn: CGRect(x: x - 2.7 + look.x, y: 58 - height / 2 + look.y + (mood == .hungry ? 1.5 : 0),
@@ -162,22 +171,55 @@ struct LumenDrawing {
             mouth.move(to: CGPoint(x: 57.5, y: 67)); mouth.addQuadCurve(to: CGPoint(x: 62.5, y: 67), control: CGPoint(x: 60, y: 65))
         case .calling:
             mouth.addEllipse(in: CGRect(x: 58.3, y: 64.5, width: 3.4, height: 3.4))
+        case .speaking:
+            mouth.addEllipse(in: CGRect(x: 57.8, y: 64.5, width: 4.4, height: 1.2 + 3.8 * speech))
+        case .thinking:
+            mouth.move(to: CGPoint(x: 58, y: 66.2)); mouth.addLine(to: CGPoint(x: 62.5, y: 65.4))
         case .sleeping:
             mouth.addEllipse(in: CGRect(x: 59, y: 65.5, width: 2, height: 1.6))
         default:
             mouth.move(to: CGPoint(x: 57.5, y: 65.5)); mouth.addQuadCurve(to: CGPoint(x: 62.5, y: 65.5), control: CGPoint(x: 60, y: 67.5))
         }
-        if mood == .eating || mood == .calling || mood == .sleeping {
+        if mood == .eating || mood == .calling || mood == .sleeping || mood == .speaking {
             context.fill(mouth, with: ink)
         } else {
             context.stroke(mouth, with: ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
         }
     }
 
-    /// What goes with a mood: the laptop, «z z», «!», sparkles, a drop, «?», «…», the empty plate.
+    /// How open the mouth is while speaking, 0…1: two waves, so it does not look like a metronome.
+    private var speech: Double { (wave(0.26) + 1) / 2 * (0.55 + 0.45 * (wave(0.83, phase: 0.2) + 1) / 2) }
+
+    /// What goes with a mood: the level meter, the thought dots, the sound arcs, the laptop, «z z», «!», sparkles, a
+    /// drop, «?», «…», the empty plate.
     private func drawExtras(_ context: inout GraphicsContext) {
         let tint = GraphicsContext.Shading.color(self.tint)
         switch mood {
+        case .listening:
+            // A small level meter by its side: it hears.
+            for index in 0..<4 {
+                let level = 0.3 + 0.7 * abs(wave(0.5 + Double(index) * 0.13, phase: Double(index) * 0.27))
+                let height = 4 + 14 * level
+                context.fill(Path(roundedRect: CGRect(x: 90 + Double(index) * 5.5, y: 40 - height / 2, width: 3, height: height),
+                                  cornerRadius: 1.5), with: tint)
+            }
+        case .thinking:
+            // A thought: three dots growing up and away, lit one after another.
+            for (index, dot) in [(82.0, 38.0, 3.2), (88.5, 29.0, 4.4), (97.0, 18.5, 6.0)].enumerated() {
+                let on = Int(time / 0.35) % 4 > index
+                context.fill(Path(ellipseIn: CGRect(x: dot.0 - dot.2 / 2, y: dot.1 - dot.2 / 2, width: dot.2, height: dot.2)),
+                             with: .color(self.tint.opacity(on ? 1 : 0.3)))
+            }
+        case .speaking:
+            // Sound going out: two arcs that widen and fade.
+            for index in 0..<2 {
+                let p = (time / 1.1 + Double(index) * 0.5).truncatingRemainder(dividingBy: 1)
+                var arc = Path()
+                arc.addArc(center: CGPoint(x: 76, y: 64), radius: 8 + 12 * p, startAngle: .degrees(-35), endAngle: .degrees(35), clockwise: false)
+                var faded = context
+                faded.opacity = 1 - p
+                faded.stroke(arc, with: tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
         case .working:
             context.fill(Path(roundedRect: CGRect(x: 38, y: 92, width: 44, height: 22), cornerRadius: 4), with: .color(Color(white: 0.16)))
             context.stroke(Path(roundedRect: CGRect(x: 38, y: 92, width: 44, height: 22), cornerRadius: 4), with: .color(.white.opacity(0.16)), lineWidth: 1)
