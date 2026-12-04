@@ -144,7 +144,8 @@ extension Mobile {
     enum HubCommand: Sendable, Equatable {
         case hello(Hello)
         case sync(rev: Int64?)
-        case approvalAnswer(id: String, allow: Bool)
+        /// `answers`: one text per question of a request with `questions` (README «A question with options»).
+        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil)
         case taskStart(TaskStart)
         case sessionContinue(SessionContinue)
         case runStop(id: String)
@@ -196,7 +197,15 @@ extension Mobile {
         case .approvalAnswer:
             let id = try b.required("id") { ascii($0, 1...64) { isAlphanumeric($0) || $0 == 0x2D } }
             guard let allow = b.value("allow")?.bool else { throw .shape }
-            return .approvalAnswer(id: id, allow: allow)
+            var answers: [String]?
+            if let value = b.value("answers") {
+                guard let list = value.array, ApprovalQuestion.questionsRange.contains(list.count) else { throw .shape }
+                answers = try list.map { item throws(Refusal) -> String in
+                    guard let text = item.string, (1...ApprovalQuestion.answerLimit).contains(text.unicodeScalars.count) else { throw .shape }
+                    return text
+                }
+            }
+            return .approvalAnswer(id: id, allow: allow, answers: answers)
         case .taskStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .taskStart(TaskStart(

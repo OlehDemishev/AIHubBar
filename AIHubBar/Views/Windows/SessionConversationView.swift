@@ -110,6 +110,7 @@ struct SessionConversationView: View {
     let target: ConversationTarget
     @Environment(\.dismiss) private var dismiss
     @Environment(MobileLinks.self) private var links
+    @Environment(SessionStore.self) private var sessions
     @State private var feed = ConversationFeed()
 
     var body: some View {
@@ -126,6 +127,21 @@ struct SessionConversationView: View {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ConversationList(entries: feed.entries)
+            }
+            if let request = sessions.approvals[target.session.id], request.questions != nil {
+                // Where the agent asked it, above the field (SPEC-remote-sessions stage 2).
+                VStack(alignment: .leading, spacing: 0) {
+                    Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                    ScrollView {
+                        QuestionCard(request: request,
+                                     onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
+                                     onDecline: { sessions.decide(requestID: request.id, allow: false) })
+                            .padding(.horizontal, 20).padding(.vertical, 14)
+                    }
+                    .frame(maxHeight: 360)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .id(request.id)
             }
             ConversationComposer(target: target)
         }

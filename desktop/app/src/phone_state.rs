@@ -416,7 +416,11 @@ impl HubHandler for PhoneState {
         let from = &pairing.phone.name;
         let reply = |ok: bool, error: Option<&str>| Some((MessageType::Reply, state::reply(ok, error, None, None)));
         match command {
-            HubCommand::ApprovalAnswer { id, allow } => {
+            HubCommand::ApprovalAnswer { id, allow, answers } => {
+                // This hub asks no questions with options (no sessions of its own yet): answers fit no request here.
+                if answers.is_some() {
+                    return reply(false, Some("invalid"));
+                }
                 let open = crate::sessions::open_requests(&crate::sessions::shown());
                 let machine = if open.values().any(|r| &r.id == id) {
                     None
