@@ -24,6 +24,11 @@ extension Mobile {
         case sessionRename = "session.rename"
         case sessionEnd = "session.end"
         case sessionHide = "session.hide"
+        /// The files of a session (README «Files of a session»).
+        case sessionDiff = "session.diff"
+        case filesList = "files.list"
+        case filesRead = "files.read"
+        case filesWrite = "files.write"
         case economicsGet = "economics.get"
         case economics
         case pushPrefs = "push.prefs"
@@ -37,7 +42,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionRename, .sessionEnd, .sessionHide: true
+                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionRename, .sessionEnd, .sessionHide, .filesWrite: true
             default: false
             }
         }
@@ -165,6 +170,12 @@ extension Mobile {
         case sessionRename(session: String, title: String)
         case sessionEnd(session: String)
         case sessionHide(session: String)
+        /// The changed files (no path) or one file's diff.
+        case sessionDiff(session: String, path: String?)
+        /// A folder of the session's (`""` its own) from the entry after `after`.
+        case filesList(session: String, path: String, after: String?)
+        case filesRead(session: String, path: String, offset: Int64)
+        case filesWrite(FilesWrite)
         case economicsGet(size: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
@@ -305,6 +316,74 @@ extension Mobile {
             return .sessionEnd(session: try b.required("session", isID))
         case .sessionHide:
             return .sessionHide(session: try b.required("session", isID))
+        case .sessionDiff:
+            let session = try b.required("session", isID)
+            let path = try b.optional("path", isPath)
+            // The hub's answer: read here only to refuse a malformed one.
+            if let files = b.value("files") {
+                guard let items = files.array, items.count <= 500 else { throw .shape }
+                for item in items {
+                    let file = Body(item.object ?? [:])
+                    guard item.object != nil, let filePath = file.string("path"), isPath(filePath),
+                          let status = file.string("status"), ["added", "modified", "deleted", "renamed"].contains(status) else { throw .shape }
+                    _ = try file.optionalCount("added")
+                    _ = try file.optionalCount("removed")
+                    _ = try file.optionalBool("binary")
+                }
+            }
+            _ = try b.optional("diff") { $0.unicodeScalars.count <= Mobile.filePageText }
+            _ = try b.optionalBool("cut")
+            _ = try b.optionalBool("more")
+            return .sessionDiff(session: session, path: path)
+        case .filesList:
+            let session = try b.required("session", isID)
+            let path = try b.required("path", isPath)
+            let after = try b.optional("after") { (1...255).contains($0.unicodeScalars.count) }
+            if let entries = b.value("entries") {
+                guard let items = entries.array, items.count <= 1000 else { throw .shape }
+                for item in items {
+                    let entry = Body(item.object ?? [:])
+                    guard item.object != nil, let name = entry.string("name"), (1...255).contains(name.unicodeScalars.count),
+                          let kind = entry.string("kind"), ["file", "dir", "link"].contains(kind) else { throw .shape }
+                    _ = try entry.optionalCount("size")
+                    _ = try entry.optionalCount("modified")
+                }
+            }
+            _ = try b.optionalBool("more")
+            return .filesList(session: session, path: path, after: after)
+        case .filesRead:
+            let session = try b.required("session", isID)
+            let path = try b.required("path") { !$0.isEmpty && isPath($0) }
+            let offset = try b.optionalCount("offset") ?? 0
+            _ = try b.optionalCount("size")
+            _ = try b.optional("version") { isLowerHex($0, count: 64) }
+            _ = try b.optional("text") { $0.unicodeScalars.count <= Mobile.filePageText }
+            _ = try b.optionalBool("binary")
+            _ = try b.optionalBool("more")
+            _ = try b.optionalBool("editable")
+            return .filesRead(session: session, path: path, offset: offset)
+        case .filesWrite:
+            let session = try b.required("session", isID)
+            let path = try b.required("path") { !$0.isEmpty && isPath($0) }
+            let version: String?
+            switch b.value("version") {
+            case .null?: version = nil
+            case .string(let text)? where isLowerHex(text, count: 64): version = text
+            default: throw .shape
+            }
+            var edits: [FilesWrite.Edit] = []
+            // The answer (the new version) carries no edits.
+            if let list = b.value("edits") {
+                guard let items = list.array, (1...100).contains(items.count) else { throw .shape }
+                for item in items {
+                    let edit = Body(item.object ?? [:])
+                    guard item.object != nil, let from = edit.value("from")?.safeInteger, from >= 0,
+                          let to = edit.value("to")?.safeInteger, to >= 0,
+                          let text = edit.string("text"), text.unicodeScalars.count <= Mobile.filePageText else { throw .shape }
+                    edits.append(FilesWrite.Edit(from: Int(from), to: Int(to), text: text))
+                }
+            }
+            return .filesWrite(FilesWrite(session: session, path: path, version: version, edits: edits))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
         case .pushPrefs:
@@ -331,6 +410,32 @@ extension Mobile {
         case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .push:
             return .notForHub(message.t)
         }
+    }
+
+    /// A path inside a session's folder (README «Files of a session»): relative, `/`-separated, no empty, `.` or `..`
+    /// segment, no backslash or NUL, at most 1024 code points; `""` is the folder itself.
+    static func isPath(_ text: String) -> Bool {
+        guard text.unicodeScalars.count <= 1024 else { return false }
+        if text.isEmpty { return true }
+        guard !text.unicodeScalars.contains(where: { $0 == "\\" || $0 == "\u{0}" }) else { return false }
+        return text.split(separator: "/", omittingEmptySubsequences: false).allSatisfy { !$0.isEmpty && $0 != "." && $0 != ".." }
+    }
+
+    /// The most text in one page of a file or a diff (README «Files of a session»).
+    static let filePageText = 48000
+
+    /// `files.write`: byte-range edits against the version they were made from (`nil`: a new file).
+    struct FilesWrite: Sendable, Equatable {
+        struct Edit: Sendable, Equatable {
+            let from: Int
+            let to: Int
+            let text: String
+        }
+
+        let session: String
+        let path: String
+        let version: String?
+        let edits: [Edit]
     }
 
     /// `^[A-Za-z0-9._:|-]{1,128}$`
