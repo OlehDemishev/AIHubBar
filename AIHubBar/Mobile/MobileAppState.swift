@@ -72,7 +72,7 @@ extension Mobile {
 
     // MARK: Items
 
-    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil) -> JSONOut {
+    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -92,9 +92,9 @@ extension Mobile {
             ("context_percent", item.context.map { .number(($0 * 1000).rounded() / 10) } ?? .null),
             ("started_at", session.startedAt.map(seconds) ?? .null), ("updated_at", seconds(session.updatedAt)),
         ]
-        // Only a conversation this Mac can read has one; no session here is `writable` yet (stage 2 of
-        // SPEC-remote-sessions), so that field is left out.
+        // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
+        if writable { fields.append(("writable", .bool(true))) }
         return .object(fields)
     }
 
@@ -316,6 +316,7 @@ final class MobileAppState: Mobile.HubHandler {
     private let services: AIServiceStore
     private let remote: RemoteMachines
     private let prices: ModelPriceStore
+    private let hosted: HostedSessions
     /// This computer's id and name, known once the hub's identity is read.
     var computer = (id: "", name: "Mac")
     /// Where a phone's actions are written: «Журнал» (`AppLog`); tests read them here.
@@ -329,7 +330,7 @@ final class MobileAppState: Mobile.HubHandler {
 
     init(settings: AppSettings, sessions: SessionStore, runs: RunStore, usage: UsageStore, limits: HubLimitsStore,
          projects: ProjectStore, launcher: LaunchController, services: AIServiceStore, remote: RemoteMachines,
-         prices: ModelPriceStore) {
+         prices: ModelPriceStore, hosted: HostedSessions) {
         self.settings = settings
         self.sessions = sessions
         self.runs = runs
@@ -340,6 +341,7 @@ final class MobileAppState: Mobile.HubHandler {
         self.services = services
         self.remote = remote
         self.prices = prices
+        self.hosted = hosted
     }
 
     /// The other computers the phone sees: those switched on in Settings.
@@ -429,7 +431,8 @@ final class MobileAppState: Mobile.HubHandler {
             "computers": computers,
             "sessions": items.map {
                 ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
-                                       logRev: SessionTranscript.logRev(of: $0.session)))
+                                       logRev: SessionTranscript.logRev(of: $0.session),
+                                       writable: $0.session.machine == nil && hosted.isHosted($0.id)))
             },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
@@ -587,13 +590,12 @@ final class MobileAppState: Mobile.HubHandler {
             return (.runLog, Mobile.runLog(id: id, entries: entries, after: Int(after ?? 0)))
         case let .sessionLog(id, before, after):
             return await sessionLog(id, before: before, after: after)
-        case .sessionSend(let id, _), .sessionInterrupt(let id):
-            // No session here is one the hub runs itself yet (stage 2): a terminal session goes on through
-            // `session.continue`.
-            guard sessions.items.contains(where: { $0.id == id }) else { return (.reply, Mobile.reply(ok: false, error: "not_found")) }
-            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
-        case .sessionStart:
-            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        case let .sessionSend(id, text):
+            return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
+        case let .sessionInterrupt(id):
+            return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
+        case let .sessionStart(request):
+            return (.reply, startSession(request, from: from))
         case let .runFetchBranch(id):
             // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
             if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
@@ -607,6 +609,46 @@ final class MobileAppState: Mobile.HubHandler {
                 now: .now))
         case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
+        }
+    }
+
+    /// `session.send` / `session.interrupt`: only into a session the hub runs itself; a terminal session goes on through
+    /// `session.continue` (`not_allowed`). «Журнал» says who and which session, never the text.
+    private func intoSession(_ id: String, from: String, interrupt: Bool = false, _ act: () -> Bool) -> Mobile.JSONOut {
+        guard hosted.isHosted(id) else {
+            // Its row can lag behind a session just started; a terminal session (or another computer's) is not typed into.
+            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+        }
+        let project = hosted.sessions[id]?.project ?? "?"
+        guard act() else { return Mobile.reply(ok: false, error: "failed") }
+        journal(Mobile.Journal.intoSession(id, project: project, interrupt: interrupt, from: from))
+        return Mobile.reply(ok: true)
+    }
+
+    /// `session.start`: a session the hub runs itself, in one of this Mac's projects, with its first message. Claude Code
+    /// only for now (Codex's `app-server` comes later); the limit question is `task.start`'s.
+    private func startSession(_ request: Mobile.SessionStart, from: String) -> Mobile.JSONOut {
+        guard Mobile.sameComputer(request.computer, computer.id) else {
+            // Another computer's session is started there (Mac ↔ Mac comes next).
+            return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        guard let project = projects.projects.first(where: { Mobile.projectKey($0.path) == request.project }) else {
+            return Mobile.reply(ok: false, error: "not_found")
+        }
+        guard request.agent == .claude else { return Mobile.reply(ok: false, error: "not_allowed") }
+        if request.whenLimit != "force", let limit = limitHold(codex: false) {
+            journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
+            return question("limit", limit.text)
+        }
+        do {
+            let id = try ActionJournal.$origin.withValue(.phone(from)) {
+                try hosted.start(folder: project.path, project: project.name, text: request.text)
+            }
+            journal(Mobile.Journal.sessionStarted(id, project: project.name, from: from))
+            return Mobile.reply(ok: true, id: id)
+        } catch {
+            journal(Mobile.Journal.task(.failed, project: project.name, from: from))
+            return Mobile.reply(ok: false, error: "failed", text: error.localizedDescription)
         }
     }
 

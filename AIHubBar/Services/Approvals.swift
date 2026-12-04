@@ -101,6 +101,31 @@ enum ApprovalFiles {
         }
     }
 
+    // MARK: Requests a hosted session asks (`HostedSessions`): written as the hook writes its own
+
+    nonisolated static func open(_ request: ApprovalRequest, in directory: URL = directory) throws {
+        guard isValidID(request.id) else { return }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONEncoder().encode(request).write(to: directory.appending(path: "\(request.id).request.json"), options: .atomic)
+    }
+
+    /// The answer given to a request: true allow, false deny, nil none yet.
+    nonisolated static func decision(_ id: String, in directory: URL = directory) -> Bool? {
+        guard isValidID(id), let data = try? Data(contentsOf: directory.appending(path: "\(id).decision")) else { return nil }
+        switch String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) {
+        case "allow": return true
+        case "deny": return false
+        default: return nil
+        }
+    }
+
+    nonisolated static func close(_ id: String, in directory: URL = directory) {
+        guard isValidID(id) else { return }
+        for suffix in [".request.json", ".decision"] {
+            try? FileManager.default.removeItem(at: directory.appending(path: id + suffix))
+        }
+    }
+
     nonisolated static func touchAlive(in directory: URL = directory) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? Data("\(Date.now.timeIntervalSince1970)".utf8).write(to: directory.appending(path: "alive"), options: .atomic)

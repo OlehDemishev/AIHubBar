@@ -52,6 +52,8 @@ final class AppContainer {
     let widgetStatus: WidgetStatusWriter
     let hooks: HookController
     let runs: RunStore
+    /// Claude Code sessions AI Hub Bar runs itself (SPEC-remote-sessions stage 2).
+    let hosted: HostedSessions
     let commands: CommandStore
     let requests: AppRequests
     let usage: UsageStore
@@ -150,6 +152,9 @@ final class AppContainer {
         self.layoutSwitcher = layoutSwitcher
         let runs = RunStore(settings: settings)
         self.runs = runs
+        let hosted = HostedSessions()
+        hosted.claudePath = { [settings] in ClaudeLocator.resolve(configured: settings.claudePath) }
+        self.hosted = hosted
         let engine = CommandEngine(settings: settings, runs: runs)
         self.engine = engine
         let versionKeeper = VersionKeeper(settings: settings, folders: folders)
@@ -257,7 +262,11 @@ final class AppContainer {
             hooks.refresh()
             remoteMachines.sync()
         }
-        AppDelegate.willTerminate = { keepAwake.releaseOnQuit() }
+        AppDelegate.willTerminate = {
+            keepAwake.releaseOnQuit()
+            // Their conversations stay in their transcripts; «Продолжить здесь» or `claude --resume` goes on with them.
+            hosted.endAll()
+        }
         GlobalHotKey.action = { QuickSearch.show() }
         QuickSearch.open = { [requests] in requests.openWindow(.search) }
         quickPrompt.openWindow = { [requests] in requests.openWindow(.quickPrompt) }
@@ -361,7 +370,7 @@ final class AppContainer {
                 telegramBot.start()
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
-                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
                 phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
                 phones.start()
                 links.start()
@@ -539,6 +548,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.telegramBot)
             .environment(app.hooks)
             .environment(app.runs)
+            .environment(app.hosted)
             .environment(app.commands)
             .environment(app.requests)
             .environment(app.usage)

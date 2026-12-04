@@ -1,0 +1,97 @@
+import Foundation
+
+/// The stream-json side of a Claude Code session AI Hub Bar runs itself (docs/specs/SPEC-remote-sessions.md, «Two kinds
+/// of session»), the mode the Agent SDK uses. Checked live against Claude Code 2.1.330 on 2026-12-04:
+/// - a message goes in as one line `{"type":"user","message":{"role":"user","content":…}}`; messages sent while it
+///   answers wait in Claude's own queue; the turn ends with a `result` line;
+/// - with `--permission-prompt-tool stdio` a permission is asked as `control_request` `can_use_tool` (with its
+///   `request_id`, `tool_name`, `input`) and answered by `control_response` `{behavior: allow, updatedInput}` or
+///   `{behavior: deny, message}`; `AskUserQuestion` is asked the same way, its choice going back in `updatedInput.answers`;
+/// - the PermissionRequest hook runs at the same time: when it answers first, Claude withdraws the request with
+///   `control_cancel_request` — so the hook leaves a hosted session's permissions to the host (`environmentKey`);
+/// - `control_request` `interrupt` stops the answer in progress; the process stays and takes the next message.
+enum HostedStream {
+    /// Set in a hosted session's environment: the hook opens no permission request of its own there.
+    static let environmentKey = "AIHUBBAR_HOSTED"
+
+    /// The command line: a new session gets its id from us, an existing one is resumed in place under its own.
+    static func arguments(session: String, resume: Bool) -> [String] {
+        ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+         "--replay-user-messages", "--permission-prompt-tool", "stdio"]
+            + (resume ? ["--resume", session] : ["--session-id", session])
+    }
+
+    // MARK: Lines in
+
+    static func userMessage(_ text: String) -> Data {
+        line(["type": "user", "message": ["role": "user", "content": text]])
+    }
+
+    static func interrupt(requestID: String) -> Data {
+        line(["type": "control_request", "request_id": requestID, "request": ["subtype": "interrupt"]])
+    }
+
+    /// The answer to `can_use_tool`. Allowing gives the tool its input back unchanged.
+    static func permission(_ requestID: String, allow: Bool, input: Data, message: String? = nil) -> Data {
+        let response: [String: Any] = allow
+            ? ["behavior": "allow", "updatedInput": (try? JSONSerialization.jsonObject(with: input)) ?? [String: Any]()]
+            : ["behavior": "deny", "message": message ?? "Denied in AI Hub Bar"]
+        return line(["type": "control_response",
+                     "response": ["subtype": "success", "request_id": requestID, "response": response]])
+    }
+
+    /// Why a question with options is turned down for now: the agent asks it in its text, the person answers by typing.
+    static let questionRefusal = "AI Hub Bar can't show a question with options yet. Ask it in plain text and wait for the person's reply."
+
+    private static func line(_ object: [String: Any]) -> Data {
+        var data = (try? JSONSerialization.data(withJSONObject: object, options: [.withoutEscapingSlashes])) ?? Data()
+        data.append(0x0A)
+        return data
+    }
+
+    // MARK: Lines out
+
+    struct Permission: Equatable, Sendable {
+        let requestID: String
+        let tool: String
+        /// What the approval card shows: the command, file or address, as the hook writes it.
+        let summary: String
+        /// The tool's input as Claude sent it, given back when allowed.
+        let input: Data
+    }
+
+    enum Event: Equatable, Sendable {
+        case permission(Permission)
+        /// Answered elsewhere (the hook) or no longer needed.
+        case cancelled(requestID: String)
+        /// An answer ended (or was stopped): the session waits for the next message.
+        case turnEnded
+        case other
+    }
+
+    static func event(_ line: Substring) -> Event {
+        guard let object = StreamJSON.object(line) else { return .other }
+        switch object["type"] as? String {
+        case "control_request":
+            guard let id = object["request_id"] as? String, let request = object["request"] as? [String: Any],
+                  request["subtype"] as? String == "can_use_tool", let tool = request["tool_name"] as? String else { return .other }
+            let input = request["input"] as? [String: Any] ?? [:]
+            let data = (try? JSONSerialization.data(withJSONObject: input)) ?? Data("{}".utf8)
+            return .permission(Permission(requestID: id, tool: tool, summary: summary(input), input: data))
+        case "control_cancel_request":
+            return (object["request_id"] as? String).map { .cancelled(requestID: $0) } ?? .other
+        case "result":
+            return .turnEnded
+        default:
+            return .other
+        }
+    }
+
+    /// The hook's summary of a request (`open_request`): the first of these keys that is set, cut to the card's limit.
+    static func summary(_ input: [String: Any]) -> String {
+        for key in ["command", "file_path", "url", "pattern", "description", "prompt"] {
+            if let text = input[key] as? String, !text.isEmpty { return String(text.prefix(ApprovalRequest.summaryLimit)) }
+        }
+        return ""
+    }
+}

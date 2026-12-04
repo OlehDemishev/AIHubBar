@@ -1,0 +1,170 @@
+import Foundation
+import Testing
+@testable import AIHubBar
+
+/// Sessions AI Hub Bar runs itself (SPEC-remote-sessions stage 2): the stream-json lines, the permission cards, and the
+/// hub's `session.send` / `session.interrupt` / `session.start`.
+@MainActor
+struct HostedSessionsTests {
+    @Test func theCommandLineKeepsClaudeAndAsksTheHost() {
+        let new = HostedStream.arguments(session: "s-1", resume: false)
+        #expect(new.starts(with: ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]))
+        #expect(new.contains("--replay-user-messages"))
+        #expect(new.suffix(4) == ["--permission-prompt-tool", "stdio", "--session-id", "s-1"])
+        #expect(HostedStream.arguments(session: "s-1", resume: true).suffix(2) == ["--resume", "s-1"])
+    }
+
+    private func object(_ data: Data) throws -> [String: Any] {
+        #expect(data.last == 0x0A)
+        return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    @Test func linesInAreTheOnesClaudeReads() throws {
+        let user = try object(HostedStream.userMessage("теперь добавь тесты"))
+        #expect(user["type"] as? String == "user")
+        #expect((user["message"] as? [String: Any])?["content"] as? String == "теперь добавь тесты")
+
+        let stop = try object(HostedStream.interrupt(requestID: "i1"))
+        #expect(stop["type"] as? String == "control_request" && (stop["request"] as? [String: Any])?["subtype"] as? String == "interrupt")
+
+        let input = Data(#"{"command":"npm test"}"#.utf8)
+        let allow = try object(HostedStream.permission("r1", allow: true, input: input))
+        let response = try #require(allow["response"] as? [String: Any])
+        #expect(response["request_id"] as? String == "r1" && response["subtype"] as? String == "success")
+        let decision = try #require(response["response"] as? [String: Any])
+        #expect(decision["behavior"] as? String == "allow")
+        #expect((decision["updatedInput"] as? [String: Any])?["command"] as? String == "npm test")
+
+        let deny = try object(HostedStream.permission("r2", allow: false, input: input, message: "no"))
+        let denied = try #require((deny["response"] as? [String: Any])?["response"] as? [String: Any])
+        #expect(denied["behavior"] as? String == "deny" && denied["message"] as? String == "no")
+    }
+
+    /// Lines as Claude Code 2.1.330 wrote them (2026-12-04), shortened.
+    @Test func linesOutAreRead() {
+        let asked = HostedStream.event(#"{"type":"control_request","request_id":"9183","request":{"subtype":"can_use_tool","tool_name":"Bash","display_name":"Bash","input":{"command":"touch made.txt","description":"Create made.txt"}}}"#)
+        guard case .permission(let permission) = asked else {
+            Issue.record("not a permission: \(asked)")
+            return
+        }
+        #expect(permission.requestID == "9183" && permission.tool == "Bash" && permission.summary == "touch made.txt")
+        #expect(HostedStream.event(#"{"type":"control_cancel_request","request_id":"9183"}"#) == .cancelled(requestID: "9183"))
+        #expect(HostedStream.event(#"{"type":"result","subtype":"success","stop_reason":"end_turn"}"#) == .turnEnded)
+        #expect(HostedStream.event(#"{"type":"control_response","response":{"subtype":"success","request_id":"int-1"}}"#) == .other)
+        #expect(HostedStream.event("not json") == .other)
+        let long = String(repeating: "x", count: 500)
+        #expect(HostedStream.summary(["command": long]).count == ApprovalRequest.summaryLimit)
+        #expect(HostedStream.summary(["file_path": "/a/b.swift", "description": "d"]) == "/a/b.swift")
+    }
+
+    @Test func approvalFilesOpenDecideAndClose() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "hosted-approvals-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let request = ApprovalRequest(id: "a1b2", sessionID: "s1", project: "Ambo", tool: "Bash", summary: "npm test",
+                                      created: Date.now.timeIntervalSince1970, pid: getpid(), agent: "claude")
+        try ApprovalFiles.open(request, in: directory)
+        #expect(ApprovalFiles.requests(in: directory) == [request])
+        #expect(ApprovalFiles.decision("a1b2", in: directory) == nil)
+        ApprovalFiles.decide("a1b2", allow: false, in: directory)
+        #expect(ApprovalFiles.decision("a1b2", in: directory) == false)
+        ApprovalFiles.close("a1b2", in: directory)
+        #expect(ApprovalFiles.requests(in: directory).isEmpty && ApprovalFiles.decision("a1b2", in: directory) == nil)
+    }
+
+    /// A stand-in for `claude`: on a message it asks for Bash, writes down the answer it got, and ends the turn.
+    private func fakeClaude(in folder: URL) throws -> URL {
+        let script = folder.appending(path: "claude")
+        try """
+        #!/usr/bin/python3 -I
+        import json, os, sys
+        out = open(os.path.join(os.path.dirname(sys.argv[0]), "got.jsonl"), "a")
+        out.write(json.dumps({"argv": sys.argv[1:], "hosted": os.environ.get("AIHUBBAR_HOSTED")}) + "\\n"); out.flush()
+        for line in sys.stdin:
+            message = json.loads(line)
+            out.write(line); out.flush()
+            if message.get("type") == "user":
+                print(json.dumps({"type": "control_request", "request_id": "r1", "request": {"subtype": "can_use_tool",
+                      "tool_name": "Bash", "input": {"command": "npm test"}}}), flush=True)
+            elif message.get("type") == "control_response":
+                print(json.dumps({"type": "result", "subtype": "success"}), flush=True)
+        """.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        return script
+    }
+
+    private func wait(_ condition: () -> Bool) async {
+        for _ in 0..<100 where !condition() { try? await Task.sleep(for: .milliseconds(50)) }
+    }
+
+    @Test func aMessageGoesInAndAPermissionComesAsACard() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "hosted-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let claude = try fakeClaude(in: folder)
+        let approvals = folder.appending(path: "approvals")
+        let hosted = HostedSessions()
+        hosted.claudePath = { claude.path }
+        hosted.approvalsDirectory = approvals
+
+        let id = try hosted.start(folder: folder.path, project: "Ambo", text: "почини тест")
+        #expect(hosted.isHosted(id) && hosted.sessions[id]?.answering == true)
+        await wait { !ApprovalFiles.requests(in: approvals).isEmpty }
+        let card = try #require(ApprovalFiles.requests(in: approvals).first)
+        #expect(card.sessionID == id && card.tool == "Bash" && card.summary == "npm test" && card.project == "Ambo")
+
+        ApprovalFiles.decide(card.id, allow: true, in: approvals)
+        await wait { hosted.sessions[id]?.answering == false }
+        #expect(hosted.sessions[id]?.answering == false)
+        #expect(ApprovalFiles.requests(in: approvals).isEmpty)
+
+        let got = try String(contentsOf: folder.appending(path: "got.jsonl"), encoding: .utf8)
+            .split(separator: "\n").compactMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
+        #expect(got.first?["hosted"] as? String == "1")
+        #expect((got.first?["argv"] as? [String])?.suffix(2) == ["--session-id", id])
+        let answer = try #require(got.last { $0["type"] as? String == "control_response" })
+        #expect(((answer["response"] as? [String: Any])?["response"] as? [String: Any])?["behavior"] as? String == "allow")
+
+        hosted.end(id)
+        await wait { !hosted.isHosted(id) }
+        #expect(!hosted.isHosted(id))
+        #expect(!hosted.send(id, "ещё"))
+    }
+
+    // MARK: The hub's commands
+
+    @Test func onlyAHostedSessionIsTypedInto() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        #expect(await mac.send(.sessionSend(session: "nobody", text: "привет")) == false)
+        #expect(await mac.send(.sessionInterrupt(session: "nobody")) == false)
+        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "elsewhere", project: "p", agent: .claude, text: "x",
+                                                                   whenLimit: nil, worktree: nil))) == false)
+        #expect(mac.lines.isEmpty)
+    }
+
+    @Test func aHostedSessionTakesMessagesFromThePhone() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        let claude = try fakeClaude(in: mac.folder)
+        mac.hosted.claudePath = { claude.path }
+        let id = try mac.hosted.start(folder: mac.folder.path, project: "Ambo", text: nil)
+        defer { mac.hosted.end(id) }
+        #expect(await mac.send(.sessionSend(session: id, text: "секретный текст")) == true)
+        #expect(await mac.send(.sessionInterrupt(session: id)) == true)
+        #expect(mac.lines == [
+            "Mobile: message sent into session \(id) (Ambo) from «iPhone Олега»",
+            "Mobile: answer stopped in session \(id) (Ambo) from «iPhone Олега»",
+        ])
+        #expect(!mac.lines.joined().contains("секретный"))
+    }
+
+    @Test func aHostedSessionRowIsWritable() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/repo", "state": "running", "updated_at": Date().ISO8601Format()]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let item = SessionStore.Item(session: session, state: .running)
+        let row = try #require(try Mobile.parseJSON(Mobile.session(item, computer: "C", writable: true).bytes).object)
+        #expect(row["writable"] == .bool(true))
+        let plain = try #require(try Mobile.parseJSON(Mobile.session(item, computer: "C").bytes).object)
+        #expect(plain["writable"] == nil)
+    }
+}

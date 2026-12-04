@@ -279,7 +279,9 @@ def main():
     # The request goes first, so AI Hub Bar sees it together with the «waiting» state.
     request_id = None
     approvals = os.path.join(os.path.dirname(directory), "approvals")
-    if data.get("hook_event_name") == "PermissionRequest" and agent() in ("claude", "codex"):
+    # A session AI Hub Bar runs itself asks AI Hub Bar directly (`HostedSessions`): a request here would be a second card.
+    if (data.get("hook_event_name") == "PermissionRequest" and agent() in ("claude", "codex")
+            and not os.environ.get("AIHUBBAR_HOSTED")):
         try:
             request_id = open_request(data, approvals, session_id)
         except Exception:
