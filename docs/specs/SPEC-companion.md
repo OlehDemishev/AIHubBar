@@ -3,7 +3,7 @@
 Asked by Oleh on 2026-12-04: «Мы можем сделать "джарвиса" на экране мака как тамагочи? От нашей программы?», then
 «Сначала спека». **Answered the same day** (§11): all three characters to a mock-up; voice — yes, and more: it answers
 to its name and to any question, about the work or not; **before 1.0**; island or companion or both — the person
-chooses; other computers — yes. Open: the name (options in §11). Points still marked **(proposed)** are details Oleh
+chooses; other computers — yes. The same day, from the mock-up: the character is **«Глиф»**, its name **«Люмен»**. Points still marked **(proposed)** are details Oleh
 has not looked at; the character's look is chosen from the mock-up (§10, stage 0).
 
 «Джарвис» is the working nickname in conversation only. JARVIS is Marvel's character, so the product gets its own name
@@ -115,7 +115,7 @@ microphone and speech recognition permissions, and nothing listens before that.
 
 ### 5.1 Calling it
 
-- **By name.** The character has a name (default from §11, question 1; the person can rename it). With «Откликаться на
+- **By name.** The character's name is **«Люмен»** by default (Oleh, 2026-12-04); the person can rename it. With «Откликаться на
   имя» on, the Mac listens for the name **on the device**: `SpeechAnalyzer` / `SpeechTranscriber` on macOS 26 and later,
   `SFSpeechRecognizer` with `requiresOnDeviceRecognition` on macOS 14–15 (proposed; a dedicated keyword spotter only if
   this costs too much energy, §7). Nothing heard before the name leaves the Mac or is kept.
@@ -171,14 +171,14 @@ microphone and speech recognition permissions, and nothing listens before that.
   creatures, Claude's or other companies' mascots).
 - **The look follows design D** (SPEC-1.0, the graphite and glass of the main window): a small object made of the same
   materials, a soft glow for live state in the app's state colours (blue working, orange waiting, green done), so it
-  sits well next to the panel and the island. Three directions, all three to the mock-up (Oleh, 2026-12-04):
+  sits well next to the panel and the island. Three directions went to the mock-up; **Oleh chose «Глиф»** (2026-12-04):
   1. **Глиф** — the ✦ of the menu bar grown into a small creature: a glass star with eyes; the most «ours».
   2. **Робот** — a small graphite robot with a screen for a face; the face shows the mood; closest to «Джарвис».
   3. **Капля** — a soft glass blob that changes shape; the least literal, the calmest.
 - **How it is drawn.** Vector, in SwiftUI (`Canvas` and shapes), with springs for movement — no video, no sprite
   sheets, no third-party animation runtime (proposed; Rive or Lottie only if the mock-up proves SwiftUI cannot do it).
   Sharp at every size and «Масштаб интерфейса».
-- **Later** (proposed): the character's colour follows the profile's colour; the other two characters as a choice.
+- **Later** (proposed): the character's colour follows the profile's colour; «Робот» and «Капля» as a choice.
 
 ## 7. Energy
 
@@ -260,7 +260,9 @@ Answered 2026-12-04:
 - island and companion — the person chooses per event, both is allowed (§3.1);
 - other computers — yes (§3).
 
-Open:
+- the character — **«Глиф»**, the name — **«Люмен»** (from the mock-up and the list below).
+
+The names that were proposed:
 1. **The name** — Oleh: «Предложи варианты». The default name of the character (the person can rename it, §5.1); the
    module stays «Компаньон». Two or three syllables, not a common word in Russian or English, easy for the recogniser,
    ours (not a known product or character). Proposed:
