@@ -622,6 +622,33 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, manage(id, "ended", from: from) { hosted.end(id); return true })
         case let .sessionStart(request):
             return (.reply, await startSession(request, from: from))
+        case let .sessionDiff(id, path):
+            return await files(id, answer: .sessionDiff) { folder, session in
+                if let path {
+                    let diff = try await SessionFolderFiles.diff(path, in: folder, since: session.startedAt)
+                    return Mobile.sessionDiff(session: id, path: path, diff: diff.text, cut: diff.cut)
+                }
+                let changes = await SessionFolderFiles.changes(in: folder, since: session.startedAt) ?? []
+                return Mobile.sessionDiff(session: id, changes: changes)
+            }
+        case let .filesList(id, path, after):
+            return await files(id, answer: .filesList) { folder, _ in
+                let list = try SessionFolderFiles.list(path, in: folder, after: after)
+                return Mobile.filesList(session: id, path: path, entries: list.entries, more: list.more)
+            }
+        case let .filesRead(id, path, offset):
+            return await files(id, answer: .filesRead) { folder, _ in
+                let page = try await Task.detached(priority: .userInitiated) {
+                    try SessionFolderFiles.read(path, in: folder, offset: Int(clamping: offset))
+                }.value
+                return Mobile.filesRead(session: id, path: path, page: page)
+            }
+        case let .filesWrite(request):
+            return await files(request.session, answer: .filesWrite, writing: true) { folder, session in
+                let version = try SessionFolderFiles.write(request, in: folder)
+                journal(Mobile.Journal.fileWritten(request.path, session: request.session, project: session.displayProject, from: from))
+                return Mobile.filesWritten(session: request.session, path: request.path, version: version)
+            }
         case let .runFetchBranch(id):
             // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
             if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
@@ -661,6 +688,24 @@ final class MobileAppState: Mobile.HubHandler {
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
         journal(Mobile.Journal.managed(what, id, project: project, from: from))
         return Mobile.reply(ok: true)
+    }
+
+    /// The files of one of this Mac's sessions (stage 4): its own folder, never another computer's session's
+    /// (`not_allowed`); a write never while its agent answers (`busy`). A refusal is a `reply` with its code.
+    private func files(_ id: String, answer: Mobile.MessageType, writing: Bool = false,
+                       _ act: (String, Session) async throws -> Mobile.JSONOut) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        guard let item = (sessions.items + sessions.hiddenItems).first(where: { $0.id == id }) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_found"))
+        }
+        guard item.session.machine == nil, !item.session.cwd.isEmpty else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        if writing, item.state == .running {
+            return (.reply, Mobile.reply(ok: false, error: "busy", text: String(localized: "Агент сейчас отвечает: файл можно изменить, когда он закончит.")))
+        }
+        do {
+            return (answer, try await act(item.session.cwd, item.session))
+        } catch {
+            return (.reply, Mobile.reply(ok: false, error: (error as? SessionFolderFiles.Refusal)?.rawValue ?? "failed"))
+        }
     }
 
     /// `session.start`: a session the hub runs itself, in one of this Mac's projects, with its first message — Claude Code

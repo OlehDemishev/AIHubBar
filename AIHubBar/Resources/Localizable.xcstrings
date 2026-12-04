@@ -261648,6 +261648,82 @@
           }
         }
       }
+    },
+    "Агент сейчас отвечает: файл можно изменить, когда он закончит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent is answering now: the file can be changed once it finishes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент зараз відповідає: файл можна змінити, коли він закінчить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Agent antwortet gerade: Die Datei lässt sich ändern, sobald er fertig ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent répond en ce moment : le fichier pourra être modifié quand il aura fini."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente está respondiendo: el archivo se podrá cambiar cuando termine."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agente sta rispondendo: il file si potrà modificare quando avrà finito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O agente está respondendo agora: o arquivo pode ser alterado quando ele terminar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent właśnie odpowiada: plik można zmienić, gdy skończy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが応答中です。終わったらファイルを変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 지금 답하는 중입니다. 끝나면 파일을 바꿀 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوكيل يجيب الآن: يمكن تغيير الملف عندما ينتهي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen sedang menjawab: berkas bisa diubah setelah selesai."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
