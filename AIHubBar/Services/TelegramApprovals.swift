@@ -9,12 +9,38 @@ enum TelegramApprovalText {
 
     static func html(_ request: ApprovalRequest) -> String {
         let project = RunMessage.escape(request.project ?? "Claude")
+        if let questions = request.questions {
+            // A question with options (`AskUserQuestion`, Codex's `requestUserInput`): the question and its options.
+            var lines = ["❓ <b>\(project)</b>: " + RunMessage.escape(request.asksQuestionTitle)]
+            for question in questions {
+                lines.append("<b>" + RunMessage.escape(question.question) + "</b>")
+                for (index, option) in question.options.enumerated() {
+                    let about = option.description.map { " — " + RunMessage.escape($0) } ?? ""
+                    lines.append("\(index + 1). " + RunMessage.escape(option.label) + about)
+                }
+            }
+            return lines.joined(separator: "\n")
+        }
         let summary = request.summary.isEmpty ? "" : "\n<code>\(RunMessage.escape(request.summary))</code>"
         return "✋ <b>\(project)</b>: " + RunMessage.escape(request.asksTitle) + " — \(RunMessage.escape(request.tool))" + summary
     }
 
+    /// The one choice Telegram can answer by a button: a single question with a single answer. Several questions or
+    /// several answers are answered in AI Hub Bar or on the phone.
+    static func choices(_ request: ApprovalRequest) -> [String]? {
+        guard let questions = request.questions, questions.count == 1, let question = questions.first, !question.multi else { return nil }
+        return question.options.map(\.label)
+    }
+
+    /// Under a question the buttons can't answer.
+    static var answerElsewhere: String { String(localized: "Ответить можно в AI Hub Bar или на телефоне.") }
+
     static func keyboard(_ request: ApprovalRequest) -> [String: Any] {
-        ["inline_keyboard": [[
+        // «Разрешить» on a question would only make the agent ask it again in text.
+        if request.questions != nil {
+            return ["inline_keyboard": [[["text": "❌ " + String(localized: "Отклонить"), "callback_data": "deny:\(request.id)"]]]]
+        }
+        return ["inline_keyboard": [[
             ["text": "✅ " + String(localized: "Разрешить"), "callback_data": "allow:\(request.id)"],
             ["text": "❌ " + String(localized: "Отклонить"), "callback_data": "deny:\(request.id)"],
         ]]]

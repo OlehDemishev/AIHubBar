@@ -57,6 +57,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — Telegram shows the agent's questions with their options (branch `fix/telegram-questions`)
+
+Done: a question with options (Claude's `AskUserQuestion`, Codex's `requestUserInput`) came to Telegram as a permission request with «Разрешить», which only made the agent ask again in text. Now the bot's message shows the question and its numbered options; one question with one answer gets a button per option (`opt:<n>:<id>`, the option's text goes back as the answer) and «Отклонить»; several questions or several answers get «Отклонить» and «Ответить можно в AI Hub Bar или на телефоне.». The 🤖 list offers ❌ and ℹ️ on a question, «Подробнее» shows its options, the closed message says «Ответ на вопрос»; the separate approvals bot offers only «Отклонить» on a question; the Mini App leaves questions out (answered in the chat).
+Checked: `TelegramBotTests` (a new one: options, several answers, the list, the approvals bot, bad button data), `TelegramApprovalTests`, `TelegramBotControllerTests`, `TelegramMiniAppTests`; `scripts/check.sh`.
+Left: not tried with the real bot; the Mini App shows no questions.
+
 ## 2026-12-04 — Live check of today's merges (no branch of code)
 
 Done: on Oleh's «Проверь ты». Telegram on the Mac mini: the 401s in the log are from 2026-12-03 23:00 to 2026-12-04 00:51 only, every message since 00:54 went out — the token is fine. main (d7b1bc20) built as Debug here and run on the Air in place of the installed app for a few minutes: «Журнал» got «"Не спать" включено» from it (#936's words live; the installed beta.9 still writes English). «Экономика» in the main window opened (snapshots), but the linked computers' block (#938) did not show: a Debug build keeps its links apart (`Mobile-debug`), and a renamed copy that read the Air's real link never got on line in 2½ minutes (a new bundle id; its Local Network permission is a guess, not checked) — the installed app sees the Mac mini on line, so the block waits for a real build.
