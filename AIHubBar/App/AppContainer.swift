@@ -293,21 +293,57 @@ final class AppContainer {
             work.limits = companion.summary()
             return work
         }
-        companion.askModel = { [engine] prompt in
-            guard let who = await SkillReviewer.who() else { return .failure(CompanionTalk.Refusal(code: "nobody")) }
-            let scratch = FileManager.default.temporaryDirectory.appending(path: "aihubbar-companion-\(UUID().uuidString)")
-            switch await SkillReviewer.ask(prompt, who: who, model: CompanionTalk.model, scratch: scratch) {
-            case .success(let answer):
-                // The API's tokens count in «Экономика AI» like the app's other model calls (§5.3).
-                if case .api = who {
-                    engine.record(SpendRecord(date: .now, provider: .anthropic, model: answer.model,
-                                              inputTokens: answer.inputTokens, outputTokens: answer.outputTokens))
+        companion.askModel = { [engine, services, settings] request in
+            let claude = AgentLocator.detect("claude")
+            guard let route = CompanionTalk.route(request.service, claudeCode: claude != nil, keys: services.hasKey) else {
+                return .failure(CompanionTalk.Refusal(code: "nobody"))
+            }
+            let prompt = request.prompt
+            let reply: Swift.Result<(text: String, spend: SpendRecord?), CompanionTalk.Refusal>
+            switch route {
+            case .claudeCode, .anthropic:
+                let who: SkillReviewer.Who
+                if route == .claudeCode, let claude {
+                    who = .claudeCode(claude)
+                } else if let key = await APIKeyStore.read(.anthropic), !key.isEmpty {
+                    who = .api(key)
+                } else {
+                    return .failure(CompanionTalk.Refusal(code: "nobody"))
                 }
-                let service = if case .api = who { "Anthropic API" } else { "Claude Code" }
-                AppLog.action("Companion answered a question via \(who.via)", says: String(localized: "Люмен ответил на вопрос (\(service))"))
+                let scratch = FileManager.default.temporaryDirectory.appending(path: "aihubbar-companion-\(UUID().uuidString)")
+                switch await SkillReviewer.ask(prompt, who: who, model: request.model.id, scratch: scratch) {
+                case .success(let answer):
+                    // The API's tokens count in «Экономика AI» like the app's other model calls, as the companion's (§5.3).
+                    let spend = route == .anthropic ? SpendRecord(date: .now, provider: .anthropic, model: answer.model, inputTokens: answer.inputTokens,
+                                                                  outputTokens: answer.outputTokens, source: SpendRecord.companion) : nil
+                    reply = .success((answer.text, spend))
+                case .failure(let refusal):
+                    reply = .failure(CompanionTalk.Refusal(code: refusal.code))
+                }
+            case .other(let provider):
+                do {
+                    let answer = try await APIClient.complete(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
+                                                              maxTokens: prompt.maxTokens)
+                    reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
+                                                               inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
+                                                               source: SpendRecord.companion)))
+                } catch {
+                    reply = .failure(CompanionTalk.Refusal(code: error.localizedDescription))
+                }
+            }
+            switch reply {
+            case .success(let answer):
+                if let spend = answer.spend { engine.record(spend) }
+                let service = switch route {
+                case .claudeCode: "Claude Code"
+                case .anthropic: "Anthropic API"
+                case .other(let provider): provider.title
+                }
+                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))",
+                              says: String(localized: "Люмен ответил на вопрос (\(service))"))
                 return .success(CompanionTalk.Reply(text: answer.text))
             case .failure(let refusal):
-                return .failure(CompanionTalk.Refusal(code: refusal.code))
+                return .failure(refusal)
             }
         }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }

@@ -167,6 +167,14 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// «Говорить, удерживая клавишу» (§5.1): the microphone and on-device recognition while the key is held.
     var talksByKey = false
     var talkKey: CompanionTalkKey = .controlOptionSpace
+    /// Who answers (§5.2): «Автоматически» — Claude Code, else the Anthropic key.
+    var service: CompanionTalk.Service = .auto
+    /// Claude's model for Claude Code and the Anthropic API.
+    var model: CompanionTalk.Model = .quick
+    /// «Характер» (§5.2): the person's words about its manner, added to its instructions.
+    var character = ""
+    /// The voice's speed: 1 — the system's usual.
+    var voiceRate = 1.0
     /// Its name (§5.1); nil — «Люмен» in the app's language.
     var name: String?
     /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
@@ -193,6 +201,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         speaksEvents = (try? c.decodeIfPresent(Bool.self, forKey: .speaksEvents)) ?? defaults.speaksEvents
         talksByKey = (try? c.decodeIfPresent(Bool.self, forKey: .talksByKey)) ?? defaults.talksByKey
         talkKey = (try? c.decodeIfPresent(CompanionTalkKey.self, forKey: .talkKey)) ?? defaults.talkKey
+        service = (try? c.decodeIfPresent(CompanionTalk.Service.self, forKey: .service)) ?? defaults.service
+        model = (try? c.decodeIfPresent(CompanionTalk.Model.self, forKey: .model)) ?? defaults.model
+        character = (try? c.decodeIfPresent(String.self, forKey: .character)) ?? defaults.character
+        voiceRate = min(max((try? c.decodeIfPresent(Double.self, forKey: .voiceRate)) ?? defaults.voiceRate, 0.6), 1.6)
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         // Kinds from a newer version are skipped rather than dropping the whole list.

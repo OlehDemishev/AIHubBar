@@ -27,6 +27,7 @@ extension ModuleUI {
 struct CompanionSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(CompanionController.self) private var companion
+    @Environment(AIServiceStore.self) private var services
     /// The system said no to the microphone or speech recognition.
     @State private var refused = CompanionVoice.refused
 
@@ -60,8 +61,25 @@ struct CompanionSection: View {
             Footnote(text: String(localized: "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте или нехватке памяти. Без работы и без вас 10 минут — засыпает."))
         }
         Section {
+            Picker("Кто отвечает", systemImage: "sparkles", selection: $settings.companion.service) {
+                ForEach(serviceChoices, id: \.self) { Text($0.title).tag($0) }
+            }
+            .help("«Автоматически» — Claude Code по вашей подписке, а без него — Anthropic API с вашим ключом. Другие сервисы — те, чей ключ есть в «Сервисы AI»; модель у них — оттуда же.")
+            if settings.companion.service.choosesClaudeModel {
+                Picker("Модель", systemImage: "cpu", selection: $settings.companion.model) {
+                    ForEach(CompanionTalk.Model.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .help("Для голоса важнее скорость, чем глубина. «Подробнее» в пузыре спросит модель на ступень умнее.")
+            }
             Toggle("Рассказывать AI о сессиях", systemImage: "text.bubble", isOn: $settings.companion.tellsAboutWork)
                 .help("С вопросом уходит короткая сводка: проекты, состояние сессий, их задачи первой строкой, фоновые задачи и лимиты. Без файлов, переписок и ключей.")
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Характер", systemImage: "theatermasks")
+                TextField("Характер", text: $settings.companion.character, prompt: Text("Например: обращайся на «ты», шути чаще, отвечай короче"), axis: .vertical)
+                    .lineLimit(2...5)
+                    .labelsHidden()
+            }
+            .help("Как Люмену с вами разговаривать: тон, обращение, шутки. Добавляется к его инструкциям; правила (ничего не делать самому) остаются.")
         } header: {
             Text("Разговор")
         } footer: {
@@ -97,8 +115,21 @@ struct CompanionSection: View {
                 }
                 .help("Разрешите AI Hub Bar микрофон и распознавание речи, затем вернитесь сюда.")
             }
+            LabeledContent {
+                Slider(value: $settings.companion.voiceRate, in: 0.6...1.6, step: 0.1) {
+                    Text("Скорость голоса")
+                } minimumValueLabel: {
+                    Image(systemName: "tortoise")
+                } maximumValueLabel: {
+                    Image(systemName: "hare")
+                }
+                .labelsHidden()
+                .frame(maxWidth: 220)
+            } label: {
+                Label("Скорость голоса", systemImage: "gauge.with.dots.needle.50percent")
+            }
             Button("Проверить голос", systemImage: "play.circle") {
-                companion.voice.speak(String(localized: "Привет, я Люмен. Так звучит мой голос."))
+                companion.voice.speak(String(localized: "Привет, я Люмен. Так звучит мой голос."), rate: settings.companion.voiceRate)
             }
         } header: {
             Text("Голос")
@@ -125,6 +156,14 @@ struct CompanionSection: View {
         } footer: {
             Footnote(text: String(localized: "Скажите имя и сразу вопрос: «Люмен, сколько осталось лимита?» — он дослушает до паузы и ответит. «Люмен, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам."))
         }
+    }
+
+    /// «Автоматически», Claude Code, and the API services with a key; the chosen one stays listed even without its key.
+    private var serviceChoices: [CompanionTalk.Service] {
+        var choices: [CompanionTalk.Service] = [.auto, .claudeCode]
+        choices += APIProvider.allCases.filter { services.hasKey.contains($0) || $0 == .anthropic }.map(CompanionTalk.Service.api)
+        if !choices.contains(settings.companion.service) { choices.append(settings.companion.service) }
+        return choices
     }
 
     /// The first switch-on of the voice asks the system for the microphone and speech recognition.
