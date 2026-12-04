@@ -175,4 +175,39 @@ struct CompanionTests {
         #expect(!settings.companion.shows(.request, islandOn: true))
         #expect(mood { $0.requests = 1 } == .calling)
     }
+
+    // MARK: - Stage 2, part 2: a dropped file, the toggle, the assistant
+
+    @Test func aDroppedFileOpensItsCommandsUntilOneStarts() {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        let companion = CompanionController(settings: settings)
+        let file = URL(fileURLWithPath: "/tmp/notes.md")
+        #expect(!companion.drop([URL(string: "https://example.com")!]), "only files")
+        #expect(companion.drop([file]))
+        #expect(companion.dropped == file && companion.isOpen && companion.showsBubble)
+        companion.started("Перевести", file: "notes.md → notes.en.md")
+        #expect(companion.dropped == nil && !companion.isOpen)
+        #expect(companion.queue.current?.title.contains("Перевести") == true, "the bubble says it started")
+
+        settings.companion.fileDrop = false
+        #expect(!companion.drop([file]), "switched off in Settings")
+        #expect(companion.dropped == nil)
+    }
+
+    @Test func theToggleIsThereOnlyWithTheCompanion() {
+        #expect(!QuickToggle.available(installed: [.toggles]).contains(.companion))
+        #expect(QuickToggle.available(installed: [.toggles, .companion]).contains(.companion))
+    }
+
+    @Test func developersWithoutANotchGetLumen() throws {
+        var draft = AssistantDraft(firstLaunch: false, menuBar: .make(.limits), reminderHours: [24])
+        let developer = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "developer" })
+        draft.choose(developer, hasNotch: false)
+        #expect(draft.hasModule(.companion))
+        draft.choose(developer, hasNotch: true)
+        #expect(!draft.hasModule(.companion), "with a notch the island does it")
+        draft.choose(nil, hasNotch: false)
+        #expect(!draft.hasModule(.companion), "other templates leave it to the person")
+        #expect(AssistantDraft.offeredModules.contains(.companion))
+    }
 }

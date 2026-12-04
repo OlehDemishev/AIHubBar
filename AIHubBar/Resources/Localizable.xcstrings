@@ -122730,6 +122730,82 @@
         }
       }
     },
+    "Перетащите файл или папку на Люмена: команды профиля и «Своя задача» для него, результат — новым файлом рядом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a file or folder onto Lumen: the profile’s commands and “Custom task” for it, the result as a new file next to it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть файл або папку на Люмена: команди профілю й «Своє завдання» для нього, результат — новим файлом поруч."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen Sie eine Datei oder einen Ordner auf Lumen: die Befehle des Profils und „Eigene Aufgabe“ dafür, das Ergebnis als neue Datei daneben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser un fichier ou un dossier sur Lumen : les commandes du profil et « Tâche libre » pour lui, le résultat en nouveau fichier à côté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra un archivo o carpeta a Lumen: los comandos del perfil y «Tarea propia» para él; el resultado, un archivo nuevo al lado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina un file o una cartella su Lumen: i comandi del profilo e «Attività personale» per esso, il risultato come nuovo file accanto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste um arquivo ou pasta para o Lumen: os comandos do perfil e “Tarefa própria” para ele, o resultado como arquivo novo ao lado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij plik lub folder na Lumena: polecenia profilu i „Własne zadanie” dla niego, wynik jako nowy plik obok."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルやフォルダーをルーメンにドラッグ：プロファイルのコマンドと「自分のタスク」、結果は隣に新しいファイルとして。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이나 폴더를 루멘에게 끌어 놓으면 프로필 명령과 «내 작업»을 쓸 수 있고, 결과는 옆에 새 파일로 저장됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب ملفًا أو مجلدًا إلى لومن: أوامر ملف التعريف و«مهمة خاصة» له، والنتيجة ملف جديد بجانبه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret berkas atau folder ke Lumen: perintah profil dan “Tugas sendiri” untuknya, hasilnya berkas baru di sebelahnya."
+          }
+        }
+      }
+    },
     "Плагин «%@» включён": {
       "localizations": {
         "ar": {
@@ -122878,6 +122954,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Плагін «%@» вимкнено"
+          }
+        }
+      }
+    },
+    "Показать Люмена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Lumen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати Люмена"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen einblenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher Lumen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar a Lumen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra Lumen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o Lumen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż Lumena"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار لومن"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan Lumen"
           }
         }
       }
@@ -215466,6 +215618,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл журналу"
+          }
+        }
+      }
+    },
+    "Файл на Люмена — AI-команды": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File on Lumen — AI commands"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл на Люмена — AI-команди"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei auf Lumen – KI-Befehle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier sur Lumen — commandes IA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo a Lumen: comandos de IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File su Lumen: comandi IA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo no Lumen — comandos de IA"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik na Lumena — polecenia AI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンにファイル — AI コマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘에 파일 — AI 명령"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف على لومن — أوامر الذكاء الاصطناعي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas ke Lumen — perintah AI"
           }
         }
       }

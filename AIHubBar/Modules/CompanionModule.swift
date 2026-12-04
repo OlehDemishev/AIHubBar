@@ -37,6 +37,8 @@ struct CompanionSection: View {
             Button("Сбросить место", systemImage: "arrow.down.right.square") { settings.companion.place = nil }
                 .disabled(settings.companion.place == nil)
                 .help("Вернуть Люмена в правый нижний угол главного экрана.")
+            Toggle("Файл на Люмена — AI-команды", systemImage: "doc.badge.arrow.up", isOn: $settings.companion.fileDrop)
+                .help("Перетащите файл или папку на Люмена: команды профиля и «Своя задача» для него, результат — новым файлом рядом.")
         } footer: {
             Footnote(text: String(localized: "Перетащите Люмена куда удобно — он запомнит экран и угол. Клик — что случилось и кнопки, двойной клик — «Быстрый запрос», правый клик — меню. Вокруг него клики проходят насквозь."))
         }

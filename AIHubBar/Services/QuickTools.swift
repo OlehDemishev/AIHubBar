@@ -70,6 +70,8 @@ enum QuickToggle: String, Codable, CaseIterable, Sendable {
     /// Notifications to Telegram, held back until switched on again (asked by Oleh 2026-11-19: a quick way to stop
     /// them from the panel); shown only while the Telegram module is installed. Requests and the bot's replies go on.
     case telegram
+    /// «Спрятать Люмена» (SPEC-companion §8), for a screen recording or a demo; shown only while the companion is installed.
+    case companion
 
     /// Under the tile in the panel; the full title is its hover hint.
     var shortTitle: String {
@@ -82,6 +84,7 @@ enum QuickToggle: String, Codable, CaseIterable, Sendable {
         case .emptyTrash: String(localized: "Корзина")
         case .notchIsland: String(localized: "Остров")
         case .telegram: "Telegram"
+        case .companion: String(localized: "Люмен")
         }
     }
 
@@ -95,6 +98,7 @@ enum QuickToggle: String, Codable, CaseIterable, Sendable {
         case .emptyTrash: String(localized: "Очистить корзину")
         case .notchIsland: String(localized: "Остров у чёлки")
         case .telegram: String(localized: "Уведомления в Telegram")
+        case .companion: String(localized: "Люмен на рабочем столе")
         }
     }
 
@@ -108,12 +112,16 @@ enum QuickToggle: String, Codable, CaseIterable, Sendable {
         case .emptyTrash: "trash"
         case .notchIsland: "laptopcomputer"
         case .telegram: "paperplane"
+        case .companion: "sparkle"
         }
     }
 
     /// The toggles that make sense with these modules: the island's only while it is installed.
     static func available(installed: [ModuleKind]) -> [QuickToggle] {
-        allCases.filter { ($0 != .notchIsland || installed.contains(.notch)) && ($0 != .telegram || installed.contains(.telegram)) }
+        allCases.filter {
+            ($0 != .notchIsland || installed.contains(.notch)) && ($0 != .telegram || installed.contains(.telegram))
+                && ($0 != .companion || installed.contains(.companion))
+        }
     }
 
     /// What switching it off takes away, when the title doesn't say. `CreateDesktop = false` stops Finder drawing the
@@ -175,6 +183,7 @@ final class QuickToolsController {
         case .desktopIcons: desktopIconsShown
         case .notchIsland: settings.map { !$0.notch.hidden }
         case .telegram: settings.map { !$0.telegramBot.isMuted(now: .now) }
+        case .companion: settings.map { !$0.companion.hidden }
         default: nil
         }
     }
@@ -289,6 +298,10 @@ final class QuickToolsController {
             settings?.notch.hidden.toggle()
             return
         }
+        if toggle == .companion {
+            settings?.companion.hidden.toggle()
+            return
+        }
         if toggle == .telegram {
             guard let settings else { return }
             // On again also ends «Тишина на 1 ч»; off lasts until the tile (or «Снять тишину») is pressed.
@@ -323,7 +336,7 @@ final class QuickToolsController {
                 results[toggle.rawValue] = Result(text: ejected == 0 ? String(localized: "Нечего извлекать") : String(localized: "Извлечено дисков: \(ejected)"), isError: false)
             case .emptyTrash:
                 error = await Self.osascript("tell application \"Finder\" to empty trash")
-            case .notchIsland, .telegram:
+            case .notchIsland, .telegram, .companion:
                 error = nil
             }
             if let error {

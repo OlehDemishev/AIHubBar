@@ -31,7 +31,7 @@ struct QuickToolsTests {
     @Test func islandToggleOnlyWithTheIsland() {
         #expect(!QuickToggle.available(installed: [.toggles]).contains(.notchIsland))
         #expect(QuickToggle.available(installed: [.toggles, .notch]).contains(.notchIsland))
-        #expect(QuickToggle.available(installed: []).count == QuickToggle.allCases.count - 2)
+        #expect(QuickToggle.available(installed: []).count == QuickToggle.allCases.count - 3, "the island, Telegram and Lumen need their modules")
         #expect(!QuickToggle.available(installed: [.toggles]).contains(.telegram))
         #expect(QuickToggle.available(installed: [.toggles, .telegram]).contains(.telegram))
     }

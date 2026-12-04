@@ -241,8 +241,11 @@ PR. Stages 0–4 are part of 1.0.
    «Компаньон» in «Быстрые переключатели» and the panel's header, the assistant's tick. **Part 1, 2026-12-04 (branch `feat/companion-places`):** «Где
    показывать» per event — one table in both modules' settings, the companion's list `nil` until changed (its default
    follows whether the island is on); «Учитывать другие компьютеры» — sessions, requests and SSH computers' tasks, the
-   bubble's lines with the computer's name. Left for part 2: files dropped on it, «Быстрые переключатели», the panel's
-   header, the assistant's tick, «вместо уведомлений» counting the companion.
+   bubble's lines with the computer's name. **Part 2, 2026-12-04 (branch `feat/companion-more`):** a file or folder dropped
+   on Lumen — the island's card of the profile's AI commands in its bubble («Файл на Люмена — AI-команды» in its
+   settings); the tile «Люмен» in «Быстрые переключатели» and a sparkle in the panel's header, both «Спрятать Люмена»;
+   the assistant offers «Компаньон» on every Mac and the template «Разработчик с Claude» ticks it on a Mac without a
+   notch. Left: «вместо уведомлений» counting the companion.
 3. **Conversation.** The field «Спросить…», the state summary, the AI service, answers in the bubble and spoken,
    follow-ups, buttons instead of actions, spoken events, «Экономика» and «Журнал». The key to talk (⌃⌥Space).
    Tests: the summary has no file contents or keys, an action is only ever a button.
