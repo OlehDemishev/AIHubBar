@@ -32,6 +32,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- «Свечение» for Lumen (branch `feat/companion-glow`, PR open): merge on your word
 - Lumen answering to its name and choosing who answers (#975, #977, merged 2026-12-04, not in a build): after a build — «Имя» → «Откликаться на имя», allow the microphone, say «Люмен, …»; the energy check needs it on for a while (Activity Monitor → «Энергия»)
 - Lumen's voice (#973, merged 2026-12-04, not in a build): after a build — Settings → «Компаньон» → «Голос», turn on «Говорить, удерживая клавишу», allow the microphone and speech recognition, hold ⌃⌥Space and ask aloud
 - 0.17.0-beta.11 (2026-12-04), published before anyone looked at it live: update through Sparkle, then look — «Компаньон» on in «Модули» (Lumen's right-click menu, dragging it, Settings → «Компаньон»), a session's «Файлы» and «⋯» in the main window, the main window's top dragged and double-clicked, the divider between panes
@@ -62,6 +63,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+## 2026-12-04 — «Свечение» on or off for Lumen (branch `feat/companion-glow`)
+
+Done: Oleh asked for everything around the figure to be transparent. The window already is; only the halo in the mood's colour was drawn around the star. Settings → «Компаньон» and Lumen's right-click menu: «Свечение» (on by default); off — only the star, the mood shows in its colour and movement. 2 strings in 12 languages, insertions only.
+Checked: `scripts/check.sh` green (a new test: older settings keep the glow, off is kept).
+Left: not looked at live.
+
 ## 2026-12-04 — The companion's stage 3, part 3: who answers, «Подробнее», «Характер» (branch `feat/companion-character`, on top of `feat/companion-name`)
 
 Done: Settings → «Компаньон» → «Разговор»: «Кто отвечает» — «Автоматически» (Claude Code, else the Anthropic key), Claude Code, Anthropic API, or an API service with a key in «Сервисы AI» (answers with the model set there; `APIClient.request/complete` take the instructions apart — Anthropic's `system`, the others' first message — and the token cap); «Модель» for Claude: Haiku 5.5 (default), Sonnet 5.5, Opus 5.5; «Характер» — the person's words about tone, added after the rules and cut at 600 characters. «Подробнее» in the bubble asks the last question again one model up (effort medium, 8000 tokens) and replaces the short answer. «Голос» → «Скорость голоса». The companion's API tokens are marked `source: companion` and show as «Из них «Компаньон»» under «Сервисы AI» → «Расход по API»; «Журнал» names the service. 12 strings in 12 languages, insertions only.

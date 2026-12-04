@@ -101745,6 +101745,82 @@
         }
       }
     },
+    "Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только звёздочка; настроение видно по её цвету и движению.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A soft halo in the colour of Lumen's mood around it. Turn it off and only the star stays on the desktop; the mood shows in its colour and movement."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "М’який ореол кольору настрою навколо Люмена. Вимкніть — на столі лишиться тільки зірочка; настрій видно з її кольору й руху."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein weicher Schein in der Farbe von Lumens Stimmung. Schalten Sie ihn aus, bleibt nur der Stern auf dem Schreibtisch; die Stimmung zeigt sich an seiner Farbe und Bewegung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un halo doux de la couleur de l'humeur de Lumen. Désactivez-le et seule l'étoile reste sur le bureau ; l'humeur se voit à sa couleur et à ses mouvements."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un halo suave del color del ánimo de Lumen. Desactívalo y en el escritorio solo quedará la estrella; el ánimo se ve por su color y su movimiento."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un alone morbido del colore dell'umore di Lumen. Disattivalo e sulla scrivania resta solo la stella; l'umore si vede dal suo colore e dai movimenti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um halo suave na cor do humor do Lumen. Desative e só a estrela fica na mesa; o humor aparece na cor e no movimento dela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miękka poświata w kolorze nastroju Lumena. Wyłącz ją, a na biurku zostanie tylko gwiazdka; nastrój widać po jej kolorze i ruchu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーメンの周りの、気分の色をしたやわらかな光。オフにするとデスクトップには星だけが残り、気分は色と動きでわかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "루멘 주변을 기분 색으로 감싸는 부드러운 빛입니다. 끄면 데스크톱에는 별만 남고, 기분은 색과 움직임으로 보입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالة ناعمة بلون مزاج لومن حوله. أوقفها فتبقى النجمة وحدها على سطح المكتب، ويظهر المزاج من لونها وحركتها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingkaran cahaya lembut berwarna suasana hati Lumen. Matikan, maka hanya bintangnya yang tersisa di desktop; suasana hatinya terlihat dari warna dan geraknya."
+          }
+        }
+      }
+    },
     "На Linux:": {
       "localizations": {
         "ar": {
@@ -127456,6 +127532,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atur ulang posisi"
+          }
+        }
+      }
+    },
+    "Свечение": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glow"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Світіння"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leuchten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brilho"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poświata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光彩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빛"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوهّج"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cahaya"
           }
         }
       }

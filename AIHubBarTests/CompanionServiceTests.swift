@@ -64,6 +64,14 @@ struct CompanionServiceTests {
         #expect((anthropicBody["messages"] as? [[String: String]])?.count == 1)
     }
 
+    @Test func theGlowIsOnUntilSwitchedOff() throws {
+        let old = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"hidden":false}"#.utf8))
+        #expect(old.glows, "settings from before the switch keep the glow")
+        var settings = CompanionSettings()
+        settings.glows = false
+        #expect(try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings)).glows == false)
+    }
+
     @Test func theCompanionsSpendIsItsOwn() throws {
         let old = try JSONDecoder().decode(SpendRecord.self, from: Data(#"{"date":0,"provider":"anthropic","model":"m","inputTokens":1,"outputTokens":2}"#.utf8))
         #expect(old.source == nil)

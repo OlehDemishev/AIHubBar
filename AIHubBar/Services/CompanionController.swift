@@ -29,6 +29,7 @@ final class CompanionController {
     /// The bubble's size, measured by the view.
     private(set) var bubbleSize: CGSize = .zero
     var size: CompanionSize { settings.companion.size }
+    var glows: Bool { settings.companion.glows }
 
     /// The bubble on screen: the current event while it lasts, or what the click opened.
     var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
@@ -756,6 +757,10 @@ final class CompanionController {
 
     func hide() {
         settings.companion.hidden = true
+    }
+
+    func setGlows(_ on: Bool) {
+        settings.companion.glows = on
     }
 
     func setSize(_ size: CompanionSize) {
