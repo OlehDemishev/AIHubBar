@@ -28,6 +28,10 @@ pub enum MessageType {
     SessionSend,
     SessionInterrupt,
     SessionStart,
+    /// Managing a session (README «Managing a session»): the person's title, ending one the hub runs, hiding.
+    SessionRename,
+    SessionEnd,
+    SessionHide,
     EconomicsGet,
     Economics,
     PushPrefs,
@@ -39,7 +43,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 24] = [
+    pub const ALL: [MessageType; 27] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -58,6 +62,9 @@ impl MessageType {
         MessageType::SessionSend,
         MessageType::SessionInterrupt,
         MessageType::SessionStart,
+        MessageType::SessionRename,
+        MessageType::SessionEnd,
+        MessageType::SessionHide,
         MessageType::EconomicsGet,
         MessageType::Economics,
         MessageType::PushPrefs,
@@ -86,6 +93,9 @@ impl MessageType {
             MessageType::SessionSend => "session.send",
             MessageType::SessionInterrupt => "session.interrupt",
             MessageType::SessionStart => "session.start",
+            MessageType::SessionRename => "session.rename",
+            MessageType::SessionEnd => "session.end",
+            MessageType::SessionHide => "session.hide",
             MessageType::EconomicsGet => "economics.get",
             MessageType::Economics => "economics",
             MessageType::PushPrefs => "push.prefs",
@@ -115,6 +125,9 @@ impl MessageType {
                 | MessageType::SessionSend
                 | MessageType::SessionInterrupt
                 | MessageType::SessionStart
+                | MessageType::SessionRename
+                | MessageType::SessionEnd
+                | MessageType::SessionHide
         )
     }
 
@@ -274,6 +287,10 @@ pub enum HubCommand {
     SessionInterrupt { session: String },
     /// A session the hub runs itself with its first message: `task.start`'s fields, the text up to 16000.
     SessionStart(TaskStart),
+    /// The person's own title for a session, at most 120 characters; empty takes it away.
+    SessionRename { session: String, title: String },
+    SessionEnd { session: String },
+    SessionHide { session: String },
     EconomicsGet { size: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
@@ -467,6 +484,12 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
                 worktree: b.optional("worktree", |w| ["auto", "yes"].contains(&w))?,
             })
         }
+        MessageType::SessionRename => HubCommand::SessionRename {
+            session: b.required("session", is_id)?,
+            title: b.required("title", |t| chars_in(t, 0..=120))?,
+        },
+        MessageType::SessionEnd => HubCommand::SessionEnd { session: b.required("session", is_id)? },
+        MessageType::SessionHide => HubCommand::SessionHide { session: b.required("session", is_id)? },
         MessageType::EconomicsGet => HubCommand::EconomicsGet { size: b.required("size", |s| ["question", "task", "feature"].contains(&s))? },
         MessageType::PushPrefs => {
             let events = b.value("events").and_then(Value::as_object).ok_or(Refusal::Shape)?;

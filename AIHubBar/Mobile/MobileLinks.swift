@@ -51,6 +51,7 @@ extension Mobile {
         guard let data = try? JSONSerialization.data(withJSONObject: file),
               var session = try? JSONDecoder().decode(Session.self, from: data) else { return nil }
         session.machine = machine
+        if let title = item["title"]?.string.flatMap(SessionMarks.title) { session.title = title }
         // The hub already chose what to show: a session it sends is shown, an ended one by its age.
         let context: Double? = switch item["context_percent"] {
         case .number(let percent)?: min(max(percent / 100, 0), 1)
@@ -596,6 +597,46 @@ final class MobileLinks {
         let refusal = Self.intoSessionRefusal(reply)
         if refusal == nil {
             AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)", says: (text == nil ? String(localized: "Ответ в сессии на \(record.hub.name) остановлен") : String(localized: "Сообщение отправлено в сессию на \(record.hub.name)")))
+        }
+        return refusal
+    }
+
+    /// What can be done to a session of another computer from here (stage 3): rename and hide any, end only one its hub
+    /// runs itself; deleting its conversation is never sent.
+    enum Manage: Sendable, Equatable {
+        case rename(String)
+        case end
+        case hide
+    }
+
+    /// The hub's answer to `session.rename` / `end` / `hide`: nil when it took it, else why not, in words.
+    nonisolated static func manageRefusal(_ reply: Mobile.Message?) -> String? {
+        guard let reply else { return String(localized: "Тот компьютер не ответил.") }
+        if reply.b["ok"]?.bool == true { return nil }
+        return switch reply.b["error"]?.object?["code"]?.string {
+        case "not_allowed": String(localized: "Эту сессию так не изменить: её ведёт не AI Hub Bar или она на другом компьютере.")
+        case "not_found": String(localized: "Этой сессии там уже нет.")
+        case "unknown": String(localized: "На том компьютере AI Hub Bar старше: обновите его, чтобы управлять сессиями.")
+        default: String(localized: "Тот компьютер не принял команду.")
+        }
+    }
+
+    /// Renames, ends or hides a session of that computer: nil once it took it, else why not, in words.
+    func manage(_ session: String, _ action: Manage, on pairing: String) async -> String? {
+        guard let client, let record = records[pairing] else { return String(localized: "Тот компьютер не ответил.") }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session))]
+        let type: Mobile.MessageType
+        switch action {
+        case .rename(let title):
+            type = .sessionRename
+            body.append(("title", .string(SessionMarks.title(title) ?? "")))
+        case .end: type = .sessionEnd
+        case .hide: type = .sessionHide
+        }
+        let refusal = Self.manageRefusal(await client.request(type, body: .object(body), to: pairing))
+        if refusal == nil {
+            let what = switch action { case .rename: "renamed"; case .end: "ended"; case .hide: "hidden" }
+            AppLog.action("Links: session \(session) on \(record.hub.name) \(what)", says: String(localized: "Сессия на \(record.hub.name) изменена"))
         }
         return refusal
     }
