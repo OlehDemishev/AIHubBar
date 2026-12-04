@@ -324,6 +324,9 @@ final class MobileAppState: Mobile.HubHandler {
     /// Whether «Не спать» holds this Mac awake now (`hub.keep_awake`); nil — not known.
     var keepsAwake: () -> Bool? = { nil }
 
+    /// `session.continue` requests waiting for a limit's reset, kept across quits (tests point it at a temporary file).
+    var later = Mobile.LaterContinues(file: SessionFiles.supportDirectory.appending(path: "later-continues.json"))
+
     private var rev: Int64 = 0
     private var sent: [String: Mobile.Collection] = [:]
     private var pushWatch = Mobile.PushWatch()
@@ -806,13 +809,12 @@ final class MobileAppState: Mobile.HubHandler {
                 journal(Mobile.Journal.task(.asked("limit"), project: project, from: from))
                 return question("limit", limit.text)
             }
-            // After the reset: the same request again then, with the limit no longer in the way (kept while the app runs).
+            // After the reset: the same request again then, with the limit no longer in the way (kept on disk).
             let at = (limit.resetsAt ?? .now.addingTimeInterval(3600)).addingTimeInterval(120)
-            let later = Mobile.SessionContinue(session: request.session, text: request.text, whenLimit: "force", ifOpen: request.ifOpen)
-            Task { [weak self] in
-                try? await Task.sleep(for: .seconds(max(0, at.timeIntervalSinceNow)))
-                _ = await self?.continueSession(later, from: from)
-            }
+            let item = Mobile.LaterContinue(id: UUID().uuidString, at: at, session: request.session, text: request.text,
+                                            ifOpen: request.ifOpen, from: from)
+            later.add(item)
+            schedule(item)
             journal(Mobile.Journal.task(.started(run: nil), project: project, from: from))
             return Mobile.reply(ok: true, note: String(localized: "Продолжу после сброса лимита, в \(at.formatted(date: .omitted, time: .shortened))"))
         }
@@ -832,6 +834,22 @@ final class MobileAppState: Mobile.HubHandler {
         } catch {
             journal(Mobile.Journal.task(.failed, project: project, from: from))
             return Mobile.reply(ok: false, error: "failed", text: error.localizedDescription)
+        }
+    }
+
+    /// The continuations saved before a quit, each sent at its time (or a minute after the launch, once the sessions
+    /// are read, when its time has passed).
+    func resumeLaterContinues() {
+        for item in later.load() { schedule(item, settle: 60) }
+    }
+
+    private func schedule(_ item: Mobile.LaterContinue, settle: TimeInterval = 0) {
+        let wait = Mobile.LaterContinues.delay(until: item.at, settle: settle)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, self.later.take(item.id) else { return }
+            AppLog.info("Continuing session \(item.session) after the limit's reset, asked by \(item.from)")
+            _ = await self.continueSession(item.request, from: item.from)
         }
     }
 
