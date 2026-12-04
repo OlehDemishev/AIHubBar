@@ -105,7 +105,7 @@ final class ConversationFeed {
 }
 
 /// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
-/// stage 1). Writing into it is stage 2: until then the session goes on in its terminal.
+/// stage 1). Under it, for a session AI Hub Bar runs itself, the field to write into it (stage 2).
 struct SessionConversationView: View {
     let target: ConversationTarget
     @Environment(\.dismiss) private var dismiss
@@ -126,6 +126,9 @@ struct SessionConversationView: View {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ConversationList(entries: feed.entries)
+            }
+            if case .file = target.source {
+                ConversationComposer(session: target.session)
             }
         }
         .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
@@ -269,5 +272,70 @@ struct ConversationRow: View {
         .scaledFont(size: 12, design: .monospaced)
         .foregroundStyle(tint)
         .padding(.leading, 20)
+    }
+}
+
+/// The bottom of a local session's conversation: a session AI Hub Bar runs gets a field and «Стоп»; a Claude Code
+/// session no longer open anywhere can go on here («Продолжить здесь»); one open in a terminal goes on there.
+struct ConversationComposer: View {
+    let session: Session
+    @Environment(HostedSessions.self) private var hosted
+    @Environment(SessionStore.self) private var sessions
+    @State private var text = ""
+    @State private var problem: String?
+
+    private var hostedInfo: HostedSessions.Info? { hosted.sessions[session.id] }
+    private var state: Session.State? { sessions.items.first { $0.id == session.id }?.state }
+
+    var body: some View {
+        if let info = hostedInfo {
+            VStack(spacing: 0) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                HStack(alignment: .bottom, spacing: 10) {
+                    TextField("Написать в сессию", text: $text, axis: .vertical)
+                        .textFieldStyle(.plain)
+                        .scaledFont(size: 13.5)
+                        .lineLimit(1...8)
+                        .onSubmit(send)
+                    if info.answering {
+                        Button("Стоп") { hosted.interrupt(session.id) }
+                            .help("Остановить ответ; сессия останется")
+                    }
+                    Button("Отправить", action: send)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+            }
+        } else if session.machine == nil, session.agent == .claudeCode, state == .ended {
+            VStack(spacing: 0) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                HStack(spacing: 10) {
+                    Text(problem ?? String(localized: "Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства."))
+                        .scaledFont(size: 12)
+                        .foregroundStyle(problem == nil ? Design.Base.secondary.color : Color.failure)
+                    Spacer()
+                    Button("Продолжить здесь", action: resume)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+            }
+        }
+    }
+
+    private func send() {
+        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty, hosted.send(session.id, message) else { return }
+        text = ""
+    }
+
+    private func resume() {
+        do {
+            try hosted.start(folder: session.cwd, project: session.displayProject, text: nil, resume: session.id)
+            problem = nil
+        } catch {
+            problem = error.localizedDescription
+        }
     }
 }

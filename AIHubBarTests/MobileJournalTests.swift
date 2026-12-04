@@ -12,6 +12,7 @@ struct MobileJournalTests {
         let settings: AppSettings
         let sessions: SessionStore
         let runs: RunStore
+        let hosted: HostedSessions
         let state: MobileAppState
         let folder: URL
         var lines: [String] = []
@@ -23,6 +24,8 @@ struct MobileJournalTests {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             sessions = SessionStore(directory: folder.appending(path: "sessions"), approvalsDirectory: folder.appending(path: "approvals"))
             runs = RunStore(settings: settings)
+            hosted = HostedSessions()
+            hosted.approvalsDirectory = folder.appending(path: "approvals")
             let usage = UsageStore(settings: settings, sessions: sessions)
             let projects = ProjectStore(settings: settings)
             state = MobileAppState(
@@ -31,7 +34,8 @@ struct MobileJournalTests {
                 services: AIServiceStore(settings: settings), remote: RemoteMachines(settings: settings, sessions: sessions),
                 prices: ModelPriceStore(
                     fileURL: folder.appending(path: "prices.json"), fetch: { Data() },
-                    speedFileURL: folder.appending(path: "speeds.json"), speedKey: { nil }, get: { _, _ in Data() }))
+                    speedFileURL: folder.appending(path: "speeds.json"), speedKey: { nil }, get: { _, _ in Data() }),
+                hosted: hosted)
             state.journal = { [unowned self] in lines.append($0) }
         }
 

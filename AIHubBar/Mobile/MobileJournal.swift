@@ -60,6 +60,15 @@ extension Mobile {
             }
         }
 
+        /// A message typed (or «Стоп») into a session the hub runs itself: who and which session, never the text.
+        static func intoSession(_ id: String, project: String, interrupt: Bool, from name: String) -> String {
+            "Mobile: \(interrupt ? "answer stopped in" : "message sent into") session \(plain(id)) (\(plain(project))) from \(phone(name))"
+        }
+
+        static func sessionStarted(_ id: String, project: String, from name: String) -> String {
+            "Mobile: session \(plain(id)) started in \(plain(project)) from \(phone(name))"
+        }
+
         /// «Забрать ветку» from a computer that sees this one: the run's branch pushed to the project's remote for it.
         static func branchPushed(_ id: String, project: String, pushed: Bool, from name: String) -> String {
             "Mobile: branch of run \(plain(id)) in \(plain(project)) \(pushed ? "pushed" : "not pushed") for \(phone(name))"
