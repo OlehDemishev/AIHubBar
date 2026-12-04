@@ -58,6 +58,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-04 — A rule for other sessions in this project (branch `chore/rule-other-sessions`)
+
+Done: Oleh asked for a project rule: look at what the other sessions do before starting, decide briefly whether their branches clash with yours, and go on. Added CLAUDE.md at the repository root (it had none): what to look at (worktrees, open PRs, the app's sessions, the files each branch changes), how to decide in one line, STATUS and the string catalog as insert-only files with conflicts resolved by keeping both sides, `mergeable` checked before merging, never touch another session's checkout.
+Checked: text only.
+Left: —
+
 ## 2026-12-04 — «Экономика» asks linked computers again when they come on line (branch `fix/economics-linked-retry`)
 
 Done: Oleh did not see «На других компьютерах» — he looked on the Mac mini, which is not linked to the Air through the relay (the Air is linked to it; the Mini sees the Air over SSH only), so the block is empty there by design; on the Air it is under the chosen model's «Ваши 30 дней по цене API». Found on the way: the window asked the linked computers once, when the section first appeared, so a link that came up later (right after a launch) was never asked; now it asks again whenever the set of links on line changes, and the log says «Links: <name>'s month read / not read». Oleh's screenshot from the Air showed the block with «Mac mini — De…» and «цена API там не…» cut off: name and figure now go one under the other. The Mini has no Anthropic API price set (Settings → «Сервисы AI»), so no sum there.
