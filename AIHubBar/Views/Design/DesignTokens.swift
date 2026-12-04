@@ -114,6 +114,8 @@ enum Design {
     static let sidePane: CGFloat = 380
     /// How narrow the side pane gets in a narrow window before the other pane is squeezed (`sidePaneFrame`).
     static let sidePaneMin: CGFloat = 280
+    /// Where the width the side pane was dragged to is kept (`PaneDivider`); 0 or none — the design's.
+    static let sidePaneWidthKey = "sidePaneWidth"
     /// The other pane's least width, times «Масштаб интерфейса»: a session row keeps its name readable beside its
     /// figures.
     static let mainPaneMin: CGFloat = 330
