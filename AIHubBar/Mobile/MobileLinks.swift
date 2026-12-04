@@ -93,11 +93,13 @@ extension Mobile {
     }
 
     /// A linked computer's own month from its `economics`: Claude Code's tokens of the last 30 days and what they cost
-    /// at the Anthropic API price set there — no days come when none is set (`cost` nil then).
+    /// at the Anthropic API price set there — no days come when none is set (`cost` nil then). `byKind` — the same
+    /// month's tokens by kind (`month_tokens`), to price it at any model here; nil from a computer on an older version.
     struct LinkedMonth: Equatable, Sendable {
         let tokens: Int64
         let cost: Double?
         let days: Int
+        var byKind: TaskTokens? = nil
     }
 
     static func linkedMonth(_ message: Message) -> LinkedMonth? {
@@ -112,7 +114,19 @@ extension Mobile {
             cost += usd
             days += 1
         }
-        return LinkedMonth(tokens: tokens, cost: days > 0 ? cost : nil, days: days)
+        let byKind = message.b["month_tokens"]?.object.flatMap(taskTokens)
+        let total = byKind.map { Int64($0.input + $0.output + $0.cacheRead + $0.cacheWrite) }
+        return LinkedMonth(tokens: total ?? tokens, cost: days > 0 ? cost : nil, days: days, byKind: byKind)
+    }
+
+    /// `month_tokens`: all four kinds, each a whole number from 0 up, or nothing.
+    private static func taskTokens(_ object: [String: JSON]) -> TaskTokens? {
+        var value: [Int] = []
+        for key in ["input", "output", "cache_read", "cache_write"] {
+            guard let count = object[key]?.safeInteger, count >= 0 else { return nil }
+            value.append(Int(count))
+        }
+        return TaskTokens(input: value[0], cacheRead: value[2], cacheWrite: value[3], output: value[1])
     }
 }
 

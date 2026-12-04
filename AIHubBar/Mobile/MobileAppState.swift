@@ -299,9 +299,16 @@ extension Mobile {
                 ("task_seconds", row.taskSeconds.isFinite ? .number(row.taskSeconds.rounded()) : .null),
             ])
         }
+        // The month's tokens by kind: a computer that sees this one prices them at any model it has (a field the
+        // phone ignores until it needs it — unknown body fields are allowed).
+        let month = TaskTokens.of(Array(recent))
         return .object([
             ("size", .string(size)), ("days", .array(dayItems)), ("models", .array(modelItems)),
             ("read_at", readAt.map(seconds) ?? .null),
+            ("month_tokens", .object([
+                ("input", .integer(Int64(month.input))), ("output", .integer(Int64(month.output))),
+                ("cache_read", .integer(Int64(month.cacheRead))), ("cache_write", .integer(Int64(month.cacheWrite))),
+            ])),
         ])
     }
 }
