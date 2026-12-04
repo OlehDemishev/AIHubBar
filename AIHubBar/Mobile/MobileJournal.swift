@@ -76,6 +76,11 @@ extension Mobile {
             "Mobile: session \(plain(id)) (\(plain(project))) \(what) from \(phone(name))"
         }
 
+        /// `files.write`: which file of which session (never the text).
+        static func fileWritten(_ path: String, session id: String, project: String, from name: String) -> String {
+            "Mobile: file \(cut(path, 200)) written in session \(plain(id)) (\(plain(project))) from \(phone(name))"
+        }
+
         static func sessionStarted(_ id: String, project: String, from name: String) -> String {
             "Mobile: session \(plain(id)) started in \(plain(project)) from \(phone(name))"
         }
