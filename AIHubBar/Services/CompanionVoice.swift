@@ -51,13 +51,14 @@ final class CompanionVoice {
     // MARK: - Speaking (§5.2)
 
     /// Reads the text aloud: an answer cuts off whatever was being said, an event waits its turn.
-    func speak(_ text: String, interrupting: Bool = true) {
+    func speak(_ text: String, interrupting: Bool = true, rate: Double = 1) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         if interrupting, synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice()
-        utterance.prefersAssistiveTechnologySettings = true
+        // The person's speed around the system's usual one.
+        utterance.rate = min(max(AVSpeechUtteranceDefaultSpeechRate * Float(rate), AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
         isSpeaking = true
         synthesizer.speak(utterance)
     }

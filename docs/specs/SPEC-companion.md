@@ -271,6 +271,13 @@ PR. Stages 0–4 are part of 1.0.
    bubble stops the voice. The release's entitlements get `com.apple.security.device.audio-input`. Left: the service and
    model picker, «Характер», streaming, «Экономика» under its own name, the voice's speed and choice, a real level meter,
    Personal Voice, the usage texts in other languages (Info.plist is Russian only).
+   **Part 3, 2026-12-04 (branch `feat/companion-character`):** «Разговор» → «Кто отвечает» — «Автоматически» (Claude Code,
+   else the Anthropic key), Claude Code, Anthropic API or any API service with a key in «Сервисы AI» (its model from
+   there; `APIClient` takes the instructions apart now — Anthropic's `system`, the others' first message); «Модель» for
+   Claude — Haiku 5.5 (default), Sonnet 5.5, Opus 5.5; «Подробнее» in the bubble asks the last question again one model
+   up with room for a long answer and replaces the short one; «Характер» — the person's words about tone, added after
+   the rules (cut at 600 characters); «Скорость голоса»; the API's tokens marked `source: companion` and shown as «Из них
+   «Компаньон»» under «Расход по API». Left: streaming the answer.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

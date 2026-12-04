@@ -62,8 +62,8 @@ struct CompanionTalkTests {
         let calls = Calls()
         companion.perform = { calls.performed.append($0) }
         companion.sendAsTask = { calls.tasks.append($0) }
-        companion.askModel = { prompt in
-            calls.prompts.append(prompt)
+        companion.askModel = { request in
+            calls.prompts.append(request.prompt)
             return .success(CompanionTalk.Reply(text: #"{"answer":"Могу предложить задачу.","task":"Run the tests"}"#))
         }
         companion.ask("запусти тесты")
