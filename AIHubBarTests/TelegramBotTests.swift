@@ -202,7 +202,7 @@ struct TelegramBotTests {
         #expect(BotCommand(text: "/HELP") == .help)
         #expect(BotCommand(text: "/rm") == .unknown)
         #expect(BotCommand(text: "/cancel") == .cancel)
-        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "help"])
+        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "journal", "help"])
         #expect(BotCommand(text: "/run Air app go") == .remoteRun("Air app go"))
     }
 
@@ -450,5 +450,42 @@ struct TelegramSettingsTests {
         #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: false).buttons[1].map(\.route) == [.keepAwake(true)])
         #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: true).buttons[1].map(\.route) == [.keepAwake(false)])
         #expect(BotRoute.keepAwake(true).isAction && !BotRoute.event(.requests).isAction && !BotRoute.mute(true).isAction)
+    }
+}
+
+/// `/journal`: «Журнал» in the chat — the last records, newest first, short enough for one message.
+struct TelegramJournalTests {
+    private func event(_ minutesAgo: Double, _ detail: String, project: String? = nil, now: Date) -> JournalEvent {
+        JournalEvent(id: UUID().uuidString, at: now.addingTimeInterval(-minutesAgo * 60), kind: .other, origin: .telegram, keys: [],
+                     project: project, computer: nil, title: nil, detail: detail, result: nil)
+    }
+
+    @Test func commandTakesACount() {
+        #expect(BotCommand(text: "/journal") == .journal(count: BotCommand.journalCount))
+        #expect(BotCommand(text: "/journal 5") == .journal(count: 5))
+        #expect(BotCommand(text: "/журнал 500") == .journal(count: BotCommand.journalMax))
+        #expect(BotCommand(text: "/log 0") == .journal(count: 1))
+        #expect(BotCommand(text: "/journal many") == .journal(count: BotCommand.journalCount))
+        #expect(BotCommand.menuList.contains { $0.command == "journal" })
+    }
+
+    @Test func newestFirstAndOnlyTheLastOnes() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let events = [event(30, "Первое", now: now), event(20, "Второе <b>", project: "ClaudePult", now: now), event(10, "Третье", now: now)]
+        let html = BotScreens.journal(events, count: 2, now: now).html
+        #expect(!html.contains("Первое"))
+        let second = try #require(html.range(of: "Второе &lt;b&gt; — ClaudePult"))
+        let third = try #require(html.range(of: "Третье"))
+        #expect(third.lowerBound < second.lowerBound)
+    }
+
+    @Test func emptyAndLong() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(BotScreens.journal([], count: 15, now: now).html.contains("пусто"))
+        let many = (0..<30).reversed().map { event(Double($0), String(repeating: "x", count: 150) + "\($0)", now: now) }
+        let html = BotScreens.journal(many, count: 30, now: now, limit: 1000).html
+        #expect(html.count <= 1000)
+        #expect(html.contains("x0"))
+        #expect(!html.contains("x29"))
     }
 }

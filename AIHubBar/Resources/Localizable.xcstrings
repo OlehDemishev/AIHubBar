@@ -31227,6 +31227,82 @@
         }
       }
     },
+    "В «Журнале» пока пусто.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«السجل» فارغ حتى الآن."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das „Protokoll“ ist noch leer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Log” is empty so far."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El «Registro» aún está vacío."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le « Journal » est vide pour l’instant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Log” masih kosong."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il «Registro» è ancora vuoto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ログ」はまだ空です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«로그»가 아직 비어 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Dziennik” jest na razie pusty."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O “Registro” ainda está vazio."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У «Журналі» поки порожньо."
+          }
+        }
+      }
+    },
     "В Терминале — видно, что он делает": {
       "localizations": {
         "ar": {
@@ -221276,6 +221352,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Що зробило б безпечнішим"
+          }
+        }
+      }
+    },
+    "Что сделано через AI Hub Bar: последние записи «Журнала» (или /journal 30)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما تم عبر AI Hub Bar: أحدث إدخالات «السجل» (أو /journal 30)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was über AI Hub Bar getan wurde: die neuesten Einträge im „Protokoll“ (oder /journal 30)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What was done through AI Hub Bar: the latest “Log” entries (or /journal 30)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo hecho con AI Hub Bar: las últimas entradas del «Registro» (o /journal 30)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a été fait via AI Hub Bar : les dernières entrées du « Journal » (ou /journal 30)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang dilakukan lewat AI Hub Bar: entri “Log” terbaru (atau /journal 30)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa è stato fatto con AI Hub Bar: le ultime voci del «Registro» (o /journal 30)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar で行ったこと:「ログ」の最新の記録(または /journal 30)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar로 한 일: «로그»의 최근 기록 (또는 /journal 30)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co zrobiono przez AI Hub Bar: ostatnie wpisy „Dziennika” (lub /journal 30)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que foi feito pelo AI Hub Bar: as últimas entradas do “Registro” (ou /journal 30)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що зроблено через AI Hub Bar: останні записи «Журналу» (або /journal 30)"
           }
         }
       }
