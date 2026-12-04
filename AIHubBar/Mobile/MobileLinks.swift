@@ -26,7 +26,7 @@ extension Mobile {
                 return ApprovalRequest(
                     id: id, sessionID: session, project: item["project"]?.string, tool: item["tool"]?.string ?? "?",
                     summary: item["summary"]?.string ?? "", created: Double(created), pid: nil,
-                    agent: item["agent"]?.string, machineID: machine.id)
+                    agent: item["agent"]?.string, machineID: machine.id, questions: Mobile.questions(from: item["questions"]))
             }
             .sorted { $0.created < $1.created }
         return (entries, requests)
@@ -177,8 +177,8 @@ final class MobileLinks {
         self.remote = remote
         self.store = store
         self.cache = cache
-        sessions.decideLinked = { [weak self] machineID, requestID, allow in
-            self?.decide(machineID: machineID, requestID: requestID, allow: allow)
+        sessions.decideLinked = { [weak self] machineID, requestID, decision in
+            self?.decide(machineID: machineID, requestID: requestID, decision: decision)
         }
         phones.onLinkOffer = { [weak self] code, computer in self?.linkBack(code: code, computer: computer) }
         phones.onLinkedBack = { [weak self] computer, name, overSSH in
@@ -751,12 +751,16 @@ final class MobileLinks {
         Set(remote.computerIDs.filter { remote.links[$0.key] == .connected }.values.map { $0.lowercased() })
     }
 
-    private func decide(machineID: String, requestID: String, allow: Bool) {
+    private func decide(machineID: String, requestID: String, decision: ApprovalDecision) {
         guard let client, let record = records.values.first(where: { Mobile.linkMachineID($0.hub.computer) == machineID })
         else { return }
         Task {
-            let ok = await client.answer(request: requestID, allow: allow, on: record.pairing)
-            AppLog.info("Links: permission \(allow ? "allowed" : "denied") on \(record.hub.name): \(ok ? "taken" : "not taken")")
+            let ok: Bool
+            switch decision {
+            case .allow, .deny: ok = await client.answer(request: requestID, allow: decision == .allow, on: record.pairing)
+            case .answers(let answers): ok = await client.answer(request: requestID, allow: true, answers: answers, on: record.pairing)
+            }
+            AppLog.info("Links: request answered (\(decision.logWord)) on \(record.hub.name): \(ok ? "taken" : "not taken")")
         }
     }
 

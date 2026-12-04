@@ -779,7 +779,16 @@ private struct SessionRowView: View {
                     }
                 }
             }
-            if let request {
+            if let request, request.questions != nil {
+                QuestionCard(request: request,
+                             onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
+                             onDecline: { sessions.decide(requestID: request.id, allow: false) },
+                             compact: true)
+                    .disabled(!requestArmed)
+                    .padding(.leading, 28)
+                    .padding(.vertical, 2)
+                    .id(request.id)
+            } else if let request {
                 // The whole command, on its own lines: it is what the person agrees to.
                 VStack(alignment: .leading, spacing: 4) {
                     Text(request.text)
