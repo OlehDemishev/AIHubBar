@@ -14,6 +14,8 @@ enum SessionFolderFiles {
         case changed
         case busy
         case failed
+        /// A hub too old to know the message.
+        case unknown
     }
 
     /// Text files up to this many bytes are edited; larger ones and other files are shown, not edited.
