@@ -83,7 +83,7 @@ struct QuickPromptWindow: View {
         if let place {
             return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && remoteTarget != nil && place.agents.background && !sendingRemote
         }
-        return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !launcher.working.contains(projectPath ?? "")
+        return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !sendingRemote && !launcher.working.contains(projectPath ?? "")
     }
 
     /// The chosen computer, when it is not this Mac.
@@ -348,7 +348,7 @@ struct QuickPromptWindow: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 }
-                let modes = QuickPrompt.modes(for: agent).map(\.rawValue) + (agent == .claudeCode ? [Self.sessionChoice] : [])
+                let modes = QuickPrompt.modes(for: agent).map(\.rawValue) + (Self.sessionAgents.contains(agent) ? [Self.sessionChoice] : [])
                 TaskChip(label: "Как", value: how.wrappedValue == Self.sessionChoice ? Self.sessionTitle : mode.title, isMenu: modes.count > 1) {
                     Picker("Как", selection: how) {
                         ForEach(modes, id: \.self) { Text(Self.howTitle($0)).tag($0) }
@@ -421,8 +421,8 @@ struct QuickPromptWindow: View {
             .pickerStyle(.inline)
             .labelsHidden()
         }
-        let choices = [LaunchMode.background.rawValue] + (linkedAgent == "claude" ? [Self.sessionChoice] : [])
-        let chosen = asSession && linkedAgent == "claude"
+        let choices = [LaunchMode.background.rawValue, Self.sessionChoice]
+        let chosen = asSession
         TaskChip(label: "Как", value: chosen ? Self.sessionTitle : LaunchMode.background.title, isMenu: choices.count > 1) {
             Picker("Как", selection: Binding(get: { chosen ? Self.sessionChoice : LaunchMode.background.rawValue },
                                              set: { asSession = $0 == Self.sessionChoice })) {
@@ -437,14 +437,16 @@ struct QuickPromptWindow: View {
 
     private static let sessionChoice = "session"
     private static var sessionTitle: String { String(localized: "Сессия") }
+    /// The agents AI Hub Bar runs a session of (`HostedSessions`).
+    private static let sessionAgents: Set<AgentKind> = [.claudeCode, .codex]
 
     private static func howTitle(_ choice: String) -> String {
         choice == sessionChoice ? sessionTitle : (LaunchMode(rawValue: choice)?.title ?? choice)
     }
 
-    /// This Mac's «Как»: a launch mode, or «Сессия» for Claude Code.
+    /// This Mac's «Как»: a launch mode, or «Сессия» for Claude Code and Codex.
     private var how: Binding<String> {
-        Binding(get: { asSession && agent == .claudeCode ? Self.sessionChoice : mode.rawValue },
+        Binding(get: { asSession && Self.sessionAgents.contains(agent) ? Self.sessionChoice : mode.rawValue },
                 set: { choice in
                     asSession = choice == Self.sessionChoice
                     if let launch = LaunchMode(rawValue: choice) { mode = launch }
@@ -452,7 +454,7 @@ struct QuickPromptWindow: View {
     }
 
     @ViewBuilder private func linkedDetails(_ linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)) -> some View {
-        Text(asSession && linkedAgent == "claude"
+        Text(asSession
              ? "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера"
              : "В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда")
             .scaledFont(.caption)
@@ -788,11 +790,11 @@ struct QuickPromptWindow: View {
         guard !task.isEmpty, task.count <= HubMCP.longestTask else { return }
         sendingRemote = true
         remoteFailure = nil
-        let session = asSession && linkedAgent == "claude"
+        let session = asSession
         Task {
             defer { sendingRemote = false }
             let answer = session
-                ? await links.startSession(on: linked.link.id, project: key, text: task, whenLimit: whenLimit)
+                ? await links.startSession(on: linked.link.id, project: key, agent: linkedAgent, text: task, whenLimit: whenLimit)
                 : await links.startTask(on: linked.link.id, project: key, agent: linkedAgent, text: task, whenLimit: whenLimit, worktree: worktree)
             switch answer {
             case .started:
@@ -860,12 +862,16 @@ struct QuickPromptWindow: View {
         }
         guard canSend, let project else { return }
         let task = QuickPrompt.task(text, files: files)
-        if asSession, agent == .claudeCode {
-            do {
-                try hosted.start(folder: project.path, project: project.name, text: task)
-                dismiss()
-            } catch {
-                remoteFailure = error.localizedDescription
+        if asSession, Self.sessionAgents.contains(agent) {
+            sendingRemote = true
+            Task {
+                defer { sendingRemote = false }
+                do {
+                    try await hosted.start(agent, folder: project.path, project: project.name, text: task)
+                    dismiss()
+                } catch {
+                    remoteFailure = error.localizedDescription
+                }
             }
             return
         }

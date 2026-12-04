@@ -594,15 +594,15 @@ final class MobileLinks {
         return refusal
     }
 
-    /// `session.start` there: a Claude Code session its AI Hub Bar runs, with the first message; `.started` carries the
+    /// `session.start` there: a Claude Code or Codex session its AI Hub Bar runs, with the first message; `.started` carries the
     /// session's id. Its limit question comes back as `.question`, answered by sending again with `whenLimit`.
-    func startSession(on pairing: String, project key: String, text: String, whenLimit: String? = nil) async -> Mobile.TaskAnswer {
+    func startSession(on pairing: String, project key: String, agent: String = "claude", text: String, whenLimit: String? = nil) async -> Mobile.TaskAnswer {
         guard let client, let record = records[pairing], let computer = computer(pairing), let id = computer.computerID else {
             return .failed(String(localized: "Тот компьютер не ответил."))
         }
         let project = computer.projects.first { $0.key == key }?.name ?? key
         var body: [(String, Mobile.JSONOut)] = [
-            ("computer", .string(id)), ("project", .string(key)), ("agent", .string("claude")), ("text", .string(String(text.prefix(16_000)))),
+            ("computer", .string(id)), ("project", .string(key)), ("agent", .string(agent)), ("text", .string(String(text.prefix(16_000)))),
         ]
         if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
         let answer = Mobile.TaskAnswer(await client.request(.sessionStart, body: .object(body), to: pairing, timeout: .seconds(30)))
