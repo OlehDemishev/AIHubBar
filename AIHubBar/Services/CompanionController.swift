@@ -41,6 +41,8 @@ final class CompanionController {
     @ObservationIgnored var readInputs: () -> CompanionInputs = { CompanionInputs() }
     /// The open permission requests, as the island has them.
     @ObservationIgnored var openRequests: () -> [NotchEvent] = { [] }
+    /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
+    @ObservationIgnored var islandOn: () -> Bool = { false }
     /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
     @ObservationIgnored var workStates: () -> [String: Session.State] = { [:] }
     /// The sessions and the limit in words: the tooltip and the bubble with nothing happening.
@@ -114,6 +116,7 @@ final class CompanionController {
             _ = isActive()
             _ = settings.companion
             _ = scale()
+            _ = islandOn()
             return (readInputs(), openRequests(), workStates())
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -124,7 +127,9 @@ final class CompanionController {
         layout()
         guard panel != nil else { return }
         answered.formIntersection(requests.map(\.id))
-        let changed = queue.syncRequests(requests.filter { !answered.contains($0.id) })
+        // A request still makes Lumen call when its bubble is left out; only the bubble goes.
+        let shown = shows(.request) ? requests.filter { !answered.contains($0.id) } : []
+        let changed = queue.syncRequests(shown)
         if changed, isOpen { resetGuard() }
         refreshMood(inputs)
         showNext()
@@ -374,8 +379,14 @@ final class CompanionController {
     func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) {
         guard panel != nil else { return }
         if case .approval = target { return }
+        guard shows(NotchEventKind(kind)) else { return }
         queue.push(NotchEvent(id: id, kind: NotchEventKind(kind), title: title, body: body, target: target, arrived: .now))
         showNext()
+    }
+
+    /// Whether this kind of event gets a bubble here (SPEC-companion §3.1).
+    private func shows(_ kind: NotchEventKind) -> Bool {
+        settings.companion.shows(kind, islandOn: islandOn())
     }
 
     /// Starts the current event's time, re-arms the guard for a new one, sleeps until it runs out.

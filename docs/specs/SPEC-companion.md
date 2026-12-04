@@ -238,7 +238,11 @@ PR. Stages 0–4 are part of 1.0.
    «Спрятать», settings §8 without the voice, Reduce Motion and VoiceOver, the energy check §7. Tests: the mood order
    from given states, the place after a screen change, the guard on «Разрешить».
 2. **More of it.** «Где показывать» per event with the island (§3.1), files dropped on it, other computers, night hours,
-   «Компаньон» in «Быстрые переключатели» and the panel's header, the assistant's tick.
+   «Компаньон» in «Быстрые переключатели» and the panel's header, the assistant's tick. **Part 1, 2026-12-04 (branch `feat/companion-places`):** «Где
+   показывать» per event — one table in both modules' settings, the companion's list `nil` until changed (its default
+   follows whether the island is on); «Учитывать другие компьютеры» — sessions, requests and SSH computers' tasks, the
+   bubble's lines with the computer's name. Left for part 2: files dropped on it, «Быстрые переключатели», the panel's
+   header, the assistant's tick, «вместо уведомлений» counting the companion.
 3. **Conversation.** The field «Спросить…», the state summary, the AI service, answers in the bubble and spoken,
    follow-ups, buttons instead of actions, spoken events, «Экономика» and «Журнал». The key to talk (⌃⌥Space).
    Tests: the summary has no file contents or keys, an action is only ever a button.

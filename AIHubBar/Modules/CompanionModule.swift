@@ -47,16 +47,69 @@ struct CompanionSection: View {
                 Picker("До", systemImage: "sunrise", selection: $settings.companion.nightTo) { hours }
             }
             .disabled(!settings.companion.sleepsAtNight)
+            Toggle("Учитывать другие компьютеры", systemImage: "desktopcomputer", isOn: $settings.companion.otherComputers)
+                .help("Сессии, запросы и фоновые задачи других компьютеров тоже меняют настроение; в пузыре — имя компьютера.")
         } header: {
             Text("Настроение")
         } footer: {
             Footnote(text: String(localized: "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте или нехватке памяти. Без работы и без вас 10 минут — засыпает."))
         }
+        EventPlacesSection()
     }
 
     private var hours: some View {
         ForEach(0..<24, id: \.self) { hour in
             Text(verbatim: String(format: "%02d:00", hour)).tag(hour)
         }
+    }
+}
+
+/// «Где показывать» (SPEC-companion §3.1): per event of the island's list — the island, Lumen, both or nowhere. The same
+/// section in the island's and the companion's settings; without the island, a switch per event for Lumen alone.
+struct EventPlacesSection: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(ProfileStore.self) private var modes
+
+    var body: some View {
+        let islandOn = modes.isOn(.notch)
+        Section {
+            ForEach(NotchEventKind.allCases, id: \.self) { kind in
+                if islandOn {
+                    Picker(selection: place(of: kind, islandOn: true)) {
+                        ForEach(CompanionEventPlace.allCases, id: \.self) { Text($0.title).tag($0) }
+                    } label: {
+                        Label(kind.title, systemImage: kind.symbol)
+                    }
+                } else {
+                    Toggle(isOn: Binding(
+                        get: { settings.companion.shows(kind, islandOn: false) },
+                        set: { place(of: kind, islandOn: false).wrappedValue = $0 ? .companion : .nowhere }
+                    )) {
+                        Label(kind.title, systemImage: kind.symbol)
+                    }
+                }
+            }
+        } header: {
+            Text("Где показывать")
+        } footer: {
+            Footnote(text: islandOn
+                ? String(localized: "Одна настройка для острова и Люмена. Ответ на запрос в одном месте закрывает его и в другом. Событие, которого нет у Люмена, всё равно меняет его настроение — не появляется только пузырь.")
+                : String(localized: "Какие события Люмен показывает пузырём. Остальные всё равно меняют его настроение."))
+        }
+    }
+
+    private func place(of kind: NotchEventKind, islandOn: Bool) -> Binding<CompanionEventPlace> {
+        Binding(
+            get: { CompanionEventPlace.of(kind, notch: settings.notch, companion: settings.companion, islandOn: islandOn) },
+            set: { place in
+                var notch = settings.notch, companion = settings.companion
+                // Without the island its list is left as it is.
+                let target = islandOn ? place : (place.atCompanion ? (notch.events.contains(kind) ? .both : .companion)
+                    : (notch.events.contains(kind) ? .island : .nowhere))
+                target.apply(to: kind, notch: &notch, companion: &companion, islandOn: islandOn)
+                settings.notch = notch
+                settings.companion = companion
+            }
+        )
     }
 }
