@@ -231,7 +231,8 @@ PR. Stages 0–4 are part of 1.0.
 
 0. **Mock-up.** The three directions of §6 animated in an artifact page: each in its moods (Спит, Работает, Ждёт /
    Зовёт, Голодный, Радуется, Слушает / говорит), on a dark and a light desktop, at 56 and 96 pt, with the bubble. Oleh
-   picks one; that becomes the character.
+   picks one; that becomes the character. **Drawn 2026-12-04:** https://claude.ai/artifact/5jpwPS7fpMYm6nrjnxBkdo — the
+   three side by side in six moods, 56 / 96 / large, dark and light, with the bubble.
 1. **The companion on the Mac.** The module, the window, dragging and the remembered place, the moods of §3 from this
    Mac's data, hover, click with the bubble and its buttons, double-click → «Быстрый запрос», the right-click menu,
    «Спрятать», settings §8 without the voice, Reduce Motion and VoiceOver, the energy check §7. Tests: the mood order
