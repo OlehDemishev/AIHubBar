@@ -32,6 +32,11 @@ pub enum MessageType {
     SessionRename,
     SessionEnd,
     SessionHide,
+    /// The files of a session (README «Files of a session»).
+    SessionDiff,
+    FilesList,
+    FilesRead,
+    FilesWrite,
     EconomicsGet,
     Economics,
     PushPrefs,
@@ -43,7 +48,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 27] = [
+    pub const ALL: [MessageType; 31] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -65,6 +70,10 @@ impl MessageType {
         MessageType::SessionRename,
         MessageType::SessionEnd,
         MessageType::SessionHide,
+        MessageType::SessionDiff,
+        MessageType::FilesList,
+        MessageType::FilesRead,
+        MessageType::FilesWrite,
         MessageType::EconomicsGet,
         MessageType::Economics,
         MessageType::PushPrefs,
@@ -96,6 +105,10 @@ impl MessageType {
             MessageType::SessionRename => "session.rename",
             MessageType::SessionEnd => "session.end",
             MessageType::SessionHide => "session.hide",
+            MessageType::SessionDiff => "session.diff",
+            MessageType::FilesList => "files.list",
+            MessageType::FilesRead => "files.read",
+            MessageType::FilesWrite => "files.write",
             MessageType::EconomicsGet => "economics.get",
             MessageType::Economics => "economics",
             MessageType::PushPrefs => "push.prefs",
@@ -128,6 +141,7 @@ impl MessageType {
                 | MessageType::SessionRename
                 | MessageType::SessionEnd
                 | MessageType::SessionHide
+                | MessageType::FilesWrite
         )
     }
 
@@ -291,6 +305,12 @@ pub enum HubCommand {
     SessionRename { session: String, title: String },
     SessionEnd { session: String },
     SessionHide { session: String },
+    /// The changed files (no path) or one file's diff.
+    SessionDiff { session: String, path: Option<String> },
+    FilesList { session: String, path: String, after: Option<String> },
+    FilesRead { session: String, path: String, offset: i64 },
+    /// Byte-range edits against `version` (`None`: a new file).
+    FilesWrite { session: String, path: String, version: Option<String>, edits: Vec<(i64, i64, String)> },
     EconomicsGet { size: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
@@ -337,6 +357,21 @@ impl Body<'_> {
             Some(value) => value.as_bool().map(Some).ok_or(Refusal::Shape),
         }
     }
+}
+
+/// The most text in one page of a file or a diff (README «Files of a session»).
+pub const FILE_PAGE_TEXT: usize = 48000;
+
+/// A path inside a session's folder: relative, `/`-separated, no empty, `.` or `..` segment, no backslash or NUL, at
+/// most 1024 code points; `""` is the folder itself.
+pub fn is_path(text: &str) -> bool {
+    if text.chars().count() > 1024 {
+        return false;
+    }
+    if text.is_empty() {
+        return true;
+    }
+    !text.contains(['\\', '\0']) && text.split('/').all(|part| !part.is_empty() && part != "." && part != "..")
 }
 
 fn chars_in(text: &str, range: std::ops::RangeInclusive<usize>) -> bool {
@@ -490,6 +525,77 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         },
         MessageType::SessionEnd => HubCommand::SessionEnd { session: b.required("session", is_id)? },
         MessageType::SessionHide => HubCommand::SessionHide { session: b.required("session", is_id)? },
+        MessageType::SessionDiff => {
+            let session = b.required("session", is_id)?;
+            let path = b.optional("path", is_path)?;
+            // The hub's answer: read here only to refuse a malformed one.
+            if let Some(files) = b.value("files") {
+                let items = files.as_array().filter(|items| items.len() <= 500).ok_or(Refusal::Shape)?;
+                for item in items {
+                    let file = Body(item.as_object().ok_or(Refusal::Shape)?);
+                    file.required("path", is_path)?;
+                    file.required("status", |s| ["added", "modified", "deleted", "renamed"].contains(&s))?;
+                    file.optional_count("added")?;
+                    file.optional_count("removed")?;
+                    file.optional_bool("binary")?;
+                }
+            }
+            b.optional("diff", |d| d.chars().count() <= FILE_PAGE_TEXT)?;
+            b.optional_bool("cut")?;
+            b.optional_bool("more")?;
+            HubCommand::SessionDiff { session, path }
+        }
+        MessageType::FilesList => {
+            let session = b.required("session", is_id)?;
+            let path = b.required("path", is_path)?;
+            let after = b.optional("after", |a| chars_in(a, 1..=255))?;
+            if let Some(entries) = b.value("entries") {
+                let items = entries.as_array().filter(|items| items.len() <= 1000).ok_or(Refusal::Shape)?;
+                for item in items {
+                    let entry = Body(item.as_object().ok_or(Refusal::Shape)?);
+                    entry.required("name", |n| chars_in(n, 1..=255))?;
+                    entry.required("kind", |k| ["file", "dir", "link"].contains(&k))?;
+                    entry.optional_count("size")?;
+                    entry.optional_count("modified")?;
+                }
+            }
+            b.optional_bool("more")?;
+            HubCommand::FilesList { session, path, after }
+        }
+        MessageType::FilesRead => {
+            let session = b.required("session", is_id)?;
+            let path = b.required("path", |p| !p.is_empty() && is_path(p))?;
+            let offset = b.optional_count("offset")?.unwrap_or(0);
+            b.optional_count("size")?;
+            b.optional("version", |v| is_lower_hex(v, 64))?;
+            b.optional("text", |t| t.chars().count() <= FILE_PAGE_TEXT)?;
+            b.optional_bool("binary")?;
+            b.optional_bool("more")?;
+            b.optional_bool("editable")?;
+            HubCommand::FilesRead { session, path, offset }
+        }
+        MessageType::FilesWrite => {
+            let session = b.required("session", is_id)?;
+            let path = b.required("path", |p| !p.is_empty() && is_path(p))?;
+            let version = match b.value("version") {
+                Some(Value::Null) => None,
+                Some(Value::String(v)) if is_lower_hex(v, 64) => Some(v.clone()),
+                _ => return Err(Refusal::Shape),
+            };
+            let mut edits = Vec::new();
+            // The answer (the new version) carries no edits.
+            if let Some(list) = b.value("edits") {
+                let items = list.as_array().filter(|items| (1..=100).contains(&items.len())).ok_or(Refusal::Shape)?;
+                for item in items {
+                    let edit = item.as_object().ok_or(Refusal::Shape)?;
+                    let from = edit.get("from").and_then(Value::as_i64).filter(|n| *n >= 0).ok_or(Refusal::Shape)?;
+                    let to = edit.get("to").and_then(Value::as_i64).filter(|n| *n >= 0).ok_or(Refusal::Shape)?;
+                    let text = edit.get("text").and_then(Value::as_str).filter(|t| t.chars().count() <= FILE_PAGE_TEXT).ok_or(Refusal::Shape)?;
+                    edits.push((from, to, text.to_owned()));
+                }
+            }
+            HubCommand::FilesWrite { session, path, version, edits }
+        }
         MessageType::EconomicsGet => HubCommand::EconomicsGet { size: b.required("size", |s| ["question", "task", "feature"].contains(&s))? },
         MessageType::PushPrefs => {
             let events = b.value("events").and_then(Value::as_object).ok_or(Refusal::Shape)?;
