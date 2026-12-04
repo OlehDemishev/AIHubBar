@@ -56521,6 +56521,82 @@
         }
       }
     },
+    "Длинное имя распознаётся хуже. Лучше два-три слога.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A long name is recognized less well. Two or three syllables are best."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довге ім’я розпізнається гірше. Краще два-три склади."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein langer Name wird schlechter erkannt. Am besten zwei oder drei Silben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom long est moins bien reconnu. Deux ou trois syllabes, c'est mieux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nombre largo se reconoce peor. Mejor dos o tres sílabas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nome lungo viene riconosciuto peggio. Meglio due o tre sillabe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um nome longo é reconhecido pior. O melhor são duas ou três sílabas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Długie imię jest gorzej rozpoznawane. Najlepiej dwie, trzy sylaby."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長い名前は認識されにくくなります。2〜3音節がおすすめです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "긴 이름은 잘 인식되지 않습니다. 두세 음절이 좋습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُتعرّف على الاسم الطويل بشكل أسوأ. الأفضل مقطعان أو ثلاثة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama yang panjang lebih sulit dikenali. Sebaiknya dua atau tiga suku kata."
+          }
+        }
+      }
+    },
     "Длинный блок закодированного текста": {
       "localizations": {
         "ar": {
@@ -78073,6 +78149,82 @@
         }
       }
     },
+    "Имя": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ім’я"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imię"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama"
+          }
+        }
+      }
+    },
     "Имя пользователя не подходит для правила sudo": {
       "localizations": {
         "ar": {
@@ -92613,6 +92765,82 @@
         }
       }
     },
+    "Короткое имя: Люмен может откликаться на обычный разговор. Лучше два-три слога.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short name: Lumen may respond to ordinary conversation. Two or three syllables are best."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коротке ім’я: Люмен може відгукуватися на звичайну розмову. Краще два-три склади."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzer Name: Lumen reagiert womöglich auf normale Gespräche. Am besten zwei oder drei Silben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom court : Lumen risque de répondre à une conversation ordinaire. Deux ou trois syllabes, c'est mieux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nombre corto: Lumen puede responder a una conversación normal. Mejor dos o tres sílabas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nome corto: Lumen potrebbe rispondere a una normale conversazione. Meglio due o tre sillabe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um nome curto: o Lumen pode responder a uma conversa comum. O melhor são duas ou três sílabas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krótkie imię: Lumen może reagować na zwykłą rozmowę. Najlepiej dwie, trzy sylaby."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い名前だと、ルーメンが普通の会話に反応することがあります。2〜3音節がおすすめです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름이 짧으면 루멘이 평범한 대화에도 반응할 수 있습니다. 두세 음절이 좋습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم قصير: قد يستجيب لومن لحديث عادي. الأفضل مقطعان أو ثلاثة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama pendek: Lumen bisa menanggapi percakapan biasa. Sebaiknya dua atau tiga suku kata."
+          }
+        }
+      }
+    },
     "Косая «/»": {
       "localizations": {
         "ar": {
@@ -98548,6 +98776,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Місяць або тиждень. Перетягніть запис на інший день — дата перепишеться у файлі. Подвійний клік по дню — новий запис."
+          }
+        }
+      }
+    },
+    "Микрофон включён всё время и ждёт имени — в строке меню горит оранжевая точка, у Люмена — маленькое ушко.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone stays on, waiting for the name — the menu bar shows an orange dot and Lumen a small ear."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон увімкнений весь час і чекає імені — у рядку меню горить помаранчева крапка, у Люмена — маленьке вушко."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon bleibt eingeschaltet und wartet auf den Namen — in der Menüleiste leuchtet ein orangefarbener Punkt, bei Lumen ein kleines Ohr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro reste allumé et attend le nom — un point orange s'affiche dans la barre des menus et Lumen montre une petite oreille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micrófono queda encendido esperando el nombre: en la barra de menús se ve un punto naranja y Lumen muestra una orejita."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il microfono resta acceso in attesa del nome: nella barra dei menu c'è un punto arancione e Lumen mostra un piccolo orecchio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone fica ligado esperando o nome — a barra de menus mostra um ponto laranja e o Lumen, uma pequena orelha."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon jest włączony cały czas i czeka na imię — na pasku menu świeci pomarańczowa kropka, a Lumen ma małe uszko."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクは常にオンで名前を待っています。メニューバーにオレンジの点、ルーメンに小さな耳が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크가 계속 켜져 이름을 기다립니다. 메뉴 막대에 주황색 점이, 루멘에게는 작은 귀가 보입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى الميكروفون مفعّلًا بانتظار الاسم، فتظهر نقطة برتقالية في شريط القائمة وأذن صغيرة عند لومن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tetap menyala menunggu nama — bilah menu menampilkan titik oranye dan Lumen telinga kecil."
           }
         }
       }
@@ -113343,6 +113647,82 @@
         }
       }
     },
+    "Не откликаться на имя": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't Answer to the Name"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не відгукуватися на ім’я"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht auf den Namen reagieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas répondre au nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No responder al nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non rispondere al nome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não responder ao nome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie reaguj na imię"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前に反応しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름에 반응하지 않기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدم الاستجابة للاسم"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan tanggapi nama"
+          }
+        }
+      }
+    },
     "Не открылось: %@": {
       "localizations": {
         "ar": {
@@ -124010,6 +124390,82 @@
         }
       }
     },
+    "Откликаться на имя": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer to the Name"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відгукуватися на ім’я"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf den Namen reagieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre au nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder al nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rispondi al nome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder ao nome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaguj na imię"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前に反応する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름에 반응하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستجابة للاسم"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanggapi nama"
+          }
+        }
+      }
+    },
     "Открыть «Конфиденциальность»": {
       "localizations": {
         "en": {
@@ -127164,6 +127620,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сесію розпочато на %@, проєкт %@"
+          }
+        }
+      }
+    },
+    "Скажите имя и сразу вопрос: «Люмен, сколько осталось лимита?» — он дослушает до паузы и ответит. «Люмен, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say the name and then the question: “Lumen, how much of the limit is left?” — it listens until a pause and answers. “Lumen, stop” makes it quiet. The name is waited for by speech recognition on this Mac, offline; nothing said before the name goes anywhere or is kept. It doesn't listen at night, while the screen is locked or asleep, while another app uses the microphone (a call), or while it speaks itself."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скажіть ім’я й одразу запитання: «Люмен, скільки лишилося ліміту?» — він дослухає до паузи й відповість. «Люмен, стоп» — замовкне. Ім’я чекає розпізнавання на цьому Mac без інтернету; усе, що сказано до імені, нікуди не йде й не зберігається. Не слухає вночі, коли екран заблоковано або він спить, поки мікрофон зайнятий іншою програмою (дзвінок) і поки говорить сам."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagen Sie den Namen und gleich die Frage: „Lumen, wie viel vom Limit ist übrig?“ — er hört bis zur Pause zu und antwortet. „Lumen, stopp“ — er verstummt. Auf den Namen wartet die Spracherkennung auf diesem Mac ohne Internet; alles, was vor dem Namen gesagt wird, geht nirgendwohin und wird nicht gespeichert. Er hört nicht zu nachts, bei gesperrtem oder schlafendem Bildschirm, solange eine andere App das Mikrofon nutzt (ein Anruf) und während er selbst spricht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites le nom puis la question : « Lumen, combien reste-t-il de la limite ? » — il écoute jusqu'à une pause et répond. « Lumen, stop » le fait taire. Le nom est attendu par la reconnaissance vocale sur ce Mac, hors ligne ; rien de ce qui est dit avant le nom n'est envoyé ni conservé. Il n'écoute pas la nuit, quand l'écran est verrouillé ou en veille, quand une autre app utilise le micro (un appel) ni quand il parle lui-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di el nombre y luego la pregunta: «Lumen, ¿cuánto queda del límite?»; escucha hasta una pausa y responde. «Lumen, para» lo hace callar. El nombre lo espera el reconocimiento de voz en este Mac, sin internet; nada de lo dicho antes del nombre se envía ni se guarda. No escucha de noche, con la pantalla bloqueada o en reposo, mientras otra app usa el micrófono (una llamada) ni mientras habla él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di il nome e poi la domanda: «Lumen, quanto resta del limite?» — ascolta fino a una pausa e risponde. «Lumen, stop» lo fa tacere. Il nome è atteso dal riconoscimento vocale su questo Mac, offline; nulla di ciò che è detto prima del nome viene inviato o conservato. Non ascolta di notte, con lo schermo bloccato o in stop, mentre un'altra app usa il microfono (una chiamata) e mentre parla lui stesso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diga o nome e logo a pergunta: “Lumen, quanto resta do limite?” — ele ouve até uma pausa e responde. “Lumen, pare” faz ele se calar. O nome é esperado pelo reconhecimento de fala neste Mac, sem internet; nada do que é dito antes do nome é enviado ou guardado. Ele não ouve à noite, com a tela bloqueada ou em repouso, enquanto outro app usa o microfone (uma chamada) nem enquanto ele mesmo fala."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powiedz imię, a zaraz potem pytanie: „Lumen, ile zostało z limitu?” — wysłucha do pauzy i odpowie. „Lumen, stop” — umilknie. Na imię czeka rozpoznawanie mowy na tym Macu bez internetu; nic, co powiedziano przed imieniem, nigdzie nie trafia ani nie jest przechowywane. Nie słucha w nocy, przy zablokowanym lub uśpionym ekranie, gdy mikrofon zajmuje inna aplikacja (rozmowa) i gdy sam mówi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前に続けて質問を言ってください。「ルーメン、制限はあとどれくらい？」— 間が空くまで聞いて答えます。「ルーメン、ストップ」で黙ります。名前はこのMac上のオフライン音声認識が待ち受け、名前より前に話したことはどこにも送られず保存もされません。夜間、画面のロック中やスリープ中、ほかのアプリがマイクを使っている間（通話）、自分が話している間は聞きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름을 말하고 바로 질문하세요. “루멘, 한도가 얼마나 남았어?” — 잠시 멈출 때까지 듣고 답합니다. “루멘, 그만”이라고 하면 조용해집니다. 이름은 인터넷 없이 이 Mac의 음성 인식이 기다리며, 이름 전에 한 말은 어디로도 보내지거나 저장되지 않습니다. 밤에, 화면이 잠겼거나 잠자기 중일 때, 다른 앱이 마이크를 쓰는 동안(통화), 스스로 말하는 동안에는 듣지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل الاسم ثم السؤال مباشرة: «لومن، كم تبقّى من الحد؟» فيستمع حتى التوقف ويجيب. «لومن، توقف» يجعله يصمت. ينتظر الاسمَ التعرّفُ على الكلام على هذا الـ Mac دون إنترنت، ولا يُرسل أي شيء قيل قبل الاسم ولا يُحفظ. لا يستمع ليلًا، ولا عندما تكون الشاشة مقفلة أو نائمة، ولا أثناء استخدام تطبيق آخر للميكروفون (مكالمة)، ولا أثناء حديثه هو."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ucapkan nama lalu langsung pertanyaannya: “Lumen, sisa batasnya berapa?” — ia mendengarkan sampai jeda lalu menjawab. “Lumen, berhenti” membuatnya diam. Nama ditunggu oleh pengenalan ucapan di Mac ini tanpa internet; apa pun yang diucapkan sebelum nama tidak dikirim ke mana pun dan tidak disimpan. Ia tidak mendengarkan di malam hari, saat layar terkunci atau tidur, saat aplikasi lain memakai mikrofon (panggilan), dan saat ia sendiri berbicara."
           }
         }
       }
@@ -200770,6 +201302,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sebanyak ini nama dan deskripsi skill yang aktif memakan ruang di awal setiap sesi Claude Code."
+          }
+        }
+      }
+    },
+    "стоп": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "стоп"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stopp"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pare"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stop"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그만"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berhenti"
           }
         }
       }
