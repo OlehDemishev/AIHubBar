@@ -677,6 +677,13 @@ final class MobileLinks {
         return Mobile.sessionLogAnswer(reply)
     }
 
+    /// `session.diff` / `files.list` / `files.read` / `files.write` there (stage 4): its answer, a `reply` with a refusal,
+    /// or nil when it doesn't answer.
+    func files(_ type: Mobile.MessageType, body: [(String, Mobile.JSONOut)], on pairing: String) async -> Mobile.Message? {
+        guard let client else { return nil }
+        return await client.request(type, body: .object(body), to: pairing, timeout: .seconds(20))
+    }
+
     /// That computer's month of Claude Code («Экономика AI»); nil when it doesn't answer.
     func month(on pairing: String) async -> Mobile.LinkedMonth? {
         guard let client else { return nil }
