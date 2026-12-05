@@ -14996,78 +14996,78 @@
         }
       }
     },
-    "macOS — голос этого Mac, без интернета. OpenAI — живее, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».": {
+    "macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. OpenAI — живее всех, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — this Mac's voice, no internet needed. OpenAI — livelier, but the text read aloud goes to OpenAI and is billed at their rates; needs an OpenAI key in «AI Services»."
+            "value": "macOS — this Mac's voice, no internet needed. Piper — free and also offline, livelier than macOS: a Russian voice is downloaded once. OpenAI — the liveliest, but the text read aloud goes to OpenAI and is billed at their rates; needs an OpenAI key in «AI Services»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — голос цього Mac, без інтернету. OpenAI — живіший, але текст, що читається, іде в OpenAI й оплачується за їхнім тарифом; потрібен ключ OpenAI у «Сервісах AI»."
+            "value": "macOS — голос цього Mac, без інтернету. Piper — безкоштовний і теж без інтернету, живіший за macOS: російський голос завантажується один раз. OpenAI — найживіший, але текст, що читається, іде в OpenAI й оплачується за їхнім тарифом; потрібен ключ OpenAI у «Сервісах AI»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — die Stimme dieses Macs, ohne Internet. OpenAI — lebendiger, aber der vorgelesene Text geht an OpenAI und wird nach deren Tarif berechnet; Sie brauchen einen OpenAI-Schlüssel unter «KI-Dienste»."
+            "value": "macOS — die Stimme dieses Macs, ohne Internet. Piper — kostenlos und ebenfalls ohne Internet, lebendiger als macOS: eine russische Stimme wird einmal geladen. OpenAI — am lebendigsten, aber der vorgelesene Text geht an OpenAI und wird nach deren Tarif berechnet; Sie brauchen einen OpenAI-Schlüssel unter «KI-Dienste»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — la voix de ce Mac, sans Internet. OpenAI — plus vivante, mais le texte lu part vers OpenAI et est facturé à leur tarif ; il faut une clé OpenAI dans « Services d’IA »."
+            "value": "macOS — la voix de ce Mac, sans Internet. Piper — gratuite et elle aussi hors ligne, plus vivante que macOS : une voix russe se télécharge une fois. OpenAI — la plus vivante, mais le texte lu part vers OpenAI et est facturé à leur tarif ; il faut une clé OpenAI dans « Services d’IA »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS: la voz de este Mac, sin internet. OpenAI: más viva, pero el texto leído va a OpenAI y se cobra según su tarifa; hace falta una clave de OpenAI en «Servicios de IA»."
+            "value": "macOS: la voz de este Mac, sin internet. Piper: gratis y también sin internet, más viva que macOS; una voz rusa se descarga una vez. OpenAI: la más viva, pero el texto leído va a OpenAI y se cobra según su tarifa; hace falta una clave de OpenAI en «Servicios de IA»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — la voce di questo Mac, senza internet. OpenAI — più viva, ma il testo letto va a OpenAI e si paga secondo la loro tariffa; serve una chiave OpenAI in «Servizi IA»."
+            "value": "macOS — la voce di questo Mac, senza internet. Piper — gratuita e anch'essa senza internet, più viva di macOS: una voce russa si scarica una volta. OpenAI — la più viva, ma il testo letto va a OpenAI e si paga secondo la loro tariffa; serve una chiave OpenAI in «Servizi IA»."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — a voz deste Mac, sem internet. OpenAI — mais viva, mas o texto lido vai para a OpenAI e é cobrado pela tarifa deles; é preciso uma chave da OpenAI em «Serviços de IA»."
+            "value": "macOS — a voz deste Mac, sem internet. Piper — gratuita e também sem internet, mais viva que a do macOS: uma voz russa é baixada uma vez. OpenAI — a mais viva, mas o texto lido vai para a OpenAI e é cobrado pela tarifa deles; é preciso uma chave da OpenAI em «Serviços de IA»."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — głos tego Maca, bez internetu. OpenAI — żywszy, ale czytany tekst trafia do OpenAI i jest płatny według ich cennika; potrzebny klucz OpenAI w «Usługach AI»."
+            "value": "macOS — głos tego Maca, bez internetu. Piper — darmowy i też bez internetu, żywszy niż macOS: rosyjski głos pobiera się raz. OpenAI — najżywszy, ale czytany tekst trafia do OpenAI i jest płatny według ich cennika; potrzebny klucz OpenAI w «Usługach AI»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — このMacの声で、インターネット不要。OpenAI — より自然ですが、読み上げるテキストはOpenAIに送られ、同社の料金で課金されます。「AI サービス」にOpenAIのキーが必要です。"
+            "value": "macOS — このMacの声で、インターネット不要。Piper — 無料でこちらもオフライン、macOSより自然:ロシア語の声を一度だけダウンロードします。OpenAI — 最も自然ですが、読み上げるテキストはOpenAIに送られ、同社の料金で課金されます。「AI サービス」にOpenAIのキーが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — 이 Mac의 음성, 인터넷 불필요. OpenAI — 더 생생하지만 읽는 텍스트가 OpenAI로 전송되고 그 요금으로 청구됩니다. 「AI 서비스」에 OpenAI 키가 필요합니다."
+            "value": "macOS — 이 Mac의 음성, 인터넷 불필요. Piper — 무료이며 역시 오프라인, macOS보다 생생함: 러시아어 음성을 한 번 다운로드합니다. OpenAI — 가장 생생하지만 읽는 텍스트가 OpenAI로 전송되고 그 요금으로 청구됩니다. 「AI 서비스」에 OpenAI 키가 필요합니다."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — صوت هذا الـ Mac، بلا إنترنت. OpenAI — أكثر حيوية، لكن النص المقروء يُرسل إلى OpenAI ويُحاسب بأسعارها؛ يلزم مفتاح OpenAI في «خدمات الذكاء الاصطناعي»."
+            "value": "macOS — صوت هذا الـ Mac، بلا إنترنت. Piper — مجاني ويعمل أيضًا بلا إنترنت، وأكثر حيوية من macOS: يُنزَّل صوت روسي مرة واحدة. OpenAI — الأكثر حيوية، لكن النص المقروء يُرسل إلى OpenAI ويُحاسب بأسعارها؛ يلزم مفتاح OpenAI في «خدمات الذكاء الاصطناعي»."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS — suara Mac ini, tanpa internet. OpenAI — lebih hidup, tetapi teks yang dibacakan dikirim ke OpenAI dan ditagih sesuai tarif mereka; perlu kunci OpenAI di «Layanan AI»."
+            "value": "macOS — suara Mac ini, tanpa internet. Piper — gratis dan juga tanpa internet, lebih hidup dari macOS: suara Rusia diunduh sekali. OpenAI — paling hidup, tetapi teks yang dibacakan dikirim ke OpenAI dan ditagih sesuai tarif mereka; perlu kunci OpenAI di «Layanan AI»."
           }
         }
       }
@@ -16363,6 +16363,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenAI API"
+          }
+        }
+      }
+    },
+    "Piper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper"
           }
         }
       }
@@ -26812,6 +26888,82 @@
         }
       }
     },
+    "Архив не распаковался": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive could not be unpacked"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів не розпакувався"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Archiv ließ sich nicht entpacken"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'archive n'a pas pu être décompressée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo descomprimir el archivo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile estrarre l'archivio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível descompactar o arquivo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się rozpakować archiwum"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブを展開できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아카이브를 풀 수 없습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر فك ضغط الأرشيف"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arsip tidak dapat dibuka"
+          }
+        }
+      }
+    },
     "Батарея": {
       "localizations": {
         "ar": {
@@ -31983,6 +32135,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "У «Журналі» поки порожньо."
+          }
+        }
+      }
+    },
+    "В архиве не нашлось нужных файлов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive is missing the needed files"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В архіві не знайшлося потрібних файлів"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Archiv fehlen die nötigen Dateien"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'archive ne contient pas les fichiers nécessaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al archivo le faltan los archivos necesarios"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nell'archivio mancano i file necessari"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltam os arquivos necessários no arquivo compactado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W archiwum brakuje potrzebnych plików"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アーカイブに必要なファイルがありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아카이브에 필요한 파일이 없습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحتوي الأرشيف على الملفات اللازمة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arsip tidak berisi file yang diperlukan"
           }
         }
       }
@@ -52864,6 +53092,158 @@
         }
       }
     },
+    "Голос Piper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос Piper"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper-Stimme"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix Piper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz de Piper"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce Piper"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz do Piper"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos Piper"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piperの声"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper 음성"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت Piper"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara Piper"
+          }
+        }
+      }
+    },
+    "Голоса Piper — русские; на языке приложения говорит голос macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper's voices are Russian; in the app's language the macOS voice speaks."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голоси Piper — російські; мовою застосунку говорить голос macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Piper-Stimmen sind russisch; in der Sprache der App spricht die macOS-Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les voix Piper sont russes ; dans la langue de l'app, c'est la voix macOS qui parle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las voces de Piper son rusas; en el idioma de la app habla la voz de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le voci Piper sono russe; nella lingua dell'app parla la voce di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As vozes do Piper são russas; no idioma do app fala a voz do macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głosy Piper są rosyjskie; w języku aplikacji mówi głos macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piperの声はロシア語です。アプリの言語ではmacOSの声が話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piper 음성은 러시아어입니다. 앱 언어로는 macOS 음성이 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصوات Piper روسية؛ وبلغة التطبيق يتكلم صوت macOS."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara Piper berbahasa Rusia; dalam bahasa aplikasi, suara macOS yang berbicara."
+          }
+        }
+      }
+    },
     "Голубой": {
       "localizations": {
         "ar": {
@@ -56521,6 +56901,82 @@
         }
       }
     },
+    "Денис": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денис"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デニス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데니스"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دينيس"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denis"
+          }
+        }
+      }
+    },
     "День": {
       "localizations": {
         "ar": {
@@ -57809,6 +58265,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "للمهام في الخلفية هناك، انقر «السماح بالمهام في الخلفية…» والصق الرمز الذي يعرضه Claude."
+          }
+        }
+      }
+    },
+    "Дмитрий": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дмитро"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitrij"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドミトリー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드미트리"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دميتري"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dmitri"
           }
         }
       }
@@ -115472,6 +116004,82 @@
         }
       }
     },
+    "Не скачалось — проверьте интернет и попробуйте ещё раз": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download failed — check the internet and try again"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не завантажилося — перевірте інтернет і спробуйте ще раз"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download ist fehlgeschlagen — prüfen Sie das Internet und versuchen Sie es erneut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement a échoué — vérifiez Internet et réessayez"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se descargó: revisa internet e inténtalo de nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download non riuscito — controlla internet e riprova"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O download falhou — verifique a internet e tente de novo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się pobrać — sprawdź internet i spróbuj ponownie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードできませんでした。インターネットを確認してもう一度お試しください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드하지 못했습니다. 인터넷을 확인하고 다시 시도하세요"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التنزيل — تحقّق من الإنترنت وحاول مجددًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal mengunduh — periksa internet dan coba lagi"
+          }
+        }
+      }
+    },
     "Не совпадает — не продолжайте: кто-то в сети выдаёт себя за этот компьютер.": {
       "localizations": {
         "en": {
@@ -124542,6 +125150,82 @@
         }
       }
     },
+    "Освободит место на диске; говорить снова будет голос macOS, пока голос не скачан.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frees up disk space; the macOS voice speaks again until a voice is downloaded."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звільнить місце на диску; знову говоритиме голос macOS, доки голос не завантажено."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt Speicherplatz frei; bis eine Stimme geladen ist, spricht wieder die macOS-Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libère de l'espace disque ; la voix macOS reparle tant qu'aucune voix n'est téléchargée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libera espacio en el disco; volverá a hablar la voz de macOS hasta que se descargue una voz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libera spazio su disco; finché non scarichi una voce, parlerà di nuovo la voce di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libera espaço no disco; a voz do macOS volta a falar até que uma voz seja baixada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwolni miejsce na dysku; dopóki głos nie zostanie pobrany, znów mówi głos macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスク容量を空けます。声をダウンロードするまで、再びmacOSの声が話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스크 공간을 확보합니다. 음성을 다운로드할 때까지 다시 macOS 음성이 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحرّر مساحة على القرص؛ وسيتكلم صوت macOS مجددًا حتى يُنزَّل صوت."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengosongkan ruang disk; suara macOS kembali berbicara sampai suara diunduh."
+          }
+        }
+      }
+    },
     "Ответ в сессии на %@ остановлен": {
       "localizations": {
         "ar": {
@@ -125538,6 +126222,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Плагін «%@» вимкнено"
+          }
+        }
+      }
+    },
+    "Пока голос не скачан, говорит голос macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until the voice is downloaded, the macOS voice speaks."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доки голос не завантажено, говорить голос macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis die Stimme geladen ist, spricht die macOS-Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que la voix n'est pas téléchargée, c'est la voix macOS qui parle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta que se descargue la voz, habla la voz de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché la voce non è scaricata, parla la voce di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até a voz ser baixada, fala a voz do macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopóki głos nie zostanie pobrany, mówi głos macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声をダウンロードするまではmacOSの声が話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성을 다운로드할 때까지 macOS 음성이 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى أن يُنزَّل الصوت، يتكلم صوت macOS."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampai suara diunduh, suara macOS yang berbicara."
           }
         }
       }
@@ -127848,6 +128608,310 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сесію розпочато на %@, проєкт %@"
+          }
+        }
+      }
+    },
+    "Скачанный файл не совпал с ожидаемым — ничего не установлено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded file didn't match the expected one — nothing was installed"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажений файл не збігся з очікуваним — нічого не встановлено"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die geladene Datei entspricht nicht der erwarteten — nichts wurde installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier téléchargé ne correspond pas à celui attendu — rien n'a été installé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo descargado no coincide con el esperado: no se instaló nada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file scaricato non corrisponde a quello atteso — non è stato installato nulla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O arquivo baixado não corresponde ao esperado — nada foi instalado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobrany plik nie zgadza się z oczekiwanym — nic nie zainstalowano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしたファイルが想定と一致しません。何もインストールされていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 파일이 예상과 일치하지 않아 아무것도 설치하지 않았습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملف المنزَّل لا يطابق المتوقع — لم يُثبَّت شيء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File yang diunduh tidak cocok dengan yang diharapkan — tidak ada yang dipasang"
+          }
+        }
+      }
+    },
+    "Скачать голос (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Voice (%@)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажити голос (%@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme laden (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger la voix (%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar voz (%@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica voce (%@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixar voz (%@)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobierz głos (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声をダウンロード(%@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 다운로드(%@)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل الصوت (%@)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh Suara (%@)"
+          }
+        }
+      }
+    },
+    "Скачивается голос…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading voice…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажується голос…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme wird geladen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de la voix…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando voz…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download della voce…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixando voz…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieranie głosu…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声をダウンロード中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 다운로드 중…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تنزيل الصوت…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengunduh suara…"
+          }
+        }
+      }
+    },
+    "Скачивается один раз с GitHub (sherpa-onnx), проверяется по контрольной сумме и дальше работает без интернета.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded once from GitHub (sherpa-onnx), verified by checksum, then works without the internet."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажується один раз із GitHub (sherpa-onnx), перевіряється за контрольною сумою й далі працює без інтернету."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird einmal von GitHub (sherpa-onnx) geladen, per Prüfsumme geprüft und funktioniert danach ohne Internet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargée une fois depuis GitHub (sherpa-onnx), vérifiée par somme de contrôle, puis fonctionne sans Internet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se descarga una vez desde GitHub (sherpa-onnx), se verifica con la suma de comprobación y luego funciona sin internet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si scarica una volta da GitHub (sherpa-onnx), viene verificata con il checksum e poi funziona senza internet."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É baixada uma vez do GitHub (sherpa-onnx), verificada pela soma de verificação e depois funciona sem internet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobierany raz z GitHub (sherpa-onnx), sprawdzany sumą kontrolną, potem działa bez internetu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub(sherpa-onnx)から一度だけダウンロードし、チェックサムで検証した後はインターネットなしで動作します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub(sherpa-onnx)에서 한 번 다운로드하고 체크섬으로 확인한 뒤에는 인터넷 없이 작동합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُنزَّل مرة واحدة من GitHub (sherpa-onnx) ويُتحقق منه بمجموع التحقق، ثم يعمل دون إنترنت."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diunduh sekali dari GitHub (sherpa-onnx), diperiksa dengan checksum, lalu berfungsi tanpa internet."
           }
         }
       }
@@ -214772,6 +215836,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видалити все, крім закріпленого"
+          }
+        }
+      }
+    },
+    "Удалить голос": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити голос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme löschen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声を削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 삭제"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الصوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Suara"
           }
         }
       }

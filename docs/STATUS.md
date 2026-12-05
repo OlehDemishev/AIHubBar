@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- Lumen's free voice Piper (#1011, merged 2026-12-05, not in a build): after a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
 - Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
@@ -74,6 +75,24 @@
 Done: AIHubBar-mobile docs/SPEC-companion-phone.md stage 2, on Oleh's «бери все 6 пунктов». The `hub` row carries `companion {name, figure, answers, voice}`. `companion.ask {text, history?, detailed?, voice?}` is answered by `CompanionController.answerAway` — the bubble's prompt, summary of the work and «Характер», with the phone's own conversation; the bubble, its conversation and its voice untouched — as `companion.answer` pieces (the whole text so far, at most four a second) and a last one with `done`, `task` or the Mac's refusal code; a second question from the same pairing meanwhile is `busy`. `companion.speech {text}` is said by the Mac's OpenAI voice and sent as `companion.audio` parts of 44 KB (`no_key`, `network`, `refused` otherwise; `not_allowed` when the Mac speaks with macOS's voice). `MobileHub` answers these from a task of their own, under the commands' rate. «Журнал»: «the companion asked by voice from «iPhone»», never the text. The vectors copied from AIHubBar-mobile#78 (84 / 51); `desktop/` reads both and answers `not_allowed`.
 Checked: `scripts/check.sh` green (new MobileCompanionTests: the row, pieces, `busy`, refusals, audio parts, the frame's limit, parsing); `cargo test mobile` (86 pass) and `cargo check --workspace` in `desktop/`.
 Left: not asked from a real phone — the phone's stages 3–5 come next; AIHubBar-mobile#78 (the wire) merges first.
+Also, merging main (Piper's voice, #1011 meanwhile): the `hub` row's `voice` is `openai` only for OpenAI's voice and `system` for macOS's and Piper's — the wire knows those two, and Piper's audio is not offered to the phone.
+
+## 2026-12-05 — Lumen's free voice: Piper (branch `feat/companion-piper-voice`)
+
+Done: Oleh asked for a free voice and chose Piper, its free-licence voices only (Денис, Дмитрий — CC0). «Чей голос»
+is macOS, Piper or OpenAI. Piper's voice is spoken by sherpa-onnx v1.13.8's `sherpa-onnx-offline-tts`, a separate
+program (espeak-ng inside is GPL), downloaded with the voice only on «Скачать голос» from k2-fsa/sherpa-onnx's GitHub
+releases with progress, checked against pinned SHA-256s, unpacked with `tar` into `~/Library/Application Support/AI
+Hub Bar/Piper`; «Удалить голос» removes it. Each piece becomes a WAV one at a time and plays in order at the chosen
+speed; macOS speaks until the voice is there, on an error, or when the app's language is not Russian.
+SPEC-companion §5.2 and stage 3 part 6. 16 new catalog keys, the «Чей голос» help replaced.
+Checked: `scripts/check.sh` green (strings, relay tests, Mac tests with the new CompanionPiperTests: the tool's
+arguments, a leading dash, the voices, SHA-256, ready only with the tool and the voice's files, removal, settings).
+Live, on Oleh's «Да, проверь»: v2.0.3 (first pinned) failed — 2.x dropped espeak-ng and turns Russian text into no
+tokens — so the tool is v1.13.8; with it the downloaded archives matched the pinned SHA-256s, unpacked to the expected
+folders, and Денис said a 6.3 s phrase in 1.2 s on the Mac mini (22 kHz WAV, sample sent to Oleh).
+Also a temporary test (not committed) ran the app's own install — download, checksum, tar, the tool — into a temp folder: ready in 30 s, a 50 KB WAV.
+Left: the button and Lumen's playback not pressed on screen.
 
 ## 2026-12-05 — Lumen's halo fades out instead of being cut (branch `fix/companion-halo`, merged #1008)
 

@@ -155,6 +155,12 @@ microphone and speech recognition permissions, and nothing listens before that.
   What is spoken goes to OpenAI and is billed by OpenAI; pieces are fetched as soon as they are queued and played in
   order. Without the key, the network or on OpenAI's error, macOS says that piece and the rest, and OpenAI is tried
   again after a minute (the reason goes to the log, never the key).
+  **«Piper»** (2026-12-05, Oleh: «Piper»): free and offline — Piper's Russian voices Денис and Дмитрий (CC0; Ирина's
+  licence is unknown, Руслан's non-commercial), spoken by sherpa-onnx's command-line tool (Apache-2.0) as a separate
+  program, never linked in: its espeak-ng is GPL. Tool (sherpa-onnx v1.13.8, 20 MB; 2.x has no espeak-ng and reads no Russian) and voice (67 MB) are downloaded only on «Скачать голос»
+  from k2-fsa/sherpa-onnx's GitHub releases, checked against the SHA-256 kept in the app and unpacked to
+  `~/Library/Application Support/AI Hub Bar/Piper`; «Удалить голос» removes it (and the tool with the last voice).
+  One piece is made at a time; until the voice is there, or in another language than Russian, macOS speaks.
   Commands and paths are not read aloud character by character.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
   of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
@@ -295,6 +301,8 @@ PR. Stages 0–4 are part of 1.0.
    characters. Other API services still answer whole. Left: streaming from the other services.
    **Part 5, 2026-12-05 (branch `feat/companion-openai-voice`):** «Чей голос» in «Голос» — macOS or OpenAI (§5.2),
    with the voice picker and a note when no OpenAI key is stored. Not heard live yet: this Mac has no OpenAI key.
+   **Part 6, 2026-12-05 (branch `feat/companion-piper-voice`):** «Piper» as the third choice (§5.2) — the voices, the
+   download with its progress, the checksum and removal.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

@@ -523,7 +523,9 @@ final class AppContainer {
                     row: { [settings, companion] in
                         let own = settings.companion
                         return Mobile.CompanionRow(name: own.displayName, figure: own.figure.rawValue, answers: companion.isActive(),
-                                                   voice: own.voiceEngine.rawValue)
+                                                   // The wire knows `system` and `openai`: Piper's voice stays the
+                                                   // Mac's own, and the phone says the answer in its voice.
+                                                   voice: own.voiceEngine == .openai ? "openai" : "system")
                     },
                     ask: { [companion] ask, part in
                         await companion.answerAway(ask.text, history: Mobile.companionHistory(ask.history), detailed: ask.detailed, part: part)
