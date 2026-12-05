@@ -268,9 +268,12 @@ final class CompanionController {
         CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
     }
 
+    /// The name it answers to: «Люмен» or the person's own (SPEC-companion §5.1).
+    var name: String { settings.companion.displayName }
+
     /// The mood and the summary in one line: the tooltip and VoiceOver.
     var accessibilityText: String {
-        ([String(localized: "Люмен: \(mood.title)")] + sessionLines() + summary()).joined(separator: " · ")
+        (["\(name): \(mood.title)"] + sessionLines() + summary()).joined(separator: " · ")
     }
 
     // MARK: - Window (SPEC-companion §2)

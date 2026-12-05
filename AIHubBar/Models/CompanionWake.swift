@@ -18,6 +18,14 @@ enum CompanionWake {
         return name.isEmpty ? String(localized: "Люмен") : name
     }
 
+    /// «Спрятать Люмена» / «Показать Люмена»; a name of the person's own can't be put in the right case, so it goes in
+    /// quotes after «компаньона».
+    static func hideTitle(_ custom: String?, hidden: Bool) -> String {
+        let name = custom?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if name.isEmpty { return hidden ? String(localized: "Показать Люмена") : String(localized: "Спрятать Люмена") }
+        return hidden ? String(localized: "Показать компаньона «\(name)»") : String(localized: "Спрятать компаньона «\(name)»")
+    }
+
     /// Lower case, no accents, «ё» as «е»: how a recognizer may spell the name.
     static func normalize(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)

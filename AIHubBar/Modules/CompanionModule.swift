@@ -34,7 +34,7 @@ struct CompanionSection: View {
     var body: some View {
         @Bindable var settings = settings
         Section {
-            Toggle("Спрятать Люмена", systemImage: "eye.slash", isOn: $settings.companion.hidden)
+            Toggle(CompanionWake.hideTitle(settings.companion.name, hidden: false), systemImage: "eye.slash", isOn: $settings.companion.hidden)
             Picker("Персонаж", systemImage: "face.smiling", selection: $settings.companion.figure) {
                 ForEach(CompanionFigure.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -135,7 +135,7 @@ struct CompanionSection: View {
                 Label("Скорость голоса", systemImage: "gauge.with.dots.needle.50percent")
             }
             Button("Проверить голос", systemImage: "play.circle") {
-                companion.voice.speak(String(localized: "Привет, я Люмен. Так звучит мой голос."), rate: settings.companion.voiceRate)
+                companion.voice.speak(String(localized: "Привет, я \(settings.companion.displayName). Так звучит мой голос."), rate: settings.companion.voiceRate)
             }
         } header: {
             Text("Голос")

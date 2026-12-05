@@ -342,7 +342,7 @@ final class AppContainer {
                 case .other(let provider): provider.title
                 }
                 AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))",
-                              says: String(localized: "Люмен ответил на вопрос (\(service))"))
+                              says: String(localized: "\(settings.companion.displayName): ответ на вопрос (\(service))"))
                 return .success(CompanionTalk.Reply(text: answer.text))
             case .failure(let refusal):
                 return .failure(refusal)

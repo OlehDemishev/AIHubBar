@@ -269,7 +269,7 @@ struct CompanionConversation: View {
                     Image(systemName: "mic.fill")
                         .foregroundStyle(Design.State.running.tint.color)
                 }
-                .accessibilityLabel(String(localized: "Люмен слушает"))
+                .accessibilityLabel(String(localized: "\(controller.name) слушает"))
             } else if let asking = controller.asking {
                 // The question being answered, and the answer as far as it is written.
                 Text(asking)
@@ -329,7 +329,7 @@ struct CompanionConversation: View {
                     .disabled(controller.thinking || controller.listening)
                 if controller.thinking {
                     ProgressView().controlSize(.small)
-                        .accessibilityLabel("Люмен думает")
+                        .accessibilityLabel(String(localized: "\(controller.name) думает"))
                 }
             }
         }
