@@ -18,6 +18,8 @@ struct SparkFigure: NSViewRepresentable {
         view.antialiasingMode = .multisampling4X
         view.rendersContinuously = false
         view.isPlaying = false
+        // SceneKit checks for a frame on its own display link; the poses come at most 30 times a second.
+        view.preferredFramesPerSecond = 30
         view.allowsCameraControl = false
         context.coordinator.apply(SparkPose(mood: mood, time: time))
         return view

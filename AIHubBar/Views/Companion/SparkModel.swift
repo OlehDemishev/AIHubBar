@@ -100,18 +100,29 @@ final class SparkModel {
         lightUp()
     }
 
-    /// Moves and lights it.
+    /// The pose shown now: the same pose again changes nothing, so SceneKit has no frame to draw.
+    private var shown: SparkPose?
+
+    /// Moves and lights it. The lights' colour and strength are set only when they change: setting a material's
+    /// contents, even to the same colour, makes SceneKit prepare the material again.
     func apply(_ pose: SparkPose) {
+        guard pose != shown else { return }
+        defer { shown = pose }
         body.position = SCNVector3(pose.dx, pose.hover, 0)
         body.eulerAngles = SCNVector3(0, pose.bodyYaw, pose.roll)
         head.eulerAngles = SCNVector3(pose.headPitch, pose.headYaw, pose.roll * 0.5)
         eyes.scale = SCNVector3(1, max(0.08, pose.eyeOpen), 1)
         hands.position = SCNVector3(0, pose.handLift, 0)
-        for (material, strength) in [(glow, pose.glow), (eyeLight, pose.glow * pose.eyeGlow)] {
-            material.emission.contents = pose.color
-            material.emission.intensity = strength
-            material.diffuse.contents = pose.color.blended(withFraction: 0.75, of: .black) ?? pose.color
+        if pose.color != shown?.color {
+            let dim = pose.color.blended(withFraction: 0.75, of: .black) ?? pose.color
+            for material in [glow, eyeLight] {
+                material.emission.contents = pose.color
+                material.diffuse.contents = dim
+            }
         }
+        if pose.glow != shown?.glow { glow.emission.intensity = pose.glow }
+        let eyeStrength = pose.glow * pose.eyeGlow
+        if eyeStrength != shown.map({ $0.glow * $0.eyeGlow }) { eyeLight.emission.intensity = eyeStrength }
     }
 
     // MARK: - Light and camera

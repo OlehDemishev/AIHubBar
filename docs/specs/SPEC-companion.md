@@ -203,7 +203,9 @@ microphone and speech recognition permissions, and nothing listens before that.
   take the mood's colour; the eyes blink, squint and close; the head turns, nods and tilts; it hovers, hops when happy and
   shakes when sweating. The `SCNView` draws a frame only when the `TimelineView` gives a new pose (no continuous
   rendering), takes no clicks, and the halo, the mood's extras and the bubble stay in the `Canvas` as for the others.
-  Checked live on an isolated Debug copy: the CPU with it is the same as with «Глиф» (~13–14 % in Debug while animating).
+  The same pose twice draws nothing, the lights' materials are set only when their colour or strength changes, and
+  SceneKit's own display link is held to 30 frames a second. Release, working mood, the same minute: ~2.5 % CPU (it
+  was ~3.9 % in 0.17.0-beta.18), «Глиф» 1.5–3.7 %.
 - **Later** (proposed): the character's colour follows the profile's colour.
 
 ## 7. Energy
