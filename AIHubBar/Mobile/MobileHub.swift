@@ -82,6 +82,10 @@ extension Mobile {
         /// The answer to a command (`reply`, `run.log`, `economics`); nil when there is none.
         func answer(_ command: HubCommand, to message: Message, from pairing: PairingRecord) async
             -> (MessageType, JSONOut)?
+        /// An answer in several messages (`companion.answer`, `companion.audio`, README «The companion»): each but the
+        /// last handed to `part` as it comes, the last returned.
+        func stream(_ command: HubCommand, from pairing: PairingRecord,
+                    part: @escaping @Sendable (MessageType, JSONOut) async -> Void) async -> (MessageType, JSONOut)
     }
 
     /// Commands a pairing may send in a minute (SPEC-mobile «Phone → hub»).
@@ -548,6 +552,22 @@ actor MobileHub {
             return
         }
         switch command {
+        case .companionAsk, .companionSpeech:
+            // Not commands (they change nothing), but each asks a model or OpenAI: the commands' rate applies.
+            guard allowCommand(pairing) else {
+                reply(error: "rate_limited", to: message, pairing: pairing, on: connection)
+                return
+            }
+            guard let record = sessions[pairing]?.record else { return }
+            // Answered while other messages go on: an answer takes seconds.
+            let re = message.id
+            let handler = handler
+            Task { [weak self] in
+                let last = await handler.stream(command, from: record) { [weak self] t, body in
+                    await self?.part(t, body, re: re, pairing: pairing, on: connection)
+                }
+                await self?.part(last.0, last.1, re: re, pairing: pairing, on: connection)
+            }
         case .hello:
             send(Mobile.message(Mobile.MessageType.hello.rawValue, body: helloBody, re: message.id, at: now()),
                  to: pairing, on: [connection])
@@ -587,6 +607,11 @@ actor MobileHub {
             send(Mobile.message(answer.0.rawValue, body: answer.1, re: message.id, at: now()),
                  to: pairing, on: [connection])
         }
+    }
+
+    /// One message of an answer in several (`stream`), on the connection the question came on.
+    private func part(_ t: Mobile.MessageType, _ body: Mobile.JSONOut, re: String, pairing: String, on connection: any MobileConnection) {
+        send(Mobile.message(t.rawValue, body: body, re: re, at: now()), to: pairing, on: [connection])
     }
 
     private func allowCommand(_ pairing: String) -> Bool {

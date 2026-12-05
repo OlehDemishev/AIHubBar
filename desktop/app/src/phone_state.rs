@@ -495,6 +495,8 @@ impl HubHandler for PhoneState {
             HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
             // «Журнал» (the Mac's ActionJournal) is not ported yet: a hub without a journal says so.
             HubCommand::JournalGet { .. } => reply(false, Some("not_allowed")),
+            // Windows has no companion yet (README «The companion»).
+            HubCommand::CompanionAsk { .. } | HubCommand::CompanionSpeech { .. } => reply(false, Some("not_allowed")),
             // The files of a session (the Mac's stage 4) are not ported yet.
             HubCommand::SessionDiff { .. } | HubCommand::FilesList { .. } | HubCommand::FilesRead { .. } | HubCommand::FilesWrite { .. } => {
                 reply(false, Some("not_allowed"))

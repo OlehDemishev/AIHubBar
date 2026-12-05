@@ -42,6 +42,11 @@ pub enum MessageType {
     /// «Журнал»: a page of the computer's journal (README «Журнал»).
     JournalGet,
     Journal,
+    /// Lumen on the phone (README «The companion»): a question answered in pieces, and its OpenAI voice.
+    CompanionAsk,
+    CompanionAnswer,
+    CompanionSpeech,
+    CompanionAudio,
     PushPrefs,
     Unpair,
     /// A controller's own hub's code, offered inside a pairing («Both ways in one step»).
@@ -51,7 +56,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 33] = [
+    pub const ALL: [MessageType; 37] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -81,6 +86,10 @@ impl MessageType {
         MessageType::Economics,
         MessageType::JournalGet,
         MessageType::Journal,
+        MessageType::CompanionAsk,
+        MessageType::CompanionAnswer,
+        MessageType::CompanionSpeech,
+        MessageType::CompanionAudio,
         MessageType::PushPrefs,
         MessageType::Unpair,
         MessageType::LinkOffer,
@@ -118,6 +127,10 @@ impl MessageType {
             MessageType::Economics => "economics",
             MessageType::JournalGet => "journal.get",
             MessageType::Journal => "journal",
+            MessageType::CompanionAsk => "companion.ask",
+            MessageType::CompanionAnswer => "companion.answer",
+            MessageType::CompanionSpeech => "companion.speech",
+            MessageType::CompanionAudio => "companion.audio",
             MessageType::PushPrefs => "push.prefs",
             MessageType::Unpair => "unpair",
             MessageType::LinkOffer => "link.offer",
@@ -163,6 +176,8 @@ impl MessageType {
                 | MessageType::Reply
                 | MessageType::Economics
                 | MessageType::Journal
+                | MessageType::CompanionAnswer
+                | MessageType::CompanionAudio
                 | MessageType::Push
         )
     }
@@ -322,6 +337,10 @@ pub enum HubCommand {
     EconomicsGet { size: String },
     /// Records older than `before` (the newest when `None`), of `all`, `tasks`, `access` or `other`.
     JournalGet { before: Option<String>, filter: String },
+    /// A question for the companion (≤ 2000 characters) with at most 6 earlier exchanges.
+    CompanionAsk { text: String, history: Vec<(String, String)>, detailed: bool, voice: bool },
+    /// One piece of an answer for the Mac's OpenAI voice (≤ 600 characters).
+    CompanionSpeech { text: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
     /// `aihubbar://pair?…`, at most 2048 characters.
@@ -611,6 +630,26 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
             before: b.optional("before", is_id)?,
             filter: b.optional("filter", |s| ["all", "tasks", "access", "other"].contains(&s))?.unwrap_or_else(|| "all".to_owned()),
         },
+        MessageType::CompanionAsk => {
+            let text = b.required("text", |s| (1..=2000).contains(&s.chars().count()))?;
+            let mut history = Vec::new();
+            if let Some(value) = b.value("history") {
+                let items = value.as_array().filter(|items| items.len() <= 6).ok_or(Refusal::Shape)?;
+                for item in items {
+                    let exchange = item.as_object().ok_or(Refusal::Shape)?;
+                    let q = exchange.get("q").and_then(Value::as_str).filter(|q| q.chars().count() <= 1000).ok_or(Refusal::Shape)?;
+                    let a = exchange.get("a").and_then(Value::as_str).filter(|a| a.chars().count() <= 3000).ok_or(Refusal::Shape)?;
+                    history.push((q.to_owned(), a.to_owned()));
+                }
+            }
+            HubCommand::CompanionAsk {
+                text,
+                history,
+                detailed: b.optional_bool("detailed")?.unwrap_or(false),
+                voice: b.optional_bool("voice")?.unwrap_or(false),
+            }
+        }
+        MessageType::CompanionSpeech => HubCommand::CompanionSpeech { text: b.required("text", |s| (1..=600).contains(&s.chars().count()))? },
         MessageType::PushPrefs => {
             let events = b.value("events").and_then(Value::as_object).ok_or(Refusal::Shape)?;
             let mut prefs = Vec::new();
@@ -636,6 +675,8 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         | MessageType::Reply
         | MessageType::Economics
         | MessageType::Journal
+        | MessageType::CompanionAnswer
+        | MessageType::CompanionAudio
         | MessageType::Push) => HubCommand::NotForHub(t),
     })
 }

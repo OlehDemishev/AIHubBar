@@ -470,14 +470,14 @@
       "q": 1,
       "nonce": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX",
       "ad": "616968623185718097f94f6737d446520b4313ebb4000000000000000001",
-      "plaintext": "{\"v\":1,\"t\":\"state\",\"id\":\"00000000000000000000000000000007\",\"re\":null,\"at\":1764420000,\"b\":{\"rev\":41,\"c\":{\"computers\":[{\"id\":\"C0FFEE00-0000-4000-8000-000000000001\",\"name\":\"Mac mini\",\"color\":0,\"via\":\"self\",\"online\":true,\"agents\":{\"claude\":true,\"codex\":true,\"copilot\":false},\"background_allowed\":true,\"projects\":[{\"key\":\"a1b2c3d4\",\"name\":\"ClaudePult\"}],\"running_tasks\":1,\"last_seen\":1764420000},{\"id\":\"C0FFEE00-0000-4000-8000-000000000002\",\"name\":\"MacBook Air\",\"color\":3,\"via\":\"worker\",\"online\":true,\"agents\":{\"claude\":true},\"background_allowed\":true,\"projects\":[{\"key\":\"e5f6a7b8\",\"name\":\"MeisterHub\"}],\"running_tasks\":0,\"last_seen\":1764419970}],\"sessions\":[{\"id\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"worktree\":\"money-closed\",\"state\":\"waiting\",\"task\":\"Убери всё про деньги из публичных документов\",\"doing\":\"Bash git push\",\"context_percent\":41.5,\"changed_files\":2,\"started_at\":1764419100,\"updated_at\":1764419995}],\"requests\":[{\"id\":\"req-1\",\"session\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"tool\":\"Bash\",\"summary\":\"gh pr merge 746 --merge\",\"created_at\":1764419995,\"expires_at\":1764420285}],\"runs\":[{\"id\":\"run-7a8b\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000002\",\"agent\":\"claude\",\"project\":\"MeisterHub\",\"title\":null,\"task\":\"Fix the layout of the calendar on small screens\",\"state\":\"succeeded\",\"paused_by_limit\":false,\"started_at\":1764416400,\"finished_at\":1764418800,\"summary\":\"Fixed; 3 files, tests green\",\"branch\":\"aihubbar/calendar-layout\",\"branch_pending\":true,\"pr\":null,\"tokens\":182000,\"cost_usd\":1.42}],\"limits\":[{\"id\":\"claude|five_hour\",\"service\":\"claude\",\"window\":\"five_hour\",\"title\":\"5 часов\",\"used_percent\":63,\"resets_at\":1764425400,\"runs_out_at\":1764424000,\"read_at\":1764419940,\"stale\":false,\"error\":null}],\"hub\":[{\"id\":\"hub\",\"keep_awake\":true,\"free_bytes\":118000000000,\"muted_until\":null,\"quiet\":{\"from\":23,\"to\":8},\"tasks_allowed\":true}]}}}",
+      "plaintext": "{\"v\":1,\"t\":\"state\",\"id\":\"00000000000000000000000000000007\",\"re\":null,\"at\":1764420000,\"b\":{\"rev\":41,\"c\":{\"computers\":[{\"id\":\"C0FFEE00-0000-4000-8000-000000000001\",\"name\":\"Mac mini\",\"color\":0,\"via\":\"self\",\"online\":true,\"agents\":{\"claude\":true,\"codex\":true,\"copilot\":false},\"background_allowed\":true,\"projects\":[{\"key\":\"a1b2c3d4\",\"name\":\"ClaudePult\"}],\"running_tasks\":1,\"last_seen\":1764420000},{\"id\":\"C0FFEE00-0000-4000-8000-000000000002\",\"name\":\"MacBook Air\",\"color\":3,\"via\":\"worker\",\"online\":true,\"agents\":{\"claude\":true},\"background_allowed\":true,\"projects\":[{\"key\":\"e5f6a7b8\",\"name\":\"MeisterHub\"}],\"running_tasks\":0,\"last_seen\":1764419970}],\"sessions\":[{\"id\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"worktree\":\"money-closed\",\"state\":\"waiting\",\"task\":\"Убери всё про деньги из публичных документов\",\"doing\":\"Bash git push\",\"context_percent\":41.5,\"changed_files\":2,\"started_at\":1764419100,\"updated_at\":1764419995}],\"requests\":[{\"id\":\"req-1\",\"session\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"tool\":\"Bash\",\"summary\":\"gh pr merge 746 --merge\",\"created_at\":1764419995,\"expires_at\":1764420285}],\"runs\":[{\"id\":\"run-7a8b\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000002\",\"agent\":\"claude\",\"project\":\"MeisterHub\",\"title\":null,\"task\":\"Fix the layout of the calendar on small screens\",\"state\":\"succeeded\",\"paused_by_limit\":false,\"started_at\":1764416400,\"finished_at\":1764418800,\"summary\":\"Fixed; 3 files, tests green\",\"branch\":\"aihubbar/calendar-layout\",\"branch_pending\":true,\"pr\":null,\"tokens\":182000,\"cost_usd\":1.42}],\"limits\":[{\"id\":\"claude|five_hour\",\"service\":\"claude\",\"window\":\"five_hour\",\"title\":\"5 часов\",\"used_percent\":63,\"resets_at\":1764425400,\"runs_out_at\":1764424000,\"read_at\":1764419940,\"stale\":false,\"error\":null}],\"hub\":[{\"id\":\"hub\",\"keep_awake\":true,\"free_bytes\":118000000000,\"muted_until\":null,\"quiet\":{\"from\":23,\"to\":8},\"tasks_allowed\":true,\"companion\":{\"name\":\"Люмен\",\"figure\":\"glyph\",\"answers\":true,\"voice\":\"openai\"}}]}}}",
       "padded_bytes": 4096,
       "frame": {
         "p": "85718097f94f6737d446520b4313ebb4",
         "d": 0,
         "q": 1,
         "n": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX",
-        "c": "bqqheSCJdp8W0193JL1N3d-nYh7TteO4B2AR9xJONz93h65GzkErH8kRvLk0QLsr8wsPqOXKd61-zz9Ihy-OcJXJRxNdoMr2hwuO1WBiLcvCRFUIbJDxOCgl6te5pNECiiCdV7YMI2h8MeuC7amP_7JYb_N2zfhXCBJ93Kmvz1_9JZ0DS5S5iwInmwcBNEL3b14IBWT619nyFu7l628IGEW_zMWDAwEtEA-8O3YVPel8NhOqve9KVidahTzK4wXOsBcxhhNWPiEQTgOmUrRh95abkjJ_uidBtRDsPc5BnC0q_I-puQgf54xP9NAbB6fMLJhUDa8bERnJ8whMivs53sHDXG0Gbg8eMuLi_Q-wtAHo8KBnFKAhn1CQG72DBKtMs3f1jjSZTTMcLSyYuEpteuvNtWftYngXdz7xyJpAWU_3m6vtmxafIcyOGCc-0GAnsIr8baIOAAKtSrnFf0kn5DYk_Q3L2JQWywme3IxjB2Tc-wtTcSqzq5xJ8ZApd1jomz6OrBxczisp5UGTewlw27Ty2qUlgvwT43QdNS-hchMz5HVoFa8TIHSQTMkqjiY0Lub0tJxfoywZzwEDBhj6gFr20zpToiC1X6KzZuZyUP8IYZ3Jf2paFm4fFFOY3wSdmdidkvBikl9faMNxMjHW6v45r-aEOOhodM0Xjq9CUNPfpEaXRwthDHsnLCMWvhtQ35L1YdVZFXWBErvObV9L1Ng-VhhW9S52aSdfrJkj4-s2ZNma63fNAOAOsvJy6y0iEz-x79_coaxJrsOR-3dIHRvWsnOtrSkY3cs6ZIQOFFg9YOaxDgqhbEitppKw9xu0nl1G7ukivVZx4SqvAtleO_BFBTyhr_vob3q4nSdr3b7DyridIow0uvmBMH1l19WKUPTNCQ9T7hK2vkYYmy90I2Y55aPC4ieaOXZqCUD6dxjjqP3L_gHksTQ0zJC0TIu7tlMaCN9joVekC-mx-c_nqgwEP0MktsrmHsbJqKAtVdJaJRNkYesx1Yh0JlModFI6nJtNJCg365lsvH-EMoiqXGr4lN0isLQkuaUHxV8grDNNd-qDrUP3aepDBiOPR3vke3r10ES3ZBUAw8nRauJ_whLxzdVqepXb6UQ7tkY8rp_mQOOXYYOD02pJ8C-0PjVsvyM6eRygkI_Y_KFikoX7vsvb6LgexHAb17caOSdf-S1uWZU258w3sxrwhf8bJV2WuJbFaJFxTwOf5eM508JXwBAIUb8EsS2J_skzYvTzGXN4Z2ZVrFOD70x-zAKhjeu-eT-qkenVOwymfaGFiwiTe8ghEjRRKEZPZESPyKN4vkl1aNIURQa3Ap9dwJ7QExxZeC-ACOHoapiFzxo_Kxu78_GKj9ghnQ_LTHlowFydjZD12mpIQ1z9FxkdOqcYH7BrHvxBqF3kb3DGBt-WD_Wptn7o67v2y9Eap_0R1QdPuU3LlZ1X1_i9bOV6JX6YJTZ-hKLoUEbjaIPS7mAXXvgQmM5fobIaOMUz1kraz53MBUCmaqXYAwoQ5abmuEXUc9os_SE7VXhfz19IGwZTySR3oKY1rf5IA7oDJUmFVeDcoRUPAtu70JD_Kxu-x-OwKMgvs7Z6g9cI1vyx4wxGfBMZwjC5FvlfDO5VbERbwTZBmW9K1cpF4FZDE6AbXlK4qmz4zoRQ1Mz7FMWkTmCK_JYItd7GbVvo2ZKZLYOHEkMSMUZPfFpBRngv0xQp2eamQMPHGPEGgPfk9DUlEsoi5aY9qBzILFfBD4c6qNxtm_joK62Zq2YcxSix9bROgUKGM20HrFzUO9_2etZ1Bsb0xs1ZqhdmvHeZc8Wa9-eRhd3a-A38uHP96nY5gZUAcQ-W4Gwg-RpNxyNunoPHo01mof488VO86sIdmo2DkEvFRfG14L6RhaKlTXJwtx_N2hW97FlvAEXtAerHl7NJjc5xV_fheS5lv8-WgLOaNjEcU8EifDugvHljwvsMcuWMbQLnopoo64pDCWWLMqym6gidWVA9YeAXk2YhvxWPYuVxUsDHFydewAER7nVQl9v7ECHu9gVXdKEucX6AnmsSbiU3ejSms73L8eF7fR6_MGOhZRPsZ5UXIgDmI4XSswPdMqcTo0BUEnEO-lDknDADruO3bcrpKNsE27dPPwV23mhWSjz6KaYXr_C1WFkXmT_r0XQJyg_uaENpAqY_ZgsdBrhRDGEH8B2r_g2S5rqrH2l22l3NQgNTsf1nNJWrugHLHV84Lg8pfqa3PHO_G8-Gt7YLU37Q2qUxSukBPsmUBNH8IoVMlgu81QJbVPU-y1OdkpIIeuYB_0R5kn2K5C66YjZNYk_5v3z-SJnq8mnZQ_mjduq9qj2n0aAyd6r51LTr8Uui9WNTeBms7OUeZvZRvuneVkvclDs5dhfcpb1d0wMfZjkkrUrtqsPVLw0c75Gwqus2ZioSP8NSyUZwMivFbGNesDRpW-F2ZmuTpUwGyVh2E1yiUrujw109eCvn08ir81I7XTuGsdxFXNLJ57_R6oBjDiPP2UhXgh2M6YxfNumAy_RYixDZ4vism3wxpCORizyfVmh0tBGMs38Kw0HSuMP9ALFHxUyCkTSR4-DJ5Cwq0sJRfwJaT8pwzo-bIOtEbDrQFaULpSqRYa41QlvqKrAZ8ThyRHqeqiCHcf9eSlhHhka2q5nbxYwIVy1jAaJdLk1mbkbKWJG2aphIBYcoDhaUa1Oh9OSQIUl7Uz_-s8KgieGo2INKCYpc61o157OVt3i90h5mJw_i3N8Y2ZOfEVh56tRDPnJ6Y7FJr-YbSoviyrG3UopNLuDRA6spLAJv8wzzkr9Lsg7Hhr6jnWoP8E-hj421jVQ7rRYKA5VGj8W-jhmV8w_r1y2hAd8-x0YfnIx4UgARg-fZmPtfSV-NrxyFVTP_EFhl7CBhLijJeQSzHO3Mr_8wjVd5dVTwnLK8ogOTxm1cLSUHuorV-RR2EYg2jOmBUUMkFlsm6akv39G-eOGPOXUYiABVjf018uk5iklYtV0I3lCJ8Hi1zMa4QWaQPwwuRSWmb6LZZUMETq_Sk4Idb9mLHVN7W2VxcESrQE5iZhQwe-DVWQDtU8TjkY_8d7Ox5cQxP0SX0tC7dYrlPWNOzuMnWDmzZ41swFKzWLL79svudgjj73FgPO9M5F1v2J6IgTv1u5OjZrnSY55uxp-k5e313NhiuJuZ-jjaqaWoWR1XLA_t0fxwKyOHtL2yFffSUbtmsbMM7nFW0kw0jCrDhF_rFoORUespDmv8ux9CSD5V_a5YY5mD3_vR3EqOT4QzDfMulUFcXFAt_PSs77uJBE2vyYF3Jp1-AKhvYQWwwVUAz9iQdbgBgQzcya73pAo68PPV-IBF9m7_Gu3iP-9VKMvO0XrdHi7C_2A8h0EQa2tU5D4Xz8Gefnq_9qbvDknW6nax0IvcAUUgQQLXY3AorO-j2AWsHYyaFLgcxRcW4c_b6lzJ5k5E-NBcDxcGMjDnfofrXPZ5eHwS5dibiq40iFmm_TazGAjarYSgp5z-23NY-HZ8YDhaw3XbZnVwbwZ486muARStQ9u2sQvo6Z7WfYyybpZLY7yIH3ypDwVYj9K8_ncAf60AtsnQlL34SZ6Y5tXm0QkrX93-J3md2KZPdKX1Sg-_L_fvNDd3nIOcQQ0LbM6CBr3ibF-snoMMEfNJglOwh_tL3JMZUfB39T7cVbwb-UBzlIaFgXhhEBoN1We-Ylxbrdn4PqOaHuztn5jBod6ZqCKg9k8r5SzbYvKTAmyvSq44VVHEGBPWbQgBn68j-zEZKxnF7pkY7TlAfNfgQLcN0JJtZM5MLfediE54X9T7v9g7HRWkgmr0aAD9QCg73qGgLi0f36qBq-Drvz-9SVlRaiJJGmpLejseS5ewQdehfDOcfoHJ2jDMnrF6PajyquoVo7ok7BjWqbJsmZFBmDW0e7BrKG1wXkrOkFdFVFQLmmm-w9P7Tr8t_4Ep50Md3obxSSdHz43q2iy_aIBeyRo4GUrCXn7Y3P9p537WGYT_Lpze4fApklRA7hufkD2KruSk--ewpIqJpK8X-YAU7RioMaGxZeBF04336sZRfXU3aauIe-baNFuxXn8WlxB2SxD8e8v2qjhOqxhHRbgbWlvhBJwjiDrqrxKKoINKf03RVKjBAblsH58Jm-XgRXHrOaQ5zU4x_eWZK-e1k8VmaG99wGiu8uQIerNsAwBG91VB53LLqZb0ENvIy5EBb7Qf8zul4Ga7TPvhvWn3NBVjkxA2i4usZ3ikzv5LtGYVLepkFEaXQWeLkZ1-Tb3iq-4B44_MRrocpbbynI3smfeCEuC-cx8XqlHIPMIIYKaG4eVDdWPyFN6lj2KEKoU2GLuIjbNdZ-cKjLv66OW8uNbmrYWnhjbcFisZII4kHJ0QEAmBe3bMRgNrxZogaVkQ5K1htysvseiDJWlA7w9dS0oYHQcgXVTyAnB6hAlgeoTR5DfoUQT-feWKj3Sgnp0F1_fJYGF0VXTYJwD-c52X6baBmkpFoRiCDOZjEqxkbGz5fa28K9JMxFoQMztUOhqduorqp3mHOybCwDrXzLa3wjC_TxeX4zEXG_ztTzybclts9JPVhxRF-G3scKIGdGukqAEuuvvICQc-iq5HhcdF6aw-0Jq36DxdLF3fiZyz3wDajbYB59RCzb7tsNPGNtEQaZ5NYjimfDJLqpJXPDQZgmWJ48jqz1FUrRkwRQe8AB4fO9Bj5CC9ZYEfJolM_2NGlszmAqVbl-MlZLATOOHEfguTk830ueMF6kMOHsht9b0gJa7i6ky6lDhyPsiR5EV2xJCyHLFtmVkWbXZ0eNFAXb2Gh6z21D4GgEGhVKkPMiudox-m8tKUcFVdWRnuxnztQT-wIKfwMLwzl2t344yU1xdqCh-XELriOrkAUFgA-WY_WgS-Qd23MAgm83GUoCoXn7YduB7-BlQcgCDegZg8e0v_KSfVqyFU19JqwQJFqW3rzbjhgzFflQgBUPkieQxSUgUE6TaMcKUtSXasvbYKIRRJuI300RMSusZeaPEGSBvSX28iMV__kM2mWKKix9ZVeIlBp4q5NfG_XKMm5n9Fu9UrsPTOtbaus7_MmDBU2SrdzpZPBAuE1Sv0d29OWSVMDZfX9xc_I78YffbgFz9MCxp9WQzqqzxPlrne7JL3crvJnPfYot5cXIR_Lu0q1zCw4V2TwPt7F2_X1PfjK8P6N1o8SWxFD3LsJV2uKVvED0qLgL6Yw7EjoqspNKYrJx4yKK8DMM-9uHVaiO3p_a-Rlsc3Rrq51w5-wTLMuDsfuv3TcGCc28JTHWM90a0f5s-ulUCbr13YkA10t8gnvMFvpmNEwPEGdrX-cDTapq3cBHlrHRBW7NQbwZyVPo9JDeVUm6gTlk_ouvlm11RPA1shmF6gvUVnJfyEmxcXoxhe5i4lvH91n-l2MzwEMRTl1LzffttWjiJT5IH-LvAZfoA8649vNJCn-W8Z2w2pLGOyoIOoa4g"
+        "c": "bqqheSCJdp8W0193JL1N3d-nYh7TteO4B2AR9xJONz93h65GzkErH8kRvLk0QLsr8wsPqOXKd61-zz9Ihy-OcJXJRxNdoMr2hwuO1WBiLcvCRFUIbJDxOCgl6te5pNECiiCdV7YMI2h8MeuC7amP_7JYb_N2zfhXCBJ93Kmvz1_9JZ0DS5S5iwInmwcBNEL3b14IBWT619nyFu7l628IGEW_zMWDAwEtEA-8O3YVPel8NhOqve9KVidahTzK4wXOsBcxhhNWPiEQTgOmUrRh95abkjJ_uidBtRDsPc5BnC0q_I-puQgf54xP9NAbB6fMLJhUDa8bERnJ8whMivs53sHDXG0Gbg8eMuLi_Q-wtAHo8KBnFKAhn1CQG72DBKtMs3f1jjSZTTMcLSyYuEpteuvNtWftYngXdz7xyJpAWU_3m6vtmxafIcyOGCc-0GAnsIr8baIOAAKtSrnFf0kn5DYk_Q3L2JQWywme3IxjB2Tc-wtTcSqzq5xJ8ZApd1jomz6OrBxczisp5UGTewlw27Ty2qUlgvwT43QdNS-hchMz5HVoFa8TIHSQTMkqjiY0Lub0tJxfoywZzwEDBhj6gFr20zpToiC1X6KzZuZyUP8IYZ3Jf2paFm4fFFOY3wSdmdidkvBikl9faMNxMjHW6v45r-aEOOhodM0Xjq9CUNPfpEaXRwthDHsnLCMWvhtQ35L1YdVZFXWBErvObV9L1Ng-VhhW9S52aSdfrJkj4-s2ZNma63fNAOAOsvJy6y0iEz-x79_coaxJrsOR-3dIHRvWsnOtrSkY3cs6ZIQOFFg9YOaxDgqhbEitppKw9xu0nl1G7ukivVZx4SqvAtleO_BFBTyhr_vob3q4nSdr3b7DyridIow0uvmBMH1l19WKUPTNCQ9T7hK2vkYYmy90I2Y55aPC4ieaOXZqCUD6dxjjqP3L_gHksTQ0zJC0TIu7tlMaCN9joVekC-mx-c_nqgwEP0MktsrmHsbJqKAtVdJaJRNkYesx1Yh0JlModFI6nJtNJCg365lsvH-EMoiqXGr4lN0isLQkuaUHxV8grDNNd-qDrUP3aepDBiOPR3vke3r10ES3ZBUAw8nRauJ_whLxzdVqepXb6UQ7tkY8rp_mQOOXYYOD02pJ8C-0PjVsvyM6eRygkI_Y_KFikoX7vsvb6LgexHAb17caOSdf-S1uWZU258w3sxrwhf8bJV2WuJbFaJFxTwOf5eM508JXwBAIUb8EsS2J_skzYvTzGXN4Z2ZVrFOD70x-zAKhjeu-eT-qkenVOwymfaGFiwiTe8ghEjRRKEZPZESPyKN4vkl1aNIURQa3Ap9dwJ7QExxZeC-ACOHoapiFzxo_Kxu78_GKj9ghnQ_LTHlowFydjZD12mpIQ1z9FxkdOqcYH7BrHvxBqF3kb3DGBt-WD_Wptn7o67v2y9Eap_0R1QdPuU3LlZ1X1_i9bOV6JX6YJTZ-hKLoUEbjaIPS7mAXXvgQmM5fobIaOMUz1kraz53MBUCmaqXYAwoQ5abmuEXUc9os_SE7VXhfz19IGwZTySR3oKY1rf5IA7oDJUmFVeDcoRUPAtu70JD_Kxu-x-OwKMgvs7Z6g9cI1vyx4wxGfBMZwjC5FvlfDO5VbERbwTZBmW9K1cpF4FZDE6AbXlK4qmz4zoRQ1Mz7FMWkTmCK_JYItd7GbVvo2ZKZLYOHEkMSMUZPfFpBRngv0xQp2eamQMPHGPEGgPfk9DUlEsoi5aY9qBzILFfBD4c6qNxtm_joK62Zq2YcxSix9bROgUKGM20HrFzUO9_2etZ1Bsb0xs1ZqhdmvHeZc8Wa9-eRhd3a-A38uHP96nY5gZUAcQ-W4Gwg-RpNxyNunoPHo01mof488VO86sIdmo2DkEvFRfG14L6RhaKlTXJwtx_N2hW97FlvAEXtAerHl7NJjc5xV_fheS5lv8-WgLOaNjEcU8EifDugvHljwvsMcuWMbQLnopoo64pDCWWLMqym6gidWVA9YeAXk2YhvxWPYuVxUsDHFydewAER7nVQl9v7ECHu9gVXdKEucX6AnmsSbiU3ejSms73L8eF7fR6_MGOhZRPsZ5UXIgDmI4XSswPdMqcTo0BUEnEO-lDknDADruO3bcrpKNsE27dPPwV23mhWSjz6KaYXr_C1WFkXmT_r0XQJyg_uaENpAqY_ZgsdBrhRDGEH8B2r_g2S5rqrH2l22l3NQgNTsf1nNJWrugHLHV84Lg8pfqa3PHO_G8-Gt7YLU37Q2qUxSukBPsmUBNH8IoVMlgu81QJbVPU-y1OdkpIIeuYB_0R5kn2K5C66YjZNYk_5v3z-SJnq8mnZQ_mjduq9qj2n0aAyd6r51LTr8Uui9WNTeBms7OUeZvZRvuneVkvclDs5dhfcpb1d0wMfZjkkrUrtqsPVLw0c75Gwqus2ZioSP8NSyUZwMivFbGNesDRpW-F2ZmuTpUwGyVh2E1yiUrujw109eCvn08ir81I7XTuGsdxFXNLJ57_R6oBjDiPP2UhXgh2M6YxfNumAy_RYixDZ4vism3wxpCORizyfVmh0tBGMs38Kw0HSuMP9ALFHxUyCkTSR4-DJ5Cwq0sJRfwJaT8pwzo-bIOtEbDrQFaULpSqRYa41QlvqKrAZ8ThyRHqeqiCHcf9eSlhHhka2q5nbxYwIVy1jAaJdLk1mbkbKWJG2aphIBYcoDhaUa1Oh9OSQIUl7Uz_-s8KgieGo2INKCYpc61o157OVt3i90h5mJw_i3I5nx4GP4TkXg7stHEgBQd8owoM5cKkyUWA5gjadmzBsIYcLSmsIhn6WsIVp1WK-9taBsUhunjzW6v_Gr25P32NvL7cw4Kzd6zuv0WCbskPAaP1Duhti4fH4UgARg-fZmPtfSV-NrxyFVTP_EFhl7CBhLijJeQSzHO3Mr_8wjVd5dVTwnLK8ogOTxm1cLSUHuorV-RR2EYg2jOmBUUMkFlsm6akv39G-eOGPOXUYiABVjf018uk5iklYtV0I3lCJ8Hi1zMa4QWaQPwwuRSWmb6LZZUMETq_Sk4Idb9mLHVN7W2VxcESrQE5iZhQwe-DVWQDtU8TjkY_8d7Ox5cQxP0SX0tC7dYrlPWNOzuMnWDmzZ41swFKzWLL79svudgjj73FgPO9M5F1v2J6IgTv1u5OjZrnSY55uxp-k5e313NhiuJuZ-jjaqaWoWR1XLA_t0fxwKyOHtL2yFffSUbtmsbMM7nFW0kw0jCrDhF_rFoORUespDmv8ux9CSD5V_a5YY5mD3_vR3EqOT4QzDfMulUFcXFAt_PSs77uJBE2vyYF3Jp1-AKhvYQWwwVUAz9iQdbgBgQzcya73pAo68PPV-IBF9m7_Gu3iP-9VKMvO0XrdHi7C_2A8h0EQa2tU5D4Xz8Gefnq_9qbvDknW6nax0IvcAUUgQQLXY3AorO-j2AWsHYyaFLgcxRcW4c_b6lzJ5k5E-NBcDxcGMjDnfofrXPZ5eHwS5dibiq40iFmm_TazGAjarYSgp5z-23NY-HZ8YDhaw3XbZnVwbwZ486muARStQ9u2sQvo6Z7WfYyybpZLY7yIH3ypDwVYj9K8_ncAf60AtsnQlL34SZ6Y5tXm0QkrX93-J3md2KZPdKX1Sg-_L_fvNDd3nIOcQQ0LbM6CBr3ibF-snoMMEfNJglOwh_tL3JMZUfB39T7cVbwb-UBzlIaFgXhhEBoN1We-Ylxbrdn4PqOaHuztn5jBod6ZqCKg9k8r5SzbYvKTAmyvSq44VVHEGBPWbQgBn68j-zEZKxnF7pkY7TlAfNfgQLcN0JJtZM5MLfediE54X9T7v9g7HRWkgmr0aAD9QCg73qGgLi0f36qBq-Drvz-9SVlRaiJJGmpLejseS5ewQdehfDOcfoHJ2jDMnrF6PajyquoVo7ok7BjWqbJsmZFBmDW0e7BrKG1wXkrOkFdFVFQLmmm-w9P7Tr8t_4Ep50Md3obxSSdHz43q2iy_aIBeyRo4GUrCXn7Y3P9p537WGYT_Lpze4fApklRA7hufkD2KruSk--ewpIqJpK8X-YAU7RioMaGxZeBF04336sZRfXU3aauIe-baNFuxXn8WlxB2SxD8e8v2qjhOqxhHRbgbWlvhBJwjiDrqrxKKoINKf03RVKjBAblsH58Jm-XgRXHrOaQ5zU4x_eWZK-e1k8VmaG99wGiu8uQIerNsAwBG91VB53LLqZb0ENvIy5EBb7Qf8zul4Ga7TPvhvWn3NBVjkxA2i4usZ3ikzv5LtGYVLepkFEaXQWeLkZ1-Tb3iq-4B44_MRrocpbbynI3smfeCEuC-cx8XqlHIPMIIYKaG4eVDdWPyFN6lj2KEKoU2GLuIjbNdZ-cKjLv66OW8uNbmrYWnhjbcFisZII4kHJ0QEAmBe3bMRgNrxZogaVkQ5K1htysvseiDJWlA7w9dS0oYHQcgXVTyAnB6hAlgeoTR5DfoUQT-feWKj3Sgnp0F1_fJYGF0VXTYJwD-c52X6baBmkpFoRiCDOZjEqxkbGz5fa28K9JMxFoQMztUOhqduorqp3mHOybCwDrXzLa3wjC_TxeX4zEXG_ztTzybclts9JPVhxRF-G3scKIGdGukqAEuuvvICQc-iq5HhcdF6aw-0Jq36DxdLF3fiZyz3wDajbYB59RCzb7tsNPGNtEQaZ5NYjimfDJLqpJXPDQZgmWJ48jqz1FUrRkwRQe8AB4fO9Bj5CC9ZYEfJolM_2NGlszmAqVbl-MlZLATOOHEfguTk830ueMF6kMOHsht9b0gJa7i6ky6lDhyPsiR5EV2xJCyHLFtmVkWbXZ0eNFAXb2Gh6z21D4GgEGhVKkPMiudox-m8tKUcFVdWRnuxnztQT-wIKfwMLwzl2t344yU1xdqCh-XELriOrkAUFgA-WY_WgS-Qd23MAgm83GUoCoXn7YduB7-BlQcgCDegZg8e0v_KSfVqyFU19JqwQJFqW3rzbjhgzFflQgBUPkieQxSUgUE6TaMcKUtSXasvbYKIRRJuI300RMSusZeaPEGSBvSX28iMV__kM2mWKKix9ZVeIlBp4q5NfG_XKMm5n9Fu9UrsPTOtbaus7_MmDBU2SrdzpZPBAuE1Sv0d29OWSVMDZfX9xc_I78YffbgFz9MCxp9WQzqqzxPlrne7JL3crvJnPfYot5cXIR_Lu0q1zCw4V2TwPt7F2_X1PfjK8P6N1o8SWxFD3LsJV2uKVvED0qLgL6Yw7EjoqspNKYrJx4yKK8DMM-9uHVaiO3p_a-Rlsc3Rrq51w5-wTLMuDsfuv3TcGCc28JTHWM90a0f5s-ulUCbr13YkA10t8gnvMFvpmNEwPEGdrX-cDTapq3cBHlrHRBW7NQbwZyVPo9JDeVUm6gTlk_ouvlm11RPA1shmF6gvUVnJfyEmxcXoxhe5i4lvH91n-l2MzwEMRTl1LzffttWjiJT5IH-LvAZfoA8649vNAv4TgZSJ8HmSLeCYqLR3qw"
       }
     }
   ],
@@ -943,7 +943,13 @@
                   "from": 23,
                   "to": 8
                 },
-                "tasks_allowed": true
+                "tasks_allowed": true,
+                "companion": {
+                  "name": "Люмен",
+                  "figure": "glyph",
+                  "answers": true,
+                  "voice": "openai"
+                }
               }
             ]
           }
@@ -2125,6 +2131,113 @@
           "more": false,
           "events": []
         }
+      },
+      {
+        "v": 1,
+        "t": "companion.ask",
+        "id": "98989898989898989898989898989898",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Сколько осталось лимита?",
+          "history": [
+            {
+              "q": "Что делают агенты?",
+              "a": "Две сессии работают, одна ждёт вас."
+            }
+          ],
+          "voice": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "99999999999999999999999999999999",
+        "re": "98989898989898989898989898989898",
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 %",
+          "done": false
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+        "re": "98989898989898989898989898989898",
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 % пятичасового лимита, сброс в 18:40.",
+          "done": true,
+          "task": {
+            "text": "Проверь, почему тесты ClaudePult идут дольше обычного"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.ask",
+        "id": "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Расскажи подробнее",
+          "detailed": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c",
+        "re": "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+        "at": 1764420000,
+        "b": {
+          "text": "",
+          "done": true,
+          "error": {
+            "code": "busy"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.speech",
+        "id": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 % пятичасового лимита."
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.audio",
+        "id": "9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e",
+        "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "at": 1764420000,
+        "b": {
+          "data": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA",
+          "format": "mp3",
+          "n": 0,
+          "done": false
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.audio",
+        "id": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+        "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "at": 1764420000,
+        "b": {
+          "data": "",
+          "format": "mp3",
+          "n": 1,
+          "done": true,
+          "error": {
+            "code": "network",
+            "text": "OpenAI did not answer"
+          }
+        }
       }
     ],
     "invalid": [
@@ -3059,7 +3172,13 @@
                     "from": 23,
                     "to": 8
                   },
-                  "tasks_allowed": true
+                  "tasks_allowed": true,
+                  "companion": {
+                    "name": "Люмен",
+                    "figure": "glyph",
+                    "answers": true,
+                    "voice": "openai"
+                  }
                 }
               ]
             }
@@ -3221,6 +3340,99 @@
           "at": 1764420000,
           "b": {
             "events": []
+          }
+        }
+      },
+      {
+        "why": "companion.ask without a question",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.ask",
+          "id": "acacacacacacacacacacacacacacacac",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": ""
+          }
+        }
+      },
+      {
+        "why": "companion.ask with too long a history",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.ask",
+          "id": "adadadadadadadadadadadadadadadad",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": "?",
+            "history": [
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "companion.answer without done",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.answer",
+          "id": "aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae",
+          "re": "98989898989898989898989898989898",
+          "at": 1764420000,
+          "b": {
+            "text": "Осталось"
+          }
+        }
+      },
+      {
+        "why": "companion.audio in a format the phone can't play",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.audio",
+          "id": "afafafafafafafafafafafafafafafaf",
+          "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+          "at": 1764420000,
+          "b": {
+            "data": "",
+            "format": "wav",
+            "n": 0,
+            "done": true
           }
         }
       }

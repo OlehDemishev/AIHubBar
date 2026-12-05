@@ -327,6 +327,14 @@ PR. Stages 0–4 are part of 1.0.
 5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
    character drawn in the web view); the phone and iPad: a widget and Live Activity with the same moods, and the
    conversation in the mobile app (AIHubBar-mobile).
+   **The phone, agreed 2026-12-05** (AIHubBar-mobile docs/SPEC-companion-phone.md, on Oleh's «Этап 5 на телефоне»): where
+   it shows is the person's choice (over every screen, the top of «Обзор», off — off at first), drawn live, the Mac
+   answers through the link, voice from the start (the phone's or the Mac's, OpenAI's included), the widget and the
+   Live Activity's face. **The Mac's hub, 2026-12-05 (branch `feat/companion-hub`):** `companion {name, figure, answers,
+   voice}` in the `hub` row; `companion.ask` answered by `CompanionController.answerAway` — the bubble's prompt, summary
+   and «Характер» with the phone's conversation, the bubble untouched — in pieces (the whole text so far, at most four a
+   second, `MobileAppState.stream`), one question at a time per pairing (`busy`); `companion.speech` through the Mac's
+   OpenAI voice in 44 KB parts; «Журнал» says who asked, never the text. Windows answers both `not_allowed`.
 
 **Where to check live.** The Mac mini with the LG monitor (no notch: the main case); the Air for the battery checks
 and next to the notch's island.

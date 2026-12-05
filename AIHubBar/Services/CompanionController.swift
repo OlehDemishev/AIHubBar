@@ -558,6 +558,33 @@ final class CompanionController {
         }
     }
 
+    /// A question from a phone or a linked computer (protocol README «The companion»): asked as the bubble's own are —
+    /// the summary of the work, its name, «Характер» — with that device's own conversation. The bubble, its
+    /// conversation and its voice are left alone. `part` takes the answer so far while it is written.
+    func answerAway(_ question: String, history: [CompanionExchange], detailed: Bool,
+                    part: @escaping @MainActor @Sendable (String) -> Void) async -> Mobile.CompanionOutcome {
+        let question = String(question.trimmingCharacters(in: .whitespacesAndNewlines).prefix(CompanionTalk.longestQuestion))
+        guard !question.isEmpty else { return .refused(code: "invalid") }
+        let companion = settings.companion
+        let work = companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
+        let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
+                                          language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
+                                          character: companion.character, detailed: detailed)
+        let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
+        AppLog.info("Companion asked from another device (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
+        let result = await askModel(request) { text in
+            let shown = CompanionStream.answer(soFar: text).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !shown.isEmpty { part(shown) }
+        }
+        switch result {
+        case .success(let reply):
+            let (answer, task) = CompanionTalk.parse(reply.text)
+            return .answered(text: answer, task: task)
+        case .failure(let refusal):
+            return .refused(code: refusal.code)
+        }
+    }
+
     /// The model's text so far: the bubble shows the answer's words, and a finished sentence is said while the rest is
     /// still written.
     private func written(_ text: String, aloud: Bool) {

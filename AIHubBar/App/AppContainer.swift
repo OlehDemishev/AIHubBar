@@ -518,6 +518,22 @@ final class AppContainer {
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
                 phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
+                // Lumen on the phone (README «The companion»): its look, a question as the bubble's, its OpenAI voice.
+                phones.appState?.companion = Mobile.CompanionSide(
+                    row: { [settings, companion] in
+                        let own = settings.companion
+                        return Mobile.CompanionRow(name: own.displayName, figure: own.figure.rawValue, answers: companion.isActive(),
+                                                   // The wire knows `system` and `openai`: Piper's voice stays the
+                                                   // Mac's own, and the phone says the answer in its voice.
+                                                   voice: own.voiceEngine == .openai ? "openai" : "system")
+                    },
+                    ask: { [companion] ask, part in
+                        await companion.answerAway(ask.text, history: Mobile.companionHistory(ask.history), detailed: ask.detailed, part: part)
+                    },
+                    speech: { [settings] text in
+                        let (voice, base) = await MainActor.run { (settings.companion.openAIVoice, settings.aiServices.baseURL(.openai)) }
+                        return await Mobile.openAISpeech(text, voice: voice, baseURL: base)
+                    })
                 phones.appState?.resumeLaterContinues()
                 phones.start()
                 links.start()
