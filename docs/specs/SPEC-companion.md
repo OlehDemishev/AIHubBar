@@ -155,6 +155,9 @@ microphone and speech recognition permissions, and nothing listens before that.
   What is spoken goes to OpenAI and is billed by OpenAI; pieces are fetched as soon as they are queued and played in
   order. Without the key, the network or on OpenAI's error, macOS says that piece and the rest, and OpenAI is tried
   again after a minute (the reason goes to the log, never the key).
+  **«Gemini»** (2026-12-05, Oleh: «Gemini TTS»): Google's `gemini-3.8-flash-lite-tts` with the person's Gemini key from
+  «Сервисы AI», a voice of its list (Sulafat by default), the same fallback to macOS as OpenAI's. Free within Google's
+  free tier, where Google may use the text to improve its products; paid otherwise.
   **«Piper»** (2026-12-05, Oleh: «Piper»): free and offline — Piper's Russian voices Денис and Дмитрий (CC0; Ирина's
   licence is unknown, Руслан's non-commercial), spoken by sherpa-onnx's command-line tool (Apache-2.0) as a separate
   program, never linked in: its espeak-ng is GPL. Tool (sherpa-onnx v1.13.8, 20 MB; 2.x has no espeak-ng and reads no Russian) and voice (67 MB) are downloaded only on «Скачать голос»
@@ -303,6 +306,11 @@ PR. Stages 0–4 are part of 1.0.
    with the voice picker and a note when no OpenAI key is stored. Not heard live yet: this Mac has no OpenAI key.
    **Part 6, 2026-12-05 (branch `feat/companion-piper-voice`):** «Piper» as the third choice (§5.2) — the voices, the
    download with its progress, the checksum and removal.
+   **Part 7, 2026-12-05 (branch `feat/companion-gemini-voice`):** «Gemini» as the fourth choice (§5.2, Oleh: «Gemini
+   TTS») — Google's `gemini-3.8-flash-lite-tts` with the person's Gemini key (`x-goog-api-key`), the voice picker (30
+   ready voices, Sulafat by default), the manner in `speech_metadata.style`, a WAV answer or bare PCM wrapped as WAV.
+   On Gemini's free tier Google may use the spoken text to improve its products — said in the help. The phone keeps
+   its own voice. Not heard live yet: this Mac has no Gemini key.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

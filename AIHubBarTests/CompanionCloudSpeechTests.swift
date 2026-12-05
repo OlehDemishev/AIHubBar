@@ -44,4 +44,68 @@ struct CompanionCloudSpeechTests {
         #expect(back.voiceEngine == .openai)
         #expect(back.openAIVoice == "coral")
     }
+
+    // MARK: Gemini
+
+    @Test func geminisRequestCarriesTheKeyInItsHeaderAndTheMannerApart() throws {
+        let request = try #require(CompanionGeminiSpeech.request(text: "Привет.", voice: "Achird", key: "AIza-test-123456"))
+        #expect(request.url?.absoluteString
+                == "https://generativelanguage.googleapis.com/v1beta/models/\(CompanionGeminiSpeech.model):generateContent")
+        #expect(request.httpMethod == "POST")
+        #expect(request.value(forHTTPHeaderField: "x-goog-api-key") == "AIza-test-123456")
+        #expect(request.url?.query == nil, "the key never goes in the address")
+        let body = try #require(try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any])
+        let part = try #require(((body["contents"] as? [[String: Any]])?.first?["parts"] as? [[String: Any]])?.first)
+        #expect(part["text"] as? String == "Привет.", "the words go as they are, the manner apart")
+        #expect((part["speech_metadata"] as? [String: String])?["style"]?.isEmpty == false)
+        let config = try #require(body["generationConfig"] as? [String: Any])
+        #expect(config["responseModalities"] as? [String] == ["AUDIO"])
+        let voice = ((config["speechConfig"] as? [String: Any])?["voiceConfig"] as? [String: Any])?["prebuiltVoiceConfig"] as? [String: String]
+        #expect(voice?["voiceName"] == "Achird")
+        #expect(CompanionGeminiSpeech.voice("dragon") == CompanionGeminiSpeech.defaultVoice)
+    }
+
+    @Test func geminisWAVIsPlayedAsItCame() throws {
+        let wav = CompanionGeminiSpeech.wav(pcm: Data([1, 0, 2, 0]), sampleRate: 24000)
+        let body = try JSONSerialization.data(withJSONObject: [
+            "candidates": [["content": ["parts": [["inlineData": ["mimeType": "audio/wav", "data": wav.base64EncodedString()]]]]]],
+        ])
+        #expect(CompanionGeminiSpeech.audio(from: body) == wav)
+    }
+
+    @Test func geminisBarePCMGetsAWAVHeaderAtItsRate() throws {
+        let pcm = Data([1, 0, 2, 0, 3, 0])
+        let body = try JSONSerialization.data(withJSONObject: [
+            "candidates": [["content": ["parts": [
+                ["text": "ignored"],
+                ["inlineData": ["mimeType": "audio/L16;codec=pcm;rate=16000", "data": pcm.base64EncodedString()]],
+            ]]]],
+        ])
+        let audio = try #require(CompanionGeminiSpeech.audio(from: body))
+        #expect(audio.prefix(4) == Data("RIFF".utf8))
+        #expect(audio.count == 44 + pcm.count)
+        #expect(audio.suffix(pcm.count) == pcm)
+        let rate = audio.subdata(in: 24..<28).withUnsafeBytes { UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self)) }
+        #expect(rate == 16000)
+        #expect(CompanionGeminiSpeech.sampleRate(nil) == 24000)
+        #expect(CompanionGeminiSpeech.sampleRate("audio/L16;rate=abc") == 24000)
+    }
+
+    @Test func anAnswerWithoutAudioIsNoAudio() {
+        #expect(CompanionGeminiSpeech.audio(from: Data(#"{"candidates":[{"content":{"parts":[{"text":"no"}]}}]}"#.utf8)) == nil)
+        #expect(CompanionGeminiSpeech.audio(from: Data("oops".utf8)) == nil)
+        let body = Data(#"{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"#.utf8)
+        #expect(CompanionCloudSpeech.failure(status: 400, body: body) == "HTTP 400: API key not valid. Please pass a valid API key.")
+    }
+
+    @Test func geminisVoiceIsKept() throws {
+        var settings = CompanionSettings()
+        settings.voiceEngine = .gemini
+        settings.geminiVoice = "Kore"
+        let back = try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings))
+        #expect(back.voiceEngine == .gemini)
+        #expect(back.geminiVoice == "Kore")
+        let odd = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"geminiVoice":"dragon"}"#.utf8))
+        #expect(odd.geminiVoice == CompanionGeminiSpeech.defaultVoice)
+    }
 }
