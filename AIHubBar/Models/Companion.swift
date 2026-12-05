@@ -132,6 +132,8 @@ enum CompanionSize: String, Codable, CaseIterable, Sendable {
 enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
     /// The best voice of macOS installed for the app's language; nothing leaves the Mac.
     case system
+    /// Piper's Russian voices on this Mac, free and offline once downloaded.
+    case piper
     /// OpenAI's speech model with the person's OpenAI key; macOS speaks when it cannot.
     case openai
 
@@ -139,6 +141,7 @@ enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
         switch self {
         case .system: String(localized: "macOS")
         case .openai: String(localized: "OpenAI")
+        case .piper: String(localized: "Piper")
         }
     }
 }
@@ -217,6 +220,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var voiceEngine: CompanionVoiceEngine = .system
     /// OpenAI's voice when that is the one speaking.
     var openAIVoice = CompanionCloudSpeech.defaultVoice
+    /// Piper's voice when that is the one speaking.
+    var piperVoice = CompanionPiper.defaultVoice
     /// Its name (§5.1); nil — «Люмен» in the app's language.
     var name: String?
     /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
@@ -251,6 +256,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         voiceRate = min(max((try? c.decodeIfPresent(Double.self, forKey: .voiceRate)) ?? defaults.voiceRate, 0.6), 1.6)
         voiceEngine = (try? c.decodeIfPresent(CompanionVoiceEngine.self, forKey: .voiceEngine)) ?? defaults.voiceEngine
         openAIVoice = CompanionCloudSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .openAIVoice)) ?? defaults.openAIVoice)
+        piperVoice = CompanionPiper.voice((try? c.decodeIfPresent(String.self, forKey: .piperVoice)) ?? defaults.piperVoice).id
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         // Kinds from a newer version are skipped rather than dropping the whole list.

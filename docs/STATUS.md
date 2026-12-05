@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- Lumen's free voice Piper (branch `feat/companion-piper-voice`, PR open): after merge and a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
 - Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
@@ -68,6 +69,20 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-05 — Lumen's free voice: Piper (branch `feat/companion-piper-voice`)
+
+Done: Oleh asked for a free voice and chose Piper, its free-licence voices only (Денис, Дмитрий — CC0). «Чей голос»
+is macOS, Piper or OpenAI. Piper's voice is spoken by sherpa-onnx v2.0.3's `sherpa-onnx-offline-tts`, a separate
+program (espeak-ng inside is GPL), downloaded with the voice only on «Скачать голос» from k2-fsa/sherpa-onnx's GitHub
+releases with progress, checked against pinned SHA-256s, unpacked with `tar` into `~/Library/Application Support/AI
+Hub Bar/Piper`; «Удалить голос» removes it. Each piece becomes a WAV one at a time and plays in order at the chosen
+speed; macOS speaks until the voice is there, on an error, or when the app's language is not Russian.
+SPEC-companion §5.2 and stage 3 part 6. 16 new catalog keys, the «Чей голос» help replaced.
+Checked: `scripts/check.sh` green (strings, relay tests, Mac tests with the new CompanionPiperTests: the tool's
+arguments, a leading dash, the voices, SHA-256, ready only with the tool and the voice's files, removal, settings).
+Left: not run live — nothing downloaded yet (Oleh: «сразу встраивай»), so the archives' layout and the tool's options
+are as sherpa-onnx documents them, not seen on this Mac.
 
 ## 2026-12-05 — Lumen's halo fades out instead of being cut (branch `fix/companion-halo`, merged #1008)
 

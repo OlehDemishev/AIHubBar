@@ -124,7 +124,7 @@ struct CompanionSection: View {
             Picker("Чей голос", systemImage: "waveform", selection: $settings.companion.voiceEngine) {
                 ForEach(CompanionVoiceEngine.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .help("macOS — голос этого Mac, без интернета. OpenAI — живее, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».")
+            .help("macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. OpenAI — живее всех, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».")
             if settings.companion.voiceEngine == .openai {
                 Picker("Голос OpenAI", systemImage: "person.wave.2", selection: $settings.companion.openAIVoice) {
                     ForEach(CompanionCloudSpeech.voices, id: \.self) { Text(verbatim: $0.capitalized).tag($0) }
@@ -132,6 +132,9 @@ struct CompanionSection: View {
                 if !services.hasKey.contains(.openai) {
                     Footnote(text: String(localized: "Нет ключа OpenAI — пока говорит голос macOS. Добавьте его в «Сервисы AI» → OpenAI."))
                 }
+            }
+            if settings.companion.voiceEngine == .piper {
+                PiperVoiceRows(store: companion.piper)
             }
             LabeledContent {
                 Slider(value: $settings.companion.voiceRate, in: 0.6...1.6, step: 0.1) {
@@ -251,3 +254,41 @@ struct EventPlacesSection: View {
         )
     }
 }
+
+/// Piper's voice, its download and removal (SPEC-companion §5.2): nothing is fetched before «Скачать голос».
+private struct PiperVoiceRows: View {
+    @Environment(AppSettings.self) private var settings
+    let store: CompanionPiperStore
+
+    var body: some View {
+        @Bindable var settings = settings
+        let voice = CompanionPiper.voice(settings.companion.piperVoice)
+        Picker("Голос Piper", systemImage: "person.wave.2", selection: $settings.companion.piperVoice) {
+            ForEach(CompanionPiper.voices) { Text($0.title).tag($0.id) }
+        }
+        .onAppear { store.refresh() }
+        switch store.state(voice.id) {
+        case .ready:
+            Button("Удалить голос", systemImage: "trash") { store.remove(voice) }
+                .help("Освободит место на диске; говорить снова будет голос macOS, пока голос не скачан.")
+        case let .downloading(done):
+            ProgressView(value: done) {
+                Label("Скачивается голос…", systemImage: "arrow.down.circle")
+            }
+        case .missing, .failed:
+            Button(String(localized: "Скачать голос (\(ByteCountFormatter.string(fromByteCount: store.downloadSize(voice), countStyle: .file)))"),
+                   systemImage: "arrow.down.circle") {
+                Task { await store.install(voice) }
+            }
+            .help("Скачивается один раз с GitHub (sherpa-onnx), проверяется по контрольной сумме и дальше работает без интернета.")
+            if case let .failed(reason) = store.state(voice.id) {
+                Footnote(text: reason)
+            }
+            Footnote(text: String(localized: "Пока голос не скачан, говорит голос macOS."))
+        }
+        if !CompanionPiper.speaks(language: CompanionVoice.language) {
+            Footnote(text: String(localized: "Голоса Piper — русские; на языке приложения говорит голос macOS."))
+        }
+    }
+}
+
