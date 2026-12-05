@@ -72,6 +72,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-06 — «Искра» draws less (branch `perf/spark-cpu`)
+
+Done: on Oleh's «Да, сделай» (lower Spark's CPU): `SparkModel.apply` skips a pose equal to the one shown and sets the lights' material colour and strength only when they change (setting a material's contents, even the same colour, makes SceneKit prepare it again); the `SCNView` is held to 30 frames a second (`preferredFramesPerSecond`), as the poses come. SPEC-companion §6.
+Checked: `scripts/check.sh` green; a sample of the Release copy showed the extra time on SceneKit's own display link queue; the same minute, Release, a fake running session for the working mood: beta.18's «Искра» 3.6–4.1 %, the fix 2.3–2.8 %, «Глиф» 1.3–3.7 %; a standalone SceneKit harness: MSAA and HDR change little, so they stay.
+Left: the 13.8 % measured for beta.18 the evening before was not reproduced in the same conditions (Hearthstone and swap at the time) — the numbers above are the fair comparison. The copies stood in the same corner as Oleh's own Lumen while he opened its menu; measured no further.
+
 ## 2026-12-05 — 0.17.0-beta.18 published (branch `chore/status-beta18`)
 
 Done: on Oleh's «Проверь все нововведения и выпусти еще одну бету, последнюю, которая все в себя объединяет» — the 0.17 notes now name «Искра» (Spark) and Lumen's 40% larger sizes (#1023); `scripts/release.sh 0.17.0-beta.18` from main b0d49389, build 2493; published by hand as the script's `--publish` does (GitHub pre-release with the .dmg and appcast, the beta channel's appcast now beta.18 and 0.16.0), https://github.com/OlehDemishev/AIHubBar/releases/tag/v0.17.0-beta.18. Code is the same as beta.17 (only STATUS and notes since).
