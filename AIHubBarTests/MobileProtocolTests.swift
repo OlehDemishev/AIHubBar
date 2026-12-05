@@ -448,7 +448,7 @@ struct MobileProtocolTests {
 
     @Test func validMessages() throws {
         let cases = try #require(at("messages", "valid").array)
-        #expect(cases.count == 72)
+        #expect(cases.count == 76)
         for item in cases {
             let fields = try #require(item.object)
             let bytes = try JSONSerialization.data(withJSONObject: foundation(item))
@@ -470,12 +470,12 @@ struct MobileProtocolTests {
 
     /// What the phone sends the hub (README «Messages», the table).
     private func phoneSends(_ t: Mobile.MessageType) -> Bool {
-        ![.pairAccept, .pairReject, .state, .patch, .reply, .economics, .push].contains(t)
+        ![.pairAccept, .pairReject, .state, .patch, .reply, .economics, .journal, .push].contains(t)
     }
 
     @Test func invalidMessages() throws {
         let cases = try #require(at("messages", "invalid").array)
-        #expect(cases.count == 44)
+        #expect(cases.count == 47)
         var checkedBodies = 0
         for item in cases {
             let fields = try #require(item.object)
@@ -494,7 +494,7 @@ struct MobileProtocolTests {
             checkedBodies += 1
             #expect(refusal { _ = try Mobile.hubCommand(message) }?.rawValue == fields["code"]?.string, "\(why)")
         }
-        #expect(checkedBodies == 31)
+        #expect(checkedBodies == 32)
     }
 
     @Test func unknownTypeIsAnsweredUnknown() throws {

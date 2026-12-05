@@ -2049,6 +2049,82 @@
             "text": "Файл изменился на том компьютере"
           }
         }
+      },
+      {
+        "v": 1,
+        "t": "journal.get",
+        "id": "94949494949494949494949494949494",
+        "re": null,
+        "at": 1764420000,
+        "b": {}
+      },
+      {
+        "v": 1,
+        "t": "journal",
+        "id": "95959595959595959595959595959595",
+        "re": "94949494949494949494949494949494",
+        "at": 1764420000,
+        "b": {
+          "more": true,
+          "events": [
+            {
+              "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+              "at": 1764419940,
+              "kind": "permissionAnswered",
+              "origin": {
+                "place": "phone",
+                "name": "iPhone Олега"
+              },
+              "project": "ClaudePult",
+              "title": "Bash",
+              "detail": "npm test",
+              "result": "allowed"
+            },
+            {
+              "id": "16fd2706-8baf-433b-82eb-8c7fada847da",
+              "at": 1764419880,
+              "kind": "taskStarted",
+              "origin": {
+                "place": "mac"
+              },
+              "project": "ClaudePult",
+              "computer": "Mac mini",
+              "title": "Починить календарь"
+            },
+            {
+              "id": "886313e1-3b8a-4372-9b90-0c9aee199e5d",
+              "at": 1764419400,
+              "kind": "other",
+              "origin": {
+                "place": "app"
+              },
+              "title": "Hooks reinstalled for Claude Code"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "journal.get",
+        "id": "96969696969696969696969696969696",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "before": "886313e1-3b8a-4372-9b90-0c9aee199e5d",
+          "filter": "tasks"
+        }
+      },
+      {
+        "v": 1,
+        "t": "journal",
+        "id": "97979797979797979797979797979797",
+        "re": "96969696969696969696969696969696",
+        "at": 1764420000,
+        "b": {
+          "filter": "tasks",
+          "more": false,
+          "events": []
+        }
       }
     ],
     "invalid": [
@@ -3093,6 +3169,58 @@
             "kind": "run",
             "text": "y",
             "computer": "C0FFEE00-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      {
+        "why": "journal.get with an unknown filter",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal.get",
+          "id": "bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "filter": "secrets"
+          }
+        }
+      },
+      {
+        "why": "journal record without who did it",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal",
+          "id": "bebebebebebebebebebebebebebebebe",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "more": false,
+            "events": [
+              {
+                "id": "x",
+                "at": 1764420000,
+                "kind": "taskStarted"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "journal without more",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal",
+          "id": "bfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbf",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "events": []
           }
         }
       }
