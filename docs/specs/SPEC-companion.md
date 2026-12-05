@@ -39,8 +39,8 @@ The companion is **another face of the same events**, not a second panel: it rea
   the bubble's text field takes it only while typed into), transparent,
   `collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]`, SwiftUI inside
   through `NSHostingView`. Level `.floating` — above ordinary windows, below the menu bar and the island.
-- **Size.** About 72 pt tall by default; «Размер»: small 56 · medium 72 · large 96 (it also follows «Масштаб
-  интерфейса»). The speech bubble grows beside it, up to ~360 pt wide.
+- **Size.** About 100 pt tall by default; «Размер»: small 78 · medium 100 · large 134 (it also follows «Масштаб
+  интерфейса»; 40% up from 56 · 72 · 96 on 2026-12-05). The speech bubble grows beside it, up to ~360 pt wide.
 - **Mouse.** Only the character's own shape and its bubble take clicks; everything around it passes through (the
   island's `NotchHostingView` hit-testing, reused). No Accessibility or Screen Recording permission.
 - **Place.** Dragged anywhere with the mouse; it remembers the screen and the corner it is nearest to, so after a
@@ -197,6 +197,13 @@ microphone and speech recognition permissions, and nothing listens before that.
   «Компаньон» and its right-click menu, drawn from the mock-up's shapes; the name, voice, moods and what goes with
   them are the same for all — only the body, the face and where the things beside it stand differ (the robot's eyes
   and mouth glow on its screen; the drop slowly stretches and squashes). The name stays «Люмен» whichever it is.
+- **«Искра»** (2026-12-05, Oleh: «Доработай одного» → «Искра», then «В приложение»): the fourth choice, an original
+  graphite egg-shaped robot with a black glass visor, two light-strip eyes, floating hands and a light ring at the waist —
+  drawn in real 3D by SceneKit (`SparkModel`, `SparkFigure`), the one exception to «Vector, in SwiftUI» above. Its lights
+  take the mood's colour; the eyes blink, squint and close; the head turns, nods and tilts; it hovers, hops when happy and
+  shakes when sweating. The `SCNView` draws a frame only when the `TimelineView` gives a new pose (no continuous
+  rendering), takes no clicks, and the halo, the mood's extras and the bubble stay in the `Canvas` as for the others.
+  Checked live on an isolated Debug copy: the CPU with it is the same as with «Глиф» (~13–14 % in Debug while animating).
 - **Later** (proposed): the character's colour follows the profile's colour.
 
 ## 7. Energy
