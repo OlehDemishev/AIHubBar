@@ -351,19 +351,20 @@ enum CompanionPlacement {
         return hypot(dx, dy)
     }
 
-    /// The window around the character: room for the bubble above it (below it near the top of the screen), as wide
-    /// as the bubble and kept on the screen. Returns the window's frame and the character's origin inside it.
-    static func window(around character: CGRect, visible: CGRect, bubble: CGSize)
+    /// The window around the character: `margin` on every side for its halo, room for the bubble above it (below it
+    /// near the top of the screen), as wide as the bubble and kept on the screen. Returns the window's frame and the
+    /// character's origin inside it.
+    static func window(around character: CGRect, visible: CGRect, bubble: CGSize, margin: CGFloat = 0)
         -> (frame: CGRect, character: CGPoint, bubbleBelow: Bool) {
-        let width = max(bubble.width, character.width)
-        let height = character.height + bubble.height
+        let width = max(bubble.width, character.width + 2 * margin)
+        let height = character.height + 2 * margin + bubble.height
         let below = character.maxY + bubble.height > visible.maxY
         var x = character.midX - width / 2
         x = min(max(x, visible.minX), max(visible.maxX - width, visible.minX))
-        let y = below ? character.minY - bubble.height : character.minY
+        let y = below ? character.minY - margin - bubble.height : character.minY - margin
         let frame = CGRect(x: x, y: y, width: width, height: height)
         // Inside the window, y from the top (SwiftUI's way).
-        let inside = CGPoint(x: character.minX - x, y: below ? 0 : bubble.height)
+        let inside = CGPoint(x: character.minX - x, y: below ? margin : bubble.height + margin)
         return (frame, inside, below)
     }
 }

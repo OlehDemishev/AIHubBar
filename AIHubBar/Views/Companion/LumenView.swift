@@ -14,11 +14,18 @@ struct LumenView: View {
     var figure: CompanionFigure = .glyph
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
-            let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
-            Canvas { context, size in
-                LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure).draw(in: &context, size: size)
+        GeometryReader { proxy in
+            // The halo reaches past the figure's box: the canvas is drawn that much larger than the view, so it
+            // fades out instead of being cut at the box's edge (the window leaves the same room, `haloRoom`).
+            let room = min(proxy.size.width, proxy.size.height) * LumenDrawing.haloRoom
+            TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
+                let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
+                Canvas { context, size in
+                    LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
+                        .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
+                }
             }
+            .padding(-room)
         }
         .accessibilityHidden(true)
     }
@@ -170,9 +177,15 @@ struct LumenDrawing {
         }
     }
 
-    func draw(in context: inout GraphicsContext, size: CGSize) {
-        let unit = min(size.width, size.height) / 120
-        context.translateBy(x: (size.width - 120 * unit) / 2, y: (size.height - 120 * unit) / 2)
+    /// How far past the figure's box the halo reaches, as a part of the box's side: 30 of its 120 points (the halo's
+    /// radius is 80 around a middle at most 66 from an edge).
+    static let haloRoom: CGFloat = 0.25
+
+    /// Draws the 120-point box in the middle of `size`, with `room` points of the box's scale left around it.
+    func draw(in context: inout GraphicsContext, size: CGSize, room: CGFloat = 0) {
+        let box = 120 + 2 * room
+        let unit = min(size.width, size.height) / box
+        context.translateBy(x: (size.width - box * unit) / 2 + room * unit, y: (size.height - box * unit) / 2 + room * unit)
         context.scaleBy(x: unit, y: unit)
         if glow { drawGlow(&context) }
 
