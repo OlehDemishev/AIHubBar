@@ -89,7 +89,9 @@ enum SkillReviewer {
         await viaAPI(prompt(request), key: key, model: model)
     }
 
-    static func viaAPI(_ prompt: Prompt, key: String, model: String) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    /// `onText`: the text so far, each time it grows — the answer is streamed (Lumen's bubble, SPEC-companion §5.2).
+    static func viaAPI(_ prompt: Prompt, key: String, model: String,
+                       onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         var http = URLRequest(url: api, timeoutInterval: 600)
         http.httpMethod = "POST"
         http.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -97,7 +99,13 @@ enum SkillReviewer {
         http.setValue(key, forHTTPHeaderField: "x-api-key")
         http.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         if prompt.fallbacks { http.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta") }
-        http.httpBody = try? JSONSerialization.data(withJSONObject: apiBody(prompt, model: model))
+        var body = apiBody(prompt, model: model)
+        if let onText {
+            body["stream"] = true
+            http.httpBody = try? JSONSerialization.data(withJSONObject: body)
+            return await streamAPI(http, model: model, onText: onText)
+        }
+        http.httpBody = try? JSONSerialization.data(withJSONObject: body)
         guard let (data, response) = try? await URLSession.shared.data(for: http), let status = (response as? HTTPURLResponse)?.statusCode else {
             return .failure(.init(code: "network"))
         }
@@ -110,10 +118,34 @@ enum SkillReviewer {
         }
     }
 
-    /// `claude`'s arguments. The skill itself is not among them: it goes on stdin.
-    static func claudeArguments(systemFile: String, model: String) -> [String] {
-        ["-p", "--tools", "", "--output-format", "json", "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config",
-         "--disable-slash-commands", "--model", model, "--system-prompt-file", systemFile]
+    /// The API's answer as server-sent events; the text so far goes to `onText` as it grows.
+    private static func streamAPI(_ http: URLRequest, model: String,
+                                  onText: @Sendable (String) -> Void) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: http), let status = (response as? HTTPURLResponse)?.statusCode else {
+            return .failure(.init(code: "network"))
+        }
+        guard (200..<300).contains(status) else {
+            if status == 401 || status == 403 { return .failure(.init(code: "bad-key")) }
+            var data = Data()
+            do { for try await byte in bytes { data.append(byte) } } catch {}
+            let message = APIClient.errorMessage(data)
+            return .failure(.init(code: "HTTP \(status)" + (message.isEmpty ? "" : ": \(message)")))
+        }
+        var tally = CompanionStream.Tally(model: model)
+        do {
+            for try await line in bytes.lines where tally.read(event: line) { onText(tally.text) }
+        } catch {
+            return .failure(.init(code: "network"))
+        }
+        return tally.answer
+    }
+
+    /// `claude`'s arguments. The skill itself is not among them: it goes on stdin. `streaming`: the answer as it is
+    /// written, line by line (`stream-json` needs `--verbose` with `-p`).
+    static func claudeArguments(systemFile: String, model: String, streaming: Bool = false) -> [String] {
+        ["-p", "--tools", "", "--output-format", streaming ? "stream-json" : "json"] + (streaming ? ["--verbose", "--include-partial-messages"] : [])
+            + ["--no-session-persistence", "--setting-sources", "", "--strict-mcp-config",
+               "--disable-slash-commands", "--model", model, "--system-prompt-file", systemFile]
     }
 
     /// The text of `claude -p --output-format json`'s one result object.
@@ -140,7 +172,8 @@ enum SkillReviewer {
         await viaClaude(prompt(request), program: program, scratch: scratch, model: model)
     }
 
-    static func viaClaude(_ prompt: Prompt, program: String, scratch: URL, model: String) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    static func viaClaude(_ prompt: Prompt, program: String, scratch: URL, model: String,
+                          onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         let manager = FileManager.default
         try? manager.removeItem(at: scratch)
         defer { try? manager.removeItem(at: scratch) }
@@ -153,8 +186,18 @@ enum SkillReviewer {
             return .failure(.init(code: error.localizedDescription))
         }
         do {
-            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model), currentDirectory: folder,
-                                                     input: Data(prompt.user.utf8), timeout: timeout)
+            var box: CompanionStream.Box?
+            var lines: (@Sendable (String) -> Void)?
+            if let onText {
+                let tally = CompanionStream.Box(model: model)
+                box = tally
+                lines = { line in
+                    if let text = tally.read(claude: line) { onText(text) }
+                }
+            }
+            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model, streaming: onText != nil),
+                                                     currentDirectory: folder, input: Data(prompt.user.utf8), timeout: timeout, stdoutLines: lines)
+            if let box { return box.result.map { claudeAnswer($0, model: model) } ?? .failure(.init(code: "unreadable")) }
             return claudeAnswer(result.stdoutText, model: model)
         } catch ProcessError.timedOut {
             return .failure(.init(code: "timeout"))
@@ -178,10 +221,11 @@ enum SkillReviewer {
     }
 
     /// Sends a prompt the way `who` can: Claude Code in an empty folder of its own, or the API.
-    static func ask(_ prompt: Prompt, who: Who, model: String, scratch: URL) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    static func ask(_ prompt: Prompt, who: Who, model: String, scratch: URL,
+                    onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         switch who {
-        case .claudeCode(let program): await viaClaude(prompt, program: program, scratch: scratch, model: model)
-        case .api(let key): await viaAPI(prompt, key: key, model: model)
+        case .claudeCode(let program): await viaClaude(prompt, program: program, scratch: scratch, model: model, onText: onText)
+        case .api(let key): await viaAPI(prompt, key: key, model: model, onText: onText)
         }
     }
 

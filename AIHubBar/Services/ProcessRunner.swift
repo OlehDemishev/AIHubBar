@@ -52,7 +52,8 @@ enum ProcessRunner {
         currentDirectory: URL? = nil,
         input: Data? = nil,
         environment overrides: [String: String] = [:],
-        timeout: Duration
+        timeout: Duration,
+        stdoutLines: (@Sendable (String) -> Void)? = nil
     ) async throws -> ProcessResult {
         let command = ([URL(fileURLWithPath: executable).lastPathComponent] + arguments.prefix(1)).joined(separator: " ")
         let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
@@ -92,9 +93,21 @@ enum ProcessRunner {
                 let readers = DispatchGroup()
                 for (pipe, box) in [(stdout, outputData), (stderr, errorData)] {
                     readers.enter()
+                    // `stdoutLines`: each finished line of stdout as it comes, the last one at the end.
+                    let lines = box === outputData ? stdoutLines : nil
                     Thread.detachNewThread {
                         let handle = pipe.fileHandleForReading
-                        while case let chunk = handle.availableData, !chunk.isEmpty { box.append(chunk) }
+                        var pending = Data()
+                        while case let chunk = handle.availableData, !chunk.isEmpty {
+                            box.append(chunk)
+                            guard let lines else { continue }
+                            pending.append(chunk)
+                            while let end = pending.firstIndex(of: 0x0A) {
+                                lines(String(decoding: pending[pending.startIndex..<end], as: UTF8.self))
+                                pending.removeSubrange(pending.startIndex...end)
+                            }
+                        }
+                        if let lines, !pending.isEmpty { lines(String(decoding: pending, as: UTF8.self)) }
                         readers.leave()
                     }
                 }

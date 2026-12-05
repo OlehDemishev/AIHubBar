@@ -267,6 +267,22 @@ struct CompanionConversation: View {
                         .foregroundStyle(Design.State.running.tint.color)
                 }
                 .accessibilityLabel(String(localized: "Люмен слушает"))
+            } else if let asking = controller.asking {
+                // The question being answered, and the answer as far as it is written.
+                Text(asking)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .lineLimit(2)
+                if !controller.partial.isEmpty {
+                    ScrollView {
+                        Text(controller.partial)
+                            .font(.system(size: 13))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 180)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .defaultScrollAnchor(.bottom)
+                }
             } else if let last = controller.remembered.last {
                 Text(last.question)
                     .font(.system(size: 11))
