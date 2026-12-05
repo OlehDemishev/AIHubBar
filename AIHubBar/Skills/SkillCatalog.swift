@@ -262,16 +262,21 @@ final class SkillCatalog {
                 let described = Self.describe(files, folder: entry.folder, listedName: entry.listedName)
                 let agents = Array(Set(entry.places.map(\.agent.rawValue))).sorted()
                 let agentsJSON = String(decoding: (try? JSONEncoder().encode(agents)) ?? Data("[]".utf8), as: UTF8.self)
+                let official = entry.publisher != nil
+                let author = described.author ?? entry.publisher
                 let id: Int
-                if let known = try db.first("SELECT id FROM skills WHERE repo_url = '' AND path = ?1 AND content_hash = ?2", .text(entry.folder), .text(hash), map: { $0.int(0) }) {
+                var officialChanged = false
+                if let (known, wasOfficial) = try db.first("SELECT id, official FROM skills WHERE repo_url = '' AND path = ?1 AND content_hash = ?2", .text(entry.folder), .text(hash),
+                                                          map: { ($0.int(0), $0.bool(1)) }) {
                     id = known
-                    try db.run("UPDATE skills SET kind = ?2, name = ?3, description = ?4, license = ?5, agents = ?6, author = ?7, homepage = ?8 WHERE id = ?1",
+                    officialChanged = wasOfficial != official
+                    try db.run("UPDATE skills SET kind = ?2, name = ?3, description = ?4, license = ?5, agents = ?6, author = ?7, homepage = ?8, official = ?9 WHERE id = ?1",
                                .int(Int64(id)), .text(entry.kind), .text(described.name), .text(described.description), .optional(described.license), .text(agentsJSON),
-                               .optional(described.author), .optional(described.homepage))
+                               .optional(author), .optional(described.homepage), .bool(official))
                 } else {
-                    try db.run("INSERT INTO skills (kind, name, description, source, path, content_hash, license, agents, updated_at, author, homepage) VALUES (?1, ?2, ?3, 'local', ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                    try db.run("INSERT INTO skills (kind, name, description, source, path, content_hash, license, agents, updated_at, author, homepage, official) VALUES (?1, ?2, ?3, 'local', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
                                .text(entry.kind), .text(described.name), .text(described.description), .text(entry.folder), .text(hash), .optional(described.license), .text(agentsJSON), .text(now),
-                               .optional(described.author), .optional(described.homepage))
+                               .optional(author), .optional(described.homepage), .bool(official))
                     id = db.lastInsertID
                 }
                 keptSkills.append(id)
@@ -279,6 +284,9 @@ final class SkillCatalog {
                 if !checked {
                     try save(SkillScanner.scan(files), skill: id, now: now)
                     stats.scanned += 1
+                } else if officialChanged {
+                    // The verdict the list shows depends on it (`shownVerdict`).
+                    try applyReview(contentHash: hash)
                 }
                 for place in entry.places {
                     try db.run("""
@@ -320,8 +328,26 @@ final class SkillCatalog {
             """, .int(Int64(skill)), .int(Int64(report.scannerVersion)), .int(Int64(report.riskScore)), .text(report.verdict.rawValue), .bool(report.hasScripts),
                    .text(categories.isEmpty ? "" : "," + categories.joined(separator: ",") + ","), .text(counts.map(String.init).joined(separator: ",")),
                    .text(String(decoding: try JSONEncoder().encode(report), as: UTF8.self)), .text(now), .text(Self.capabilities(report)))
-        // A model's stricter verdict about this content stays when the content is checked again or found in a new place.
-        if try rememberedVerdict(contentHash: report.contentHash) != nil { try applyReview(contentHash: report.contentHash) }
+        // A model's stricter verdict about this content stays when the content is checked again or found in a new place;
+        // an official skill's static verdict is capped.
+        let official = try db.first("SELECT \(Self.vouchedSQL) FROM skills s WHERE s.id = ?1", .int(Int64(skill)), map: { $0.bool(0) }) ?? false
+        if try official || rememberedVerdict(contentHash: report.contentHash) != nil { try applyReview(contentHash: report.contentHash) }
+    }
+
+    /// A skill row `s` the agent's maker vouches for on this Mac: official and found here, that is Anthropic's own
+    /// skill synced from the Claude account (`FoundSkill.publisher`). A download from an official GitHub repository is
+    /// not: it is checked in full before it can be installed anywhere.
+    static let vouchedSQL = "(s.official = 1 AND s.source = 'local')"
+
+    static func isVouched(_ row: Row) -> Bool { row.official && row.source == "local" }
+
+    /// The verdict the list shows. For a skill the agent's maker vouches for (`vouchedSQL`) the static check alone
+    /// says «review» at most: its scripts read the agent's own token and send to the maker's servers by design, which
+    /// the rules can't tell from an attack. Its findings stay as they are. A model's review the person asked for still
+    /// counts in full.
+    static func shownVerdict(static verdict: SkillVerdict, llm: SkillVerdict?, official: Bool) -> SkillVerdict {
+        let checked = official ? min(verdict, .review) : verdict
+        return max(checked, llm ?? .safe)
     }
 
     /// How many findings of each severity, most serious first: critical, high, medium, low.
@@ -831,8 +857,8 @@ final class SkillCatalog {
             let (kind, readable) = Self.kind(file)
             return FileRow(path: file.path, size: file.size, kind: kind, findings: report.findings.filter { $0.file == file.path }.count, isReadable: readable)
         }
-        let llm = row.verdict > row.staticVerdict ? row.verdict : nil
-        return Card(row: row, places: places, report: report, assessment: SkillAssessment(report, llmVerdict: llm), scannedAt: scannedAt, files: files,
+        let llm = try rememberedVerdict(contentHash: row.contentHash)
+        return Card(row: row, places: places, report: report, assessment: SkillAssessment(report, llmVerdict: llm, official: Self.isVouched(row)), scannedAt: scannedAt, files: files,
                     isChanged: onDisk.map { $0.contentHash != row.contentHash } ?? false, isMissing: Self.isReadable(row.source) && onDisk == nil,
                     uses: try uses(of: row.name, since: now.addingTimeInterval(-30 * 86400)))
     }

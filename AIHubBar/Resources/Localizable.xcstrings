@@ -271376,6 +271376,82 @@
           }
         }
       }
+    },
+    "Официальный скилл разработчика агента: без AI-проверки оценка не выше «Проверить». Находки ниже — то, что он делает.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهارة رسمية من الجهة المطوّرة للوكيل: من دون مراجعة الذكاء الاصطناعي لا يتجاوز تقييمها «تحقّق». النتائج أدناه هي ما تفعله."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offizieller Skill des Agentenherstellers: Ohne KI-Prüfung wird er höchstens mit „Prüfen“ bewertet. Die Befunde unten zeigen, was er tut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An official skill from the agent’s maker: without an AI review it is rated no higher than “Check”. The findings below are what it does."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill oficial del creador del agente: sin revisión con IA, su valoración no pasa de «Comprobar». Los hallazgos de abajo son lo que hace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill officiel de l’éditeur de l’agent : sans vérification par l’IA, il n’est pas noté au-delà de « Vérifier ». Les constats ci-dessous décrivent ce qu’il fait."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill resmi dari pembuat agen: tanpa pemeriksaan AI, penilaiannya tidak lebih dari “Periksa”. Temuan di bawah adalah apa yang dilakukannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill ufficiale di chi sviluppa l’agente: senza verifica con IA la valutazione non va oltre «Verifica». I risultati qui sotto mostrano cosa fa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの開発元による公式スキルです。AI による確認がなければ、評価は「確認」より上になりません。下の検出項目はこのスキルの動作です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 제작사의 공식 스킬입니다. AI 검토 없이는 평가가 '확인'보다 높아지지 않습니다. 아래 발견 사항은 이 스킬이 하는 일입니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oficjalny skill twórcy agenta: bez sprawdzenia AI ocena nie jest wyższa niż „Sprawdź”. Znaleziska poniżej to to, co robi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill oficial de quem faz o agente: sem verificação por IA, a avaliação não passa de “Verificar”. Os achados abaixo são o que ela faz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офіційний скіл розробника агента: без перевірки AI оцінка не вища за «Перевірити». Знахідки нижче — те, що він робить."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -13,6 +13,8 @@ import Foundation
 /// `~/.claude/skills/synced/<id>/<skill>/SKILL.md`, with a `manifest.json` beside (seen on this Mac on 2026-11-27,
 /// Claude Code 2.1.330: pdf, docx, skill-creator and ten more). They are listed with the scope `synced`: checked like
 /// the rest, but the catalog doesn't switch them off or remove them — the account's sync would put them back.
+/// The manifest names each one's `source`: `anthropic` or `anthropic-example` for Anthropic's own (seen 2026-12-04),
+/// which the catalog marks official (`publisher`), as a skill from the agent maker's GitHub repository.
 ///
 /// Port of `desktop/skill-catalog/src/local.rs`. Only lists folders: nothing is opened for writing.
 enum SkillAgent: String, CaseIterable, Codable, Sendable {
@@ -63,6 +65,9 @@ struct FoundSkill: Equatable, Sendable {
     /// A plugin's name as its agent lists it (`name@marketplace`).
     var listedName: String?
     var places: [SkillPlace]
+    /// Who made it, when the agent's own files say so: «Anthropic» for a skill the Claude account's manifest lists
+    /// with an `anthropic…` source. Such a skill is marked official.
+    var publisher: String? = nil
 }
 
 enum SkillDiscovery {
@@ -105,18 +110,35 @@ enum SkillDiscovery {
         return found
     }
 
+    /// The folders of an account's synced skills that its `manifest.json` lists as Anthropic's own:
+    /// `{"skills": [{"skillId": "pdf", "name": "pdf", "source": "anthropic"}]}`. A skill the person uploaded has
+    /// another source and is not among them.
+    static func anthropicSkills(_ account: URL) -> Set<String> {
+        guard let data = try? Data(contentsOf: account.appending(path: "manifest.json")),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let skills = root["skills"] as? [[String: Any]] else { return [] }
+        var names: Set<String> = []
+        for skill in skills {
+            guard let source = skill["source"] as? String, source == "anthropic" || source.hasPrefix("anthropic-") else { continue }
+            for key in ["skillId", "name"] { if let name = skill[key] as? String, !name.isEmpty { names.insert(name) } }
+        }
+        return names
+    }
+
     /// Every skill and plugin the agents on this Mac would load, each real folder once.
     static func discover(_ roots: SkillRoots) -> [FoundSkill] {
         var byFolder: [String: FoundSkill] = [:]
         var order: [String] = []
 
-        func add(_ kind: String, _ url: URL, listedName: String? = nil, agents: [SkillAgent], scope: String, project: String? = nil, enabled: Bool = true) {
+        func add(_ kind: String, _ url: URL, listedName: String? = nil, agents: [SkillAgent], scope: String, project: String? = nil, enabled: Bool = true,
+                 publisher: String? = nil) {
             let real = url.resolvingSymlinksInPath().standardizedFileURL.path
             guard FileManager.default.fileExists(atPath: real) else { return }
             if byFolder[real] == nil {
                 byFolder[real] = FoundSkill(kind: kind, folder: real, listedName: listedName, places: [])
                 order.append(real)
             }
+            if let publisher { byFolder[real]?.publisher = publisher }
             for agent in agents {
                 let place = SkillPlace(agent: agent, installPath: url.standardizedFileURL.path, scope: scope, project: project, isEnabled: enabled)
                 if !(byFolder[real]?.places.contains { $0.agent == agent && $0.installPath == place.installPath } ?? true) {
@@ -132,7 +154,10 @@ enum SkillDiscovery {
 
         for (folder, agents) in roots.userSkillFolders { skillsFolder(folder, agents, scope: "user") }
         for account in subfolders(roots.claudeDir.appending(path: "skills/synced")) {
-            for skill in subfolders(account).filter(hasSkillMD) { add("skill", skill, agents: [.claude], scope: "synced") }
+            let anthropic = anthropicSkills(account)
+            for skill in subfolders(account).filter(hasSkillMD) {
+                add("skill", skill, agents: [.claude], scope: "synced", publisher: anthropic.contains(skill.lastPathComponent) ? "Anthropic" : nil)
+            }
         }
         for (name, path) in claudePlugins(roots.claudeDir) where FileManager.default.fileExists(atPath: path.path) {
             add("plugin", path, listedName: name, agents: [.claude], scope: "plugin")
