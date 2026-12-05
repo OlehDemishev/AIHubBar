@@ -37243,82 +37243,6 @@
         }
       }
     },
-    "Вернуть Люмена в правый нижний угол главного экрана.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move Lumen back to the bottom right corner of the main screen."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Повернути Люмена в правий нижній кут головного екрана."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen wieder in die rechte untere Ecke des Hauptbildschirms setzen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remettre Lumen dans le coin inférieur droit de l’écran principal."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Devolver a Lumen a la esquina inferior derecha de la pantalla principal."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riporta Lumen nell’angolo in basso a destra dello schermo principale."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Levar o Lumen de volta ao canto inferior direito da tela principal."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przenieś Lumena z powrotem do prawego dolnego rogu ekranu głównego."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンをメイン画面の右下隅に戻します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘을 메인 화면의 오른쪽 아래 모서리로 되돌립니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعادة لومن إلى الزاوية السفلية اليمنى من الشاشة الرئيسية."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kembalikan Lumen ke sudut kanan bawah layar utama."
-          }
-        }
-      }
-    },
     "Вернуть этот файл": {
       "localizations": {
         "ar": {
@@ -82179,82 +82103,6 @@
         }
       }
     },
-    "Как Люмену с вами разговаривать: тон, обращение, шутки. Добавляется к его инструкциям; правила (ничего не делать самому) остаются.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How Lumen should talk to you: tone, how it addresses you, jokes. Added to its instructions; the rules (do nothing by itself) stay."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Як Люмену з вами розмовляти: тон, звертання, жарти. Додається до його інструкцій; правила (нічого не робити самому) лишаються."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie Lumen mit Ihnen sprechen soll: Ton, Anrede, Witze. Wird seinen Anweisungen hinzugefügt; die Regeln (nichts selbst tun) bleiben."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comment Lumen doit vous parler : ton, tutoiement, plaisanteries. Ajouté à ses instructions ; les règles (ne rien faire lui-même) restent."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo debe hablarte Lumen: tono, trato, bromas. Se añade a sus instrucciones; las reglas (no hacer nada por su cuenta) se mantienen."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come Lumen deve parlarti: tono, modo di rivolgersi, battute. Si aggiunge alle sue istruzioni; le regole (non fare nulla da solo) restano."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como o Lumen deve falar com você: tom, tratamento, piadas. É somado às instruções dele; as regras (não fazer nada sozinho) continuam."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jak Lumen ma z Tobą rozmawiać: ton, zwracanie się, żarty. Dodawane do jego instrukcji; zasady (nic nie robi sam) zostają."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンの話し方：口調、呼び方、冗談。指示に追加されますが、ルール（自分では何もしない）はそのままです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘이 말하는 방식: 말투, 호칭, 농담. 지시에 덧붙여지며, 규칙(스스로 아무것도 하지 않기)은 그대로입니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كيف يتحدث لومن معك: النبرة وطريقة المخاطبة والمزاح. يُضاف إلى تعليماته، وتبقى القواعد (لا يفعل شيئًا بنفسه)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cara Lumen berbicara dengan Anda: nada, sapaan, candaan. Ditambahkan ke instruksinya; aturannya (tidak melakukan apa pun sendiri) tetap."
-          }
-        }
-      }
-    },
     "Как начать": {
       "localizations": {
         "ar": {
@@ -82859,82 +82707,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Які перемикачі показувати"
-          }
-        }
-      }
-    },
-    "Какие события Люмен показывает пузырём. Остальные всё равно меняют его настроение.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Which events Lumen shows in a bubble. The others still change its mood."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Які події Люмен показує бульбашкою. Решта однаково змінюють його настрій."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welche Ereignisse Lumen in einer Sprechblase zeigt. Die übrigen ändern trotzdem seine Stimmung."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les événements que Lumen affiche dans une bulle. Les autres changent quand même son humeur."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué eventos muestra Lumen en un bocadillo. Los demás cambian igualmente su estado de ánimo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quali eventi Lumen mostra in un fumetto. Gli altri cambiano comunque il suo umore."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quais eventos o Lumen mostra num balão. Os outros ainda mudam o humor dele."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Które zdarzenia Lumen pokazuje w dymku. Pozostałe i tak zmieniają jego nastrój."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンが吹き出しで表示するイベントです。それ以外のイベントも気分は変えます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘이 말풍선으로 보여 주는 이벤트입니다. 나머지도 기분은 바꿉니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأحداث التي يعرضها لومن في فقاعة. أما البقية فتغيّر مزاجه مع ذلك."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peristiwa yang ditampilkan Lumen dalam gelembung. Yang lain tetap mengubah suasana hatinya."
           }
         }
       }
@@ -85298,82 +85070,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Клік — панель. Червона крапка: якийсь проєкт у стані «червоний». ✋ з числом: скільки сесій Claude чекають на відповідь."
-          }
-        }
-      }
-    },
-    "Кликните по Люмену и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Люмен ничего не запускает сам: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click Lumen and ask anything, about work or not. The question goes to Claude Code on your subscription, or without it to the Anthropic API with your key, along with the summary. Lumen runs nothing by itself: if something needs doing, it offers the button “Send as a Task…”. The conversation is remembered for 10 minutes and not saved."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Клікніть на Люмена й запитайте що завгодно — про роботу чи ні. Запитання йде в Claude Code за вашою підпискою, а без нього — в Anthropic API з вашим ключем, разом зі зведенням. Люмен нічого не запускає сам: якщо треба щось зробити, він запропонує кнопку «Надіслати як завдання…». Розмова пам’ятається 10 хвилин і не зберігається."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicken Sie auf Lumen und fragen Sie, was Sie möchten – zur Arbeit oder nicht. Die Frage geht mit der Übersicht an Claude Code über Ihr Abo, ohne es an die Anthropic API mit Ihrem Schlüssel. Lumen startet nichts selbst: Wenn etwas zu tun ist, bietet er die Taste „Als Aufgabe senden …“ an. Das Gespräch bleibt 10 Minuten im Gedächtnis und wird nicht gespeichert."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cliquez sur Lumen et demandez ce que vous voulez, sur le travail ou non. La question part avec le résumé vers Claude Code sur votre abonnement, ou sinon vers l’API Anthropic avec votre clé. Lumen ne lance rien de lui-même : s’il faut agir, il propose le bouton « Envoyer comme tâche… ». La conversation est gardée en mémoire 10 minutes et n’est pas enregistrée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haz clic en Lumen y pregunta lo que quieras, sobre el trabajo o no. La pregunta va con el resumen a Claude Code con tu suscripción o, sin él, a la API de Anthropic con tu clave. Lumen no ejecuta nada por sí mismo: si hay que hacer algo, ofrece el botón «Enviar como tarea…». La conversación se recuerda 10 minutos y no se guarda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fai clic su Lumen e chiedi qualsiasi cosa, sul lavoro o no. La domanda va con il riepilogo a Claude Code con il tuo abbonamento o, senza, all’API Anthropic con la tua chiave. Lumen non avvia nulla da solo: se c’è qualcosa da fare, propone il pulsante «Invia come attività…». La conversazione viene ricordata per 10 minuti e non viene salvata."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clique no Lumen e pergunte o que quiser, sobre trabalho ou não. A pergunta vai com o resumo para o Claude Code na sua assinatura ou, sem ele, para a API da Anthropic com sua chave. O Lumen não executa nada sozinho: se algo precisar ser feito, ele oferece o botão “Enviar como tarefa…”. A conversa fica na memória por 10 minutos e não é salva."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kliknij Lumena i zapytaj o cokolwiek — o pracę lub nie. Pytanie idzie razem z podsumowaniem do Claude Code w Twojej subskrypcji, a bez niego do API Anthropic z Twoim kluczem. Lumen niczego nie uruchamia sam: jeśli trzeba coś zrobić, zaproponuje przycisk „Wyślij jako zadanie…”. Rozmowa jest pamiętana przez 10 minut i nie jest zapisywana."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンをクリックして、仕事のことでもそうでなくても何でも聞いてください。質問は概要と一緒に、サブスクリプションの Claude Code へ、なければあなたのキーで Anthropic API へ送られます。ルーメンは自分では何も実行しません。何かする必要があれば「タスクとして送信…」ボタンを出します。会話は10分間だけ覚えていて、保存されません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘을 클릭하고 일과 관련이 있든 없든 무엇이든 물어보세요. 질문은 요약과 함께 구독 중인 Claude Code로, 없으면 사용자 키로 Anthropic API로 전송됩니다. 루멘은 스스로 아무것도 실행하지 않습니다. 해야 할 일이 있으면 ‘작업으로 보내기…’ 버튼을 제안합니다. 대화는 10분 동안 기억하며 저장되지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "انقر على لومن واسأل عن أي شيء، عن العمل أو غيره. يذهب السؤال مع الملخص إلى Claude Code باشتراكك، أو من دونه إلى Anthropic API بمفتاحك. لا يشغّل لومن شيئًا بنفسه: إذا كان هناك ما يجب فعله، يقترح زر «إرسال كمهمة…». تُحفظ المحادثة في الذاكرة 10 دقائق ولا تُخزَّن."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klik Lumen dan tanyakan apa saja, soal pekerjaan atau bukan. Pertanyaan dikirim bersama ringkasan ke Claude Code dengan langganan Anda, atau tanpanya ke Anthropic API dengan kunci Anda. Lumen tidak menjalankan apa pun sendiri: jika ada yang perlu dilakukan, ia menawarkan tombol “Kirim sebagai tugas…”. Percakapan diingat selama 10 menit dan tidak disimpan."
           }
         }
       }
@@ -93297,82 +92993,6 @@
         }
       }
     },
-    "Короткое имя: Люмен может откликаться на обычный разговор. Лучше два-три слога.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A short name: Lumen may respond to ordinary conversation. Two or three syllables are best."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коротке ім’я: Люмен може відгукуватися на звичайну розмову. Краще два-три склади."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein kurzer Name: Lumen reagiert womöglich auf normale Gespräche. Am besten zwei oder drei Silben."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nom court : Lumen risque de répondre à une conversation ordinaire. Deux ou trois syllabes, c'est mieux."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nombre corto: Lumen puede responder a una conversación normal. Mejor dos o tres sílabas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nome corto: Lumen potrebbe rispondere a una normale conversazione. Meglio due o tre sillabe."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um nome curto: o Lumen pode responder a uma conversa comum. O melhor são duas ou três sílabas."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krótkie imię: Lumen może reagować na zwykłą rozmowę. Najlepiej dwie, trzy sylaby."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "短い名前だと、ルーメンが普通の会話に反応することがあります。2〜3音節がおすすめです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름이 짧으면 루멘이 평범한 대화에도 반응할 수 있습니다. 두세 음절이 좋습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اسم قصير: قد يستجيب لومن لحديث عادي. الأفضل مقطعان أو ثلاثة."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nama pendek: Lumen bisa menanggapi percakapan biasa. Sebaiknya dua atau tiga suku kata."
-          }
-        }
-      }
-    },
     "Косая «/»": {
       "localizations": {
         "ar": {
@@ -99160,82 +98780,6 @@
         }
       }
     },
-    "Микрофон включён всё время и ждёт имени — в строке меню горит оранжевая точка, у Люмена — маленькое ушко.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The microphone stays on, waiting for the name — the menu bar shows an orange dot and Lumen a small ear."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мікрофон увімкнений весь час і чекає імені — у рядку меню горить помаранчева крапка, у Люмена — маленьке вушко."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Mikrofon bleibt eingeschaltet und wartet auf den Namen — in der Menüleiste leuchtet ein orangefarbener Punkt, bei Lumen ein kleines Ohr."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le micro reste allumé et attend le nom — un point orange s'affiche dans la barre des menus et Lumen montre une petite oreille."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El micrófono queda encendido esperando el nombre: en la barra de menús se ve un punto naranja y Lumen muestra una orejita."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il microfono resta acceso in attesa del nome: nella barra dei menu c'è un punto arancione e Lumen mostra un piccolo orecchio."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O microfone fica ligado esperando o nome — a barra de menus mostra um ponto laranja e o Lumen, uma pequena orelha."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofon jest włączony cały czas i czeka na imię — na pasku menu świeci pomarańczowa kropka, a Lumen ma małe uszko."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マイクは常にオンで名前を待っています。メニューバーにオレンジの点、ルーメンに小さな耳が表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마이크가 계속 켜져 이름을 기다립니다. 메뉴 막대에 주황색 점이, 루멘에게는 작은 귀가 보입니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يبقى الميكروفون مفعّلًا بانتظار الاسم، فتظهر نقطة برتقالية في شريط القائمة وأذن صغيرة عند لومن."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofon tetap menyala menunggu nama — bilah menu menampilkan titik oranye dan Lumen telinga kecil."
-          }
-        }
-      }
-    },
     "Микрофон не включился. Проверьте, что он подключён и выбран в Системных настройках → Звук.": {
       "localizations": {
         "en": {
@@ -101741,82 +101285,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Блискавка"
-          }
-        }
-      }
-    },
-    "Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только он сам; настроение видно по цвету и движению.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A soft halo in the mood's colour around Lumen. Turn it off and only Lumen itself stays on the desktop; the mood shows in its colour and movement."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "М’який ореол кольору настрою навколо Люмена. Вимкніть — на столі залишиться лише він сам; настрій видно за кольором і рухом."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein weicher Schein in der Farbe der Stimmung um Lumen. Schalten Sie ihn aus, bleibt nur Lumen selbst auf dem Schreibtisch; die Stimmung zeigt sich an Farbe und Bewegung."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un doux halo de la couleur de l'humeur autour de Lumen. Désactivez-le et seul Lumen reste sur le bureau ; l'humeur se voit à sa couleur et à ses mouvements."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un halo suave del color del estado de ánimo alrededor de Lumen. Desactívalo y en el escritorio quedará solo Lumen; el ánimo se ve por su color y su movimiento."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un morbido alone del colore dell'umore intorno a Lumen. Disattivalo e sulla scrivania resterà solo Lumen; l'umore si vede dal colore e dal movimento."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um halo suave na cor do humor ao redor do Lumen. Desative e só o Lumen fica na mesa; o humor aparece na cor e no movimento."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miękka poświata w kolorze nastroju wokół Lumena. Wyłącz ją, a na biurku zostanie tylko sam Lumen; nastrój widać po kolorze i ruchu."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンのまわりに気分の色のやわらかな光。オフにするとデスクトップにはルーメンだけが残り、気分は色と動きでわかります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘 주위에 기분 색의 부드러운 후광. 끄면 데스크톱에는 루멘만 남고, 기분은 색과 움직임으로 보입니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هالة ناعمة بلون المزاج حول لومن. أوقفها ويبقى لومن وحده على سطح المكتب، ويظهر المزاج في لونه وحركته."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lingkaran cahaya lembut berwarna suasana hati di sekitar Lumen. Matikan, dan hanya Lumen yang tetap di desktop; suasana hatinya terlihat dari warna dan gerakannya."
           }
         }
       }
@@ -124618,82 +124086,6 @@
         }
       }
     },
-    "Одна настройка для острова и Люмена. Ответ на запрос в одном месте закрывает его и в другом. Событие, которого нет у Люмена, всё равно меняет его настроение — не появляется только пузырь.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One setting for the island and Lumen. Answering a request in one place closes it in the other. An event left out at Lumen still changes its mood; only the bubble does not appear."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Одне налаштування для острова й Люмена. Відповідь на запит в одному місці закриває його й в іншому. Подія, якої немає в Люмена, однаково змінює його настрій — не з’являється лише бульбашка."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Einstellung für die Insel und Lumen. Eine Antwort auf eine Anfrage an einer Stelle schließt sie auch an der anderen. Ein Ereignis, das Lumen nicht zeigt, ändert trotzdem seine Stimmung – nur die Sprechblase erscheint nicht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un seul réglage pour l’île et Lumen. Répondre à une demande à un endroit la ferme aussi à l’autre. Un événement absent chez Lumen change quand même son humeur ; seule la bulle n’apparaît pas."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un solo ajuste para la isla y Lumen. Responder a una solicitud en un sitio la cierra también en el otro. Un evento que Lumen no muestra cambia igualmente su estado de ánimo; solo no aparece el bocadillo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un’unica impostazione per l’isola e Lumen. Rispondere a una richiesta in un punto la chiude anche nell’altro. Un evento che Lumen non mostra cambia comunque il suo umore: manca solo il fumetto."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um só ajuste para a ilha e o Lumen. Responder a uma solicitação em um lugar a fecha também no outro. Um evento que o Lumen não mostra ainda muda o humor dele; só o balão não aparece."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jedno ustawienie dla wyspy i Lumena. Odpowiedź na prośbę w jednym miejscu zamyka ją też w drugim. Zdarzenie, którego Lumen nie pokazuje, i tak zmienia jego nastrój — nie pojawia się tylko dymek."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイランドとルーメンで共通の設定です。一方でリクエストに答えると、もう一方でも閉じます。ルーメンに表示しないイベントでも気分は変わります。吹き出しが出ないだけです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아일랜드와 루멘에 공통인 설정입니다. 한 곳에서 요청에 답하면 다른 곳에서도 닫힙니다. 루멘에 표시하지 않는 이벤트도 기분은 바꿉니다. 말풍선만 나타나지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعداد واحد للجزيرة ولومن. الرد على طلب في مكان يغلقه في الآخر أيضًا. الحدث الذي لا يظهر عند لومن يغيّر مزاجه مع ذلك؛ فقط لا تظهر الفقاعة."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satu pengaturan untuk pulau dan Lumen. Menjawab permintaan di satu tempat juga menutupnya di tempat lain. Peristiwa yang tidak ditampilkan Lumen tetap mengubah suasana hatinya; hanya gelembungnya yang tidak muncul."
-          }
-        }
-      }
-    },
     "Озвучивать события": {
       "localizations": {
         "en": {
@@ -125538,234 +124930,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пара: залишено %@, прибрано %@"
-          }
-        }
-      }
-    },
-    "Первые две-три фразы ответа Люмен читает вслух, остальное — в пузыре. Команды и пути не читаются.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen reads the first two or three sentences of an answer aloud; the rest is in the bubble. Commands and paths aren't read."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перші дві-три фрази відповіді Люмен читає вголос, решта — у бульбашці. Команди й шляхи не читаються."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen liest die ersten zwei, drei Sätze einer Antwort vor, der Rest steht in der Sprechblase. Befehle und Pfade werden nicht vorgelesen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen lit à voix haute les deux ou trois premières phrases d'une réponse, le reste est dans la bulle. Les commandes et les chemins ne sont pas lus."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen lee en voz alta las dos o tres primeras frases de la respuesta; el resto queda en la burbuja. Los comandos y las rutas no se leen."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen legge ad alta voce le prime due o tre frasi della risposta, il resto è nel fumetto. Comandi e percorsi non vengono letti."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen lê em voz alta as duas ou três primeiras frases da resposta; o resto fica no balão. Comandos e caminhos não são lidos."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen czyta na głos dwa, trzy pierwsze zdania odpowiedzi, reszta jest w dymku. Polecenia i ścieżki nie są czytane."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンは答えの最初の2〜3文を読み上げ、残りは吹き出しに表示します。コマンドとパスは読み上げません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘은 답의 처음 두세 문장을 소리 내어 읽고 나머지는 말풍선에 보여 줍니다. 명령과 경로는 읽지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يقرأ لومن أول جملتين أو ثلاث من الإجابة بصوت عالٍ، والباقي في الفقاعة. لا تُقرأ الأوامر والمسارات."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen membacakan dua atau tiga kalimat pertama jawaban; sisanya ada di gelembung. Perintah dan path tidak dibacakan."
-          }
-        }
-      }
-    },
-    "Перетащите Люмена куда удобно — он запомнит экран и угол. Клик — что случилось и кнопки, двойной клик — «Быстрый запрос», правый клик — меню. Вокруг него клики проходят насквозь.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag Lumen wherever you like: it remembers the screen and the corner. Click for what happened and its buttons, double-click for “Quick Prompt”, right-click for the menu. Clicks around it pass through."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетягніть Люмена куди зручно — він запам’ятає екран і кут. Клік — що сталося й кнопки, подвійний клік — «Швидкий запит», правий клік — меню. Довкола нього кліки проходять наскрізь."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehen Sie Lumen, wohin Sie möchten – er merkt sich Bildschirm und Ecke. Klick – was passiert ist und die Tasten, Doppelklick – „Schnellauftrag“, Rechtsklick – Menü. Klicks um ihn herum gehen hindurch."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faites glisser Lumen où vous voulez : il retient l’écran et le coin. Un clic pour ce qui s’est passé et ses boutons, un double-clic pour « Requête rapide », un clic droit pour le menu. Les clics autour de lui passent au travers."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra a Lumen adonde quieras: recordará la pantalla y la esquina. Clic para ver qué ha pasado y sus botones, doble clic para «Petición rápida», clic derecho para el menú. Los clics a su alrededor pasan de largo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trascina Lumen dove preferisci: ricorderà lo schermo e l’angolo. Clic per sapere cosa è successo e i pulsanti, doppio clic per «Richiesta rapida», clic destro per il menu. I clic intorno a lui passano oltre."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arraste o Lumen para onde quiser: ele lembra a tela e o canto. Clique para ver o que aconteceu e os botões, clique duplo para “Pedido rápido”, clique direito para o menu. Os cliques ao redor dele passam direto."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przeciągnij Lumena, gdzie chcesz — zapamięta ekran i róg. Kliknięcie — co się stało i przyciski, dwukrotne kliknięcie — „Szybkie zapytanie”, prawy przycisk — menu. Kliknięcia wokół niego przechodzą dalej."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンは好きな場所にドラッグできます。画面と隅を覚えます。クリックで何が起きたかとボタン、ダブルクリックで「クイックプロンプト」、右クリックでメニュー。周りのクリックは下の画面に届きます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘을 원하는 곳으로 끌어다 놓으세요. 화면과 모서리를 기억합니다. 클릭하면 무슨 일이 있었는지와 버튼, 더블 클릭하면 ‘빠른 요청’, 오른쪽 클릭하면 메뉴가 열립니다. 주변 클릭은 그대로 통과합니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اسحب لومن إلى أي مكان تريده، وسيتذكر الشاشة والزاوية. انقر لترى ما حدث وأزراره، وانقر مرتين لـ«طلب سريع»، وانقر بزر الفأرة الأيمن للقائمة. النقرات من حوله تمرّ إلى ما تحته."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seret Lumen ke mana saja: ia mengingat layar dan sudutnya. Klik untuk melihat apa yang terjadi beserta tombolnya, klik dua kali untuk “Permintaan cepat”, klik kanan untuk menu. Klik di sekitarnya tembus ke bawah."
-          }
-        }
-      }
-    },
-    "Перетащите файл или папку на Люмена: команды профиля и «Своя задача» для него, результат — новым файлом рядом.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag a file or folder onto Lumen: the profile’s commands and “Custom task” for it, the result as a new file next to it."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетягніть файл або папку на Люмена: команди профілю й «Своє завдання» для нього, результат — новим файлом поруч."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehen Sie eine Datei oder einen Ordner auf Lumen: die Befehle des Profils und „Eigene Aufgabe“ dafür, das Ergebnis als neue Datei daneben."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faites glisser un fichier ou un dossier sur Lumen : les commandes du profil et « Tâche libre » pour lui, le résultat en nouveau fichier à côté."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra un archivo o carpeta a Lumen: los comandos del perfil y «Tarea propia» para él; el resultado, un archivo nuevo al lado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trascina un file o una cartella su Lumen: i comandi del profilo e «Attività personale» per esso, il risultato come nuovo file accanto."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arraste um arquivo ou pasta para o Lumen: os comandos do perfil e “Tarefa própria” para ele, o resultado como arquivo novo ao lado."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przeciągnij plik lub folder na Lumena: polecenia profilu i „Własne zadanie” dla niego, wynik jako nowy plik obok."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルやフォルダーをルーメンにドラッグ：プロファイルのコマンドと「自分のタスク」、結果は隣に新しいファイルとして。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일이나 폴더를 루멘에게 끌어 놓으면 프로필 명령과 «내 작업»을 쓸 수 있고, 결과는 옆에 새 파일로 저장됩니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اسحب ملفًا أو مجلدًا إلى لومن: أوامر ملف التعريف و«مهمة خاصة» له، والنتيجة ملف جديد بجانبه."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seret berkas atau folder ke Lumen: perintah profil dan “Tugas sendiri” untuknya, hasilnya berkas baru di sebelahnya."
           }
         }
       }
@@ -128304,82 +127468,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сесію розпочато на %@, проєкт %@"
-          }
-        }
-      }
-    },
-    "Скажите имя и сразу вопрос: «Люмен, сколько осталось лимита?» — он дослушает до паузы и ответит. «Люмен, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Say the name and then the question: “Lumen, how much of the limit is left?” — it listens until a pause and answers. “Lumen, stop” makes it quiet. The name is waited for by speech recognition on this Mac, offline; nothing said before the name goes anywhere or is kept. It doesn't listen at night, while the screen is locked or asleep, while another app uses the microphone (a call), or while it speaks itself."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажіть ім’я й одразу запитання: «Люмен, скільки лишилося ліміту?» — він дослухає до паузи й відповість. «Люмен, стоп» — замовкне. Ім’я чекає розпізнавання на цьому Mac без інтернету; усе, що сказано до імені, нікуди не йде й не зберігається. Не слухає вночі, коли екран заблоковано або він спить, поки мікрофон зайнятий іншою програмою (дзвінок) і поки говорить сам."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sagen Sie den Namen und gleich die Frage: „Lumen, wie viel vom Limit ist übrig?“ — er hört bis zur Pause zu und antwortet. „Lumen, stopp“ — er verstummt. Auf den Namen wartet die Spracherkennung auf diesem Mac ohne Internet; alles, was vor dem Namen gesagt wird, geht nirgendwohin und wird nicht gespeichert. Er hört nicht zu nachts, bei gesperrtem oder schlafendem Bildschirm, solange eine andere App das Mikrofon nutzt (ein Anruf) und während er selbst spricht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dites le nom puis la question : « Lumen, combien reste-t-il de la limite ? » — il écoute jusqu'à une pause et répond. « Lumen, stop » le fait taire. Le nom est attendu par la reconnaissance vocale sur ce Mac, hors ligne ; rien de ce qui est dit avant le nom n'est envoyé ni conservé. Il n'écoute pas la nuit, quand l'écran est verrouillé ou en veille, quand une autre app utilise le micro (un appel) ni quand il parle lui-même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di el nombre y luego la pregunta: «Lumen, ¿cuánto queda del límite?»; escucha hasta una pausa y responde. «Lumen, para» lo hace callar. El nombre lo espera el reconocimiento de voz en este Mac, sin internet; nada de lo dicho antes del nombre se envía ni se guarda. No escucha de noche, con la pantalla bloqueada o en reposo, mientras otra app usa el micrófono (una llamada) ni mientras habla él."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di il nome e poi la domanda: «Lumen, quanto resta del limite?» — ascolta fino a una pausa e risponde. «Lumen, stop» lo fa tacere. Il nome è atteso dal riconoscimento vocale su questo Mac, offline; nulla di ciò che è detto prima del nome viene inviato o conservato. Non ascolta di notte, con lo schermo bloccato o in stop, mentre un'altra app usa il microfono (una chiamata) e mentre parla lui stesso."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diga o nome e logo a pergunta: “Lumen, quanto resta do limite?” — ele ouve até uma pausa e responde. “Lumen, pare” faz ele se calar. O nome é esperado pelo reconhecimento de fala neste Mac, sem internet; nada do que é dito antes do nome é enviado ou guardado. Ele não ouve à noite, com a tela bloqueada ou em repouso, enquanto outro app usa o microfone (uma chamada) nem enquanto ele mesmo fala."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Powiedz imię, a zaraz potem pytanie: „Lumen, ile zostało z limitu?” — wysłucha do pauzy i odpowie. „Lumen, stop” — umilknie. Na imię czeka rozpoznawanie mowy na tym Macu bez internetu; nic, co powiedziano przed imieniem, nigdzie nie trafia ani nie jest przechowywane. Nie słucha w nocy, przy zablokowanym lub uśpionym ekranie, gdy mikrofon zajmuje inna aplikacja (rozmowa) i gdy sam mówi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名前に続けて質問を言ってください。「ルーメン、制限はあとどれくらい？」— 間が空くまで聞いて答えます。「ルーメン、ストップ」で黙ります。名前はこのMac上のオフライン音声認識が待ち受け、名前より前に話したことはどこにも送られず保存もされません。夜間、画面のロック中やスリープ中、ほかのアプリがマイクを使っている間（通話）、自分が話している間は聞きません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름을 말하고 바로 질문하세요. “루멘, 한도가 얼마나 남았어?” — 잠시 멈출 때까지 듣고 답합니다. “루멘, 그만”이라고 하면 조용해집니다. 이름은 인터넷 없이 이 Mac의 음성 인식이 기다리며, 이름 전에 한 말은 어디로도 보내지거나 저장되지 않습니다. 밤에, 화면이 잠겼거나 잠자기 중일 때, 다른 앱이 마이크를 쓰는 동안(통화), 스스로 말하는 동안에는 듣지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قل الاسم ثم السؤال مباشرة: «لومن، كم تبقّى من الحد؟» فيستمع حتى التوقف ويجيب. «لومن، توقف» يجعله يصمت. ينتظر الاسمَ التعرّفُ على الكلام على هذا الـ Mac دون إنترنت، ولا يُرسل أي شيء قيل قبل الاسم ولا يُحفظ. لا يستمع ليلًا، ولا عندما تكون الشاشة مقفلة أو نائمة، ولا أثناء استخدام تطبيق آخر للميكروفون (مكالمة)، ولا أثناء حديثه هو."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ucapkan nama lalu langsung pertanyaannya: “Lumen, sisa batasnya berapa?” — ia mendengarkan sampai jeda lalu menjawab. “Lumen, berhenti” membuatnya diam. Nama ditunggu oleh pengenalan ucapan di Mac ini tanpa internet; apa pun yang diucapkan sebelum nama tidak dikirim ke mana pun dan tidak disimpan. Ia tidak mendengarkan di malam hari, saat layar terkunci atau tidur, saat aplikasi lain memakai mikrofon (panggilan), dan saat ia sendiri berbicara."
           }
         }
       }
@@ -195979,82 +195067,6 @@
         }
       }
     },
-    "События, которые показываются у Люмена, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen also says the events it shows. A request by the tool's name, without the command. Quiet at night."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Події, які показуються в Люмена, він ще й промовляє. Запит — за назвою інструмента, без команди. Уночі мовчить."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen spricht die Ereignisse, die er zeigt, auch aus. Eine Anfrage nur mit dem Namen des Werkzeugs, ohne den Befehl. Nachts schweigt er."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen annonce aussi les événements qu'il affiche. Une demande par le nom de l'outil, sans la commande. Silencieux la nuit."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen también dice en voz alta los eventos que muestra. Una solicitud, por el nombre de la herramienta, sin el comando. De noche calla."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen pronuncia anche gli eventi che mostra. Una richiesta con il nome dello strumento, senza il comando. Di notte tace."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen também fala os eventos que mostra. Um pedido pelo nome da ferramenta, sem o comando. À noite fica em silêncio."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen wypowiada też zdarzenia, które pokazuje. Prośbę — nazwą narzędzia, bez polecenia. W nocy milczy."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンは表示したイベントを読み上げもします。リクエストはツール名だけで、コマンドは読みません。夜は静かです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘은 보여 주는 이벤트를 소리 내어 말하기도 합니다. 요청은 도구 이름만 말하고 명령은 말하지 않습니다. 밤에는 조용합니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينطق لومن أيضًا الأحداث التي يعرضها. الطلب باسم الأداة فقط، دون الأمر. يصمت ليلًا."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumen juga mengucapkan peristiwa yang ditampilkannya. Permintaan disebut dengan nama alatnya, tanpa perintah. Diam di malam hari."
-          }
-        }
-      }
-    },
     "Совместимый с OpenAI": {
       "localizations": {
         "ar": {
@@ -216524,82 +215536,6 @@
         }
       }
     },
-    "Удерживайте клавишу и говорите, отпустите — Люмен ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold the key and speak, let go — Lumen answers aloud and in the bubble. Speech is recognized on this Mac without the internet; only the question's text goes to the AI, as if typed. The voice is the best one installed for the app's language; better ones can be downloaded in System Settings → Accessibility → Spoken Content."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Утримуйте клавішу й говоріть, відпустіть — Люмен відповість голосом і в бульбашці. Мовлення розпізнається на цьому Mac без інтернету; в AI іде лише текст запитання, як надрукований. Голос — найкращий зі встановлених для мови застосунку: якісніші завантажуються в Системних параметрах → Універсальний доступ → Озвучений вміст."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halten Sie die Taste gedrückt und sprechen Sie, lassen Sie los — Lumen antwortet laut und in der Sprechblase. Die Sprache wird auf diesem Mac ohne Internet erkannt; an die KI geht nur der Text der Frage, wie getippt. Die Stimme ist die beste installierte für die Sprache der App; bessere laden Sie unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez la touche et parlez, relâchez : Lumen répond à voix haute et dans la bulle. La parole est reconnue sur ce Mac sans Internet ; seul le texte de la question part vers l'IA, comme s'il était tapé. La voix est la meilleure installée pour la langue de l'app ; de meilleures se téléchargent dans Réglages Système → Accessibilité → Contenu énoncé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén la tecla y habla; al soltarla, Lumen responde en voz alta y en la burbuja. La voz se reconoce en este Mac sin internet; a la IA solo llega el texto de la pregunta, como si lo escribieras. La voz es la mejor instalada para el idioma de la app; puedes descargar otras mejores en Ajustes del Sistema → Accesibilidad → Contenido leído."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni premuto il tasto e parla, rilascialo: Lumen risponde ad alta voce e nel fumetto. Il parlato viene riconosciuto su questo Mac senza internet; all'IA va solo il testo della domanda, come se fosse scritto. La voce è la migliore installata per la lingua dell'app; quelle migliori si scaricano in Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantenha a tecla pressionada e fale; ao soltar, o Lumen responde em voz alta e no balão. A fala é reconhecida neste Mac sem internet; para a IA vai só o texto da pergunta, como se fosse digitado. A voz é a melhor instalada para o idioma do app; vozes melhores podem ser baixadas em Ajustes do Sistema → Acessibilidade → Conteúdo Falado."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przytrzymaj klawisz i mów, puść — Lumen odpowie na głos i w dymku. Mowa jest rozpoznawana na tym Macu bez internetu; do AI trafia tylko tekst pytania, jak wpisany. Głos to najlepszy zainstalowany dla języka aplikacji; lepsze pobierzesz w Ustawieniach systemowych → Dostępność → Odczytywana zawartość."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーを押したまま話し、離すとルーメンが音声と吹き出しで答えます。音声はインターネットなしでこのMac上で認識され、AIには入力したのと同じく質問のテキストだけが送られます。声はアプリの言語用にインストールされた中で最も良いものです。より良い声はシステム設定 → アクセシビリティ → 読み上げコンテンツでダウンロードできます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "키를 누른 채 말하고 떼면 루멘이 음성과 말풍선으로 답합니다. 음성은 인터넷 없이 이 Mac에서 인식되며, AI에는 입력한 것처럼 질문 텍스트만 전송됩니다. 음성은 앱 언어에 설치된 것 중 가장 좋은 음성이며, 더 좋은 음성은 시스템 설정 → 손쉬운 사용 → 콘텐츠 읽기에서 다운로드할 수 있습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط مع الاستمرار على المفتاح وتحدث، ثم اتركه، فيجيب لومن بصوت عالٍ وفي الفقاعة. يُتعرّف على الكلام على هذا الـ Mac دون إنترنت، ولا يذهب إلى الذكاء الاصطناعي سوى نص السؤال كأنه مكتوب. الصوت هو الأفضل بين المثبّت للغة التطبيق، ويمكن تنزيل أصوات أفضل من إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahan tombol dan bicaralah, lalu lepaskan — Lumen menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suaranya adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan."
-          }
-        }
-      }
-    },
     "Уже выполняется": {
       "localizations": {
         "ar": {
@@ -220178,82 +219114,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл журналу"
-          }
-        }
-      }
-    },
-    "Файл на Люмена — AI-команды": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File on Lumen — AI commands"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файл на Люмена — AI-команди"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datei auf Lumen – KI-Befehle"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichier sur Lumen — commandes IA"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivo a Lumen: comandos de IA"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File su Lumen: comandi IA"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arquivo no Lumen — comandos de IA"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plik na Lumena — polecenia AI"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーメンにファイル — AI コマンド"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "루멘에 파일 — AI 명령"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ملف على لومن — أوامر الذكاء الاصطناعي"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berkas ke Lumen — perintah AI"
           }
         }
       }
@@ -272133,6 +270993,1146 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ di desktop"
+          }
+        }
+      }
+    },
+    "Мягкий ореол цвета настроения вокруг компаньона. Выключите — на столе останется только он сам; настроение видно по цвету и движению.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A soft halo in the mood's colour around the companion. Turn it off and only the companion itself stays on the desktop; the mood shows in its colour and movement."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "М’який ореол кольору настрою навколо компаньйона. Вимкніть — на столі залишиться лише він сам; настрій видно за кольором і рухом."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein weicher Schein in der Farbe der Stimmung um den Begleiter. Schalten Sie ihn aus, bleibt nur der Begleiter selbst auf dem Schreibtisch; die Stimmung zeigt sich an Farbe und Bewegung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un doux halo de la couleur de l'humeur autour du compagnon. Désactivez-le et seul le compagnon reste sur le bureau ; l'humeur se voit à sa couleur et à ses mouvements."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un halo suave del color del estado de ánimo alrededor del compañero. Desactívalo y en el escritorio quedará solo el compañero; el ánimo se ve por su color y su movimiento."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un morbido alone del colore dell'umore intorno al compagno. Disattivalo e sulla scrivania resterà solo il compagno; l'umore si vede dal colore e dal movimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um halo suave na cor do humor ao redor do companheiro. Desative e só o companheiro fica na mesa; o humor aparece na cor e no movimento."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miękka poświata w kolorze nastroju wokół towarzysza. Wyłącz ją, a na biurku zostanie tylko sam towarzysz; nastrój widać po kolorze i ruchu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンのまわりに気分の色のやわらかな光。オフにするとデスクトップにはコンパニオンだけが残り、気分は色と動きでわかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언 주위에 기분 색의 부드러운 후광. 끄면 데스크톱에는 컴패니언만 남고, 기분은 색과 움직임으로 보입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالة ناعمة بلون المزاج حول الرفيق. أوقفها ويبقى الرفيق وحده على سطح المكتب، ويظهر المزاج في لونه وحركته."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingkaran cahaya lembut berwarna suasana hati di sekitar pendamping. Matikan, dan hanya pendamping yang tetap di desktop; suasana hatinya terlihat dari warna dan gerakannya."
+          }
+        }
+      }
+    },
+    "Вернуть компаньона в правый нижний угол главного экрана.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the companion back to the bottom right corner of the main screen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернути компаньйона в правий нижній кут головного екрана."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Begleiter wieder in die rechte untere Ecke des Hauptbildschirms setzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre le compagnon dans le coin inférieur droit de l’écran principal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver al compañero a la esquina inferior derecha de la pantalla principal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riporta il compagno nell’angolo in basso a destra dello schermo principale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levar o companheiro de volta ao canto inferior direito da tela principal."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś towarzysza z powrotem do prawego dolnego rogu ekranu głównego."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンをメイン画面の右下隅に戻します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언을 메인 화면의 오른쪽 아래 모서리로 되돌립니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة الرفيق إلى الزاوية السفلية اليمنى من الشاشة الرئيسية."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembalikan pendamping ke sudut kanan bawah layar utama."
+          }
+        }
+      }
+    },
+    "Файл на компаньона — AI-команды": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File on the companion — AI commands"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл на компаньйона — AI-команди"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei auf den Begleiter – KI-Befehle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier sur le compagnon — commandes IA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo al compañero: comandos de IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File sul compagno: comandi IA"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo no companheiro — comandos de IA"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik na towarzysza — polecenia AI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンにファイル — AI コマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언에 파일 — AI 명령"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف على الرفيق — أوامر الذكاء الاصطناعي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas ke pendamping — perintah AI"
+          }
+        }
+      }
+    },
+    "Перетащите файл или папку на компаньона: команды профиля и «Своя задача» для него, результат — новым файлом рядом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a file or folder onto the companion: the profile’s commands and “Custom task” for it, the result as a new file next to it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть файл або папку на компаньйона: команди профілю й «Своє завдання» для нього, результат — новим файлом поруч."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen Sie eine Datei oder einen Ordner auf den Begleiter: die Befehle des Profils und „Eigene Aufgabe“ dafür, das Ergebnis als neue Datei daneben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser un fichier ou un dossier sur le compagnon : les commandes du profil et « Tâche libre » pour lui, le résultat en nouveau fichier à côté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra un archivo o carpeta al compañero: los comandos del perfil y «Tarea propia» para él; el resultado, un archivo nuevo al lado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina un file o una cartella sul compagno: i comandi del profilo e «Attività personale» per esso, il risultato come nuovo file accanto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste um arquivo ou pasta para o companheiro: os comandos do perfil e “Tarefa própria” para ele, o resultado como arquivo novo ao lado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij plik lub folder na towarzysza: polecenia profilu i „Własne zadanie” dla niego, wynik jako nowy plik obok."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルやフォルダーをコンパニオンにドラッグ：プロファイルのコマンドと「自分のタスク」、結果は隣に新しいファイルとして。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이나 폴더를 컴패니언에게 끌어 놓으면 프로필 명령과 «내 작업»을 쓸 수 있고, 결과는 옆에 새 파일로 저장됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب ملفًا أو مجلدًا إلى الرفيق: أوامر ملف التعريف و«مهمة خاصة» له، والنتيجة ملف جديد بجانبه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret berkas atau folder ke pendamping: perintah profil dan “Tugas sendiri” untuknya, hasilnya berkas baru di sebelahnya."
+          }
+        }
+      }
+    },
+    "Перетащите компаньона куда удобно — он запомнит экран и угол. Клик — что случилось и кнопки, двойной клик — «Быстрый запрос», правый клик — меню. Вокруг него клики проходят насквозь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the companion wherever you like: it remembers the screen and the corner. Click for what happened and its buttons, double-click for “Quick Prompt”, right-click for the menu. Clicks around it pass through."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть компаньйона куди зручно — він запам’ятає екран і кут. Клік — що сталося й кнопки, подвійний клік — «Швидкий запит», правий клік — меню. Довкола нього кліки проходять наскрізь."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen Sie den Begleiter, wohin Sie möchten – er merkt sich Bildschirm und Ecke. Klick – was passiert ist und die Tasten, Doppelklick – „Schnellauftrag“, Rechtsklick – Menü. Klicks um ihn herum gehen hindurch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser le compagnon où vous voulez : il retient l’écran et le coin. Un clic pour ce qui s’est passé et ses boutons, un double-clic pour « Requête rapide », un clic droit pour le menu. Les clics autour de lui passent au travers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra al compañero adonde quieras: recordará la pantalla y la esquina. Clic para ver qué ha pasado y sus botones, doble clic para «Petición rápida», clic derecho para el menú. Los clics a su alrededor pasan de largo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina il compagno dove preferisci: ricorderà lo schermo e l’angolo. Clic per sapere cosa è successo e i pulsanti, doppio clic per «Richiesta rapida», clic destro per il menu. I clic intorno a lui passano oltre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste o companheiro para onde quiser: ele lembra a tela e o canto. Clique para ver o que aconteceu e os botões, clique duplo para “Pedido rápido”, clique direito para o menu. Os cliques ao redor dele passam direto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij towarzysza, gdzie chcesz — zapamięta ekran i róg. Kliknięcie — co się stało i przyciski, dwukrotne kliknięcie — „Szybkie zapytanie”, prawy przycisk — menu. Kliknięcia wokół niego przechodzą dalej."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンは好きな場所にドラッグできます。画面と隅を覚えます。クリックで何が起きたかとボタン、ダブルクリックで「クイックプロンプト」、右クリックでメニュー。周りのクリックは下の画面に届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언을 원하는 곳으로 끌어다 놓으세요. 화면과 모서리를 기억합니다. 클릭하면 무슨 일이 있었는지와 버튼, 더블 클릭하면 ‘빠른 요청’, 오른쪽 클릭하면 메뉴가 열립니다. 주변 클릭은 그대로 통과합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب الرفيق إلى أي مكان تريده، وسيتذكر الشاشة والزاوية. انقر لترى ما حدث وأزراره، وانقر مرتين لـ«طلب سريع»، وانقر بزر الفأرة الأيمن للقائمة. النقرات من حوله تمرّ إلى ما تحته."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret pendamping ke mana saja: ia mengingat layar dan sudutnya. Klik untuk melihat apa yang terjadi beserta tombolnya, klik dua kali untuk “Permintaan cepat”, klik kanan untuk menu. Klik di sekitarnya tembus ke bawah."
+          }
+        }
+      }
+    },
+    "Как компаньону с вами разговаривать: тон, обращение, шутки. Добавляется к его инструкциям; правила (ничего не делать самому) остаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the companion should talk to you: tone, how it addresses you, jokes. Added to its instructions; the rules (do nothing by itself) stay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як компаньйону з вами розмовляти: тон, звертання, жарти. Додається до його інструкцій; правила (нічого не робити самому) лишаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie der Begleiter mit Ihnen sprechen soll: Ton, Anrede, Witze. Wird seinen Anweisungen hinzugefügt; die Regeln (nichts selbst tun) bleiben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment le compagnon doit vous parler : ton, tutoiement, plaisanteries. Ajouté à ses instructions ; les règles (ne rien faire lui-même) restent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo debe hablarte el compañero: tono, trato, bromas. Se añade a sus instrucciones; las reglas (no hacer nada por su cuenta) se mantienen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come il compagno deve parlarti: tono, modo di rivolgersi, battute. Si aggiunge alle sue istruzioni; le regole (non fare nulla da solo) restano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como o companheiro deve falar com você: tom, tratamento, piadas. É somado às instruções dele; as regras (não fazer nada sozinho) continuam."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak towarzysz ma z Tobą rozmawiać: ton, zwracanie się, żarty. Dodawane do jego instrukcji; zasady (nic nie robi sam) zostają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンの話し方：口調、呼び方、冗談。指示に追加されますが、ルール（自分では何もしない）はそのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언이 말하는 방식: 말투, 호칭, 농담. 지시에 덧붙여지며, 규칙(스스로 아무것도 하지 않기)은 그대로입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يتحدث الرفيق معك: النبرة وطريقة المخاطبة والمزاح. يُضاف إلى تعليماته، وتبقى القواعد (لا يفعل شيئًا بنفسه)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara pendamping berbicara dengan Anda: nada, sapaan, candaan. Ditambahkan ke instruksinya; aturannya (tidak melakukan apa pun sendiri) tetap."
+          }
+        }
+      }
+    },
+    "Кликните по компаньону и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Сам он ничего не запускает: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click the companion and ask anything, about work or not. The question goes to Claude Code on your subscription, or without it to the Anthropic API with your key, along with the summary. It runs nothing by itself: if something needs doing, it offers the button “Send as a Task…”. The conversation is remembered for 10 minutes and not saved."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клікніть на компаньйона й запитайте що завгодно — про роботу чи ні. Запитання йде в Claude Code за вашою підпискою, а без нього — в Anthropic API з вашим ключем, разом зі зведенням. Сам він нічого не запускає: якщо треба щось зробити, він запропонує кнопку «Надіслати як завдання…». Розмова пам’ятається 10 хвилин і не зберігається."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie auf den Begleiter und fragen Sie, was Sie möchten – zur Arbeit oder nicht. Die Frage geht mit der Übersicht an Claude Code über Ihr Abo, ohne es an die Anthropic API mit Ihrem Schlüssel. Er startet nichts selbst: Wenn etwas zu tun ist, bietet er die Taste „Als Aufgabe senden …“ an. Das Gespräch bleibt 10 Minuten im Gedächtnis und wird nicht gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur le compagnon et demandez ce que vous voulez, sur le travail ou non. La question part avec le résumé vers Claude Code sur votre abonnement, ou sinon vers l’API Anthropic avec votre clé. Il ne lance rien de lui-même : s’il faut agir, il propose le bouton « Envoyer comme tâche… ». La conversation est gardée en mémoire 10 minutes et n’est pas enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en el compañero y pregunta lo que quieras, sobre el trabajo o no. La pregunta va con el resumen a Claude Code con tu suscripción o, sin él, a la API de Anthropic con tu clave. No ejecuta nada por sí mismo: si hay que hacer algo, ofrece el botón «Enviar como tarea…». La conversación se recuerda 10 minutos y no se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic sul compagno e chiedi qualsiasi cosa, sul lavoro o no. La domanda va con il riepilogo a Claude Code con il tuo abbonamento o, senza, all’API Anthropic con la tua chiave. Non avvia nulla da solo: se c’è qualcosa da fare, propone il pulsante «Invia come attività…». La conversazione viene ricordata per 10 minuti e non viene salvata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique no companheiro e pergunte o que quiser, sobre trabalho ou não. A pergunta vai com o resumo para o Claude Code na sua assinatura ou, sem ele, para a API da Anthropic com sua chave. Ele não executa nada sozinho: se algo precisar ser feito, ele oferece o botão “Enviar como tarefa…”. A conversa fica na memória por 10 minutos e não é salva."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij towarzysza i zapytaj o cokolwiek — o pracę lub nie. Pytanie idzie razem z podsumowaniem do Claude Code w Twojej subskrypcji, a bez niego do API Anthropic z Twoim kluczem. Sam niczego nie uruchamia: jeśli trzeba coś zrobić, zaproponuje przycisk „Wyślij jako zadanie…”. Rozmowa jest pamiętana przez 10 minut i nie jest zapisywana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンをクリックして、仕事のことでもそうでなくても何でも聞いてください。質問は概要と一緒に、サブスクリプションの Claude Code へ、なければあなたのキーで Anthropic API へ送られます。自分では何も実行しません。何かする必要があれば「タスクとして送信…」ボタンを出します。会話は10分間だけ覚えていて、保存されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언을 클릭하고 일과 관련이 있든 없든 무엇이든 물어보세요. 질문은 요약과 함께 구독 중인 Claude Code로, 없으면 사용자 키로 Anthropic API로 전송됩니다. 스스로 아무것도 실행하지 않습니다. 해야 할 일이 있으면 ‘작업으로 보내기…’ 버튼을 제안합니다. 대화는 10분 동안 기억하며 저장되지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر على الرفيق واسأل عن أي شيء، عن العمل أو غيره. يذهب السؤال مع الملخص إلى Claude Code باشتراكك، أو من دونه إلى Anthropic API بمفتاحك. لا يشغّل شيئًا بنفسه: إذا كان هناك ما يجب فعله، يقترح زر «إرسال كمهمة…». تُحفظ المحادثة في الذاكرة 10 دقائق ولا تُخزَّن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik pendamping dan tanyakan apa saja, soal pekerjaan atau bukan. Pertanyaan dikirim bersama ringkasan ke Claude Code dengan langganan Anda, atau tanpanya ke Anthropic API dengan kunci Anda. Ia tidak menjalankan apa pun sendiri: jika ada yang perlu dilakukan, ia menawarkan tombol “Kirim sebagai tugas…”. Percakapan diingat selama 10 menit dan tidak disimpan."
+          }
+        }
+      }
+    },
+    "Микрофон включён всё время и ждёт имени — в строке меню горит оранжевая точка, у компаньона — маленькое ушко.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone stays on, waiting for the name — the menu bar shows an orange dot and the companion a small ear."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон увімкнений весь час і чекає імені — у рядку меню горить помаранчева крапка, у компаньйона — маленьке вушко."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon bleibt eingeschaltet und wartet auf den Namen — in der Menüleiste leuchtet ein orangefarbener Punkt, beim Begleiter ein kleines Ohr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro reste allumé et attend le nom — un point orange s'affiche dans la barre des menus et le compagnon montre une petite oreille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micrófono queda encendido esperando el nombre: en la barra de menús se ve un punto naranja y el compañero muestra una orejita."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il microfono resta acceso in attesa del nome: nella barra dei menu c'è un punto arancione e il compagno mostra un piccolo orecchio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone fica ligado esperando o nome — a barra de menus mostra um ponto laranja e o companheiro, uma pequena orelha."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon jest włączony cały czas i czeka na imię — na pasku menu świeci pomarańczowa kropka, a towarzysz ma małe uszko."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクは常にオンで名前を待っています。メニューバーにオレンジの点、コンパニオンに小さな耳が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크가 계속 켜져 이름을 기다립니다. 메뉴 막대에 주황색 점이, 컴패니언에게는 작은 귀가 보입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى الميكروفون مفعّلًا بانتظار الاسم، فتظهر نقطة برتقالية في شريط القائمة وأذن صغيرة عند الرفيق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tetap menyala menunggu nama — bilah menu menampilkan titik oranye dan pendamping telinga kecil."
+          }
+        }
+      }
+    },
+    "Одна настройка для острова и компаньона. Ответ на запрос в одном месте закрывает его и в другом. Событие, которого нет у компаньона, всё равно меняет его настроение — не появляется только пузырь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One setting for the island and the companion. Answering a request in one place closes it in the other. An event left out at the companion still changes its mood; only the bubble does not appear."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одне налаштування для острова й компаньйона. Відповідь на запит в одному місці закриває його й в іншому. Подія, якої немає в компаньйона, однаково змінює його настрій — не з’являється лише бульбашка."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Einstellung für die Insel und den Begleiter. Eine Antwort auf eine Anfrage an einer Stelle schließt sie auch an der anderen. Ein Ereignis, das der Begleiter nicht zeigt, ändert trotzdem seine Stimmung – nur die Sprechblase erscheint nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul réglage pour l’île et le compagnon. Répondre à une demande à un endroit la ferme aussi à l’autre. Un événement absent chez le compagnon change quand même son humeur ; seule la bulle n’apparaît pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo ajuste para la isla y el compañero. Responder a una solicitud en un sitio la cierra también en el otro. Un evento que el compañero no muestra cambia igualmente su estado de ánimo; solo no aparece el bocadillo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’unica impostazione per l’isola e il compagno. Rispondere a una richiesta in un punto la chiude anche nell’altro. Un evento che il compagno non mostra cambia comunque il suo umore: manca solo il fumetto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um só ajuste para a ilha e o companheiro. Responder a uma solicitação em um lugar a fecha também no outro. Um evento que o companheiro não mostra ainda muda o humor dele; só o balão não aparece."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno ustawienie dla wyspy i towarzysza. Odpowiedź na prośbę w jednym miejscu zamyka ją też w drugim. Zdarzenie, którego towarzysz nie pokazuje, i tak zmienia jego nastrój — nie pojawia się tylko dymek."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドとコンパニオンで共通の設定です。一方でリクエストに答えると、もう一方でも閉じます。コンパニオンに表示しないイベントでも気分は変わります。吹き出しが出ないだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드와 컴패니언에 공통인 설정입니다. 한 곳에서 요청에 답하면 다른 곳에서도 닫힙니다. 컴패니언에 표시하지 않는 이벤트도 기분은 바꿉니다. 말풍선만 나타나지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد واحد للجزيرة والرفيق. الرد على طلب في مكان يغلقه في الآخر أيضًا. الحدث الذي لا يظهر عند الرفيق يغيّر مزاجه مع ذلك؛ فقط لا تظهر الفقاعة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu pengaturan untuk pulau dan pendamping. Menjawab permintaan di satu tempat juga menutupnya di tempat lain. Peristiwa yang tidak ditampilkan pendamping tetap mengubah suasana hatinya; hanya gelembungnya yang tidak muncul."
+          }
+        }
+      }
+    },
+    "События, которые показываются у компаньона, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The companion also says the events it shows. A request by the tool's name, without the command. Quiet at night."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Події, які показуються в компаньйона, він ще й промовляє. Запит — за назвою інструмента, без команди. Уночі мовчить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Begleiter spricht die Ereignisse, die er zeigt, auch aus. Eine Anfrage nur mit dem Namen des Werkzeugs, ohne den Befehl. Nachts schweigt er."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le compagnon annonce aussi les événements qu'il affiche. Une demande par le nom de l'outil, sans la commande. Silencieux la nuit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El compañero también dice en voz alta los eventos que muestra. Una solicitud, por el nombre de la herramienta, sin el comando. De noche calla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il compagno pronuncia anche gli eventi che mostra. Una richiesta con il nome dello strumento, senza il comando. Di notte tace."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O companheiro também fala os eventos que mostra. Um pedido pelo nome da ferramenta, sem o comando. À noite fica em silêncio."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Towarzysz wypowiada też zdarzenia, które pokazuje. Prośbę — nazwą narzędzia, bez polecenia. W nocy milczy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンは表示したイベントを読み上げもします。リクエストはツール名だけで、コマンドは読みません。夜は静かです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언은 보여 주는 이벤트를 소리 내어 말하기도 합니다. 요청은 도구 이름만 말하고 명령은 말하지 않습니다. 밤에는 조용합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينطق الرفيق أيضًا الأحداث التي يعرضها. الطلب باسم الأداة فقط، دون الأمر. يصمت ليلًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendamping juga mengucapkan peristiwa yang ditampilkannya. Permintaan disebut dengan nama alatnya, tanpa perintah. Diam di malam hari."
+          }
+        }
+      }
+    },
+    "Какие события %@ показывает пузырём. Остальные всё равно меняют его настроение.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which events %@ shows in a bubble. The others still change its mood."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Які події %@ показує бульбашкою. Решта однаково змінюють його настрій."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Ereignisse %@ in einer Sprechblase zeigt. Die übrigen ändern trotzdem seine Stimmung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les événements que %@ affiche dans une bulle. Les autres changent quand même son humeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué eventos muestra %@ en un bocadillo. Los demás cambian igualmente su estado de ánimo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quali eventi %@ mostra in un fumetto. Gli altri cambiano comunque il suo umore."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quais eventos %@ mostra num balão. Os outros ainda mudam o humor dele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Które zdarzenia %@ pokazuje w dymku. Pozostałe i tak zmieniają jego nastrój."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が吹き出しで表示するイベントです。それ以外のイベントも気分は変えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 말풍선으로 보여 주는 이벤트입니다. 나머지도 기분은 바꿉니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحداث التي يعرضها %@ في فقاعة. أما البقية فتغيّر مزاجه مع ذلك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peristiwa yang ditampilkan %@ dalam gelembung. Yang lain tetap mengubah suasana hatinya."
+          }
+        }
+      }
+    },
+    "Первые две-три фразы ответа %@ читает вслух, остальное — в пузыре. Команды и пути не читаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ reads the first two or three sentences of an answer aloud; the rest is in the bubble. Commands and paths aren't read."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перші дві-три фрази відповіді %@ читає вголос, решта — у бульбашці. Команди й шляхи не читаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ liest die ersten zwei, drei Sätze einer Antwort vor, der Rest steht in der Sprechblase. Befehle und Pfade werden nicht vorgelesen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lit à voix haute les deux ou trois premières phrases d'une réponse, le reste est dans la bulle. Les commandes et les chemins ne sont pas lus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lee en voz alta las dos o tres primeras frases de la respuesta; el resto queda en la burbuja. Los comandos y las rutas no se leen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ legge ad alta voce le prime due o tre frasi della risposta, il resto è nel fumetto. Comandi e percorsi non vengono letti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lê em voz alta as duas ou três primeiras frases da resposta; o resto fica no balão. Comandos e caminhos não são lidos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ czyta na głos dwa, trzy pierwsze zdania odpowiedzi, reszta jest w dymku. Polecenia i ścieżki nie są czytane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は答えの最初の2〜3文を読み上げ、残りは吹き出しに表示します。コマンドとパスは読み上げません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 답의 처음 두세 문장을 소리 내어 읽고 나머지는 말풍선에 보여 줍니다. 명령과 경로는 읽지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرأ %@ أول جملتين أو ثلاث من الإجابة بصوت عالٍ، والباقي في الفقاعة. لا تُقرأ الأوامر والمسارات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ membacakan dua atau tiga kalimat pertama jawaban; sisanya ada di gelembung. Perintah dan path tidak dibacakan."
+          }
+        }
+      }
+    },
+    "Удерживайте клавишу и говорите, отпустите — %@ ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the key and speak, let go — %@ answers aloud and in the bubble. Speech is recognized on this Mac without the internet; only the question's text goes to the AI, as if typed. The voice is the best one installed for the app's language; better ones can be downloaded in System Settings → Accessibility → Spoken Content."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утримуйте клавішу й говоріть, відпустіть — %@ відповість голосом і в бульбашці. Мовлення розпізнається на цьому Mac без інтернету; в AI іде лише текст запитання, як надрукований. Голос — найкращий зі встановлених для мови застосунку: якісніші завантажуються в Системних параметрах → Універсальний доступ → Озвучений вміст."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten Sie die Taste gedrückt und sprechen Sie, lassen Sie los — %@ antwortet laut und in der Sprechblase. Die Sprache wird auf diesem Mac ohne Internet erkannt; an die KI geht nur der Text der Frage, wie getippt. Die Stimme ist die beste installierte für die Sprache der App; bessere laden Sie unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez la touche et parlez, relâchez : %@ répond à voix haute et dans la bulle. La parole est reconnue sur ce Mac sans Internet ; seul le texte de la question part vers l'IA, comme s'il était tapé. La voix est la meilleure installée pour la langue de l'app ; de meilleures se téléchargent dans Réglages Système → Accessibilité → Contenu énoncé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la tecla y habla; al soltarla, %@ responde en voz alta y en la burbuja. La voz se reconoce en este Mac sin internet; a la IA solo llega el texto de la pregunta, como si lo escribieras. La voz es la mejor instalada para el idioma de la app; puedes descargar otras mejores en Ajustes del Sistema → Accesibilidad → Contenido leído."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto il tasto e parla, rilascialo: %@ risponde ad alta voce e nel fumetto. Il parlato viene riconosciuto su questo Mac senza internet; all'IA va solo il testo della domanda, come se fosse scritto. La voce è la migliore installata per la lingua dell'app; quelle migliori si scaricano in Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha a tecla pressionada e fale; ao soltar, %@ responde em voz alta e no balão. A fala é reconhecida neste Mac sem internet; para a IA vai só o texto da pergunta, como se fosse digitado. A voz é a melhor instalada para o idioma do app; vozes melhores podem ser baixadas em Ajustes do Sistema → Acessibilidade → Conteúdo Falado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przytrzymaj klawisz i mów, puść — %@ odpowie na głos i w dymku. Mowa jest rozpoznawana na tym Macu bez internetu; do AI trafia tylko tekst pytania, jak wpisany. Głos to najlepszy zainstalowany dla języka aplikacji; lepsze pobierzesz w Ustawieniach systemowych → Dostępność → Odczytywana zawartość."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを押したまま話し、離すと%@が音声と吹き出しで答えます。音声はインターネットなしでこのMac上で認識され、AIには入力したのと同じく質問のテキストだけが送られます。声はアプリの言語用にインストールされた中で最も良いものです。より良い声はシステム設定 → アクセシビリティ → 読み上げコンテンツでダウンロードできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 누른 채 말하고 떼면 %@이(가) 음성과 말풍선으로 답합니다. 음성은 인터넷 없이 이 Mac에서 인식되며, AI에는 입력한 것처럼 질문 텍스트만 전송됩니다. 음성은 앱 언어에 설치된 것 중 가장 좋은 음성이며, 더 좋은 음성은 시스템 설정 → 손쉬운 사용 → 콘텐츠 읽기에서 다운로드할 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط مع الاستمرار على المفتاح وتحدث، ثم اتركه، فيجيب %@ بصوت عالٍ وفي الفقاعة. يُتعرّف على الكلام على هذا الـ Mac دون إنترنت، ولا يذهب إلى الذكاء الاصطناعي سوى نص السؤال كأنه مكتوب. الصوت هو الأفضل بين المثبّت للغة التطبيق، ويمكن تنزيل أصوات أفضل من إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahan tombol dan bicaralah, lalu lepaskan — %@ menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suaranya adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan."
+          }
+        }
+      }
+    },
+    "Скажите имя и сразу вопрос: «%@, сколько осталось лимита?» — он дослушает до паузы и ответит. «%@, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say the name and then the question: “%1$@, how much of the limit is left?” — it listens until a pause and answers. “%2$@, stop” makes it quiet. The name is waited for by speech recognition on this Mac, offline; nothing said before the name goes anywhere or is kept. It doesn't listen at night, while the screen is locked or asleep, while another app uses the microphone (a call), or while it speaks itself."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скажіть ім’я й одразу запитання: «%1$@, скільки лишилося ліміту?» — він дослухає до паузи й відповість. «%2$@, стоп» — замовкне. Ім’я чекає розпізнавання на цьому Mac без інтернету; усе, що сказано до імені, нікуди не йде й не зберігається. Не слухає вночі, коли екран заблоковано або він спить, поки мікрофон зайнятий іншою програмою (дзвінок) і поки говорить сам."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagen Sie den Namen und gleich die Frage: „%1$@, wie viel vom Limit ist übrig?“ — er hört bis zur Pause zu und antwortet. „%2$@, stopp“ — er verstummt. Auf den Namen wartet die Spracherkennung auf diesem Mac ohne Internet; alles, was vor dem Namen gesagt wird, geht nirgendwohin und wird nicht gespeichert. Er hört nicht zu nachts, bei gesperrtem oder schlafendem Bildschirm, solange eine andere App das Mikrofon nutzt (ein Anruf) und während er selbst spricht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites le nom puis la question : « %1$@, combien reste-t-il de la limite ? » — il écoute jusqu'à une pause et répond. « %2$@, stop » le fait taire. Le nom est attendu par la reconnaissance vocale sur ce Mac, hors ligne ; rien de ce qui est dit avant le nom n'est envoyé ni conservé. Il n'écoute pas la nuit, quand l'écran est verrouillé ou en veille, quand une autre app utilise le micro (un appel) ni quand il parle lui-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di el nombre y luego la pregunta: «%1$@, ¿cuánto queda del límite?»; escucha hasta una pausa y responde. «%2$@, para» lo hace callar. El nombre lo espera el reconocimiento de voz en este Mac, sin internet; nada de lo dicho antes del nombre se envía ni se guarda. No escucha de noche, con la pantalla bloqueada o en reposo, mientras otra app usa el micrófono (una llamada) ni mientras habla él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di il nome e poi la domanda: «%1$@, quanto resta del limite?» — ascolta fino a una pausa e risponde. «%2$@, stop» lo fa tacere. Il nome è atteso dal riconoscimento vocale su questo Mac, offline; nulla di ciò che è detto prima del nome viene inviato o conservato. Non ascolta di notte, con lo schermo bloccato o in stop, mentre un'altra app usa il microfono (una chiamata) e mentre parla lui stesso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diga o nome e logo a pergunta: “%1$@, quanto resta do limite?” — ele ouve até uma pausa e responde. “%2$@, pare” faz ele se calar. O nome é esperado pelo reconhecimento de fala neste Mac, sem internet; nada do que é dito antes do nome é enviado ou guardado. Ele não ouve à noite, com a tela bloqueada ou em repouso, enquanto outro app usa o microfone (uma chamada) nem enquanto ele mesmo fala."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powiedz imię, a zaraz potem pytanie: „%1$@, ile zostało z limitu?” — wysłucha do pauzy i odpowie. „%2$@, stop” — umilknie. Na imię czeka rozpoznawanie mowy na tym Macu bez internetu; nic, co powiedziano przed imieniem, nigdzie nie trafia ani nie jest przechowywane. Nie słucha w nocy, przy zablokowanym lub uśpionym ekranie, gdy mikrofon zajmuje inna aplikacja (rozmowa) i gdy sam mówi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前に続けて質問を言ってください。「%1$@、制限はあとどれくらい？」— 間が空くまで聞いて答えます。「%2$@、ストップ」で黙ります。名前はこのMac上のオフライン音声認識が待ち受け、名前より前に話したことはどこにも送られず保存もされません。夜間、画面のロック中やスリープ中、ほかのアプリがマイクを使っている間（通話）、自分が話している間は聞きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름을 말하고 바로 질문하세요. “%1$@, 한도가 얼마나 남았어?” — 잠시 멈출 때까지 듣고 답합니다. “%2$@, 그만”이라고 하면 조용해집니다. 이름은 인터넷 없이 이 Mac의 음성 인식이 기다리며, 이름 전에 한 말은 어디로도 보내지거나 저장되지 않습니다. 밤에, 화면이 잠겼거나 잠자기 중일 때, 다른 앱이 마이크를 쓰는 동안(통화), 스스로 말하는 동안에는 듣지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل الاسم ثم السؤال مباشرة: «%1$@، كم تبقّى من الحد؟» فيستمع حتى التوقف ويجيب. «%2$@، توقف» يجعله يصمت. ينتظر الاسمَ التعرّفُ على الكلام على هذا الـ Mac دون إنترنت، ولا يُرسل أي شيء قيل قبل الاسم ولا يُحفظ. لا يستمع ليلًا، ولا عندما تكون الشاشة مقفلة أو نائمة، ولا أثناء استخدام تطبيق آخر للميكروفون (مكالمة)، ولا أثناء حديثه هو."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ucapkan nama lalu langsung pertanyaannya: “%1$@, sisa batasnya berapa?” — ia mendengarkan sampai jeda lalu menjawab. “%2$@, berhenti” membuatnya diam. Nama ditunggu oleh pengenalan ucapan di Mac ini tanpa internet; apa pun yang diucapkan sebelum nama tidak dikirim ke mana pun dan tidak disimpan. Ia tidak mendengarkan di malam hari, saat layar terkunci atau tidur, saat aplikasi lain memakai mikrofon (panggilan), dan saat ia sendiri berbicara."
+          }
+        }
+      }
+    },
+    "Короткое имя: %@ может откликаться на обычный разговор. Лучше два-три слога.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short name: %@ may respond to ordinary conversation. Two or three syllables are best."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коротке ім’я: %@ може відгукуватися на звичайну розмову. Краще два-три склади."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzer Name: %@ reagiert womöglich auf normale Gespräche. Am besten zwei oder drei Silben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom court : %@ risque de répondre à une conversation ordinaire. Deux ou trois syllabes, c'est mieux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nombre corto: %@ puede responder a una conversación normal. Mejor dos o tres sílabas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nome corto: %@ potrebbe rispondere a una normale conversazione. Meglio due o tre sillabe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um nome curto: %@ pode responder a uma conversa comum. O melhor são duas ou três sílabas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krótkie imię: %@ może reagować na zwykłą rozmowę. Najlepiej dwie, trzy sylaby."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い名前だと、%@が普通の会話に反応することがあります。2〜3音節がおすすめです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름이 짧으면 %@이(가) 평범한 대화에도 반응할 수 있습니다. 두세 음절이 좋습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم قصير: قد يستجيب %@ لحديث عادي. الأفضل مقطعان أو ثلاثة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama pendek: %@ bisa menanggapi percakapan biasa. Sebaiknya dua atau tiga suku kata."
           }
         }
       }
