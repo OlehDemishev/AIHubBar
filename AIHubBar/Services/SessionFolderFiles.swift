@@ -31,23 +31,37 @@ enum SessionFolderFiles {
 
     // MARK: Paths
 
-    /// Names never listed, read or written: keys and the files that usually hold them.
+    /// Names never listed, read or written: keys, the files that usually hold them and the folders of keys. Compared
+    /// without case, as the Mac's disk finds them.
     static func isSecret(_ name: String) -> Bool {
         let lower = name.lowercased()
         if lower == ".env" || lower.hasPrefix(".env.") { return true }
-        if [".netrc", ".npmrc", ".pypirc"].contains(lower) { return true }
+        if [".netrc", ".npmrc", ".pypirc", ".dev.vars", ".git-credentials", ".ssh", ".gnupg", ".aws"].contains(lower) { return true }
         if ["id_rsa", "id_ecdsa", "id_ed25519"].contains(where: { lower.hasPrefix($0) }) { return true }
         return ["pem", "key", "p8", "p12", "pfx", "keystore", "jks", "mobileprovision"].contains((lower as NSString).pathExtension)
     }
 
+    /// `.git` in any case: on the Mac's disk `.GIT/hooks` is `.git/hooks`.
+    static func isGit(_ name: String) -> Bool { name.lowercased() == ".git" }
+
     static func isRefused(_ relative: String) -> Bool {
-        relative.split(separator: "/").contains { $0 == ".git" || isSecret(String($0)) }
+        relative.split(separator: "/").contains { isGit(String($0)) || isSecret(String($0)) }
+    }
+
+    /// A folder whose files a session may show: not the disk's root, not the home folder or a folder above it — a
+    /// session started there would open every file of the person's to another device.
+    static func isSessionFolder(_ folder: String, home: String = NSHomeDirectoryForUser(NSUserName()) ?? NSHomeDirectory()) -> Bool {
+        let real = { (path: String) in URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath().path }
+        let root = real(folder)
+        let home = real(home)
+        return root != "/" && root != home && !home.hasPrefix(root.hasSuffix("/") ? root : root + "/")
     }
 
     /// The real place of `path` inside `folder`: its links followed, and refused when that lands outside the folder,
     /// in `.git/` or on a secret name. A path that doesn't exist yet is resolved through its folder.
     static func resolve(_ path: String, in folder: String) throws(Refusal) -> URL {
         guard Mobile.isPath(path), !isRefused(path) else { throw .notAllowed }
+        guard isSessionFolder(folder) else { throw .notAllowed }
         let root = URL(fileURLWithPath: folder).standardizedFileURL.resolvingSymlinksInPath()
         var isFolder: ObjCBool = false
         guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isFolder), isFolder.boolValue else { throw .notFound }
@@ -90,7 +104,7 @@ enum SessionFolderFiles {
         }
         let entries = items.compactMap { item -> Entry? in
             let name = item.lastPathComponent
-            guard name != ".git", !isSecret(name), (1...255).contains(name.unicodeScalars.count),
+            guard !isGit(name), !isSecret(name), (1...255).contains(name.unicodeScalars.count),
                   let values = try? item.resourceValues(forKeys: Set(keys)) else { return nil }
             let kind: Entry.Kind = values.isSymbolicLink == true ? .link : values.isDirectory == true ? .dir : .file
             return Entry(name: name, kind: kind, size: kind == .file ? values.fileSize.map(Int64.init) : nil, modified: values.contentModificationDate)
