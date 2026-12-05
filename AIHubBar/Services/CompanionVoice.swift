@@ -3,7 +3,8 @@ import Observation
 import Speech
 
 /// Lumen's voice and ears (SPEC-companion §5): `AVSpeechSynthesizer` with the best voice installed for the app's
-/// language or, once the person picks it, OpenAI's speech model with their OpenAI key (the spoken text goes to OpenAI), and `SFSpeechRecognizer` on the device while the talk key is held. Nothing listens before the person
+/// language or, once the person picks it, OpenAI's speech model with their OpenAI key (the spoken text goes to OpenAI) or
+/// Piper on this Mac, and `SFSpeechRecognizer` on the device while the talk key is held. Nothing listens before the person
 /// switches it on and the system grants the microphone and speech recognition; the sound never leaves the Mac — only the
 /// text of the question goes on, as a typed one.
 @MainActor
@@ -29,19 +30,21 @@ final class CompanionVoice {
     @ObservationIgnored private var final: CheckedContinuation<String, Never>?
     @ObservationIgnored private var voiceID: String?
 
-    /// OpenAI's voice when the person picked it (§5.2); nil — the voice of macOS.
-    struct Cloud: Equatable, Sendable {
-        var voice: String
-        var baseURL: String
+    /// The voice the person picked other than macOS's (§5.2): OpenAI's, or Piper's on this Mac.
+    enum Source: Equatable, Sendable {
+        case openAI(voice: String, baseURL: String)
+        case piper(CompanionPiper.Voice, root: URL)
     }
 
-    /// Asked before each piece of speech: the settings can change between two answers.
-    @ObservationIgnored var cloud: @MainActor () -> Cloud? = { nil }
-    /// Pieces for OpenAI's voice in order; each one's audio is fetched as soon as it is queued.
+    /// Asked before each piece of speech: the settings can change between two answers. Nil — the voice of macOS.
+    @ObservationIgnored var source: @MainActor () -> Source? = { nil }
+    /// Piper's last piece: the next one waits for it, so one copy of the model runs at a time.
+    @ObservationIgnored private var lastPiper: Task<Data?, Never>?
+    /// Pieces for OpenAI's or Piper's voice in order; each one's audio is made as soon as it is queued.
     @ObservationIgnored private var lines: [Line] = []
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private let playerDelegate = PlayerDelegate()
-    /// A piece of OpenAI's voice is being fetched or played.
+    /// A piece of OpenAI's or Piper's voice is being made or played.
     @ObservationIgnored private var playing = false
     /// Bumped by every stop: a late fetch of a stopped piece plays nothing.
     @ObservationIgnored private var generation = 0
@@ -88,9 +91,21 @@ final class CompanionVoice {
             stopCloud()
             if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         }
-        if let cloud = cloud(), cloudPausedUntil.map({ $0 < .now }) ?? true {
+        if let source = source(), cloudPausedUntil.map({ $0 < .now }) ?? true {
             cloudPausedUntil = nil
-            let audio = Task { [weak self] in await self?.fetch(text, cloud) }
+            let audio: Task<Data?, Never>
+            switch source {
+            case let .openAI(voice, baseURL):
+                audio = Task { [weak self] in await self?.fetch(text, voice: voice, baseURL: baseURL) }
+            case let .piper(voice, root):
+                let previous = lastPiper
+                audio = Task {
+                    _ = await previous?.value
+                    guard !Task.isCancelled else { return nil }
+                    return await Self.piper(text, voice: voice, root: root)
+                }
+                lastPiper = audio
+            }
             lines.append(Line(text: text, rate: rate, audio: audio))
             isSpeaking = true
             if !playing { playNext() }
@@ -115,7 +130,7 @@ final class CompanionVoice {
         synthesizer.stopSpeaking(at: .word)
     }
 
-    // MARK: - OpenAI's voice (§5.2)
+    // MARK: - OpenAI's and Piper's voices (§5.2)
 
     /// Plays the next queued piece once its audio is here; a piece that did not come is said by macOS with the rest.
     private func playNext() {
@@ -137,7 +152,7 @@ final class CompanionVoice {
                 player.delegate = self.playerDelegate
                 self.player = player
                 if player.play() { return }
-                AppLog.error("Companion: OpenAI's audio would not play")
+                AppLog.error("Companion: the voice's audio would not play")
             }
             // macOS says this piece and everything queued after it, so the order holds.
             let rest = [line] + self.lines
@@ -152,6 +167,7 @@ final class CompanionVoice {
 
     private func stopCloud() {
         generation += 1
+        lastPiper = nil
         lines.forEach { $0.audio.cancel() }
         lines = []
         player?.stop()
@@ -161,13 +177,13 @@ final class CompanionVoice {
     }
 
     /// The audio for one piece; nil when there is no key, no network or OpenAI refuses (the reason goes to the log).
-    private func fetch(_ text: String, _ cloud: Cloud) async -> Data? {
+    private func fetch(_ text: String, voice: String, baseURL: String) async -> Data? {
         if key == nil { key = await APIKeyStore.read(.openai) }
         guard let key, !key.isEmpty else {
             AppLog.info("Companion: no OpenAI key, macOS speaks")
             return nil
         }
-        guard let request = CompanionCloudSpeech.request(text: text, voice: cloud.voice, baseURL: cloud.baseURL, key: key) else { return nil }
+        guard let request = CompanionCloudSpeech.request(text: text, voice: voice, baseURL: baseURL, key: key) else { return nil }
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -179,6 +195,25 @@ final class CompanionVoice {
             return data
         } catch {
             if !Task.isCancelled { AppLog.error("Companion: OpenAI's voice failed: \(error.localizedDescription)") }
+            return nil
+        }
+    }
+
+    /// Piper's audio for one piece, made on this Mac by sherpa-onnx's tool; nil when it fails (the reason goes to the log).
+    private nonisolated static func piper(_ text: String, voice: CompanionPiper.Voice, root: URL) async -> Data? {
+        let output = FileManager.default.temporaryDirectory.appending(path: "aihubbar-piper-\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: output) }
+        do {
+            let result = try await ProcessRunner.run(CompanionPiper.tool(in: root).path,
+                                                     CompanionPiper.arguments(text: text, voice: voice, root: root, output: output),
+                                                     timeout: .seconds(30))
+            guard result.exitCode == 0, let data = try? Data(contentsOf: output), !data.isEmpty else {
+                AppLog.error("Companion: Piper failed (exit \(result.exitCode)): \(result.stderrText.suffix(200))")
+                return nil
+            }
+            return data
+        } catch {
+            AppLog.error("Companion: Piper did not start: \(error.localizedDescription)")
             return nil
         }
     }

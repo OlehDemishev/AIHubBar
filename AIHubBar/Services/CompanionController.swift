@@ -46,6 +46,8 @@ final class CompanionController {
     private(set) var talkNote: String?
     /// The voice and the ears (SPEC-companion §5); silent until the person switches them on.
     @ObservationIgnored let voice = CompanionVoice()
+    /// Piper's tool and voices on this Mac (§5.2), downloaded only from Settings.
+    let piper = CompanionPiperStore()
     /// Listens for its name (SPEC-companion §5.1) while «Откликаться на имя» is on and nothing stops it.
     @ObservationIgnored let wake = CompanionWakeListener()
     /// The talk key is held or the name was heard: it takes a phrase.
@@ -126,10 +128,20 @@ final class CompanionController {
 
     init(settings: AppSettings) {
         self.settings = settings
-        // OpenAI's voice once the person picks it (§5.2); the voice of macOS otherwise.
-        voice.cloud = { [weak settings] in
-            guard let settings, settings.companion.voiceEngine == .openai else { return nil }
-            return CompanionVoice.Cloud(voice: settings.companion.openAIVoice, baseURL: settings.aiServices.baseURL(.openai))
+        // OpenAI's or Piper's voice once the person picks it (§5.2); the voice of macOS otherwise, and for Piper until
+        // its voice is downloaded or when the app speaks another language than Russian.
+        voice.source = { [weak settings, piper] in
+            guard let settings else { return nil }
+            switch settings.companion.voiceEngine {
+            case .system:
+                return nil
+            case .openai:
+                return .openAI(voice: settings.companion.openAIVoice, baseURL: settings.aiServices.baseURL(.openai))
+            case .piper:
+                let chosen = CompanionPiper.voice(settings.companion.piperVoice)
+                guard CompanionPiper.speaks(language: CompanionVoice.language), piper.isReady(chosen) else { return nil }
+                return .piper(chosen, root: piper.root)
+            }
         }
     }
 
