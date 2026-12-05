@@ -293,7 +293,7 @@ final class AppContainer {
             work.limits = companion.summary()
             return work
         }
-        companion.askModel = { [engine, services, settings] request in
+        companion.askModel = { [engine, services, settings] request, partial in
             let claude = AgentLocator.detect("claude")
             guard let route = CompanionTalk.route(request.service, claudeCode: claude != nil, keys: services.hasKey) else {
                 return .failure(CompanionTalk.Refusal(code: "nobody"))
@@ -311,7 +311,9 @@ final class AppContainer {
                     return .failure(CompanionTalk.Refusal(code: "nobody"))
                 }
                 let scratch = FileManager.default.temporaryDirectory.appending(path: "aihubbar-companion-\(UUID().uuidString)")
-                switch await SkillReviewer.ask(prompt, who: who, model: request.model.id, scratch: scratch) {
+                // The text so far goes to the bubble as it is written (SPEC-companion §5.2).
+                let onText: @Sendable (String) -> Void = { text in Task { @MainActor in partial(text) } }
+                switch await SkillReviewer.ask(prompt, who: who, model: request.model.id, scratch: scratch, onText: onText) {
                 case .success(let answer):
                     // The API's tokens count in «Экономика AI» like the app's other model calls, as the companion's (§5.3).
                     let spend = route == .anthropic ? SpendRecord(date: .now, provider: .anthropic, model: answer.model, inputTokens: answer.inputTokens,

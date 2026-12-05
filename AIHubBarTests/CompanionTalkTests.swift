@@ -62,7 +62,7 @@ struct CompanionTalkTests {
         let calls = Calls()
         companion.perform = { calls.performed.append($0) }
         companion.sendAsTask = { calls.tasks.append($0) }
-        companion.askModel = { request in
+        companion.askModel = { request, _ in
             calls.prompts.append(request.prompt)
             return .success(CompanionTalk.Reply(text: #"{"answer":"Могу предложить задачу.","task":"Run the tests"}"#))
         }
@@ -85,7 +85,7 @@ struct CompanionTalkTests {
     @Test func noAnswerSaysWhy() async {
         let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-talk-\(UUID().uuidString)")!)
         let companion = CompanionController(settings: settings)
-        companion.askModel = { _ in .failure(CompanionTalk.Refusal(code: "nobody")) }
+        companion.askModel = { _, _ in .failure(CompanionTalk.Refusal(code: "nobody")) }
         companion.ask("привет")
         while companion.thinking { await Task.yield() }
         #expect(companion.talkNote == CompanionTalk.failure("nobody"))

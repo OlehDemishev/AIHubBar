@@ -278,6 +278,11 @@ PR. Stages 0–4 are part of 1.0.
    up with room for a long answer and replaces the short one; «Характер» — the person's words about tone, added after
    the rules (cut at 600 characters); «Скорость голоса»; the API's tokens marked `source: companion` and shown as «Из них
    «Компаньон»» under «Расход по API». Left: streaming the answer.
+   **Part 4, 2026-12-05 (branch `feat/companion-stream`):** the answer streams from Claude Code (`stream-json` with
+   partial messages) and the Anthropic API (server-sent events): the bubble shows the question and the answer's words
+   as they are written (taken out of the unfinished JSON — `CompanionStream.answer(soFar:)`), and an answer said aloud
+   starts at the first finished sentence, the rest queued as it comes, within the same three sentences and 320
+   characters. Other API services still answer whole. Left: streaming from the other services.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

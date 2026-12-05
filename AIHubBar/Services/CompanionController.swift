@@ -64,8 +64,10 @@ final class CompanionController {
     @ObservationIgnored var openRequests: () -> [NotchEvent] = { [] }
     /// The work as the summary sent with a question has it (SPEC-companion §5.2).
     @ObservationIgnored var readWork: () -> CompanionTalk.Work = { CompanionTalk.Work() }
-    /// Asks the model; the app sends it through Claude Code or the Anthropic API, as the skills do.
-    @ObservationIgnored var askModel: @MainActor (CompanionTalk.Ask) async -> Swift.Result<CompanionTalk.Reply, CompanionTalk.Refusal> = { _ in
+    /// Asks the model; the app sends it through Claude Code or the Anthropic API, as the skills do. The second argument
+    /// takes the model's text so far while it writes (Claude Code and the Anthropic API stream; others answer whole).
+    @ObservationIgnored var askModel: @MainActor (CompanionTalk.Ask, @escaping @MainActor @Sendable (String) -> Void) async
+        -> Swift.Result<CompanionTalk.Reply, CompanionTalk.Refusal> = { _, _ in
         .failure(CompanionTalk.Refusal(code: "nobody"))
     }
     /// «Отправить как задачу…»: «Быстрый запрос» with the text filled in.
@@ -470,6 +472,13 @@ final class CompanionController {
     /// The exchanges still remembered: the last ten, none after ten minutes of silence.
     var remembered: [CompanionExchange] { CompanionTalk.remembered(talk, now: .now) }
 
+    /// The question being answered now, and the answer's words as far as the model has written them.
+    private(set) var asking: String?
+    private(set) var partial = ""
+    /// What of the answer being written has been said aloud.
+    @ObservationIgnored private var said = ""
+    @ObservationIgnored private var round = 0
+
     /// A typed question: asked with the summary of the work and the conversation so far. Nothing is run from here; a
     /// task in the answer waits for its button.
     func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
@@ -479,6 +488,11 @@ final class CompanionController {
         talk = remembered
         talkNote = nil
         thinking = true
+        asking = question
+        partial = ""
+        said = ""
+        round += 1
+        let round = round
         refreshMood()
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         let companion = settings.companion
@@ -491,14 +505,27 @@ final class CompanionController {
         let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
             guard let self else { return }
-            let result = await askModel(request)
+            let result = await askModel(request) { [weak self] text in
+                guard let self, self.round == round, thinking else { return }
+                written(text, aloud: aloud)
+            }
             thinking = false
+            asking = nil
+            partial = ""
             switch result {
             case .success(let reply):
                 let (answer, task) = CompanionTalk.parse(reply.text)
                 talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
-                if aloud { voice.speak(CompanionSpeech.spoken(answer), rate: settings.companion.voiceRate) }
+                if aloud {
+                    // What the stream has not said yet; all of it when nothing was streamed.
+                    let full = CompanionSpeech.spoken(answer)
+                    if said.isEmpty {
+                        voice.speak(full, rate: settings.companion.voiceRate)
+                    } else if let rest = CompanionStream.toSay(full, after: said) {
+                        voice.speak(rest, interrupting: false, rate: settings.companion.voiceRate)
+                    }
+                }
             case .failure(let refusal):
                 let note = CompanionTalk.failure(refusal.code)
                 talkNote = note
@@ -509,6 +536,23 @@ final class CompanionController {
             // The answer shows even if the bubble was closed meanwhile.
             if !isOpen { toggle() }
         }
+    }
+
+    /// The model's text so far: the bubble shows the answer's words, and a finished sentence is said while the rest is
+    /// still written.
+    private func written(_ text: String, aloud: Bool) {
+        let raw = CompanionStream.answer(soFar: text)
+        let shown = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A late or repeated piece never takes words away.
+        guard shown.count > partial.count else { return }
+        let first = partial.isEmpty
+        partial = shown
+        if first, !isOpen { toggle() }
+        guard aloud else { return }
+        let ready = CompanionSpeech.spoken(CompanionStream.sentences(in: raw))
+        guard let rest = CompanionStream.toSay(ready, after: said) else { return }
+        voice.speak(rest, interrupting: said.isEmpty, rate: settings.companion.voiceRate)
+        said = ready
     }
 
     // MARK: - Voice (SPEC-companion §5.1)
