@@ -8,12 +8,14 @@ struct LumenView: View {
     let animating: Bool
     /// The microphone waits for its name: a small ear by its side (SPEC-companion §5.1).
     var ear = false
+    /// «Свечение»: the halo around it.
+    var glow = true
 
     var body: some View {
         TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
             let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
             Canvas { context, size in
-                LumenDrawing(mood: mood, time: time, ear: ear).draw(in: &context, size: size)
+                LumenDrawing(mood: mood, time: time, ear: ear, glow: glow).draw(in: &context, size: size)
             }
         }
         .accessibilityHidden(true)
@@ -25,6 +27,7 @@ struct LumenDrawing {
     let mood: CompanionMood
     let time: TimeInterval
     var ear = false
+    var glow = true
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -96,7 +99,7 @@ struct LumenDrawing {
         let unit = min(size.width, size.height) / 120
         context.translateBy(x: (size.width - 120 * unit) / 2, y: (size.height - 120 * unit) / 2)
         context.scaleBy(x: unit, y: unit)
-        drawGlow(&context)
+        if glow { drawGlow(&context) }
 
         var body = context
         let pose = pose

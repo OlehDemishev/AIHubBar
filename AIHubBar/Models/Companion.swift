@@ -145,6 +145,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// «Спрятать»: nothing on screen.
     var hidden = false
     var size: CompanionSize = .medium
+    /// «Свечение»: the halo in its mood's colour around it; off — only the star on the desktop.
+    var glows = true
     /// Where it was put; nil — the default corner.
     var place: CompanionPlace?
     /// «Спит ночью» between these hours.
@@ -190,6 +192,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         let defaults = CompanionSettings()
         hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hidden)) ?? defaults.hidden
         size = (try? c.decodeIfPresent(CompanionSize.self, forKey: .size)) ?? defaults.size
+        glows = (try? c.decodeIfPresent(Bool.self, forKey: .glows)) ?? defaults.glows
         place = (try? c.decodeIfPresent(CompanionPlace.self, forKey: .place)) ?? nil
         sleepsAtNight = (try? c.decodeIfPresent(Bool.self, forKey: .sleepsAtNight)) ?? defaults.sleepsAtNight
         nightFrom = (try? c.decodeIfPresent(Int.self, forKey: .nightFrom)) ?? defaults.nightFrom

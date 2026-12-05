@@ -35,6 +35,8 @@ struct CompanionSection: View {
         @Bindable var settings = settings
         Section {
             Toggle("Спрятать Люмена", systemImage: "eye.slash", isOn: $settings.companion.hidden)
+            Toggle("Свечение", systemImage: "sun.max", isOn: $settings.companion.glows)
+                .help("Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только звёздочка; настроение видно по её цвету и движению.")
             Picker("Размер", systemImage: "arrow.up.left.and.arrow.down.right", selection: $settings.companion.size) {
                 ForEach(CompanionSize.allCases, id: \.self) { Text($0.title).tag($0) }
             }
