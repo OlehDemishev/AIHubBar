@@ -107,8 +107,12 @@ Unlinking from either side, as a phone: «Отвязать» on the card; the ot
 - History and economics of linked computers in «Экономика AI» (`economics.get` exists).
   Economics part 1 (2026-12-04, `feat/linked-economics`): «Экономика» in the main window asks each linked computer
   on line for `economics` and shows its own 30 days under the month here — Claude Code's tokens there and their cost at
-  the Anthropic API price set on that computer («цена API там не задана» without one). Repricing their month with
-  other models needs the tokens by kind, which `economics` doesn't carry — a wire change, later.
+  the Anthropic API price set on that computer («цена API там не задана» without one).
+  Part 2 (2026-12-04, `feat/linked-month-by-model`): `economics` carries `month_tokens` — the same 30 days by kind
+  (`input`, `output`, `cache_read`, `cache_write`, whole numbers), sent with or without a price. The controller prices
+  a linked computer's month at the model chosen in the table, as its own card; a computer on an older version sends
+  none and keeps part 1's line. An added body field, which every reader ignores until it needs it (the protocol
+  README: unknown body fields are allowed); the README's `economics` to describe it — the mobile session.
 
 ## What it asks of the wire (`AIHubBar-mobile`, a PR there that both sides read)
 
