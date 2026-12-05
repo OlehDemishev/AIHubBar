@@ -704,7 +704,10 @@ final class MobileAppState: Mobile.HubHandler {
         guard let item = (sessions.items + sessions.hiddenItems).first(where: { $0.id == id }) else {
             return (.reply, Mobile.reply(ok: false, error: "not_found"))
         }
-        guard item.session.machine == nil, !item.session.cwd.isEmpty else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        // Not another computer's session, and not one started in the home folder or above it (all the person's files).
+        guard item.session.machine == nil, !item.session.cwd.isEmpty, SessionFolderFiles.isSessionFolder(item.session.cwd) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        }
         if writing, item.state == .running {
             return (.reply, Mobile.reply(ok: false, error: "busy", text: String(localized: "Агент сейчас отвечает: файл можно изменить, когда он закончит.")))
         }

@@ -52,6 +52,34 @@ struct SessionFolderFilesTests {
         #expect(throws: SessionFolderFiles.Refusal.notFound) { try SessionFolderFiles.resolve("a", in: project.path + "/nowhere") }
     }
 
+    /// The Mac's disk ignores case: `.GIT/hooks` is `.git/hooks`, `.ENV` is `.env`. Folders of keys and more key files
+    /// are refused like `.env`.
+    @Test func gitAndSecretsWhateverTheirCase() throws {
+        let project = Project()
+        try project.write(".git/hooks/pre-commit", "#!/bin/sh")
+        try project.write(".ssh/config", "Host x")
+        try project.write(".dev.vars", "KEY=1")
+        try project.write("ok.txt", "ok")
+        for path in [".GIT/hooks/pre-commit", ".Git/config", ".SSH/config", ".dev.vars", ".DEV.VARS", ".aws/credentials", ".gnupg/x", ".git-credentials"] {
+            #expect(throws: SessionFolderFiles.Refusal.notAllowed, "\(path)") { try SessionFolderFiles.resolve(path, in: project.path) }
+        }
+        let write = Mobile.FilesWrite(session: "s", path: ".GIT/hooks/pre-commit", version: nil, edits: [.init(from: 0, to: 0, text: "x")])
+        #expect(throws: SessionFolderFiles.Refusal.notAllowed) { try SessionFolderFiles.write(write, in: project.path) }
+        #expect(try SessionFolderFiles.list("", in: project.path, after: nil).entries.map(\.name) == ["ok.txt"])
+    }
+
+    /// A session started in the home folder, above it or at the root shows no files: they would be all the person's.
+    @Test func noFilesOfTheHomeFolderOrAbove() throws {
+        let project = Project()
+        let home = project.url.appending(path: "home").path
+        #expect(SessionFolderFiles.isSessionFolder(home + "/Projects/app", home: home))
+        #expect(!SessionFolderFiles.isSessionFolder(home, home: home) && !SessionFolderFiles.isSessionFolder(home + "/", home: home))
+        #expect(!SessionFolderFiles.isSessionFolder(project.path, home: home) && !SessionFolderFiles.isSessionFolder("/", home: home))
+        #expect(SessionFolderFiles.isSessionFolder(project.path + "/homework", home: home), "a name that only starts like the home's")
+        #expect(throws: SessionFolderFiles.Refusal.notAllowed) { try SessionFolderFiles.resolve("", in: NSHomeDirectory()) }
+        #expect(throws: SessionFolderFiles.Refusal.notAllowed) { try SessionFolderFiles.list("", in: "/", after: nil) }
+    }
+
     // MARK: files.list
 
     @Test func aFolderListsFoldersFirstWithoutGitAndSecrets() throws {
