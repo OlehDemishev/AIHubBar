@@ -29,16 +29,17 @@ enum CompanionPiper {
         }
     }
 
-    /// The tool for Apple silicon and, for an Intel Mac, the universal one.
+    /// The tool for Apple silicon and, for an Intel Mac, the universal one. 1.x on purpose: 2.0 dropped the built-in
+    /// espeak-ng and turns Russian text into nothing without an outside phonemizer (seen 2026-12-05 with v2.0.3).
     static var engine: Download {
         #if arch(arm64)
-        Download(url: URL(string: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-arm64-shared.tar.bz2")!,
-                 sha256: "14afb4ed15dc4f376c69be5a795039824e47f5ffcfc2488556f796ecaf420d07", size: 21_914_267,
-                 folder: "sherpa-onnx-v2.0.3-osx-arm64-shared")
+        Download(url: URL(string: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-osx-arm64-shared.tar.bz2")!,
+                 sha256: "b10e5c7e2c30ea03de9c442655d14860d9edc475c6251d58a8f5f06e913a1d56", size: 20_314_448,
+                 folder: "sherpa-onnx-v1.13.8-osx-arm64-shared")
         #else
-        Download(url: URL(string: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-universal2-shared.tar.bz2")!,
-                 sha256: "563e084981190996f3f5620000b1c62447182ff01ff39dea1158df9dc4fd229c", size: 46_933_788,
-                 folder: "sherpa-onnx-v2.0.3-osx-universal2-shared")
+        Download(url: URL(string: "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-osx-universal2-shared.tar.bz2")!,
+                 sha256: "2249f97f10df7d828af1b0d10e3d1eeaa2198b60b9a999a7ed853c150181ccfd", size: 43_567_145,
+                 folder: "sherpa-onnx-v1.13.8-osx-universal2-shared")
         #endif
     }
 

@@ -73,7 +73,7 @@
 ## 2026-12-05 — Lumen's free voice: Piper (branch `feat/companion-piper-voice`)
 
 Done: Oleh asked for a free voice and chose Piper, its free-licence voices only (Денис, Дмитрий — CC0). «Чей голос»
-is macOS, Piper or OpenAI. Piper's voice is spoken by sherpa-onnx v2.0.3's `sherpa-onnx-offline-tts`, a separate
+is macOS, Piper or OpenAI. Piper's voice is spoken by sherpa-onnx v1.13.8's `sherpa-onnx-offline-tts`, a separate
 program (espeak-ng inside is GPL), downloaded with the voice only on «Скачать голос» from k2-fsa/sherpa-onnx's GitHub
 releases with progress, checked against pinned SHA-256s, unpacked with `tar` into `~/Library/Application Support/AI
 Hub Bar/Piper`; «Удалить голос» removes it. Each piece becomes a WAV one at a time and plays in order at the chosen
@@ -81,8 +81,11 @@ speed; macOS speaks until the voice is there, on an error, or when the app's lan
 SPEC-companion §5.2 and stage 3 part 6. 16 new catalog keys, the «Чей голос» help replaced.
 Checked: `scripts/check.sh` green (strings, relay tests, Mac tests with the new CompanionPiperTests: the tool's
 arguments, a leading dash, the voices, SHA-256, ready only with the tool and the voice's files, removal, settings).
-Left: not run live — nothing downloaded yet (Oleh: «сразу встраивай»), so the archives' layout and the tool's options
-are as sherpa-onnx documents them, not seen on this Mac.
+Live, on Oleh's «Да, проверь»: v2.0.3 (first pinned) failed — 2.x dropped espeak-ng and turns Russian text into no
+tokens — so the tool is v1.13.8; with it the downloaded archives matched the pinned SHA-256s, unpacked to the expected
+folders, and Денис said a 6.3 s phrase in 1.2 s on the Mac mini (22 kHz WAV, sample sent to Oleh).
+Also a temporary test (not committed) ran the app's own install — download, checksum, tar, the tool — into a temp folder: ready in 30 s, a 50 KB WAV.
+Left: the button and Lumen's playback not pressed on screen.
 
 ## 2026-12-05 — Lumen's halo fades out instead of being cut (branch `fix/companion-halo`, merged #1008)
 

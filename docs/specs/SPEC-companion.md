@@ -157,7 +157,7 @@ microphone and speech recognition permissions, and nothing listens before that.
   again after a minute (the reason goes to the log, never the key).
   **«Piper»** (2026-12-05, Oleh: «Piper»): free and offline — Piper's Russian voices Денис and Дмитрий (CC0; Ирина's
   licence is unknown, Руслан's non-commercial), spoken by sherpa-onnx's command-line tool (Apache-2.0) as a separate
-  program, never linked in: its espeak-ng is GPL. Tool (22 MB) and voice (67 MB) are downloaded only on «Скачать голос»
+  program, never linked in: its espeak-ng is GPL. Tool (sherpa-onnx v1.13.8, 20 MB; 2.x has no espeak-ng and reads no Russian) and voice (67 MB) are downloaded only on «Скачать голос»
   from k2-fsa/sherpa-onnx's GitHub releases, checked against the SHA-256 kept in the app and unpacked to
   `~/Library/Application Support/AI Hub Bar/Piper`; «Удалить голос» removes it (and the tool with the last voice).
   One piece is made at a time; until the voice is there, or in another language than Russian, macOS speaks.
