@@ -33,7 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- Lumen speaking with OpenAI's voice (branch `feat/companion-openai-voice`, PR open): after merge and a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
+- Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
 - «Свечение» for Lumen (#982, in 0.17.0-beta.14): after updating — Lumen's right-click menu → «Свечение» off leaves only the star
