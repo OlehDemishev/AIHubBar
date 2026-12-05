@@ -116,9 +116,10 @@ microphone and speech recognition permissions, and nothing listens before that.
 ### 5.1 Calling it
 
 - **By name.** The character's name is **«Люмен»** by default (Oleh, 2026-12-04); the person can rename it. With «Откликаться на
-  имя» on, the Mac listens for the name **on the device**: `SpeechAnalyzer` / `SpeechTranscriber` on macOS 26 and later,
-  `SFSpeechRecognizer` with `requiresOnDeviceRecognition` on macOS 14–15 (proposed; a dedicated keyword spotter only if
-  this costs too much energy, §7). Nothing heard before the name leaves the Mac or is kept.
+  имя» on, the Mac listens for the name **on the device**: `SpeechAnalyzer` with `DictationTranscriber` on macOS 26 and later
+  (`SpeechTranscriber` has no Russian, Ukrainian, Polish, Arabic or Indonesian), `SFSpeechRecognizer` with
+  `requiresOnDeviceRecognition` on macOS 14–15 and where the analyzer's model can't be had (a dedicated keyword spotter
+  only if this costs too much energy, §7). Nothing heard before the name leaves the Mac or is kept.
 - **By a key.** Hold a key (default ⌃⌥Space, changeable) — always works, also with «Откликаться на имя» off.
 - **By typing.** The bubble's field «Спросить…»: the same conversation, without voice.
 - After the name it turns to the person (mood «Слушает») and takes the phrase until a pause of ~1 s; «Имя, стоп» or
@@ -300,8 +301,14 @@ PR. Stages 0–4 are part of 1.0.
    locked, hidden or «Спрятать на час», the talk key held, while it thinks or speaks (it would hear itself), while
    another app records from a microphone (Core Audio's process list, checked every 10 s, macOS 14.2+). A small ear by its
    side while it listens; «Не откликаться на имя» in its menu. The prompt calls it by its name. Left: the energy
-   measurement of §7 with the permission given (Mac mini, the Air on battery), `SpeechAnalyzer` on macOS 26+, screen
-   sharing, the name in the bubble's and the menu's texts (still «Люмен»).
+   measurement of §7 with the permission given (Mac mini, the Air on battery), screen sharing, the name in the bubble's
+   and the menu's texts (done in #998, #1001).
+   **SpeechAnalyzer, 2026-12-05 (branch `feat/companion-speech-analyzer`):** on macOS 26+ the name is listened for by
+   `SpeechAnalyzer` with `DictationTranscriber` (short-form, volatile results, frequent finalization; the name as a
+   contextual string; the model kept lingering between rounds). The locale's model, if not on the Mac, is asked for
+   once through `AssetInventory`; if it can't be had, `SFSpeechRecognizer` listens as before. The microphone's buffers
+   are converted to the analyzer's format; rounds still start afresh every 50 s and after each phrase; a round that
+   fails within 2 s waits before the next (`CompanionWake.quickFailure`).
 5. **Elsewhere — on Oleh's word.** Windows (`desktop/`, a transparent always-on-top Tauri window with the same
    character drawn in the web view); the phone and iPad: a widget and Live Activity with the same moods, and the
    conversation in the mobile app (AIHubBar-mobile).

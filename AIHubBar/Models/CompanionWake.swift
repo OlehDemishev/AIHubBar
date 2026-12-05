@@ -9,8 +9,22 @@ enum CompanionWake {
     static let giveUpAfter: TimeInterval = 4
     /// The recognizer is started afresh this often, so its text stays short and nothing heard is kept.
     static let restartEvery: TimeInterval = 50
+    /// A round that ends sooner than this failed to start: the next one waits this long.
+    static let quickFailure: TimeInterval = 2
     /// While listening, whether another app took the microphone (a call) is checked this often.
     static let callCheckEvery: TimeInterval = 10
+
+    /// The text of one round as `SpeechAnalyzer` reports it: each result is either final (kept) or a guess at what follows
+    /// (replaced by the next one); the text so far is the kept parts and the latest guess.
+    struct Transcript {
+        private var kept = ""
+
+        mutating func take(_ text: String, final: Bool) -> String {
+            let joined = [kept, text].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
+            if final { kept = joined }
+            return joined
+        }
+    }
 
     /// The name as the person set it, or the default.
     static func name(_ custom: String?) -> String {

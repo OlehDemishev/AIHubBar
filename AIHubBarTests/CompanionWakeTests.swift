@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Testing
 @testable import AIHubBar
@@ -43,6 +44,39 @@ struct CompanionWakeTests {
         #expect(QuickToggle.companion.title(companion: "Джарвис") == "Джарвис на рабочем столе")
         #expect(QuickToggle.companion.hint(isOn: nil) == "Люмен на рабочем столе")
         #expect(QuickToggle.darkMode.shortTitle(companion: "Джарвис") == QuickToggle.darkMode.shortTitle)
+    }
+
+    /// `SpeechAnalyzer`'s results: final parts kept, the latest guess after them, a newer guess replacing the older.
+    @Test func theTextOfARoundIsTheKeptPartsAndTheLatestGuess() {
+        var transcript = CompanionWake.Transcript()
+        #expect(transcript.take("Люм", final: false) == "Люм")
+        #expect(transcript.take("Люмен", final: false) == "Люмен")
+        #expect(transcript.take("Люмен,", final: true) == "Люмен,")
+        #expect(transcript.take(" сколько", final: false) == "Люмен, сколько")
+        #expect(transcript.take(" сколько осталось", final: false) == "Люмен, сколько осталось")
+        #expect(CompanionWake.phrase(after: "Люмен", in: transcript.take("сколько осталось лимита", final: true)) == "сколько осталось лимита")
+        #expect(transcript.take("", final: false) == "Люмен, сколько осталось лимита")
+    }
+
+    /// The microphone's 48 kHz float frames become the recognizer's 16 kHz 16-bit mono, a third as many in the stream.
+    @Test func microphoneBuffersAreConvertedForTheRecognizer() throws {
+        let input = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2))
+        let wanted = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: input, frameCapacity: 4_800))
+        buffer.frameLength = 4_800
+        for channel in 0..<2 {
+            for frame in 0..<4_800 { buffer.floatChannelData![channel][frame] = Float(sin(Double(frame) / 48_000 * 2 * .pi * 440)) * 0.5 }
+        }
+        let converter = try #require(AVAudioConverter(from: input, to: wanted))
+        let out = try #require(WakeAudio.convert(buffer, with: converter))
+        // The resampler holds back a few frames at the start (its priming); from then on a third of each buffer.
+        let next = try #require(WakeAudio.convert(buffer, with: converter))
+        #expect(out.format == wanted)
+        #expect((1_200...1_600).contains(out.frameLength), "\(out.frameLength)")
+        #expect((1_580...1_620).contains(next.frameLength), "\(next.frameLength)")
+        let samples = UnsafeBufferPointer(start: out.int16ChannelData![0], count: Int(out.frameLength))
+        #expect(samples.contains { abs(Int($0)) > 8_000 }, "the tone is still there")
+        #expect(WakeAudio.convert(buffer, with: try #require(AVAudioConverter(from: input, to: input))) === buffer)
     }
 
     @Test func aNameOfTwoOrThreeSyllables() {

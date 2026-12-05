@@ -3,10 +3,11 @@ import CoreAudio
 import Observation
 import Speech
 
-/// «Откликаться на имя» (SPEC-companion §5.1): while it is wanted, the microphone stays open and `SFSpeechRecognizer`
-/// listens on the device only, restarted every `CompanionWake.restartEvery` so nothing heard piles up. When the name is
-/// heard, the phrase after it is taken until a pause and handed on; nothing heard before the name leaves this class.
-/// It steps aside while another app uses the microphone (a call).
+/// «Откликаться на имя» (SPEC-companion §5.1): while it is wanted, the microphone stays open and speech is recognized on
+/// the device only — by `SpeechAnalyzer` with `DictationTranscriber` on macOS 26 and later (its model downloaded by the
+/// system once if missing), else by `SFSpeechRecognizer` — restarted every `CompanionWake.restartEvery` so nothing heard
+/// piles up. When the name is heard, the phrase after it is taken until a pause and handed on; nothing heard before the
+/// name leaves this class. It steps aside while another app uses the microphone (a call).
 @MainActor
 @Observable
 final class CompanionWakeListener {
@@ -29,10 +30,12 @@ final class CompanionWakeListener {
     @ObservationIgnored private var wanted = false
     @ObservationIgnored private var name = ""
     @ObservationIgnored private var engine: AVAudioEngine?
-    @ObservationIgnored private let box = RequestBox()
-    @ObservationIgnored private var recognizer: SFSpeechRecognizer?
-    @ObservationIgnored private var task: SFSpeechRecognitionTask?
+    @ObservationIgnored private let box = RoundBox()
+    @ObservationIgnored private var recognizer: Recognizer?
+    /// The recognizer is being chosen (an async step, a model maybe downloaded): `start` waits for it.
+    @ObservationIgnored private var choosing = false
     @ObservationIgnored private var round = 0
+    @ObservationIgnored private var roundStarted = Date.distantPast
     @ObservationIgnored private var restartTask: Task<Void, Never>?
     @ObservationIgnored private var pauseTask: Task<Void, Never>?
     @ObservationIgnored private var callTask: Task<Void, Never>?
@@ -52,15 +55,34 @@ final class CompanionWakeListener {
             callTask?.cancel()
             callTask = nil
             stop()
+            // Chosen again next time: a model downloaded meanwhile, another language.
+            recognizer = nil
         }
     }
 
     private func start() {
-        guard wanted, !busy, engine == nil else { return }
-        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: CompanionVoice.language)), recognizer.supportsOnDeviceRecognition else {
-            AppLog.info("Companion: no on-device recognition for \(CompanionVoice.language), not listening for the name")
+        guard wanted, !busy, engine == nil, !choosing else { return }
+        if let recognizer {
+            open(recognizer)
             return
         }
+        choosing = true
+        Task { @MainActor [weak self] in
+            let chosen = await Self.recognizer(for: Locale(identifier: CompanionVoice.language))
+            guard let self else { return }
+            choosing = false
+            guard let chosen else {
+                AppLog.info("Companion: no on-device recognition for \(CompanionVoice.language), not listening for the name")
+                return
+            }
+            recognizer = chosen
+            open(chosen)
+        }
+    }
+
+    /// The microphone open and the first round started.
+    private func open(_ recognizer: Recognizer) {
+        guard wanted, !busy, engine == nil else { return }
         let engine = AVAudioEngine()
         Self.tap(engine, into: box)
         engine.prepare()
@@ -72,9 +94,8 @@ final class CompanionWakeListener {
             return
         }
         self.engine = engine
-        self.recognizer = recognizer
         isOn = true
-        AppLog.info("Companion listening for its name")
+        AppLog.info("Companion listening for its name (\(recognizer.title))")
         listen()
         restartTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -95,7 +116,6 @@ final class CompanionWakeListener {
         engine?.stop()
         engine?.inputNode.removeTap(onBus: 0)
         engine = nil
-        recognizer = nil
         if isAwake { isAwake = false }
         phrase = ""
         if isOn {
@@ -107,24 +127,18 @@ final class CompanionWakeListener {
     /// A fresh recognition: what the previous one heard is dropped.
     private func listen() {
         endTask()
-        guard let recognizer else { return }
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.requiresOnDeviceRecognition = true
-        request.shouldReportPartialResults = true
-        request.contextualStrings = [name]
-        request.taskHint = .search
-        box.set(request)
+        guard let recognizer, engine != nil else { return }
         round += 1
+        roundStarted = .now
         let round = round
-        task = Self.recognize(recognizer, request) { [weak self] text, done in
+        let handler: @Sendable (String?, Bool) -> Void = { [weak self] text, done in
             Task { @MainActor in self?.heard(text, done: done, round: round) }
         }
+        box.set(recognizer.round(name: name, handler))
     }
 
     private func endTask() {
-        task?.cancel()
-        task = nil
-        box.set(nil)?.endAudio()
+        box.set(nil)?.end()
     }
 
     private func heard(_ text: String?, done: Bool, round: Int) {
@@ -143,8 +157,19 @@ final class CompanionWakeListener {
             }
             waitForPause()
         }
-        // The recognizer ended by itself (an error or its own limit): start again.
-        if done, !isAwake { listen() }
+        // The recognizer ended by itself (an error or its own limit): start again — after a breath when it failed at once,
+        // so a recognizer that can't start doesn't spin.
+        if done, !isAwake {
+            if Date.now.timeIntervalSince(roundStarted) >= CompanionWake.quickFailure {
+                listen()
+            } else {
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .seconds(CompanionWake.quickFailure))
+                    guard let self, self.round == round, !isAwake else { return }
+                    listen()
+                }
+            }
+        }
     }
 
     /// The phrase ends when nothing new is heard for `CompanionWake.pause`; the name with nothing after it gives up after
@@ -220,40 +245,198 @@ final class CompanionWakeListener {
         }
     }
 
+    // MARK: - The recognizer (§5.1: `SpeechAnalyzer` on macOS 26 and later)
+
+    /// What recognizes speech here: chosen once per listening, then a fresh round each `listen()`.
+    private enum Recognizer {
+        case recognizer(SFSpeechRecognizer)
+        /// `SpeechAnalyzer` with `DictationTranscriber` (`SpeechTranscriber` has no Russian, Ukrainian or Polish).
+        case analyzer(locale: Locale, format: AVAudioFormat)
+
+        var title: String {
+            switch self {
+            case .recognizer: "SFSpeechRecognizer"
+            case .analyzer(let locale, _): "SpeechAnalyzer, \(locale.identifier)"
+            }
+        }
+
+        func round(name: String, _ handler: @escaping @Sendable (String?, Bool) -> Void) -> any WakeRound {
+            switch self {
+            case .recognizer(let recognizer):
+                return RecognizerRound(recognizer, name: name, handler)
+            case let .analyzer(locale, format):
+                guard #available(macOS 26, *) else { fatalError("SpeechAnalyzer chosen before macOS 26") }
+                return AnalyzerRound(locale: locale, format: format, name: name, handler)
+            }
+        }
+    }
+
+    /// `SpeechAnalyzer` when this Mac has it for the language (its model asked for once), else `SFSpeechRecognizer` on the
+    /// device; nil — no recognition without the internet for this language.
+    private static func recognizer(for language: Locale) async -> Recognizer? {
+        if #available(macOS 26, *), let analyzer = await analyzer(for: language) { return analyzer }
+        guard let recognizer = SFSpeechRecognizer(locale: language), recognizer.supportsOnDeviceRecognition else { return nil }
+        return .recognizer(recognizer)
+    }
+
+    @available(macOS 26, *)
+    private static func analyzer(for language: Locale) async -> Recognizer? {
+        guard let locale = await DictationTranscriber.supportedLocale(equivalentTo: language) else { return nil }
+        let transcriber = AnalyzerRound.transcriber(locale)
+        if !(await DictationTranscriber.installedLocales).contains(where: { $0.identifier == locale.identifier }) {
+            do {
+                AppLog.info("Companion: asking the system for the speech model of \(locale.identifier)")
+                try await AssetInventory.assetInstallationRequest(supporting: [transcriber])?.downloadAndInstall()
+            } catch {
+                AppLog.info("Companion: no speech model for \(locale.identifier) (\(error.localizedDescription)), the older recognizer listens")
+                return nil
+            }
+        }
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else { return nil }
+        return .analyzer(locale: locale, format: format)
+    }
+
     // MARK: - Off the main actor
 
-    /// The tap runs on the audio thread and feeds whichever request is current.
-    private nonisolated static func tap(_ engine: AVAudioEngine, into box: RequestBox) {
+    /// The tap runs on the audio thread and feeds whichever round is current.
+    private nonisolated static func tap(_ engine: AVAudioEngine, into box: RoundBox) {
         let input = engine.inputNode
         input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in
             box.append(buffer)
         }
     }
-
-    private nonisolated static func recognize(_ recognizer: SFSpeechRecognizer, _ request: SFSpeechAudioBufferRecognitionRequest,
-                                              _ handler: @escaping @Sendable (String?, Bool) -> Void) -> SFSpeechRecognitionTask {
-        recognizer.recognitionTask(with: request) { result, error in
-            handler(result?.bestTranscription.formattedString, error != nil || result?.isFinal == true)
-        }
-    }
 }
 
-/// The current recognition request, swapped on the main actor and fed on the audio thread.
-private final class RequestBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var request: SFSpeechAudioBufferRecognitionRequest?
+/// One round of listening, fed with the microphone's buffers on the audio thread; `end` drops what it heard.
+private protocol WakeRound: AnyObject, Sendable {
+    func append(_ buffer: AVAudioPCMBuffer)
+    func end()
+}
 
-    /// Puts a new request in; returns the one it replaced.
+/// The current round, swapped on the main actor and fed on the audio thread.
+private final class RoundBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var round: (any WakeRound)?
+
+    /// Puts a new round in; returns the one it replaced.
     @discardableResult
-    func set(_ new: SFSpeechAudioBufferRecognitionRequest?) -> SFSpeechAudioBufferRecognitionRequest? {
+    func set(_ new: (any WakeRound)?) -> (any WakeRound)? {
         lock.withLock {
-            let old = request
-            request = new
+            let old = round
+            round = new
             return old
         }
     }
 
     func append(_ buffer: AVAudioPCMBuffer) {
-        lock.withLock { request?.append(buffer) }
+        lock.withLock { round }?.append(buffer)
+    }
+}
+
+/// A round of `SFSpeechRecognizer` (macOS 14–15, or a language `SpeechAnalyzer` has no model for).
+private final class RecognizerRound: WakeRound, @unchecked Sendable {
+    private let request = SFSpeechAudioBufferRecognitionRequest()
+    private var task: SFSpeechRecognitionTask?
+
+    init(_ recognizer: SFSpeechRecognizer, name: String, _ handler: @escaping @Sendable (String?, Bool) -> Void) {
+        request.requiresOnDeviceRecognition = true
+        request.shouldReportPartialResults = true
+        request.contextualStrings = [name]
+        request.taskHint = .search
+        task = recognizer.recognitionTask(with: request) { result, error in
+            handler(result?.bestTranscription.formattedString, error != nil || result?.isFinal == true)
+        }
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        request.append(buffer)
+    }
+
+    func end() {
+        task?.cancel()
+        request.endAudio()
+    }
+}
+
+/// A round of `SpeechAnalyzer`: the microphone's buffers converted to the transcriber's format, the name given as a
+/// contextual string, the text so far (finalized and still guessed) handed on as it grows.
+@available(macOS 26, *)
+private final class AnalyzerRound: WakeRound, @unchecked Sendable {
+    private let lock = NSLock()
+    private let input: AsyncStream<AnalyzerInput>.Continuation
+    private let format: AVAudioFormat
+    private var converter: AVAudioConverter?
+    private var task: Task<Void, Never>?
+
+    static func transcriber(_ locale: Locale) -> DictationTranscriber {
+        DictationTranscriber(locale: locale, contentHints: [.shortForm], transcriptionOptions: [],
+                             reportingOptions: [.volatileResults, .frequentFinalization], attributeOptions: [])
+    }
+
+    init(locale: Locale, format: AVAudioFormat, name: String, _ handler: @escaping @Sendable (String?, Bool) -> Void) {
+        let (stream, input) = AsyncStream<AnalyzerInput>.makeStream(bufferingPolicy: .bufferingNewest(64))
+        self.input = input
+        self.format = format
+        let transcriber = Self.transcriber(locale)
+        task = Task.detached(priority: .userInitiated) {
+            // Kept loaded between rounds: a round starts every `CompanionWake.restartEvery`.
+            let analyzer = SpeechAnalyzer(modules: [transcriber], options: .init(priority: .userInitiated, modelRetention: .lingering))
+            do {
+                let context = AnalysisContext()
+                context.contextualStrings = [.general: [name]]
+                try await analyzer.setContext(context)
+                try await analyzer.start(inputSequence: stream)
+                var transcript = CompanionWake.Transcript()
+                for try await result in transcriber.results {
+                    handler(transcript.take(String(result.text.characters), final: result.isFinal), false)
+                }
+                handler(nil, true)
+            } catch {
+                // Ended by `end()`, or the analyzer stopped by itself: the listener starts a new round if it was not asked to.
+                handler(nil, true)
+            }
+            await analyzer.cancelAndFinishNow()
+        }
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        let converted: AVAudioPCMBuffer? = lock.withLock {
+            if converter?.inputFormat != buffer.format { converter = AVAudioConverter(from: buffer.format, to: format) }
+            return converter.flatMap { WakeAudio.convert(buffer, with: $0) }
+        }
+        if let converted { input.yield(AnalyzerInput(buffer: converted)) }
+    }
+
+    func end() {
+        input.finish()
+        task?.cancel()
+    }
+}
+
+/// The microphone's buffers in the format a recognizer wants.
+nonisolated enum WakeAudio {
+    /// `buffer` converted by `converter` (made from its format to the wanted one); nil when nothing came out.
+    static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter) -> AVAudioPCMBuffer? {
+        let format = converter.outputFormat
+        if buffer.format == format { return buffer }
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * format.sampleRate / buffer.format.sampleRate).rounded(.up)) + 16
+        guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        let given = Given()
+        var error: NSError?
+        let status = converter.convert(to: out, error: &error) { _, inputStatus in
+            if given.done {
+                inputStatus.pointee = .noDataNow
+                return nil
+            }
+            given.done = true
+            inputStatus.pointee = .haveData
+            return buffer
+        }
+        return status == .error || out.frameLength == 0 ? nil : out
+    }
+
+    /// Whether the one input buffer was handed to the converter.
+    private final class Given {
+        var done = false
     }
 }
