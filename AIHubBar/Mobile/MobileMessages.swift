@@ -31,6 +31,9 @@ extension Mobile {
         case filesWrite = "files.write"
         case economicsGet = "economics.get"
         case economics
+        /// «Журнал»: a page of the computer's journal, newest first (README «Журнал»).
+        case journalGet = "journal.get"
+        case journal
         case pushPrefs = "push.prefs"
         case unpair
         /// Hub → phone, only sealed inside a push (README «Push»), never on a socket.
@@ -177,6 +180,8 @@ extension Mobile {
         case filesRead(session: String, path: String, offset: Int64)
         case filesWrite(FilesWrite)
         case economicsGet(size: String)
+        /// Records older than `before` (the newest when nil), of one of «Всё», «Задачи», «Доступ», «Прочее».
+        case journalGet(before: String?, filter: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
         case linkOffer(code: String)
@@ -386,6 +391,9 @@ extension Mobile {
             return .filesWrite(FilesWrite(session: session, path: path, version: version, edits: edits))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
+        case .journalGet:
+            return .journalGet(before: try b.optional("before", isID),
+                               filter: try b.optional("filter") { ["all", "tasks", "access", "other"].contains($0) } ?? "all")
         case .pushPrefs:
             guard let events = b.value("events")?.object else { throw .shape }
             var prefs = [String: Bool]()
@@ -407,7 +415,7 @@ extension Mobile {
             return .pushPrefs(events: prefs, quiet: quiet)
         case .unpair:
             return .unpair
-        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .push:
+        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .journal, .push:
             return .notForHub(message.t)
         }
     }

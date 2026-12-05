@@ -493,6 +493,8 @@ impl HubHandler for PhoneState {
             }
             // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
             HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
+            // «Журнал» (the Mac's ActionJournal) is not ported yet: a hub without a journal says so.
+            HubCommand::JournalGet { .. } => reply(false, Some("not_allowed")),
             // The files of a session (the Mac's stage 4) are not ported yet.
             HubCommand::SessionDiff { .. } | HubCommand::FilesList { .. } | HubCommand::FilesRead { .. } | HubCommand::FilesWrite { .. } => {
                 reply(false, Some("not_allowed"))

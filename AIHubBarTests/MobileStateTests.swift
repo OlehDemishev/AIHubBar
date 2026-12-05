@@ -187,6 +187,37 @@ struct MobileStateTests {
                                                     "cache_read": .number(0), "cache_write": .number(0)])
     }
 
+    /// `journal`: newest first, 50 at a time older than `before`, the Mac's filter, texts cut to one line; an unknown
+    /// `before` gives an empty page.
+    @Test func journalPagesNewestFirstWithTheMacsFilter() throws {
+        let start = Date(timeIntervalSince1970: 1_764_460_800)
+        var events = (0..<120).map { index in
+            JournalEvent(id: "e\(index)", at: start.addingTimeInterval(Double(index)), kind: index.isMultiple(of: 3) ? .phonePaired : .taskStarted,
+                         origin: .mac, keys: [], project: "Cantero", computer: nil, title: "Задача \(index)", detail: nil, result: nil)
+        }
+        events[119].origin = JournalEvent.Origin(place: .phone, name: "iPhone")
+        events[119].title = "Строка\nвторая " + String(repeating: "я", count: 200)
+        events[119].result = .succeeded
+        let all = JournalText.Filter.all
+        let first = try #require(try json(Mobile.journal(events, before: nil, filter: "all", takes: all.takes)).object)
+        let page = try #require(first["events"]?.array?.compactMap { $0.object })
+        #expect(page.count == 50 && first["more"] == .bool(true) && first["filter"] == .string("all"))
+        #expect(page[0]["id"] == .string("e119") && page[49]["id"] == .string("e70"))
+        #expect(page[0]["origin"]?.object == ["place": .string("phone"), "name": .string("iPhone")])
+        #expect(page[0]["kind"] == .string("taskStarted") && page[0]["result"] == .string("succeeded") && page[1]["result"] == nil)
+        #expect(page[0]["at"] == .number(1_764_460_919) && page[0]["computer"] == nil)
+        let title = try #require(page[0]["title"]?.string)
+        #expect(!title.contains("\n") && title.hasSuffix(" […]") && title.count == 124)
+        let last = try #require(try json(Mobile.journal(events, before: "e20", filter: "all", takes: all.takes)).object)
+        #expect(last["events"]?.array?.count == 20 && last["more"] == .bool(false))
+        let tasks = try #require(try json(Mobile.journal(events, before: nil, filter: "tasks", takes: JournalText.Filter.tasks.takes)).object)
+        #expect(tasks["events"]?.array?.allSatisfy { $0.object?["kind"] == .string("taskStarted") } == true)
+        let access = try #require(try json(Mobile.journal(events, before: "e100", filter: "access", takes: JournalText.Filter.access.takes)).object)
+        #expect(access["events"]?.array?.count == 34 && access["more"] == .bool(false)) // 0, 3 … 99
+        let unknown = try #require(try json(Mobile.journal(events, before: "gone", filter: "all", takes: all.takes)).object)
+        #expect(unknown["events"]?.array?.isEmpty == true && unknown["more"] == .bool(false))
+    }
+
     /// The controller reads a linked computer's month from the same `economics`: tokens and cost summed, no price there
     /// — no cost; a broken day is skipped, anything but `economics` is nothing.
     @Test func aLinkedComputersMonthIsReadFromItsEconomics() throws {

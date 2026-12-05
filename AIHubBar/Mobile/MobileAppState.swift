@@ -264,6 +264,41 @@ extension Mobile {
         ])
     }
 
+    // MARK: Journal
+
+    /// `journal`: a page of «Журнал», newest first — the records older than `before` (none when nobody has that id) that
+    /// `takes` keeps, each text one line cut as README «Журнал» says.
+    static func journal(_ events: [JournalEvent], before: String?, filter: String, takes: (JournalEvent.Kind) -> Bool,
+                        page: Int = 50) -> JSONOut {
+        var older = events.sorted { $0.at > $1.at }[...]
+        if let before {
+            guard let index = older.firstIndex(where: { $0.id == before }) else {
+                return .object([("filter", .string(filter)), ("events", .array([])), ("more", .bool(false))])
+            }
+            older = older[(index + 1)...]
+        }
+        var shown: [JournalEvent] = []
+        for event in older where takes(event.kind) {
+            shown.append(event)
+            if shown.count > page { break }
+        }
+        func text(_ key: String, _ value: String?, _ limit: Int) -> [(String, JSONOut)] {
+            guard let value, !value.isEmpty else { return [] }
+            return [(key, .string(ActionJournal.line(value, limit: limit)))]
+        }
+        let items: [JSONOut] = shown.prefix(page).map { event in
+            let origin: [(String, JSONOut)] = [("place", .string(event.origin.place.rawValue))] + text("name", event.origin.name, 64)
+            var fields: [(String, JSONOut)] = [
+                ("id", .string(event.id)), ("at", seconds(event.at)), ("kind", .string(event.kind.rawValue)), ("origin", .object(origin)),
+            ]
+            fields += text("project", event.project, 80) + text("computer", event.computer, 80) + text("title", event.title, 120)
+                + text("detail", event.detail, 160)
+            if let result = event.result { fields.append(("result", .string(result.rawValue))) }
+            return .object(fields)
+        }
+        return .object([("filter", .string(filter)), ("events", .array(items)), ("more", .bool(shown.count > page))])
+    }
+
     // MARK: Economics
 
     /// `economics`: the last 30 days of Claude Code tokens (priced with the Anthropic API price from Settings, as
@@ -667,6 +702,11 @@ final class MobileAppState: Mobile.HubHandler {
                 size: size, days: usage.days, price: settings.aiServices.prices[APIProvider.anthropic.rawValue],
                 models: prices.list?.models ?? [], speeds: prices.speeds?.speeds ?? [:], readAt: prices.list?.fetchedAt,
                 now: .now))
+        case let .journalGet(before, filter):
+            // Up to 20 000 lines: read away from the main thread.
+            let events = await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value
+            let kept = JournalText.Filter(rawValue: filter) ?? .all
+            return (.journal, Mobile.journal(events, before: before, filter: kept.rawValue, takes: kept.takes))
         case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
         }

@@ -39,6 +39,9 @@ pub enum MessageType {
     FilesWrite,
     EconomicsGet,
     Economics,
+    /// «Журнал»: a page of the computer's journal (README «Журнал»).
+    JournalGet,
+    Journal,
     PushPrefs,
     Unpair,
     /// A controller's own hub's code, offered inside a pairing («Both ways in one step»).
@@ -48,7 +51,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 31] = [
+    pub const ALL: [MessageType; 33] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -76,6 +79,8 @@ impl MessageType {
         MessageType::FilesWrite,
         MessageType::EconomicsGet,
         MessageType::Economics,
+        MessageType::JournalGet,
+        MessageType::Journal,
         MessageType::PushPrefs,
         MessageType::Unpair,
         MessageType::LinkOffer,
@@ -111,6 +116,8 @@ impl MessageType {
             MessageType::FilesWrite => "files.write",
             MessageType::EconomicsGet => "economics.get",
             MessageType::Economics => "economics",
+            MessageType::JournalGet => "journal.get",
+            MessageType::Journal => "journal",
             MessageType::PushPrefs => "push.prefs",
             MessageType::Unpair => "unpair",
             MessageType::LinkOffer => "link.offer",
@@ -155,6 +162,7 @@ impl MessageType {
                 | MessageType::Patch
                 | MessageType::Reply
                 | MessageType::Economics
+                | MessageType::Journal
                 | MessageType::Push
         )
     }
@@ -312,6 +320,8 @@ pub enum HubCommand {
     /// Byte-range edits against `version` (`None`: a new file).
     FilesWrite { session: String, path: String, version: Option<String>, edits: Vec<(i64, i64, String)> },
     EconomicsGet { size: String },
+    /// Records older than `before` (the newest when `None`), of `all`, `tasks`, `access` or `other`.
+    JournalGet { before: Option<String>, filter: String },
     PushPrefs { events: Vec<(String, bool)>, quiet: Option<Quiet> },
     Unpair,
     /// `aihubbar://pair?…`, at most 2048 characters.
@@ -597,6 +607,10 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
             HubCommand::FilesWrite { session, path, version, edits }
         }
         MessageType::EconomicsGet => HubCommand::EconomicsGet { size: b.required("size", |s| ["question", "task", "feature"].contains(&s))? },
+        MessageType::JournalGet => HubCommand::JournalGet {
+            before: b.optional("before", is_id)?,
+            filter: b.optional("filter", |s| ["all", "tasks", "access", "other"].contains(&s))?.unwrap_or_else(|| "all".to_owned()),
+        },
         MessageType::PushPrefs => {
             let events = b.value("events").and_then(Value::as_object).ok_or(Refusal::Shape)?;
             let mut prefs = Vec::new();
@@ -621,6 +635,7 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         | MessageType::Patch
         | MessageType::Reply
         | MessageType::Economics
+        | MessageType::Journal
         | MessageType::Push) => HubCommand::NotForHub(t),
     })
 }
