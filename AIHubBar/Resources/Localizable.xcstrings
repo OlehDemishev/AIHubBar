@@ -52256,6 +52256,82 @@
         }
       }
     },
+    "Глиф": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glyph"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гліф"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glyph"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glyphe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glifo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glifo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glifo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glif"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グリフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "글리프"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غليف"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glif"
+          }
+        }
+      }
+    },
     "Говорит": {
       "localizations": {
         "en": {
@@ -83325,6 +83401,82 @@
         }
       }
     },
+    "Капля": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крапля"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropfen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goutte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gota"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goccia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gota"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kropla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しずく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물방울"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطرة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetes"
+          }
+        }
+      }
+    },
     "Капсулы по группам": {
       "localizations": {
         "ar": {
@@ -93906,6 +94058,82 @@
         }
       }
     },
+    "Кто стоит на столе: Глиф — стеклянная звёздочка, Робот — графитовый робот с экраном вместо лица, Капля — мягкая стеклянная капля. Имя, голос и настроения у всех одни.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who stands on the desktop: Glyph — a glass star, Robot — a graphite robot with a screen for a face, Drop — a soft glass drop. The name, voice and moods are the same for all."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хто стоїть на столі: Гліф — скляна зірочка, Робот — графітовий робот з екраном замість обличчя, Крапля — м’яка скляна крапля. Ім’я, голос і настрої в усіх однакові."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer auf dem Schreibtisch steht: Glyph — ein gläserner Stern, Roboter — ein graphitfarbener Roboter mit einem Bildschirm als Gesicht, Tropfen — ein weicher gläserner Tropfen. Name, Stimme und Stimmungen sind bei allen gleich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui se tient sur le bureau : Glyphe — une étoile de verre, Robot — un robot graphite avec un écran pour visage, Goutte — une douce goutte de verre. Le nom, la voix et les humeurs sont les mêmes pour tous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién está en el escritorio: Glifo, una estrella de cristal; Robot, un robot grafito con una pantalla por cara; Gota, una suave gota de cristal. El nombre, la voz y los estados de ánimo son los mismos para todos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi sta sulla scrivania: Glifo, una stella di vetro; Robot, un robot color grafite con uno schermo per volto; Goccia, una morbida goccia di vetro. Nome, voce e umori sono gli stessi per tutti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem fica na mesa: Glifo — uma estrela de vidro, Robô — um robô grafite com uma tela no lugar do rosto, Gota — uma gota de vidro macia. O nome, a voz e os humores são os mesmos para todos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kto stoi na biurku: Glif — szklana gwiazdka, Robot — grafitowy robot z ekranem zamiast twarzy, Kropla — miękka szklana kropla. Imię, głos i nastroje są u wszystkich te same."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップに立つキャラクター：グリフはガラスの星、ロボットは顔が画面のグラファイト色のロボット、しずくはやわらかなガラスのしずく。名前、声、気分はどれも同じです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데스크톱에 서 있는 캐릭터: 글리프는 유리 별, 로봇은 얼굴이 화면인 그래파이트 로봇, 물방울은 부드러운 유리 물방울입니다. 이름, 목소리, 기분은 모두 같습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من يقف على سطح المكتب: غليف نجمة زجاجية، وروبوت روبوت بلون الغرافيت وجهه شاشة، وقطرة قطرة زجاجية ناعمة. الاسم والصوت والمزاج واحد للجميع."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapa yang berdiri di desktop: Glif — bintang kaca, Robot — robot grafit dengan layar sebagai wajah, Tetes — tetesan kaca yang lembut. Nama, suara, dan suasana hatinya sama untuk semua."
+          }
+        }
+      }
+    },
     "Кто-то ещё пытается привязаться — сделайте новый код.": {
       "localizations": {
         "en": {
@@ -101517,78 +101745,78 @@
         }
       }
     },
-    "Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только звёздочка; настроение видно по её цвету и движению.": {
+    "Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только он сам; настроение видно по цвету и движению.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A soft halo in the colour of Lumen's mood around it. Turn it off and only the star stays on the desktop; the mood shows in its colour and movement."
+            "value": "A soft halo in the mood's colour around Lumen. Turn it off and only Lumen itself stays on the desktop; the mood shows in its colour and movement."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "М’який ореол кольору настрою навколо Люмена. Вимкніть — на столі лишиться тільки зірочка; настрій видно з її кольору й руху."
+            "value": "М’який ореол кольору настрою навколо Люмена. Вимкніть — на столі залишиться лише він сам; настрій видно за кольором і рухом."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein weicher Schein in der Farbe von Lumens Stimmung. Schalten Sie ihn aus, bleibt nur der Stern auf dem Schreibtisch; die Stimmung zeigt sich an seiner Farbe und Bewegung."
+            "value": "Ein weicher Schein in der Farbe der Stimmung um Lumen. Schalten Sie ihn aus, bleibt nur Lumen selbst auf dem Schreibtisch; die Stimmung zeigt sich an Farbe und Bewegung."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un halo doux de la couleur de l'humeur de Lumen. Désactivez-le et seule l'étoile reste sur le bureau ; l'humeur se voit à sa couleur et à ses mouvements."
+            "value": "Un doux halo de la couleur de l'humeur autour de Lumen. Désactivez-le et seul Lumen reste sur le bureau ; l'humeur se voit à sa couleur et à ses mouvements."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un halo suave del color del ánimo de Lumen. Desactívalo y en el escritorio solo quedará la estrella; el ánimo se ve por su color y su movimiento."
+            "value": "Un halo suave del color del estado de ánimo alrededor de Lumen. Desactívalo y en el escritorio quedará solo Lumen; el ánimo se ve por su color y su movimiento."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un alone morbido del colore dell'umore di Lumen. Disattivalo e sulla scrivania resta solo la stella; l'umore si vede dal suo colore e dai movimenti."
+            "value": "Un morbido alone del colore dell'umore intorno a Lumen. Disattivalo e sulla scrivania resterà solo Lumen; l'umore si vede dal colore e dal movimento."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um halo suave na cor do humor do Lumen. Desative e só a estrela fica na mesa; o humor aparece na cor e no movimento dela."
+            "value": "Um halo suave na cor do humor ao redor do Lumen. Desative e só o Lumen fica na mesa; o humor aparece na cor e no movimento."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miękka poświata w kolorze nastroju Lumena. Wyłącz ją, a na biurku zostanie tylko gwiazdka; nastrój widać po jej kolorze i ruchu."
+            "value": "Miękka poświata w kolorze nastroju wokół Lumena. Wyłącz ją, a na biurku zostanie tylko sam Lumen; nastrój widać po kolorze i ruchu."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ルーメンの周りの、気分の色をしたやわらかな光。オフにするとデスクトップには星だけが残り、気分は色と動きでわかります。"
+            "value": "ルーメンのまわりに気分の色のやわらかな光。オフにするとデスクトップにはルーメンだけが残り、気分は色と動きでわかります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "루멘 주변을 기분 색으로 감싸는 부드러운 빛입니다. 끄면 데스크톱에는 별만 남고, 기분은 색과 움직임으로 보입니다."
+            "value": "루멘 주위에 기분 색의 부드러운 후광. 끄면 데스크톱에는 루멘만 남고, 기분은 색과 움직임으로 보입니다."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هالة ناعمة بلون مزاج لومن حوله. أوقفها فتبقى النجمة وحدها على سطح المكتب، ويظهر المزاج من لونها وحركتها."
+            "value": "هالة ناعمة بلون المزاج حول لومن. أوقفها ويبقى لومن وحده على سطح المكتب، ويظهر المزاج في لونه وحركته."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lingkaran cahaya lembut berwarna suasana hati Lumen. Matikan, maka hanya bintangnya yang tersisa di desktop; suasana hatinya terlihat dari warna dan geraknya."
+            "value": "Lingkaran cahaya lembut berwarna suasana hati di sekitar Lumen. Matikan, dan hanya Lumen yang tetap di desktop; suasana hatinya terlihat dari warna dan gerakannya."
           }
         }
       }
@@ -125542,6 +125770,82 @@
         }
       }
     },
+    "Персонаж": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Character"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Персонаж"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figur"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personaje"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personaggio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personagem"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postać"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャラクター"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "캐릭터"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشخصية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karakter"
+          }
+        }
+      }
+    },
     "Плагин «%@» включён": {
       "localizations": {
         "ar": {
@@ -127000,6 +127304,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beri tahu AI tentang sesi"
+          }
+        }
+      }
+    },
+    "Робот": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робот"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roboter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robô"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロボット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로봇"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روبوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
           }
         }
       }

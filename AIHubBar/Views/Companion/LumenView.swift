@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Lumen, the «Глиф» of the mock-up (SPEC-companion §6): the ✦ of the menu bar grown into a glass star with eyes,
-/// glowing in the state colour of its mood. Drawn in a `Canvas` from a 120-point box; the animation is a function of
-/// time, drawn only while `animating` (the window visible, no «Уменьшить движение») and slowly in the calm moods.
+/// Lumen as the person chose it (SPEC-companion §6): «Глиф» — the ✦ of the menu bar grown into a glass star with eyes,
+/// «Робот» — a small graphite robot whose face is a screen, «Капля» — a soft glass drop; each glowing in the state
+/// colour of its mood. Drawn in a `Canvas` from a 120-point box; the animation is a function of time, drawn only while
+/// `animating` (the window visible, no «Уменьшить движение») and slowly in the calm moods.
 struct LumenView: View {
     let mood: CompanionMood
     let animating: Bool
@@ -10,12 +11,13 @@ struct LumenView: View {
     var ear = false
     /// «Свечение»: the halo around it.
     var glow = true
+    var figure: CompanionFigure = .glyph
 
     var body: some View {
         TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
             let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
             Canvas { context, size in
-                LumenDrawing(mood: mood, time: time, ear: ear, glow: glow).draw(in: &context, size: size)
+                LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure).draw(in: &context, size: size)
             }
         }
         .accessibilityHidden(true)
@@ -28,6 +30,7 @@ struct LumenDrawing {
     let time: TimeInterval
     var ear = false
     var glow = true
+    var figure: CompanionFigure = .glyph
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -49,6 +52,78 @@ struct LumenDrawing {
         star.applying(CGAffineTransform(translationX: -60, y: -60)
             .concatenating(CGAffineTransform(scaleX: radius / 50, y: radius / 50))
             .concatenating(CGAffineTransform(translationX: center.x, y: center.y)))
+    }
+
+    /// The drop of the mock-up: a point on top, round below.
+    static let drop: Path = {
+        var path = Path()
+        path.move(to: CGPoint(x: 60, y: 16))
+        path.addCurve(to: CGPoint(x: 99, y: 69), control1: CGPoint(x: 70, y: 30), control2: CGPoint(x: 99, y: 44))
+        path.addCurve(to: CGPoint(x: 60, y: 105), control1: CGPoint(x: 99, y: 91), control2: CGPoint(x: 82, y: 105))
+        path.addCurve(to: CGPoint(x: 21, y: 69), control1: CGPoint(x: 38, y: 105), control2: CGPoint(x: 21, y: 91))
+        path.addCurve(to: CGPoint(x: 60, y: 16), control1: CGPoint(x: 21, y: 44), control2: CGPoint(x: 50, y: 30))
+        path.closeSubpath()
+        return path
+    }()
+
+    /// Where the face is and how it is drawn, per figure, in the 120 box.
+    private struct Face {
+        /// The eyes' centres; their size; rounded rectangles (the robot's screen) or ovals.
+        var eyes: (left: CGFloat, right: CGFloat, y: CGFloat)
+        var eye: CGSize
+        var screen = false
+        /// Closed and happy eyes: the arc's half width, its ends' and middle's offsets from the eyes' centre.
+        var lid: CGFloat
+        var closed: (ends: CGFloat, middle: CGFloat)
+        var happy: (ends: CGFloat, middle: CGFloat)
+        var line: CGFloat
+        /// The mouth: its centre and its scale against the star's.
+        var mouth: CGPoint
+        var mouthScale: CGFloat
+        /// How far the eyes look, against the star's.
+        var reach: CGFloat
+    }
+
+    private var face: Face {
+        switch figure {
+        case .glyph:
+            Face(eyes: (54.5, 65.5, 58), eye: CGSize(width: 5.4, height: 7.2), lid: 3, closed: (1, 3), happy: (1, -3), line: 1.8,
+                 mouth: CGPoint(x: 60, y: 66), mouthScale: 1, reach: 1)
+        case .robot:
+            Face(eyes: (48.5, 71.5, 49), eye: CGSize(width: 9, height: 12), screen: true, lid: 4.5, closed: (2, 2), happy: (3, -4),
+                 line: 2.6, mouth: CGPoint(x: 60, y: 62.5), mouthScale: 1.4, reach: 1.3)
+        case .drop:
+            Face(eyes: (50, 70, 69), eye: CGSize(width: 6.6, height: 8.8), lid: 4, closed: (1, 4), happy: (2, -3.5), line: 2,
+                 mouth: CGPoint(x: 60, y: 78.5), mouthScale: 1.5, reach: 1.2)
+        }
+    }
+
+    /// Where the things beside it stand, against the star's: the robot's head is wider and higher, the drop's middle
+    /// wider.
+    private var aside: CGPoint {
+        switch figure {
+        case .glyph: .zero
+        case .robot: CGPoint(x: 12, y: -8)
+        case .drop: CGPoint(x: 6, y: 0)
+        }
+    }
+
+    /// The bottom it stands on and turns around.
+    private var foot: CGFloat {
+        switch figure {
+        case .glyph: 110
+        case .robot: 102
+        case .drop: 105
+        }
+    }
+
+    /// The middle of the halo.
+    private var middle: CGPoint {
+        switch figure {
+        case .glyph: CGPoint(x: 60, y: 60)
+        case .robot: CGPoint(x: 60, y: 54)
+        case .drop: CGPoint(x: 60, y: 66)
+        }
     }
 
     private func wave(_ period: TimeInterval, phase: Double = 0) -> Double { sin((time / period + phase) * 2 * .pi) }
@@ -102,19 +177,33 @@ struct LumenDrawing {
         if glow { drawGlow(&context) }
 
         var body = context
-        let pose = pose
-        body.translateBy(x: 60 + pose.dx, y: 110 + pose.dy)
+        var pose = pose
+        if figure == .drop {
+            // The drop is never quite still: it slowly stretches and squashes.
+            let ooze = 0.025 * wave(2.8)
+            pose.sx *= 1 + ooze
+            pose.sy *= 1 - ooze
+        }
+        body.translateBy(x: 60 + pose.dx, y: foot + pose.dy)
         body.rotate(by: pose.turn)
         body.scaleBy(x: pose.sx, y: pose.sy)
-        body.translateBy(x: -60, y: -110)
-        drawBody(&body)
+        body.translateBy(x: -60, y: -foot)
+        switch figure {
+        case .glyph: drawStar(&body)
+        case .robot: drawRobot(&body)
+        case .drop: drawDrop(&body)
+        }
         drawFace(&body)
-        drawExtras(&context)
+        drawExtras(context)
         if ear, mood != .listening { drawEar(&context) }
     }
 
     /// The small ear while it listens for its name: a dot with one arc, quiet so it does not pull the eye.
     private func drawEar(_ context: inout GraphicsContext) {
+        var context = context
+        // Clear of the robot's wide head and the drop's side.
+        if figure == .robot { context.translateBy(x: -9, y: 0) }
+        if figure == .drop { context.translateBy(x: -2, y: 10) }
         let ink = GraphicsContext.Shading.color(tint.opacity(0.85))
         context.fill(Path(ellipseIn: CGRect(x: 19, y: 35, width: 5, height: 5)), with: ink)
         var arc = Path()
@@ -125,12 +214,12 @@ struct LumenDrawing {
     private func drawGlow(_ context: inout GraphicsContext) {
         var strength = mood == .sleeping ? 0.16 : 0.38
         if mood.isUrgent { strength = 0.3 + 0.12 * (wave(1.4) + 1) / 2 }
-        let glow = Path(ellipseIn: CGRect(x: -20, y: -20, width: 160, height: 160))
+        let glow = Path(ellipseIn: CGRect(x: middle.x - 80, y: middle.y - 80, width: 160, height: 160))
         context.fill(glow, with: .radialGradient(Gradient(colors: [tint.opacity(strength), tint.opacity(0)]),
-                                                 center: CGPoint(x: 60, y: 60), startRadius: 0, endRadius: 80))
+                                                 center: middle, startRadius: 0, endRadius: 80))
     }
 
-    private func drawBody(_ context: inout GraphicsContext) {
+    private func drawStar(_ context: inout GraphicsContext) {
         context.fill(Self.star, with: .linearGradient(Gradient(colors: [.white.opacity(0.96), tint.opacity(0.9)]),
                                                      startPoint: CGPoint(x: 60, y: 10), endPoint: CGPoint(x: 60, y: 110)))
         context.stroke(Self.star, with: .color(.white.opacity(0.55)), lineWidth: 1.2)
@@ -140,9 +229,48 @@ struct LumenDrawing {
         shine.fill(Path(ellipseIn: CGRect(x: -2.4, y: -7, width: 4.8, height: 14)), with: .color(.white.opacity(0.75)))
     }
 
+    /// The robot of the mock-up: graphite, an antenna with a light in the mood's colour, a dark screen for a face.
+    private func drawRobot(_ context: inout GraphicsContext) {
+        let graphite = GraphicsContext.Shading.linearGradient(Gradient(colors: [Color(red: 0.29, green: 0.29, blue: 0.33),
+                                                                                Color(red: 0.11, green: 0.11, blue: 0.13)]),
+                                                              startPoint: CGPoint(x: 60, y: 22), endPoint: CGPoint(x: 60, y: 102))
+        var antenna = Path()
+        antenna.move(to: CGPoint(x: 60, y: 22)); antenna.addLine(to: CGPoint(x: 60, y: 12))
+        context.stroke(antenna, with: .color(Color(red: 0.33, green: 0.33, blue: 0.37)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+        context.fill(Path(ellipseIn: CGRect(x: 55.8, y: 5.8, width: 8.4, height: 8.4)), with: .color(tint))
+        var arms = Path()
+        arms.move(to: CGPoint(x: 44, y: 84)); arms.addLine(to: CGPoint(x: 33, y: 95))
+        arms.move(to: CGPoint(x: 76, y: 84)); arms.addLine(to: CGPoint(x: 87, y: 95))
+        context.stroke(arms, with: .color(Color(red: 0.23, green: 0.23, blue: 0.26)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+        let torso = Path(roundedRect: CGRect(x: 42, y: 76, width: 36, height: 26), cornerRadius: 10)
+        context.fill(torso, with: graphite)
+        context.stroke(torso, with: .color(.white.opacity(0.12)), lineWidth: 1)
+        let head = Path(roundedRect: CGRect(x: 26, y: 22, width: 68, height: 56), cornerRadius: 17)
+        context.fill(head, with: graphite)
+        context.stroke(head, with: .color(.white.opacity(0.16)), lineWidth: 1)
+        var shine = Path()
+        shine.move(to: CGPoint(x: 38, y: 24.5)); shine.addLine(to: CGPoint(x: 82, y: 24.5))
+        context.stroke(shine, with: .color(.white.opacity(0.28)), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+        context.fill(Path(roundedRect: CGRect(x: 34, y: 31, width: 52, height: 38), cornerRadius: 11),
+                     with: .color(Color(red: 0.027, green: 0.027, blue: 0.039)))
+    }
+
+    /// The drop of the mock-up: glass in the mood's colour, clearer at the top.
+    private func drawDrop(_ context: inout GraphicsContext) {
+        context.fill(Self.drop, with: .linearGradient(Gradient(colors: [tint.opacity(0.35), tint.opacity(0.92)]),
+                                                     startPoint: CGPoint(x: 60, y: 16), endPoint: CGPoint(x: 60, y: 105)))
+        context.stroke(Self.drop, with: .color(.white.opacity(0.45)), lineWidth: 1.2)
+        var shine = context
+        shine.translateBy(x: 43, y: 52)
+        shine.rotate(by: .degrees(-38))
+        shine.fill(Path(ellipseIn: CGRect(x: -9, y: -4.5, width: 18, height: 9)), with: .color(.white.opacity(0.55)))
+    }
+
     private func drawFace(_ context: inout GraphicsContext) {
-        let ink = GraphicsContext.Shading.color(Self.eye)
-        let line = StrokeStyle(lineWidth: 1.8, lineCap: .round)
+        let face = face
+        // The robot's eyes and mouth glow on its screen; the others' are dark.
+        let ink = GraphicsContext.Shading.color(face.screen ? tint : Self.eye)
+        let line = StrokeStyle(lineWidth: face.line, lineCap: .round)
         var look = CGPoint.zero
         switch mood {
         case .working: look = CGPoint(x: 0, y: 3)
@@ -153,29 +281,35 @@ struct LumenDrawing {
         case .thinking: look = CGPoint(x: 1.8, y: -2.4)
         default: break
         }
+        look = CGPoint(x: look.x * face.reach, y: look.y * face.reach)
+        let y = face.eyes.y
         switch mood {
-        case .sleeping:
-            var closed = Path()
-            closed.move(to: CGPoint(x: 51.5, y: 59)); closed.addQuadCurve(to: CGPoint(x: 57.5, y: 59), control: CGPoint(x: 54.5, y: 61))
-            closed.move(to: CGPoint(x: 62.5, y: 59)); closed.addQuadCurve(to: CGPoint(x: 68.5, y: 59), control: CGPoint(x: 65.5, y: 61))
-            context.stroke(closed, with: ink, style: line)
-        case .happy, .eating:
-            var arcs = Path()
-            arcs.move(to: CGPoint(x: 51.5, y: 59)); arcs.addQuadCurve(to: CGPoint(x: 57.5, y: 59), control: CGPoint(x: 54.5, y: 55))
-            arcs.move(to: CGPoint(x: 62.5, y: 59)); arcs.addQuadCurve(to: CGPoint(x: 68.5, y: 59), control: CGPoint(x: 65.5, y: 55))
-            context.stroke(arcs, with: ink, style: line)
+        case .sleeping, .happy, .eating:
+            let arc = mood == .sleeping ? face.closed : face.happy
+            var lids = Path()
+            for x in [face.eyes.left, face.eyes.right] {
+                lids.move(to: CGPoint(x: x - face.lid, y: y + arc.ends))
+                lids.addQuadCurve(to: CGPoint(x: x + face.lid, y: y + arc.ends), control: CGPoint(x: x, y: y + arc.middle))
+            }
+            context.stroke(lids, with: ink, style: line)
         default:
             // A blink every few seconds; half-closed when hungry.
             let phase = time.truncatingRemainder(dividingBy: 4.2) / 4.2
             var open: CGFloat = phase > 0.94 && phase < 0.99 ? 0.12 : 1
             if mood == .hungry { open = 0.42 }
             if mood == .calling || mood == .listening { open = 1.12 }
-            for x in [54.5, 65.5] {
-                let height = 7.2 * open
-                context.fill(Path(ellipseIn: CGRect(x: x - 2.7 + look.x, y: 58 - height / 2 + look.y + (mood == .hungry ? 1.5 : 0),
-                                                    width: 5.4, height: height)), with: ink)
+            for x in [face.eyes.left, face.eyes.right] {
+                let height = face.eye.height * open
+                let rect = CGRect(x: x - face.eye.width / 2 + look.x, y: y - height / 2 + look.y + (mood == .hungry ? face.eye.height * 0.2 : 0),
+                                  width: face.eye.width, height: height)
+                context.fill(face.screen ? Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) / 2) : Path(ellipseIn: rect), with: ink)
             }
         }
+        // The mouth is drawn in the star's own place and size, then moved to the figure's.
+        var mouthContext = context
+        mouthContext.translateBy(x: face.mouth.x, y: face.mouth.y)
+        mouthContext.scaleBy(x: face.mouthScale, y: face.mouthScale)
+        mouthContext.translateBy(x: -60, y: -66)
         var mouth = Path()
         switch mood {
         case .happy:
@@ -197,19 +331,43 @@ struct LumenDrawing {
             mouth.move(to: CGPoint(x: 57.5, y: 65.5)); mouth.addQuadCurve(to: CGPoint(x: 62.5, y: 65.5), control: CGPoint(x: 60, y: 67.5))
         }
         if mood == .eating || mood == .calling || mood == .sleeping || mood == .speaking {
-            context.fill(mouth, with: ink)
+            mouthContext.fill(mouth, with: ink)
         } else {
-            context.stroke(mouth, with: ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            mouthContext.stroke(mouth, with: ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
         }
     }
 
     /// How open the mouth is while speaking, 0…1: two waves, so it does not look like a metronome.
     private var speech: Double { (wave(0.26) + 1) / 2 * (0.55 + 0.45 * (wave(0.83, phase: 0.2) + 1) / 2) }
 
+    /// Where the sound goes out from while it speaks: beside the mouth, clear of the robot's head and the drop's side.
+    private var sound: CGPoint {
+        switch figure {
+        case .glyph: CGPoint(x: 76, y: 64)
+        case .robot: CGPoint(x: 99, y: 50)
+        case .drop: CGPoint(x: 101, y: 74)
+        }
+    }
+
+    /// The two sparkles of «Радуется», as the mock-up places them.
+    private var sparkles: [CGPoint] {
+        switch figure {
+        case .glyph: [CGPoint(x: 20, y: 34), CGPoint(x: 100, y: 82)]
+        case .robot: [CGPoint(x: 16, y: 38), CGPoint(x: 104, y: 72)]
+        case .drop: [CGPoint(x: 18, y: 38), CGPoint(x: 104, y: 86)]
+        }
+    }
+
     /// What goes with a mood: the level meter, the thought dots, the sound arcs, the laptop, «z z», «!», sparkles, a
     /// drop, «?», «…», the empty plate.
-    private func drawExtras(_ context: inout GraphicsContext) {
+    private func drawExtras(_ base: GraphicsContext) {
         let tint = GraphicsContext.Shading.color(self.tint)
+        // What stands beside the head moves with the figure's outline; what it holds or sits on stays.
+        var context = base
+        switch mood {
+        case .listening, .thinking, .sleeping, .calling, .waiting, .stuck, .sweating: context.translateBy(x: aside.x, y: aside.y)
+        default: break
+        }
         switch mood {
         case .listening:
             // A small level meter by its side: it hears.
@@ -231,7 +389,7 @@ struct LumenDrawing {
             for index in 0..<2 {
                 let p = (time / 1.1 + Double(index) * 0.5).truncatingRemainder(dividingBy: 1)
                 var arc = Path()
-                arc.addArc(center: CGPoint(x: 76, y: 64), radius: 8 + 12 * p, startAngle: .degrees(-35), endAngle: .degrees(35), clockwise: false)
+                arc.addArc(center: sound, radius: 8 + 12 * p, startAngle: .degrees(-35), endAngle: .degrees(35), clockwise: false)
                 var faded = context
                 faded.opacity = 1 - p
                 faded.stroke(arc, with: tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -280,9 +438,13 @@ struct LumenDrawing {
         case .eating:
             // A crumb of a cookie by the mouth, getting smaller.
             let left = 1 - time.truncatingRemainder(dividingBy: CompanionMood.eatingFor) / CompanionMood.eatingFor
+            let face = face
+            context.translateBy(x: face.mouth.x, y: face.mouth.y)
+            context.scaleBy(x: face.mouthScale, y: face.mouthScale)
+            context.translateBy(x: -60, y: -66)
             context.fill(Path(ellipseIn: CGRect(x: 66, y: 62, width: 7 * left + 2, height: 7 * left + 2)), with: .color(Color(red: 0.82, green: 0.6, blue: 0.34)))
         case .happy:
-            for (index, point) in [CGPoint(x: 20, y: 34), CGPoint(x: 100, y: 82)].enumerated() {
+            for (index, point) in sparkles.enumerated() {
                 let twinkle = 0.4 + 0.6 * (wave(1.3, phase: Double(index) * 0.3) + 1) / 2
                 var spark = context
                 spark.opacity = twinkle
