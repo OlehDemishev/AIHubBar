@@ -178,7 +178,11 @@ microphone and speech recognition permissions, and nothing listens before that.
 - **How it is drawn.** Vector, in SwiftUI (`Canvas` and shapes), with springs for movement — no video, no sprite
   sheets, no third-party animation runtime (proposed; Rive or Lottie only if the mock-up proves SwiftUI cannot do it).
   Sharp at every size and «Масштаб интерфейса».
-- **Later** (proposed): the character's colour follows the profile's colour; «Робот» and «Капля» as a choice.
+- **«Персонаж»** (2026-12-05, Oleh: «Да, добавь»): «Глиф» (default), «Робот» and «Капля» as a choice in Settings →
+  «Компаньон» and its right-click menu, drawn from the mock-up's shapes; the name, voice, moods and what goes with
+  them are the same for all — only the body, the face and where the things beside it stand differ (the robot's eyes
+  and mouth glow on its screen; the drop slowly stretches and squashes). The name stays «Люмен» whichever it is.
+- **Later** (proposed): the character's colour follows the profile's colour.
 
 ## 7. Energy
 

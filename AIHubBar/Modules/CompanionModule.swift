@@ -35,8 +35,12 @@ struct CompanionSection: View {
         @Bindable var settings = settings
         Section {
             Toggle("Спрятать Люмена", systemImage: "eye.slash", isOn: $settings.companion.hidden)
+            Picker("Персонаж", systemImage: "face.smiling", selection: $settings.companion.figure) {
+                ForEach(CompanionFigure.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .help("Кто стоит на столе: Глиф — стеклянная звёздочка, Робот — графитовый робот с экраном вместо лица, Капля — мягкая стеклянная капля. Имя, голос и настроения у всех одни.")
             Toggle("Свечение", systemImage: "sun.max", isOn: $settings.companion.glows)
-                .help("Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только звёздочка; настроение видно по её цвету и движению.")
+                .help("Мягкий ореол цвета настроения вокруг Люмена. Выключите — на столе останется только он сам; настроение видно по цвету и движению.")
             Picker("Размер", systemImage: "arrow.up.left.and.arrow.down.right", selection: $settings.companion.size) {
                 ForEach(CompanionSize.allCases, id: \.self) { Text($0.title).tag($0) }
             }

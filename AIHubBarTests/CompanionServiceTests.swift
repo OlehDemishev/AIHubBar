@@ -72,6 +72,17 @@ struct CompanionServiceTests {
         #expect(try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings)).glows == false)
     }
 
+    @Test func theFigureIsTheGlyphUntilChosen() throws {
+        let old = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"hidden":false}"#.utf8))
+        #expect(old.figure == .glyph, "settings from before the choice keep the star")
+        let unknown = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"figure":"dragon"}"#.utf8))
+        #expect(unknown.figure == .glyph, "a figure from a newer version falls back to the star")
+        var settings = CompanionSettings()
+        settings.figure = .robot
+        #expect(try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings)).figure == .robot)
+        #expect(Set(CompanionFigure.allCases.map(\.title)).count == 3)
+    }
+
     @Test func theCompanionsSpendIsItsOwn() throws {
         let old = try JSONDecoder().decode(SpendRecord.self, from: Data(#"{"date":0,"provider":"anthropic","model":"m","inputTokens":1,"outputTokens":2}"#.utf8))
         #expect(old.source == nil)
