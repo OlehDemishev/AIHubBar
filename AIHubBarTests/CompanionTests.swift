@@ -105,6 +105,19 @@ struct CompanionTests {
         #expect(high.bubbleBelow && high.frame.minY == 1300 - 160 && high.frame.minX == visible.minX && high.character.y == 0)
     }
 
+    @Test func theWindowLeavesRoomForTheHalo() {
+        let visible = main.visible
+        let character = CGRect(x: 1200, y: 400, width: 96, height: 96)
+        let low = CompanionPlacement.window(around: character, visible: visible, bubble: CGSize(width: 320, height: 160), margin: 24)
+        #expect(!low.bubbleBelow && low.frame.minY == 400 - 24 && low.frame.height == 96 + 48 + 160)
+        #expect(low.character == CGPoint(x: 1200 - low.frame.minX, y: 160 + 24))
+        let high = CompanionPlacement.window(around: CGRect(x: 1200, y: 1300, width: 96, height: 96), visible: visible,
+                                             bubble: CGSize(width: 320, height: 160), margin: 24)
+        #expect(high.bubbleBelow && high.frame.maxY == 1300 + 96 + 24 && high.character.y == 24)
+        // The halo fades out inside the room: its radius 80 from a middle at most 66 from an edge of the 120 box.
+        #expect(66 + 80 <= 120 + LumenDrawing.haloRoom * 120)
+    }
+
     // MARK: - Requests (SPEC-companion §4)
 
     @MainActor final class Decisions {

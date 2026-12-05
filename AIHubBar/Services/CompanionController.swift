@@ -328,7 +328,7 @@ final class CompanionController {
         characterFrame = frame
         let visible = NSScreen.screens.first { $0.visibleFrame.intersects(frame) }?.visibleFrame ?? frame
         let room = CGSize(width: max(bubbleSize.width, Self.bubbleRoom.width), height: max(bubbleSize.height, Self.bubbleRoom.height) + Self.gap)
-        let window = CompanionPlacement.window(around: frame, visible: visible, bubble: room)
+        let window = CompanionPlacement.window(around: frame, visible: visible, bubble: room, margin: (side * LumenDrawing.haloRoom).rounded(.up))
         if window.character != characterOrigin { characterOrigin = window.character }
         if window.bubbleBelow != bubbleBelow { bubbleBelow = window.bubbleBelow }
         if panel.frame != window.frame { panel.setFrame(window.frame, display: true) }
