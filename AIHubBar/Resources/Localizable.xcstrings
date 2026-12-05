@@ -14920,6 +14920,158 @@
         }
       }
     },
+    "macOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        }
+      }
+    },
+    "macOS — голос этого Mac, без интернета. OpenAI — живее, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — this Mac's voice, no internet needed. OpenAI — livelier, but the text read aloud goes to OpenAI and is billed at their rates; needs an OpenAI key in «AI Services»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — голос цього Mac, без інтернету. OpenAI — живіший, але текст, що читається, іде в OpenAI й оплачується за їхнім тарифом; потрібен ключ OpenAI у «Сервісах AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — die Stimme dieses Macs, ohne Internet. OpenAI — lebendiger, aber der vorgelesene Text geht an OpenAI und wird nach deren Tarif berechnet; Sie brauchen einen OpenAI-Schlüssel unter «KI-Dienste»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — la voix de ce Mac, sans Internet. OpenAI — plus vivante, mais le texte lu part vers OpenAI et est facturé à leur tarif ; il faut une clé OpenAI dans « Services d’IA »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS: la voz de este Mac, sin internet. OpenAI: más viva, pero el texto leído va a OpenAI y se cobra según su tarifa; hace falta una clave de OpenAI en «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — la voce di questo Mac, senza internet. OpenAI — più viva, ma il testo letto va a OpenAI e si paga secondo la loro tariffa; serve una chiave OpenAI in «Servizi IA»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — a voz deste Mac, sem internet. OpenAI — mais viva, mas o texto lido vai para a OpenAI e é cobrado pela tarifa deles; é preciso uma chave da OpenAI em «Serviços de IA»."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — głos tego Maca, bez internetu. OpenAI — żywszy, ale czytany tekst trafia do OpenAI i jest płatny według ich cennika; potrzebny klucz OpenAI w «Usługach AI»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — このMacの声で、インターネット不要。OpenAI — より自然ですが、読み上げるテキストはOpenAIに送られ、同社の料金で課金されます。「AI サービス」にOpenAIのキーが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — 이 Mac의 음성, 인터넷 불필요. OpenAI — 더 생생하지만 읽는 텍스트가 OpenAI로 전송되고 그 요금으로 청구됩니다. 「AI 서비스」에 OpenAI 키가 필요합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — صوت هذا الـ Mac، بلا إنترنت. OpenAI — أكثر حيوية، لكن النص المقروء يُرسل إلى OpenAI ويُحاسب بأسعارها؛ يلزم مفتاح OpenAI في «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS — suara Mac ini, tanpa internet. OpenAI — lebih hidup, tetapi teks yang dibacakan dikirim ke OpenAI dan ditagih sesuai tarif mereka; perlu kunci OpenAI di «Layanan AI»."
+          }
+        }
+      }
+    },
     "MCP": {},
     "MCP «%@» включён": {
       "localizations": {
@@ -16063,6 +16215,82 @@
     },
     "OK": {},
     "Ollama, LM Studio, OpenRouter…": {},
+    "OpenAI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI"
+          }
+        }
+      }
+    },
     "OpenAI API": {
       "localizations": {
         "ar": {
@@ -52556,6 +52784,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suara"
+          }
+        }
+      }
+    },
+    "Голос OpenAI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос OpenAI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI-Stimme"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix OpenAI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz de OpenAI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce OpenAI"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz da OpenAI"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos OpenAI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAIの声"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 음성"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت OpenAI"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara OpenAI"
           }
         }
       }
@@ -119978,6 +120282,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає ключа API — Налаштування → «Сервіси AI»"
+          }
+        }
+      }
+    },
+    "Нет ключа OpenAI — пока говорит голос macOS. Добавьте его в «Сервисы AI» → OpenAI.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No OpenAI key — the macOS voice speaks for now. Add it in «AI Services» → OpenAI."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає ключа OpenAI — поки говорить голос macOS. Додайте його в «Сервіси AI» → OpenAI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein OpenAI-Schlüssel — vorerst spricht die macOS-Stimme. Fügen Sie ihn unter «KI-Dienste» → OpenAI hinzu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de clé OpenAI — la voix macOS parle pour l'instant. Ajoutez-la dans « Services d’IA » → OpenAI."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay clave de OpenAI: por ahora habla la voz de macOS. Añádela en «Servicios de IA» → OpenAI."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna chiave OpenAI — per ora parla la voce di macOS. Aggiungila in «Servizi IA» → OpenAI."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem chave da OpenAI — por enquanto fala a voz do macOS. Adicione-a em «Serviços de IA» → OpenAI."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak klucza OpenAI — na razie mówi głos macOS. Dodaj go w «Usługach AI» → OpenAI."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAIのキーがありません。今はmacOSの声が話します。「AI サービス」→ OpenAIで追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 키가 없어 지금은 macOS 음성이 말합니다. 「AI 서비스」 → OpenAI에서 추가하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد مفتاح OpenAI — يتكلم صوت macOS حاليًا. أضِفه في «خدمات الذكاء الاصطناعي» ← OpenAI."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada kunci OpenAI — untuk sementara suara macOS yang berbicara. Tambahkan di «Layanan AI» → OpenAI."
           }
         }
       }
@@ -224926,6 +225306,82 @@
         }
       }
     },
+    "Чей голос": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чий голос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصوت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara"
+          }
+        }
+      }
+    },
     "Чем вариант второго сервиса отличается от варианта первого: то, что закоммичено в обеих ветках": {
       "localizations": {
         "ar": {
@@ -271909,78 +272365,78 @@
         }
       }
     },
-    "Удерживайте клавишу и говорите, отпустите — %@ ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь.": {
+    "Удерживайте клавишу и говорите, отпустите — %@ ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос macOS — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь. С голосом OpenAI то, что произносится, уходит в OpenAI; без сети или ключа говорит голос macOS.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hold the key and speak, let go — %@ answers aloud and in the bubble. Speech is recognized on this Mac without the internet; only the question's text goes to the AI, as if typed. The voice is the best one installed for the app's language; better ones can be downloaded in System Settings → Accessibility → Spoken Content."
+            "value": "Hold the key and speak, let go — %@ answers aloud and in the bubble. Speech is recognized on this Mac without the internet; only the question's text goes to the AI, as if typed. The macOS voice is the best one installed for the app's language; better ones can be downloaded in System Settings → Accessibility → Spoken Content. With the OpenAI voice, what is spoken goes to OpenAI; without the network or a key, the macOS voice speaks."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Утримуйте клавішу й говоріть, відпустіть — %@ відповість голосом і в бульбашці. Мовлення розпізнається на цьому Mac без інтернету; в AI іде лише текст запитання, як надрукований. Голос — найкращий зі встановлених для мови застосунку: якісніші завантажуються в Системних параметрах → Універсальний доступ → Озвучений вміст."
+            "value": "Утримуйте клавішу й говоріть, відпустіть — %@ відповість голосом і в бульбашці. Мовлення розпізнається на цьому Mac без інтернету; в AI іде лише текст запитання, як надрукований. Голос macOS — найкращий зі встановлених для мови застосунку: якісніші завантажуються в Системних параметрах → Універсальний доступ → Озвучений вміст. З голосом OpenAI те, що вимовляється, іде в OpenAI; без мережі чи ключа говорить голос macOS."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halten Sie die Taste gedrückt und sprechen Sie, lassen Sie los — %@ antwortet laut und in der Sprechblase. Die Sprache wird auf diesem Mac ohne Internet erkannt; an die KI geht nur der Text der Frage, wie getippt. Die Stimme ist die beste installierte für die Sprache der App; bessere laden Sie unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte."
+            "value": "Halten Sie die Taste gedrückt und sprechen Sie, lassen Sie los — %@ antwortet laut und in der Sprechblase. Die Sprache wird auf diesem Mac ohne Internet erkannt; an die KI geht nur der Text der Frage, wie getippt. Die macOS-Stimme ist die beste installierte für die Sprache der App; bessere laden Sie unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte. Mit der OpenAI-Stimme geht das Gesprochene an OpenAI; ohne Netz oder Schlüssel spricht die macOS-Stimme."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maintenez la touche et parlez, relâchez : %@ répond à voix haute et dans la bulle. La parole est reconnue sur ce Mac sans Internet ; seul le texte de la question part vers l'IA, comme s'il était tapé. La voix est la meilleure installée pour la langue de l'app ; de meilleures se téléchargent dans Réglages Système → Accessibilité → Contenu énoncé."
+            "value": "Maintenez la touche et parlez, relâchez : %@ répond à voix haute et dans la bulle. La parole est reconnue sur ce Mac sans Internet ; seul le texte de la question part vers l'IA, comme s'il était tapé. La voix macOS est la meilleure installée pour la langue de l'app ; de meilleures se téléchargent dans Réglages Système → Accessibilité → Contenu énoncé. Avec la voix OpenAI, ce qui est prononcé part vers OpenAI ; sans réseau ni clé, c'est la voix macOS qui parle."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén la tecla y habla; al soltarla, %@ responde en voz alta y en la burbuja. La voz se reconoce en este Mac sin internet; a la IA solo llega el texto de la pregunta, como si lo escribieras. La voz es la mejor instalada para el idioma de la app; puedes descargar otras mejores en Ajustes del Sistema → Accesibilidad → Contenido leído."
+            "value": "Mantén la tecla y habla; al soltarla, %@ responde en voz alta y en la burbuja. La voz se reconoce en este Mac sin internet; a la IA solo llega el texto de la pregunta, como si lo escribieras. La voz de macOS es la mejor instalada para el idioma de la app; puedes descargar otras mejores en Ajustes del Sistema → Accesibilidad → Contenido leído. Con la voz de OpenAI, lo que se dice va a OpenAI; sin red o sin clave habla la voz de macOS."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tieni premuto il tasto e parla, rilascialo: %@ risponde ad alta voce e nel fumetto. Il parlato viene riconosciuto su questo Mac senza internet; all'IA va solo il testo della domanda, come se fosse scritto. La voce è la migliore installata per la lingua dell'app; quelle migliori si scaricano in Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce."
+            "value": "Tieni premuto il tasto e parla, rilascialo: %@ risponde ad alta voce e nel fumetto. Il parlato viene riconosciuto su questo Mac senza internet; all'IA va solo il testo della domanda, come se fosse scritto. La voce di macOS è la migliore installata per la lingua dell'app; quelle migliori si scaricano in Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce. Con la voce OpenAI ciò che viene detto va a OpenAI; senza rete o chiave parla la voce di macOS."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantenha a tecla pressionada e fale; ao soltar, %@ responde em voz alta e no balão. A fala é reconhecida neste Mac sem internet; para a IA vai só o texto da pergunta, como se fosse digitado. A voz é a melhor instalada para o idioma do app; vozes melhores podem ser baixadas em Ajustes do Sistema → Acessibilidade → Conteúdo Falado."
+            "value": "Mantenha a tecla pressionada e fale; ao soltar, %@ responde em voz alta e no balão. A fala é reconhecida neste Mac sem internet; para a IA vai só o texto da pergunta, como se fosse digitado. A voz do macOS é a melhor instalada para o idioma do app; vozes melhores podem ser baixadas em Ajustes do Sistema → Acessibilidade → Conteúdo Falado. Com a voz da OpenAI, o que é falado vai para a OpenAI; sem rede ou chave, fala a voz do macOS."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przytrzymaj klawisz i mów, puść — %@ odpowie na głos i w dymku. Mowa jest rozpoznawana na tym Macu bez internetu; do AI trafia tylko tekst pytania, jak wpisany. Głos to najlepszy zainstalowany dla języka aplikacji; lepsze pobierzesz w Ustawieniach systemowych → Dostępność → Odczytywana zawartość."
+            "value": "Przytrzymaj klawisz i mów, puść — %@ odpowie na głos i w dymku. Mowa jest rozpoznawana na tym Macu bez internetu; do AI trafia tylko tekst pytania, jak wpisany. Głos macOS to najlepszy zainstalowany dla języka aplikacji; lepsze pobierzesz w Ustawieniach systemowych → Dostępność → Odczytywana zawartość. Z głosem OpenAI to, co jest wypowiadane, trafia do OpenAI; bez sieci lub klucza mówi głos macOS."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーを押したまま話し、離すと%@が音声と吹き出しで答えます。音声はインターネットなしでこのMac上で認識され、AIには入力したのと同じく質問のテキストだけが送られます。声はアプリの言語用にインストールされた中で最も良いものです。より良い声はシステム設定 → アクセシビリティ → 読み上げコンテンツでダウンロードできます。"
+            "value": "キーを押したまま話し、離すと%@が音声と吹き出しで答えます。音声はインターネットなしでこのMac上で認識され、AIには入力したのと同じく質問のテキストだけが送られます。macOSの声はアプリの言語用にインストールされた中で最も良いものです。より良い声はシステム設定 → アクセシビリティ → 読み上げコンテンツでダウンロードできます。OpenAIの声では、話す内容がOpenAIに送られます。ネットワークやキーがないときはmacOSの声が話します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키를 누른 채 말하고 떼면 %@이(가) 음성과 말풍선으로 답합니다. 음성은 인터넷 없이 이 Mac에서 인식되며, AI에는 입력한 것처럼 질문 텍스트만 전송됩니다. 음성은 앱 언어에 설치된 것 중 가장 좋은 음성이며, 더 좋은 음성은 시스템 설정 → 손쉬운 사용 → 콘텐츠 읽기에서 다운로드할 수 있습니다."
+            "value": "키를 누른 채 말하고 떼면 %@이(가) 음성과 말풍선으로 답합니다. 음성은 인터넷 없이 이 Mac에서 인식되며, AI에는 입력한 것처럼 질문 텍스트만 전송됩니다. macOS 음성은 앱 언어에 설치된 것 중 가장 좋은 음성이며, 더 좋은 음성은 시스템 설정 → 손쉬운 사용 → 콘텐츠 읽기에서 다운로드할 수 있습니다. OpenAI 음성을 쓰면 말하는 내용이 OpenAI로 전송되며, 네트워크나 키가 없으면 macOS 음성이 말합니다."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط مع الاستمرار على المفتاح وتحدث، ثم اتركه، فيجيب %@ بصوت عالٍ وفي الفقاعة. يُتعرّف على الكلام على هذا الـ Mac دون إنترنت، ولا يذهب إلى الذكاء الاصطناعي سوى نص السؤال كأنه مكتوب. الصوت هو الأفضل بين المثبّت للغة التطبيق، ويمكن تنزيل أصوات أفضل من إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق."
+            "value": "اضغط مع الاستمرار على المفتاح وتحدث، ثم اتركه، فيجيب %@ بصوت عالٍ وفي الفقاعة. يُتعرّف على الكلام على هذا الـ Mac دون إنترنت، ولا يذهب إلى الذكاء الاصطناعي سوى نص السؤال كأنه مكتوب. صوت macOS هو الأفضل بين المثبّت للغة التطبيق، ويمكن تنزيل أصوات أفضل من إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق. مع صوت OpenAI يُرسل ما يُنطق إلى OpenAI؛ ومن دون شبكة أو مفتاح يتكلم صوت macOS."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tahan tombol dan bicaralah, lalu lepaskan — %@ menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suaranya adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan."
+            "value": "Tahan tombol dan bicaralah, lalu lepaskan — %@ menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suara macOS adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan. Dengan suara OpenAI, yang diucapkan dikirim ke OpenAI; tanpa jaringan atau kunci, suara macOS yang berbicara."
           }
         }
       }

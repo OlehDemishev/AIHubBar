@@ -150,6 +150,11 @@ microphone and speech recognition permissions, and nothing listens before that.
 - **Answer by voice and in the bubble.** The bubble shows the text as it comes; the voice reads it — `AVSpeechSynthesizer`,
   the best voice installed for the app's language (Premium / Enhanced if downloaded; Personal Voice if the person allows
   it). Long answers: the first two or three sentences are spoken, the rest is in the bubble with «Читать дальше».
+  **«Чей голос»** (2026-12-05, Oleh: «Голос OpenAI»): «macOS» (default) or «OpenAI» — OpenAI's `gpt-4o-mini-tts` with
+  the person's OpenAI key from «Сервисы AI», a voice of its list (marin by default), the speed applied on playback.
+  What is spoken goes to OpenAI and is billed by OpenAI; pieces are fetched as soon as they are queued and played in
+  order. Without the key, the network or on OpenAI's error, macOS says that piece and the rest, and OpenAI is tried
+  again after a minute (the reason goes to the log, never the key).
   Commands and paths are not read aloud character by character.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
   of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
@@ -288,6 +293,8 @@ PR. Stages 0–4 are part of 1.0.
    as they are written (taken out of the unfinished JSON — `CompanionStream.answer(soFar:)`), and an answer said aloud
    starts at the first finished sentence, the rest queued as it comes, within the same three sentences and 320
    characters. Other API services still answer whole. Left: streaming from the other services.
+   **Part 5, 2026-12-05 (branch `feat/companion-openai-voice`):** «Чей голос» in «Голос» — macOS or OpenAI (§5.2),
+   with the voice picker and a note when no OpenAI key is stored. Not heard live yet: this Mac has no OpenAI key.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

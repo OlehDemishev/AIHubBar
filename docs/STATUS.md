@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- Lumen speaking with OpenAI's voice (branch `feat/companion-openai-voice`, PR open): after merge and a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
 - «Свечение» for Lumen (#982, in 0.17.0-beta.14): after updating — Lumen's right-click menu → «Свечение» off leaves only the star
@@ -73,6 +74,19 @@
 Done: the halo (radius 80 around a middle at most 66 from an edge of the figure's 120-point box) was drawn in a canvas the size of the box and in a window ending at the figure's bottom, so it showed as a soft square — every figure, since stage 1. Now the canvas reaches `LumenDrawing.haloRoom` (a quarter of the side) past the figure's frame and the window leaves the same room on every side (`CompanionPlacement.window(…, margin:)`); the figure, its click area, the bubble's place and the drag are unchanged.
 Checked: `scripts/check.sh` green (new `theWindowLeavesRoomForTheHalo`); the Debug copy live with its own defaults, the robot and the star in a corner: the halo round and fading out, the window 48 points taller.
 Left: the bubble over the taller window not opened live (it is placed from the character's origin, which moves with the margin).
+
+## 2026-12-05 — Lumen speaks with OpenAI's voice (branch `feat/companion-openai-voice`)
+
+Done: Oleh disliked the macOS voice and chose «Голос OpenAI». Settings → «Компаньон» → «Голос» has «Чей голос»
+(macOS by default, or OpenAI) and «Голос OpenAI» (marin, cedar and the other voices of `gpt-4o-mini-tts`). With
+OpenAI each spoken piece goes to `/audio/speech` with the OpenAI key from the Keychain; the pieces are fetched as soon
+as they are queued and played in order with AVAudioPlayer at the chosen speed. Without the key, the network or on an
+error, macOS says that piece and the rest and OpenAI is tried again after a minute; a refused key is read again next
+time. The settings footer and help say the spoken text goes to OpenAI and is paid. SPEC-companion §5.2 and stage 3
+part 5. 6 new catalog keys, the voice footer replaced.
+Checked: `scripts/check.sh` green (strings, relay tests, Mac tests with the new CompanionCloudSpeechTests: the request,
+an unknown voice, plain HTTP refused, the logged error, settings decoding).
+Left: not heard live — this Mac has no OpenAI key stored; the cost is not shown in «Экономика AI».
 
 ## 2026-12-05 — 0.17.0-beta.15 published (branch `chore/status-beta15`)
 

@@ -121,6 +121,18 @@ struct CompanionSection: View {
                 }
                 .help("Разрешите AI Hub Bar микрофон и распознавание речи, затем вернитесь сюда.")
             }
+            Picker("Чей голос", systemImage: "waveform", selection: $settings.companion.voiceEngine) {
+                ForEach(CompanionVoiceEngine.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .help("macOS — голос этого Mac, без интернета. OpenAI — живее, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».")
+            if settings.companion.voiceEngine == .openai {
+                Picker("Голос OpenAI", systemImage: "person.wave.2", selection: $settings.companion.openAIVoice) {
+                    ForEach(CompanionCloudSpeech.voices, id: \.self) { Text(verbatim: $0.capitalized).tag($0) }
+                }
+                if !services.hasKey.contains(.openai) {
+                    Footnote(text: String(localized: "Нет ключа OpenAI — пока говорит голос macOS. Добавьте его в «Сервисы AI» → OpenAI."))
+                }
+            }
             LabeledContent {
                 Slider(value: $settings.companion.voiceRate, in: 0.6...1.6, step: 0.1) {
                     Text("Скорость голоса")
@@ -140,7 +152,7 @@ struct CompanionSection: View {
         } header: {
             Text("Голос")
         } footer: {
-            Footnote(text: String(localized: "Удерживайте клавишу и говорите, отпустите — \(settings.companion.displayName) ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь."))
+            Footnote(text: String(localized: "Удерживайте клавишу и говорите, отпустите — \(settings.companion.displayName) ответит голосом и в пузыре. Речь распознаётся на этом Mac без интернета; в AI уходит только текст вопроса, как напечатанный. Голос macOS — лучший из установленных для языка приложения: более качественные скачиваются в Системных настройках → Универсальный доступ → Устная речь. С голосом OpenAI то, что произносится, уходит в OpenAI; без сети или ключа говорит голос macOS."))
         }
     }
 

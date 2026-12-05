@@ -128,6 +128,21 @@ enum CompanionSize: String, Codable, CaseIterable, Sendable {
 
 /// Who stands on the desktop (SPEC-companion §6): the three directions of the mock-up. Its name, voice and moods are
 /// the same whichever it is.
+/// Who reads Lumen's words aloud (SPEC-companion §5.2).
+enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
+    /// The best voice of macOS installed for the app's language; nothing leaves the Mac.
+    case system
+    /// OpenAI's speech model with the person's OpenAI key; macOS speaks when it cannot.
+    case openai
+
+    var title: String {
+        switch self {
+        case .system: String(localized: "macOS")
+        case .openai: String(localized: "OpenAI")
+        }
+    }
+}
+
 enum CompanionFigure: String, Codable, CaseIterable, Sendable {
     /// The ✦ of the menu bar grown into a glass star with eyes.
     case glyph
@@ -198,6 +213,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var character = ""
     /// The voice's speed: 1 — the system's usual.
     var voiceRate = 1.0
+    /// Who speaks: the voice of macOS until the person picks OpenAI.
+    var voiceEngine: CompanionVoiceEngine = .system
+    /// OpenAI's voice when that is the one speaking.
+    var openAIVoice = CompanionCloudSpeech.defaultVoice
     /// Its name (§5.1); nil — «Люмен» in the app's language.
     var name: String?
     /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
@@ -230,6 +249,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         model = (try? c.decodeIfPresent(CompanionTalk.Model.self, forKey: .model)) ?? defaults.model
         character = (try? c.decodeIfPresent(String.self, forKey: .character)) ?? defaults.character
         voiceRate = min(max((try? c.decodeIfPresent(Double.self, forKey: .voiceRate)) ?? defaults.voiceRate, 0.6), 1.6)
+        voiceEngine = (try? c.decodeIfPresent(CompanionVoiceEngine.self, forKey: .voiceEngine)) ?? defaults.voiceEngine
+        openAIVoice = CompanionCloudSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .openAIVoice)) ?? defaults.openAIVoice)
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         // Kinds from a newer version are skipped rather than dropping the whole list.
