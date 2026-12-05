@@ -33,7 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- «Персонаж» for Lumen — Глиф, Робот, Капля (branch `feat/companion-characters`, PR open): merge on your word
+- «Персонаж» for Lumen — Глиф, Робот, Капля (#997, merged 2026-12-05, not in a build): after a build — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
 - «Свечение» for Lumen (#982, in 0.17.0-beta.14): after updating — Lumen's right-click menu → «Свечение» off leaves only the star
 - Lumen answering to its name and choosing who answers (#975, #977, merged 2026-12-04, not in a build): after a build — «Имя» → «Откликаться на имя», allow the microphone, say «Люмен, …»; the energy check needs it on for a while (Activity Monitor → «Энергия»)
