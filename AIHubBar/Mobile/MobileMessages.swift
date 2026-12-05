@@ -34,6 +34,11 @@ extension Mobile {
         /// «Журнал»: a page of the computer's journal, newest first (README «Журнал»).
         case journalGet = "journal.get"
         case journal
+        /// Lumen on the phone (README «The companion»): a question answered in pieces, and its OpenAI voice.
+        case companionAsk = "companion.ask"
+        case companionAnswer = "companion.answer"
+        case companionSpeech = "companion.speech"
+        case companionAudio = "companion.audio"
         case pushPrefs = "push.prefs"
         case unpair
         /// Hub → phone, only sealed inside a push (README «Push»), never on a socket.
@@ -182,6 +187,10 @@ extension Mobile {
         case economicsGet(size: String)
         /// Records older than `before` (the newest when nil), of one of «Всё», «Задачи», «Доступ», «Прочее».
         case journalGet(before: String?, filter: String)
+        /// A question for the companion, answered by several `companion.answer`.
+        case companionAsk(CompanionAsk)
+        /// One piece of an answer to be said by the Mac's OpenAI voice, answered by several `companion.audio`.
+        case companionSpeech(text: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
         case linkOffer(code: String)
@@ -394,6 +403,23 @@ extension Mobile {
         case .journalGet:
             return .journalGet(before: try b.optional("before", isID),
                                filter: try b.optional("filter") { ["all", "tasks", "access", "other"].contains($0) } ?? "all")
+        case .companionAsk:
+            let text = try b.required("text") { (1...CompanionAsk.longest).contains($0.unicodeScalars.count) }
+            var history: [CompanionAsk.Exchange] = []
+            if let value = b.value("history") {
+                guard let list = value.array, list.count <= CompanionAsk.historyLimit else { throw .shape }
+                history = try list.map { item throws(Refusal) -> CompanionAsk.Exchange in
+                    let exchange = Body(item.object ?? [:])
+                    guard item.object != nil,
+                          let q = exchange.string("q"), q.unicodeScalars.count <= CompanionAsk.historyQuestion,
+                          let a = exchange.string("a"), a.unicodeScalars.count <= CompanionAsk.historyAnswer else { throw .shape }
+                    return CompanionAsk.Exchange(q: q, a: a)
+                }
+            }
+            return .companionAsk(CompanionAsk(text: text, history: history, detailed: try b.optionalBool("detailed") ?? false,
+                                              voice: try b.optionalBool("voice") ?? false))
+        case .companionSpeech:
+            return .companionSpeech(text: try b.required("text") { (1...600).contains($0.unicodeScalars.count) })
         case .pushPrefs:
             guard let events = b.value("events")?.object else { throw .shape }
             var prefs = [String: Bool]()
@@ -415,7 +441,7 @@ extension Mobile {
             return .pushPrefs(events: prefs, quiet: quiet)
         case .unpair:
             return .unpair
-        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .journal, .push:
+        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .journal, .companionAnswer, .companionAudio, .push:
             return .notForHub(message.t)
         }
     }

@@ -368,6 +368,10 @@ final class MobileAppState: Mobile.HubHandler {
     var journal: (String) -> Void = { AppLog.info($0) }
     /// Whether «Не спать» holds this Mac awake now (`hub.keep_awake`); nil — not known.
     var keepsAwake: () -> Bool? = { nil }
+    /// Lumen's side (README «The companion»); nil — the hub has none.
+    var companion: Mobile.CompanionSide?
+    /// The pairings whose question the companion is answering now: one at a time each (`busy`).
+    private var companionAsking: Set<String> = []
 
     /// `session.continue` requests waiting for a limit's reset, kept across quits (tests point it at a temporary file).
     var later = Mobile.LaterContinues(file: SessionFiles.supportDirectory.appending(path: "later-continues.json"))
@@ -491,6 +495,7 @@ final class MobileAppState: Mobile.HubHandler {
                 // In steps of 100 MB: the exact count moves all the time.
                 ("id", .string("hub")), ("free_bytes", free.map { .integer(max(0, $0) / 100_000_000 * 100_000_000) } ?? .null),
                 ("tasks_allowed", .bool(true)), ("keep_awake", keepsAwake().map { .bool($0) } ?? .null),
+                ("companion", companion?.row().map(Mobile.companionRow) ?? .null),
             ]))],
         ]
     }
@@ -709,6 +714,51 @@ final class MobileAppState: Mobile.HubHandler {
             return (.journal, Mobile.journal(events, before: before, filter: kept.rawValue, takes: kept.takes))
         case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
+        case .companionAsk, .companionSpeech: // answered in pieces (`stream`)
+            return nil
+        }
+    }
+
+    // MARK: The companion
+
+    func stream(_ command: Mobile.HubCommand, from pairing: Mobile.PairingRecord,
+                part: @escaping @Sendable (Mobile.MessageType, Mobile.JSONOut) async -> Void) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        let refused = (Mobile.MessageType.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        guard let companion, let row = companion.row() else { return refused }
+        switch command {
+        case let .companionAsk(ask):
+            guard row.answers else { return refused }
+            guard companionAsking.insert(pairing.pairing).inserted else {
+                return (.companionAnswer, Mobile.companionAnswer("", done: true, error: "busy"))
+            }
+            defer { companionAsking.remove(pairing.pairing) }
+            journal(Mobile.Journal.companionAsked(byVoice: ask.voice, detailed: ask.detailed, from: pairing.phone.name))
+            let pace = CompanionPace()
+            let outcome = await companion.ask(ask) { text in
+                // The whole text so far, at most four times a second: the last one carries it all anyway.
+                guard pace.due(Date()) else { return }
+                Task { await part(.companionAnswer, Mobile.companionAnswer(text, done: false)) }
+            }
+            switch outcome {
+            case let .answered(text, task):
+                return (.companionAnswer, Mobile.companionAnswer(text, done: true, task: task))
+            case let .refused(code):
+                return (.companionAnswer, Mobile.companionAnswer("", done: true, error: code))
+            }
+        case let .companionSpeech(text):
+            guard row.voice == CompanionVoiceEngine.openai.rawValue else { return refused }
+            switch await companion.speech(text) {
+            case let .success(audio):
+                let parts = Mobile.companionAudioParts(audio)
+                for (n, data) in parts.dropLast().enumerated() {
+                    await part(.companionAudio, Mobile.companionAudio(data, n: n, done: false))
+                }
+                return (.companionAudio, Mobile.companionAudio(parts[parts.count - 1], n: parts.count - 1, done: true))
+            case let .failure(refusal):
+                return (.companionAudio, Mobile.companionAudio("", n: 0, done: true, error: refusal.code))
+            }
+        default:
+            return refused
         }
     }
 
@@ -1011,5 +1061,17 @@ final class MobileAppState: Mobile.HubHandler {
             ("ok", .bool(false)), ("error", .null),
             ("question", .object([("kind", .string(kind)), ("text", .string(String((text.isEmpty ? "?" : text).prefix(500))))])),
         ])
+    }
+}
+
+/// How often pieces of a companion's answer go to the phone.
+@MainActor
+private final class CompanionPace {
+    private var last = Date.distantPast
+
+    func due(_ now: Date) -> Bool {
+        guard now.timeIntervalSince(last) >= Mobile.companionPartInterval else { return false }
+        last = now
+        return true
     }
 }
