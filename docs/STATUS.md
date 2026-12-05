@@ -34,7 +34,7 @@
 
 **Needs Oleh:**
 - «Искра» and the bigger Lumen (branch `feat/companion-iskra`, 2026-12-05): after a build — right-click Lumen → «Персонаж» → «Искра»; all three sizes are 40% larger, say if one is too big
-- Lumen's Gemini voice (branch `feat/companion-gemini-voice`, 2026-12-05): add a Gemini key in «Сервисы AI» → Google Gemini (made at aistudio.google.com), then «Компаньон» → «Голос» → «Чей голос»: Gemini, pick a voice, «Проверить голос» — not heard live by the agent
+- Lumen's Gemini voice (#1017, merged 2026-12-05, not in a build): after a build — add a Gemini key in «Сервисы AI» → Google Gemini (made at aistudio.google.com), then «Компаньон» → «Голос» → «Чей голос»: Gemini, pick a voice, «Проверить голос» — not heard live by the agent
 - Lumen's free voice Piper (#1011, merged 2026-12-05, not in a build): after a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
 - Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
@@ -77,6 +77,12 @@
 Done: «Искра» is Lumen's fourth figure (`CompanionFigure.spark`, «Персонаж» → «Искра»): an original graphite robot drawn in SceneKit (`SparkModel` — lathe-built egg shell, glass visor, light-strip eyes, floating hands, PBR materials, HDR bloom; `SparkFigure` — an `SCNView` that redraws only on a new pose from the same `TimelineView`, passes clicks through). Its lights take the mood's colour, every mood has its pose (sleep, hop, pulse, shake…); the halo, extras and bubble stay in the `Canvas`. On Oleh's «Надо увеличить все 3 размера процентов на 40»: small 56 → 78, medium 72 → 100, large 96 → 134 pt. Name in 12 languages. SPEC-companion §6 and §2.
 Checked: `scripts/check.sh` (strings, relay tests, Mac tests, catalog against code) green; new `SparkFigureTests`; the model rendered offscreen in five poses on dark and light; live on an isolated Debug copy (own bundle id and home): it shows, moves and blinks, at medium and large; CPU while animating ~13–14 % in Debug, the same as «Глиф».
 Left: the phone gets `figure: "spark"` in the companion row — the phone app does not know it yet and should fall back to its default; the right-click menu and drag on «Искра» not pressed live (the view takes no clicks, so Lumen's own gestures get them).
+
+## 2026-12-05 — #1017 merged (branch `chore/status-1017-merged`)
+
+Done: the header's Needs Oleh line for Lumen's Gemini voice now says #1017 is merged, not in a build.
+Checked: «Mac tests» and «String catalog» green on #1017 before the merge.
+Left: Gemini's voice not heard live — this Mac has no Gemini key.
 
 ## 2026-12-05 — Lumen's Gemini voice (branch `feat/companion-gemini-voice`)
 
