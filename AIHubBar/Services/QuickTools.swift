@@ -136,8 +136,17 @@ enum QuickToggle: String, Codable, CaseIterable, Sendable {
 
     /// The tile's hover hint: the title, its state, and what «off» takes away. The desktop's note is a warning and
     /// is said beforehand too; Telegram's states a fact («выключены»), so it would contradict «включено» above it.
-    func hint(isOn: Bool?) -> String {
-        var hint = title
+    /// Under the tile, with the companion's own name when the person gave it one.
+    func shortTitle(companion name: String) -> String {
+        self == .companion ? name : shortTitle
+    }
+
+    func title(companion name: String) -> String {
+        self == .companion ? String(localized: "\(name) на рабочем столе") : title
+    }
+
+    func hint(isOn: Bool?, companion name: String = CompanionWake.name(nil)) -> String {
+        var hint = title(companion: name)
         if let isOn {
             hint += isOn ? String(localized: " — включено") : String(localized: " — выключено")
         }

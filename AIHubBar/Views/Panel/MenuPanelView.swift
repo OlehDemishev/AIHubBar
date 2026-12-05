@@ -469,8 +469,8 @@ struct MenuPanelView: View {
                 Image(systemName: "sparkle")
                     .foregroundStyle(settings.companion.hidden ? Color.secondary.opacity(0.5) : Color.primary)
             }
-            .help(settings.companion.hidden ? String(localized: "Показать Люмена") : String(localized: "Спрятать Люмена"))
-            .accessibilityLabel(settings.companion.hidden ? String(localized: "Показать Люмена") : String(localized: "Спрятать Люмена"))
+            .help(CompanionWake.hideTitle(settings.companion.name, hidden: settings.companion.hidden))
+            .accessibilityLabel(CompanionWake.hideTitle(settings.companion.name, hidden: settings.companion.hidden))
         }
         // Telegram notifications off and on in one click (asked by Oleh 2026-11-19). Here and not only as a tile:
         // «Быстрые переключатели» is switched off in his profile, so the tile alone was out of sight.

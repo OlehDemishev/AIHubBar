@@ -33,6 +33,18 @@ struct CompanionWakeTests {
         #expect(!CompanionWake.isStop(""))
     }
 
+    /// A name of the person's own shows where it calls itself: the tile, «Спрятать…», the hint; «Люмен» keeps its case.
+    @Test func theOwnNameWhereItCallsItself() {
+        #expect(CompanionWake.hideTitle(nil, hidden: false) == "Спрятать Люмена")
+        #expect(CompanionWake.hideTitle("  ", hidden: true) == "Показать Люмена")
+        #expect(CompanionWake.hideTitle("Джарвис", hidden: false) == "Спрятать компаньона «Джарвис»")
+        #expect(CompanionWake.hideTitle("Джарвис", hidden: true) == "Показать компаньона «Джарвис»")
+        #expect(QuickToggle.companion.shortTitle(companion: "Джарвис") == "Джарвис")
+        #expect(QuickToggle.companion.title(companion: "Джарвис") == "Джарвис на рабочем столе")
+        #expect(QuickToggle.companion.hint(isOn: nil) == "Люмен на рабочем столе")
+        #expect(QuickToggle.darkMode.shortTitle(companion: "Джарвис") == QuickToggle.darkMode.shortTitle)
+    }
+
     @Test func aNameOfTwoOrThreeSyllables() {
         #expect(CompanionWake.warning(for: "Люмен") == nil)
         #expect(CompanionWake.warning(for: "Lumen") == nil)
