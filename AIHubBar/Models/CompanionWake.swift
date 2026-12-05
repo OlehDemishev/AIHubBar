@@ -67,7 +67,7 @@ enum CompanionWake {
     /// Why a name may not work well (§5.1: two or three syllables, so it does not wake up from conversation); nil — fine.
     static func warning(for name: String) -> String? {
         guard let count = syllables(name) else { return nil }
-        if count < 2 { return String(localized: "Короткое имя: Люмен может откликаться на обычный разговор. Лучше два-три слога.") }
+        if count < 2 { return String(localized: "Короткое имя: \(name) может откликаться на обычный разговор. Лучше два-три слога.") }
         if count > 4 { return String(localized: "Длинное имя распознаётся хуже. Лучше два-три слога.") }
         return nil
     }
