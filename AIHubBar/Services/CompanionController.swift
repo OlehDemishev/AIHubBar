@@ -807,6 +807,12 @@ final class CompanionController {
         settings.companion.glows = on
     }
 
+    var figure: CompanionFigure { settings.companion.figure }
+
+    func setFigure(_ figure: CompanionFigure) {
+        settings.companion.figure = figure
+    }
+
     func setSize(_ size: CompanionSize) {
         settings.companion.size = size
     }

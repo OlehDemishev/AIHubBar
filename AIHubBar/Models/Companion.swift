@@ -126,6 +126,25 @@ enum CompanionSize: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// Who stands on the desktop (SPEC-companion §6): the three directions of the mock-up. Its name, voice and moods are
+/// the same whichever it is.
+enum CompanionFigure: String, Codable, CaseIterable, Sendable {
+    /// The ✦ of the menu bar grown into a glass star with eyes.
+    case glyph
+    /// A small graphite robot whose face is a screen.
+    case robot
+    /// A soft glass drop that stretches and squashes.
+    case drop
+
+    var title: String {
+        switch self {
+        case .glyph: String(localized: "Глиф")
+        case .robot: String(localized: "Робот")
+        case .drop: String(localized: "Капля")
+        }
+    }
+}
+
 /// Where Lumen stands: the screen, the corner of its visible frame it is nearest to, and how far in from that corner.
 /// Kept by corner so a screen that changes size keeps it in the same corner (SPEC-companion §2).
 struct CompanionPlace: Codable, Equatable, Sendable {
@@ -145,6 +164,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// «Спрятать»: nothing on screen.
     var hidden = false
     var size: CompanionSize = .medium
+    /// «Персонаж»: who stands there.
+    var figure: CompanionFigure = .glyph
     /// «Свечение»: the halo in its mood's colour around it; off — only the star on the desktop.
     var glows = true
     /// Where it was put; nil — the default corner.
@@ -192,6 +213,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         let defaults = CompanionSettings()
         hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hidden)) ?? defaults.hidden
         size = (try? c.decodeIfPresent(CompanionSize.self, forKey: .size)) ?? defaults.size
+        figure = (try? c.decodeIfPresent(CompanionFigure.self, forKey: .figure)) ?? defaults.figure
         glows = (try? c.decodeIfPresent(Bool.self, forKey: .glows)) ?? defaults.glows
         place = (try? c.decodeIfPresent(CompanionPlace.self, forKey: .place)) ?? nil
         sleepsAtNight = (try? c.decodeIfPresent(Bool.self, forKey: .sleepsAtNight)) ?? defaults.sleepsAtNight
