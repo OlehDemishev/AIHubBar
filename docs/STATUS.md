@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- «Искра» and the bigger Lumen (branch `feat/companion-iskra`, 2026-12-05): after a build — right-click Lumen → «Персонаж» → «Искра»; all three sizes are 40% larger, say if one is too big
 - Lumen's Gemini voice (#1017, merged 2026-12-05, not in a build): after a build — add a Gemini key in «Сервисы AI» → Google Gemini (made at aistudio.google.com), then «Компаньон» → «Голос» → «Чей голос»: Gemini, pick a voice, «Проверить голос» — not heard live by the agent
 - Lumen's free voice Piper (#1011, merged 2026-12-05, not in a build): after a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
 - Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
@@ -70,6 +71,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-05 — «Искра», Lumen's 3D figure, and 40% larger sizes (branch `feat/companion-iskra`)
+
+Done: «Искра» is Lumen's fourth figure (`CompanionFigure.spark`, «Персонаж» → «Искра»): an original graphite robot drawn in SceneKit (`SparkModel` — lathe-built egg shell, glass visor, light-strip eyes, floating hands, PBR materials, HDR bloom; `SparkFigure` — an `SCNView` that redraws only on a new pose from the same `TimelineView`, passes clicks through). Its lights take the mood's colour, every mood has its pose (sleep, hop, pulse, shake…); the halo, extras and bubble stay in the `Canvas`. On Oleh's «Надо увеличить все 3 размера процентов на 40»: small 56 → 78, medium 72 → 100, large 96 → 134 pt. Name in 12 languages. SPEC-companion §6 and §2.
+Checked: `scripts/check.sh` (strings, relay tests, Mac tests, catalog against code) green; new `SparkFigureTests`; the model rendered offscreen in five poses on dark and light; live on an isolated Debug copy (own bundle id and home): it shows, moves and blinks, at medium and large; CPU while animating ~13–14 % in Debug, the same as «Глиф».
+Left: the phone gets `figure: "spark"` in the companion row — the phone app does not know it yet and should fall back to its default; the right-click menu and drag on «Искра» not pressed live (the view takes no clicks, so Lumen's own gestures get them).
 
 ## 2026-12-05 — #1017 merged (branch `chore/status-1017-merged`)
 

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Lumen as the person chose it (SPEC-companion §6): «Глиф» — the ✦ of the menu bar grown into a glass star with eyes,
-/// «Робот» — a small graphite robot whose face is a screen, «Капля» — a soft glass drop; each glowing in the state
-/// colour of its mood. Drawn in a `Canvas` from a 120-point box; the animation is a function of time, drawn only while
+/// «Робот» — a small graphite robot whose face is a screen, «Капля» — a soft glass drop, «Искра» — a graphite capsule
+/// in 3D (`SparkFigure`, the halo and the signs of its mood still drawn here); each glowing in the state colour of its
+/// mood. Drawn in a `Canvas` from a 120-point box; the animation is a function of time, drawn only while
 /// `animating` (the window visible, no «Уменьшить движение») and slowly in the calm moods.
 struct LumenView: View {
     let mood: CompanionMood
@@ -20,12 +21,18 @@ struct LumenView: View {
             let room = min(proxy.size.width, proxy.size.height) * LumenDrawing.haloRoom
             TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
                 let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
-                Canvas { context, size in
-                    LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
-                        .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
+                ZStack {
+                    Canvas { context, size in
+                        LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
+                            .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
+                    }
+                    .padding(-room)
+                    if figure == .spark {
+                        SparkFigure(mood: mood, time: time)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
-            .padding(-room)
         }
         .accessibilityHidden(true)
     }
@@ -102,6 +109,10 @@ struct LumenDrawing {
         case .drop:
             Face(eyes: (50, 70, 69), eye: CGSize(width: 6.6, height: 8.8), lid: 4, closed: (1, 4), happy: (2, -3.5), line: 2,
                  mouth: CGPoint(x: 60, y: 78.5), mouthScale: 1.5, reach: 1.2)
+        case .spark:
+            // Its face is in 3D; only the crumb of «Ест» is placed by the mouth it would have.
+            Face(eyes: (52, 68, 40), eye: CGSize(width: 6, height: 4), lid: 4, closed: (1, 3), happy: (1, -3), line: 2,
+                 mouth: CGPoint(x: 60, y: 52), mouthScale: 1.3, reach: 1)
         }
     }
 
@@ -112,6 +123,7 @@ struct LumenDrawing {
         case .glyph: .zero
         case .robot: CGPoint(x: 12, y: -8)
         case .drop: CGPoint(x: 6, y: 0)
+        case .spark: CGPoint(x: 10, y: -4)
         }
     }
 
@@ -121,6 +133,7 @@ struct LumenDrawing {
         case .glyph: 110
         case .robot: 102
         case .drop: 105
+        case .spark: 104
         }
     }
 
@@ -130,6 +143,7 @@ struct LumenDrawing {
         case .glyph: CGPoint(x: 60, y: 60)
         case .robot: CGPoint(x: 60, y: 54)
         case .drop: CGPoint(x: 60, y: 66)
+        case .spark: CGPoint(x: 60, y: 58)
         }
     }
 
@@ -205,8 +219,9 @@ struct LumenDrawing {
         case .glyph: drawStar(&body)
         case .robot: drawRobot(&body)
         case .drop: drawDrop(&body)
+        case .spark: break
         }
-        drawFace(&body)
+        if figure != .spark { drawFace(&body) }
         drawExtras(context)
         if ear, mood != .listening { drawEar(&context) }
     }
@@ -217,6 +232,7 @@ struct LumenDrawing {
         // Clear of the robot's wide head and the drop's side.
         if figure == .robot { context.translateBy(x: -9, y: 0) }
         if figure == .drop { context.translateBy(x: -2, y: 10) }
+        if figure == .spark { context.translateBy(x: -8, y: 4) }
         let ink = GraphicsContext.Shading.color(tint.opacity(0.85))
         context.fill(Path(ellipseIn: CGRect(x: 19, y: 35, width: 5, height: 5)), with: ink)
         var arc = Path()
@@ -359,6 +375,7 @@ struct LumenDrawing {
         case .glyph: CGPoint(x: 76, y: 64)
         case .robot: CGPoint(x: 99, y: 50)
         case .drop: CGPoint(x: 101, y: 74)
+        case .spark: CGPoint(x: 100, y: 46)
         }
     }
 
@@ -368,6 +385,7 @@ struct LumenDrawing {
         case .glyph: [CGPoint(x: 20, y: 34), CGPoint(x: 100, y: 82)]
         case .robot: [CGPoint(x: 16, y: 38), CGPoint(x: 104, y: 72)]
         case .drop: [CGPoint(x: 18, y: 38), CGPoint(x: 104, y: 86)]
+        case .spark: [CGPoint(x: 14, y: 30), CGPoint(x: 106, y: 84)]
         }
     }
 

@@ -111,9 +111,9 @@ enum CompanionSize: String, Codable, CaseIterable, Sendable {
 
     var points: CGFloat {
         switch self {
-        case .small: 56
-        case .medium: 72
-        case .large: 96
+        case .small: 78
+        case .medium: 100
+        case .large: 134
         }
     }
 
@@ -156,12 +156,15 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
     case robot
     /// A soft glass drop that stretches and squashes.
     case drop
+    /// «Искра»: a graphite capsule in 3D hovering over a light, a visor with two eyes, hands beside it.
+    case spark
 
     var title: String {
         switch self {
         case .glyph: String(localized: "Глиф")
         case .robot: String(localized: "Робот")
         case .drop: String(localized: "Капля")
+        case .spark: String(localized: "Искра")
         }
     }
 }

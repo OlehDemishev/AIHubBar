@@ -80,7 +80,7 @@ struct CompanionServiceTests {
         var settings = CompanionSettings()
         settings.figure = .robot
         #expect(try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings)).figure == .robot)
-        #expect(Set(CompanionFigure.allCases.map(\.title)).count == 3)
+        #expect(Set(CompanionFigure.allCases.map(\.title)).count == CompanionFigure.allCases.count)
     }
 
     @Test func theCompanionsSpendIsItsOwn() throws {
