@@ -126,6 +126,11 @@ final class CompanionController {
 
     init(settings: AppSettings) {
         self.settings = settings
+        // OpenAI's voice once the person picks it (§5.2); the voice of macOS otherwise.
+        voice.cloud = { [weak settings] in
+            guard let settings, settings.companion.voiceEngine == .openai else { return nil }
+            return CompanionVoice.Cloud(voice: settings.companion.openAIVoice, baseURL: settings.aiServices.baseURL(.openai))
+        }
     }
 
     func start(content: @escaping () -> AnyView) {
