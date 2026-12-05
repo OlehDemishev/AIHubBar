@@ -128,7 +128,7 @@ final class CompanionController {
 
     init(settings: AppSettings) {
         self.settings = settings
-        // OpenAI's or Piper's voice once the person picks it (§5.2); the voice of macOS otherwise, and for Piper until
+        // OpenAI's, Gemini's or Piper's voice once the person picks it (§5.2); the voice of macOS otherwise, and for Piper until
         // its voice is downloaded or when the app speaks another language than Russian.
         voice.source = { [weak settings, piper] in
             guard let settings else { return nil }
@@ -137,6 +137,8 @@ final class CompanionController {
                 return nil
             case .openai:
                 return .openAI(voice: settings.companion.openAIVoice, baseURL: settings.aiServices.baseURL(.openai))
+            case .gemini:
+                return .gemini(voice: settings.companion.geminiVoice)
             case .piper:
                 let chosen = CompanionPiper.voice(settings.companion.piperVoice)
                 guard CompanionPiper.speaks(language: CompanionVoice.language), piper.isReady(chosen) else { return nil }

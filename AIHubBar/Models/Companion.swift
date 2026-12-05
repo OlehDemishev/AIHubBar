@@ -134,12 +134,15 @@ enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
     case system
     /// Piper's Russian voices on this Mac, free and offline once downloaded.
     case piper
+    /// Gemini's speech model with the person's Gemini key; macOS speaks when it cannot.
+    case gemini
     /// OpenAI's speech model with the person's OpenAI key; macOS speaks when it cannot.
     case openai
 
     var title: String {
         switch self {
         case .system: String(localized: "macOS")
+        case .gemini: String(localized: "Gemini")
         case .openai: String(localized: "OpenAI")
         case .piper: String(localized: "Piper")
         }
@@ -216,10 +219,12 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var character = ""
     /// The voice's speed: 1 — the system's usual.
     var voiceRate = 1.0
-    /// Who speaks: the voice of macOS until the person picks OpenAI.
+    /// Who speaks: the voice of macOS until the person picks another.
     var voiceEngine: CompanionVoiceEngine = .system
     /// OpenAI's voice when that is the one speaking.
     var openAIVoice = CompanionCloudSpeech.defaultVoice
+    /// Gemini's voice when that is the one speaking.
+    var geminiVoice = CompanionGeminiSpeech.defaultVoice
     /// Piper's voice when that is the one speaking.
     var piperVoice = CompanionPiper.defaultVoice
     /// Its name (§5.1); nil — «Люмен» in the app's language.
@@ -256,6 +261,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         voiceRate = min(max((try? c.decodeIfPresent(Double.self, forKey: .voiceRate)) ?? defaults.voiceRate, 0.6), 1.6)
         voiceEngine = (try? c.decodeIfPresent(CompanionVoiceEngine.self, forKey: .voiceEngine)) ?? defaults.voiceEngine
         openAIVoice = CompanionCloudSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .openAIVoice)) ?? defaults.openAIVoice)
+        geminiVoice = CompanionGeminiSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .geminiVoice)) ?? defaults.geminiVoice)
         piperVoice = CompanionPiper.voice((try? c.decodeIfPresent(String.self, forKey: .piperVoice)) ?? defaults.piperVoice).id
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName

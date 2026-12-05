@@ -124,13 +124,21 @@ struct CompanionSection: View {
             Picker("Чей голос", systemImage: "waveform", selection: $settings.companion.voiceEngine) {
                 ForEach(CompanionVoiceEngine.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .help("macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. OpenAI — живее всех, но читаемый текст уходит в OpenAI и оплачивается по их тарифу; нужен ключ OpenAI в «Сервисах AI».")
+            .help("macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. Gemini и OpenAI — живее всех, но читаемый текст уходит в Google или OpenAI; нужен их ключ в «Сервисах AI». У Gemini есть бесплатный тариф, но на нём Google может использовать этот текст для улучшения своих продуктов; OpenAI оплачивается по их тарифу.")
             if settings.companion.voiceEngine == .openai {
                 Picker("Голос OpenAI", systemImage: "person.wave.2", selection: $settings.companion.openAIVoice) {
                     ForEach(CompanionCloudSpeech.voices, id: \.self) { Text(verbatim: $0.capitalized).tag($0) }
                 }
                 if !services.hasKey.contains(.openai) {
                     Footnote(text: String(localized: "Нет ключа OpenAI — пока говорит голос macOS. Добавьте его в «Сервисы AI» → OpenAI."))
+                }
+            }
+            if settings.companion.voiceEngine == .gemini {
+                Picker("Голос Gemini", systemImage: "person.wave.2", selection: $settings.companion.geminiVoice) {
+                    ForEach(CompanionGeminiSpeech.voices, id: \.self) { Text(verbatim: $0).tag($0) }
+                }
+                if !services.hasKey.contains(.google) {
+                    Footnote(text: String(localized: "Нет ключа Gemini — пока говорит голос macOS. Добавьте его в «Сервисы AI» → Google Gemini."))
                 }
             }
             if settings.companion.voiceEngine == .piper {

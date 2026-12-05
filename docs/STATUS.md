@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- Lumen's Gemini voice (branch `feat/companion-gemini-voice`, 2026-12-05): add a Gemini key in «Сервисы AI» → Google Gemini (made at aistudio.google.com), then «Компаньон» → «Голос» → «Чей голос»: Gemini, pick a voice, «Проверить голос» — not heard live by the agent
 - Lumen's free voice Piper (#1011, merged 2026-12-05, not in a build): after a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
 - Lumen speaking with OpenAI's voice (#1007, merged 2026-12-05, not in a build): after a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, in 0.17.0-beta.15): after updating — Lumen's right-click menu → «Персонаж»; look at each on the desktop
@@ -69,6 +70,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-05 — Lumen's Gemini voice (branch `feat/companion-gemini-voice`)
+
+Done: «Gemini» as Lumen's fourth voice (Oleh: «Gemini TTS») — Google's `gemini-3.8-flash-lite-tts` with the Gemini key from «Сервисы AI», «Голос Gemini» with 30 ready voices (Sulafat by default), the manner apart from the words, WAV or bare PCM played; one fetch path for OpenAI and Gemini in `CompanionVoice`; the help says Google's free tier may use the text; SPEC-companion §5.2 and part 7.
+Checked: `scripts/check.sh` passed (strings, relay, Mac tests with 5 new Gemini tests, the catalog against the code); the catalog only adds keys.
+Left: not heard live — this Mac has no Gemini key (nor an OpenAI one); the request follows Google's docs of 2026-12-05; the phone says the answer in its own voice when the Mac uses Gemini.
 
 ## 2026-12-05 — 0.17.0-beta.16 published (branch `chore/status-beta16`)
 
