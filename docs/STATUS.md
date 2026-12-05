@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- Lumen speaking with OpenAI's voice (branch `feat/companion-openai-voice`, PR open): after merge and a build — add an OpenAI key in «Сервисы AI» → OpenAI, then «Компаньон» → «Голос» → «Чей голос»: OpenAI, pick a voice, «Проверить голос»; paid by OpenAI per spoken text
 - «Персонаж» for Lumen — Глиф, Робот, Капля (#997, merged 2026-12-05, not in a build): after a build — Lumen's right-click menu → «Персонаж»; look at each on the desktop
 - Lumen's answer as it is written (#989, in 0.17.0-beta.14): after updating — ask Lumen something longer; the words should appear as they are written, and a spoken answer start before the whole is ready
 - «Свечение» for Lumen (#982, in 0.17.0-beta.14): after updating — Lumen's right-click menu → «Свечение» off leaves only the star
@@ -67,6 +68,19 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-05 — Lumen speaks with OpenAI's voice (branch `feat/companion-openai-voice`)
+
+Done: Oleh disliked the macOS voice and chose «Голос OpenAI». Settings → «Компаньон» → «Голос» has «Чей голос»
+(macOS by default, or OpenAI) and «Голос OpenAI» (marin, cedar and the other voices of `gpt-4o-mini-tts`). With
+OpenAI each spoken piece goes to `/audio/speech` with the OpenAI key from the Keychain; the pieces are fetched as soon
+as they are queued and played in order with AVAudioPlayer at the chosen speed. Without the key, the network or on an
+error, macOS says that piece and the rest and OpenAI is tried again after a minute; a refused key is read again next
+time. The settings footer and help say the spoken text goes to OpenAI and is paid. SPEC-companion §5.2 and stage 3
+part 5. 6 new catalog keys, the voice footer replaced.
+Checked: `scripts/check.sh` green (strings, relay tests, Mac tests with the new CompanionCloudSpeechTests: the request,
+an unknown voice, plain HTTP refused, the logged error, settings decoding).
+Left: not heard live — this Mac has no OpenAI key stored; the cost is not shown in «Экономика AI».
 
 ## 2026-12-05 — Lumen listens for its name with SpeechAnalyzer (branch `feat/companion-speech-analyzer`, merged #1003)
 

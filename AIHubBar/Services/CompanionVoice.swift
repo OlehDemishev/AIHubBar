@@ -3,7 +3,7 @@ import Observation
 import Speech
 
 /// Lumen's voice and ears (SPEC-companion §5): `AVSpeechSynthesizer` with the best voice installed for the app's
-/// language, and `SFSpeechRecognizer` on the device while the talk key is held. Nothing listens before the person
+/// language or, once the person picks it, OpenAI's speech model with their OpenAI key (the spoken text goes to OpenAI), and `SFSpeechRecognizer` on the device while the talk key is held. Nothing listens before the person
 /// switches it on and the system grants the microphone and speech recognition; the sound never leaves the Mac — only the
 /// text of the question goes on, as a typed one.
 @MainActor
@@ -29,6 +29,33 @@ final class CompanionVoice {
     @ObservationIgnored private var final: CheckedContinuation<String, Never>?
     @ObservationIgnored private var voiceID: String?
 
+    /// OpenAI's voice when the person picked it (§5.2); nil — the voice of macOS.
+    struct Cloud: Equatable, Sendable {
+        var voice: String
+        var baseURL: String
+    }
+
+    /// Asked before each piece of speech: the settings can change between two answers.
+    @ObservationIgnored var cloud: @MainActor () -> Cloud? = { nil }
+    /// Pieces for OpenAI's voice in order; each one's audio is fetched as soon as it is queued.
+    @ObservationIgnored private var lines: [Line] = []
+    @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private let playerDelegate = PlayerDelegate()
+    /// A piece of OpenAI's voice is being fetched or played.
+    @ObservationIgnored private var playing = false
+    /// Bumped by every stop: a late fetch of a stopped piece plays nothing.
+    @ObservationIgnored private var generation = 0
+    /// The key read once from the Keychain; dropped when OpenAI refuses it.
+    @ObservationIgnored private var key: String?
+    /// After a failure the voice of macOS speaks for a minute before OpenAI is tried again.
+    @ObservationIgnored private var cloudPausedUntil: Date?
+
+    private struct Line {
+        let text: String
+        let rate: Double
+        let audio: Task<Data?, Never>
+    }
+
     enum Refusal: String, Error {
         /// The microphone or speech recognition is not allowed.
         case permission
@@ -42,10 +69,13 @@ final class CompanionVoice {
         delegate.changed = { [weak self] speaking in
             Task { @MainActor in
                 guard let self else { return }
-                self.isSpeaking = speaking || self.synthesizer.isSpeaking
+                self.isSpeaking = speaking || self.synthesizer.isSpeaking || self.playing
             }
         }
         synthesizer.delegate = delegate
+        playerDelegate.finished = { [weak self] in
+            Task { @MainActor in self?.playNext() }
+        }
     }
 
     // MARK: - Speaking (§5.2)
@@ -54,7 +84,23 @@ final class CompanionVoice {
     func speak(_ text: String, interrupting: Bool = true, rate: Double = 1) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        if interrupting, synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        if interrupting {
+            stopCloud()
+            if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        }
+        if let cloud = cloud(), cloudPausedUntil.map({ $0 < .now }) ?? true {
+            cloudPausedUntil = nil
+            let audio = Task { [weak self] in await self?.fetch(text, cloud) }
+            lines.append(Line(text: text, rate: rate, audio: audio))
+            isSpeaking = true
+            if !playing { playNext() }
+            return
+        }
+        speakHere(text, rate: rate)
+    }
+
+    /// The voice of macOS; it queues after whatever it is already saying.
+    private func speakHere(_ text: String, rate: Double) {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice()
         // The person's speed around the system's usual one.
@@ -64,8 +110,77 @@ final class CompanionVoice {
     }
 
     func stopSpeaking() {
+        stopCloud()
         guard synthesizer.isSpeaking else { return }
         synthesizer.stopSpeaking(at: .word)
+    }
+
+    // MARK: - OpenAI's voice (§5.2)
+
+    /// Plays the next queued piece once its audio is here; a piece that did not come is said by macOS with the rest.
+    private func playNext() {
+        guard !lines.isEmpty else {
+            playing = false
+            player = nil
+            isSpeaking = synthesizer.isSpeaking
+            return
+        }
+        playing = true
+        let line = lines.removeFirst()
+        let generation = generation
+        Task { [weak self] in
+            let data = await line.audio.value
+            guard let self, generation == self.generation else { return }
+            if let data, let player = try? AVAudioPlayer(data: data) {
+                player.enableRate = true
+                player.rate = Float(min(max(line.rate, 0.5), 2))
+                player.delegate = self.playerDelegate
+                self.player = player
+                if player.play() { return }
+                AppLog.error("Companion: OpenAI's audio would not play")
+            }
+            // macOS says this piece and everything queued after it, so the order holds.
+            let rest = [line] + self.lines
+            self.lines.forEach { $0.audio.cancel() }
+            self.lines = []
+            self.playing = false
+            self.player = nil
+            self.cloudPausedUntil = .now + 60
+            for piece in rest { self.speakHere(piece.text, rate: piece.rate) }
+        }
+    }
+
+    private func stopCloud() {
+        generation += 1
+        lines.forEach { $0.audio.cancel() }
+        lines = []
+        player?.stop()
+        player = nil
+        playing = false
+        isSpeaking = synthesizer.isSpeaking
+    }
+
+    /// The audio for one piece; nil when there is no key, no network or OpenAI refuses (the reason goes to the log).
+    private func fetch(_ text: String, _ cloud: Cloud) async -> Data? {
+        if key == nil { key = await APIKeyStore.read(.openai) }
+        guard let key, !key.isEmpty else {
+            AppLog.info("Companion: no OpenAI key, macOS speaks")
+            return nil
+        }
+        guard let request = CompanionCloudSpeech.request(text: text, voice: cloud.voice, baseURL: cloud.baseURL, key: key) else { return nil }
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard status == 200 else {
+                if status == 401 { self.key = nil }
+                AppLog.error("Companion: OpenAI's voice failed: \(CompanionCloudSpeech.failure(status: status, body: data))")
+                return nil
+            }
+            return data
+        } catch {
+            if !Task.isCancelled { AppLog.error("Companion: OpenAI's voice failed: \(error.localizedDescription)") }
+            return nil
+        }
     }
 
     /// The best voice installed for the app's language; chosen once.
@@ -202,6 +317,14 @@ final class CompanionVoice {
             handler(result?.bestTranscription.formattedString, error != nil || result?.isFinal == true)
         }
     }
+}
+
+/// The player's delegate: says when a piece of OpenAI's voice is over.
+private final class PlayerDelegate: NSObject, AVAudioPlayerDelegate, @unchecked Sendable {
+    var finished: @Sendable () -> Void = {}
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { finished() }
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) { finished() }
 }
 
 /// The synthesizer's delegate: says when speaking starts and ends.
