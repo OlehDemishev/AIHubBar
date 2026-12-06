@@ -190,6 +190,10 @@ struct CompanionSection: View {
                 ForEach(CompanionSettings.followUpChoices, id: \.self) { Text("\($0) с").tag($0) }
             }
             .disabled(!settings.companion.followsUp || (!settings.companion.talksByKey && !settings.companion.answersToName))
+            Picker("Выполнять команды", systemImage: "wand.and.stars", selection: $settings.companion.acts) {
+                ForEach(CompanionActs.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .help("\(settings.companion.displayName) может открыть окно, запустить фоновую задачу в проекте, остановить все задачи или сменить профиль — когда вы об этом просите. Перед тем, что что-то меняет, он переспрашивает и ждёт «да». Запросы агентов на разрешение он не подтверждает никогда.")
             if settings.companion.talksByKey || settings.companion.answersToName, !refused, !permitted {
                 Button("Разрешить микрофон и распознавание речи…", systemImage: "mic.badge.plus") { askPermissions(true) }
                     .help("macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.")

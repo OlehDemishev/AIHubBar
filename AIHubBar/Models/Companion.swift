@@ -300,6 +300,9 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// next one without its name for `followUpSeconds`.
     var followsUp = true
     var followUpSeconds = 8
+    /// «Выполнять команды» (SPEC-companion-acts §2): the app's own actions from the person's phrase, what changes
+    /// something only after a «Да».
+    var acts: CompanionActs = .confirm
     /// «Напоминать о перерыве» (SPEC-companion-life §10): every this many minutes of work; 0 — off.
     var breakEvery = 60
     /// «Гуляет по экрану» (SPEC-companion-life §10, §13.2): by default by itself too, now and then.
@@ -369,6 +372,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         followsUp = (try? c.decodeIfPresent(Bool.self, forKey: .followsUp)) ?? defaults.followsUp
+        acts = (try? c.decodeIfPresent(CompanionActs.self, forKey: .acts)) ?? defaults.acts
         let seconds = (try? c.decodeIfPresent(Int.self, forKey: .followUpSeconds)) ?? defaults.followUpSeconds
         followUpSeconds = Self.followUpChoices.contains(seconds) ? seconds : defaults.followUpSeconds
         let every = (try? c.decodeIfPresent(Int.self, forKey: .breakEvery)) ?? defaults.breakEvery

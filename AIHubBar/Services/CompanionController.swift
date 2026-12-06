@@ -99,6 +99,10 @@ final class CompanionController {
     }
     /// «Отправить как задачу…»: «Быстрый запрос» with the text filled in.
     @ObservationIgnored var sendAsTask: (String) -> Void = { _ in }
+    /// The projects, profiles and running tasks an action is checked against (SPEC-companion-acts §2).
+    @ObservationIgnored var readKnown: () -> CompanionAction.Known = { CompanionAction.Known() }
+    /// Does one of the app's actions; what went wrong in the person's words, nil when done.
+    @ObservationIgnored var act: (CompanionAction) -> String? = { _ in nil }
     /// Registers the talk key (nil: none); false when it is taken.
     @ObservationIgnored var registerTalkKey: (CompanionTalkKey?) -> Bool = { _ in true }
     /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
@@ -150,7 +154,8 @@ final class CompanionController {
     @ObservationIgnored private var fileDragging = false
     @ObservationIgnored private var talkKey: CompanionTalkKey??
     @ObservationIgnored private var screenAsleep = false
-    @ObservationIgnored private var screenLocked = false
+    /// Set from outside only by the tests.
+    @ObservationIgnored var screenLocked = false
     /// The bubble was opened by the name: it closes again if nothing follows.
     @ObservationIgnored private var openedByName = false
     /// An answer to a spoken question: once its voice ends, it listens for the next one without the name
@@ -669,11 +674,26 @@ final class CompanionController {
     @ObservationIgnored private var said = ""
     @ObservationIgnored private var round = 0
 
-    /// A typed question: asked with the summary of the work and the conversation so far. Nothing is run from here; a
-    /// task in the answer waits for its button.
+    /// An action that waits for the person's «Да» (SPEC-companion-acts §2): the bubble shows «Да» and «Нет», a spoken
+    /// answer is listened for.
+    private(set) var pending: CompanionAction?
+    @ObservationIgnored private var pendingByVoice = false
+
+    /// A question, typed or spoken: asked with the summary of the work and the conversation so far. A task in the
+    /// answer waits for its button; an action the answer names is checked and done — at once when it changes nothing
+    /// outside the companion, after a «Да» otherwise.
     func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
+        if pending != nil, !question.isEmpty {
+            switch CompanionAction.verdict(question) {
+            case .yes: return confirm(byVoice: byVoice, said: question)
+            case .no: return decline(aloud: byVoice, said: question)
+            // Spoken, anything but a yes is a no; typed, it is the next question and the action is dropped.
+            case .other where byVoice: return decline(aloud: true, said: question)
+            case .other: dropPending("another question")
+            }
+        }
         guard !question.isEmpty, !thinking else { return }
         followUpDue = false
         talk = remembered
@@ -687,11 +707,13 @@ final class CompanionController {
         refreshMood()
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         let companion = settings.companion
+        // «Подробнее» only tells more: it never repeats an action.
+        let known = companion.acts == .off || detailed ? nil : readKnown()
         let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: companion.displayName,
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
-                                          character: companion.character, detailed: detailed)
+                                          character: companion.character, detailed: detailed, acts: known)
         let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
-        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
+        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"), actions \(known == nil ? "off" : "on"))")
         // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
         let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
@@ -705,7 +727,28 @@ final class CompanionController {
             partial = ""
             switch result {
             case .success(let reply):
-                let (answer, task) = CompanionTalk.parse(reply.text)
+                var (answer, task) = CompanionTalk.parse(reply.text)
+                // The action the answer names, checked against what there is; only this turn's own phrase can bring one.
+                var note: String?
+                if let known, let named = CompanionTalk.named(reply.text),
+                   let resolved = CompanionAction.resolve(kind: named.kind, target: named.target, task: task, known: known) {
+                    task = nil
+                    switch resolved {
+                    case .success(let action) where screenLocked:
+                        AppLog.info("Companion: no action with the screen locked (\(action.logName))")
+                    case .success(let action) where action.needsYes:
+                        pending = action
+                        pendingByVoice = byVoice
+                        note = action.question
+                        AppLog.info("Companion asks before it acts: \(action.logName)")
+                    case .success(let action):
+                        note = perform(action, byVoice: byVoice)
+                    case .failure(let problem):
+                        note = problem.note
+                        AppLog.info("Companion: an action not taken (\(named.kind): \(problem))")
+                    }
+                }
+                if let note { answer = answer.isEmpty ? note : answer + "\n" + note }
                 talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
                 if aloud {
@@ -718,7 +761,8 @@ final class CompanionController {
                     }
                 }
                 // A spoken conversation goes on: the next question needs no name (SPEC-companion-life §8).
-                followUpDue = byVoice && settings.companion.followsUp
+                // A «Да?» asked aloud is always listened for.
+                followUpDue = byVoice && (settings.companion.followsUp || pending != nil)
             case .failure(let refusal):
                 let note = CompanionTalk.failure(refusal.code)
                 talkNote = note
@@ -730,6 +774,68 @@ final class CompanionController {
             if !isOpen { toggle() }
             followUpIfDue()
         }
+    }
+
+    /// «Да»: the waiting action is done. By the bubble's button, a typed or a spoken yes.
+    func confirm(byVoice: Bool = false, said: String? = nil) {
+        guard let action = pending else { return }
+        pending = nil
+        guard !screenLocked else { return }
+        let note = perform(action, byVoice: byVoice) ?? String(localized: "Готово.")
+        settled(said ?? String(localized: "Да"), note, aloud: byVoice || pendingByVoice)
+    }
+
+    /// «Нет», or anything but a yes when spoken: the waiting action is not done.
+    func decline(aloud: Bool = false, said: String? = nil) {
+        guard let action = pending else { return }
+        pending = nil
+        AppLog.action("Companion did not act, declined: \(action.logName)",
+                      says: String(localized: "\(settings.companion.displayName), команда отменена: \(action.journalName)"))
+        settled(said ?? String(localized: "Нет"), String(localized: "Хорошо, не делаю."), aloud: aloud)
+    }
+
+    /// The bubble closed or another question came: the waiting action goes without a word.
+    private func dropPending(_ why: String) {
+        guard let action = pending else { return }
+        pending = nil
+        AppLog.info("Companion did not act, \(why): \(action.logName)")
+    }
+
+    /// The person's yes or no and what came of it, as one more exchange of the conversation.
+    private func settled(_ said: String, _ note: String, aloud: Bool) {
+        talk = remembered
+        talk.append(CompanionExchange(question: said, answer: note, at: .now))
+        talk = Array(talk.suffix(CompanionTalk.memory))
+        if aloud { voice.speak(note, rate: settings.companion.voiceRate) }
+        followUpDue = aloud && pendingByVoice && settings.companion.followsUp
+        pendingByVoice = false
+        refreshMood()
+        if !isOpen { toggle() }
+        followUpIfDue()
+    }
+
+    /// Does the action — its own, or the app's — and writes it in «Журнал». What went wrong, nil when done.
+    private func perform(_ action: CompanionAction, byVoice: Bool) -> String? {
+        let problem: String?
+        switch action {
+        case .hide:
+            hideForAnHour()
+            problem = nil
+        case .calmer:
+            settings.companion.wander = .calm
+            problem = nil
+        default:
+            problem = act(action)
+        }
+        if let problem {
+            AppLog.info("Companion could not act (\(action.logName)): \(problem)")
+            return problem
+        }
+        let name = settings.companion.displayName
+        AppLog.action("Companion acted \(byVoice ? "by voice" : "in the bubble"): \(action.logName)",
+                      says: byVoice ? String(localized: "\(name), команда голосом: \(action.journalName)")
+                          : String(localized: "\(name), команда в пузыре: \(action.journalName)"))
+        return nil
     }
 
     /// The answer's voice has ended (or there was none): after a breath, so it does not hear itself, it listens for a
@@ -836,6 +942,8 @@ final class CompanionController {
 
     /// The name and nothing after it: back to its mood, the bubble closes if the name opened it.
     private func gaveUp() {
+        // Silence after «Да?» is a no (SPEC-companion-acts §2).
+        if pending != nil, pendingByVoice { return decline(aloud: true) }
         if openedByName { close() }
         openedByName = false
         refreshMood()
@@ -924,6 +1032,7 @@ final class CompanionController {
 
     /// «Забыть»: the conversation goes.
     func forget() {
+        dropPending("forgotten")
         talk = []
         talkNote = nil
     }
@@ -1025,6 +1134,7 @@ final class CompanionController {
         // Esc or a click away also stops the voice and the conversation.
         voice.stopSpeaking()
         endConversation()
+        dropPending("the bubble closed")
         guard isOpen else { return }
         isOpen = false
         dropped = nil
@@ -2085,6 +2195,12 @@ final class CompanionController {
         guard DemoMode.isActive else { return }
         self.talk = talk
         switch moment {
+        case "ask":
+            // An action that waits for its «Да» (SPEC-companion-acts §2).
+            let action = CompanionAction.startTask(project: "Atlas", text: question)
+            pending = action
+            self.talk.append(CompanionExchange(question: question, answer: action.question, at: .now))
+            if !isOpen { toggle() }
         case "break":
             breakReminder = 60
         case "actions":

@@ -651,6 +651,35 @@ final class AppContainer {
             companion.perform = handle
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
             companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
+            // What Lumen may do when told to (SPEC-companion-acts §2): only these, each one a command the app already has.
+            companion.readKnown = { [store, modes, runs] in
+                CompanionAction.Known(projects: store.projects.map(\.name), profiles: modes.modes.map { ($0.id, $0.name) },
+                                      running: runs.running.count)
+            }
+            companion.act = { [store, modes, runs, launcher, requests, companion] action in
+                switch action {
+                case .open(.panel):
+                    PanelOpener.toggle()
+                case .open(.settings):
+                    companion.openSettings()
+                case .open(let place):
+                    guard let window = WindowID(rawValue: place.rawValue) else { return String(localized: "Не получилось открыть окно.") }
+                    NSApp.activate()
+                    requests.openWindow(window)
+                case .startTask(let name, let text):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return CompanionAction.Problem.noProject(name).note
+                    }
+                    launcher.launch(ClaudeCommand.customTask(text), in: project, mode: .background)
+                case .stopAll:
+                    if runs.stopAll() == 0 { return CompanionAction.Problem.nothingRuns.note }
+                case .switchProfile(let id, _):
+                    modes.select(id)
+                case .hide, .calmer:
+                    break
+                }
+                return nil
+            }
             // Hold the talk key (SPEC-companion §5.1): registered by the companion while its setting is on.
             companion.registerTalkKey = { GlobalHotKey.registerTalk($0) }
             GlobalHotKey.talkAction = { [companion] pressed in
