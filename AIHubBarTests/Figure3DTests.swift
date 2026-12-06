@@ -39,18 +39,19 @@ struct Figure3DTests {
         var settings = CompanionSettings()
         settings.figure = .spark
         #expect(try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings)).figure == .spark)
-        #expect(CompanionFigure.allCases.suffix(4) == [.spark, .bit, .scout, .chip])
+        #expect(CompanionFigure.allCases.suffix(7) == [.spark, .bit, .scout, .chip, .retro, .waiter, .pixel])
     }
 
     /// «Бит», «Скаут», «Чип» stay in the code but leave «Персонаж» (SPEC-companion-life §13.1); one already chosen still
     /// shows there, chosen, until another is picked.
     @Test func theThreeRobotsAreNotOffered() {
-        #expect(CompanionFigure.choices(current: .glyph) == [.glyph, .robot, .drop, .spark])
-        #expect(CompanionFigure.choices(current: .scout) == [.glyph, .robot, .drop, .spark, .scout])
+        #expect(CompanionFigure.choices(current: .glyph) == [.glyph, .robot, .drop, .spark, .retro, .waiter, .pixel])
+        #expect(CompanionFigure.choices(current: .scout) == [.glyph, .robot, .drop, .spark, .scout, .retro, .waiter, .pixel])
     }
 
     @Test func theRobotsAreDrawnIn3D() {
-        #expect(CompanionFigure.allCases.filter(\.is3D) == [.spark, .bit, .scout, .chip])
+        #expect(CompanionFigure.allCases.filter(\.is3D) == [.spark, .bit, .scout, .chip, .retro, .waiter, .pixel])
+        #expect(CompanionFigure.allCases.filter(\.isVoxel) == [.retro, .waiter, .pixel])
         #expect(Set(CompanionFigure.allCases.map(\.title)).count == CompanionFigure.allCases.count, "each has a name of its own")
     }
 
@@ -59,6 +60,9 @@ struct Figure3DTests {
         #expect(FigureModel.make(.bit) is BitModel)
         #expect(FigureModel.make(.scout) is ScoutModel)
         #expect(FigureModel.make(.chip) is ChipModel)
+        #expect(FigureModel.make(.retro) is RetroModel)
+        #expect(FigureModel.make(.waiter) is WaiterModel)
+        #expect(FigureModel.make(.pixel) is PixelModel)
     }
 
     @MainActor @Test func aRobotStandsOnItsFeetAndHops() {

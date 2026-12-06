@@ -167,6 +167,12 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
     case scout
     /// «Чип»: a cheerful white-and-cyan robot in 3D with big round eyes, a smile, headphones and its hands up.
     case chip
+    /// «Ретро» (SPEC-companion-life §2): from cubes — an old TV for a head with two antennas, a cream body, a backpack.
+    case retro
+    /// «Официант»: from cubes — floats, a wide head with a black visor, a tray with a cup, a red towel over the arm.
+    case waiter
+    /// «Пиксель»: from cubes — a white helmet with a dark face and two tall eyes, headphones, a dark suit.
+    case pixel
 
     var title: String {
         switch self {
@@ -177,13 +183,16 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
         case .bit: String(localized: "Бит")
         case .scout: String(localized: "Скаут")
         case .chip: String(localized: "Чип")
+        case .retro: String(localized: "Ретро")
+        case .waiter: String(localized: "Официант")
+        case .pixel: String(localized: "Пиксель")
         }
     }
 
     /// Offered in «Персонаж». «Бит», «Скаут» and «Чип» are kept for later but not offered (SPEC-companion-life §13.1).
     var isOffered: Bool {
         switch self {
-        case .glyph, .robot, .drop, .spark: true
+        case .glyph, .robot, .drop, .spark, .retro, .waiter, .pixel: true
         case .bit, .scout, .chip: false
         }
     }
@@ -194,11 +203,14 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
         allCases.filter { $0.isOffered || $0 == current }
     }
 
+    /// Built from cubes (`VoxelFigure`): drawn small and scaled up without smoothing, so the cubes stay sharp.
+    var isVoxel: Bool { self == .retro || self == .waiter || self == .pixel }
+
     /// Drawn in 3D by SceneKit (`Figure3D`); the others are drawn in the `Canvas`.
     var is3D: Bool {
         switch self {
         case .glyph, .robot, .drop: false
-        case .spark, .bit, .scout, .chip: true
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: true
         }
     }
 }

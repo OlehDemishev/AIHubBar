@@ -8,6 +8,26 @@ struct Figure3D: NSViewRepresentable {
     let figure: CompanionFigure
     let mood: CompanionMood
     let time: TimeInterval
+    /// The action being played over the mood (SPEC-companion-life §3).
+    var action: FigureActionState?
+    /// Where the pointer is, -1…1 each way from its middle: its head follows it (§4.Д).
+    var look: CGPoint = .zero
+
+    /// The pose of one frame: the mood's, the head turned to the pointer, its own parts while it listens, the action.
+    static func pose(figure: CompanionFigure, mood: CompanionMood, time: TimeInterval, action: FigureActionState?,
+                     look: CGPoint) -> FigurePose {
+        var pose = FigurePose(mood: mood, time: time)
+        if mood != .sleeping {
+            pose.headYaw += 0.4 * look.x
+            pose.headPitch -= 0.18 * look.y
+        }
+        // Listening: «Ретро» straightens its antennas, «Пиксель» its headphones; «Официант»'s own part is its tray.
+        if mood == .listening, figure != .waiter { pose.extra = 1 }
+        if let action, time > 0 {
+            pose = action.action.apply(to: pose, at: action.elapsed(at: Date(timeIntervalSinceReferenceDate: time)))
+        }
+        return pose
+    }
 
     final class Coordinator {
         var figure: CompanionFigure
@@ -22,16 +42,19 @@ struct Figure3D: NSViewRepresentable {
 
     func makeNSView(context: Context) -> SCNView {
         let view = FigureSceneView(frame: .zero, options: nil)
+        view.wantsLayer = true
         view.scene = context.coordinator.model.scene
         view.pointOfView = context.coordinator.model.camera
         view.backgroundColor = .clear
-        view.antialiasingMode = .multisampling4X
+        // The cubes are drawn small and scaled up without smoothing: sharp pixels at a fraction of the cost.
+        view.antialiasingMode = figure.isVoxel ? .none : .multisampling4X
+        view.pixelated = figure.isVoxel
         view.rendersContinuously = false
         view.isPlaying = false
         // SceneKit checks for a frame on its own display link; the poses come at most 30 times a second.
         view.preferredFramesPerSecond = 30
         view.allowsCameraControl = false
-        context.coordinator.model.apply(FigurePose(mood: mood, time: time))
+        context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look))
         return view
     }
 
@@ -43,8 +66,10 @@ struct Figure3D: NSViewRepresentable {
             coordinator.model = FigureModel.make(figure)
             view.scene = coordinator.model.scene
             view.pointOfView = coordinator.model.camera
+            view.antialiasingMode = figure.isVoxel ? .none : .multisampling4X
+            (view as? FigureSceneView)?.pixelated = figure.isVoxel
         }
-        coordinator.model.apply(FigurePose(mood: mood, time: time))
+        coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look))
     }
 }
 
@@ -54,6 +79,9 @@ extension FigureModel {
         case .bit: BitModel()
         case .scout: ScoutModel()
         case .chip: ChipModel()
+        case .retro: RetroModel()
+        case .waiter: WaiterModel()
+        case .pixel: PixelModel()
         case .glyph, .robot, .drop, .spark: SparkModel()
         }
     }
@@ -62,9 +90,26 @@ extension FigureModel {
 /// Clicks, drags and the right-click menu pass through to Lumen's own gestures. It also draws again when its window
 /// comes back into sight, moves to another screen or changes size: SceneKit draws only on a change of the scene, and a
 /// still pose («Уменьшить движение») would otherwise leave the box empty once the window's picture was let go.
-private final class FigureSceneView: SCNView {
+final class FigureSceneView: SCNView {
     /// Removed when the view leaves its window (`viewDidMoveToWindow` with no window).
     private var watch: NSObjectProtocol?
+
+    /// Drawn at one pixel a point and scaled up without smoothing (the voxel figures, SPEC-companion-life §2).
+    var pixelated = false {
+        didSet { if pixelated != oldValue { scaleLayer() } }
+    }
+
+    private func scaleLayer() {
+        guard let layer else { return }
+        let scale = pixelated ? 1 : (window?.backingScaleFactor ?? 2)
+        if layer.contentsScale != scale { layer.contentsScale = scale }
+        layer.magnificationFilter = pixelated ? .nearest : .linear
+    }
+
+    override func layout() {
+        super.layout()
+        scaleLayer()
+    }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -81,6 +126,7 @@ private final class FigureSceneView: SCNView {
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
+        scaleLayer()
         redraw()
     }
 
@@ -143,13 +189,18 @@ extension FigurePose {
             headYaw = 0.08 * wave(3)
             handLift = 0.025 * wave(0.45)
         case .thinking:
+            // Looks up and taps its chin (SPEC-companion-life §8).
             headYaw = 0.25
             headPitch = -0.12
             glow = 0.9
+            rightSwing = 1.1
+            rightRaise = 0.9 + 0.06 * max(0, wave(0.35))
         case .listening:
+            // Leans in and nods now and then while the person speaks.
             headYaw = 0
-            headPitch = -0.04
+            headPitch = -0.04 + 0.05 * max(0, wave(1.4))
             roll = 0.08
+            lean = 0.06
             eyeOpen = max(eyeOpen, 1.1)
         case .speaking:
             let speech = (wave(0.26) + 1) / 2 * (0.55 + 0.45 * (wave(0.83, 0.2) + 1) / 2)

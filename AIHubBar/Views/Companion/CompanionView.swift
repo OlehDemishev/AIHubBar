@@ -21,6 +21,10 @@ struct CompanionView: View {
                 }
                 character
                     .offset(x: controller.characterOrigin.x, y: controller.characterOrigin.y)
+                if let state = controller.action, CompanionGlass.draws(state.action), !reduceMotion {
+                    CompanionGlass(state: state, origin: controller.characterOrigin, side: controller.side)
+                        .allowsHitTesting(false)
+                }
             }
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
             .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.15), value: controller.showsBubble)
@@ -40,7 +44,8 @@ struct CompanionView: View {
 
     private var character: some View {
         LumenView(mood: controller.mood, animating: controller.isVisible && !reduceMotion && !controller.isDragging,
-                  ear: controller.hearsName, glow: controller.glows, figure: controller.figure)
+                  ear: controller.hearsName, glow: controller.glows, figure: controller.figure,
+                  action: controller.action, look: controller.look)
             .frame(width: controller.side, height: controller.side)
             // A file dragged over it: Lumen leans in to take it.
             .scaleEffect(controller.dropTarget ? 1.12 : 1)
@@ -297,6 +302,62 @@ struct CompanionTail: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// What Lumen does to the glass between it and the person (SPEC-companion-life §4.Д): a ripple from each knock, and a
+/// fogged patch with a small face drawn in it by a finger, fading out. Drawn only while that action plays.
+struct CompanionGlass: View {
+    let state: FigureActionState
+    let origin: CGPoint
+    let side: CGFloat
+
+    static func draws(_ action: FigureAction) -> Bool { action == .knock || action == .drawOnGlass }
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let t = state.elapsed(at: timeline.date)
+            Canvas { context, _ in
+                switch state.action {
+                case .knock: ripples(&context, t: t)
+                case .drawOnGlass: drawing(&context, t: t)
+                default: break
+                }
+            }
+        }
+    }
+
+    /// Where its hand meets the glass: in front of its chest, a little to the right.
+    private var hand: CGPoint { CGPoint(x: origin.x + side * 0.62, y: origin.y + side * 0.45) }
+
+    private func ripples(_ context: inout GraphicsContext, t: TimeInterval) {
+        for knock in FigureAction.knocks where t > knock && t < knock + 0.7 {
+            let k = (t - knock) / 0.7
+            let radius = side * (0.08 + 0.5 * k)
+            let ring = Path(ellipseIn: CGRect(x: hand.x - radius, y: hand.y - radius * 0.8, width: radius * 2, height: radius * 1.6))
+            context.stroke(ring, with: .color(.white.opacity(0.55 * (1 - k))), lineWidth: 1.5)
+        }
+    }
+
+    /// The fog comes, the face is drawn in it from 0.8 s to 2.4 s, then both fade.
+    private func drawing(_ context: inout GraphicsContext, t: TimeInterval) {
+        let center = CGPoint(x: origin.x + side * 0.95, y: origin.y + side * 0.3)
+        let r = side * 0.26
+        let fade = t > 2.6 ? max(0, 1 - (t - 2.6) / 0.8) : 1
+        let fog = min(t / 0.6, 1) * fade
+        context.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r * 0.85, width: r * 2, height: r * 1.7)),
+                     with: .radialGradient(Gradient(colors: [.white.opacity(0.28 * fog), .white.opacity(0)]), center: center,
+                                           startRadius: 0, endRadius: r))
+        let drawn = min(max((t - 0.8) / 1.6, 0), 1)
+        guard drawn > 0 else { return }
+        var face = Path()
+        face.addEllipse(in: CGRect(x: center.x - r * 0.62, y: center.y - r * 0.55, width: r * 1.24, height: r * 1.1))
+        face.addEllipse(in: CGRect(x: center.x - r * 0.3, y: center.y - r * 0.22, width: r * 0.12, height: r * 0.12))
+        face.addEllipse(in: CGRect(x: center.x + r * 0.18, y: center.y - r * 0.22, width: r * 0.12, height: r * 0.12))
+        face.move(to: CGPoint(x: center.x - r * 0.3, y: center.y + r * 0.15))
+        face.addQuadCurve(to: CGPoint(x: center.x + r * 0.3, y: center.y + r * 0.15), control: CGPoint(x: center.x, y: center.y + r * 0.45))
+        context.stroke(face.trimmedPath(from: 0, to: drawn), with: .color(.white.opacity(0.7 * fade)),
+                       style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
     }
 }
 

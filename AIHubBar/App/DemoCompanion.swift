@@ -2,16 +2,21 @@ import Foundation
 
 /// The demo copy's scene `companion` (`scripts/demo.sh companion`): Lumen on the desktop with a sample conversation, so
 /// the chat, the comic bubble and the break reminder (SPEC-companion-life stage 1) can be seen and recorded without a
-/// model or a microphone. `AIHUBBAR_DEMO_COMPANION` picks the moment: `chat` (default), `thinking` or `break`. Answers
+/// model or a microphone. `AIHUBBAR_DEMO_COMPANION` picks the moment: `chat` (default), `thinking`, `break`, or `actions`
+/// — the skeleton's actions one after another (SPEC-companion-life stage 2); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
 /// to new questions are canned and written out word by word. The samples are not translated: Russian in a Russian
 /// copy, English otherwise.
 @MainActor
 enum DemoCompanion {
     static let momentVariable = "AIHUBBAR_DEMO_COMPANION"
+    static let figureVariable = "AIHUBBAR_DEMO_FIGURE"
 
     static func show(in app: AppContainer) {
         // Only the conversation's bubble: the sample sessions' requests and waits keep to the mood.
         app.settings.companion.events = []
+        if let figure = ProcessInfo.processInfo.environment[figureVariable].flatMap(CompanionFigure.init(rawValue:)) {
+            app.settings.companion.figure = figure
+        }
         let russian = Locale.preferredLanguages.first?.hasPrefix("ru") ?? false
         app.companion.askModel = { _, partial in
             let answer = russian

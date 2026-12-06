@@ -18,6 +18,10 @@ class FigureModel {
     let hands = SCNNode()
     /// The arms of the figures that have them: each turns out from its shoulder as the hands lift.
     private var arms: [(node: SCNNode, side: CGFloat, rest: CGFloat)] = []
+    /// The legs of the figures that stand on them: each swings forward and back from its hip.
+    private var legs: [(node: SCNNode, side: CGFloat)] = []
+    /// Parts a figure moves on its own in an action (antennas, headphones, a tray): turned by `FigurePose.extra`.
+    private var extras: [(node: SCNNode, axis: SCNVector3)] = []
     /// The lights in the mood's colour.
     let glow = FigureModel.light()
     /// The eyes apart: they also blink, close and flicker while it speaks.
@@ -65,6 +69,23 @@ class FigureModel {
         return parts
     }
 
+    /// A leg swinging from its hip: `side` -1 for the viewer's left. Gives the node to put its parts in, in the body's
+    /// coordinates.
+    func leg(side: CGFloat, at hip: SCNVector3) -> SCNNode {
+        let node = SCNNode()
+        let parts = hinge(node, in: body, at: hip)
+        legs.append((node, side))
+        return parts
+    }
+
+    /// A part of the figure's own that `FigurePose.extra` turns round `axis` (radians per unit), from `point` in `parent`.
+    func extra(in parent: SCNNode, at point: SCNVector3, axis: SCNVector3) -> SCNNode {
+        let node = SCNNode()
+        let parts = hinge(node, in: parent, at: point)
+        extras.append((node, axis))
+        return parts
+    }
+
     /// The pose shown now: the same pose again changes nothing, so SceneKit has no frame to draw.
     private var shown: FigurePose?
 
@@ -73,13 +94,25 @@ class FigureModel {
     func apply(_ pose: FigurePose) {
         guard pose != shown else { return }
         defer { shown = pose }
-        body.position = SCNVector3(pose.dx, rest + (pose.hover - 0.05) * lift, 0)
-        body.eulerAngles = SCNVector3(0, pose.bodyYaw, pose.roll)
-        head.eulerAngles = SCNVector3(pose.headPitch, pose.headYaw, pose.roll * 0.5)
+        body.position = SCNVector3(pose.dx, rest + (pose.hover - 0.05) * lift + pose.jump, pose.dz)
+        body.eulerAngles = SCNVector3(pose.lean, pose.bodyYaw, pose.roll)
+        // Squashed from the feet: as tall as `squash`, as wide as it keeps the volume.
+        let wide = 1 / max(0.3, pose.squash).squareRoot()
+        body.scale = SCNVector3(wide, pose.squash, wide)
+        head.eulerAngles = SCNVector3(pose.headPitch, pose.headYaw, pose.roll * 0.5 + pose.headRoll)
         eyes.scale = SCNVector3(1, max(0.08, pose.eyeOpen), 1)
         hands.position = SCNVector3(0, pose.handLift, 0)
-        // Lifted hands open the arms; lowered ones bring them in only a little, clear of the body.
-        for arm in arms { arm.node.eulerAngles = SCNVector3(0, 0, arm.side * (arm.rest + max(-0.01, pose.handLift) * 7)) }
+        // Lifted hands open the arms; lowered ones bring them in only a little, clear of the body. An action raises
+        // each arm out and swings it forward on its own.
+        for arm in arms {
+            let left = arm.side < 0
+            let raise = left ? pose.leftRaise : pose.rightRaise, swing = left ? pose.leftSwing : pose.rightSwing
+            arm.node.eulerAngles = SCNVector3(-swing, 0, arm.side * (arm.rest + max(-0.01, pose.handLift) * 7 + raise))
+        }
+        for leg in legs { leg.node.eulerAngles = SCNVector3(-(leg.side < 0 ? pose.leftLeg : pose.rightLeg), 0, 0) }
+        for part in extras {
+            part.node.eulerAngles = SCNVector3(part.axis.x * pose.extra, part.axis.y * pose.extra, part.axis.z * pose.extra)
+        }
         if pose.color != shown?.color {
             let dim = pose.color.blended(withFraction: 0.75, of: .black) ?? pose.color
             for material in [glow, eyeLight] {
@@ -269,6 +302,28 @@ struct FigurePose: Equatable {
     /// The eyes against the other lights (they flicker while it speaks).
     var eyeGlow: CGFloat = 1
     var color: NSColor = FigureModel.color("#4C9BFF")
+
+    // The skeleton's own moves, set by an action (SPEC-companion-life §3); all at rest by default.
+    /// Up from where it stands, apart from the hover: a jump.
+    var jump: CGFloat = 0
+    /// Towards the viewer: keeps its middle in place while it turns over.
+    var dz: CGFloat = 0
+    /// Its height against its own: below 1 squashed (a crouch, a landing), above 1 stretched.
+    var squash: CGFloat = 1
+    /// Forward (positive) or back from the feet: a bow, a knock, a lean in.
+    var lean: CGFloat = 0
+    /// The head tilted to a side.
+    var headRoll: CGFloat = 0
+    /// Each arm out from its rest (up when large) and forward from it; the viewer's left and right.
+    var leftRaise: CGFloat = 0
+    var rightRaise: CGFloat = 0
+    var leftSwing: CGFloat = 0
+    var rightSwing: CGFloat = 0
+    /// Each leg forward from its hip.
+    var leftLeg: CGFloat = 0
+    var rightLeg: CGFloat = 0
+    /// The figure's own part (`FigureModel.extra`): antennas, headphones, a tray.
+    var extra: CGFloat = 0
 }
 
 extension SCNNode {

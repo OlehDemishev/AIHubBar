@@ -26,6 +26,10 @@ final class CompanionController {
     private(set) var isDragging = false
     /// Set from outside only by the tests.
     var queue = NotchEventQueue()
+    /// The action played over the mood now (SPEC-companion-life §3, §4); nil — only the mood.
+    private(set) var action: FigureActionState?
+    /// Where the pointer is from Lumen's middle, -1…1 each way: the head follows it (§4.Д).
+    private(set) var look: CGPoint = .zero
     /// The bubble's size, measured by the view.
     private(set) var bubbleSize: CGSize = .zero
     var size: CompanionSize { settings.companion.size }
@@ -134,6 +138,11 @@ final class CompanionController {
     /// (SPEC-companion-life §8).
     @ObservationIgnored private var followUpDue = false
     @ObservationIgnored private var followUpTask: Task<Void, Never>?
+    @ObservationIgnored private var actionTask: Task<Void, Never>?
+    @ObservationIgnored private var idleActionTask: Task<Void, Never>?
+    /// The last pointer move seen: how fast it comes, and whether the person was away.
+    @ObservationIgnored private var lastPointer: (point: CGPoint, at: Date)?
+    @ObservationIgnored private var lastHighFive = Date.distantPast
     @ObservationIgnored private var breakClock = CompanionBreakClock()
     @ObservationIgnored private var breakTask: Task<Void, Never>?
 
@@ -207,6 +216,13 @@ final class CompanionController {
                 MainActor.assumeIsolated {
                     self?.screenLocked = locked
                     self?.updateWake()
+                    // Back at the Mac: it waves (§4.А).
+                    if !locked {
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(for: .seconds(1.5))
+                            self?.play(.wave)
+                        }
+                    }
                 }
             })
         }
@@ -293,8 +309,10 @@ final class CompanionController {
         let new = CompanionMood.resolve(inputs, now: now)
         if new != mood {
             AppLog.info("Companion: \(mood.rawValue) → \(new.rawValue) (requests \(inputs.requests), waiting \(inputs.waiting), stuck \(inputs.stuck), running \(inputs.running), context \(inputs.fullestContext.map { "\(Int($0 * 100)) %" } ?? "—"), resources low \(inputs.resourcesLow), limit \(inputs.limitPercent.map { "\(Int($0)) %" } ?? "—"))")
+            let old = mood
             mood = new
             if fullScreen { layout() }
+            moodChanged(from: old, to: new)
         }
         // «Радуется» and «Ест» end by themselves: one sleep until then.
         moodTask?.cancel()
@@ -374,6 +392,7 @@ final class CompanionController {
         panel?.orderFrontRegardless()
         updateVisibility()
         updateBreakClock()
+        updateIdleActions()
         refreshMood()
     }
 
@@ -401,6 +420,7 @@ final class CompanionController {
         panel.orderOut(nil)
         self.panel = nil
         updateBreakClock()
+        updateIdleActions()
         isOpen = false
         isVisible = false
         AppLog.info("Companion hidden")
@@ -476,6 +496,7 @@ final class CompanionController {
         updateMouse(at: location)
         // A click elsewhere closes what the click opened; an event's bubble keeps its own time.
         if type == .leftMouseDown, isOpen, outside || !interactive(location) { close() }
+        if type == .mouseMoved { pointerMoved(to: location) }
         let onBubble = bubbleFrame?.contains(location) ?? false
         if onBubble != pointerOnBubble {
             pointerOnBubble = onBubble
@@ -515,6 +536,7 @@ final class CompanionController {
         dropTarget = false
         fileDragging = false
         dropped = url
+        play(.digest, interrupting: true)
         isOpen = true
         // «Своя задача» is typed: the panel takes the keyboard without bringing the app forward.
         panel?.takesKeys = true
@@ -931,6 +953,88 @@ final class CompanionController {
         if now != armed { armed = now }
     }
 
+    // MARK: - Actions (SPEC-companion-life §3, §4)
+
+    /// The person's «Уменьшить движение»: no actions, as no animation.
+    private var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    /// Plays an action over the mood, unless one plays already (`interrupting` cuts it short). Only the 3D figures act,
+    /// only while seen, never with «Уменьшить движение» or while carried.
+    func play(_ new: FigureAction, interrupting: Bool = false) {
+        guard figure.is3D, isVisible, !reducesMotion, !isDragging else { return }
+        if let action, !action.isOver(at: .now), !interrupting { return }
+        action = FigureActionState(action: new, started: .now)
+        actionTask?.cancel()
+        actionTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(new.duration))
+            guard !Task.isCancelled else { return }
+            self?.action = nil
+        }
+    }
+
+    /// What the new mood starts (§5, §8): glad — a jump; a request — knocks on the glass; speaking — a gesture for what
+    /// it says, and a nod when it is done; stuck — «Ретро»'s static.
+    private func moodChanged(from old: CompanionMood, to new: CompanionMood) {
+        switch new {
+        case .happy: play(FigureAction.cheer(figure: figure), interrupting: true)
+        case .calling: play(.knock, interrupting: true)
+        case .speaking:
+            let text = asking != nil ? partial : (remembered.last?.answer ?? "")
+            play(FigureAction.gesture(for: text), interrupting: true)
+        case .stuck where figure == .retro: play(.staticNoise, interrupting: true)
+        default:
+            if old == .speaking { play(.nod, interrupting: true) }
+        }
+    }
+
+    /// Between things (§4.А) it does something by itself now and then: every 25–50 s while it is seen, not in a
+    /// conversation, not over a full-screen app.
+    private func updateIdleActions() {
+        let on = panel != nil && figure.is3D
+        if on, idleActionTask == nil {
+            idleActionTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(Double.random(in: 25...50)))
+                    guard !Task.isCancelled, let self else { return }
+                    guard !talksInBubble, !fullScreen, !showsBubble || bubbleEvent?.kind == .request else { continue }
+                    if let next = FigureAction.idle(mood: mood, figure: figure).randomElement() { play(next) }
+                }
+            }
+        } else if !on, idleActionTask != nil {
+            idleActionTask?.cancel()
+            idleActionTask = nil
+        }
+    }
+
+    /// The pointer moved (§4.Д): the head follows it; rushing at Lumen makes it jump aside; touching its raised hand
+    /// slowly gives a high five; the first move after five minutes away gets a wave.
+    private func pointerMoved(to point: CGPoint) {
+        guard figure.is3D, isVisible else { return }
+        let now = Date.now
+        let middle = CGPoint(x: characterFrame.midX, y: characterFrame.midY)
+        let reach: CGFloat = 500
+        let target = CGPoint(x: min(max((point.x - middle.x) / reach, -1), 1), y: min(max((point.y - middle.y) / reach, -1), 1))
+        if abs(target.x - look.x) > 0.04 || abs(target.y - look.y) > 0.04 { look = target }
+        defer { lastPointer = (point, now) }
+        guard let last = lastPointer else { return }
+        let seconds = now.timeIntervalSince(last.at)
+        if seconds > CompanionBreakClock.pause {
+            play(.wave)
+            return
+        }
+        guard seconds > 0 else { return }
+        let speed = hypot(point.x - last.point.x, point.y - last.point.y) / seconds
+        let distance = hypot(point.x - middle.x, point.y - middle.y)
+        let nearing = distance < hypot(last.point.x - middle.x, last.point.y - middle.y)
+        if distance < characterFrame.width * 0.9, nearing, speed > 2500 {
+            play(.dodge)
+        } else if characterFrame.contains(point), point.x > middle.x, point.y > middle.y, speed < 400,
+                  now.timeIntervalSince(lastHighFive) > 20 {
+            lastHighFive = now
+            play(.highFive)
+        }
+    }
+
     // MARK: - A break (SPEC-companion-life §10)
 
     /// The clock runs once a minute while Lumen is on screen and the reminder is on; nothing otherwise.
@@ -966,6 +1070,7 @@ final class CompanionController {
         let minutes = breakClock.minutes(now: now)
         breakClock.reminded(now: now)
         breakReminder = minutes
+        if figure == .waiter { play(.offerCup, interrupting: true) } else { play(.wave, interrupting: true) }
         AppLog.info("Companion reminds of a break after \(minutes) min of work")
         if settings.companion.speaksEvents { voice.speak(String(localized: "Пора встать и пройтись"), interrupting: false, rate: settings.companion.voiceRate) }
         updateMouse(at: NSEvent.mouseLocation)
@@ -1002,6 +1107,18 @@ final class CompanionController {
         switch moment {
         case "break":
             breakReminder = 60
+        case "actions":
+            // Every action in turn, a breath apart, round and round.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                while let self {
+                    for next in FigureAction.allCases {
+                        AppLog.info("Demo: action \(next.rawValue)")
+                        play(next, interrupting: true)
+                        try? await Task.sleep(for: .seconds(next.duration + 0.6))
+                    }
+                }
+            }
         case "thinking":
             if !isOpen { toggle() }
             // The canned answer starts after a pause long enough to see the dots.
