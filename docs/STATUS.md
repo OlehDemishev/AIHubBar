@@ -33,6 +33,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- «Бит», «Скаут», «Чип» — three 3D robots for Lumen (branch `feat/companion-robots`): merge the PR if they look right; after a build — right-click Lumen → «Персонаж»; the names are placeholders, say if you want others
 - «Искра» and the bigger Lumen (#1019, in 0.17.0-beta.17 and beta.18): after updating — right-click Lumen → «Персонаж» → «Искра»; all three sizes are 40% larger, say if one is too big
 - Lumen's Gemini voice (#1017, in 0.17.0-beta.17): after updating — the key is already in «Сервисы AI»; «Компаньон» → «Голос» → «Чей голос»: Gemini (Sulafat, Oleh's choice), «Проверить голос»; was: add a Gemini key in «Сервисы AI» → Google Gemini (made at aistudio.google.com), then «Компаньон» → «Голос» → «Чей голос»: Gemini, pick a voice, «Проверить голос» — not heard live by the agent
 - Lumen's free voice Piper (#1011, merged 2026-12-05, not in a build): after a build — «Компаньон» → «Голос» → «Чей голос»: Piper, «Скачать голос» (Денис or Дмитрий, ~89 MB the first time), «Проверить голос»
@@ -71,6 +72,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-06 — «Бит», «Скаут», «Чип»: three 3D robots for Lumen (branch `feat/companion-robots`)
+
+Done: three more choices in «Персонаж» (Settings → «Компаньон» and Lumen's right-click menu), our own takes on the three robot renders Oleh sent, drawn in 3D by SceneKit like «Искра»: «Бит» (big head, black visor with ring eyes, headphones, blue tie), «Скаут» (glowing disc eyes, light rings in the ears, orange core, a tablet, sneakers), «Чип» (big eyes in cyan rims, a smile, cyan trim, hands up). «Искра»'s scene code split into a shared `FigureModel` (camera, light, pose, hinges, arms) and its own `SparkModel`; `SparkFigure`/`SparkPose` renamed `Figure3D`/`FigurePose`; the view swaps the scene when the figure changes. The robots stand on their feet (bob and hop), open their arms with the pose's hands, their eyes and lights take the mood's colour. SPEC-companion §6 updated; 3 names × 12 languages added to the catalog.
+Checked: `scripts/check.sh` all green (strings, relay tests, Mac tests incl. new `Figure3DTests`, strings against the code); every figure rendered offscreen with `SCNRenderer` from the same model files in three poses (rest, happy, turned) — «Искра» unchanged.
+Left: not looked at live on the desktop (offscreen renders only); CPU of the white robots not measured (more nodes than «Искра», same frame rule).
 
 ## 2026-12-06 — 0.17.0-beta.20 published (branch `chore/status-beta20`)
 

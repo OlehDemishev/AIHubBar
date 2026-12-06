@@ -206,6 +206,17 @@ microphone and speech recognition permissions, and nothing listens before that.
   The same pose twice draws nothing, the lights' materials are set only when their colour or strength changes, and
   SceneKit's own display link is held to 30 frames a second. Release, working mood, the same minute: ~2.5 % CPU (it
   was ~3.9 % in 0.17.0-beta.18), «Глиф» 1.5–3.7 %.
+- **«Бит», «Скаут», «Чип»** (2026-12-06, Oleh sent three renders of white robots: «сделай это 3D модели. В качестве
+  компаньона»): three more 3D choices after «Искра», our own takes on those looks, built the same way from SceneKit's
+  shapes (`RobotModels.swift` on a shared `FigureModel`, which «Искра» now also uses). **Бит** — a big round white head
+  with a wide black visor, two glowing rings for eyes, dark headphones, a collar and a blue tie, a light button on the
+  chest, short arms with two claws. **Скаут** — a dark visor with two glowing discs, a ring of light in each ear, an
+  orange core on the chest, a tablet in the left hand, sneakers with orange laces. **Чип** — big eyes in cyan rims,
+  brows and a smile, cyan headphones and trim, a small screen on the chest, both hands up as if talking. They stand on
+  their feet: the hover becomes a small bob and a hop; their arms open as the pose lifts the hands (happy, waving
+  while working); the eyes and one or two lights take the mood's colour, the tie, the orange core and the cyan keep
+  their own. Moods, halo, extras, bubble and the drawing rules (a frame only on a new pose, 30 fps cap) are as for
+  «Искра».
 - **Later** (proposed): the character's colour follows the profile's colour.
 
 ## 7. Energy

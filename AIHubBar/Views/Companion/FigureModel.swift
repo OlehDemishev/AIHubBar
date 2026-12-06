@@ -1,0 +1,302 @@
+import AppKit
+import SceneKit
+import simd
+
+/// One of Lumen's 3D figures (SPEC-companion §6): a scene built once from SceneKit's shapes and turned surfaces, which a
+/// `FigurePose` moves and lights in the mood's colour. The figure puts its parts under `body`, `head`, `eyes`, `hands`
+/// and its arms (`arm(_:at:)`); this class moves them, lights the scene and holds the camera. Nothing here runs by
+/// itself: the view draws a frame when the pose changes.
+@MainActor
+class FigureModel {
+    let scene = SCNScene()
+    let camera = SCNNode()
+
+    let body = SCNNode()
+    let head = SCNNode()
+    let eyes = SCNNode()
+    /// Moved up and down as a whole: «Искра»'s hovering hands.
+    let hands = SCNNode()
+    /// The arms of the figures that have them: each turns out from its shoulder as the hands lift.
+    private var arms: [(node: SCNNode, side: CGFloat, rest: CGFloat)] = []
+    /// The lights in the mood's colour.
+    let glow = FigureModel.light()
+    /// The eyes apart: they also blink, close and flicker while it speaks.
+    let eyeLight = FigureModel.light()
+
+    /// Where the body rests and how much of the pose's hover it takes: «Искра» floats, the robots stand on their feet
+    /// and only bob and hop.
+    private let rest: CGFloat
+    private let lift: CGFloat
+
+    /// - Parameters:
+    ///   - middle: the height the camera looks at.
+    ///   - rest: the body's height at the pose's resting hover (0.05).
+    ///   - lift: how much of the hover's movement the body takes.
+    ///   - environment: how strongly the studio shows in the surfaces: more for the white robots.
+    init(middle: CGFloat, rest: CGFloat = 0, lift: CGFloat = 0.5, environment: CGFloat = 1.1) {
+        self.rest = rest
+        self.lift = lift
+        scene.rootNode.addChildNode(body)
+        body.addChildNode(hands)
+        lightUp(middle: middle, environment: environment)
+    }
+
+    /// Hangs `node` under `parent`, turning round `point` (in the parent's coordinates), and gives the node to put its
+    /// parts in — also in the parent's coordinates, so every part of a figure is placed in the body's.
+    @discardableResult
+    func hinge(_ node: SCNNode, in parent: SCNNode, at point: SCNVector3) -> SCNNode {
+        let joint = SCNNode()
+        joint.position = point
+        parent.addChildNode(joint)
+        joint.addChildNode(node)
+        let parts = SCNNode()
+        parts.position = SCNVector3(-point.x, -point.y, -point.z)
+        node.addChildNode(parts)
+        return parts
+    }
+
+    /// An arm turning round its shoulder: `side` is -1 for the left (the viewer's), 1 for the right; `rest` is its
+    /// turn at rest, outwards positive. Gives the node to put its parts in, in the body's coordinates.
+    func arm(side: CGFloat, at shoulder: SCNVector3, rest: CGFloat = 0) -> SCNNode {
+        let node = SCNNode()
+        let parts = hinge(node, in: body, at: shoulder)
+        arms.append((node, side, rest))
+        node.eulerAngles = SCNVector3(0, 0, side * rest)
+        return parts
+    }
+
+    /// The pose shown now: the same pose again changes nothing, so SceneKit has no frame to draw.
+    private var shown: FigurePose?
+
+    /// Moves and lights it. The lights' colour and strength are set only when they change: setting a material's
+    /// contents, even to the same colour, makes SceneKit prepare the material again.
+    func apply(_ pose: FigurePose) {
+        guard pose != shown else { return }
+        defer { shown = pose }
+        body.position = SCNVector3(pose.dx, rest + (pose.hover - 0.05) * lift, 0)
+        body.eulerAngles = SCNVector3(0, pose.bodyYaw, pose.roll)
+        head.eulerAngles = SCNVector3(pose.headPitch, pose.headYaw, pose.roll * 0.5)
+        eyes.scale = SCNVector3(1, max(0.08, pose.eyeOpen), 1)
+        hands.position = SCNVector3(0, pose.handLift, 0)
+        // Lifted hands open the arms; lowered ones bring them in only a little, clear of the body.
+        for arm in arms { arm.node.eulerAngles = SCNVector3(0, 0, arm.side * (arm.rest + max(-0.01, pose.handLift) * 7)) }
+        if pose.color != shown?.color {
+            let dim = pose.color.blended(withFraction: 0.75, of: .black) ?? pose.color
+            for material in [glow, eyeLight] {
+                material.emission.contents = pose.color
+                material.diffuse.contents = dim
+            }
+        }
+        if pose.glow != shown?.glow { glow.emission.intensity = pose.glow }
+        let eyeStrength = pose.glow * pose.eyeGlow
+        if eyeStrength != shown.map({ $0.glow * $0.eyeGlow }) { eyeLight.emission.intensity = eyeStrength }
+    }
+
+    // MARK: - Light and camera
+
+    private func lightUp(middle: CGFloat, environment: CGFloat) {
+        scene.lightingEnvironment.contents = Self.studio()
+        scene.lightingEnvironment.intensity = environment
+        for (direction, color, intensity) in [
+            (SCNVector3(-0.55, 1, 0.65), NSColor(white: 1, alpha: 1), 900.0),
+            (SCNVector3(0.9, 0.35, 0.5), NSColor(red: 0.75, green: 0.82, blue: 1, alpha: 1), 220),
+            (SCNVector3(0.3, 0.6, -1), NSColor(red: 0.85, green: 0.9, blue: 1, alpha: 1), 750),
+        ] {
+            let light = SCNLight()
+            light.type = .directional
+            light.color = color
+            light.intensity = intensity
+            let node = SCNNode()
+            node.light = light
+            node.position = direction
+            node.look(at: SCNVector3Zero)
+            scene.rootNode.addChildNode(node)
+        }
+        let lens = SCNCamera()
+        lens.fieldOfView = 22
+        lens.zNear = 0.5
+        lens.zFar = 20
+        lens.wantsHDR = true
+        lens.bloomIntensity = 0.9
+        lens.bloomThreshold = 0.75
+        lens.bloomBlurRadius = 5
+        lens.wantsExposureAdaptation = false
+        camera.camera = lens
+        let distance: CGFloat = 4.9, pitch: CGFloat = 0.1
+        camera.position = SCNVector3(0, middle + distance * sin(pitch), distance * cos(pitch))
+        camera.look(at: SCNVector3(0, middle, 0))
+        scene.rootNode.addChildNode(camera)
+    }
+
+    /// A small studio for the reflections: a dark floor, a grey sky, two softboxes and a strip.
+    private static func studio() -> CGImage? {
+        let width = 256, height = 128
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let colors = [CGColor(gray: 0.02, alpha: 1), CGColor(gray: 0.1, alpha: 1), CGColor(gray: 0.32, alpha: 1)] as CFArray
+        if let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.5, 1]) {
+            context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: height), options: [])
+        }
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.addPath(CGPath(roundedRect: CGRect(x: 70, y: 80, width: 34, height: 26), cornerWidth: 6, cornerHeight: 6, transform: nil))
+        context.fillPath()
+        context.setFillColor(CGColor(red: 0.8, green: 0.88, blue: 1, alpha: 1))
+        context.addPath(CGPath(roundedRect: CGRect(x: 182, y: 66, width: 14, height: 40), cornerWidth: 4, cornerHeight: 4, transform: nil))
+        context.fillPath()
+        context.setFillColor(CGColor(gray: 0.55, alpha: 1))
+        context.fill(CGRect(x: 0, y: 70, width: width, height: 3))
+        return context.makeImage()
+    }
+
+    // MARK: - Shapes
+
+    /// A cylinder's outline with a small bevel, standing on the middle.
+    static func cylinder(radius: CGFloat, height: CGFloat, bevel: CGFloat = 0.004) -> [CGPoint] {
+        let h = height / 2
+        return [CGPoint(x: 0, y: -h), CGPoint(x: radius - bevel, y: -h), CGPoint(x: radius, y: -h + bevel),
+                CGPoint(x: radius, y: h - bevel), CGPoint(x: radius - bevel, y: h), CGPoint(x: 0, y: h)]
+    }
+
+    /// An outline through the given (radius, height) points, closed on the axis at both ends and smoothed: a body, a
+    /// leg or a shoe turned round its axis.
+    static func round(_ points: [CGPoint], steps: Int = 6) -> [CGPoint] {
+        guard points.count > 1 else { return points }
+        var outline: [CGPoint] = [CGPoint(x: 0, y: points[0].y)]
+        // A Catmull-Rom curve through the points, so the profile has no corners.
+        for index in 0..<(points.count - 1) {
+            let p0 = points[max(0, index - 1)], p1 = points[index], p2 = points[index + 1], p3 = points[min(points.count - 1, index + 2)]
+            for step in 0..<steps {
+                let t = CGFloat(step) / CGFloat(steps), t2 = t * t, t3 = t2 * t
+                func mix(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat) -> CGFloat {
+                    0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3)
+                }
+                outline.append(CGPoint(x: mix(p0.x, p1.x, p2.x, p3.x), y: mix(p0.y, p1.y, p2.y, p3.y)))
+            }
+        }
+        outline.append(points[points.count - 1])
+        outline.append(CGPoint(x: 0, y: points[points.count - 1].y))
+        return outline
+    }
+
+    /// An outline (radius, height) turned round the vertical axis, from one angle to another (front is π/2). Repeating
+    /// a point makes a sharp edge there; otherwise the normals are smooth.
+    static func lathe(_ outline: [CGPoint], segments: Int, from start: CGFloat = 0, to end: CGFloat = 2 * .pi) -> SCNGeometry {
+        let count = outline.count
+        let edges: [CGPoint?] = (0..<(count - 1)).map { index in
+            let dr = outline[index + 1].x - outline[index].x, dy = outline[index + 1].y - outline[index].y
+            let length = hypot(dr, dy)
+            return length < 1e-6 ? nil : CGPoint(x: dy / length, y: -dr / length)
+        }
+        let normals: [CGPoint] = (0..<count).map { index in
+            var sum = CGPoint.zero
+            for edge in [index > 0 ? edges[index - 1] : nil, index < count - 1 ? edges[index] : nil].compactMap({ $0 }) {
+                sum.x += edge.x
+                sum.y += edge.y
+            }
+            let length = hypot(sum.x, sum.y)
+            return length > 0 ? CGPoint(x: sum.x / length, y: sum.y / length) : CGPoint(x: 0, y: 1)
+        }
+        var vertices: [SCNVector3] = [], vertexNormals: [SCNVector3] = [], indices: [UInt32] = []
+        for step in 0...segments {
+            let angle = start + (end - start) * CGFloat(step) / CGFloat(segments)
+            let c = cos(angle), s = sin(angle)
+            for index in 0..<count {
+                vertices.append(SCNVector3(outline[index].x * c, outline[index].y, outline[index].x * s))
+                vertexNormals.append(SCNVector3(normals[index].x * c, normals[index].y, normals[index].x * s))
+            }
+        }
+        for step in 0..<segments {
+            for index in 0..<(count - 1) {
+                let a = UInt32(step * count + index), b = a + UInt32(count)
+                indices += [a, a + 1, b, a + 1, b + 1, b]
+            }
+        }
+        return SCNGeometry(sources: [SCNGeometrySource(vertices: vertices), SCNGeometrySource(normals: vertexNormals)],
+                           elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
+    }
+
+    static func material(_ hex: String, metal: CGFloat, rough: CGFloat, coat: CGFloat = 0) -> SCNMaterial {
+        let material = SCNMaterial()
+        material.lightingModel = .physicallyBased
+        material.diffuse.contents = color(hex)
+        material.metalness.contents = metal
+        material.roughness.contents = rough
+        if coat > 0 {
+            material.clearCoat.contents = coat
+            material.clearCoatRoughness.contents = 0.08
+        }
+        material.isDoubleSided = true
+        return material
+    }
+
+    /// A light of a fixed colour: the robots' own accents that do not follow the mood.
+    static func lamp(_ hex: String, strength: CGFloat = 1) -> SCNMaterial {
+        let material = material("#000000", metal: 0, rough: 0.5)
+        material.diffuse.contents = color(hex).blended(withFraction: 0.6, of: .black)
+        material.emission.contents = color(hex)
+        material.emission.intensity = strength
+        return material
+    }
+
+    static func light() -> SCNMaterial {
+        let material = material("#000000", metal: 0, rough: 0.5)
+        material.emission.contents = NSColor.white
+        return material
+    }
+
+    nonisolated static func color(_ hex: String) -> NSColor {
+        let value = Int(hex.dropFirst(), radix: 16) ?? 0
+        return NSColor(srgbRed: CGFloat(value >> 16 & 255) / 255, green: CGFloat(value >> 8 & 255) / 255,
+                       blue: CGFloat(value & 255) / 255, alpha: 1)
+    }
+}
+
+/// How a 3D figure stands and shines in one frame: lengths in its own units (it is about 1.2 tall), angles in radians.
+struct FigurePose: Equatable {
+    var dx: CGFloat = 0
+    var hover: CGFloat = 0.05
+    var bodyYaw: CGFloat = 0
+    var roll: CGFloat = 0
+    var headYaw: CGFloat = 0
+    /// Positive nods it down.
+    var headPitch: CGFloat = 0
+    var eyeOpen: CGFloat = 1
+    /// «Искра»'s hands rise by this; the robots' arms open by it.
+    var handLift: CGFloat = 0
+    /// The lights' strength: 1 — as at work.
+    var glow: CGFloat = 1
+    /// The eyes against the other lights (they flicker while it speaks).
+    var eyeGlow: CGFloat = 1
+    var color: NSColor = FigureModel.color("#4C9BFF")
+}
+
+extension SCNNode {
+    func add(_ geometry: SCNGeometry, _ material: SCNMaterial, at position: SCNVector3 = SCNVector3Zero,
+             turn: SCNVector3 = SCNVector3Zero, scale: SCNVector3 = SCNVector3(1, 1, 1)) {
+        geometry.materials = [material]
+        let node = SCNNode(geometry: geometry)
+        node.position = position
+        node.eulerAngles = turn
+        node.scale = scale
+        addChildNode(node)
+    }
+
+    /// A round rod from one point to another, with round ends: a claw, a finger, a lace, a smile.
+    func rod(from a: SCNVector3, to b: SCNVector3, radius: CGFloat, _ material: SCNMaterial) {
+        let start = SIMD3<Float>(Float(a.x), Float(a.y), Float(a.z)), end = SIMD3<Float>(Float(b.x), Float(b.y), Float(b.z))
+        let length = simd_length(end - start)
+        guard length > 1e-5 else { return }
+        let capsule = SCNCapsule(capRadius: radius, height: CGFloat(length) + 2 * radius)
+        capsule.materials = [material]
+        let node = SCNNode(geometry: capsule)
+        node.simdPosition = (start + end) / 2
+        node.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: simd_normalize(end - start))
+        addChildNode(node)
+    }
+
+    /// Rods through several points, joined smoothly.
+    func strand(_ points: [SCNVector3], radius: CGFloat, _ material: SCNMaterial) {
+        for index in 0..<max(0, points.count - 1) { rod(from: points[index], to: points[index + 1], radius: radius, material) }
+    }
+}
