@@ -257,6 +257,9 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
     «Спокойно» by itself while macOS's Focus is on. (Focus is not read yet: on macOS 27 it needs the «Communication
     Notifications» capability in the signing profile and the person's permission — Oleh's word first.)
 12. **Two screens:** to the other screen, to the window of a session that waits there — by the elevator.
+    Made as `CompanionWalk.plan(… here:there:)`: in on this screen's floor, out on that one's where the climb or the
+    jump begins; every figure that walks rides between screens, those that fly or go in pixels cross their own way.
+    Icons, the menu bar and the island stay those of the screen it stands on.
 
 Stages 6–12 follow Oleh's «Бери сразу все 5» of 2026-12-06 (the three white robots stay in the code for now); each is
 a PR merged when green, a beta on his word.
