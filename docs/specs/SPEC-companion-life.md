@@ -143,7 +143,8 @@ the app's icon (AX) or knocks on the glass where it stands. It never guesses a w
 
 ## 7. What it never does
 
-- Moves the person's windows or pointer, clicks or types for them.
+- Moves the person's windows or pointer, clicks or types for them. (Doing one of the app's own actions when told to,
+  since 2026-12-06, is not this: [SPEC-companion-acts.md](SPEC-companion-acts.md) §2.)
 - Looks inside windows: no Screen Recording, no window pictures; what happens comes from AI Hub Bar's own events.
 - Goes into the window where the person types: within 3 s of a key press it keeps off the frontmost window and does not
   start an action there.

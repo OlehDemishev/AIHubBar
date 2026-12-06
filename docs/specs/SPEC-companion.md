@@ -147,6 +147,9 @@ microphone and speech recognition permissions, and nothing listens before that.
   no settings, no MCP, an empty folder). When the answer means doing something («запусти тесты в ClaudePult»,
   «разреши запрос»), the bubble offers it as a button — «Отправить как задачу…» opens «Быстрый запрос» filled in, a
   request shows its own «Разрешить» with the guard. Nothing runs from a spoken word alone.
+  **Lifted 2026-12-06** (Oleh: «Да, снимай и допиши»): an action from a fixed list may be done by voice, most after a
+  spoken «Да»; an agent's request stays by hand — [SPEC-companion-acts.md](SPEC-companion-acts.md) §2. The web and the
+  app's help with a question — §3 there.
 - **Answer by voice and in the bubble.** The bubble shows the text as it comes; the voice reads it — `AVSpeechSynthesizer`,
   the best voice installed for the app's language (Premium / Enhanced if downloaded; Personal Voice if the person allows
   it). Long answers: the first two or three sentences are spoken, the rest is in the bubble with «Читать дальше».
@@ -173,6 +176,8 @@ microphone and speech recognition permissions, and nothing listens before that.
   Commands and paths are not read aloud character by character.
 - **A conversation** (2026-12-06): after an answer it listens for a follow-up without its name, and the bubble shows the
   conversation as a short chat — [SPEC-companion-life.md](SPEC-companion-life.md) §8–9.
+- **A memory of its own** (2026-12-06): facts kept on the Mac, seen and removed by the person —
+  [SPEC-companion-acts.md](SPEC-companion-acts.md) §4.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
   of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
   (proposed).
@@ -271,7 +276,8 @@ Not in a profile and not in the `.aihubbar` file: it depends on the Mac and its 
   separate «Язык разговора» if people ask).
 - **Not to do:** private APIs; Accessibility or Screen Recording permissions; telemetry; sending what is heard before
   the name; the companion clicking, typing or allowing anything by itself; mini-games or chores to keep it alive; a
-  second panel (the island's rule, SPEC-notch §8).
+  second panel (the island's rule, SPEC-notch §8). Since 2026-12-06 it may do one of the app's own actions when told
+  to (SPEC-companion-acts §2); clicking, typing and allowing a request by itself stay forbidden.
 
 ## 10. Stages
 
