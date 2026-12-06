@@ -9,6 +9,10 @@ struct CompanionView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
+                if controller.talksInBubble {
+                    CompanionTail(controller: controller)
+                        .transition(.opacity)
+                }
                 if controller.showsBubble {
                     CompanionBubble(controller: controller)
                         .onGeometryChange(for: CGSize.self) { $0.size } action: { controller.measured($0) }
@@ -20,6 +24,7 @@ struct CompanionView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
             .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.15), value: controller.showsBubble)
+            .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.15), value: controller.talksInBubble)
         }
     }
 
@@ -28,8 +33,8 @@ struct CompanionView: View {
         let middle = controller.characterOrigin.x + controller.side / 2
         let x = min(max(middle - size.width / 2, 0), max(window.width - size.width, 0))
         let y = controller.bubbleBelow
-            ? controller.characterOrigin.y + controller.side + CompanionController.gap
-            : controller.characterOrigin.y - CompanionController.gap - size.height
+            ? controller.characterOrigin.y + controller.side + controller.bubbleGap
+            : controller.characterOrigin.y - controller.bubbleGap - size.height
         return CGSize(width: x, height: y)
     }
 
@@ -53,7 +58,12 @@ struct CompanionView: View {
                     Button("Не откликаться на имя", systemImage: "ear") { controller.setAnswersToName(false) }
                 }
                 Picker("Персонаж", selection: Binding(get: { controller.figure }, set: { controller.setFigure($0) })) {
-                    ForEach(CompanionFigure.allCases, id: \.self) { Text($0.title).tag($0) }
+                    ForEach(CompanionFigure.choices(current: controller.figure), id: \.self) { Text($0.title).tag($0) }
+                }
+                Menu("Поведение", systemImage: "figure.walk") {
+                    Picker("Напоминать о перерыве", selection: Binding(get: { controller.breakEvery }, set: { controller.setBreakEvery($0) })) {
+                        ForEach(CompanionSettings.breakChoices, id: \.self) { Text(CompanionBreakClock.title(every: $0)).tag($0) }
+                    }
                 }
                 Toggle("Свечение", isOn: Binding(get: { controller.glows }, set: { controller.setGlows($0) }))
                 Picker("Размер", selection: Binding(get: { controller.size }, set: { controller.setSize($0) })) {
@@ -89,6 +99,8 @@ struct CompanionBubble: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 buttons(for: event)
+            } else if let minutes = controller.breakReminder {
+                CompanionBreakCard(minutes: minutes, controller: controller)
             } else {
                 header(controller.mood.title, state: controller.mood.state)
                 let talk = controller.remembered
@@ -117,8 +129,9 @@ struct CompanionBubble: View {
         .fixedSize(horizontal: false, vertical: true)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
+            // In a conversation the edge takes its mood's colour (SPEC-companion-life §9).
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Design.Base.separator.color, lineWidth: 1)
+                .strokeBorder(controller.talksInBubble ? controller.mood.state.tint.color.opacity(0.55) : Design.Base.separator.color, lineWidth: 1)
         }
         .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.14), radius: 14, y: 6)
         .fixedSize()
@@ -249,71 +262,136 @@ struct CompanionDropCard: View {
     }
 }
 
-/// The bubble's conversation (SPEC-companion §5.2): the last answer, «Отправить как задачу…» when it proposes one, and
-/// the field «Спросить…». Typed only; the voice comes in stage 4.
+/// The comic bubble's tail (SPEC-companion-life §9): three circles, smaller towards the character's head, from the
+/// bubble down to it (up to it when the bubble is below).
+struct CompanionTail: View {
+    let controller: CompanionController
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Each circle: how far along from the bubble to the head, and its size.
+    private static let circles: [(along: CGFloat, size: CGFloat)] = [(0.16, 11), (0.52, 7.5), (0.84, 4.5)]
+
+    var body: some View {
+        let origin = controller.characterOrigin
+        let side = controller.side
+        let gap = controller.bubbleGap
+        let middle = origin.x + side / 2
+        // From just off the bubble's edge, a little to the right, to the top of the head (the bottom when below).
+        let start = controller.bubbleBelow
+            ? CGPoint(x: middle + 12, y: origin.y + side + gap - 3)
+            : CGPoint(x: middle + 12, y: origin.y - gap + 3)
+        let end = controller.bubbleBelow
+            ? CGPoint(x: middle + 3, y: origin.y + side * 0.9)
+            : CGPoint(x: middle + 3, y: origin.y + side * 0.1)
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(Self.circles.enumerated()), id: \.offset) { _, circle in
+                let x = start.x + (end.x - start.x) * circle.along
+                let y = start.y + (end.y - start.y) * circle.along
+                Circle()
+                    .fill(.regularMaterial)
+                    .overlay { Circle().strokeBorder(controller.mood.state.tint.color.opacity(0.55), lineWidth: 1) }
+                    .shadow(color: .black.opacity(colorScheme == .dark ? 0.3 : 0.12), radius: 3, y: 1)
+                    .frame(width: circle.size, height: circle.size)
+                    .offset(x: x - circle.size / 2, y: y - circle.size / 2)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// «Пора встать и пройтись» (SPEC-companion-life §10), with «Позже» and «Готово».
+struct CompanionBreakCard: View {
+    let minutes: Int
+    let controller: CompanionController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Image(systemName: "figure.walk")
+                    .foregroundStyle(Design.State.done.tint.color)
+                Text("Пора встать и пройтись")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            Text(CompanionBreakClock.note(minutes: minutes))
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                Button("Позже") { controller.restLater() }
+                    .help("Напомнить через 15 минут.")
+                Button("Готово") { controller.rested() }
+                    .buttonStyle(.borderedProminent)
+                    .help("Перерыв сделан: отсчёт начнётся заново.")
+            }
+            .controlSize(.small)
+            .padding(.top, 2)
+        }
+        .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// The bubble's conversation (SPEC-companion §5.2, SPEC-companion-life §8): the exchanges remembered as a short chat —
+/// the person's lines on the right, its own on the left — the answer growing as it is written, three pulsing dots
+/// while it thinks, what it hears while it listens; the buttons of the last answer and the field «Спросить…», which
+/// keeps the focus after an answer so the next question is typed at once.
 struct CompanionConversation: View {
     let controller: CompanionController
     @State private var question = ""
     @FocusState private var focused: Bool
 
     var body: some View {
+        let talk = controller.remembered
         VStack(alignment: .leading, spacing: 6) {
-            if controller.listening {
-                // The talk key is held: what it hears, as it hears it.
-                Label {
-                    Text(controller.heard.isEmpty ? String(localized: "Слушаю…") : controller.heard)
-                        .font(.system(size: 13))
-                        .lineLimit(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "mic.fill")
-                        .foregroundStyle(Design.State.running.tint.color)
-                }
-                .accessibilityLabel(String(localized: "\(controller.name) слушает"))
-            } else if let asking = controller.asking {
-                // The question being answered, and the answer as far as it is written.
-                Text(asking)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Design.Base.secondary.color)
-                    .lineLimit(2)
-                if !controller.partial.isEmpty {
+            if !talk.isEmpty || controller.asking != nil || controller.listening {
+                ScrollViewReader { reader in
                     ScrollView {
-                        Text(controller.partial)
-                            .font(.system(size: 13))
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(talk) { exchange in
+                                CompanionLine(text: exchange.question, mine: true)
+                                CompanionLine(text: exchange.answer, mine: false)
+                            }
+                            if let asking = controller.asking {
+                                CompanionLine(text: asking, mine: true)
+                                if controller.partial.isEmpty {
+                                    CompanionThinkingDots()
+                                        .accessibilityLabel(String(localized: "\(controller.name) думает"))
+                                } else {
+                                    CompanionLine(text: controller.partial, mine: false)
+                                }
+                            }
+                            if controller.listening {
+                                listeningLine
+                            }
+                            Color.clear.frame(height: 0).id(Self.end)
+                        }
                     }
-                    .frame(maxHeight: 180)
+                    .frame(maxHeight: 240)
                     .fixedSize(horizontal: false, vertical: true)
                     .defaultScrollAnchor(.bottom)
+                    .onChange(of: talk.count) { reader.scrollTo(Self.end, anchor: .bottom) }
+                    .onChange(of: controller.partial) { reader.scrollTo(Self.end, anchor: .bottom) }
+                    .onChange(of: controller.listening) { reader.scrollTo(Self.end, anchor: .bottom) }
+                    .onChange(of: controller.asking) { reader.scrollTo(Self.end, anchor: .bottom) }
                 }
-            } else if let last = controller.remembered.last {
-                Text(last.question)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Design.Base.secondary.color)
-                    .lineLimit(2)
-                ScrollView {
-                    Text(last.answer)
-                        .font(.system(size: 13))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(maxHeight: 180)
-                .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
-                    if let task = last.task {
-                        Button("Отправить как задачу…") { controller.send(task: task) }
-                            .help(task)
+                if let last = talk.last, controller.asking == nil, !controller.listening {
+                    HStack(spacing: 6) {
+                        if let task = last.task {
+                            Button("Отправить как задачу…") { controller.send(task: task) }
+                                .help(task)
+                        }
+                        Spacer(minLength: 0)
+                        Button("Подробнее") { controller.more() }
+                            .buttonStyle(.borderless)
+                            .disabled(controller.thinking)
+                            .help("Спросить то же ещё раз у модели умнее и с более длинным ответом.")
+                        Button("Забыть") { controller.forget() }
+                            .buttonStyle(.borderless)
+                            .help("Начать разговор заново: прошлые вопросы больше не отправляются.")
                     }
-                    Spacer(minLength: 0)
-                    Button("Подробнее") { controller.more() }
-                        .buttonStyle(.borderless)
-                        .disabled(controller.thinking)
-                        .help("Спросить то же ещё раз у модели умнее и с более длинным ответом.")
-                    Button("Забыть") { controller.forget() }
-                        .buttonStyle(.borderless)
-                        .help("Начать разговор заново: прошлые вопросы больше не отправляются.")
+                    .controlSize(.small)
                 }
-                .controlSize(.small)
             }
             if let note = controller.talkNote {
                 Text(note)
@@ -321,25 +399,85 @@ struct CompanionConversation: View {
                     .foregroundStyle(Design.State.error.tint.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 6) {
-                TextField("Спросить…", text: $question)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($focused)
-                    .onSubmit(send)
-                    .disabled(controller.thinking || controller.listening)
-                if controller.thinking {
-                    ProgressView().controlSize(.small)
-                        .accessibilityLabel(String(localized: "\(controller.name) думает"))
-                }
-            }
+            // Never disabled: a disabled field loses the focus, and the next question could not be typed at once.
+            TextField("Спросить…", text: $question)
+                .textFieldStyle(.roundedBorder)
+                .focused($focused)
+                .onSubmit(send)
         }
         .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
         .padding(.top, 2)
     }
 
+    private static let end = "end"
+
+    /// What it hears, as the person's line still being said.
+    private var listeningLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Spacer(minLength: 28)
+            Image(systemName: "mic.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(Design.State.running.tint.color)
+            Text(controller.heard.isEmpty ? String(localized: "Слушаю…") : controller.heard)
+                .font(.system(size: 12))
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(String(localized: "\(controller.name) слушает"))
+    }
+
     private func send() {
+        guard !controller.thinking else { return }
         let text = question
         question = ""
         controller.ask(text)
+        focused = true
+    }
+}
+
+/// One line of the chat: the person's on the right in a tinted shape, its own on the left as plain text.
+struct CompanionLine: View {
+    let text: String
+    let mine: Bool
+
+    var body: some View {
+        if mine {
+            HStack(spacing: 0) {
+                Spacer(minLength: 36)
+                Text(text)
+                    .font(.system(size: 12))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Color.accentColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Text(text)
+                .font(.system(size: 13))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Three dots that pulse one after another while it thinks; still with «Уменьшить движение».
+struct CompanionThinkingDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var lit = false
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<3, id: \.self) { index in
+                Circle()
+                    .fill(Design.Base.secondary.color)
+                    .frame(width: 6, height: 6)
+                    .opacity(reduceMotion ? 0.6 : (lit ? 1 : 0.25))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.5).repeatForever().delay(Double(index) * 0.18), value: lit)
+            }
+        }
+        .padding(.vertical, 4)
+        .onAppear { lit = true }
     }
 }

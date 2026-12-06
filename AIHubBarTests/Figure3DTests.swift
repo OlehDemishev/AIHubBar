@@ -42,6 +42,13 @@ struct Figure3DTests {
         #expect(CompanionFigure.allCases.suffix(4) == [.spark, .bit, .scout, .chip])
     }
 
+    /// «Бит», «Скаут», «Чип» stay in the code but leave «Персонаж» (SPEC-companion-life §13.1); one already chosen still
+    /// shows there, chosen, until another is picked.
+    @Test func theThreeRobotsAreNotOffered() {
+        #expect(CompanionFigure.choices(current: .glyph) == [.glyph, .robot, .drop, .spark])
+        #expect(CompanionFigure.choices(current: .scout) == [.glyph, .robot, .drop, .spark, .scout])
+    }
+
     @Test func theRobotsAreDrawnIn3D() {
         #expect(CompanionFigure.allCases.filter(\.is3D) == [.spark, .bit, .scout, .chip])
         #expect(Set(CompanionFigure.allCases.map(\.title)).count == CompanionFigure.allCases.count, "each has a name of its own")

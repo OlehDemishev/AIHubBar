@@ -7,7 +7,8 @@ import Speech
 /// the device only — by `SpeechAnalyzer` with `DictationTranscriber` on macOS 26 and later (its model downloaded by the
 /// system once if missing), else by `SFSpeechRecognizer` — restarted every `CompanionWake.restartEvery` so nothing heard
 /// piles up. When the name is heard, the phrase after it is taken until a pause and handed on; nothing heard before the
-/// name leaves this class. It steps aside while another app uses the microphone (a call).
+/// name leaves this class. It steps aside while another app uses the microphone (a call). After an answer it may take
+/// one phrase without the name (`followUp(for:)`, SPEC-companion-life §8).
 @MainActor
 @Observable
 final class CompanionWakeListener {
@@ -17,6 +18,8 @@ final class CompanionWakeListener {
     private(set) var isAwake = false
     /// The phrase after the name so far.
     private(set) var phrase = ""
+    /// A follow-up is asked for or being waited for: the phrase needs no name.
+    private(set) var awaitsFollowUp = false
 
     /// The name was heard.
     @ObservationIgnored var onWake: () -> Void = {}
@@ -39,7 +42,12 @@ final class CompanionWakeListener {
     @ObservationIgnored private var restartTask: Task<Void, Never>?
     @ObservationIgnored private var pauseTask: Task<Void, Never>?
     @ObservationIgnored private var callTask: Task<Void, Never>?
-    @ObservationIgnored private var awokeAt: Date?
+    /// The name and nothing after it, or a follow-up and nothing at all, gives up at this time.
+    @ObservationIgnored private var giveUpAt: Date?
+    /// How long a follow-up asked for before the microphone opened waits once it is open.
+    @ObservationIgnored private var followFor: TimeInterval?
+    /// The current wake was a follow-up: any phrase counts.
+    @ObservationIgnored private var following = false
     /// Another app has the microphone: listening waits.
     @ObservationIgnored private var busy = false
 
@@ -55,9 +63,45 @@ final class CompanionWakeListener {
             callTask?.cancel()
             callTask = nil
             stop()
-            // Chosen again next time: a model downloaded meanwhile, another language.
-            recognizer = nil
+            // The older recognizer is chosen again next time: `SpeechAnalyzer`'s model may have been downloaded meanwhile.
+            // The analyzer is kept, so listening again after its own voice starts at once.
+            if case .recognizer = recognizer { recognizer = nil }
         }
+    }
+
+    /// After an answer: the next phrase is taken without the name, for `seconds` from when the microphone is open; nothing
+    /// said by then — `onGiveUp`. The caller keeps listening wanted while `awaitsFollowUp`.
+    func followUp(for seconds: TimeInterval) {
+        followFor = seconds
+        awaitsFollowUp = true
+        if engine != nil { beginFollowUp() }
+    }
+
+    /// Esc, a click away: the follow-up is not waited for any more.
+    func cancelFollowUp() {
+        followFor = nil
+        guard awaitsFollowUp else { return }
+        awaitsFollowUp = false
+        guard following else { return }
+        pauseTask?.cancel()
+        pauseTask = nil
+        following = false
+        isAwake = false
+        phrase = ""
+        listen()
+    }
+
+    private func beginFollowUp() {
+        guard let seconds = followFor else { return }
+        followFor = nil
+        pauseTask?.cancel()
+        listen()
+        following = true
+        isAwake = true
+        phrase = ""
+        giveUpAt = .now.addingTimeInterval(seconds)
+        AppLog.info("Companion waits \(Int(seconds)) s for a follow-up")
+        waitForPause()
     }
 
     private func start() {
@@ -95,8 +139,9 @@ final class CompanionWakeListener {
         }
         self.engine = engine
         isOn = true
-        AppLog.info("Companion listening for its name (\(recognizer.title))")
+        AppLog.info("Companion listening\(followFor == nil ? " for its name" : "") (\(recognizer.title))")
         listen()
+        if followFor != nil { beginFollowUp() }
         restartTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(CompanionWake.restartEvery))
@@ -118,6 +163,9 @@ final class CompanionWakeListener {
         engine = nil
         if isAwake { isAwake = false }
         phrase = ""
+        following = false
+        followFor = nil
+        if awaitsFollowUp { awaitsFollowUp = false }
         if isOn {
             isOn = false
             AppLog.info("Companion stopped listening for its name")
@@ -143,18 +191,17 @@ final class CompanionWakeListener {
 
     private func heard(_ text: String?, done: Bool, round: Int) {
         guard round == self.round, isOn else { return }
-        if let text, let after = CompanionWake.phrase(after: name, in: text) {
+        // A follow-up needs no name; said with it, what comes after the name.
+        let after = text.flatMap { CompanionWake.phrase(after: name, in: $0) ?? (following ? CompanionWake.trimmed($0) : nil) }
+        if let after {
             if !isAwake {
                 isAwake = true
-                awokeAt = .now
+                giveUpAt = .now.addingTimeInterval(CompanionWake.giveUpAfter)
                 AppLog.info("Companion heard its name")
                 onWake()
             }
             if after != phrase { phrase = after }
-            if CompanionWake.isStop(after) {
-                finish(stop: true)
-                return
-            }
+            // «Стоп», «спасибо»… are read at the pause, not as soon as heard: «всё понятно, а…» goes on.
             waitForPause()
         }
         // The recognizer ended by itself (an error or its own limit): start again — after a breath when it failed at once,
@@ -176,11 +223,12 @@ final class CompanionWakeListener {
     /// `CompanionWake.giveUpAfter`.
     private func waitForPause() {
         pauseTask?.cancel()
-        let waited = phrase.isEmpty ? max(CompanionWake.giveUpAfter - Date.now.timeIntervalSince(awokeAt ?? .now), CompanionWake.pause) : CompanionWake.pause
+        let waited = phrase.isEmpty ? max((giveUpAt ?? .now).timeIntervalSinceNow, CompanionWake.pause) : CompanionWake.pause
         pauseTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(waited))
             guard !Task.isCancelled else { return }
-            self?.finish(stop: false)
+            guard let self else { return }
+            finish(stop: CompanionWake.isStop(phrase))
         }
     }
 
@@ -188,14 +236,17 @@ final class CompanionWakeListener {
         pauseTask?.cancel()
         pauseTask = nil
         let said = phrase
+        let followed = following
         isAwake = false
         phrase = ""
+        following = false
+        awaitsFollowUp = false
         listen()
         if stop {
             AppLog.info("Companion told to stop")
             onStop()
         } else if said.isEmpty {
-            AppLog.info("Companion: the name and nothing after it")
+            AppLog.info(followed ? "Companion: no follow-up" : "Companion: the name and nothing after it")
             onGiveUp()
         } else {
             onPhrase(said)

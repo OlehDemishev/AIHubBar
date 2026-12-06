@@ -33,7 +33,17 @@ final class CompanionController {
 
     /// The bubble on screen: the current event while it lasts, or what the click opened.
     var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
-    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil) }
+    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil || breakReminder != nil) }
+    /// «Напоминать о перерыве» (SPEC-companion-life §10): the reminder shows, after this many minutes of work.
+    private(set) var breakReminder: Int?
+    /// The bubble holds a conversation — it is spoken to, thinks or answers: the comic bubble with circles leading to it
+    /// (SPEC-companion-life §9). Its other bubbles keep their plain look.
+    var talksInBubble: Bool {
+        showsBubble && dropped == nil && bubbleEvent == nil && breakReminder == nil
+            && (listening || thinking || (isOpen && !remembered.isEmpty))
+    }
+    /// Between the character and its bubble: room for the circles in a conversation.
+    var bubbleGap: CGFloat { talksInBubble ? Self.tailGap : Self.gap }
     /// A file or folder dropped on Lumen: the bubble holds its AI commands until one starts or it closes (§4).
     private(set) var dropped: URL?
     /// A file is dragged over Lumen: it leans in.
@@ -120,11 +130,19 @@ final class CompanionController {
     @ObservationIgnored private var screenLocked = false
     /// The bubble was opened by the name: it closes again if nothing follows.
     @ObservationIgnored private var openedByName = false
+    /// An answer to a spoken question: once its voice ends, it listens for the next one without the name
+    /// (SPEC-companion-life §8).
+    @ObservationIgnored private var followUpDue = false
+    @ObservationIgnored private var followUpTask: Task<Void, Never>?
+    @ObservationIgnored private var breakClock = CompanionBreakClock()
+    @ObservationIgnored private var breakTask: Task<Void, Never>?
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
     /// Between the character and its bubble.
     static let gap: CGFloat = 12
+    /// The same in a conversation, with the circles in it; the window always keeps this much room.
+    static let tailGap: CGFloat = 30
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -232,6 +250,7 @@ final class CompanionController {
         noticeReset(inputs.limitPercent)
         registerKey()
         updateWake()
+        followUpIfDue()
         layout()
         guard panel != nil else { return }
         answered.formIntersection(requests.map(\.id))
@@ -354,6 +373,7 @@ final class CompanionController {
         }
         panel?.orderFrontRegardless()
         updateVisibility()
+        updateBreakClock()
         refreshMood()
     }
 
@@ -362,7 +382,7 @@ final class CompanionController {
         guard let panel else { return }
         characterFrame = frame
         let visible = NSScreen.screens.first { $0.visibleFrame.intersects(frame) }?.visibleFrame ?? frame
-        let room = CGSize(width: max(bubbleSize.width, Self.bubbleRoom.width), height: max(bubbleSize.height, Self.bubbleRoom.height) + Self.gap)
+        let room = CGSize(width: max(bubbleSize.width, Self.bubbleRoom.width), height: max(bubbleSize.height, Self.bubbleRoom.height) + Self.tailGap)
         let window = CompanionPlacement.window(around: frame, visible: visible, bubble: room, margin: (side * LumenDrawing.haloRoom).rounded(.up))
         if window.character != characterOrigin { characterOrigin = window.character }
         if window.bubbleBelow != bubbleBelow { bubbleBelow = window.bubbleBelow }
@@ -380,6 +400,7 @@ final class CompanionController {
         bubbleTimer?.cancel()
         panel.orderOut(nil)
         self.panel = nil
+        updateBreakClock()
         isOpen = false
         isVisible = false
         AppLog.info("Companion hidden")
@@ -435,7 +456,7 @@ final class CompanionController {
         guard showsBubble, let panel, bubbleSize != .zero else { return nil }
         let window = panel.frame
         let x = window.minX + max(min(characterOrigin.x + side / 2 - bubbleSize.width / 2, window.width - bubbleSize.width), 0)
-        let y = bubbleBelow ? characterFrame.minY - Self.gap - bubbleSize.height : characterFrame.maxY + Self.gap
+        let y = bubbleBelow ? characterFrame.minY - bubbleGap - bubbleSize.height : characterFrame.maxY + bubbleGap
         return CGRect(x: x, y: y, width: bubbleSize.width, height: bubbleSize.height)
     }
 
@@ -528,6 +549,7 @@ final class CompanionController {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
         guard !question.isEmpty, !thinking else { return }
+        followUpDue = false
         talk = remembered
         talkNote = nil
         thinking = true
@@ -569,6 +591,8 @@ final class CompanionController {
                         voice.speak(rest, interrupting: false, rate: settings.companion.voiceRate)
                     }
                 }
+                // A spoken conversation goes on: the next question needs no name (SPEC-companion-life §8).
+                followUpDue = byVoice && settings.companion.followsUp
             case .failure(let refusal):
                 let note = CompanionTalk.failure(refusal.code)
                 talkNote = note
@@ -578,6 +602,34 @@ final class CompanionController {
             refreshMood()
             // The answer shows even if the bubble was closed meanwhile.
             if !isOpen { toggle() }
+            followUpIfDue()
+        }
+    }
+
+    /// The answer's voice has ended (or there was none): after a breath, so it does not hear itself, it listens for a
+    /// follow-up without its name.
+    private func followUpIfDue() {
+        guard followUpDue, followUpTask == nil, !voice.isSpeaking, !thinking else { return }
+        followUpTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(0.3))
+            guard let self, !Task.isCancelled else { return }
+            followUpTask = nil
+            guard followUpDue, !voice.isSpeaking, !thinking else { return }
+            followUpDue = false
+            wake.followUp(for: TimeInterval(settings.companion.followUpSeconds))
+            updateWake()
+            refreshMood()
+        }
+    }
+
+    /// Esc, a click away or an end word: the conversation is over, the name or the key is needed again.
+    private func endConversation() {
+        followUpDue = false
+        followUpTask?.cancel()
+        followUpTask = nil
+        if wake.awaitsFollowUp {
+            wake.cancelFollowUp()
+            updateWake()
         }
     }
 
@@ -640,7 +692,8 @@ final class CompanionController {
     private func updateWake(isNight: Bool? = nil) {
         let night = isNight ?? settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now))
         let companion = settings.companion
-        let wanted = isActive() && companion.answersToName && !companion.hidden && hiddenUntil == nil && CompanionVoice.permitted
+        let wanted = isActive() && (companion.answersToName || wake.awaitsFollowUp) && !companion.hidden && hiddenUntil == nil
+            && CompanionVoice.permitted
             && !night && !screenAsleep && !screenLocked && !voice.isListening && !voice.isSpeaking && !thinking
         wake.update(wanted: wanted, name: companion.displayName)
     }
@@ -836,8 +889,9 @@ final class CompanionController {
     }
 
     func close() {
-        // Esc or a click away also stops the voice.
+        // Esc or a click away also stops the voice and the conversation.
         voice.stopSpeaking()
+        endConversation()
         guard isOpen else { return }
         isOpen = false
         dropped = nil
@@ -875,6 +929,68 @@ final class CompanionController {
     func updateArmed() {
         let now = clickGuard?.isArmed(now: .now) ?? false
         if now != armed { armed = now }
+    }
+
+    // MARK: - A break (SPEC-companion-life §10)
+
+    /// The clock runs once a minute while Lumen is on screen and the reminder is on; nothing otherwise.
+    private func updateBreakClock() {
+        let on = panel != nil && settings.companion.breakEvery > 0
+        if on, breakTask == nil {
+            breakTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    self?.checkBreak()
+                    try? await Task.sleep(for: .seconds(CompanionBreakClock.checkEvery))
+                }
+            }
+        } else if !on, breakTask != nil {
+            breakTask?.cancel()
+            breakTask = nil
+            breakClock = CompanionBreakClock()
+            if breakReminder != nil { breakReminder = nil }
+        }
+    }
+
+    private func checkBreak() {
+        let now = Date.now
+        let due = breakClock.due(now: now, idle: Self.idleSeconds(), every: TimeInterval(settings.companion.breakEvery * 60))
+        // The person went away while it showed: that was the break.
+        if breakReminder != nil, breakClock.since == nil {
+            breakReminder = nil
+            updateMouse(at: NSEvent.mouseLocation)
+        }
+        // Not over their words, an event, a full-screen app, at night or during a call: it asks at the next check.
+        guard due, breakReminder == nil, !isOpen, !thinking, !listening, !voice.isSpeaking, queue.current == nil, !fullScreen,
+              !settings.companion.isNight(hour: Calendar.current.component(.hour, from: now)),
+              !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        let minutes = breakClock.minutes(now: now)
+        breakClock.reminded(now: now)
+        breakReminder = minutes
+        AppLog.info("Companion reminds of a break after \(minutes) min of work")
+        if settings.companion.speaksEvents { voice.speak(String(localized: "Пора встать и пройтись"), interrupting: false, rate: settings.companion.voiceRate) }
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// «Готово»: the count starts again when the work does.
+    func rested() {
+        breakClock.rested()
+        breakReminder = nil
+        AppLog.info("Companion: the break taken")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// «Позже»: asked again in 15 minutes.
+    func restLater() {
+        breakClock.postpone(now: .now, every: TimeInterval(settings.companion.breakEvery * 60))
+        breakReminder = nil
+        AppLog.info("Companion: the break later")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    var breakEvery: Int { settings.companion.breakEvery }
+
+    func setBreakEvery(_ minutes: Int) {
+        settings.companion.breakEvery = minutes
     }
 
     // MARK: - Menu
