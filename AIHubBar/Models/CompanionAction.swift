@@ -30,30 +30,81 @@ enum CompanionAction: Equatable, Sendable {
     case hide
     /// «Гуляет по экрану» → «Спокойно».
     case calmer
-    /// A background task for Claude Code in one of the person's projects.
-    case startTask(project: String, text: String)
+    /// Brings a session's window forward.
+    case openSession(id: String, place: String)
+    /// A background task for Claude Code in one of the person's projects — on this Mac, or on a linked computer.
+    case startTask(project: String, text: String, on: Remote? = nil)
+    /// One running background task of this Mac.
+    case stopTask(id: String, project: String)
     /// «Остановить все» of the background tasks.
     case stopAll(count: Int)
     case switchProfile(id: String, name: String)
 
-    /// Changes something outside the companion: done only after a «Да».
+    /// A linked computer and the project's key there (`task.start`).
+    struct Remote: Equatable, Sendable {
+        var pairing: String
+        var name: String
+        var key: String
+    }
+
+    /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
     var needsYes: Bool {
         switch self {
-        case .open, .hide, .calmer: false
-        case .startTask, .stopAll, .switchProfile: true
+        case .open, .hide, .calmer, .openSession: false
+        case .startTask, .stopTask, .stopAll, .switchProfile: true
+        }
+    }
+
+    /// The kind as the model names it and as «Без вопроса» keeps it.
+    var kind: String {
+        switch self {
+        case .open: "open"
+        case .hide: "hide"
+        case .calmer: "calmer"
+        case .openSession: "open_session"
+        case .startTask: "start_task"
+        case .stopTask: "stop_task"
+        case .stopAll: "stop_all"
+        case .switchProfile: "switch_profile"
+        }
+    }
+
+    /// The kinds «Без вопроса» is offered for, and their names in Settings.
+    static let askable = ["start_task", "stop_task", "stop_all", "switch_profile"]
+
+    static func title(ofKind kind: String) -> String {
+        switch kind {
+        case "start_task": String(localized: "Запуск задачи")
+        case "stop_task": String(localized: "Остановка задачи")
+        case "stop_all": String(localized: "Остановить все")
+        case "switch_profile": String(localized: "Смена профиля")
+        default: kind
         }
     }
 
     /// What the app has, to check an action against.
     struct Known: Equatable, Sendable {
-        var projects: [String] = []
-        var profiles: [(id: String, name: String)] = []
-        var running = 0
-
-        static func == (a: Known, b: Known) -> Bool {
-            a.projects == b.projects && a.running == b.running && a.profiles.map(\.id) == b.profiles.map(\.id)
-                && a.profiles.map(\.name) == b.profiles.map(\.name)
+        struct Named: Equatable, Sendable {
+            var id: String
+            var name: String
         }
+
+        struct Computer: Equatable, Sendable {
+            var pairing: String
+            var name: String
+            /// The projects a task may start in there: the key and the name.
+            var projects: [Named]
+        }
+
+        var projects: [String] = []
+        var profiles: [Named] = []
+        /// This Mac's running background tasks: the id and the project.
+        var tasks: [Named] = []
+        /// The open sessions: the id and «AIHubBar» or «AIHubBar · Air».
+        var sessions: [Named] = []
+        /// Linked computers that take background tasks now.
+        var computers: [Computer] = []
+        var running: Int { tasks.count }
     }
 
     /// Why an action the model named is not done.
@@ -64,6 +115,9 @@ enum CompanionAction: Equatable, Sendable {
         case noProfile(String)
         case noText
         case nothingRuns
+        case noTask(String)
+        case noSession(String)
+        case noComputer(String)
 
         var note: String? {
             switch self {
@@ -74,18 +128,23 @@ enum CompanionAction: Equatable, Sendable {
             case .noProfile(let name): String(localized: "Не нашёл профиль «\(name)».")
             case .noText: String(localized: "Не понял, что запустить.")
             case .nothingRuns: String(localized: "Фоновых задач сейчас нет.")
+            case .noTask(let name): String(localized: "Не нашёл одну фоновую задачу в «\(name)».")
+            case .noSession(let name): String(localized: "Не нашёл сессию «\(name)».")
+            case .noComputer(let name): String(localized: "Не нашёл компьютер «\(name)», который принимает задачи.")
             }
         }
     }
 
     /// The kinds the model may name, as the prompt lists them.
-    static let kinds = ["open", "hide", "calmer", "start_task", "stop_all", "switch_profile"]
+    static let kinds = ["open", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
-    static func resolve(kind: String?, target: String?, task: String?, known: Known) -> Result<CompanionAction, Problem>? {
+    static func resolve(kind: String?, target: String?, task: String?, computer: String? = nil,
+                        known: Known) -> Result<CompanionAction, Problem>? {
         let kind = (kind ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let target = (target ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let computer = (computer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !kind.isEmpty, kind != "none" else { return nil }
         switch kind {
         case "open":
@@ -96,8 +155,29 @@ enum CompanionAction: Equatable, Sendable {
         case "start_task":
             let text = (task ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return .failure(.noText) }
+            if !computer.isEmpty {
+                // Another computer: only one that is linked and takes tasks, and a project it has.
+                guard let name = match(computer, in: known.computers.map(\.name)),
+                      let there = known.computers.first(where: { $0.name == name }) else { return .failure(.noComputer(computer)) }
+                guard let project = match(target, in: there.projects.map(\.name)),
+                      let found = there.projects.first(where: { $0.name == project }) else { return .failure(.noProject(target)) }
+                return .success(.startTask(project: project, text: String(text.prefix(longestTask)),
+                                           on: Remote(pairing: there.pairing, name: there.name, key: found.id)))
+            }
             guard let project = match(target, in: known.projects) else { return .failure(.noProject(target)) }
             return .success(.startTask(project: project, text: String(text.prefix(longestTask))))
+        case "open_session":
+            // The session of that project; with several there, the one that waits or works first is the app's order.
+            guard let place = match(target, in: known.sessions.map(\.name)),
+                  let session = known.sessions.first(where: { $0.name == place }) else { return .failure(.noSession(target)) }
+            return .success(.openSession(id: session.id, place: session.name))
+        case "stop_task":
+            let names = known.tasks.map(\.name)
+            guard let project = match(target, in: Array(Set(names))), names.filter({ $0 == project }).count == 1,
+                  let run = known.tasks.first(where: { $0.name == project }) else {
+                return .failure(known.tasks.isEmpty ? .nothingRuns : .noTask(target))
+            }
+            return .success(.stopTask(id: run.id, project: project))
         case "stop_all":
             return known.running > 0 ? .success(.stopAll(count: known.running)) : .failure(.nothingRuns)
         case "switch_profile":
@@ -128,10 +208,12 @@ enum CompanionAction: Equatable, Sendable {
     /// What it is about to do, said back whole before the «Да» (§2).
     var question: String {
         switch self {
-        case .startTask(let project, let text): String(localized: "Запускаю в \(project): \(text). Да?")
+        case .startTask(let project, let text, let remote?): String(localized: "Запускаю на \(remote.name) в \(project): \(text). Да?")
+        case .startTask(let project, let text, nil): String(localized: "Запускаю в \(project): \(text). Да?")
+        case .stopTask(_, let project): String(localized: "Останавливаю задачу в \(project). Да?")
         case .stopAll(let count): String(localized: "Останавливаю все фоновые задачи (\(count)). Да?")
         case .switchProfile(_, let name): String(localized: "Включаю профиль «\(name)». Да?")
-        case .open, .hide, .calmer: ""
+        case .open, .hide, .calmer, .openSession: ""
         }
     }
 
@@ -141,7 +223,9 @@ enum CompanionAction: Equatable, Sendable {
         case .open(let place): "open \(place.rawValue)"
         case .hide: "hide"
         case .calmer: "calmer"
-        case .startTask(let project, _): "start a task in \(project)"
+        case .openSession(_, let place): "open the session \(place)"
+        case .startTask(let project, _, let remote): "start a task in \(project)\(remote.map { " on \($0.name)" } ?? "")"
+        case .stopTask(_, let project): "stop the task in \(project)"
         case .stopAll(let count): "stop all (\(count))"
         case .switchProfile(_, let name): "switch the profile to \(name)"
         }
@@ -150,11 +234,21 @@ enum CompanionAction: Equatable, Sendable {
     /// For «Журнал», in the person's words.
     var journalName: String {
         switch self {
-        case .startTask(let project, let text): String(localized: "задача в \(project): \(text)")
+        case .startTask(let project, let text, let remote?): String(localized: "задача на \(remote.name) в \(project): \(text)")
+        case .startTask(let project, let text, nil): String(localized: "задача в \(project): \(text)")
+        case .stopTask(_, let project): String(localized: "остановить задачу в \(project)")
         case .stopAll: String(localized: "остановить все фоновые задачи")
         case .switchProfile(_, let name): String(localized: "профиль «\(name)»")
-        case .open, .hide, .calmer: logName
+        case .open, .hide, .calmer, .openSession: logName
         }
+    }
+
+    /// How the app's side of an action went.
+    enum Outcome: Equatable, Sendable {
+        case done
+        /// Done or under way, in the app's own words («Отправляю на Air…»); the rest comes with `report`.
+        case said(String)
+        case failed(String)
     }
 
     // MARK: - The answer to «Да?»

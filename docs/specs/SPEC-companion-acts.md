@@ -174,6 +174,15 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    the list does nothing. «Журнал»: «<name>, команда голосом / в пузыре / отменена: …». Left for part 2: a session's
    window, «Продолжить…», stopping one task, linked computers, «без вопроса» per action, the heard phrase shown
    before the question, Return for «Да», the phone.
+   **Part 2, 2026-12-06 (branch `feat/companion-actions-2`):** `open_session` — a session's window, at once, by its
+   name in the summary («AIHubBar», «AIHubBar · Air»); `stop_task` — the one running task of a project, after «Да»
+   (two in a project: it does not pick one); `start_task` on a linked computer — the model's `computer` field, only a
+   computer that is linked, online, has Claude Code and allows background tasks, and only a project it has; it says
+   «Отправляю на <computer>…» and tells how it went when the answer comes («Запущено на …»; when that computer asks
+   first — a limit, a busy folder — «Новая задача» opens filled in to answer it). «Без вопроса» in Settings, a tick
+   per kind (a task started, a task stopped, «Остановить все», a profile), none ticked at first. Return in the empty
+   field is a «Да». The heard phrase is the conversation's own line above the question. Left: «Продолжить…» a
+   session (its questions about an open session and the limit need a place in the bubble), SSH computers, the phone.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.
