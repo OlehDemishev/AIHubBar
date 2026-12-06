@@ -10,7 +10,8 @@ Part two of [SPEC-companion.md](SPEC-companion.md). Asked and agreed with Oleh o
 - the answers animated, a conversation kept without calling it again after each answer, and a comic bubble with small
   circles leading to it (§8, §9).
 
-Points marked **(proposed)** are details Oleh has not looked at; §13 holds his open questions.
+Points marked **(proposed)** are details Oleh has not looked at; §13 holds his answers of 2026-12-06 («Так, отвечаем на
+вопросы … Начинай»).
 
 ## 1. What and why
 
@@ -41,7 +42,8 @@ How they are made:
 - **Rendered small and scaled up without smoothing** (proposed: a third of the box's pixels): sharper pixels, and a
   fraction of the cost; no multisampling. The other 3D figures keep theirs.
 - The eyes and one or two lights take the mood's colour (as «Искра»); the rest keeps its own colours.
-- «Глиф» stays the default; «Робот», «Капля», «Искра» stay. «Бит», «Скаут», «Чип» — §13.
+- «Глиф» stays the default; «Робот», «Капля», «Искра» stay. «Бит», «Скаут», «Чип» leave the picker but stay in the
+  code, to be animated later (§13.1); a person who has one chosen keeps it, shown in the picker until they pick another.
 
 ## 3. How it moves: parts, poses, actions
 
@@ -178,7 +180,8 @@ the app's icon (AX) or knocks on the glass where it stands. It never guesses a w
 ## 9. The bubble
 
 - **Like a comic's:** a rounded bubble with a tail of three small circles, smaller towards the character's head (Oleh:
-  «эти кружочки такие, как будто кто-то говорит в комиксах»). The circles follow its head as it moves, and the bubble
+  «эти кружочки такие, как будто кто-то говорит в комиксах»). The circles are for the conversation only — while it is
+  spoken to, thinks and answers (§13.3); its other bubbles (events, a permission, a reminder) keep today's look. The circles follow its head as it moves, and the bubble
   goes to the side with room (as now, above or below, and now left or right).
 - While it thinks the bubble holds three pulsing dots; the answer replaces them as it is written.
 - It moves with the character; during a conversation the character stays (§8), so the bubble does not chase it.
@@ -186,9 +189,10 @@ the app's icon (AX) or knocks on the glass where it stands. It never guesses a w
 
 ## 10. Settings
 
-Settings → «Модули» → «Компаньон», a new group **«Поведение»**, and the right-click menu's «Гулять» on/off:
+Settings → «Модули» → «Компаньон», a new group **«Поведение»**, and the same choices in its right-click menu
+(«Поведение» ▸), so the person changes them on the figure itself (§13.2):
 - **«Гуляет по экрану»:** «Нет» · «Спокойно» — only when something happens (§5) · «Живо» — also by itself now and then.
-  Default «Спокойно» (proposed).
+  Default «Живо», «Иногда» (§13.2).
 - **«Как часто»** (with «Живо»): «Редко» · «Иногда» · «Часто».
 - **Where:** «По низу экрана и Dock» · «По окнам» · «По значкам Dock и рабочего стола» (asks for Accessibility when
   switched on) · «В остров у чёлки» (on a Mac with a notch and the island on).
@@ -199,8 +203,11 @@ Settings → «Модули» → «Компаньон», a new group **«Пов
   «Машет, когда я вернулся».
 - **«Не мешать, когда печатаю»** (on): §7's rule about the frontmost window; off — it may still sit there, never in
   front of the pointer.
-- **«Напоминать о перерыве»** («Официант»'s cup, the others with their own sign): off · every 1 h · 1.5 h · 2 h of work
-  (proposed default 2 h).
+- **«Напоминать о перерыве»** — get up, walk a little, as a fitness tracker does (§13.4): off · every 1 h · 1.5 h ·
+  2 h of work; default every hour. Work is time with keyboard or pointer use and no pause of 5 min or more; a pause that
+  long starts the count again. The reminder is a line in the bubble («Пора встать и пройтись») with «Готово» and
+  «Позже» (15 min); later «Официант» brings its cup and the others show their own sign. Not during a call, a
+  full-screen app or «Не беспокоить».
 - **Conversation:** «Разговор без имени после ответа» (on) and how long it waits: 5 · 8 · 15 s; «Жесты при разговоре»
   (on).
 - Everything here goes with the Mac's settings, not with a profile (SPEC-companion §8).
@@ -218,21 +225,24 @@ Settings → «Модули» → «Компаньон», a new group **«Пов
 
 Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to look at before the next.
 1. **Conversation and the bubble** (§8 first half, §9): the follow-up without the name, the end words, the chat in the
-   bubble, the comic bubble with circles, the settings of §10's «Разговор». Works for every figure.
+   bubble, the comic bubble with circles, the settings of §10's «Разговор»; «Бит», «Скаут», «Чип» out of the picker;
+   the break reminder as a bubble line (§10). Works for every figure.
 2. **The three figures and the skeleton** (§2, §3): «Ретро», «Официант», «Пиксель» from cubes, rendered small; the
    action layer; the answers animated (§8 second half); on the spot (§4.А), the person (§4.Е), the glass and the
    pointer (§4.Д); their own (§4.З) except what needs windows or the Dock.
 3. **Walking:** along the bottom of the screen, the Dock's edge and the menu bar (§4.Б, part of §4.Г), the events that
    need no window (§5), «Поведение» (§10).
 4. **Windows** (§4.В, §6): perches, climbing, hanging, peeking, falling, riding; the events that go to a window (§5).
-5. **The Dock's and the desktop's icons and the island** (§4.Г with AX), the reminder of a break, the rest of §4.З.
+5. **The Dock's and the desktop's icons and the island** (§4.Г with AX), the rest of §4.З.
 
 Windows (`desktop/`) and the phone follow later, on Oleh's word (SPEC-companion §10, stage 5).
 
-## 13. Questions for Oleh
+## 13. Oleh's answers (2026-12-06)
 
-1. «Бит», «Скаут», «Чип» (0.17.0-beta.21: «как то все не то»): take them out when the three come in (proposed), or keep?
-2. «Гуляет по экрану» for a new person: «Спокойно» (proposed) or «Нет» until switched on?
-3. The bubble: circles always (as asked), or circles while it thinks and the pointed tail of a speech bubble while it
-   speaks, as comics do?
-4. The break reminder: its default interval (proposed 2 h of work), or off by default?
+1. «Бит», «Скаут», «Чип»: «остальных убрать, но не из кода, а просто убрать возможность выбора их пока … может мы их
+   потом будем анимировать» — out of the picker now, the code stays (§2).
+2. Walking: «по умолчанию гуляет по экрану, но можно … правой кнопкой по нему кликнуть и вызвать … его настройки, … там
+   спокойный сделать» — default «Живо», and the behaviour's choices in its right-click menu (§10).
+3. The circles: «только, когда ему надо отвечать, когда к нему обращаются» — the conversation's bubble only (§9).
+4. The break reminder: «можешь включить напоминание о перерыве. Встать, прогуляться, ну, как в трекере» — on by
+   default, every hour of work, as a tracker does (§10).
