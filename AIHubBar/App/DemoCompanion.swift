@@ -4,7 +4,8 @@ import Foundation
 /// the chat, the comic bubble and the break reminder (SPEC-companion-life stage 1) can be seen and recorded without a
 /// model or a microphone. `AIHUBBAR_DEMO_COMPANION` picks the moment: `chat` (default), `thinking`, `break`, `actions`
 /// — the skeleton's actions one after another (SPEC-companion-life stage 2) — `walk`, strolls along the bottom of the
-/// screen one after another (stage 3), or `windows`, strolls to the windows on the screen (stage 4); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
+/// screen one after another (stage 3), `windows`, strolls to the windows on the screen (stage 4), or `icons`, hops over the Dock's icons and hangs under the menu bar in turn
+/// (stage 5; the copy has no Accessibility permission, so the icons are pretend ones along the Dock's strip); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
 /// to new questions are canned and written out word by word. The samples are not translated: Russian in a Russian
 /// copy, English otherwise.
 @MainActor

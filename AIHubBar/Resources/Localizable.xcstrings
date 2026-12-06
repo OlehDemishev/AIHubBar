@@ -32139,6 +32139,82 @@
         }
       }
     },
+    "В остров у чёлки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into the Notch Island"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В острів біля виїмки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In die Notch-Insel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’île de l’encoche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la isla del notch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nell’isola del notch"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a ilha do notch"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do wyspy przy notchu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノッチアイランドに飛び込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노치 아일랜드로 뛰어들기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى جزيرة النتوء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke pulau notch"
+          }
+        }
+      }
+    },
     "В острове": {
       "localizations": {
         "en": {
@@ -89102,6 +89178,82 @@
         }
       }
     },
+    "Когда остров показывает событие, он запрыгивает в остров и через несколько секунд выпрыгивает обратно.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the island shows an event, it leaps into the island and jumps back out a few seconds later."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли острів показує подію, він застрибує в острів і за кілька секунд вистрибує назад."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die Insel ein Ereignis, springt er in die Insel und nach ein paar Sekunden wieder heraus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand l’île affiche un événement, il saute dedans et en ressort quelques secondes plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando la isla muestra un evento, salta dentro de la isla y vuelve a salir unos segundos después."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando l’isola mostra un evento, ci salta dentro e ne esce dopo qualche secondo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando a ilha mostra um evento, ele pula para dentro dela e sai de volta alguns segundos depois."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy wyspa pokazuje zdarzenie, wskakuje do wyspy i po kilku sekundach wyskakuje z powrotem."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドがイベントを表示すると、アイランドに飛び込み、数秒後に飛び出してきます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드가 이벤트를 표시하면 아일랜드로 뛰어들었다가 몇 초 뒤에 다시 튀어나와요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما تعرض الجزيرة حدثًا يقفز داخلها ثم يقفز خارجًا بعد ثوانٍ."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat pulau menampilkan peristiwa, ia melompat masuk ke pulau dan melompat keluar lagi beberapa detik kemudian."
+          }
+        }
+      }
+    },
     "Когда сессия или неделя дошла до порога, фоновые задачи замирают там, где были, а запланированные ждут. После сброса лимита работа продолжается сама. Так задача не обрывается на полпути из-за лимита.": {
       "localizations": {
         "ar": {
@@ -137285,6 +137437,82 @@
         }
       }
     },
+    "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It hops over the icons in the Dock and sits on them, knocks on the icon of the app where a session waits for a permission, and sits on a project's folder on the desktop while an agent works in it. This needs the Accessibility permission — the same one as “Keyboard Layout”: macOS asks for it when you switch this on. Only the icons' positions and whose they are get read. Move the pointer to the icons and it steps aside."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Він стрибає по значках у Dock і сідає на них, стукає по значку програми, де сесія чекає дозволу, сидить на теці проєкту на робочому столі, поки в ній працює агент. Для цього потрібен дозвіл «Універсальний доступ» — той самий, що для «Розкладки»: під час увімкнення macOS запитає його. Читаються лише положення значків і чиї вони. Підведете курсор до значків — він відійде."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er hüpft über die Symbole im Dock und setzt sich darauf, klopft an das Symbol der App, in der eine Sitzung auf eine Erlaubnis wartet, und sitzt auf dem Projektordner auf dem Schreibtisch, solange ein Agent darin arbeitet. Dafür ist die Berechtigung „Bedienungshilfen“ nötig — dieselbe wie für „Tastaturlayout“: macOS fragt beim Einschalten danach. Gelesen werden nur die Position der Symbole und wem sie gehören. Bewegen Sie den Zeiger zu den Symbolen, geht er zur Seite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il saute d’icône en icône dans le Dock et s’y assoit, frappe sur l’icône de l’app où une session attend une autorisation, et s’assoit sur le dossier du projet sur le bureau tant qu’un agent y travaille. Il faut pour cela l’autorisation « Accessibilité » — la même que pour « Disposition du clavier » : macOS la demande à l’activation. Seules la position des icônes et leur appartenance sont lues. Approchez le pointeur des icônes et il s’écarte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta por los iconos del Dock y se sienta en ellos, llama al icono de la app donde una sesión espera permiso y se sienta en la carpeta del proyecto en el escritorio mientras un agente trabaja en ella. Hace falta el permiso «Accesibilidad», el mismo que para «Distribución del teclado»: macOS lo pide al activarlo. Solo se leen la posición de los iconos y de quién son. Acerque el puntero a los iconos y se apartará."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta sulle icone del Dock e ci si siede, bussa sull’icona dell’app in cui una sessione aspetta un permesso e si siede sulla cartella del progetto sulla scrivania finché un agente ci lavora. Serve il permesso «Accessibilità», lo stesso di «Layout tastiera»: macOS lo chiede all’attivazione. Vengono letti solo la posizione delle icone e di chi sono. Avvicini il puntatore alle icone e si sposta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele pula pelos ícones do Dock e senta neles, bate no ícone do app em que uma sessão espera permissão e senta na pasta do projeto na mesa enquanto um agente trabalha nela. Isso precisa da permissão “Acessibilidade” — a mesma de “Layout do teclado”: o macOS pede ao ativar. Só a posição dos ícones e de quem são é lida. Leve o cursor até os ícones e ele sai do caminho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skacze po ikonach w Docku i siada na nich, puka w ikonę aplikacji, w której sesja czeka na pozwolenie, i siedzi na folderze projektu na biurku, dopóki pracuje w nim agent. Potrzebne jest do tego uprawnienie „Dostępność” — to samo co dla „Układu klawiatury”: macOS zapyta o nie przy włączeniu. Odczytywane są tylko położenie ikon i to, czyje są. Gdy zbliżysz kursor do ikon, odsunie się."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockのアイコンの上を跳ねて座ったり、セッションが許可を待っているアプリのアイコンをノックしたり、エージェントが作業している間はデスクトップのプロジェクトフォルダに座ったりします。これには「アクセシビリティ」の許可が必要です（「キーボード配列」と同じ許可で、オンにするとmacOSが確認します）。読み取るのはアイコンの位置とどのアプリやフォルダのものかだけです。ポインタをアイコンに近づけると、よけます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock의 아이콘 위를 뛰어다니다 앉고, 세션이 권한을 기다리는 앱의 아이콘을 두드리고, 에이전트가 일하는 동안 데스크탑의 프로젝트 폴더에 앉아요. 이를 위해 '손쉬운 사용' 권한이 필요해요('키보드 배열'과 같은 권한이며, 켤 때 macOS가 물어봐요). 아이콘의 위치와 누구의 것인지만 읽어요. 포인터를 아이콘으로 가져가면 비켜나요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقفز على الأيقونات في Dock ويجلس عليها، ويطرق أيقونة التطبيق الذي تنتظر فيه جلسة إذنًا، ويجلس على مجلد المشروع على سطح المكتب ما دام وكيل يعمل فيه. يلزم لذلك إذن «تسهيلات الاستخدام» — نفسه المطلوب لـ«تخطيط لوحة المفاتيح»: سيطلبه macOS عند التشغيل. لا يُقرأ إلا موضع الأيقونات ولمن هي. قرِّب المؤشر من الأيقونات فيتنحّى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia melompati ikon di Dock dan duduk di atasnya, mengetuk ikon aplikasi tempat sesi menunggu izin, dan duduk di folder proyek di desktop selama agen bekerja di dalamnya. Ini memerlukan izin “Aksesibilitas” — sama seperti untuk “Tata letak keyboard”: macOS akan memintanya saat dinyalakan. Yang dibaca hanya posisi ikon dan milik siapa. Dekatkan penunjuk ke ikon dan ia akan menyingkir."
+          }
+        }
+      }
+    },
     "Опасно": {
       "localizations": {
         "ar": {
@@ -157689,6 +157917,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "За записами Copilot CLI: токени запитів за тиждень (введення й виведення)."
+          }
+        }
+      }
+    },
+    "По значкам Dock и рабочего стола": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Dock and desktop icons"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По значках Dock і робочого столу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Dock- und Schreibtischsymbolen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur les icônes du Dock et du bureau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por los iconos del Dock y del escritorio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulle icone del Dock e della scrivania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelos ícones do Dock e da mesa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po ikonach Docka i biurka"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockとデスクトップのアイコンの上も歩く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock과 데스크탑 아이콘 위로 다니기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على أيقونات Dock وسطح المكتب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di atas ikon Dock dan desktop"
           }
         }
       }

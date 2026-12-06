@@ -22,7 +22,7 @@ struct CompanionView: View {
                 character
                     .offset(x: controller.characterOrigin.x, y: controller.characterOrigin.y)
                 if let state = controller.action, CompanionGlass.draws(state.action), !reduceMotion {
-                    CompanionGlass(state: state, origin: controller.characterOrigin, side: controller.side)
+                    CompanionGlass(state: state, origin: controller.characterOrigin, side: controller.side, tint: controller.mood.state.tint.color)
                         .allowsHitTesting(false)
                 }
             }
@@ -60,11 +60,15 @@ struct CompanionView: View {
                   animating: controller.isVisible && !reduceMotion && (!controller.isDragging || controller.figure.is3D),
                   ear: controller.hearsName, glow: controller.glows, figure: controller.figure,
                   action: controller.action, look: controller.look, walk: controller.walk, carried: controller.isDragging,
-                  stance: controller.stance)
+                  stance: controller.stance, sign: controller.sign)
             .frame(width: controller.side, height: controller.side)
             // Peeking from behind a window (§4.В): the half of it on the window's side is not drawn — «behind» is
             // drawn, its panel still floats above.
             .mask { peekMask }
+            // In the island (§4.Г): it is gone into the notch above it, and comes back out of it.
+            .scaleEffect(controller.dived ? 0.05 : 1, anchor: .top)
+            .opacity(controller.dived ? 0 : 1)
+            .animation(reduceMotion ? nil : .easeIn(duration: 0.22), value: controller.dived)
             // A file dragged over it: Lumen leans in to take it.
             .scaleEffect(controller.dropTarget ? 1.12 : 1)
             .animation(reduceMotion ? nil : .spring(duration: 0.22, bounce: 0.2), value: controller.dropTarget)
@@ -94,6 +98,10 @@ struct CompanionView: View {
                     }
                     if controller.wander != .off {
                         Toggle("По окнам", isOn: Binding(get: { controller.walksWindows }, set: { controller.setWalksWindows($0) }))
+                        Toggle("По значкам Dock и рабочего стола", isOn: Binding(get: { controller.walksIcons }, set: { controller.setWalksIcons($0) }))
+                        if controller.hasIsland {
+                            Toggle("В остров у чёлки", isOn: Binding(get: { controller.divesIntoIsland }, set: { controller.setDivesIntoIsland($0) }))
+                        }
                         Toggle("Возвращаться на место", isOn: Binding(get: { controller.returnsHome }, set: { controller.setReturnsHome($0) }))
                     }
                     Picker("Напоминать о перерыве", selection: Binding(get: { controller.breakEvery }, set: { controller.setBreakEvery($0) })) {
@@ -341,8 +349,9 @@ struct CompanionGlass: View {
     let state: FigureActionState
     let origin: CGPoint
     let side: CGFloat
+    var tint: Color = .white
 
-    static func draws(_ action: FigureAction) -> Bool { action == .knock || action == .drawOnGlass }
+    static func draws(_ action: FigureAction) -> Bool { action == .knock || action == .drawOnGlass || action == .bitJump }
 
     var body: some View {
         TimelineView(.animation) { timeline in
@@ -351,6 +360,7 @@ struct CompanionGlass: View {
                 switch state.action {
                 case .knock: ripples(&context, t: t)
                 case .drawOnGlass: drawing(&context, t: t)
+                case .bitJump: sparks(&context, t: t)
                 default: break
                 }
             }
@@ -366,6 +376,17 @@ struct CompanionGlass: View {
             let radius = side * (0.08 + 0.5 * k)
             let ring = Path(ellipseIn: CGRect(x: hand.x - radius, y: hand.y - radius * 0.8, width: radius * 2, height: radius * 1.6))
             context.stroke(ring, with: .color(.white.opacity(0.55 * (1 - k))), lineWidth: 1.5)
+        }
+    }
+
+    /// «Пиксель»'s eight-bit jump (§4.З): square sparks fly out from it in steps and fade.
+    private func sparks(_ context: inout GraphicsContext, t: TimeInterval) {
+        let pixel = max(3, (side * 0.05).rounded())
+        for index in 0..<FigureAction.sparks {
+            guard let spark = FigureAction.spark(index, at: t) else { continue }
+            let x = origin.x + side * (0.5 + spark.offset.x), y = origin.y + side * (0.55 - spark.offset.y)
+            context.fill(Path(CGRect(x: (x / pixel).rounded() * pixel, y: (y / pixel).rounded() * pixel, width: pixel, height: pixel)),
+                         with: .color((index % 3 == 0 ? Color.white : tint).opacity(0.9 * spark.fade)))
         }
     }
 

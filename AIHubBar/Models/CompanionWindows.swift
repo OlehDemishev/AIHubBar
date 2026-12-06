@@ -34,6 +34,8 @@ struct CompanionSessionPrograms: Equatable, Sendable {
     var asking: [String] = []
     var waiting: [String] = []
     var working: [String] = []
+    /// The folders the working sessions are in: Lumen sits on such a folder on the desktop (§4.Г).
+    var workingFolders: [URL] = []
 }
 
 /// How Lumen holds itself where it stands.

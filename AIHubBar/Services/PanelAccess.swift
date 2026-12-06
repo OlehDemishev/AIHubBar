@@ -117,6 +117,12 @@ enum PanelOpener {
     /// The window of the app's other menu bar item (the layout indicator), which is not the panel's.
     static var otherItemWindow: () -> NSWindow? = { nil }
 
+    /// The panel's status item in the menu bar, in AppKit screen coordinates: Lumen hangs beside it (SPEC-companion-life §4.Г).
+    static var itemFrame: CGRect? {
+        let items = NSApp.windows.filter { $0.className.contains("NSStatusBarWindow") && $0.frame.width > 0 }
+        return panelItem(among: items, other: otherItemWindow())?.frame
+    }
+
     /// The middle of the panel's status item, in AppKit screen coordinates.
     private static var itemCentre: CGPoint? {
         let items = NSApp.windows.filter { $0.className.contains("NSStatusBarWindow") && $0.frame.width > 0 }

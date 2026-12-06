@@ -19,6 +19,8 @@ enum FigureAction: String, CaseIterable, Sendable {
     case bow, offerCup, wipe, staticNoise
     // §4.В — on a window's top edge: leaning over it as if reading what the agent does inside.
     case peer
+    // §4.З — «Пиксель» glad: a jump in eight-bit style — in steps, not smoothly — with sparks around it.
+    case bitJump
 
     var duration: TimeInterval {
         switch self {
@@ -46,6 +48,7 @@ enum FigureAction: String, CaseIterable, Sendable {
         case .wipe: 2.6
         case .staticNoise: 1.4
         case .peer: 3.2
+        case .bitJump: 1.3
         }
     }
 
@@ -162,6 +165,17 @@ enum FigureAction: String, CaseIterable, Sendable {
             p.headYaw += 0.18 * w * wave(1.6)
             p.leftSwing += 0.5 * w
             p.rightSwing += 0.5 * w
+        case .bitJump:
+            // An old game's jump: the time goes in twelfths of a second and the height in steps, twice up and down.
+            let step = floor(t * 12) / 12
+            let arc = abs(sin(step / d * 2 * .pi))
+            p.jump += (0.42 * arc * 5).rounded() / 5 * CGFloat(w > 0 ? 1 : 0)
+            let up: CGFloat = arc > 0.3 ? 1 : 0
+            p.leftRaise += 1.6 * up
+            p.rightRaise += 1.6 * up
+            p.leftLeg += 0.3 * up
+            p.rightLeg -= 0.3 * up
+            p.eyeOpen = max(p.eyeOpen, w)
         case .staticNoise:
             // The screen's static: the eyes flicker as by chance, the head shakes a little.
             let noise = CGFloat(abs(sin(floor(t * 24) * 91.7) * 437.5).truncatingRemainder(dividingBy: 1))
@@ -221,13 +235,29 @@ enum FigureAction: String, CaseIterable, Sendable {
         }
     }
 
-    /// Glad (a task done): a jump, a somersault for «Пиксель», a bow for «Официант».
-    static func cheer(figure: CompanionFigure) -> FigureAction {
+    /// Glad (a task done): a jump; «Пиксель» jumps in eight-bit style, now and then (`chance` over two thirds) turns a
+    /// somersault; «Официант» bows.
+    static func cheer(figure: CompanionFigure, chance: Double = 0) -> FigureAction {
         switch figure {
-        case .pixel: .somersault
+        case .pixel: chance > 0.66 ? .somersault : .bitJump
         case .waiter: .bow
         default: .jump
         }
+    }
+
+    /// The sparks of «Пиксель»'s jump: each flies out from its middle and fades. `index` of `sparks`, `t` — seconds
+    /// into the jump; nil while that spark is not seen. The offset is in the figure's sizes, y upwards.
+    static let sparks = 10
+    static func spark(_ index: Int, at t: TimeInterval) -> (offset: CGPoint, fade: Double)? {
+        // Two bursts, one at the top of each jump.
+        let burst = index % 2 == 0 ? 0.28 : 0.92
+        let k = (t - burst) / 0.45
+        guard k > 0, k < 1 else { return nil }
+        let angle = Double(index) / Double(sparks) * 2 * .pi + 0.4
+        // In steps, as the jump.
+        let far = (0.25 + 0.4 * k) * 8
+        let reach = far.rounded() / 8
+        return (CGPoint(x: cos(angle) * reach, y: sin(angle) * reach * 0.8 + 0.25), 1 - k)
     }
 
     /// A gesture for what it is about to say (§8): a question — the head tilted, a palm open; an exclamation — hands up;
