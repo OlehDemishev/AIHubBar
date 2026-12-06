@@ -35,10 +35,18 @@ final class CompanionVoice {
         case openAI(voice: String, baseURL: String)
         case gemini(voice: String)
         case piper(CompanionPiper.Voice, root: URL)
+
+        var isPiper: Bool { if case .piper = self { true } else { false } }
     }
 
     /// Asked before each piece of speech: the settings can change between two answers. Nil — the voice of macOS.
     @ObservationIgnored var source: @MainActor () -> Source? = { nil }
+    /// Who speaks while the chosen cloud voice is refused: Piper's, when a voice is downloaded; nil — the voice of macOS.
+    @ObservationIgnored var fallback: @MainActor () -> Source? = { nil }
+    /// The cloud voice was refused and is paused until `until`; `quota` — the service said the quota is used up.
+    @ObservationIgnored var onFallback: @MainActor (_ quota: Bool, _ until: Date, _ piper: Bool) -> Void = { _, _, _ in }
+    /// Why the last cloud piece was refused: its status and the wait the service asked for.
+    @ObservationIgnored private var refusal: (status: Int, retryAt: Date?)?
     /// Piper's last piece: the next one waits for it, so one copy of the model runs at a time.
     @ObservationIgnored private var lastPiper: Task<Data?, Never>?
     /// Pieces for a cloud voice or Piper's in order; each one's audio is made as soon as it is queued.
@@ -51,13 +59,16 @@ final class CompanionVoice {
     @ObservationIgnored private var generation = 0
     /// Each service's key read once from the Keychain; dropped when the service refuses it.
     @ObservationIgnored private var keys: [APIProvider: String] = [:]
-    /// After a failure the voice of macOS speaks for a minute before the other voice is tried again.
+    /// After a failure Piper's voice (or macOS's) speaks for a minute before the other voice is tried again; after a
+    /// used-up quota, until the time the service named, an hour when it named none.
     @ObservationIgnored private var cloudPausedUntil: Date?
 
     private struct Line {
         let text: String
         let rate: Double
         let audio: Task<Data?, Never>
+        /// Made by OpenAI or Gemini: a refusal hands it to the fallback.
+        let cloud: Bool
     }
 
     enum Refusal: String, Error {
@@ -92,35 +103,42 @@ final class CompanionVoice {
             stopCloud()
             if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         }
-        if let source = source(), cloudPausedUntil.map({ $0 < .now }) ?? true {
-            cloudPausedUntil = nil
-            let audio: Task<Data?, Never>
-            switch source {
-            case let .openAI(voice, baseURL):
-                audio = Task { [weak self] in
-                    await self?.fetch(.openai) { CompanionCloudSpeech.request(text: text, voice: voice, baseURL: baseURL, key: $0) }
-                }
-            case let .gemini(voice):
-                audio = Task { [weak self] in
-                    await self?.fetch(.google, audio: CompanionGeminiSpeech.audio(from:)) {
-                        CompanionGeminiSpeech.request(text: text, voice: voice, key: $0)
-                    }
-                }
-            case let .piper(voice, root):
-                let previous = lastPiper
-                audio = Task {
-                    _ = await previous?.value
-                    guard !Task.isCancelled else { return nil }
-                    return await Self.piper(text, voice: voice, root: root)
-                }
-                lastPiper = audio
-            }
-            lines.append(Line(text: text, rate: rate, audio: audio))
+        let chosen = source()
+        let paused = cloudPausedUntil.map { $0 > .now } ?? false
+        if !paused { cloudPausedUntil = nil }
+        // While the chosen voice is paused, Piper's speaks for it — unless Piper's is the one that failed.
+        if let speaker = paused ? (chosen?.isPiper == false ? fallback() : nil) : chosen {
+            lines.append(Line(text: text, rate: rate, audio: audio(for: speaker, text: text), cloud: !speaker.isPiper))
             isSpeaking = true
             if !playing { playNext() }
             return
         }
         speakHere(text, rate: rate)
+    }
+
+    /// Starts making one piece's audio: fetched from OpenAI or Gemini, or made by Piper after its previous piece.
+    private func audio(for source: Source, text: String) -> Task<Data?, Never> {
+        switch source {
+        case let .openAI(voice, baseURL):
+            return Task { [weak self] in
+                await self?.fetch(.openai) { CompanionCloudSpeech.request(text: text, voice: voice, baseURL: baseURL, key: $0) }
+            }
+        case let .gemini(voice):
+            return Task { [weak self] in
+                await self?.fetch(.google, audio: CompanionGeminiSpeech.audio(from:)) {
+                    CompanionGeminiSpeech.request(text: text, voice: voice, key: $0)
+                }
+            }
+        case let .piper(voice, root):
+            let previous = lastPiper
+            let audio = Task {
+                _ = await previous?.value
+                guard !Task.isCancelled else { return nil as Data? }
+                return await Self.piper(text, voice: voice, root: root)
+            }
+            lastPiper = audio
+            return audio
+        }
     }
 
     /// The voice of macOS; it queues after whatever it is already saying.
@@ -163,13 +181,26 @@ final class CompanionVoice {
                 if player.play() { return }
                 AppLog.error("Companion: the voice's audio would not play")
             }
-            // macOS says this piece and everything queued after it, so the order holds.
+            // Piper's voice (or macOS's) says this piece and everything queued after it, so the order holds.
             let rest = [line] + self.lines
             self.lines.forEach { $0.audio.cancel() }
             self.lines = []
-            self.playing = false
             self.player = nil
-            self.cloudPausedUntil = .now + 60
+            let refusal = self.refusal
+            self.refusal = nil
+            let quota = refusal?.status == 429
+            let until = quota ? refusal?.retryAt ?? .now + 3600 : .now + 60
+            self.cloudPausedUntil = until
+            if line.cloud {
+                let backup = self.fallback()
+                self.onFallback(quota, until, backup != nil)
+                if let backup {
+                    self.lines = rest.map { Line(text: $0.text, rate: $0.rate, audio: self.audio(for: backup, text: $0.text), cloud: false) }
+                    self.playNext()
+                    return
+                }
+            }
+            self.playing = false
             for piece in rest { self.speakHere(piece.text, rate: piece.rate) }
         }
     }
@@ -202,6 +233,7 @@ final class CompanionVoice {
             guard status == 200 else {
                 // A refused key is read again next time: the person may have replaced it.
                 if [400, 401, 403].contains(status) { keys[provider] = nil }
+                refusal = (status, provider == .google ? CompanionGeminiSpeech.retryAt(body: data) : nil)
                 AppLog.error("Companion: \(name)'s voice failed: \(CompanionCloudSpeech.failure(status: status, body: data))")
                 return nil
             }

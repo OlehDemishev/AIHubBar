@@ -43,6 +43,27 @@ enum CompanionCloudSpeech {
 /// person's own Gemini key and come back as audio. Nothing is sent before the person picks «Gemini» as the voice; without
 /// the key or the network the voice of macOS speaks instead.
 enum CompanionGeminiSpeech {
+    /// When Google's voice may be asked again after a refusal: a used-up daily quota (a `quotaId` with «PerDay») resets at
+    /// midnight Pacific time; otherwise after the `retryDelay` it names («34s»); nil when it names neither.
+    static func retryAt(body: Data, now: Date = .now) -> Date? {
+        guard let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let details = (json["error"] as? [String: Any])?["details"] as? [[String: Any]] else { return nil }
+        let daily = details.contains { detail in
+            ((detail["violations"] as? [[String: Any]]) ?? []).contains { ($0["quotaId"] as? String)?.contains("PerDay") == true }
+        }
+        if daily {
+            var pacific = Calendar(identifier: .gregorian)
+            pacific.timeZone = TimeZone(identifier: "America/Los_Angeles") ?? .gmt
+            return pacific.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime)
+        }
+        for detail in details {
+            if let delay = detail["retryDelay"] as? String, delay.hasSuffix("s"), let seconds = Double(delay.dropLast()) {
+                return now + seconds
+            }
+        }
+        return nil
+    }
+
     /// Gemini's speech model for read-aloud and voice agents: the cheaper of the two current ones, Russian among its
     /// languages (the language follows the text).
     static let model = "gemini-3.8-flash-lite-tts"

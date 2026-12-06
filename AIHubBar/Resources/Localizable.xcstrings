@@ -274416,6 +274416,158 @@
           }
         }
       }
+    },
+    "Бесплатная квота голоса закончилась — до %@ говорю голосом Piper.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The voice's free quota is used up — until %@ I speak with Piper's voice."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безкоштовна квота голосу скінчилася — до %@ говорю голосом Piper."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kostenlose Kontingent der Stimme ist aufgebraucht — bis %@ spreche ich mit der Stimme von Piper."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le quota gratuit de la voix est épuisé — jusqu’à %@, je parle avec la voix de Piper."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agotó la cuota gratuita de la voz: hasta las %@ hablo con la voz de Piper."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La quota gratuita della voce è esaurita: fino alle %@ parlo con la voce di Piper."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cota gratuita da voz acabou — até %@ falo com a voz do Piper."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darmowy limit głosu się skończył — do %@ mówię głosem Piper."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声の無料枠を使い切りました。%@ まで Piper の声で話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 무료 할당량을 다 썼습니다. %@까지 Piper 목소리로 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفدت الحصة المجانية للصوت — حتى %@ أتحدث بصوت Piper."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuota gratis suara sudah habis — sampai %@ saya bicara dengan suara Piper."
+          }
+        }
+      }
+    },
+    "Бесплатная квота голоса закончилась — до %@ говорю голосом macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The voice's free quota is used up — until %@ I speak with macOS's voice."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безкоштовна квота голосу скінчилася — до %@ говорю голосом macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kostenlose Kontingent der Stimme ist aufgebraucht — bis %@ spreche ich mit der Stimme von macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le quota gratuit de la voix est épuisé — jusqu’à %@, je parle avec la voix de macOS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agotó la cuota gratuita de la voz: hasta las %@ hablo con la voz de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La quota gratuita della voce è esaurita: fino alle %@ parlo con la voce di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cota gratuita da voz acabou — até %@ falo com a voz do macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darmowy limit głosu się skończył — do %@ mówię głosem macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声の無料枠を使い切りました。%@ まで macOS の声で話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 무료 할당량을 다 썼습니다. %@까지 macOS 목소리로 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفدت الحصة المجانية للصوت — حتى %@ أتحدث بصوت macOS."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuota gratis suara sudah habis — sampai %@ saya bicara dengan suara macOS."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

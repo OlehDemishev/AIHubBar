@@ -108,4 +108,19 @@ struct CompanionCloudSpeechTests {
         let odd = try JSONDecoder().decode(CompanionSettings.self, from: Data(#"{"geminiVoice":"dragon"}"#.utf8))
         #expect(odd.geminiVoice == CompanionGeminiSpeech.defaultVoice)
     }
+
+    @Test func aUsedUpDailyQuotaWaitsForMidnightInCalifornia() throws {
+        let body = Data(#"{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"41s"}]}}"#.utf8)
+        // 01:46 in Berlin on 6 December is 16:46 on 5 December in California: the quota is back at its midnight, 09:00 here.
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-06T00:46:50Z"))
+        let at = try #require(CompanionGeminiSpeech.retryAt(body: body, now: now))
+        #expect(at == ISO8601DateFormatter().date(from: "2026-12-06T08:00:00Z"))
+    }
+
+    @Test func aShortRefusalWaitsAsLongAsGoogleAsks() throws {
+        let body = Data(#"{"error":{"code":429,"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"34s"}]}}"#.utf8)
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        #expect(CompanionGeminiSpeech.retryAt(body: body, now: now) == now + 34)
+        #expect(CompanionGeminiSpeech.retryAt(body: Data("not json".utf8), now: now) == nil)
+    }
 }

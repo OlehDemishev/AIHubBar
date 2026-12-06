@@ -73,6 +73,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-06 — Piper speaks when Gemini's free quota is used up (branch `fix/voice-fallback`)
+
+Done: on Oleh's «Он переключился на стандартный … проверить, почему он упал»: at 01:46 Google answered HTTP 429 «You exceeded your current quota» (the free tier of the TTS model is small; Google's rate-limits page lists no TTS limits) and Lumen fell back to macOS's compact «Milena» for a minute, then tried Gemini again. Now: a refused cloud voice hands the piece and the queue to Piper's voice when one is downloaded (the chosen one first), macOS's only without it; a used-up daily quota (`quotaId` …PerDay…) pauses the cloud voice until midnight Pacific (09:00 CET), a `retryDelay` for as long as Google asks, other 429s for an hour, other failures for a minute; the bubble says once «Бесплатная квота голоса закончилась — до … говорю голосом Piper.» Two texts in 12 languages.
+Checked: `scripts/check.sh` green, with two new tests for the quota's wait (`CompanionGeminiSpeech.retryAt`).
+Left: not heard live. The quota is Google's: with billing on, gemini-3.8-flash-lite-tts costs about $6 per 1M audio tokens (25 per second) — ~$0.55 per hour of speech (Google's pricing page, 2026-12-06). A research pass on free local TTS models (Russian first) is running for Oleh.
+
 ## 2026-12-06 — «Бит», «Скаут», «Чип»: three 3D robots for Lumen (branch `feat/companion-robots`)
 
 Done: three more choices in «Персонаж» (Settings → «Компаньон» and Lumen's right-click menu), our own takes on the three robot renders Oleh sent, drawn in 3D by SceneKit like «Искра»: «Бит» (big head, black visor with ring eyes, headphones, blue tie), «Скаут» (glowing disc eyes, light rings in the ears, orange core, a tablet, sneakers), «Чип» (big eyes in cyan rims, a smile, cyan trim, hands up). «Искра»'s scene code split into a shared `FigureModel` (camera, light, pose, hinges, arms) and its own `SparkModel`; `SparkFigure`/`SparkPose` renamed `Figure3D`/`FigurePose`; the view swaps the scene when the figure changes. The robots stand on their feet (bob and hop), open their arms with the pose's hands, their eyes and lights take the mood's colour. SPEC-companion §6 updated; 3 names × 12 languages added to the catalog.
