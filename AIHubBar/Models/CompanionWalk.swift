@@ -100,6 +100,9 @@ struct CompanionWalk: Equatable, Sendable {
         /// Into the elevator where it stands, and out of another where it goes (`CompanionRide`, §12 stage 7): it
         /// stays at the leg's spot, the cabin comes and leaves.
         case board, alight
+        /// Getting a tool ready where it stands (`CompanionTool`, §12 stage 8): the ladder stood up, the grapnel
+        /// thrown. `rise` — how far above it the edge is.
+        case setUp
     }
 
     struct Leg: Equatable, Sendable {
@@ -113,6 +116,8 @@ struct CompanionWalk: Equatable, Sendable {
         var toward: CGFloat = 0
         /// A fall: it turns over on the way down.
         var tumbles = false
+        /// What it gets ready, or climbs with; nil — bare hands.
+        var tool: CompanionTool?
     }
 
     /// Where it is and what it is doing at a moment.
@@ -131,6 +136,8 @@ struct CompanionWalk: Equatable, Sendable {
         var tumbles = false
         /// Getting into or out of the elevator: the cabin, its doors and how far in it is.
         var ride: CompanionRide?
+        /// What it gets ready or climbs with.
+        var tool: CompanionTool?
     }
 
     var gait: CompanionGait
@@ -166,7 +173,7 @@ struct CompanionWalk: Equatable, Sendable {
                 default: nil
                 }
                 return Moment(origin: Self.point(of: leg, at: k, time: time, gait: gait), kind: leg.kind,
-                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles, ride: ride)
+                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles, ride: ride, tool: leg.tool)
             }
             passed += leg.duration
         }
@@ -174,7 +181,7 @@ struct CompanionWalk: Equatable, Sendable {
     }
 
     private static func facing(_ leg: Leg) -> CGFloat {
-        if leg.kind == .climb { return leg.toward }
+        if leg.kind == .climb || leg.kind == .setUp { return leg.toward }
         if leg.kind == .board || leg.kind == .alight { return 0 }
         let dx = leg.to.x - leg.from.x
         return abs(dx) < 1 ? 0 : (dx > 0 ? 1 : -1)
@@ -192,7 +199,7 @@ struct CompanionWalk: Equatable, Sendable {
                            y: leg.from.y + (leg.to.y - leg.from.y) * fall + 4 * leg.rise * k * (1 - k))
         case .climb:
             return CGPoint(x: leg.from.x, y: leg.from.y + (leg.to.y - leg.from.y) * k)
-        case .board, .alight:
+        case .board, .alight, .setUp:
             return leg.to
         case .step:
             // Those that fly ease out of and into their spots; on the floor the steps are even.

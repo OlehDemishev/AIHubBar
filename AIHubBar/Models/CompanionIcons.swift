@@ -87,7 +87,8 @@ enum CompanionIcons {
 extension CompanionWalk {
     /// To a seat on an icon and on over `hops` more (§4.Г): along the floor to a step from it and a hop onto it — or,
     /// where the Dock stands at a side (`wall`: the x of the Dock's inner edge, and `toward` 1 when the icons are to
-    /// its right, −1 to its left), up that edge hand over hand — then a hop to each next icon. Those that fly go
+    /// its right, −1 to its left), up that edge — by a ladder or a grapnel's rope (`CompanionTool`), as to an icon up on
+    /// the desktop — then a hop to each next icon. Those that fly go
     /// straight, «Пиксель» goes far in pixels.
     static func plan(from: CGPoint, toSeat seat: CGPoint, hops: [CGPoint] = [], floor: CGFloat, gait: CompanionGait,
                      wall: (x: CGFloat, toward: CGFloat)? = nil, side: CGFloat, reach: ClosedRange<CGFloat>) -> CompanionWalk {
@@ -100,19 +101,23 @@ extension CompanionWalk {
                 legs = [Leg(kind: .scatter, from: from, to: seat, duration: 0.9)]
             } else {
                 let direction: CGFloat = seat.x >= from.x ? 1 : -1
-                let climbs = wall != nil && seat.y - floor > side
-                // At the wall it stands close to it, as at a window's side; otherwise a step short of the icon.
+                // An icon up a Dock at a side is climbed by the Dock's edge; one up on the desktop — by a tool stood
+                // under it; a low one is hopped onto.
+                let climbs = seat.y - floor > side && (wall != nil || CompanionTool.pick(height: seat.y - floor, side: side) != nil)
+                // At the wall it stands close to it, as at a window's side; under an icon up on the desktop; otherwise
+                // a step short of the icon.
                 let foot = if let wall, climbs {
                     CGPoint(x: wall.x - side * (wall.toward < 0 ? 0.38 : 0.62), y: floor)
+                } else if climbs {
+                    CGPoint(x: min(max(seat.x, reach.lowerBound), reach.upperBound), y: floor)
                 } else {
                     CGPoint(x: min(max(seat.x - direction * leap, reach.lowerBound), reach.upperBound), y: floor)
                 }
                 legs = plan(from: from, to: foot, floor: floor, gait: gait).legs
                 var here = foot
-                if let wall, climbs {
+                if climbs {
                     let hands = CGPoint(x: foot.x, y: seat.y - side * 0.3)
-                    let time = min(Double((hands.y - foot.y) / climbSpeed), longestClimb)
-                    legs.append(Leg(kind: .climb, from: foot, to: hands, duration: max(time, 0.3), toward: wall.toward))
+                    legs += climb(from: foot, to: hands, toward: wall?.toward ?? 0, height: seat.y - floor, side: side)
                     here = hands
                 }
                 legs.append(Leg(kind: .air, from: here, to: seat, duration: airTime(from: here, to: seat, rise: 20), rise: 20))

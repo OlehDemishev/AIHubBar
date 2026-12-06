@@ -6,7 +6,8 @@ import Foundation
 /// — the skeleton's actions one after another (SPEC-companion-life stage 2) — `walk`, strolls along the bottom of the
 /// screen one after another (stage 3), `windows`, strolls to the windows on the screen (stage 4), `icons`, hops over the Dock's icons and hangs under the menu bar in turn
 /// (stage 5; the copy has no Accessibility permission, so the icons are pretend ones along the Dock's strip), `ride`, long strolls from one
-/// side of the screen to the other by the elevator (stage 7), or `rest`, standing in a mood that lasts, to measure
+/// side of the screen to the other by the elevator (stage 7), `tools`, strolls onto the windows' top edges by the ladder
+/// or the grapnel (stage 8), or `rest`, standing in a mood that lasts, to measure
 /// what that costs (§11); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
 /// to new questions are canned and written out word by word. The samples are not translated: Russian in a Russian
 /// copy, English otherwise.

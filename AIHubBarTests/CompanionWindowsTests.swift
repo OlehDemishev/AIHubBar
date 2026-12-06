@@ -103,14 +103,16 @@ struct CompanionWindowsTests {
     @Test func itClimbsTheNearerSideAndStepsOntoTheTop() {
         let from = CGPoint(x: 100, y: 70), to = CGPoint(x: 600, y: 600)
         let walk = CompanionWalk.plan(from: from, to: to, floor: 70, gait: .waddle, off: nil, onto: perch, side: side, reach: reach)
-        #expect(walk.legs.map(\.kind) == [.step, .climb, .air, .step])
-        let climb = walk.legs[1]
+        // The edge is high: the grapnel is thrown first, then up the rope.
+        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .air, .step])
+        #expect(walk.legs[1].tool == .grapnel && walk.legs[1].from == walk.legs[2].from && walk.legs[1].rise == 530)
+        let climb = walk.legs[2]
         #expect(climb.from.x == 400 - 62 && climb.to.x == climb.from.x, "straight up beside the window's left side")
-        #expect(climb.toward == 1, "the wall is to its right")
+        #expect(climb.toward == 1 && climb.tool == .grapnel, "the wall is to its right")
         #expect(climb.duration <= CompanionWalk.longestClimb)
         #expect(walk.end == to)
         // Half-way up it is on the wall, facing it.
-        let before = walk.legs[0].duration
+        let before = walk.legs[0].duration + walk.legs[1].duration
         let moment = walk.moment(at: before + climb.duration / 2)
         #expect(moment.kind == .climb && moment.facing == 1)
         #expect(moment.origin.y > 70 && moment.origin.y < 600)
@@ -119,14 +121,39 @@ struct CompanionWindowsTests {
         #expect(other.legs.first { $0.kind == .climb }?.toward == -1)
     }
 
-    @Test func withNoSideToClimbItLeapsUp() {
+    @Test func letGoOverAnEdgeItIsPutOnIt() {
+        let low = CompanionPerch(window: 1, y: 600, x: 400...900, left: 400, right: 1000)
+        let high = CompanionPerch(window: 2, y: 640, x: 300...700, left: 300, right: 800)
+        // A little above the edge, or below it: on it, where it was let go.
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 620), on: [low], side: side)?.origin == CGPoint(x: 520, y: 600))
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 575), on: [low], side: side)?.perch == low)
+        // Half over the edge's end: moved onto it.
+        #expect(CompanionWindows.put(at: CGPoint(x: 360, y: 600), on: [low], side: side)?.origin == CGPoint(x: 400, y: 600))
+        #expect(CompanionWindows.put(at: CGPoint(x: 940, y: 600), on: [low], side: side)?.origin == CGPoint(x: 900, y: 600))
+        // Too high, too low or beside it: not put, its place is where it was let go.
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 640), on: [low], side: side) == nil)
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 560), on: [low], side: side) == nil)
+        #expect(CompanionWindows.put(at: CGPoint(x: 340, y: 600), on: [low], side: side) == nil)
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 600), on: [], side: side) == nil)
+        // Between two edges: the nearer.
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 625), on: [low, high], side: side)?.perch == high)
+        #expect(CompanionWindows.put(at: CGPoint(x: 520, y: 612), on: [low, high], side: side)?.perch == low)
+    }
+
+    @Test func withNoSideToClimbItsToolStandsInFront() {
         // The stretch it will stand on starts away from the window's sides: another window covers both ends.
         let inner = CompanionPerch(window: 1, y: 600, x: 500...800, left: 400, right: 1000)
         let walk = CompanionWalk.plan(from: CGPoint(x: 100, y: 70), to: CGPoint(x: 600, y: 600), floor: 70, gait: .waddle, off: nil,
                                       onto: inner, side: side, reach: reach)
-        #expect(!walk.legs.contains { $0.kind == .climb })
-        #expect(walk.legs.last?.kind == .air)
+        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .air])
+        #expect(walk.legs[2].from == CGPoint(x: 600, y: 70) && walk.legs[2].toward == 0, "under the spot, no wall beside it")
         #expect(walk.end == CGPoint(x: 600, y: 600))
+        // A low edge needs no tool: it leaps up as before.
+        let low = CompanionPerch(window: 1, y: 120, x: 500...800, left: 400, right: 1000)
+        let leap = CompanionWalk.plan(from: CGPoint(x: 100, y: 70), to: CGPoint(x: 600, y: 120), floor: 70, gait: .waddle, off: nil,
+                                      onto: low, side: side, reach: reach)
+        #expect(!leap.legs.contains { $0.kind == .climb || $0.kind == .setUp })
+        #expect(leap.legs.last?.kind == .air && leap.end == CGPoint(x: 600, y: 120))
     }
 
     @Test func itWalksToTheEdgesEndAndJumpsDown() {

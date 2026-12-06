@@ -101,14 +101,20 @@ struct CompanionIconsTests {
         let seat = CGPoint(x: 5, y: 700)
         let walk = CompanionWalk.plan(from: CGPoint(x: 600, y: 0), toSeat: seat, hops: [CGPoint(x: 5, y: 760)], floor: 0, gait: .waddle,
                                       wall: (x: 67, toward: -1), side: side, reach: 67...1500)
-        #expect(walk.legs.map(\.kind) == [.step, .climb, .air, .air])
-        #expect(walk.legs[1].from == CGPoint(x: 67 - 38, y: 0) && walk.legs[1].toward == -1, "close to the Dock's edge, facing it")
-        #expect(walk.legs[1].duration <= CompanionWalk.longestClimb)
+        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .air, .air])
+        #expect(walk.legs[1].tool == .grapnel, "high up: by the rope")
+        #expect(walk.legs[2].from == CGPoint(x: 67 - 38, y: 0) && walk.legs[2].toward == -1, "close to the Dock's edge, facing it")
+        #expect(walk.legs[2].duration <= CompanionWalk.longestClimb)
         #expect(walk.end == CGPoint(x: 5, y: 760))
         // A low icon is reached with a hop, no climb.
         let low = CompanionWalk.plan(from: CGPoint(x: 600, y: 0), toSeat: CGPoint(x: 5, y: 60), floor: 0, gait: .waddle,
                                      wall: (x: 67, toward: -1), side: side, reach: 67...1500)
         #expect(!low.legs.contains { $0.kind == .climb })
+        // A folder up on the desktop: a ladder stood under it, and a hop from its top onto the folder.
+        let folder = CompanionWalk.plan(from: CGPoint(x: 600, y: 0), toSeat: CGPoint(x: 900, y: 180), floor: 0, gait: .waddle, side: side, reach: 67...1500)
+        #expect(folder.legs.map(\.kind) == [.step, .setUp, .climb, .air])
+        #expect(folder.legs[1].tool == .ladder && folder.legs[1].from == CGPoint(x: 900, y: 0) && folder.legs[1].toward == 0)
+        #expect(folder.end == CGPoint(x: 900, y: 180))
     }
 
     @Test func thoseThatFlyGoStraightToAnIconAndFromOneToTheNext() {
