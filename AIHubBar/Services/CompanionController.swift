@@ -1455,7 +1455,14 @@ final class CompanionController {
     private static let strollRetry: TimeInterval = 15
 
     private func strollIfItMay() -> Bool {
-        (!typing.isTyping || !settings.companion.quietWhileTyping) && stroll()
+        (!typing.isTyping || !settings.companion.quietWhileTyping) && !focusCalms && stroll()
+    }
+
+    /// A Focus is on in macOS and «Спокойно при фокусировании» is (§12, stage 11): asked when a walk's turn comes,
+    /// not watched.
+    private var focusCalms: Bool {
+        guard settings.companion.calmInFocus, CompanionFocusReader.isAvailable else { return false }
+        return CompanionFocus.calms(setting: true, allowed: CompanionFocusReader.isAllowed, focused: CompanionFocusReader.isFocused)
     }
 
     /// «Живо»: a walk of its own every few minutes (§11), while it is on screen. «Не мешать, когда печатаю» keeps

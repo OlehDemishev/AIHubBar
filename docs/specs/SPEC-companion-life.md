@@ -254,8 +254,11 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
 9. **Put on a window by hand:** let go over a window's top edge, it sits there and rides the window until taken off.
 10. **«Ретро»'s screen says more:** how full a session's context is, how many requests wait, a background task's way.
 11. **The time of day and Focus:** a stretch in the morning, a yawn in the evening, asleep on a window at night;
-    «Спокойно» by itself while macOS's Focus is on. (Focus is not read yet: on macOS 27 it needs the «Communication
-    Notifications» capability in the signing profile and the person's permission — Oleh's word first.)
+    «Спокойно» by itself while macOS's Focus is on. Focus is made as a setting, «Спокойно при фокусировании»
+    (off by default; `CompanionFocus`, `CompanionFocusReader`): while a Focus is on it starts no walk of its own.
+    macOS answers only a build signed with the «Communication Notifications» capability and its provisioning
+    profile, after the person's permission — until the profile is in the keys folder (docs/RELEASE.md «Focus»,
+    Oleh's step) the setting is not shown and nothing is asked.
 12. **Two screens:** to the other screen, to the window of a session that waits there — by the elevator.
     Made as `CompanionWalk.plan(… here:there:)`: in on this screen's floor, out on that one's where the climb or the
     jump begins; every figure that walks rides between screens, those that fly or go in pixels cross their own way.

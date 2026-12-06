@@ -107,6 +107,25 @@ the pull request that prepares the release:
 
 A release without news leaves both versions alone.
 
+## Focus
+
+Lumen's «Спокойно при фокусировании» (`CompanionFocusReader`) asks macOS whether a Focus is on. macOS answers only an
+app signed with the «Communication Notifications» capability, and that capability counts only with a provisioning
+profile inside the app. Until the profile is in the keys folder the app is signed as before and the setting is not
+shown. To switch it on, once:
+
+1. developer.apple.com → Certificates, IDs & Profiles → Identifiers → `com.demishev.aihubbar` → Capabilities →
+   «Communication Notifications» on → Save.
+2. Profiles → «AI Hub Bar Developer ID» → Edit → Save (it is made again with the capability) → Download.
+3. Put the file into `~/Library/Application Support/ClaudePult-release/` as `developer-id.provisionprofile`.
+4. `scripts/build-and-install.sh` first: `sign-app.sh` says «with the provisioning profile (Focus)», the app starts,
+   Settings → «Компаньон» → «Поведение» has «Спокойно при фокусировании», and switching it on makes macOS ask. A profile
+   that does not match keeps the app from starting — so never a release before this local build has started.
+5. Then a beta, as for anything that touches the signature.
+
+The script leaves the profile out, and says so, when it lacks the capability or is for another bundle id (the Debug
+and demo copies).
+
 ## What goes to beta first
 
 Since 2026-11-10 the app is on other people's Macs, and 0.10.0 — new Settings and a new panel — went to everyone

@@ -202598,6 +202598,82 @@
         }
       }
     },
+    "Спокойно при фокусировании": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm While a Focus Is On"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спокійно під час фокусування"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhig bei aktivem Fokus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calme pendant un mode de concentration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo con un modo de concentración"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquillo durante una full immersion"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo durante um Foco"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spokojnie podczas skupienia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集中モード中はおだやかに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "집중 모드 중에는 차분하게"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بهدوء أثناء التركيز"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenang saat Fokus aktif"
+          }
+        }
+      }
+    },
     "Способ входа": {
       "localizations": {
         "en": {
@@ -265141,6 +265217,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cari proyek di komputer ini…"
+          }
+        }
+      }
+    },
+    "Пока в macOS включено фокусирование — «Не беспокоить», «Работа» и другие режимы, — он не гуляет сам, как со «Спокойно»; на запрос и на ждущую сессию по-прежнему приходит. При включении macOS спросит разрешение. Приложение видит только, включено фокусирование или нет, но не какое.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While a Focus is on in macOS — Do Not Disturb, Work or any other — it takes no walks of its own, as with “Calm”; it still comes to a request and to a session that waits. macOS asks for permission when you turn this on. The app sees only whether a Focus is on, not which one."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки в macOS увімкнено фокусування — «Не турбувати», «Робота» та інші режими, — він не гуляє сам, як зі «Спокійно»; на запит і на сесію, що чекає, приходить, як і раніше. Під час увімкнення macOS запитає дозвіл. Застосунок бачить лише, чи увімкнено фокусування, але не яке саме."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange in macOS ein Fokus aktiv ist – „Nicht stören“, „Arbeiten“ oder ein anderer –, geht er nicht von sich aus spazieren, wie bei „Ruhig“; zu einer Anfrage und zu einer wartenden Sitzung kommt er weiterhin. Beim Einschalten fragt macOS Sie um Erlaubnis. Die App sieht nur, ob ein Fokus aktiv ist, nicht welcher."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant qu’un mode de concentration est activé dans macOS — « Ne pas déranger », « Travail » ou un autre —, il ne se promène pas de lui-même, comme avec « Calme » ; il vient toujours pour une demande et pour une session qui attend. À l’activation, macOS demande l’autorisation. L’app voit seulement si un mode est activé, pas lequel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras haya un modo de concentración activado en macOS —«No molestar», «Trabajo» u otro—, no pasea por su cuenta, como con «Tranquilo»; sigue acudiendo a una solicitud y a una sesión que espera. Al activarlo, macOS pedirá permiso. La app solo ve si hay un modo activado, no cuál."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché in macOS è attiva una full immersion — «Non disturbare», «Lavoro» o un’altra —, non passeggia da solo, come con «Tranquillo»; va comunque da una richiesta e da una sessione in attesa. All’attivazione macOS chiede il permesso. L’app vede solo se una full immersion è attiva, non quale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto um Foco estiver ativado no macOS — “Não Perturbe”, “Trabalho” ou outro —, ele não passeia por conta própria, como em “Tranquilo”; continua indo até um pedido e até uma sessão que espera. Ao ativar, o macOS pede permissão. O app vê apenas se há um Foco ativado, não qual."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopóki w macOS włączony jest tryb skupienia — „Nie przeszkadzać”, „Praca” lub inny — nie spaceruje sam, jak przy „Spokojnie”; do prośby i do czekającej sesji nadal przychodzi. Przy włączaniu macOS zapyta o pozwolenie. Aplikacja widzi tylko, czy tryb skupienia jest włączony, a nie który."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSで集中モード（「おやすみモード」「仕事」など）がオンの間は、「おだやか」と同じく自分からは歩き回りません。リクエストや待機中のセッションにはこれまでどおり向かいます。オンにするとmacOSが許可を求めます。アプリにわかるのは集中モードがオンかどうかだけで、どのモードかはわかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS에서 집중 모드(‘방해금지 모드’, ‘업무’ 등)가 켜져 있는 동안에는 ‘차분하게’처럼 스스로 돌아다니지 않습니다. 요청이나 기다리는 세션에는 그대로 찾아갑니다. 켤 때 macOS가 권한을 묻습니다. 앱은 집중 모드가 켜져 있는지만 알 수 있고, 어떤 모드인지는 알 수 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما دام أحد أنماط التركيز مفعّلًا في macOS — «عدم الإزعاج» أو «العمل» أو غيرهما — لا يتجوّل من تلقاء نفسه، كما في «بهدوء»؛ ويظل يذهب إلى الطلب وإلى الجلسة التي تنتظر. عند التفعيل سيطلب macOS الإذن. يرى التطبيق فقط هل التركيز مفعّل أم لا، وليس أيّ نمط هو."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama sebuah Fokus aktif di macOS — “Jangan Ganggu”, “Kerja”, atau lainnya — ia tidak berjalan-jalan sendiri, seperti pada “Tenang”; ia tetap mendatangi permintaan dan sesi yang menunggu. Saat diaktifkan, macOS akan meminta izin. App hanya melihat apakah Fokus aktif, bukan yang mana."
           }
         }
       }

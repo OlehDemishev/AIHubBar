@@ -309,6 +309,9 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var returnsHome = true
     /// «Не мешать, когда печатаю»: while the person types a lot it sits in the corner and starts no walk.
     var quietWhileTyping = true
+    /// «Спокойно при фокусировании» (§12, stage 11): no walk of its own while a Focus is on in macOS. Off until the
+    /// person switches it on — macOS asks its permission then (`CompanionFocusReader`).
+    var calmInFocus = false
     /// «По окнам» (§4.В): it climbs other apps' windows, sits on their top edges, hangs under them, peeks from behind.
     var walksWindows = true
     /// «Ходит к окну, которое ждёт» (§5): to the window of the session that asks, waits or works.
@@ -374,6 +377,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         pace = (try? c.decodeIfPresent(CompanionWalkPace.self, forKey: .pace)) ?? defaults.pace
         returnsHome = (try? c.decodeIfPresent(Bool.self, forKey: .returnsHome)) ?? defaults.returnsHome
         quietWhileTyping = (try? c.decodeIfPresent(Bool.self, forKey: .quietWhileTyping)) ?? defaults.quietWhileTyping
+        calmInFocus = (try? c.decodeIfPresent(Bool.self, forKey: .calmInFocus)) ?? defaults.calmInFocus
         walksWindows = (try? c.decodeIfPresent(Bool.self, forKey: .walksWindows)) ?? defaults.walksWindows
         goesToWindows = (try? c.decodeIfPresent(Bool.self, forKey: .goesToWindows)) ?? defaults.goesToWindows
         walksIcons = (try? c.decodeIfPresent(Bool.self, forKey: .walksIcons)) ?? defaults.walksIcons
