@@ -171,6 +171,8 @@ microphone and speech recognition permissions, and nothing listens before that.
   flow steps, about five times faster than real time on the Mac mini (RTF 0.19 with two threads). When Gemini or
   OpenAI fall back, a ready Piper or Supertonic voice that speaks the language is taken before macOS.
   Commands and paths are not read aloud character by character.
+- **A conversation** (2026-12-06): after an answer it listens for a follow-up without its name, and the bubble shows the
+  conversation as a short chat — [SPEC-companion-life.md](SPEC-companion-life.md) §8–9.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
   of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
   (proposed).
@@ -223,6 +225,8 @@ microphone and speech recognition permissions, and nothing listens before that.
   while working); the eyes and one or two lights take the mood's colour, the tie, the orange core and the cyan keep
   their own. Moods, halo, extras, bubble and the drawing rules (a frame only on a new pose, 30 fps cap) are as for
   «Искра».
+- **Life on the screen** (2026-12-06): «Ретро», «Официант», «Пиксель» from cubes, actions, walking over windows and the
+  Dock — [SPEC-companion-life.md](SPEC-companion-life.md).
 - **Later** (proposed): the character's colour follows the profile's colour.
 
 ## 7. Energy
