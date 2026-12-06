@@ -145,6 +145,14 @@ final class CompanionController {
                 return .piper(chosen, root: piper.root)
             }
         }
+        // While Gemini's or OpenAI's voice is refused (no network, a used-up quota), Piper's speaks for it when one of its
+        // voices is downloaded — the chosen one first; else the voice of macOS.
+        voice.fallback = { [weak settings, piper] in
+            guard let settings, CompanionPiper.speaks(language: CompanionVoice.language) else { return nil }
+            let chosen = CompanionPiper.voice(settings.companion.piperVoice)
+            guard let ready = piper.isReady(chosen) ? chosen : CompanionPiper.voices.first(where: piper.isReady) else { return nil }
+            return .piper(ready, root: piper.root)
+        }
     }
 
     func start(content: @escaping () -> AnyView) {
@@ -179,6 +187,14 @@ final class CompanionController {
                     self?.updateWake()
                 }
             })
+        }
+        voice.onFallback = { [weak self] quota, until, piper in
+            guard quota else { return }
+            let time = until.formatted(date: Calendar.current.isDateInToday(until) ? .omitted : .abbreviated, time: .shortened)
+            AppLog.info("Companion: the cloud voice's quota is used up until \(time), \(piper ? "Piper" : "macOS") speaks")
+            self?.talkNote = piper
+                ? String(localized: "Бесплатная квота голоса закончилась — до \(time) говорю голосом Piper.")
+                : String(localized: "Бесплатная квота голоса закончилась — до \(time) говорю голосом macOS.")
         }
         wake.onWake = { [weak self] in self?.heardName() }
         wake.onPhrase = { [weak self] phrase in self?.ask(phrase, byVoice: true) }
