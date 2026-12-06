@@ -366,6 +366,7 @@ final class AppContainer {
             }
         }
         companion.readNotes = { await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes() }.value }
+        AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
         companion.readQueue = { [launcher] in
             launcher.queued.sorted { $0.launchAt < $1.launchAt }.map { launch in
@@ -732,7 +733,7 @@ final class AppContainer {
                     if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
                 case .switchProfile(let id, _):
                     modes.select(id)
-                case .hide, .calmer, .remember, .forget:
+                case .hide, .calmer, .remember, .forget, .readClipboard:
                     break
                 }
                 return .done

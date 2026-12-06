@@ -48,7 +48,9 @@ final class CompanionController {
 
     /// The bubble on screen: the current event while it lasts, or what the click opened.
     var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
-    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil || breakReminder != nil || awayOffer != nil) }
+    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil || breakReminder != nil || awayOffer != nil || habitOffer != nil) }
+    /// «It remembers a no» (SPEC-companion-acts §6): what it asks once about, until answered.
+    private(set) var habitOffer: CompanionHabits.Offer?
     /// «Пока вас не было» and the morning (SPEC-companion-acts §5): what it offers to tell, until answered.
     private(set) var awayOffer: CompanionAway?
     /// «Напоминать о перерыве» (SPEC-companion-life §10): the reminder shows, after this many minutes of work.
@@ -56,7 +58,7 @@ final class CompanionController {
     /// The bubble holds a conversation — it is spoken to, thinks or answers: the comic bubble with circles leading to it
     /// (SPEC-companion-life §9). Its other bubbles keep their plain look.
     var talksInBubble: Bool {
-        showsBubble && dropped == nil && bubbleEvent == nil && breakReminder == nil && awayOffer == nil
+        showsBubble && dropped == nil && bubbleEvent == nil && breakReminder == nil && awayOffer == nil && habitOffer == nil
             && (listening || thinking || (isOpen && !remembered.isEmpty))
     }
     /// Between the character and its bubble: room for the circles in a conversation.
@@ -240,6 +242,9 @@ final class CompanionController {
     @ObservationIgnored private var divedForThis = false
     @ObservationIgnored private var breakTask: Task<Void, Never>?
     @ObservationIgnored private var awayClock = CompanionAwayClock()
+    /// When the event in the bubble appeared: one closed right away was not wanted.
+    @ObservationIgnored private var shownEventAt: Date?
+    @ObservationIgnored var habitDefaults = UserDefaults.standard
     @ObservationIgnored private var awayTask: Task<Void, Never>?
     /// A summary that came while it could not be shown, and until when it is still worth showing.
     @ObservationIgnored private var awayHeld: (away: CompanionAway, until: Date)?
@@ -344,6 +349,7 @@ final class CompanionController {
         wake.onWake = { [weak self] in self?.heardName() }
         wake.onPhrase = { [weak self] phrase in self?.ask(phrase, byVoice: true) }
         wake.onStop = { [weak self] in
+            self?.noteInterrupted()
             self?.voice.stopSpeaking()
             self?.close()
         }
@@ -499,6 +505,12 @@ final class CompanionController {
             host.sizingOptions = []
             host.onDragOver = { [weak self] point in self?.dragOver(point) ?? false }
             host.onDrop = { [weak self] urls in self?.drop(urls) ?? false }
+            host.onDropText = { [weak self] text in
+                guard let self, settings.companion.fileDrop else { return false }
+                dropTarget = false
+                fileDragging = false
+                return readAloud(text, from: "a dropped text")
+            }
             panel.contentView = host
             observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: panel, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.updateVisibility() }
@@ -723,6 +735,13 @@ final class CompanionController {
     func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
+        if habitOffer != nil, !question.isEmpty {
+            switch CompanionAction.verdict(question) {
+            case .yes: return answerHabit(yes: true)
+            case .no: return answerHabit(yes: false)
+            case .other: habitOffer = nil
+            }
+        }
         // «Пока вас не было» waits for a yes: told on one, dropped on anything else.
         if awayOffer != nil, !question.isEmpty {
             switch CompanionAction.verdict(question) {
@@ -741,6 +760,7 @@ final class CompanionController {
             }
         }
         guard !question.isEmpty, !thinking else { return }
+        reading = false
         followUpDue = false
         talk = remembered
         talkNote = nil
@@ -894,6 +914,17 @@ final class CompanionController {
         case .calmer:
             settings.companion.wander = .calm
             outcome = .done
+        case .readClipboard:
+            if let text = NSPasteboard.general.string(forType: .string), !CompanionReading.pieces(text).isEmpty {
+                // After its own few words, if they are spoken.
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .seconds(0.4))
+                    self?.readAloud(text, from: "the clipboard", after: true)
+                }
+                outcome = .done
+            } else {
+                outcome = .failed(String(localized: "В буфере обмена нет текста."))
+            }
         case .remember(let text, _):
             outcome = CompanionMemory.add(text, in: memoryDirectory) == nil
                 ? .failed(String(localized: "Не получилось запомнить.")) : .said(String(localized: "Запомнил: «\(text)»."))
@@ -1035,6 +1066,7 @@ final class CompanionController {
 
     /// The name was heard: it turns to the person, the voice stops, the bubble shows the phrase as it comes.
     private func heardName() {
+        noteInterrupted()
         voice.stopSpeaking()
         talkNote = nil
         openedByName = !isOpen
@@ -1203,9 +1235,11 @@ final class CompanionController {
         queue.tick(now: .now, paused: pointerOnBubble || isOpen)
         if let event = queue.current, event.id != shownEventID {
             shownEventID = event.id
+            shownEventAt = .now
             resetGuard()
             AppLog.info("Companion bubble: \(event.kind.rawValue)")
             say(event)
+            chime(event)
         } else if queue.current == nil {
             shownEventID = nil
         }
@@ -1235,6 +1269,8 @@ final class CompanionController {
 
     func close() {
         // Esc or a click away also stops the voice and the conversation.
+        if isOpen { noteInterrupted() }
+        reading = false
         voice.stopSpeaking()
         endConversation()
         dropPending("the bubble closed")
@@ -2288,6 +2324,105 @@ final class CompanionController {
 
     var breakEvery: Int { settings.companion.breakEvery }
 
+    // MARK: - Three smaller things (SPEC-companion-acts §6)
+
+    /// «Закрыть» on an event's bubble. Closed right after it appeared, three times a day — it asks about the kind once.
+    func dismiss(_ event: NotchEvent) {
+        let shownFor = shownEventAt.map { Date.now.timeIntervalSince($0) } ?? .infinity
+        queue.remove(event.id)
+        var habits = CompanionHabits.load(from: habitDefaults)
+        let offer = habits.closed(event.kind, shownFor: shownFor, now: .now)
+        habits.save(to: habitDefaults)
+        if let offer, shows(event.kind) { offerHabit(offer) }
+        showNext()
+    }
+
+    /// «Больше не показывать такое»: the kind gets no bubble here any more; where to bring it back is said once.
+    func mute(_ event: NotchEvent) {
+        hide(event.kind)
+        queue.remove(event.id)
+        showNext()
+    }
+
+    private func hide(_ kind: NotchEventKind) {
+        let shown = settings.companion.events ?? CompanionSettings.defaultEvents(islandOn: islandOn())
+        settings.companion.events = shown.filter { $0 != kind }
+        AppLog.info("Companion: «\(kind.rawValue)» is not shown any more, on the person's word")
+        guard !settings.companion.saidAboutMute else { return }
+        settings.companion.saidAboutMute = true
+        talkNote = String(localized: "«\(kind.title)» больше не показываю. Вернуть: Настройки → «Компаньон» → «Где показывать».")
+        if !isOpen { toggle() }
+    }
+
+    private func offerHabit(_ offer: CompanionHabits.Offer) {
+        guard habitOffer == nil, awayOffer == nil, breakReminder == nil, pending == nil else { return }
+        habitOffer = offer
+        AppLog.info("Companion asks once: \(offer.key)")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// «Да» or «Нет» to what it asked once.
+    func answerHabit(yes: Bool) {
+        guard let offer = habitOffer else { return }
+        habitOffer = nil
+        AppLog.info("Companion: \(offer.key) — \(yes ? "yes" : "no")")
+        if yes {
+            switch offer {
+            case .hide(let kind): hide(kind)
+            case .bubbleOnly: settings.companion.speaksAnswers = false
+            }
+        }
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// Its voice is about to be cut off by the person. Counts only for answers read by «Отвечать голосом».
+    private func noteInterrupted() {
+        guard voice.isSpeaking, settings.companion.speaksAnswers, !reading else { return }
+        var habits = CompanionHabits.load(from: habitDefaults)
+        let offer = habits.interrupted(now: .now)
+        habits.save(to: habitDefaults)
+        if let offer { offerHabit(offer) }
+    }
+
+    /// «Звуки»: a short sound for a request, «ждёт ответа» and «готово» — instead of words, quiet at night and
+    /// during a call, as the voice.
+    private func chime(_ event: NotchEvent) {
+        guard settings.companion.sounds, !settings.companion.speaksEvents, let name = CompanionSound.name(for: event.kind),
+              !settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now)),
+              !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        NSSound(named: name)?.play()
+    }
+
+    /// A whole text is being read aloud: stopping it is not «interrupted while answering».
+    @ObservationIgnored private var reading = false
+
+    /// «Прочитай»: the whole text with its voice, a piece at a time; Esc or «стоп» stops it. The text goes to the
+    /// voice only. `after`: what is being said now is let finish first.
+    @discardableResult
+    func readAloud(_ text: String, from source: String, after: Bool = false) -> Bool {
+        guard panel != nil, isActive(), !screenLocked else { return false }
+        let pieces = CompanionReading.pieces(text)
+        guard !pieces.isEmpty else { return false }
+        AppLog.info("Companion reads aloud from \(source): \(pieces.reduce(0) { $0 + $1.count }) characters in \(pieces.count) pieces")
+        reading = true
+        for (index, piece) in pieces.enumerated() {
+            voice.speak(piece, interrupting: index == 0 && !after, rate: settings.companion.voiceRate)
+        }
+        talkNote = text.count > CompanionReading.longest
+            ? String(localized: "Читаю вслух начало: текст длинный. Esc — остановить.")
+            : String(localized: "Читаю вслух. Esc — остановить.")
+        dropped = nil
+        if !isOpen { toggle() }
+        refreshMood()
+        return true
+    }
+
+    /// «Прочитать вслух» on a dropped text file.
+    func readFile(_ url: URL) {
+        guard let text = CompanionReading.text(of: url) else { return }
+        readAloud(text, from: "a dropped file")
+    }
+
     // MARK: - «Пока вас не было» and the morning (SPEC-companion-acts §5)
 
     /// The clock runs while Lumen is on screen and «Рассказывает, что было без меня» is on; nothing otherwise.
@@ -2497,12 +2632,14 @@ final class CompanionController {
 /// The companion's content view; it takes the mouse only where `CompanionController` lets it.
 final class CompanionHostingView: NSHostingView<AnyView> {
     var onDrop: ([URL]) -> Bool = { _ in false }
+    /// A text let go over Lumen: read aloud (SPEC-companion-acts §6).
+    var onDropText: (String) -> Bool = { _ in false }
     /// Screen point of a file drag (nil: it left) → whether it is over Lumen.
     var onDragOver: (CGPoint?) -> Bool = { _ in false }
 
     required init(rootView: AnyView) {
         super.init(rootView: rootView)
-        registerForDraggedTypes([.fileURL])
+        registerForDraggedTypes([.fileURL, .string])
     }
 
     @available(*, unavailable)
@@ -2515,14 +2652,23 @@ final class CompanionHostingView: NSHostingView<AnyView> {
     }
 
     private func operation(_ sender: NSDraggingInfo) -> NSDragOperation {
-        guard !urls(sender).isEmpty, let window else { return [] }
+        guard !urls(sender).isEmpty || text(sender) != nil, let window else { return [] }
         return onDragOver(window.convertPoint(toScreen: sender.draggingLocation)) ? .copy : []
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { operation(sender) }
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation { operation(sender) }
     override func draggingExited(_ sender: NSDraggingInfo?) { _ = onDragOver(nil) }
-    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { operation(sender) == .copy && onDrop(urls(sender)) }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard operation(sender) == .copy else { return false }
+        let urls = urls(sender)
+        if urls.isEmpty, let text = text(sender) { return onDropText(text) }
+        return onDrop(urls)
+    }
+
+    private func text(_ sender: NSDraggingInfo) -> String? {
+        sender.draggingPasteboard.string(forType: .string).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    }
 }
 
 /// A panel above ordinary windows on every desktop that never activates the app (SPEC-companion §2).

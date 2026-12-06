@@ -49,6 +49,8 @@ final class MainRoute {
 
 /// Keys of small UI states kept in UserDefaults — open pages, folded blocks. Settings proper live in `AppSettings`.
 enum StorageKey {
+    /// What the person keeps waving away at the companion (`CompanionHabits`, JSON).
+    static let companionHabits = "companionHabits"
     /// The Settings page that opens next (`SettingsPane.rawValue`).
     static let settingsPage = "settingsPage"
     /// Panel blocks folded by a click on their title (`PanelBlock` raw values).
