@@ -14,6 +14,9 @@ struct LumenView: View {
     /// «Свечение»: the halo around it.
     var glow = true
     var figure: CompanionFigure = .glyph
+    /// The action played over the mood and where the pointer is (SPEC-companion-life §3, §4.Д): the 3D figures only.
+    var action: FigureActionState?
+    var look: CGPoint = .zero
 
     var body: some View {
         GeometryReader { proxy in
@@ -29,7 +32,7 @@ struct LumenView: View {
                     }
                     .padding(-room)
                     if figure.is3D {
-                        Figure3D(figure: figure, mood: mood, time: time)
+                        Figure3D(figure: figure, mood: mood, time: time, action: action, look: look)
                             .allowsHitTesting(false)
                     }
                 }
@@ -110,7 +113,7 @@ struct LumenDrawing {
         case .drop:
             Face(eyes: (50, 70, 69), eye: CGSize(width: 6.6, height: 8.8), lid: 4, closed: (1, 4), happy: (2, -3.5), line: 2,
                  mouth: CGPoint(x: 60, y: 78.5), mouthScale: 1.5, reach: 1.2)
-        case .spark, .bit, .scout, .chip:
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel:
             // Its face is in 3D; only the crumb of «Ест» is placed by the mouth it would have.
             Face(eyes: (52, 68, 40), eye: CGSize(width: 6, height: 4), lid: 4, closed: (1, 3), happy: (1, -3), line: 2,
                  mouth: CGPoint(x: 60, y: 52), mouthScale: 1.3, reach: 1)
@@ -124,7 +127,7 @@ struct LumenDrawing {
         case .glyph: .zero
         case .robot: CGPoint(x: 12, y: -8)
         case .drop: CGPoint(x: 6, y: 0)
-        case .spark, .bit, .scout, .chip: CGPoint(x: 10, y: -4)
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: CGPoint(x: 10, y: -4)
         }
     }
 
@@ -134,7 +137,7 @@ struct LumenDrawing {
         case .glyph: 110
         case .robot: 102
         case .drop: 105
-        case .spark, .bit, .scout, .chip: 104
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: 104
         }
     }
 
@@ -144,7 +147,7 @@ struct LumenDrawing {
         case .glyph: CGPoint(x: 60, y: 60)
         case .robot: CGPoint(x: 60, y: 54)
         case .drop: CGPoint(x: 60, y: 66)
-        case .spark, .bit, .scout, .chip: CGPoint(x: 60, y: 58)
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: CGPoint(x: 60, y: 58)
         }
     }
 
@@ -220,7 +223,7 @@ struct LumenDrawing {
         case .glyph: drawStar(&body)
         case .robot: drawRobot(&body)
         case .drop: drawDrop(&body)
-        case .spark, .bit, .scout, .chip: break
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: break
         }
         if !figure.is3D { drawFace(&body) }
         drawExtras(context)
@@ -376,7 +379,7 @@ struct LumenDrawing {
         case .glyph: CGPoint(x: 76, y: 64)
         case .robot: CGPoint(x: 99, y: 50)
         case .drop: CGPoint(x: 101, y: 74)
-        case .spark, .bit, .scout, .chip: CGPoint(x: 100, y: 46)
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: CGPoint(x: 100, y: 46)
         }
     }
 
@@ -386,7 +389,7 @@ struct LumenDrawing {
         case .glyph: [CGPoint(x: 20, y: 34), CGPoint(x: 100, y: 82)]
         case .robot: [CGPoint(x: 16, y: 38), CGPoint(x: 104, y: 72)]
         case .drop: [CGPoint(x: 18, y: 38), CGPoint(x: 104, y: 86)]
-        case .spark, .bit, .scout, .chip: [CGPoint(x: 14, y: 30), CGPoint(x: 106, y: 84)]
+        case .spark, .bit, .scout, .chip, .retro, .waiter, .pixel: [CGPoint(x: 14, y: 30), CGPoint(x: 106, y: 84)]
         }
     }
 
