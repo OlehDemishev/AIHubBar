@@ -78,6 +78,23 @@ struct CompanionView: View {
             .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
                 .onChanged { _ in controller.dragChanged() }
                 .onEnded { _ in controller.dragEnded() })
+            .modifier(CompanionMenu(controller: controller))
+            .help(controller.accessibilityText)
+            .accessibilityElement()
+            .accessibilityLabel(controller.accessibilityText)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { controller.toggle() }
+    }
+}
+
+/// Lumen's right-click menu. A modifier of its own that reads only what the menu shows: the figure it hangs on is
+/// drawn anew many times a second — its head follows the pointer, it acts, it walks — and a menu that SwiftUI rebuilds
+/// with it closes the submenu under the pointer («Персонаж» could not be chosen in 0.17.0-beta.22).
+private struct CompanionMenu: ViewModifier {
+    let controller: CompanionController
+
+    func body(content: Content) -> some View {
+        content
             .contextMenu {
                 Button("Спрятать на час", systemImage: "clock") { controller.hideForAnHour() }
                 Button("Спрятать", systemImage: "eye.slash") { controller.hide() }
@@ -115,11 +132,6 @@ struct CompanionView: View {
                 Divider()
                 Button("Настройки компаньона…", systemImage: "gearshape") { controller.openSettings() }
             }
-            .help(controller.accessibilityText)
-            .accessibilityElement()
-            .accessibilityLabel(controller.accessibilityText)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { controller.toggle() }
     }
 }
 
