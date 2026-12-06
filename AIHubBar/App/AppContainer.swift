@@ -255,8 +255,14 @@ final class AppContainer {
             return CompanionSessionPrograms(
                 asking: local.filter { sessions.approvals[$0.id].map { $0.machineID == nil } ?? false }.compactMap(\.session.termProgram),
                 waiting: local.filter { $0.state == .waiting }.compactMap(\.session.termProgram),
-                working: local.filter { $0.state == .running }.compactMap(\.session.termProgram))
+                working: local.filter { $0.state == .running }.compactMap(\.session.termProgram),
+                workingFolders: local.filter { $0.state == .running }.map { URL(fileURLWithPath: $0.session.projectPath ?? $0.session.cwd) })
         }
+        // The notch (or the pill) of each screen where the island shows an event now: Lumen leaps into it (§4.Г).
+        companion.islandEvents = { [notchIsland] in
+            notchIsland.places.indices.filter { notchIsland.banner(on: $0) != nil }.map { notchIsland.places[$0].geometry.notch }
+        }
+        companion.menuBarItem = { PanelOpener.itemFrame }
         companion.workStates = { [runs, remoteMachines, settings] in
             var states = Dictionary(companionItems().map { ($0.id, $0.state) }) { first, _ in first }
             for run in runs.runs.suffix(50) {

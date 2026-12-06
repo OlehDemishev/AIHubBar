@@ -117,6 +117,19 @@ struct CompanionSection: View {
             Toggle("Ходит к окну, которое ждёт", systemImage: "hand.tap", isOn: $settings.companion.goesToWindows)
                 .disabled(settings.companion.wander == .off || !settings.companion.walksWindows)
                 .help("Сессия просит разрешение — он бежит к окну её терминала и стучит; ждёт ответа — сидит на этом окне; агент работает — сидит там и печатает. Если непонятно, чьё окно, он остаётся на месте.")
+            Toggle("По значкам Dock и рабочего стола", systemImage: "dock.rectangle", isOn: Binding(
+                get: { settings.companion.walksIcons && CompanionIconReader.isTrusted },
+                set: { on in
+                    settings.companion.walksIcons = on
+                    if on, !CompanionIconReader.isTrusted { CompanionIconReader.ask() }
+                }))
+                .disabled(settings.companion.wander == .off)
+                .help("Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.")
+            if companion.hasIsland {
+                Toggle("В остров у чёлки", systemImage: "capsule.tophalf.filled", isOn: $settings.companion.divesIntoIsland)
+                    .disabled(settings.companion.wander == .off)
+                    .help("Когда остров показывает событие, он запрыгивает в остров и через несколько секунд выпрыгивает обратно.")
+            }
             Toggle("Возвращаться на место", systemImage: "arrow.uturn.backward", isOn: $settings.companion.returnsHome)
                 .disabled(settings.companion.wander == .off)
                 .help("После прогулки он идёт обратно туда, куда вы его поставили. Выключите — останется там, где закончил.")

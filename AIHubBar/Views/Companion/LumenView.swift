@@ -22,10 +22,12 @@ struct LumenView: View {
     var carried = false
     /// How it holds itself on a window (§4.В).
     var stance: CompanionStance = .standing
+    /// The sign on «Ретро»'s screen (§4.З).
+    var sign: FigureSignState?
 
     /// An action, a walk, the pointer's hand or a perch needs every frame; a calm mood by itself is drawn slowly.
     private var frameInterval: TimeInterval {
-        action != nil || walk != nil || carried || stance != .standing ? 1.0 / 30 : mood.frameInterval
+        action != nil || walk != nil || carried || stance != .standing || sign != nil ? 1.0 / 30 : mood.frameInterval
     }
 
     var body: some View {
@@ -45,7 +47,7 @@ struct LumenView: View {
                     .padding(-room)
                     if figure.is3D {
                         Figure3D(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
-                                 stance: stance)
+                                 stance: stance, sign: sign)
                             .allowsHitTesting(false)
                             .opacity(1 - pixels)
                     }

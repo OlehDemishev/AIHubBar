@@ -12,6 +12,29 @@ private typealias V = SIMD3<Double>
 
 @MainActor
 final class RetroModel: VoxelFigure {
+    /// The sign over its screen when it «switches channels» (§4.З): a flat picture in big pixels, unseen at rest.
+    private let signNode = SCNNode()
+    private let signMaterial = SCNMaterial()
+    private var signShown: (text: String, color: NSColor)?
+    /// What the screen shows next time it is given to a sign.
+    var sign = ""
+
+    override func show(sign amount: CGFloat, color: NSColor) {
+        let text = FigureSign.shown(sign)
+        guard amount > 0.01, !text.isEmpty else {
+            if !signNode.isHidden { signNode.isHidden = true }
+            return
+        }
+        if signShown?.text != text || signShown?.color != color {
+            let image = FigureSign.image(for: text, color: color)
+            signMaterial.diffuse.contents = image
+            signMaterial.emission.contents = image
+            signShown = (text, color)
+        }
+        signNode.isHidden = false
+        signNode.opacity = amount
+    }
+
     init() {
         super.init(middle: 0.66, environment: 1.4)
         let copper = Paint.hex("#cf7e43"), darkCopper = Paint.hex("#9c5a2c"), cream = Paint.hex("#efe2c8")
@@ -40,6 +63,18 @@ final class RetroModel: VoxelFigure {
         // The face on the screen: two tall eyes and a straight mouth, in light.
         tv.paint(.eye) { p, front in front && abs(p.y - 0.84) < 0.012 && abs(p.x + 0.07) < 0.07 }
         put(tv, in: headParts)
+        // The sign's picture, just in front of the face.
+        let plate = SCNPlane(width: 0.36, height: 0.26)
+        signMaterial.lightingModel = .constant
+        signMaterial.diffuse.magnificationFilter = .nearest
+        signMaterial.emission.magnificationFilter = .nearest
+        signMaterial.diffuse.minificationFilter = .nearest
+        signMaterial.emission.minificationFilter = .nearest
+        plate.materials = [signMaterial]
+        signNode.geometry = plate
+        signNode.position = SCNVector3(-0.07, 0.93, 0.275)
+        signNode.isHidden = true
+        headParts.addChildNode(signNode)
         let eyeParts = hinge(eyes, in: headParts, at: SCNVector3(-0.07, 0.96, 0.25))
         eyes(from: tv, in: eyeParts) { p in abs(p.y - 0.96) < 0.06 && (abs(p.x + 0.16) < 0.03 || abs(p.x - 0.02) < 0.03) }
 

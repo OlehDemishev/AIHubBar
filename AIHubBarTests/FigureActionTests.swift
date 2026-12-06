@@ -53,7 +53,8 @@ struct FigureActionTests {
     }
 
     @Test func eachIsGladInItsOwnWay() {
-        #expect(FigureAction.cheer(figure: .pixel) == .somersault)
+        #expect(FigureAction.cheer(figure: .pixel) == .bitJump)
+        #expect(FigureAction.cheer(figure: .pixel, chance: 0.9) == .somersault)
         #expect(FigureAction.cheer(figure: .waiter) == .bow)
         #expect(FigureAction.cheer(figure: .retro) == .jump)
     }

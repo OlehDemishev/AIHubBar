@@ -17,12 +17,20 @@ struct Figure3D: NSViewRepresentable {
     var carried = false
     /// How it holds itself on a window (§4.В).
     var stance: CompanionStance = .standing
+    /// The sign on «Ретро»'s screen (§4.З).
+    var sign: FigureSignState?
 
     /// The pose of one frame: the mood's, the head turned to the pointer, its own parts while it listens, the action.
     static func pose(figure: CompanionFigure, mood: CompanionMood, time: TimeInterval, action: FigureActionState?,
                      look: CGPoint, walk: CompanionWalkState? = nil, carried: Bool = false,
-                     stance: CompanionStance = .standing) -> FigurePose {
+                     stance: CompanionStance = .standing, sign: FigureSignState? = nil) -> FigurePose {
         var pose = FigurePose(mood: mood, time: time)
+        // «Ретро» switches channels: its face goes dark under the sign.
+        if let sign, figure == .retro, time > 0 {
+            let amount = CGFloat(sign.amount(at: Date(timeIntervalSinceReferenceDate: time)))
+            pose.sign = amount
+            pose.eyeGlow *= 1 - amount
+        }
         if mood != .sleeping {
             pose.headYaw += 0.4 * look.x
             pose.headPitch -= 0.18 * look.y
@@ -75,7 +83,9 @@ struct Figure3D: NSViewRepresentable {
         // SceneKit checks for a frame on its own display link; the poses come at most 30 times a second.
         view.preferredFramesPerSecond = 30
         view.allowsCameraControl = false
-        context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried, stance: stance))
+        (context.coordinator.model as? RetroModel)?.sign = sign?.text ?? ""
+        context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
+                                                  stance: stance, sign: sign))
         return view
     }
 
@@ -90,7 +100,9 @@ struct Figure3D: NSViewRepresentable {
             view.antialiasingMode = figure.isVoxel ? .none : .multisampling4X
             (view as? FigureSceneView)?.pixelated = figure.isVoxel
         }
-        coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried, stance: stance))
+        (coordinator.model as? RetroModel)?.sign = sign?.text ?? ""
+        coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
+                                          stance: stance, sign: sign))
     }
 }
 

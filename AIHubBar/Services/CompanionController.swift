@@ -34,6 +34,10 @@ final class CompanionController {
     private(set) var walk: CompanionWalkState?
     /// How it holds itself where it stands (§4.В): sitting on a window, hanging under one, peeking from behind.
     private(set) var stance: CompanionStance = .standing
+    /// The sign on «Ретро»'s screen while it «switches channels» (§4.З).
+    private(set) var sign: FigureSignState?
+    /// Gone into the island (§4.Г): not drawn until it jumps back out.
+    private(set) var dived = false
     /// The bubble's size, measured by the view.
     private(set) var bubbleSize: CGSize = .zero
     var size: CompanionSize { settings.companion.size }
@@ -96,6 +100,10 @@ final class CompanionController {
     @ObservationIgnored var registerTalkKey: (CompanionTalkKey?) -> Bool = { _ in true }
     /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
     @ObservationIgnored var islandOn: () -> Bool = { false }
+    /// The notch (or the pill) of each screen where the island shows an event now (§4.Г).
+    @ObservationIgnored var islandEvents: () -> [CGRect] = { [] }
+    /// AI Hub Bar's own item in the menu bar, in screen coordinates.
+    @ObservationIgnored var menuBarItem: () -> CGRect? = { nil }
     /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
     @ObservationIgnored var workStates: () -> [String: Session.State] = { [:] }
     /// The terminals of this Mac's sessions that ask, wait and work: whose window it goes to (SPEC-companion-life §5).
@@ -171,6 +179,18 @@ final class CompanionController {
     @ObservationIgnored private var demoWindows = false
     /// In the demo the places come in turn: onto a window, under it, from behind it.
     @ObservationIgnored private var demoTurn = 0
+    /// The demo's strolls go to the Dock's icons and under the menu bar in turn, and into the island.
+    @ObservationIgnored private var demoIcons = false
+    /// The icon it sits on: it steps aside when the pointer goes there (§7).
+    @ObservationIgnored private var seat: CGRect?
+    @ObservationIgnored private var seatTask: Task<Void, Never>?
+    /// When the pointer last sent it away from the icons, and when the icons were last looked for in vain.
+    @ObservationIgnored private var crowdedAt = Date.distantPast
+    @ObservationIgnored private var iconLookAt = Date.distantPast
+    @ObservationIgnored private var signTask: Task<Void, Never>?
+    @ObservationIgnored private var diveTask: Task<Void, Never>?
+    /// It has been in the island for the event that shows there now: once for each.
+    @ObservationIgnored private var divedForThis = false
     @ObservationIgnored private var breakTask: Task<Void, Never>?
 
     /// Room for the bubble beside the character, before it is measured.
@@ -290,6 +310,7 @@ final class CompanionController {
             _ = voice.isSpeaking
             _ = wake.isAwake
             _ = sessionPrograms()
+            _ = islandEvents()
             return (readInputs(), openRequests(), workStates())
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -303,6 +324,7 @@ final class CompanionController {
         layout()
         let programs = sessionPrograms()
         guard panel != nil else { return }
+        updateIsland(islandEvents())
         updateErrand(programs)
         answered.formIntersection(requests.map(\.id))
         // A request still makes Lumen call when its bubble is left out; only the bubble goes.
@@ -1025,18 +1047,43 @@ final class CompanionController {
     /// it says, and a nod when it is done; stuck — «Ретро»'s static.
     private func moodChanged(from old: CompanionMood, to new: CompanionMood) {
         switch new {
-        case .happy: play(FigureAction.cheer(figure: figure), interrupting: true)
-        case .calling where settings.companion.knocks: play(.knock, interrupting: true)
+        case .happy:
+            play(FigureAction.cheer(figure: figure, chance: .random(in: 0...1)), interrupting: true)
+            show(sign: "✓")
+        case .calling:
+            if settings.companion.knocks {
+                play(.knock, interrupting: true)
+            } else if old == .speaking, settings.companion.gestures {
+                play(.nod, interrupting: true)
+            }
+            show(sign: "!")
+        case .waiting:
+            if old == .speaking, settings.companion.gestures { play(.nod, interrupting: true) }
+            show(sign: "?")
         case .speaking where settings.companion.gestures:
             let text = asking != nil ? partial : (remembered.last?.answer ?? "")
             play(FigureAction.gesture(for: text), interrupting: true)
         case .stuck where figure == .retro: play(.staticNoise, interrupting: true)
-        // A limit near its end (§5): it sits sadly on the Dock's edge.
-        case .hungry: sitOnTheFloor()
+        // A limit near its end (§5): it sits sadly on the Dock's edge, the share used on its screen.
+        case .hungry:
+            sitOnTheFloor()
+            if let lastLimit { show(sign: FigureSign.percent(lastLimit)) }
         default:
             if old == .speaking, settings.companion.gestures { play(.nod, interrupting: true) }
         }
         if old == .hungry, awayFor == .hungry { returnHome(after: 1) }
+    }
+
+    /// «Ретро» switches channels (§4.З): for a moment its face gives way to the event's sign or the limit's share.
+    private func show(sign text: String) {
+        guard figure == .retro, isVisible, !reducesMotion, !FigureSign.shown(text).isEmpty else { return }
+        sign = FigureSignState(text: text, started: .now)
+        signTask?.cancel()
+        signTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(FigureSign.duration))
+            guard !Task.isCancelled else { return }
+            self?.sign = nil
+        }
     }
 
     /// Between things (§4.А) it does something by itself now and then: every 25–50 s while it is seen, not in a
@@ -1108,6 +1155,8 @@ final class CompanionController {
         case called
         /// At the window of a session that asks for a permission, waits for an answer, works (§5).
         case request, waiting, working
+        /// In the island while it shows an event (§4.Г).
+        case island
 
         var isErrand: Bool { self == .request || self == .waiting || self == .working }
     }
@@ -1163,7 +1212,8 @@ final class CompanionController {
 
     /// Walks to `target` (the character's origin): down to the floor, along it and up, each figure its own way; `onto`
     /// — the window's top edge it ends on, climbed by the window's side. It leaves the window it holds on to.
-    private func go(to target: CGPoint, away: Away?, onto: CompanionPerch? = nil, then: (@MainActor () -> Void)? = nil) {
+    private func go(to target: CGPoint, away: Away?, onto: CompanionPerch? = nil, along way: CompanionWalk? = nil,
+                    then: (@MainActor () -> Void)? = nil) {
         guard panel != nil, let ground else { return }
         // The edge it stands on now, as it was last seen.
         var off: CompanionPerch?
@@ -1174,8 +1224,8 @@ final class CompanionController {
         }
         letGo()
         let reach = ground.minX...max(ground.minX, ground.maxX - side)
-        let plan = CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure),
-                                      off: off, onto: onto, side: side, reach: reach)
+        let plan = way ?? CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure),
+                                             off: off, onto: onto, side: side, reach: reach)
         start(plan) { [weak self] in
             guard let self else { return }
             if let away {
@@ -1237,7 +1287,14 @@ final class CompanionController {
     private func stroll() {
         guard isFree || (demoWalks && walk == nil), awayFor == nil || awayFor == .stroll, let ground,
               demoWalks || !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        if demoIcons {
+            demoTurn += 1
+            if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return }
+        }
         if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return }
+        let other = Double.random(in: 0...1)
+        if other < 0.25, strollToTheDock() { return }
+        if other > 0.9, strollToTheMenuBar() { return }
         let range = (ground.minX + 8)...max(ground.minX + 8, ground.maxX - side - 8)
         let x = CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
                                            chance: .random(in: 0...1))
@@ -1259,7 +1316,8 @@ final class CompanionController {
                 guard let self, let spot = standing else { return }
                 // From a walk of its own it goes back when it is free; from an event's spot as soon as it may walk.
                 if isFree || (demoWalks && walk == nil) || (awayFor != .stroll && mayWalk && walk == nil && !isOpen) {
-                    if awayFor == .stroll, !settings.companion.returnsHome, hold == nil {
+                    // On a window, an icon or under the menu bar it does not stay to live: those are not its place.
+                    if awayFor == .stroll, !settings.companion.returnsHome, hold == nil, seat == nil, stance == .standing {
                         settings.companion.place = CompanionPlacement.place(of: spot, screens: screens)
                         standing = nil
                         awayFor = nil
@@ -1281,7 +1339,7 @@ final class CompanionController {
         if lively, wanderTask == nil {
             wanderTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    let wait = self.map { $0.demoWalks ? ($0.demoWindows ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
                     guard !Task.isCancelled, let self else { return }
                     if !typing.isTyping || !settings.companion.quietWhileTyping { stroll() }
@@ -1378,6 +1436,12 @@ final class CompanionController {
         holdTask?.cancel()
         holdTask = nil
         hold = nil
+        seatTask?.cancel()
+        seatTask = nil
+        seat = nil
+        diveTask?.cancel()
+        diveTask = nil
+        if dived { dived = false }
         if stance != .standing { stance = .standing }
     }
 
@@ -1542,13 +1606,19 @@ final class CompanionController {
             return
         }
         guard let (errand, program) = wanted, awayFor == nil || awayFor == .stroll, walk == nil, mayWalk, !isOpen, !mood.isTalk,
-              let ground, let pid = CompanionWindowReader.pid(termProgram: program) else { return }
-        let windows = CompanionWindowReader.read()
+              let ground else { return }
+        let pid = CompanionWindowReader.pid(termProgram: program)
+        let windows = pid == nil ? [] : CompanionWindowReader.read()
         // Typing in that very window: it waits until the keys rest (§7).
-        if typedJustNow, windows.first?.pid == pid { return }
-        guard let window = CompanionWindows.front(of: pid, in: windows),
+        if typedJustNow, let pid, windows.first?.pid == pid { return }
+        guard let pid, let window = CompanionWindows.front(of: pid, in: windows),
               let found = CompanionWindows.spot(on: window.id, near: characterFrame.minX,
-                                                in: CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)) else { return }
+                                                in: CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)) else {
+            // Which window is the session's is not known, or there is no room on it (§5): the app's icon in the Dock
+            // for a request, the project's folder on the desktop while an agent works there.
+            goToAnIcon(for: errand, program: program, folders: programs.workingFolders)
+            return
+        }
         AppLog.info("Companion goes to a session's window: \(errand)")
         homeTask?.cancel()
         go(to: found.origin, away: errand, onto: found.perch) { [weak self] in
@@ -1561,6 +1631,173 @@ final class CompanionController {
             default: take(window, at: .top, stance: .typing)
             }
         }
+    }
+
+    // MARK: - The Dock, the desktop, the menu bar, the island (SPEC-companion-life §4.Г)
+
+    /// «По значкам Dock и рабочего стола»: on, and AI Hub Bar has the Accessibility permission it needs.
+    var walksIcons: Bool { settings.companion.walksIcons && CompanionIconReader.isTrusted }
+
+    /// Switched on without the permission, it asks macOS for it — the only time it does.
+    func setWalksIcons(_ on: Bool) {
+        settings.companion.walksIcons = on
+        if on, !CompanionIconReader.isTrusted {
+            AppLog.info("Companion: icons switched on, asking for Accessibility")
+            CompanionIconReader.ask()
+        }
+    }
+
+    /// «В остров у чёлки»: only where the island is on.
+    var hasIsland: Bool { islandOn() }
+    var divesIntoIsland: Bool { settings.companion.divesIntoIsland }
+    func setDivesIntoIsland(_ on: Bool) { settings.companion.divesIntoIsland = on }
+
+    /// The whole screen it stands on, the Dock and the menu bar with it.
+    private var screenFrame: CGRect? {
+        (NSScreen.screens.first { $0.visibleFrame.intersects(characterFrame) } ?? NSScreen.main)?.frame
+    }
+
+    /// Sits on an icon and keeps an eye on the pointer 4 times a second: when it goes to the icons Lumen covers, it
+    /// steps aside and goes home (§7).
+    private func sit(on icon: CGRect, stance new: CompanionStance) {
+        seat = icon
+        if stance != new { stance = new }
+        seatTask?.cancel()
+        seatTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled, let self, let seat, walk == nil, !isDragging else { return }
+                guard CompanionIcons.crowds(NSEvent.mouseLocation, seat: characterFrame, icon: seat) else { continue }
+                AppLog.info("Companion steps aside from the icons")
+                crowdedAt = .now
+                returnHome(after: 0.2)
+                return
+            }
+        }
+    }
+
+    /// The way to a seat on an icon and over `hops` more, and where the Dock's edge is to climb when it stands at a side.
+    private func way(toSeat seat: CGPoint, hops: [CGPoint] = [], dockAtSide: Bool, ground: CGRect) -> CompanionWalk {
+        var wall: (x: CGFloat, toward: CGFloat)?
+        if dockAtSide {
+            wall = seat.x + side / 2 < ground.midX ? (ground.minX, -1) : (ground.maxX, 1)
+        }
+        let reach = ground.minX...max(ground.minX, ground.maxX - side)
+        return CompanionWalk.plan(from: characterFrame.origin, toSeat: seat, hops: hops, floor: ground.minY,
+                                  gait: CompanionGait(figure: figure), wall: wall, side: side, reach: reach)
+    }
+
+    /// A stroll over the Dock's icons (§4.Г): a hop from one to the next, a sit on the last, and back. False without
+    /// the permission, with too few icons on this screen or with the pointer there.
+    private func strollToTheDock() -> Bool {
+        guard walksIcons, Date.now.timeIntervalSince(crowdedAt) > 60, let ground, let screen = screenFrame else { return false }
+        let dock = CompanionIconReader.dock().filter { screen.insetBy(dx: -2, dy: -2).contains($0.frame) }
+        var run = CompanionIcons.run(of: dock, count: .random(in: 3...4), chance: .random(in: 0...1))
+        guard run.count >= 2 else { return false }
+        let vertical = CompanionIcons.isVertical(dock)
+        let size = CGSize(width: side, height: side)
+        let place = { [side, sink] (icon: CompanionIcon) in
+            CompanionIcons.seat(on: icon.frame, vertical: vertical, screen: screen, side: side, sink: sink)
+        }
+        // From the end of the run nearer to it.
+        if let first = run.first, let last = run.last,
+           abs(place(last).x - characterFrame.minX) + abs(place(last).y - characterFrame.minY)
+            < abs(place(first).x - characterFrame.minX) + abs(place(first).y - characterFrame.minY) {
+            run.reverse()
+        }
+        let seats = run.map(place)
+        let pointer = NSEvent.mouseLocation
+        guard let last = run.last, let end = seats.last,
+              !zip(run, seats).contains(where: { CompanionIcons.crowds(pointer, seat: CGRect(origin: $1, size: size), icon: $0.frame) }) else {
+            return false
+        }
+        AppLog.info("Companion hops over \(run.count) Dock icons")
+        go(to: end, away: .stroll, along: way(toSeat: seats[0], hops: Array(seats.dropFirst()), dockAtSide: vertical, ground: ground)) { [weak self] in
+            guard let self else { return }
+            sit(on: last.frame, stance: .sitting)
+            returnHome(after: demoWalks ? 6 : .random(in: 6...12))
+        }
+        return true
+    }
+
+    /// A stroll to the menu bar (§4.Г): it hangs from the bar's lower edge beside AI Hub Bar's own item, and comes back.
+    private func strollToTheMenuBar() -> Bool {
+        guard let ground, let screen = screenFrame, let item = menuBarItem(), screen.intersects(item), ground.maxY < screen.maxY else { return false }
+        let spot = CompanionIcons.spot(by: item, bottom: ground.maxY, screen: ground, side: side, drop: CompanionWindows.hangDrop)
+        guard !CGRect(origin: spot, size: CGSize(width: side, height: side)).insetBy(dx: -24, dy: -24).contains(NSEvent.mouseLocation) else { return false }
+        AppLog.info("Companion goes to hang under the menu bar")
+        go(to: spot, away: .stroll) { [weak self] in
+            guard let self else { return }
+            stance = .hanging
+            returnHome(after: demoWalks ? 5 : .random(in: 4...8))
+        }
+        return true
+    }
+
+    /// An event's walk to an icon (§5): to the Dock's icon of the session's terminal for a request, with a knock; onto
+    /// the project's folder on the desktop while an agent works in it. The icons are looked for at most every 15 s.
+    private func goToAnIcon(for errand: Away, program: String, folders: [URL]) {
+        guard errand == .request || errand == .working, walksIcons, Date.now.timeIntervalSince(crowdedAt) > 60,
+              Date.now.timeIntervalSince(iconLookAt) > 15, let ground, let screen = screenFrame else { return }
+        iconLookAt = .now
+        let size = CGSize(width: side, height: side)
+        var found: (icon: CGRect, seat: CGPoint, atSide: Bool)?
+        if errand == .request {
+            let dock = CompanionIconReader.dock().filter { screen.insetBy(dx: -2, dy: -2).contains($0.frame) }
+            let vertical = CompanionIcons.isVertical(dock)
+            if let icon = CompanionIcons.icon(of: CompanionWindows.bundleIDs(termProgram: program), in: dock) {
+                found = (icon.frame, CompanionIcons.seat(on: icon.frame, vertical: vertical, screen: screen, side: side, sink: sink), vertical)
+            }
+        } else {
+            let desktop = CompanionIconReader.desktop().filter { screen.contains($0.frame) }
+            if let icon = folders.lazy.compactMap({ CompanionIcons.icon(of: $0, in: desktop) }).first {
+                let spot = CompanionIcons.seat(on: icon.frame, vertical: false, screen: screen, side: side, sink: sink)
+                // Not on a folder a window covers: it would sit in the middle of that window.
+                let box = CGRect(origin: spot, size: size).union(icon.frame)
+                if !CompanionWindowReader.read().contains(where: { $0.frame.intersects(box) }) { found = (icon.frame, spot, false) }
+            }
+        }
+        guard let found, !CompanionIcons.crowds(NSEvent.mouseLocation, seat: CGRect(origin: found.seat, size: size), icon: found.icon) else { return }
+        AppLog.info("Companion goes to an icon: \(errand)")
+        homeTask?.cancel()
+        go(to: found.seat, away: errand, along: way(toSeat: found.seat, dockAtSide: found.atSide, ground: ground)) { [weak self] in
+            guard let self else { return }
+            sit(on: found.icon, stance: errand == .request ? .standing : .sitting)
+            if errand == .request, settings.companion.knocks { play(.knock, interrupting: true) }
+        }
+    }
+
+    /// The island shows an event (§4.Г): Lumen leaps up into it — once for what shows there — and jumps back out when
+    /// the event has gone, or after a few seconds.
+    private func updateIsland(_ notches: [CGRect]) {
+        guard let screen = screenFrame, let notch = notches.first(where: { screen.insetBy(dx: -1, dy: -1).intersects($0) }) else {
+            divedForThis = false
+            if awayFor == .island, walk == nil { comeOut() }
+            return
+        }
+        guard settings.companion.divesIntoIsland, !divedForThis, awayFor == nil || awayFor == .stroll, walk == nil, mayWalk,
+              !isOpen, !mood.isTalk else { return }
+        divedForThis = true
+        AppLog.info("Companion leaps into the island")
+        homeTask?.cancel()
+        go(to: CompanionIcons.dive(into: notch, side: side), away: .island) { [weak self] in
+            guard let self else { return }
+            dived = true
+            diveTask?.cancel()
+            diveTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled else { return }
+                self?.comeOut()
+            }
+        }
+    }
+
+    private func comeOut() {
+        diveTask?.cancel()
+        diveTask = nil
+        guard awayFor == .island else { return }
+        if dived { dived = false }
+        returnHome(after: 0.6)
     }
 
     // MARK: - A break (SPEC-companion-life §10)
@@ -1640,18 +1877,26 @@ final class CompanionController {
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
                 while let self {
-                    for next in FigureAction.allCases {
+                    // «Ретро» switches channels first: each sign in turn.
+                    for text in figure == .retro ? ["✓", "!", "?", "87%"] : [] {
+                        show(sign: text)
+                        try? await Task.sleep(for: .seconds(FigureSign.duration + 0.4))
+                    }
+                    // «Пиксель»'s own jump first, then the rest.
+                    for next in (figure == .pixel ? [FigureAction.bitJump] : []) + FigureAction.allCases {
                         AppLog.info("Demo: action \(next.rawValue)")
                         play(next, interrupting: true)
                         try? await Task.sleep(for: .seconds(next.duration + 0.6))
                     }
                 }
             }
-        case "walk", "windows":
+        case "walk", "windows", "icons":
             // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says; «windows» — each to a
-            // window on the screen (stage 4).
+            // window on the screen (stage 4); «icons» — over the Dock's icons and under the menu bar in turn (stage 5).
             demoWalks = true
             demoWindows = moment == "windows"
+            demoIcons = moment == "icons"
+            if demoIcons { CompanionIconReader.pretends = true }
             settings.companion.wander = .lively
             wanderTask?.cancel()
             wanderTask = nil

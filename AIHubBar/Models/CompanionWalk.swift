@@ -200,7 +200,8 @@ struct CompanionWalk: Equatable, Sendable {
         }
         let direction: CGFloat = to.x >= from.x ? 1 : -1
         let across = abs(to.x - from.x)
-        let down = from.y > floor + 1, up = to.y > floor + 1
+        // Off the floor — on its place above it, or on a Dock icon below it: a jump onto the floor first.
+        let down = abs(from.y - floor) > 1, up = to.y > floor + 1
         // Each jump takes a part of the way across, and no more than a third of it, so a walk is left between them.
         let carry = min(leap, across / 3)
         var legs: [Leg] = []

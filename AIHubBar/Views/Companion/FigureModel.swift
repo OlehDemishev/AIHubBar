@@ -125,9 +125,13 @@ class FigureModel {
             }
         }
         if pose.glow != shown?.glow { glow.emission.intensity = pose.glow }
+        if pose.sign != shown?.sign || pose.color != shown?.color { show(sign: pose.sign, color: pose.color) }
         let eyeStrength = pose.glow * pose.eyeGlow
         if eyeStrength != shown.map({ $0.glow * $0.eyeGlow }) { eyeLight.emission.intensity = eyeStrength }
     }
+
+    /// The figure's screen given to a sign by `amount`; only «Ретро» has one.
+    func show(sign amount: CGFloat, color: NSColor) {}
 
     // MARK: - Light and camera
 
@@ -330,6 +334,8 @@ struct FigurePose: Equatable {
     var extra: CGFloat = 0
     /// Sitting, 0…1: the body down by the legs' length, the legs forward over the edge.
     var sit: CGFloat = 0
+    /// «Ретро»'s screen given to a sign, 0…1 (`FigureSign`): the face goes dark under it.
+    var sign: CGFloat = 0
 }
 
 extension SCNNode {

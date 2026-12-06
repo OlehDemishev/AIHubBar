@@ -299,6 +299,11 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var walksWindows = true
     /// «Ходит к окну, которое ждёт» (§5): to the window of the session that asks, waits or works.
     var goesToWindows = true
+    /// «По значкам Dock и рабочего стола» (§4.Г): it hops over the Dock's icons and sits on them, on a project's folder
+    /// on the desktop — only while AI Hub Bar has the Accessibility permission.
+    var walksIcons = true
+    /// «В остров у чёлки» (§4.Г): it leaps into the island when an event shows there and jumps back out.
+    var divesIntoIsland = true
     /// The little things, each on by default.
     var knocks = true
     var drawsOnGlass = true
@@ -357,6 +362,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         quietWhileTyping = (try? c.decodeIfPresent(Bool.self, forKey: .quietWhileTyping)) ?? defaults.quietWhileTyping
         walksWindows = (try? c.decodeIfPresent(Bool.self, forKey: .walksWindows)) ?? defaults.walksWindows
         goesToWindows = (try? c.decodeIfPresent(Bool.self, forKey: .goesToWindows)) ?? defaults.goesToWindows
+        walksIcons = (try? c.decodeIfPresent(Bool.self, forKey: .walksIcons)) ?? defaults.walksIcons
+        divesIntoIsland = (try? c.decodeIfPresent(Bool.self, forKey: .divesIntoIsland)) ?? defaults.divesIntoIsland
         knocks = (try? c.decodeIfPresent(Bool.self, forKey: .knocks)) ?? defaults.knocks
         drawsOnGlass = (try? c.decodeIfPresent(Bool.self, forKey: .drawsOnGlass)) ?? defaults.drawsOnGlass
         followsPointer = (try? c.decodeIfPresent(Bool.self, forKey: .followsPointer)) ?? defaults.followsPointer
@@ -492,6 +499,10 @@ enum CompanionPlacement {
         let below = character.maxY + bubble.height > visible.maxY
         var x = character.midX - width / 2
         x = min(max(x, visible.minX), max(visible.maxX - width, visible.minX))
+        // The character itself may stand past the visible frame — on a Dock icon at the screen's side: the window
+        // goes there with it.
+        if character.minX < visible.minX { x = min(x, character.minX - margin) }
+        if character.maxX > visible.maxX { x = max(x, character.maxX + margin - width) }
         let y = below ? character.minY - margin - bubble.height : character.minY - margin
         let frame = CGRect(x: x, y: y, width: width, height: height)
         // Inside the window, y from the top (SwiftUI's way).
