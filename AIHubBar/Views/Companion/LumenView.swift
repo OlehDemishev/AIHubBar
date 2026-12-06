@@ -25,17 +25,21 @@ struct LumenView: View {
     /// The sign on «Ретро»'s screen (§4.З).
     var sign: FigureSignState?
 
-    /// An action, a walk, the pointer's hand or a perch needs every frame; a calm mood by itself is drawn slowly.
-    private var frameInterval: TimeInterval {
-        action != nil || walk != nil || carried || stance != .standing || sign != nil ? 1.0 / 30 : mood.frameInterval
-    }
+    /// An action, a walk, the pointer's hand or a sign needs every frame; a lasting mood by itself is drawn slowly.
+    private var isBusy: Bool { action != nil || walk != nil || carried || sign != nil }
+    private var frameInterval: TimeInterval { isBusy ? 1.0 / 30 : mood.frameInterval }
+    /// A 3D figure in a lasting mood moves in stretches (`FigureRhythm`, §11) — with nothing else to draw, no frames
+    /// between them.
+    private var rhythm: Bool { figure.is3D && mood.rests }
+    private var rests: Bool { rhythm && animating && !isBusy }
+    @State private var still = false
 
     var body: some View {
         GeometryReader { proxy in
             // The halo reaches past the figure's box: the canvas is drawn that much larger than the view, so it
             // fades out instead of being cut at the box's edge (the window leaves the same room, `haloRoom`).
             let room = min(proxy.size.width, proxy.size.height) * LumenDrawing.haloRoom
-            TimelineView(.animation(minimumInterval: frameInterval, paused: !animating)) { timeline in
+            TimelineView(.animation(minimumInterval: frameInterval, paused: !animating || (rests && still))) { timeline in
                 let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
                 // «Пиксель» in pixels (§4.Б): 0 — whole, 1 — all in pixels, at the middle of its way.
                 let pixels = animating ? Self.pixels(of: walk, at: timeline.date) : 0
@@ -47,7 +51,7 @@ struct LumenView: View {
                     .padding(-room)
                     if figure.is3D {
                         Figure3D(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
-                                 stance: stance, sign: sign)
+                                 stance: stance, sign: sign, rhythm: rhythm)
                             .allowsHitTesting(false)
                             .opacity(1 - pixels)
                     }
@@ -62,6 +66,16 @@ struct LumenView: View {
             }
         }
         .accessibilityHidden(true)
+        // Two wake-ups in each round of a lasting mood: to stop drawing and to start again.
+        .task(id: rests) {
+            still = false
+            guard rests else { return }
+            while !Task.isCancelled {
+                let now = Date.now.timeIntervalSinceReferenceDate
+                still = FigureRhythm.isStill(at: now)
+                try? await Task.sleep(for: .seconds(FigureRhythm.untilChange(at: now) + 0.02))
+            }
+        }
     }
 
     /// How much of it is in pixels at a moment of a walk: rising over the first half of a scatter (where it was),

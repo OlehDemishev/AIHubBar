@@ -43,13 +43,17 @@ enum CompanionMood: String, CaseIterable, Sendable {
     /// The person is talking to it: it shows over a full-screen app too (§2, «called by name, it appears there too»).
     var isTalk: Bool { self == .listening || self == .speaking || self == .thinking }
 
-    /// How often its animation is drawn: the calm moods slowly (SPEC-companion §7).
-    var frameInterval: TimeInterval {
+    /// A mood that can last for hours: a 3D figure is drawn in short stretches with still ones between
+    /// (`FigureRhythm`, SPEC-companion-life §11). The others are short or ask for the person.
+    var rests: Bool {
         switch self {
-        case .sleeping, .bored, .hungry: 1.0 / 12
-        default: 1.0 / 30
+        case .sleeping, .bored, .hungry, .working, .waiting, .stuck, .sweating: true
+        case .listening, .speaking, .thinking, .calling, .eating, .happy: false
         }
     }
+
+    /// How often its animation is drawn: the lasting moods slowly (SPEC-companion §7).
+    var frameInterval: TimeInterval { rests ? 1.0 / 12 : 1.0 / 30 }
 
     static let contextFull = 0.85
     static let hungryAt = 90.0
@@ -57,6 +61,9 @@ enum CompanionMood: String, CaseIterable, Sendable {
     /// How long «Радуется» and «Ест» last.
     static let happyFor: TimeInterval = 3
     static let eatingFor: TimeInterval = 3.5
+    /// How long «Потеет» lasts after its cause appeared: a full context or a full disk may stay for hours, and a mood
+    /// that never ends says nothing (Oleh, 2026-12-06: «он просто стоит, дрожит»). The cause stays in the bubble.
+    static let sweatingFor: TimeInterval = 2 * 60
     /// A limit that was at least this full and is now under `ateBelow` has reset: Lumen eats.
     static let ateFrom = 70.0
     static let ateBelow = 30.0
@@ -68,7 +75,7 @@ enum CompanionMood: String, CaseIterable, Sendable {
         if inputs.requests > 0 { return .calling }
         if inputs.waiting > 0 { return .waiting }
         if inputs.stuck > 0 { return .stuck }
-        if (inputs.fullestContext ?? 0) >= contextFull || inputs.resourcesLow { return .sweating }
+        if inputs.isHot, let until = inputs.sweatingUntil, until > now { return .sweating }
         if let limit = inputs.limitPercent, limit >= hungryAt { return .hungry }
         if let until = inputs.eatingUntil, until > now { return .eating }
         if inputs.running > 0 { return .working }
@@ -96,10 +103,15 @@ struct CompanionInputs: Equatable, Sendable {
     var isNight = false
     var happyUntil: Date?
     var eatingUntil: Date?
+    /// Until when «Потеет» lasts: `sweatingFor` from the moment its cause appeared.
+    var sweatingUntil: Date?
     /// The voice (§5): its key is held; an answer is on its way; it is being read aloud.
     var listening = false
     var thinking = false
     var speaking = false
+
+    /// What makes it sweat: a working session's context nearly full, or the Mac short of memory or disk.
+    var isHot: Bool { (fullestContext ?? 0) >= CompanionMood.contextFull || resourcesLow }
 
     /// Nothing is going on that could keep Lumen awake: the idle check is worth running.
     var mayFallAsleep: Bool { requests == 0 && waiting == 0 && stuck == 0 && running == 0 && !listening && !thinking && !speaking }

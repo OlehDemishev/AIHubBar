@@ -19,12 +19,17 @@ struct Figure3D: NSViewRepresentable {
     var stance: CompanionStance = .standing
     /// The sign on «Ретро»'s screen (§4.З).
     var sign: FigureSignState?
+    /// The mood lasts: its motion goes by `FigureRhythm`'s clock (§11).
+    var rhythm = false
 
     /// The pose of one frame: the mood's, the head turned to the pointer, its own parts while it listens, the action.
+    /// `rhythm` — the mood lasts and is drawn in stretches (`FigureRhythm`): its own motion and the way it sits or
+    /// hangs go by the clock without the still stretches; an action, a walk and a sign keep the real time.
     static func pose(figure: CompanionFigure, mood: CompanionMood, time: TimeInterval, action: FigureActionState?,
                      look: CGPoint, walk: CompanionWalkState? = nil, carried: Bool = false,
-                     stance: CompanionStance = .standing, sign: FigureSignState? = nil) -> FigurePose {
-        var pose = FigurePose(mood: mood, time: time)
+                     stance: CompanionStance = .standing, sign: FigureSignState? = nil, rhythm: Bool = false) -> FigurePose {
+        let calm = rhythm && time > 0 ? FigureRhythm.played(time) : time
+        var pose = FigurePose(mood: mood, time: calm)
         // «Ретро» switches channels: its face goes dark under the sign.
         if let sign, figure == .retro, time > 0 {
             let amount = CGFloat(sign.amount(at: Date(timeIntervalSinceReferenceDate: time)))
@@ -46,9 +51,9 @@ struct Figure3D: NSViewRepresentable {
         }
         switch stance {
         case .standing: break
-        case .sitting: pose = FigureGait.sitting(pose, time: time, typing: false)
-        case .typing: pose = FigureGait.sitting(pose, time: time, typing: true)
-        case .hanging: pose = FigureGait.hanging(pose, time: time)
+        case .sitting: pose = FigureGait.sitting(pose, time: calm, typing: false)
+        case .typing: pose = FigureGait.sitting(pose, time: calm, typing: true)
+        case .hanging: pose = FigureGait.hanging(pose, time: calm)
         case .peeking(let fromLeft):
             // Its head leans out from behind the edge.
             pose.roll += fromLeft ? -0.14 : 0.14
@@ -85,7 +90,7 @@ struct Figure3D: NSViewRepresentable {
         view.allowsCameraControl = false
         (context.coordinator.model as? RetroModel)?.sign = sign?.text ?? ""
         context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
-                                                  stance: stance, sign: sign))
+                                                  stance: stance, sign: sign, rhythm: rhythm))
         return view
     }
 
@@ -102,7 +107,7 @@ struct Figure3D: NSViewRepresentable {
         }
         (coordinator.model as? RetroModel)?.sign = sign?.text ?? ""
         coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
-                                          stance: stance, sign: sign))
+                                          stance: stance, sign: sign, rhythm: rhythm))
     }
 }
 
@@ -254,7 +259,9 @@ extension FigurePose {
             headYaw = -0.2
             eyeOpen = min(eyeOpen, 0.9)
         case .sweating:
-            dx = 0.012 * wave(0.25)
+            // A shiver now and then, swelling and dying away — not a tremble without end.
+            let p = time.truncatingRemainder(dividingBy: 4)
+            if p < 1 { dx = 0.012 * wave(0.25) * CGFloat(sin(p * .pi)) }
         }
     }
 }
