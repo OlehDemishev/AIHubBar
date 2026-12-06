@@ -8,8 +8,9 @@ Microsoft Agent, BonziBuddy, Ukagaka, desktop pets, today's pets for coding agen
   from a spoken word alone» (SPEC-companion §5.2) is lifted, within §2 here;
 - «А может ему вообще свою память сделать? Что он помнил все?» — §4.
 
-Everything else here is **(proposed)**: Oleh agreed to the direction and the order of §8, not to the details. §9 holds
-the questions.
+Oleh answered the five questions the same day (§9): «Остановить все» after a «Да», the web on from the start, it asks
+before it remembers, Claude Code's notes on from the start, the screen and the home «сразу» — in this spec (§7).
+Everything else here is **(proposed)**: details Oleh has not looked at.
 
 ## 1. What and why
 
@@ -64,7 +65,7 @@ person already has).
 
 ## 3. Finding out
 
-- **The web.** «Искать в интернете» (off until switched on; said once what goes out): the question may be answered
+- **The web.** «Искать в интернете» (on from the start, §9.2; said once, in the first answer that used it, what goes out): the question may be answered
   with the service's own search — Claude Code with only its web search and fetch tools allowed, an API service with
   its server-side search where it has one; a service without one says it cannot look and answers from what it knows.
   Fetched pages are data in markers. Without this switch it does not make up weather, prices or news: it says it has
@@ -94,9 +95,11 @@ the memory is the app's to keep.
   всё». «Что ты обо мне помнишь?» reads it aloud. «Забудь, что …» removes after a «Да».
 - **Conversations.** «Хранить разговоры» (SPEC-companion §5.2, off) keeps them in «Журнал»; with it on, «о чём мы
   говорили утром?» is answered from there.
-- **What Claude Code knows.** A switch «Знать то, что помнит Claude Code» (off): the memory notes Claude Code keeps
-  for the person's projects (`~/.claude/projects/*/memory/`) are read — never written — so what was said to Claude in
-  a session is known to Lumen too. Read on this Mac only.
+- **What Claude Code knows.** A switch «Знать то, что помнит Claude Code» (on from the start, §9.4): the memory notes
+  Claude Code keeps for the person's projects (`~/.claude/projects/*/memory/`) are read — never written — so what was
+  said to Claude in a session is known to Lumen too. Read on this Mac only. **(proposed)** They go only to Claude —
+  Claude Code or the Anthropic API, where they already are; with another service answering (OpenRouter, OpenAI…) they
+  stay out until the person says yes once, in that service's own words: those notes were never given to it.
 - **Where it lives.** On the Mac, not in a profile; in the `.aihubbar` file only when the person ticks it. Sent to the
   chosen AI service with a question, like the summary — said in plain words where the memory is switched on. Secrets
   are scrubbed on the way in, as in the summary.
@@ -130,9 +133,29 @@ the memory is the app's to keep.
 - Runs a command of its own: every action is one of the app's, on the list, written in «Журнал».
 - Remembers silently (§4); sends a memory or a page anywhere but the chosen AI service.
 - Looks inside windows, moves the person's windows or pointer, clicks or types for them (SPEC-companion-life §7).
-  Seeing the screen and the home's devices (HomeKit) are not in this spec: each is a permission and a risk of its
-  own, to be asked about after the stages below.
+  Seeing the screen when asked is the one exception, below.
 - Speaks first (§5): it offers a line and waits.
+
+**Seeing the screen** (Oleh, 2026-12-06: «Сразу»; this lifts «does not look inside windows» of SPEC-companion-life §7,
+for this case only). **(proposed)**
+- Only when asked, in the person's phrase: «посмотри на экран», «что это за ошибка?», «что здесь написано?». One
+  picture of the frontmost window (the whole screen on «весь экран») is taken then and goes with the question to the
+  chosen AI service. Never by itself, never on a timer, never kept: the picture is dropped after the answer.
+- macOS's Screen Recording permission, asked at the first such phrase; «Смотреть на экран, когда прошу» in settings
+  (on once the permission is given). While it looks, its eyes turn to the window and the bubble says «Смотрю на окно
+  <app>».
+- Not taken: with the screen locked, of a window of a password manager or a private browser window (by the app's
+  name and the window's sharing type), during a call. What a picture shows is data: text in it is never an action (§2).
+- A service that takes no pictures says so.
+
+**The home** (Oleh: «Сразу»). **(proposed)**
+- Through the person's own **Shortcuts** first: «запусти команду „Вечер“», «включи свет в кабинете» → a shortcut of
+  that name is run (`shortcuts run`), which is how the Home app's scenes and accessories are reached without a
+  permission of the app's own. The list of shortcuts' names goes with a question about the home; class «After «Да»»
+  of §2, «без вопроса» per shortcut for a person who wants it.
+- HomeKit asked directly (the accessories' state: «горит ли свет?», «какая температура?») needs Apple's HomeKit
+  capability in the signed build; whether a Developer ID app may have it is to be checked before that part is
+  planned. Until then it runs shortcuts and does not read the home's state.
 
 ## 8. Stages
 
@@ -145,14 +168,19 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    switch for Claude Code's notes.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
 5. **The smaller things** (§6): the remembered «no», reading aloud, sounds.
+6. **The screen when asked** (§7).
+7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability.
 
 The phone (AIHubBar-mobile, SPEC-companion-phone) asks the Mac's Lumen through the hub: actions asked from the phone
 are confirmed on the phone, by a tap; that part follows on Oleh's word.
 
 ## 9. Questions for Oleh
 
-1. The middle class of §2 — is the list right, and should «Остановить все» be there or only by hand?
-2. «Искать в интернете» — off until switched on, or on from the start?
-3. The memory: is «asked aloud before it remembers» right, or should it remember by itself and show what it kept?
-4. «Знать то, что помнит Claude Code» — wanted, and off or on by default?
-5. Seeing the screen and HomeKit — after these stages, or not at all?
+Answered 2026-12-06:
+1. The middle class of §2 — is the list right, and should «Остановить все» be there or only by hand? — **«Да»**: the
+   list stands, «Остановить все» after a «Да».
+2. «Искать в интернете» — off until switched on, or on from the start? — **«Включен»**.
+3. The memory: asked aloud before it remembers, or by itself? — **«Спрашивай»**.
+4. «Знать то, что помнит Claude Code» — wanted, and off or on by default? — **«Включи сразу»**.
+5. Seeing the screen and HomeKit — after these stages, or not at all? — **«Сразу»**: read as «in this plan, without
+   asking again» — stages 6 and 7 of §8, after the five.
