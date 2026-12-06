@@ -128,8 +128,8 @@ final class CompanionController {
 
     init(settings: AppSettings) {
         self.settings = settings
-        // OpenAI's, Gemini's or Piper's voice once the person picks it (§5.2); the voice of macOS otherwise, and for Piper until
-        // its voice is downloaded or when the app speaks another language than Russian.
+        // OpenAI's, Gemini's, Piper's or Supertonic's voice once the person picks it (§5.2); the voice of macOS otherwise, and
+        // for a local voice until it is downloaded or when it does not speak the app's language.
         voice.source = { [weak settings, piper] in
             guard let settings else { return nil }
             switch settings.companion.voiceEngine {
@@ -139,18 +139,22 @@ final class CompanionController {
                 return .openAI(voice: settings.companion.openAIVoice, baseURL: settings.aiServices.baseURL(.openai))
             case .gemini:
                 return .gemini(voice: settings.companion.geminiVoice)
-            case .piper:
-                let chosen = CompanionPiper.voice(settings.companion.piperVoice)
-                guard CompanionPiper.speaks(language: CompanionVoice.language), piper.isReady(chosen) else { return nil }
+            case .piper, .supertonic:
+                let chosen = settings.companion.voiceEngine == .piper ? CompanionPiper.voice(settings.companion.piperVoice)
+                    : CompanionPiper.supertonicVoice(settings.companion.supertonicVoice)
+                guard chosen.speaks(language: CompanionVoice.language), piper.isReady(chosen) else { return nil }
                 return .piper(chosen, root: piper.root)
             }
         }
-        // While Gemini's or OpenAI's voice is refused (no network, a used-up quota), Piper's speaks for it when one of its
-        // voices is downloaded — the chosen one first; else the voice of macOS.
+        // While Gemini's or OpenAI's voice is refused (no network, a used-up quota), a downloaded local voice that speaks the
+        // app's language speaks for it — the chosen Piper and Supertonic voices first; else the voice of macOS.
         voice.fallback = { [weak settings, piper] in
-            guard let settings, CompanionPiper.speaks(language: CompanionVoice.language) else { return nil }
-            let chosen = CompanionPiper.voice(settings.companion.piperVoice)
-            guard let ready = piper.isReady(chosen) ? chosen : CompanionPiper.voices.first(where: piper.isReady) else { return nil }
+            guard let settings else { return nil }
+            let language = CompanionVoice.language
+            let chosen = [CompanionPiper.voice(settings.companion.piperVoice), CompanionPiper.supertonicVoice(settings.companion.supertonicVoice)]
+            guard let ready = (chosen + CompanionPiper.all).first(where: { $0.speaks(language: language) && piper.isReady($0) }) else {
+                return nil
+            }
             return .piper(ready, root: piper.root)
         }
     }

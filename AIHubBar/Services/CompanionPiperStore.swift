@@ -26,7 +26,7 @@ final class CompanionPiperStore {
 
     /// What is on disk now; a download in progress or its failure stays as it is.
     func refresh() {
-        for voice in CompanionPiper.voices {
+        for voice in CompanionPiper.all {
             if case .downloading = state(voice.id) { continue }
             if case .failed = state(voice.id), !isReady(voice) { continue }
             states[voice.id] = isReady(voice) ? .ready : .missing
@@ -76,7 +76,7 @@ final class CompanionPiperStore {
     /// Removes the voice; with no voice left, the tool goes too.
     func remove(_ voice: CompanionPiper.Voice) {
         try? FileManager.default.removeItem(at: CompanionPiper.folder(of: voice, in: root))
-        if !CompanionPiper.voices.contains(where: { CompanionPiper.has($0, in: root) }) {
+        if !CompanionPiper.all.contains(where: { CompanionPiper.has($0, in: root) }) {
             try? FileManager.default.removeItem(at: root.appending(path: CompanionPiper.engine.folder))
         }
         states[voice.id] = .missing

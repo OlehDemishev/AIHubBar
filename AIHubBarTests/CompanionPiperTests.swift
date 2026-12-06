@@ -47,7 +47,7 @@ struct CompanionPiperTests {
         #expect(store.downloadSize(voice) == CompanionPiper.engine.size + voice.download.size)
         let folder = CompanionPiper.folder(of: voice, in: root)
         try FileManager.default.createDirectory(at: folder.appending(path: "espeak-ng-data"), withIntermediateDirectories: true)
-        for name in ["tokens.txt", voice.model] { try Data().write(to: folder.appending(path: name)) }
+        for name in CompanionPiper.files(of: voice) where name != "espeak-ng-data" { try Data().write(to: folder.appending(path: name)) }
         store.refresh()
         #expect(store.state("denis") == .missing, "the voice without the tool can't speak")
         #expect(store.downloadSize(voice) == CompanionPiper.engine.size)
@@ -61,6 +61,33 @@ struct CompanionPiperTests {
         store.remove(voice)
         #expect(store.state("denis") == .missing)
         #expect(!FileManager.default.fileExists(atPath: tool.path), "with no voice left the tool goes too")
+    }
+
+    @Test func supertonicGetsItsModelTheSpeakerAndTheAppsLanguage() {
+        let voice = CompanionPiper.supertonicVoice("supertonic-m2")
+        let arguments = CompanionPiper.arguments(text: "Hallo.", voice: voice, root: root, output: URL(fileURLWithPath: "/tmp/out.wav"),
+                                                 language: "de")
+        let folder = "/tmp/piper-root/sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
+        #expect(arguments.contains("--supertonic-voice-style=\(folder)/voice.bin"))
+        #expect(arguments.contains("--supertonic-vocoder=\(folder)/vocoder.int8.onnx"))
+        #expect(arguments.contains("--sid=6"))
+        #expect(arguments.contains("--lang=de"))
+        #expect(!arguments.contains { $0.hasPrefix("--vits") })
+        #expect(arguments.last == "Hallo.")
+        #expect(CompanionPiper.arguments(text: "Olá.", voice: voice, root: root, output: URL(fileURLWithPath: "/tmp/o.wav"),
+                                         language: "pt-BR").contains("--lang=pt"))
+    }
+
+    @Test func supertonicHasTenVoicesInOneDownloadAndSpeaksTheAppsLanguages() {
+        #expect(CompanionPiper.supertonicVoices.count == 10)
+        #expect(Set(CompanionPiper.supertonicVoices.map(\.download)).count == 1)
+        #expect(CompanionPiper.supertonicDownload.sha256.count == 64)
+        #expect(CompanionPiper.supertonicVoice("dragon").id == CompanionPiper.defaultSupertonicVoice)
+        for language in ["ru", "en", "uk", "de", "fr", "es", "it", "pt-BR", "pl", "ja", "ko", "ar", "id"] {
+            #expect(CompanionPiper.supertonicVoices[0].speaks(language: language), "\(language)")
+        }
+        #expect(!CompanionPiper.voices[0].speaks(language: "de"))
+        #expect(CompanionPiper.supertonicLanguage("zh") == nil)
     }
 
     @Test func piperIsChosenAndRemembered() throws {

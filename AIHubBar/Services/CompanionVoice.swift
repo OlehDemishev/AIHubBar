@@ -131,10 +131,11 @@ final class CompanionVoice {
             }
         case let .piper(voice, root):
             let previous = lastPiper
+            let language = Self.language
             let audio = Task {
                 _ = await previous?.value
                 guard !Task.isCancelled else { return nil as Data? }
-                return await Self.piper(text, voice: voice, root: root)
+                return await Self.piper(text, voice: voice, root: root, language: language)
             }
             lastPiper = audio
             return audio
@@ -249,12 +250,12 @@ final class CompanionVoice {
     }
 
     /// Piper's audio for one piece, made on this Mac by sherpa-onnx's tool; nil when it fails (the reason goes to the log).
-    private nonisolated static func piper(_ text: String, voice: CompanionPiper.Voice, root: URL) async -> Data? {
+    private nonisolated static func piper(_ text: String, voice: CompanionPiper.Voice, root: URL, language: String) async -> Data? {
         let output = FileManager.default.temporaryDirectory.appending(path: "aihubbar-piper-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: output) }
         do {
             let result = try await ProcessRunner.run(CompanionPiper.tool(in: root).path,
-                                                     CompanionPiper.arguments(text: text, voice: voice, root: root, output: output),
+                                                     CompanionPiper.arguments(text: text, voice: voice, root: root, output: output, language: language),
                                                      timeout: .seconds(30))
             guard result.exitCode == 0, let data = try? Data(contentsOf: output), !data.isEmpty else {
                 AppLog.error("Companion: Piper failed (exit \(result.exitCode)): \(result.stderrText.suffix(200))")
