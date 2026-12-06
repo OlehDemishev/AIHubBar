@@ -433,6 +433,67 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The hub answers a session's files under the request's own type, not `reply` (seen 2026-12-06 from the Air:
+    /// «Файлы» of a Mac mini session turned until «Тот компьютер не ответил», the answers were dropped on arrival).
+    @Test func filesAnswersReachTheOneWhoAsked() async throws {
+        struct FilesHandler: Mobile.HubHandler {
+            let basic: Mobile.BasicHandler
+            func state(for pairing: Mobile.PairingRecord) async -> Mobile.JSONOut { await basic.state(for: pairing) }
+            func answer(_ command: Mobile.HubCommand, to message: Mobile.Message, from pairing: Mobile.PairingRecord) async
+                -> (Mobile.MessageType, Mobile.JSONOut)? {
+                let session = Mobile.JSONOut.string("0123456789abcdef")
+                switch command {
+                case .sessionDiff: return (.sessionDiff, .object([("session", session), ("files", .array([]))]))
+                case .filesList: return (.filesList, .object([("session", session), ("path", .string("")), ("entries", .array([]))]))
+                case .filesRead:
+                    return (.filesRead, .object([("session", session), ("path", .string("a.txt")), ("offset", .integer(0)),
+                                                 ("size", .integer(2)), ("version", .string(String(repeating: "a", count: 64))),
+                                                 ("text", .string("hi"))]))
+                case .filesWrite:
+                    return (.filesWrite, .object([("session", session), ("path", .string("a.txt")),
+                                                  ("version", .string(String(repeating: "b", count: 64)))]))
+                default: return await basic.answer(command, to: message, from: pairing)
+                }
+            }
+        }
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let clock = fixture.clock, events = fixture.events
+        let hub = MobileHub(
+            identity: fixture.identity, store: fixture.store,
+            handler: FilesHandler(basic: .init(computer: fixture.identity.computer, name: fixture.info.name)), info: fixture.info,
+            now: { clock.now }, events: { events.add($0) }, journal: { _ in })
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: false) { _ in } }
+        try await waitFor { events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.rev != nil }
+
+        let session = ("session", Mobile.JSONOut.string("0123456789abcdef"))
+        let asked: [(Mobile.MessageType, [(String, Mobile.JSONOut)])] = [
+            (.sessionDiff, [session]),
+            (.filesList, [session, ("path", .string(""))]),
+            (.filesRead, [session, ("path", .string("a.txt")), ("offset", .integer(0))]),
+            (.filesWrite, [session, ("path", .string("a.txt")), ("version", .string(String(repeating: "a", count: 64))),
+                           ("edits", .array([.object([("from", .integer(0)), ("to", .integer(2)), ("text", .string("ho"))])]))]),
+        ]
+        for (type, body) in asked {
+            let answer = await client.request(type, body: .object(body), to: record.pairing, timeout: .seconds(3))
+            #expect(answer?.t == type, "\(type.rawValue)")
+        }
+        await client.stop()
+    }
+
     /// The hub's app starts again (seen 2026-12-06 between the Mac mini and the Air): for a few seconds nothing answers
     /// in the LAN, the link goes to the relay's socket — which stays open whether the hub is there or not — and the
     /// LAN has to be tried again from there, or the link stays dead until this app starts again.

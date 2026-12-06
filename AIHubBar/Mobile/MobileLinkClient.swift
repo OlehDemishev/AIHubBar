@@ -515,7 +515,8 @@ actor MobileLinkClient {
                 state.lastSeen = .now
                 state.online = true
             }
-        case .reply, .economics, .runLog, .sessionLog:
+        case .reply, .economics, .runLog, .sessionLog, .sessionDiff, .filesList, .filesRead, .filesWrite:
+            // Every answer the hub gives under its own type; left out, a request waits its whole timeout for nothing.
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:
             AppLog.info("Links: \(sessions[pairing]?.record.hub.name ?? pairing) unlinked this computer")
@@ -549,7 +550,7 @@ actor MobileLinkClient {
 
     // MARK: Requests
 
-    /// A request to the hub and its answer (`reply`, `economics`, `run.log`); nil when the hub isn't connected or
+    /// A request to the hub and its answer (`reply`, or the request's own type: `economics`, `run.log`, `files.list`…); nil when the hub isn't connected or
     /// didn't answer within `timeout`.
     func request(_ t: Mobile.MessageType, body: Mobile.JSONOut, to pairing: String, timeout: Duration = .seconds(10)) async
         -> Mobile.Message? {
