@@ -24,10 +24,12 @@ struct LumenView: View {
     var stance: CompanionStance = .standing
     /// The sign on «Ретро»'s screen (§4.З).
     var sign: FigureSignState?
+    /// The Mac is on its battery (§12, stage 6): fewer frames.
+    var saving = false
 
     /// An action, a walk, the pointer's hand or a sign needs every frame; a lasting mood by itself is drawn slowly.
     private var isBusy: Bool { action != nil || walk != nil || carried || sign != nil }
-    private var frameInterval: TimeInterval { isBusy ? 1.0 / 30 : mood.frameInterval }
+    private var frameInterval: TimeInterval { CompanionEnergy.frameInterval(isBusy ? 1.0 / 30 : mood.frameInterval, saving: saving) }
     /// A 3D figure in a lasting mood moves in stretches (`FigureRhythm`, §11) — with nothing else to draw, no frames
     /// between them.
     private var rhythm: Bool { figure.is3D && mood.rests }

@@ -98,6 +98,8 @@ struct CompanionInputs: Equatable, Sendable {
     var resourcesLow = false
     /// The limit the menu bar shows, 0…100.
     var limitPercent: Double?
+    /// How far through its time limit the background task furthest on is, 0…1; nil with none running.
+    var taskWay: Double?
     /// Seconds since the last keyboard or mouse input.
     var idle: TimeInterval = 0
     var isNight = false

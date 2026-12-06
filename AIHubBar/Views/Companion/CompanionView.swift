@@ -70,7 +70,7 @@ struct CompanionView: View {
                   animating: controller.isVisible && !reduceMotion && (!controller.isDragging || controller.figure.is3D),
                   ear: controller.hearsName, glow: controller.glows, figure: controller.figure,
                   action: controller.action, look: controller.look, walk: controller.walk, carried: controller.isDragging,
-                  stance: controller.stance, sign: controller.sign)
+                  stance: controller.stance, sign: controller.sign, saving: controller.savesEnergy)
             .frame(width: controller.side, height: controller.side)
             // Peeking from behind a window (§4.В): the half of it on the window's side is not drawn — «behind» is
             // drawn, its panel still floats above.

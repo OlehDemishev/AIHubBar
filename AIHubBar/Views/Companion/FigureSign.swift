@@ -28,12 +28,62 @@ enum FigureSign {
         "✓": ["......#", ".....#.", "#...#..", ".#.#...", "..#...."],
     ]
 
-    /// The text a sign can be made of: what has no pixels of its own is left out.
-    static func shown(_ text: String) -> String { String(text.filter { glyphs[$0] != nil }) }
+    /// The text a sign can be made of: what has no pixels of its own is left out. A picture's code stays whole.
+    static func shown(_ text: String) -> String { picture(text) != nil ? text : String(text.filter { glyphs[$0] != nil }) }
+
+    /// The signs that are pictures (§12, stage 10), as codes: how full a session's context is — «c87» — and how far
+    /// through its time a background task is — «t45»; and how many requests wait — «3?».
+    static func context(_ share: Double) -> String { "c\(hundredth(share))" }
+    static func task(_ share: Double) -> String { "t\(hundredth(share))" }
+    static func requests(_ count: Int) -> String { "\(min(max(count, 0), 9))?" }
+
+    private static func hundredth(_ share: Double) -> Int { Int((min(max(share, 0), 1) * 100).rounded()) }
+
+    /// A picture's code taken apart: which picture and its share, 0…1.
+    static func picture(_ text: String) -> (kind: Character, share: Double)? {
+        guard let kind = text.first, kind == "c" || kind == "t", let value = Int(text.dropFirst()), (0...100).contains(value) else { return nil }
+        return (kind, Double(value) / 100)
+    }
+
+    /// The context as a vessel filled to its share: a frame with a nub, as a battery, and bars inside.
+    private static func vessel(_ share: Double) -> [[Bool]] {
+        var screen = Array(repeating: Array(repeating: false, count: size.width), count: size.height)
+        for column in 2...13 {
+            screen[2][column] = true
+            screen[8][column] = true
+        }
+        for row in 2...8 {
+            screen[row][2] = true
+            screen[row][13] = true
+        }
+        for row in 4...6 { screen[row][14] = true }
+        let bars = share > 0 ? max(1, Int((share * 8).rounded())) : 0
+        for column in 0..<bars {
+            for row in 4...6 { screen[row][4 + column] = true }
+        }
+        return screen
+    }
+
+    /// The task's way: its share in figures over a bar filled that far, a thin track for the rest.
+    private static func way(_ share: Double) -> [[Bool]] {
+        var screen = letters("\(hundredth(share))%", top: 1)
+        let filled = Int((share * 15).rounded())
+        for column in 0..<15 {
+            screen[9][1 + column] = true
+            if column < filled { screen[8][1 + column] = true }
+        }
+        return screen
+    }
 
     /// The lit pixels of `text`, centred on the screen: `size.height` rows of `size.width`, from the top.
     static func pixels(for text: String) -> [[Bool]] {
-        let letters = shown(text).compactMap { glyphs[$0] }
+        if let picture = picture(text) { return picture.kind == "c" ? vessel(picture.share) : way(picture.share) }
+        return letters(text, top: (size.height - 5) / 2)
+    }
+
+    /// `text` in the signs' own letters, centred across the screen, its top row at `top`.
+    private static func letters(_ text: String, top: Int) -> [[Bool]] {
+        let letters = text.compactMap { glyphs[$0] }
         var rows = Array(repeating: [Bool](), count: 5)
         for (index, letter) in letters.enumerated() {
             for row in 0..<5 {
@@ -42,7 +92,7 @@ enum FigureSign {
             }
         }
         let width = min(rows[0].count, size.width)
-        let left = (size.width - width) / 2, top = (size.height - 5) / 2
+        let left = (size.width - width) / 2
         var screen = Array(repeating: Array(repeating: false, count: size.width), count: size.height)
         for row in 0..<5 {
             for column in 0..<width { screen[top + row][left + column] = rows[row][column] }

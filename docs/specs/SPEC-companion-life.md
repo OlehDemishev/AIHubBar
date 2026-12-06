@@ -241,7 +241,8 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
 5. **The Dock's and the desktop's icons and the island** (§4.Г with AX), the rest of §4.З.
 
 6. **Rest and energy** (§11, measured 2026-12-06): a lasting mood drawn in stretches (`FigureRhythm`), «Потеет» that
-   passes, a walk of its own tried again when its turn fell on a moment it may not walk. Then «on battery — calmer».
+   passes, a walk of its own tried again when its turn fell on a moment it may not walk. On the battery or in «Режим
+   энергосбережения» — calmer: 20 frames a second, its own walks and idle actions half as often (`CompanionEnergy`).
 7. **The elevator** (Oleh, 2026-12-06): a long way across the screen — and later to the other screen — is not run:
    a cabin comes down on its cable, the doors open, it steps in, the cabin leaves; another comes where it goes and
    lets it out. «Ретро» rides; «Пиксель» and the white robots still go in pixels, «Официант» flies. Built from cubes
@@ -253,7 +254,8 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
 9. **Put on a window by hand:** let go over a window's top edge, it sits there and rides the window until taken off.
 10. **«Ретро»'s screen says more:** how full a session's context is, how many requests wait, a background task's way.
 11. **The time of day and Focus:** a stretch in the morning, a yawn in the evening, asleep on a window at night;
-    «Спокойно» by itself while macOS's Focus is on.
+    «Спокойно» by itself while macOS's Focus is on. (Focus is not read yet: on macOS 27 it needs the «Communication
+    Notifications» capability in the signing profile and the person's permission — Oleh's word first.)
 12. **Two screens:** to the other screen, to the window of a session that waits there — by the elevator.
 
 Stages 6–12 follow Oleh's «Бери сразу все 5» of 2026-12-06 (the three white robots stay in the code for now); each is

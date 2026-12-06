@@ -36,6 +36,9 @@ final class CompanionController {
     private(set) var stance: CompanionStance = .standing
     /// The sign on «Ретро»'s screen while it «switches channels» (§4.З).
     private(set) var sign: FigureSignState?
+    /// The Mac runs on its battery or saves energy (§12, stage 6): Lumen is drawn less often and acts and walks by
+    /// itself half as often.
+    private(set) var savesEnergy = false
     /// Gone into the island (§4.Г): not drawn until it jumps back out.
     private(set) var dived = false
     /// The bubble's size, measured by the view.
@@ -171,6 +174,9 @@ final class CompanionController {
     @ObservationIgnored private var dragTrail: [(point: CGPoint, at: Date)] = []
     /// The demo walks at once and often (`showDemo`).
     @ObservationIgnored private var demoWalks = false
+    /// What «Ретро»'s screen has told already (§12, stage 10), and what was done for the time of day (stage 11).
+    @ObservationIgnored private var screen = CompanionScreen()
+    @ObservationIgnored private var day = CompanionDay()
     /// The demo's strolls go to the far end of the floor, so each takes the elevator (§12, stage 7).
     @ObservationIgnored private var demoRide = false
     /// The demo's strolls go onto the windows' top edges, so each climbs with a tool (§12, stage 8).
@@ -385,6 +391,8 @@ final class CompanionController {
             if fullScreen { layout() }
             moodChanged(from: old, to: new)
         }
+        // «Ретро»'s screen (§12, stage 10): one more request, a context or a task past its next mark.
+        if let text = screen.due(inputs) { show(sign: text) }
         // «Радуется», «Ест» and «Потеет» end by themselves: one sleep until then.
         moodTask?.cancel()
         if let end = [happyUntil, eatingUntil, sweatingUntil].compactMap({ $0 }).filter({ $0 > now }).min() {
@@ -455,6 +463,7 @@ final class CompanionController {
             })
             self.panel = panel
             AppLog.info("Companion shown")
+            updateEnergy()
             watchPointer()
         }
         // «Нет», or its spot is off the screens now: back at its place without a walk.
@@ -1083,10 +1092,13 @@ final class CompanionController {
         case .hungry:
             sitOnTheFloor()
             if let lastLimit { show(sign: FigureSign.percent(lastLimit)) }
+        // The night (§12, stage 11): it goes to sleep on a window.
+        case .sleeping: goToBed()
         default:
             if old == .speaking, settings.companion.gestures { play(.nod, interrupting: true) }
         }
         if old == .hungry, awayFor == .hungry { returnHome(after: 1) }
+        if old == .sleeping, awayFor == .bed { returnHome(after: 2) }
     }
 
     /// «Ретро» switches channels (§4.З): for a moment its face gives way to the event's sign or the limit's share.
@@ -1108,13 +1120,37 @@ final class CompanionController {
         if on, idleActionTask == nil {
             idleActionTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(Double.random(in: 25...50)))
+                    // On the battery (§12, stage 6) half as often.
+                    try? await Task.sleep(for: .seconds(CompanionEnergy.wait(.random(in: 25...50), saving: self?.savesEnergy ?? false)))
                     guard !Task.isCancelled, let self else { return }
+                    updateEnergy()
                     guard !talksInBubble, !fullScreen, !showsBubble || bubbleEvent?.kind == .request else { continue }
+                    let seen = isVisible && !reducesMotion && !isDragging && walk == nil && mood != .sleeping
+                    // The time of day (§12, stage 11): a stretch the first time it is seen in the morning — with the
+                    // person at the Mac — a yawn when the evening comes, and now and then through the evening.
+                    let now = Date.now
+                    let part = CompanionDay.part(hour: Calendar.current.component(.hour, from: now), settings: settings.companion)
+                    if seen, !mood.isTalk, Self.idleSeconds() < 120, let greeting = day.due(part: part, day: now.formatted(.iso8601.year().month().day())) {
+                        AppLog.info("Companion: \(greeting.rawValue) for the time of day")
+                        play(greeting)
+                        continue
+                    }
+                    // «Ретро»'s screen (stage 10): what is due, or — one idle moment in three — what lasts.
+                    if seen, figure == .retro {
+                        let inputs = readInputs()
+                        if let text = screen.due(inputs) ?? (Double.random(in: 0...1) < 0.3 ? CompanionScreen.idle(inputs, chance: .random(in: 0...1)) : nil) {
+                            show(sign: text)
+                            continue
+                        }
+                    }
                     let may = FigureAction.idle(mood: mood, figure: figure).filter {
                         ($0 != .knock || self.settings.companion.knocks) && ($0 != .drawOnGlass || self.settings.companion.drawsOnGlass)
                     }
-                    if let next = may.randomElement() { play(next) }
+                    if part == .evening, may.contains(.stretch) || may.contains(.yawn), Double.random(in: 0...1) < CompanionDay.eveningYawns {
+                        play(.yawn)
+                    } else if let next = may.randomElement() {
+                        play(next)
+                    }
                 }
             }
         } else if !on, idleActionTask != nil {
@@ -1174,6 +1210,8 @@ final class CompanionController {
         case island
         /// Put on a window's top edge by hand (§12, stage 9): it stays until it is taken off or the window goes.
         case put
+        /// Asleep on a window for the night (§12, stage 11): until it wakes.
+        case bed
 
         var isErrand: Bool { self == .request || self == .waiting || self == .working }
     }
@@ -1391,7 +1429,12 @@ final class CompanionController {
         if lively, wanderTask == nil {
             wanderTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons || $0.demoRide || $0.demoTools ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    // On the battery (§12, stage 6) the turns come half as often.
+                    self?.updateEnergy()
+                    let wait = self.map {
+                        $0.demoWalks ? ($0.demoWindows || $0.demoIcons || $0.demoRide || $0.demoTools ? 14 : 7)
+                            : CompanionEnergy.wait($0.settings.companion.pace.wait(chance: .random(in: 0...1)), saving: $0.savesEnergy)
+                    } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
                     // A turn that falls on a moment it may not walk — the microphone taken by a dictation, a lot
                     // of typing, its bubble open — is not lost: it tries again shortly, until the next turn is due.
@@ -1425,6 +1468,15 @@ final class CompanionController {
             typing = CompanionTypingWatch()
             if awayFor == .typing { returnHome(after: 0) }
         }
+    }
+
+    /// Whether the Mac runs on its battery or in «Режим энергосбережения» now (§12, stage 6): asked when a walk's or
+    /// an idle moment's turn comes, not watched.
+    private func updateEnergy() {
+        let saves = CompanionEnergy.saves(source: CompanionPower.source(), lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        guard saves != savesEnergy else { return }
+        savesEnergy = saves
+        AppLog.info("Companion: \(saves ? "saves energy (the battery)" : "on the mains again")")
     }
 
     /// The person types a lot (§4.А): it goes to the nearer bottom corner and sits there until they stop.
@@ -1570,7 +1622,13 @@ final class CompanionController {
         guard let ground else { return }
         let gait = CompanionGait(figure: figure)
         guard gait != .fly, !wasPeeking, mayWalk else {
-            returnHome(after: 1)
+            // Asleep it cannot walk home (§12, stage 11): it is back at its place at once.
+            if mood == .sleeping {
+                stopWalking()
+                layout()
+            } else {
+                returnHome(after: 1)
+            }
             return
         }
         AppLog.info("Companion falls: its window went away")
@@ -1647,6 +1705,25 @@ final class CompanionController {
             returnHome(after: demoWalks ? 5 : .random(in: 8...16))
         }
         return true
+    }
+
+    /// The night has come and it falls asleep (§12, stage 11): onto the nearest window's top edge first, to sleep
+    /// sitting there; it comes home when it wakes. With «По окнам» off, or no window to sit on, it sleeps where it is.
+    private func goToBed() {
+        guard settings.companion.isNight(hour: Calendar.current.component(.hour, from: .now)), settings.companion.wander != .off,
+              settings.companion.walksWindows, panel != nil, isVisible, !reducesMotion, !isDragging, !fullScreen, !screenLocked,
+              !screenAsleep, walk == nil, awayFor == nil, !isOpen, let ground else { return }
+        let windows = CompanionWindowReader.read()
+        let perches = CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)
+        let here = characterFrame.minX
+        let spots = Set(perches.map(\.window)).compactMap { CompanionWindows.spot(on: $0, near: here, in: perches) }
+        guard let bed = spots.min(by: { abs($0.origin.x - here) < abs($1.origin.x - here) }),
+              let window = windows.first(where: { $0.id == bed.perch.window }) else { return }
+        AppLog.info("Companion goes to sleep on a window")
+        homeTask?.cancel()
+        go(to: bed.origin, away: .bed, onto: bed.perch) { [weak self] in
+            self?.take(window, at: .top, stance: .sitting)
+        }
     }
 
     /// The person made another app's window active (§4.В): now and then, with «Живо», it hops onto it.
@@ -1954,7 +2031,7 @@ final class CompanionController {
                 try? await Task.sleep(for: .seconds(2))
                 while let self {
                     // «Ретро» switches channels first: each sign in turn.
-                    for text in figure == .retro ? ["✓", "!", "?", "87%"] : [] {
+                    for text in figure == .retro ? ["✓", "!", "?", "87%", FigureSign.requests(3), FigureSign.context(0.87), FigureSign.task(0.45)] : [] {
                         show(sign: text)
                         try? await Task.sleep(for: .seconds(FigureSign.duration + 0.4))
                     }
