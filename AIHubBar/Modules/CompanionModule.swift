@@ -136,6 +136,19 @@ struct CompanionSection: View {
             Toggle("Не мешать, когда печатаю", systemImage: "keyboard", isOn: $settings.companion.quietWhileTyping)
                 .disabled(settings.companion.wander == .off)
                 .help("Пока вы много печатаете, он уходит в ближний нижний угол и не гуляет. Клавиши не читаются — только сколько секунд назад была нажата последняя.")
+            if CompanionFocusReader.isAvailable {
+                Toggle("Спокойно при фокусировании", systemImage: "moon", isOn: Binding(
+                    get: { settings.companion.calmInFocus && CompanionFocusReader.isAllowed },
+                    set: { on in
+                        settings.companion.calmInFocus = on
+                        guard on, !CompanionFocusReader.isAllowed else { return }
+                        Task { @MainActor in
+                            if await !CompanionFocusReader.ask() { settings.companion.calmInFocus = false }
+                        }
+                    }))
+                    .disabled(settings.companion.wander != .lively)
+                    .help("Пока в macOS включено фокусирование — «Не беспокоить», «Работа» и другие режимы, — он не гуляет сам, как со «Спокойно»; на запрос и на ждущую сессию по-прежнему приходит. При включении macOS спросит разрешение. Приложение видит только, включено фокусирование или нет, но не какое.")
+            }
             Toggle("Стучит по экрану", systemImage: "hand.tap", isOn: $settings.companion.knocks)
             Toggle("Рисует на стекле", systemImage: "scribble", isOn: $settings.companion.drawsOnGlass)
             Toggle("Следит за курсором", systemImage: "eye", isOn: $settings.companion.followsPointer)
