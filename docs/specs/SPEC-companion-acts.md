@@ -163,6 +163,17 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
 1. **Actions at once and after «Да»** (§2): the list, the check, the spoken and clicked confirmation, «Журнал»,
    «Действия» in settings. Tests: the three classes, a no on anything but a yes word, no action without the person's
    phrase, nothing with the screen locked.
+   **Part 1, 2026-12-06 (branch `feat/companion-actions`):** `CompanionAction` — the list (`open` panel, main window,
+   limits, economics, computers, help, settings; `hide`; `calmer`; `start_task` — a background task for Claude Code in a
+   project of this Mac; `stop_all`; `switch_profile`), checked against the projects, profiles and running tasks; the
+   model names it in `action` / `target` beside `answer` and `task`, and is told of actions only with «Выполнять
+   команды» on (Settings → «Компаньон» → «Голос»: «Нет» · «С подтверждением», the default). What changes something
+   waits: the bubble says it back whole with «Да» and «Нет», a spoken «Да?» is listened for even with «Продолжать
+   разговор без имени» off; a yes word alone is a yes, spoken anything else or silence is a no («Хорошо, не делаю»),
+   typed anything else is the next question, the bubble closed drops it. Nothing with the screen locked; a kind not on
+   the list does nothing. «Журнал»: «<name>, команда голосом / в пузыре / отменена: …». Left for part 2: a session's
+   window, «Продолжить…», stopping one task, linked computers, «без вопроса» per action, the heard phrase shown
+   before the question, Return for «Да», the phone.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.

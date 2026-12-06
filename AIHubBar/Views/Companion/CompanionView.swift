@@ -511,7 +511,11 @@ struct CompanionConversation: View {
                 }
                 if let last = talk.last, controller.asking == nil, !controller.listening {
                     HStack(spacing: 6) {
-                        if let task = last.task {
+                        if controller.pending != nil {
+                            Button("Да") { controller.confirm() }
+                                .buttonStyle(.borderedProminent)
+                            Button("Нет") { controller.decline() }
+                        } else if let task = last.task {
                             Button("Отправить как задачу…") { controller.send(task: task) }
                                 .help(task)
                         }
