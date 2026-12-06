@@ -179,6 +179,8 @@ struct CompanionSection: View {
                 .help("Первые две-три фразы ответа \(settings.companion.displayName) читает вслух, остальное — в пузыре. Команды и пути не читаются.")
             Toggle("Озвучивать события", systemImage: "bell.and.waves.left.and.right", isOn: $settings.companion.speaksEvents)
                 .help("События, которые показываются у компаньона, он ещё и произносит. Запрос — по имени инструмента, без команды. Ночью молчит.")
+            Toggle("Звуки", systemImage: "speaker.wave.1", isOn: $settings.companion.sounds)
+                .help("Короткий звук вместо слов: на запрос разрешения, на «ждёт ответа» и на «готово» — для тех событий, что показываются у компаньона. Ночью и во время звонка молчит, как и голос.")
             Toggle("Говорить, удерживая клавишу", systemImage: "mic", isOn: $settings.companion.talksByKey)
                 .onChange(of: settings.companion.talksByKey) { _, on in askPermissions(on) }
             Picker("Клавиша", systemImage: "keyboard", selection: $settings.companion.talkKey) {
