@@ -281836,6 +281836,1602 @@
           }
         }
       }
+    },
+    "«%@, запомни, что релизы по вторникам» — и он это помнит. Сам он может предложить что-то запомнить, но сначала спросит. Факты лежат на этом Mac обычными файлами и уходят с вопросом в выбранный сервис AI, как сводка; ключи вырезаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@, remember that releases are on Tuesdays” — and it remembers. It may offer to remember something itself, but asks first. The facts are plain files on this Mac and go with a question to the chosen AI service, like the summary; keys are cut out."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@, запам'ятай, що релізи у вівторок» — і він це пам'ятає. Сам він може запропонувати щось запам'ятати, але спершу запитає. Факти лежать на цьому Mac звичайними файлами і йдуть із запитанням у вибраний сервіс AI, як зведення; ключі вирізаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@, merk dir, dass Releases dienstags sind“ — und er merkt es sich. Er kann selbst vorschlagen, sich etwas zu merken, fragt aber vorher. Die Fakten liegen als einfache Dateien auf diesem Mac und gehen mit einer Frage an den gewählten KI-Dienst, wie die Übersicht; Schlüssel werden entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@, retiens que les sorties ont lieu le mardi » — et il s'en souvient. Il peut proposer lui-même de retenir quelque chose, mais demande d'abord. Les faits sont de simples fichiers sur ce Mac et partent avec une question vers le service d'IA choisi, comme le résumé ; les clés sont retirées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@, recuerda que los lanzamientos son los martes» — y lo recuerda. Él mismo puede proponer recordar algo, pero antes pregunta. Los datos son archivos de texto en este Mac y van con la pregunta al servicio de IA elegido, como el resumen; las claves se eliminan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@, ricorda che i rilasci sono di martedì» — e se lo ricorda. Può proporre lui stesso di ricordare qualcosa, ma prima chiede. I fatti sono semplici file su questo Mac e partono con la domanda verso il servizio AI scelto, come il riepilogo; le chiavi vengono rimosse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@, lembre que os lançamentos são às terças” — e ele lembra. Ele mesmo pode propor lembrar algo, mas pergunta antes. Os fatos ficam neste Mac como arquivos de texto e vão com a pergunta para o serviço de IA escolhido, como o resumo; as chaves são removidas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@, zapamiętaj, że wydania są we wtorki” — i to pamięta. Sam może zaproponować, że coś zapamięta, ale najpierw zapyta. Fakty leżą na tym Macu jako zwykłe pliki i trafiają z pytaniem do wybranej usługi AI, tak jak podsumowanie; klucze są wycinane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@、リリースは火曜日だと覚えて」と言えば覚えます。自分から覚えることを提案することもありますが、先に確認します。事実はこの Mac に普通のファイルとして保存され、概要と同じように質問と一緒に選択した AI サービスへ送られます。キーは取り除かれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@, 릴리스는 화요일이라고 기억해”라고 하면 기억합니다. 스스로 기억하자고 제안할 수도 있지만 먼저 묻습니다. 사실은 이 Mac에 일반 파일로 저장되며 요약처럼 질문과 함께 선택한 AI 서비스로 전달됩니다. 키는 제거됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@، تذكّر أن الإصدارات يوم الثلاثاء» — فيتذكّر ذلك. قد يقترح هو أن يتذكّر شيئا، لكنه يسأل أولا. الحقائق ملفات نصية على هذا الـ Mac وتُرسل مع السؤال إلى خدمة الذكاء الاصطناعي المختارة، مثل الملخص؛ وتُحذف المفاتيح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@, ingat bahwa rilis setiap Selasa” — dan ia mengingatnya. Ia sendiri bisa menawarkan untuk mengingat sesuatu, tetapi bertanya dulu. Fakta disimpan di Mac ini sebagai file biasa dan dikirim bersama pertanyaan ke layanan AI yang dipilih, seperti ringkasan; kunci dibuang."
+          }
+        }
+      }
+    },
+    "«Что ты обо мне помнишь?» — перечислит. «Забудь, что…» — уберёт после вашего «да».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“What do you remember about me?” — it lists them. “Forget that…” — it removes one after your “yes”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Що ти про мене пам'ятаєш?» — перелічить. «Забудь, що…» — прибере після вашого «так»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Was weißt du über mich?“ — er zählt es auf. „Vergiss, dass …“ — er entfernt es nach Ihrem „Ja“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Que retiens-tu de moi ? » — il les énumère. « Oublie que… » — il le retire après votre « oui »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«¿Qué recuerdas de mí?» — los enumera. «Olvida que…» — lo quita tras su «sí»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Cosa ricordi di me?» — li elenca. «Dimentica che…» — lo rimuove dopo il suo «sì»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“O que você lembra de mim?” — ele lista. “Esqueça que…” — ele remove depois do seu “sim”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Co o mnie pamiętasz?” — wymieni. „Zapomnij, że…” — usunie po Twoim „tak”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「私について何を覚えている？」で一覧を答えます。「…を忘れて」は「はい」の後に削除します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“나에 대해 뭘 기억해?”라고 하면 나열합니다. “…를 잊어”는 ‘네’라고 답한 뒤 삭제합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«ماذا تتذكّر عني؟» — يعدّدها. «انسَ أنّ…» — يزيلها بعد قولك «نعم»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Apa yang kamu ingat tentang saya?” — ia menyebutkannya. “Lupakan bahwa…” — ia menghapusnya setelah Anda bilang “ya”."
+          }
+        }
+      }
+    },
+    "Забыл: «%@».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgotten: “%@”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забув: «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergessen: „%@“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublié : « %@ »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidado: «%@»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimenticato: «%@»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecido: “%@”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomniane: „%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘れました:「%@」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잊었습니다: “%@”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيت: «%@»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilupakan: “%@”."
+          }
+        }
+      }
+    },
+    "Забыть всё": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget Everything"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути все"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles vergessen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout oublier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidar todo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimentica tutto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer tudo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnij wszystko"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて忘れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 잊기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيان الكل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan Semua"
+          }
+        }
+      }
+    },
+    "Забыть всё, что он помнит?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget everything it remembers?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути все, що він пам'ятає?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles vergessen, was er sich gemerkt hat?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier tout ce qu'il retient ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Olvidar todo lo que recuerda?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimenticare tutto ciò che ricorda?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer tudo o que ele lembra?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnieć wszystko, co pamięta?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚えていることをすべて忘れますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억하는 것을 모두 잊을까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيان كل ما يتذكّره؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan semua yang ia ingat?"
+          }
+        }
+      }
+    },
+    "Забыть всё…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget Everything…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути все…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles vergessen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout oublier…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidar todo…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimentica tutto…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer tudo…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnij wszystko…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて忘れる…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 잊기…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيان الكل…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan Semua…"
+          }
+        }
+      }
+    },
+    "Забыть этот факт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget this fact"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути цей факт"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Fakt vergessen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier ce fait"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidar este dato"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimentica questo fatto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer este fato"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnij ten fakt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この事実を忘れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사실 잊기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيان هذه الحقيقة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan fakta ini"
+          }
+        }
+      }
+    },
+    "Забыть: «%@»? Да?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget: “%@”? Yes?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забути: «%@»? Так?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergessen: „%@“? Ja?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier : « %@ » ? Oui ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Olvidar: «%@»? ¿Sí?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimenticare: «%@»? Sì?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquecer: “%@”? Sim?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapomnieć: „%@”? Tak?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘れますか:「%@」？よろしいですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잊을까요: “%@”? 할까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنسى: «%@»؟ نعم؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupakan: “%@”? Ya?"
+          }
+        }
+      }
+    },
+    "Заметки, которые Claude Code ведёт о ваших проектах на этом Mac, читаются — никогда не меняются — и уходят с вопросом. Только когда отвечает Claude Code или Anthropic API: другим сервисам они не передаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notes Claude Code keeps about your projects on this Mac are read — never changed — and go with a question. Only when Claude Code or the Anthropic API answers: other services never get them."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нотатки, які Claude Code веде про ваші проєкти на цьому Mac, читаються — ніколи не змінюються — і йдуть із запитанням. Лише коли відповідає Claude Code або Anthropic API: іншим сервісам вони не передаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Notizen, die Claude Code auf diesem Mac zu Ihren Projekten führt, werden gelesen — nie geändert — und gehen mit einer Frage mit. Nur wenn Claude Code oder die Anthropic API antwortet: Andere Dienste erhalten sie nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notes que Claude Code tient sur vos projets sur ce Mac sont lues — jamais modifiées — et partent avec une question. Seulement quand Claude Code ou l'API Anthropic répond : les autres services ne les reçoivent pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notas que Claude Code lleva sobre sus proyectos en este Mac se leen — nunca se cambian — y van con la pregunta. Solo cuando responde Claude Code o la API de Anthropic: a otros servicios no se les pasan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le note che Claude Code tiene sui suoi progetti su questo Mac vengono lette — mai modificate — e partono con la domanda. Solo quando risponde Claude Code o l'API di Anthropic: gli altri servizi non le ricevono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As notas que o Claude Code mantém sobre seus projetos neste Mac são lidas — nunca alteradas — e vão com a pergunta. Só quando o Claude Code ou a API da Anthropic responde: outros serviços não as recebem."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatki, które Claude Code prowadzi o Twoich projektach na tym Macu, są czytane — nigdy zmieniane — i trafiają z pytaniem. Tylko gdy odpowiada Claude Code lub Anthropic API: inne usługi ich nie dostają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code がこの Mac でプロジェクトについて残しているメモを読み取り（変更は決してしません）、質問と一緒に送ります。Claude Code または Anthropic API が回答する場合のみで、ほかのサービスには渡しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code가 이 Mac에서 프로젝트에 대해 남기는 메모를 읽어(변경하지는 않음) 질문과 함께 전달합니다. Claude Code 또는 Anthropic API가 답변할 때만이며 다른 서비스에는 전달하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظات التي يحتفظ بها Claude Code عن مشاريعك على هذا الـ Mac تُقرأ — ولا تُغيَّر أبدا — وتُرسل مع السؤال. فقط عندما يجيب Claude Code أو Anthropic API: لا تُسلَّم لخدمات أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catatan yang disimpan Claude Code tentang proyek Anda di Mac ini dibaca — tidak pernah diubah — dan dikirim bersama pertanyaan. Hanya saat Claude Code atau Anthropic API yang menjawab: layanan lain tidak menerimanya."
+          }
+        }
+      }
+    },
+    "Запомнил: «%@».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remembered: “%@”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запам'ятав: «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemerkt: „%@“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenu : « %@ »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordado: «%@»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricordato: «%@»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrado: “%@”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapamiętane: „%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚えました:「%@」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억했습니다: “%@”."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكّرت: «%@»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diingat: “%@”."
+          }
+        }
+      }
+    },
+    "Запомнить: «%@»? Да?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remember: “%@”? Yes?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запам'ятати: «%@»? Так?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merken: „%@“? Ja?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenir : « %@ » ? Oui ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Recordar: «%@»? ¿Sí?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricordare: «%@»? Sì?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrar: “%@”? Sim?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapamiętać: „%@”? Tak?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚えますか:「%@」？よろしいですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억할까요: “%@”? 할까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتذكّر: «%@»؟ نعم؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingat: “%@”? Ya?"
+          }
+        }
+      }
+    },
+    "Знать то, что помнит Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know what Claude Code remembers"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знати те, що пам'ятає Claude Code"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissen, was Claude Code sich merkt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savoir ce que Claude Code retient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saber lo que recuerda Claude Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapere ciò che ricorda Claude Code"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saber o que o Claude Code lembra"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedzieć to, co pamięta Claude Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code が覚えていることを知る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code가 기억하는 것 알기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معرفة ما يتذكّره Claude Code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahu apa yang diingat Claude Code"
+          }
+        }
+      }
+    },
+    "Не нашёл такого в памяти.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't have that in my memory."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не знайшов такого в пам'яті."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das habe ich nicht im Gedächtnis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n'ai pas cela en mémoire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tengo eso en la memoria."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho questo in memoria."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tenho isso na memória."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie mam tego w pamięci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それは記憶にありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그런 것은 기억에 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أجد ذلك في ذاكرتي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itu tidak ada di ingatan saya."
+          }
+        }
+      }
+    },
+    "Не получилось запомнить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not remember it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося запам'ятати."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte es mir nicht merken."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de le retenir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo recordar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sono riuscito a ricordarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível lembrar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapamiętać."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚えられませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억하지 못했습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التذكّر."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak berhasil mengingat."
+          }
+        }
+      }
+    },
+    "Пока он ничего не помнит. Скажите или напишите ему: «запомни, что…».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It remembers nothing yet. Say or type: “remember that…”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки він нічого не пам'ятає. Скажіть або напишіть йому: «запам'ятай, що…»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch hat er sich nichts gemerkt. Sagen oder schreiben Sie ihm: „merk dir, dass …“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ne retient rien pour l'instant. Dites-lui ou écrivez-lui : « retiens que… »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no recuerda nada. Dígale o escríbale: «recuerda que…»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora non ricorda nulla. Gli dica o gli scriva: «ricorda che…»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele ainda não lembra de nada. Diga ou escreva: “lembre que…”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na razie nic nie pamięta. Powiedz lub napisz mu: „zapamiętaj, że…”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ何も覚えていません。「…と覚えて」と話しかけるか入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 아무것도 기억하지 않습니다. “…라고 기억해”라고 말하거나 입력하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتذكّر شيئا بعد. قل له أو اكتب: «تذكّر أنّ…»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia belum mengingat apa pun. Katakan atau tulis: “ingat bahwa…”."
+          }
+        }
+      }
+    },
+    "Помнить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remember"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пам'ятати"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merken"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoriser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricordare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamiętaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التذكّر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengingat"
+          }
+        }
+      }
+    },
+    "Файлы фактов будут удалены. Заметки Claude Code не затрагиваются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fact files will be deleted. Claude Code's notes are not touched."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли фактів буде видалено. Нотатки Claude Code не зачіпаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Faktendateien werden gelöscht. Die Notizen von Claude Code bleiben unberührt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de faits seront supprimés. Les notes de Claude Code ne sont pas touchées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos de datos se eliminarán. Las notas de Claude Code no se tocan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I file dei fatti verranno eliminati. Le note di Claude Code non vengono toccate."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os arquivos de fatos serão apagados. As notas do Claude Code não são alteradas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki faktów zostaną usunięte. Notatki Claude Code pozostają nietknięte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事実のファイルは削除されます。Claude Code のメモには触れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사실 파일이 삭제됩니다. Claude Code의 메모는 건드리지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُحذف ملفات الحقائق. ملاحظات Claude Code لا تُمسّ."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File fakta akan dihapus. Catatan Claude Code tidak disentuh."
+          }
+        }
+      }
+    },
+    "Факт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fact"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Факт"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dato"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fato"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事実"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사실"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حقيقة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fakta"
+          }
+        }
+      }
+    },
+    "забыть: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "forget: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "забути: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vergessen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oublier : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "olvidar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dimenticare: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esquecer: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zapomnieć: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘れる: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잊기: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسيان: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lupakan: %@"
+          }
+        }
+      }
+    },
+    "запомни, запомните, запиши себе, помни что, имей в виду": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remember, keep in mind, note that, make a note, don't forget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запам'ятай, запам'ятайте, запиши собі, пам'ятай що, май на увазі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "merk dir, merke dir, merken sie sich, behalte im kopf, notiere dir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "retiens, retenez, souviens toi, garde en tête, note que"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recuerda, recuerde, ten en cuenta, apunta que, no olvides"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ricorda, ricordati, tieni a mente, annota che, non dimenticare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lembre, lembra, guarde que, anote que, não esqueça"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zapamiętaj, zapamiętajcie, zapisz sobie, pamiętaj że, miej na uwadze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚えて, 覚えておいて, 記憶して, メモして"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억해, 기억해줘, 기억해 줘, 메모해, 알아둬"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكر, تذكّر, احفظ, لا تنس, دوّن"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ingat, ingatlah, catat bahwa, jangan lupa, simpan bahwa"
+          }
+        }
+      }
+    },
+    "запомнить: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remember: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запам'ятати: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "merken: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "retenir : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "recordar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ricordare: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lembrar: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zapamiętać: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覚える: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억하기: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكّر: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ingat: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

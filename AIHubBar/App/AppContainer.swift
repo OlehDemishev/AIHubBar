@@ -365,6 +365,7 @@ final class AppContainer {
                 return .failure(refusal)
             }
         }
+        companion.readNotes = { await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes() }.value }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
         companion.canSearch = { [services] service in
             CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
@@ -726,7 +727,7 @@ final class AppContainer {
                     if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
                 case .switchProfile(let id, _):
                     modes.select(id)
-                case .hide, .calmer:
+                case .hide, .calmer, .remember, .forget:
                     break
                 }
                 return .done

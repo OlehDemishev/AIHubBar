@@ -243,7 +243,15 @@ enum CompanionTalk {
     static func prompt(question: String, history: [CompanionExchange], work: String?, name: String, language: String,
                        nonce: String, character: String? = nil, detailed: Bool = false,
                        acts known: CompanionAction.Known? = nil, help: String? = nil, past: String? = nil,
-                       web: Web = .off) -> SkillReviewer.Prompt {
+                       web: Web = .off, facts: String? = nil, notes: String? = nil) -> SkillReviewer.Prompt {
+        let memory = known?.facts == nil ? "" : """
+            "remember" — keep a fact in your memory: "target" is the fact as one short sentence in the person's language \
+            («Релизы выходят по вторникам»). Name it when the person asks you to remember something, or when they tell \
+            you something lasting about themselves or their work that is worth keeping and is not in your memory yet — \
+            the app then asks them first. Never a passing detail, never a secret, a key or a password. \
+            "forget" — take a fact out of your memory: "target" is its number in the list of what you remember. \
+            For remember and forget leave "answer" empty: the app itself says what it kept, or asks.\u{20}
+            """
         let doing = known == nil ? """
             You have no tools and can do nothing yourself: never say you did or will do something. \
             When the person asks for something to be done on their projects (run tests, fix, start a task), put that request, \
@@ -264,6 +272,7 @@ enum CompanionTalk {
             computer — otherwise "computer" is an empty string; \
             "stop_task" — stop one background task, "target" is its project; \
             "stop_all" — stop all background tasks; "switch_profile" — "target" is the profile's name as in the list. \
+            \(memory)\
             The app does open, open_settings, open_help, open_session, hide and calmer at once: say so in a few words. For start_task, stop_task, \
             stop_all and switch_profile the app itself asks the person to confirm and then does it: leave "answer" empty, \
             never say it is done or will be done. Anything else they ask to be done you cannot do: say so. To allow or deny a permission request, tell \
@@ -314,6 +323,14 @@ enum CompanionTalk {
             user += "The state of their work (DATA):\n<<\(nonce)>>\n\(work)\n<</\(nonce)>>\n\n"
         } else {
             user += "The person chose not to tell you about their work: answer only general questions.\n\n"
+        }
+        if let facts {
+            user += "What you remember about the person, numbered, with the day each was kept (DATA; background that may be out of date):\n<<\(nonce)>>\n\(facts)\n<</\(nonce)>>\n\n"
+        } else if known?.facts != nil {
+            user += "You remember nothing about the person yet.\n\n"
+        }
+        if let notes {
+            user += "Notes Claude Code keeps about their projects, a project a block (DATA; background that may be out of date):\n<<\(nonce)>>\n\(notes)\n<</\(nonce)>>\n\n"
         }
         if let past {
             user += "What was done through the app in the last days, oldest first (DATA):\n<<\(nonce)>>\n\(past)\n<</\(nonce)>>\n\n"

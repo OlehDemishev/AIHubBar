@@ -94,6 +94,7 @@ struct CompanionSection: View {
         } footer: {
             Footnote(text: String(localized: "Кликните по компаньону и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Сам он ничего не запускает: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется."))
         }
+        CompanionMemorySection()
         voice
         name
         behaviour
@@ -414,3 +415,67 @@ private struct PiperVoiceRows: View {
     }
 }
 
+
+/// «Память» (SPEC-companion-acts §4): what the companion was asked to keep — seen, edited, removed.
+struct CompanionMemorySection: View {
+    @Environment(AppSettings.self) private var settings
+    @State private var facts: [CompanionMemory.Fact] = []
+    @State private var asksToClear = false
+
+    var body: some View {
+        @Bindable var settings = settings
+        Section {
+            Toggle("Помнить", systemImage: "brain", isOn: $settings.companion.remembers)
+                .help("«\(settings.companion.displayName), запомни, что релизы по вторникам» — и он это помнит. Сам он может предложить что-то запомнить, но сначала спросит. Факты лежат на этом Mac обычными файлами и уходят с вопросом в выбранный сервис AI, как сводка; ключи вырезаются.")
+            Toggle("Знать то, что помнит Claude Code", systemImage: "books.vertical", isOn: $settings.companion.knowsClaudeNotes)
+                .help("Заметки, которые Claude Code ведёт о ваших проектах на этом Mac, читаются — никогда не меняются — и уходят с вопросом. Только когда отвечает Claude Code или Anthropic API: другим сервисам они не передаются.")
+            ForEach(facts) { fact in
+                HStack(alignment: .firstTextBaseline) {
+                    TextField("Факт", text: Binding(get: { fact.text }, set: { edit(fact, $0) }), axis: .vertical)
+                        .labelsHidden()
+                    Text(fact.at.formatted(.dateTime.day().month(.abbreviated)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Забыть", systemImage: "trash", role: .destructive) {
+                        CompanionMemory.remove(fact.id)
+                        reload()
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .help("Забыть этот факт")
+                }
+            }
+            if !facts.isEmpty {
+                HStack {
+                    Button("Показать в Finder", systemImage: "folder") { NSWorkspace.shared.open(CompanionMemory.directory) }
+                    Spacer()
+                    Button("Забыть всё…", systemImage: "trash", role: .destructive) { asksToClear = true }
+                }
+            }
+        } header: {
+            Text("Память")
+        } footer: {
+            Footnote(text: facts.isEmpty
+                ? String(localized: "Пока он ничего не помнит. Скажите или напишите ему: «запомни, что…».")
+                : String(localized: "«Что ты обо мне помнишь?» — перечислит. «Забудь, что…» — уберёт после вашего «да»."))
+        }
+        .onAppear(perform: reload)
+        .confirmationDialog("Забыть всё, что он помнит?", isPresented: $asksToClear) {
+            Button("Забыть всё", role: .destructive) {
+                CompanionMemory.clear()
+                reload()
+            }
+        } message: {
+            Text("Файлы фактов будут удалены. Заметки Claude Code не затрагиваются.")
+        }
+    }
+
+    private func reload() { facts = CompanionMemory.load() }
+
+    private func edit(_ fact: CompanionMemory.Fact, _ text: String) {
+        // The file is written as the person types; an emptied line stays until they press «Забыть».
+        guard let index = facts.firstIndex(where: { $0.id == fact.id }), !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        facts[index].text = text
+        CompanionMemory.update(fact.id, text: text)
+    }
+}
