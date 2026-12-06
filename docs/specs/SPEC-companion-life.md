@@ -50,6 +50,13 @@ How they are made:
 - **A skeleton of parts on hinges:** body, head, eyes, each arm (and hand), each leg. A pose says each hinge's angle and
   the body's place and lean; it is worked out from the time, as now (`FigurePose`), so it is exact, testable and stops
   when the window is hidden.
+- **Elbows** (2026-12-06): an arm is an upper arm on the shoulder's hinge and a forearm on the elbow's; a pose gives
+  each elbow's bend. «Ретро» and «Пиксель» have them; a figure without an elbow ignores the bend.
+- **Its laptop** (2026-12-06): while a session works a figure that can sit sits with the laptop on its knees and types.
+  It is put away the moment it walks, climbs, rides or is carried: it never stands on it and never moves with it.
+- **A window's corner** (2026-12-06) is a move of its own: hang on the edge, pull up, a leg over, stand. A window is
+  left by its side the same way backwards (over the corner, down the side by hand); by a jump only where the top's end
+  is open.
 - **Actions over the mood.** An action (§4) is a few key poses with eased moves between them (a jump: crouch, take off,
   the top, land, squash, stand) or a cycle from a formula (a step, a climb, a swing). The mood's pose is underneath: it
   walks while «Ждёт ответа» with its lights pulsing orange.
