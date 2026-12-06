@@ -95,6 +95,8 @@ actor MobileLinkClient {
     private let now: @Sendable () -> Int64
     /// How long a LAN address gets to answer before the next one.
     private let lanWait: Double
+    /// How often the LAN is tried again while a link is on the relay's socket.
+    private let lanRetry: Double
     private let pairWait: Duration
 
     private var sessions: [String: Mobile.LinkSession] = [:]
@@ -111,7 +113,7 @@ actor MobileLinkClient {
         me: @escaping @Sendable () async -> Mobile.ControllerInfo?,
         relayAuth: @escaping @Sendable () async -> Mobile.RelayAuth?,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
-        lanWait: Double = 3, pairWait: Duration = .seconds(Mobile.codeLifetime),
+        lanWait: Double = 3, lanRetry: Double = 20, pairWait: Duration = .seconds(Mobile.codeLifetime),
         events: @escaping @Sendable (Event) -> Void = { _ in }
     ) {
         self.store = store
@@ -121,6 +123,7 @@ actor MobileLinkClient {
         self.relayAuth = relayAuth
         self.now = now
         self.lanWait = lanWait
+        self.lanRetry = lanRetry
         self.pairWait = pairWait
         self.events = events
         let loaded = store.loadAll()
@@ -346,13 +349,49 @@ actor MobileLinkClient {
             var lasted: TimeInterval = 0
             if let socket {
                 let start = Date.now
-                await run(socket, pairing: pairing)
+                var next: LinkSocket? = socket
+                while let current = next, !Task.isCancelled {
+                    next = nil
+                    guard current.isRelay, !record.lan.isEmpty else {
+                        await run(current, pairing: pairing)
+                        continue
+                    }
+                    // The relay's socket stays open whether the hub is there or not. A hub whose app started again
+                    // answers in this network a few seconds later, and may never come to the relay: without another
+                    // try of the LAN the link stayed dead until this app was started again (seen 2026-12-06).
+                    let addresses = record.lan, session = urlSession, wait = lanWait, every = lanRetry
+                    let again = Task { await Self.lanAgain(addresses, session: session, wait: wait, every: every, closing: current) }
+                    await run(current, pairing: pairing)
+                    again.cancel()
+                    next = await again.value
+                }
+                next?.close()
                 lasted = Date.now.timeIntervalSince(start)
             }
             guard !Task.isCancelled, sessions[pairing] != nil else { return }
             pause = lasted >= 10 ? 1 : min(pause * 2, 30)
             try? await Task.sleep(for: .seconds(pause))
         }
+    }
+
+    /// While a link is on the relay: every `every` seconds the hub's LAN addresses are tried; the first that answers
+    /// closes the relay's socket and is returned open. nil when cancelled first.
+    private static func lanAgain(
+        _ addresses: [String], session: URLSession, wait: Double, every: Double, closing relay: LinkSocket
+    ) async -> LinkSocket? {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(every))
+            guard !Task.isCancelled else { return nil }
+            for address in addresses {
+                guard let candidate = LinkSocket.lan(address, session: session) else { continue }
+                if await candidate.opened(within: wait) {
+                    relay.close()
+                    return candidate
+                }
+                candidate.close()
+            }
+        }
+        return nil
     }
 
     /// Reads one socket until it closes.
