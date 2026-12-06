@@ -69,8 +69,93 @@ struct CompanionWalkTests {
     }
 
     @Test func aLongWayIsWalkedFasterNotLonger() {
-        let walk = CompanionWalk.plan(from: CGPoint(x: 0, y: floor), to: CGPoint(x: 3000, y: floor), floor: floor, gait: .waddle)
+        // «Ретро» would take the elevator; the flat ones hop all the way.
+        let walk = CompanionWalk.plan(from: CGPoint(x: 0, y: floor), to: CGPoint(x: 3000, y: floor), floor: floor, gait: .hop)
+        #expect(walk.legs.map(\.kind) == [.step])
         #expect(walk.duration <= CompanionWalk.longest)
+    }
+
+    @Test func aLongWayRetroTakesTheElevator() {
+        let from = CGPoint(x: 1500, y: floor + 24), to = CGPoint(x: 200, y: floor)
+        let walk = CompanionWalk.plan(from: from, to: to, floor: floor, gait: .waddle)
+        #expect(walk.legs.map(\.kind) == [.air, .board, .alight])
+        #expect(walk.rides)
+        #expect(walk.start == from && walk.end == to)
+        #expect(abs(walk.duration - walk.legs[0].duration - CompanionRide.boarding - CompanionRide.alighting) < 1e-9)
+        // It gets in where it came down and gets out where it goes, and walks none of the way between.
+        let down = walk.legs[0].duration
+        let boarding = walk.moment(at: down + 1)
+        #expect(boarding.kind == .board && boarding.origin == CGPoint(x: from.x - CompanionWalk.leap, y: floor) && boarding.facing == 0)
+        #expect(boarding.ride == .boarding(at: boarding.time) && abs(boarding.time - 1) < 1e-9)
+        let alighting = walk.moment(at: down + CompanionRide.boarding + 1)
+        #expect(alighting.kind == .alight && alighting.origin == to)
+        #expect(alighting.ride == .alighting(at: alighting.time) && abs(alighting.time - 1) < 1e-9)
+        #expect(walk.moment(at: down / 2).ride == nil)
+        // Back up to its place: out of the cabin under it, then the jump.
+        let home = CompanionWalk.plan(from: to, to: from, floor: floor, gait: .waddle)
+        #expect(home.legs.map(\.kind) == [.board, .alight, .air])
+        #expect(home.end == from)
+        // A short way it walks, and only it rides: the others have their own long ways.
+        #expect(!CompanionWalk.plan(from: from, to: CGPoint(x: 1500 - CompanionWalk.leap - CompanionWalk.rideBeyond, y: floor), floor: floor, gait: .waddle).rides)
+        for gait in [CompanionGait.run, .fly, .hop] {
+            #expect(!CompanionWalk.plan(from: from, to: to, floor: floor, gait: gait).rides)
+        }
+    }
+
+    @Test func gettingInTheCabinComesOpensTakesItAndLeaves() {
+        let start = CompanionRide.boarding(at: 0)
+        #expect(start.drop == 1 && start.shown == 0 && start.doors == 0 && start.inside == 0 && start.turn == 0 && !start.hidden)
+        let landed = CompanionRide.boarding(at: 0.8)
+        #expect(landed.drop == 0 && landed.shown == 1 && landed.doors == 0)
+        let open = CompanionRide.boarding(at: 1.15)
+        #expect(open.doors == 1 && open.inside == 0 && !open.behindDoors)
+        let stepping = CompanionRide.boarding(at: 1.75)
+        #expect(stepping.walking && abs(stepping.turn - 1) < 1e-9 && stepping.inside > 0 && stepping.inside < 1, "its back to us, on the way in")
+        let inside = CompanionRide.boarding(at: 2.35)
+        #expect(inside.inside == 1 && abs(inside.turn - 2) < 1e-9 && inside.doors == 1 && inside.behindDoors && !inside.hidden && !inside.walking)
+        let closed = CompanionRide.boarding(at: 2.7)
+        #expect(closed.doors == 0 && closed.hidden && closed.drop == 0, "behind closed doors it is not drawn")
+        let end = CompanionRide.boarding(at: CompanionRide.boarding)
+        #expect(end.drop == 1 && end.shown == 0 && end.hidden)
+        // The cabin only comes down while it comes and only goes up when it leaves; the doors move with the cabin landed.
+        let moments = stride(from: 0.0, through: CompanionRide.boarding, by: 0.05).map { CompanionRide.boarding(at: $0) }
+        #expect(moments.allSatisfy { $0.doors == 0 || $0.drop == 0 })
+        #expect(moments.allSatisfy { (0...1).contains($0.drop) && (0...1).contains($0.shown) && (0...1).contains($0.doors) && (0...1).contains($0.inside) })
+    }
+
+    @Test func gettingOutTheCabinBringsItOpensAndLeavesItThere() {
+        let start = CompanionRide.alighting(at: 0)
+        #expect(start.drop == 1 && start.shown == 0 && start.inside == 1 && start.hidden)
+        let landed = CompanionRide.alighting(at: 0.8)
+        #expect(landed.drop == 0 && landed.doors == 0 && !landed.hidden && landed.behindDoors)
+        let open = CompanionRide.alighting(at: 1.15)
+        #expect(open.doors == 1 && open.inside == 1 && open.turn == 0, "it stands facing us")
+        #expect(CompanionRide.alighting(at: 1.45).walking)
+        let out = CompanionRide.alighting(at: 1.75)
+        #expect(out.inside == 0 && !out.behindDoors && !out.walking && out.doors == 1)
+        let end = CompanionRide.alighting(at: CompanionRide.alighting)
+        #expect(end.drop == 1 && end.shown == 0 && end.doors == 0 && end.inside == 0 && !end.hidden)
+        let moments = stride(from: 0.0, through: CompanionRide.alighting, by: 0.05).map { CompanionRide.alighting(at: $0) }
+        #expect(moments.allSatisfy { $0.doors == 0 || $0.drop == 0 })
+    }
+
+    @Test func ridingItTurnsStepsIntoTheDepthAndComesOutFacingUs() {
+        let rest = FigurePose(mood: .working, time: 1)
+        let walk = CompanionWalk.plan(from: CGPoint(x: 1500, y: floor), to: CGPoint(x: 200, y: floor), floor: floor, gait: .waddle)
+        func pose(_ t: TimeInterval) -> FigurePose { FigureGait.apply(to: rest, moment: walk.moment(at: t), gait: .waddle) }
+        // Waiting, it looks up at the cabin coming; with the cabin landed it stands as it stood.
+        #expect(pose(0.1).headPitch < rest.headPitch)
+        #expect(pose(1).headPitch == rest.headPitch && pose(1).dz == rest.dz)
+        // Its back to us, stepping in; inside, facing us again, a cabin's depth back.
+        #expect(abs(pose(1.45).bodyYaw - rest.bodyYaw - .pi) < 1e-6)
+        let steps = stride(from: 1.5, to: 2.0, by: 0.03).map { pose($0).leftLeg - rest.leftLeg }
+        #expect((steps.max() ?? 0) > 0.2 && (steps.min() ?? 0) < -0.2)
+        #expect(abs(pose(2.4).bodyYaw - rest.bodyYaw - 2 * .pi) < 1e-6)
+        #expect(abs(pose(2.4).dz - rest.dz + CompanionRide.depth) < 1e-6)
+        // Out of the other cabin: from its depth to where it stands, never turned.
+        let out = CompanionRide.boarding
+        #expect(abs(pose(out + 1).dz - rest.dz + CompanionRide.depth) < 1e-6)
+        #expect(pose(out + 1.9).dz == rest.dz && pose(out + 1.9).bodyYaw == rest.bodyYaw)
     }
 
     @Test func thoseThatFlyGoStraight() {
@@ -87,7 +172,7 @@ struct CompanionWalkTests {
         #expect(walk.legs.map(\.kind) == [.scatter])
         #expect(walk.moment(at: walk.duration * 0.3).origin == from, "it falls apart where it was")
         #expect(walk.moment(at: walk.duration * 0.7).origin == to, "and gathers where it goes")
-        // A short way it runs; «Ретро» walks any way.
+        // A short way it runs; «Ретро» never goes in pixels.
         #expect(!CompanionWalk.plan(from: from, to: CGPoint(x: 1300, y: floor), floor: floor, gait: .run).legs.contains { $0.kind == .scatter })
         #expect(!CompanionWalk.plan(from: from, to: to, floor: floor, gait: .waddle).legs.contains { $0.kind == .scatter })
     }

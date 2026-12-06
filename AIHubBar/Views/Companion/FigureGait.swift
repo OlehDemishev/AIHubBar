@@ -38,6 +38,24 @@ enum FigureGait {
                 p.leftRaise += 0.6
                 p.rightRaise += 0.6
             }
+        case .board, .alight:
+            guard let ride = moment.ride else { return p }
+            // Into the cabin behind it and out: a turn, a few steps into the depth, a turn back.
+            p.bodyYaw += CGFloat(ride.turn) * .pi
+            p.dz -= CGFloat(ride.inside) * CompanionRide.depth
+            if ride.walking {
+                let stride = CGFloat(sin(moment.time * gait.cadence * 2 * .pi))
+                p.leftLeg += 0.4 * stride
+                p.rightLeg -= 0.4 * stride
+                p.roll += 0.08 * stride
+                p.leftSwing -= 0.25 * stride
+                p.rightSwing += 0.25 * stride
+                p.jump += 0.012 * abs(stride)
+            } else if ride.inside == 0, ride.turn == 0 {
+                // Waiting for the cabin, it looks up at it over its shoulder; when it has gone, after it.
+                p.headPitch -= 0.3 * CGFloat(ride.drop * ride.shown)
+                p.headYaw += 0.35 * CGFloat(ride.drop * ride.shown)
+            }
         case .climb:
             // Up a window's side: turned to the wall, hand over hand, the legs pushing in turn.
             let reach = CGFloat(sin(moment.time * 2.2 * 2 * .pi))

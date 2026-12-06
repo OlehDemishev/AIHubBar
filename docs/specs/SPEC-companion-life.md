@@ -244,8 +244,8 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
    passes, a walk of its own tried again when its turn fell on a moment it may not walk. Then «on battery — calmer».
 7. **The elevator** (Oleh, 2026-12-06): a long way across the screen — and later to the other screen — is not run:
    a cabin comes down on its cable, the doors open, it steps in, the cabin leaves; another comes where it goes and
-   lets it out. «Ретро» and the white robots; «Пиксель» still goes in pixels, «Официант» flies. Built from cubes as
-   the figures. One sample shown to Oleh first.
+   lets it out. «Ретро» rides; «Пиксель» and the white robots still go in pixels, «Официант» flies. Built from cubes
+   as the figures. The sample shown to Oleh 2026-12-06: «Лифт понравился, все хорошо».
 8. **Things to climb with** (Oleh): a ladder put against what is low (a Dock icon, a low window), a grapnel swung and
    thrown onto what is high, then up the rope — instead of hands on the bare edge. Sitting anywhere — a window, an
    icon, a folder — is one pose, legs over the edge.

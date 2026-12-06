@@ -97,6 +97,9 @@ struct CompanionWalk: Equatable, Sendable {
         case scatter
         /// Up a window's side, hand over hand (§4.В).
         case climb
+        /// Into the elevator where it stands, and out of another where it goes (`CompanionRide`, §12 stage 7): it
+        /// stays at the leg's spot, the cabin comes and leaves.
+        case board, alight
     }
 
     struct Leg: Equatable, Sendable {
@@ -126,6 +129,8 @@ struct CompanionWalk: Equatable, Sendable {
         var landed: TimeInterval?
         /// In the air, it turns over (a fall).
         var tumbles = false
+        /// Getting into or out of the elevator: the cabin, its doors and how far in it is.
+        var ride: CompanionRide?
     }
 
     var gait: CompanionGait
@@ -141,6 +146,11 @@ struct CompanionWalk: Equatable, Sendable {
     static let scatterBeyond: CGFloat = 520
     /// How far along the floor a jump down or up carries it.
     static let leap: CGFloat = 56
+    /// Further than this along the floor «Ретро» takes the elevator.
+    static let rideBeyond: CGFloat = 700
+
+    /// It takes the elevator on the way.
+    var rides: Bool { legs.contains { $0.kind == .board || $0.kind == .alight } }
 
     func moment(at t: TimeInterval) -> Moment {
         guard let last = legs.last else { return Moment(origin: .zero, kind: .step, facing: 0, progress: 1, time: 0) }
@@ -150,8 +160,13 @@ struct CompanionWalk: Equatable, Sendable {
                 let time = min(max(t - passed, 0), leg.duration)
                 let k = leg.duration > 0 ? time / leg.duration : 1
                 let landed: TimeInterval? = index > 0 && legs[index - 1].kind == .air && leg.kind == .step ? time : nil
+                let ride: CompanionRide? = switch leg.kind {
+                case .board: .boarding(at: time)
+                case .alight: .alighting(at: time)
+                default: nil
+                }
                 return Moment(origin: Self.point(of: leg, at: k, time: time, gait: gait), kind: leg.kind,
-                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles)
+                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles, ride: ride)
             }
             passed += leg.duration
         }
@@ -160,6 +175,7 @@ struct CompanionWalk: Equatable, Sendable {
 
     private static func facing(_ leg: Leg) -> CGFloat {
         if leg.kind == .climb { return leg.toward }
+        if leg.kind == .board || leg.kind == .alight { return 0 }
         let dx = leg.to.x - leg.from.x
         return abs(dx) < 1 ? 0 : (dx > 0 ? 1 : -1)
     }
@@ -176,6 +192,8 @@ struct CompanionWalk: Equatable, Sendable {
                            y: leg.from.y + (leg.to.y - leg.from.y) * fall + 4 * leg.rise * k * (1 - k))
         case .climb:
             return CGPoint(x: leg.from.x, y: leg.from.y + (leg.to.y - leg.from.y) * k)
+        case .board, .alight:
+            return leg.to
         case .step:
             // Those that fly ease out of and into their spots; on the floor the steps are even.
             let e = gait == .fly ? k * k * (3 - 2 * k) : k
@@ -213,7 +231,12 @@ struct CompanionWalk: Equatable, Sendable {
         }
         let takeOff = up ? CGPoint(x: to.x - direction * carry, y: floor) : CGPoint(x: to.x, y: floor)
         let along = abs(takeOff.x - here.x)
-        if along >= 1 {
+        if gait == .waddle, along > rideBeyond {
+            // A long way: into the elevator here, out of it there.
+            legs.append(Leg(kind: .board, from: here, to: here, duration: CompanionRide.boarding))
+            legs.append(Leg(kind: .alight, from: takeOff, to: takeOff, duration: CompanionRide.alighting))
+            here = takeOff
+        } else if along >= 1 {
             legs.append(Leg(kind: .step, from: here, to: takeOff, duration: min(Double(along / gait.speed), longest)))
             here = takeOff
         }
