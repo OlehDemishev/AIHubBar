@@ -17,6 +17,8 @@ enum FigureAction: String, CaseIterable, Sendable {
     case digest
     // §4.З — each its own: «Официант» bows, brings its cup, wipes the glass; «Ретро» shows static.
     case bow, offerCup, wipe, staticNoise
+    // §4.В — on a window's top edge: leaning over it as if reading what the agent does inside.
+    case peer
 
     var duration: TimeInterval {
         switch self {
@@ -43,6 +45,7 @@ enum FigureAction: String, CaseIterable, Sendable {
         case .offerCup: 3.0
         case .wipe: 2.6
         case .staticNoise: 1.4
+        case .peer: 3.2
         }
     }
 
@@ -153,6 +156,12 @@ enum FigureAction: String, CaseIterable, Sendable {
             p.leftSwing += 1.3 * w
             p.leftRaise += (0.6 + 0.5 * wave(0.66)) * w
             p.headYaw -= 0.1 * w
+        case .peer:
+            p.lean += 0.42 * w
+            p.headPitch += (0.4 + 0.06 * wave(1.1)) * w
+            p.headYaw += 0.18 * w * wave(1.6)
+            p.leftSwing += 0.5 * w
+            p.rightSwing += 0.5 * w
         case .staticNoise:
             // The screen's static: the eyes flicker as by chance, the head shakes a little.
             let noise = CGFloat(abs(sin(floor(t * 24) * 91.7) * 437.5).truncatingRemainder(dividingBy: 1))

@@ -3,8 +3,8 @@ import Foundation
 /// The demo copy's scene `companion` (`scripts/demo.sh companion`): Lumen on the desktop with a sample conversation, so
 /// the chat, the comic bubble and the break reminder (SPEC-companion-life stage 1) can be seen and recorded without a
 /// model or a microphone. `AIHUBBAR_DEMO_COMPANION` picks the moment: `chat` (default), `thinking`, `break`, `actions`
-/// — the skeleton's actions one after another (SPEC-companion-life stage 2) — or `walk`, strolls along the bottom of the
-/// screen one after another (stage 3); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
+/// — the skeleton's actions one after another (SPEC-companion-life stage 2) — `walk`, strolls along the bottom of the
+/// screen one after another (stage 3), or `windows`, strolls to the windows on the screen (stage 4); `AIHUBBAR_DEMO_FIGURE` the figure. Answers
 /// to new questions are canned and written out word by word. The samples are not translated: Russian in a Russian
 /// copy, English otherwise.
 @MainActor

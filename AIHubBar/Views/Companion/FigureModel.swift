@@ -20,6 +20,8 @@ class FigureModel {
     private var arms: [(node: SCNNode, side: CGFloat, rest: CGFloat)] = []
     /// The legs of the figures that stand on them: each swings forward and back from its hip.
     private var legs: [(node: SCNNode, side: CGFloat)] = []
+    /// How high its hips are: how far it comes down to sit.
+    private var hip: CGFloat = 0
     /// Parts a figure moves on its own in an action (antennas, headphones, a tray): turned by `FigurePose.extra`.
     private var extras: [(node: SCNNode, axis: SCNVector3)] = []
     /// The lights in the mood's colour.
@@ -75,6 +77,7 @@ class FigureModel {
         let node = SCNNode()
         let parts = hinge(node, in: body, at: hip)
         legs.append((node, side))
+        self.hip = max(self.hip, CGFloat(hip.y))
         return parts
     }
 
@@ -94,7 +97,8 @@ class FigureModel {
     func apply(_ pose: FigurePose) {
         guard pose != shown else { return }
         defer { shown = pose }
-        body.position = SCNVector3(pose.dx, rest + (pose.hover - 0.05) * lift + pose.jump, pose.dz)
+        // Sitting, it comes down by its legs' length and they hang forward over the edge.
+        body.position = SCNVector3(pose.dx, rest + (pose.hover - 0.05) * lift + pose.jump - pose.sit * hip * 0.9, pose.dz)
         body.eulerAngles = SCNVector3(pose.lean, pose.bodyYaw, pose.roll)
         // Squashed from the feet: as tall as `squash`, as wide as it keeps the volume.
         let wide = 1 / max(0.3, pose.squash).squareRoot()
@@ -109,7 +113,7 @@ class FigureModel {
             let raise = left ? pose.leftRaise : pose.rightRaise, swing = left ? pose.leftSwing : pose.rightSwing
             arm.node.eulerAngles = SCNVector3(-swing, 0, arm.side * (arm.rest + max(-0.01, pose.handLift) * 7 + raise))
         }
-        for leg in legs { leg.node.eulerAngles = SCNVector3(-(leg.side < 0 ? pose.leftLeg : pose.rightLeg), 0, 0) }
+        for leg in legs { leg.node.eulerAngles = SCNVector3(-(leg.side < 0 ? pose.leftLeg : pose.rightLeg) - 1.45 * pose.sit, 0, 0) }
         for part in extras {
             part.node.eulerAngles = SCNVector3(part.axis.x * pose.extra, part.axis.y * pose.extra, part.axis.z * pose.extra)
         }
@@ -324,6 +328,8 @@ struct FigurePose: Equatable {
     var rightLeg: CGFloat = 0
     /// The figure's own part (`FigureModel.extra`): antennas, headphones, a tray.
     var extra: CGFloat = 0
+    /// Sitting, 0…1: the body down by the legs' length, the legs forward over the edge.
+    var sit: CGFloat = 0
 }
 
 extension SCNNode {

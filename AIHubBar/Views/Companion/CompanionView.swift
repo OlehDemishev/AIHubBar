@@ -32,6 +32,18 @@ struct CompanionView: View {
         }
     }
 
+    /// All of Lumen with its halo, or — peeking — only the half that sticks out from behind the window's edge.
+    @ViewBuilder private var peekMask: some View {
+        let side = controller.side, room = side * LumenDrawing.haloRoom
+        if case .peeking(let fromLeft) = controller.stance, controller.walk == nil {
+            Rectangle()
+                .frame(width: side / 2 + room, height: side + 2 * room)
+                .offset(x: (fromLeft ? 1 : -1) * (side / 4 + room / 2))
+        } else {
+            Rectangle().frame(width: side + 2 * room, height: side + 2 * room)
+        }
+    }
+
     private func bubbleOffset(in window: CGSize) -> CGSize {
         let size = controller.bubbleSize
         let middle = controller.characterOrigin.x + controller.side / 2
@@ -47,8 +59,12 @@ struct CompanionView: View {
         LumenView(mood: controller.mood,
                   animating: controller.isVisible && !reduceMotion && (!controller.isDragging || controller.figure.is3D),
                   ear: controller.hearsName, glow: controller.glows, figure: controller.figure,
-                  action: controller.action, look: controller.look, walk: controller.walk, carried: controller.isDragging)
+                  action: controller.action, look: controller.look, walk: controller.walk, carried: controller.isDragging,
+                  stance: controller.stance)
             .frame(width: controller.side, height: controller.side)
+            // Peeking from behind a window (§4.В): the half of it on the window's side is not drawn — «behind» is
+            // drawn, its panel still floats above.
+            .mask { peekMask }
             // A file dragged over it: Lumen leans in to take it.
             .scaleEffect(controller.dropTarget ? 1.12 : 1)
             .animation(reduceMotion ? nil : .spring(duration: 0.22, bounce: 0.2), value: controller.dropTarget)
@@ -77,6 +93,7 @@ struct CompanionView: View {
                         }
                     }
                     if controller.wander != .off {
+                        Toggle("По окнам", isOn: Binding(get: { controller.walksWindows }, set: { controller.setWalksWindows($0) }))
                         Toggle("Возвращаться на место", isOn: Binding(get: { controller.returnsHome }, set: { controller.setReturnsHome($0) }))
                     }
                     Picker("Напоминать о перерыве", selection: Binding(get: { controller.breakEvery }, set: { controller.setBreakEvery($0) })) {

@@ -8,7 +8,7 @@
 #        scripts/demo.sh stop
 #   scene      default (Claude leads), codex-main (no Claude: Codex leads) or content (campaigns as folder
 #              projects: calendar, versions, comparison) or companion (Lumen in a conversation) — DemoMode.Scene
-#   --moment   the scene companion's moment: chat (default), thinking, break, actions or walk — DemoCompanion
+#   --moment   the scene companion's moment: chat (default), thinking, break, actions, walk or windows — DemoCompanion
 #   --figure   the scene companion's figure: glyph, robot, drop, spark, retro, waiter, pixel — CompanionFigure
 #   --lang     interface language of the copy: en, ru, de… (default: the Mac's)
 #   --open     a window to open at the start: limits, usage-history, settings, help, calendar…  (WindowID);
@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
     stop) STOP=1 ;;
     --lang) LANGUAGE="${2:?--lang needs a language code}"; shift ;;
     --open) OPEN_WINDOW="${2:?--open needs a window}"; shift ;;
-    --moment) MOMENT="${2:?--moment needs chat, thinking, break, actions or walk}"; shift ;;
+    --moment) MOMENT="${2:?--moment needs chat, thinking, break, actions, walk or windows}"; shift ;;
     --figure) FIGURE="${2:?--figure needs a figure}"; shift ;;
     --solo) SOLO=1 ;;
     --debug) CONFIG="Debug" ;;

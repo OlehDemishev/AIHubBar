@@ -111,6 +111,12 @@ struct CompanionSection: View {
             }
             .disabled(settings.companion.wander != .lively)
             .help("Как часто он гуляет сам: примерно раз в 15, 5 или 2 минуты. Прогулка длится несколько секунд.")
+            Toggle("По окнам", systemImage: "macwindow.on.rectangle", isOn: $settings.companion.walksWindows)
+                .disabled(settings.companion.wander == .off)
+                .help("Он забирается на верхний край окон других программ, сидит там, висит под окном и выглядывает из-за края. Читаются только размеры и положение окон — не содержимое и не заголовки; разрешений для этого не нужно. Сами окна он не двигает.")
+            Toggle("Ходит к окну, которое ждёт", systemImage: "hand.tap", isOn: $settings.companion.goesToWindows)
+                .disabled(settings.companion.wander == .off || !settings.companion.walksWindows)
+                .help("Сессия просит разрешение — он бежит к окну её терминала и стучит; ждёт ответа — сидит на этом окне; агент работает — сидит там и печатает. Если непонятно, чьё окно, он остаётся на месте.")
             Toggle("Возвращаться на место", systemImage: "arrow.uturn.backward", isOn: $settings.companion.returnsHome)
                 .disabled(settings.companion.wander == .off)
                 .help("После прогулки он идёт обратно туда, куда вы его поставили. Выключите — останется там, где закончил.")
