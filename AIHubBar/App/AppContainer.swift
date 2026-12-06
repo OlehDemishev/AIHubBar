@@ -316,7 +316,7 @@ final class AppContainer {
                 return .failure(CompanionTalk.Refusal(code: "nobody"))
             }
             let prompt = request.prompt
-            let reply: Swift.Result<(text: String, spend: SpendRecord?), CompanionTalk.Refusal>
+            let reply: Swift.Result<(text: String, spend: SpendRecord?, searched: Bool), CompanionTalk.Refusal>
             switch route {
             case .claudeCode, .anthropic:
                 let who: SkillReviewer.Who
@@ -335,7 +335,7 @@ final class AppContainer {
                     // The API's tokens count in «Экономика AI» like the app's other model calls, as the companion's (§5.3).
                     let spend = route == .anthropic ? SpendRecord(date: .now, provider: .anthropic, model: answer.model, inputTokens: answer.inputTokens,
                                                                   outputTokens: answer.outputTokens, source: SpendRecord.companion) : nil
-                    reply = .success((answer.text, spend))
+                    reply = .success((answer.text, spend, answer.searched))
                 case .failure(let refusal):
                     reply = .failure(CompanionTalk.Refusal(code: refusal.code))
                 }
@@ -345,7 +345,7 @@ final class AppContainer {
                                                               maxTokens: prompt.maxTokens)
                     reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
                                                                inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
-                                                               source: SpendRecord.companion)))
+                                                               source: SpendRecord.companion), false))
                 } catch {
                     reply = .failure(CompanionTalk.Refusal(code: error.localizedDescription))
                 }
@@ -358,12 +358,16 @@ final class AppContainer {
                 case .anthropic: "Anthropic API"
                 case .other(let provider): provider.title
                 }
-                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))",
+                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))\(answer.searched ? " with a web search" : "")",
                               says: String(localized: "\(settings.companion.displayName): ответ на вопрос (\(service))"))
-                return .success(CompanionTalk.Reply(text: answer.text))
+                return .success(CompanionTalk.Reply(text: answer.text, searched: answer.searched))
             case .failure(let refusal):
                 return .failure(refusal)
             }
+        }
+        companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
+        companion.canSearch = { [services] service in
+            CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
         }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
         hosted.codexPath = { [services] in services.agents[.codex]?.path }
@@ -676,6 +680,16 @@ final class AppContainer {
                     PanelOpener.toggle()
                 case .open(.settings):
                     companion.openSettings()
+                case .openTopic(let id, let inSettings):
+                    guard let topic = HelpTopic(rawValue: id) else { return .failed(String(localized: "Не получилось открыть окно.")) }
+                    NSApp.activate()
+                    if inSettings, let pane = topic.settings {
+                        SettingsRoute.open(pane)
+                        requests.openWindow(.settings)
+                    } else {
+                        UserDefaults.standard.set(topic.rawValue, forKey: StorageKey.helpTopic)
+                        requests.openWindow(.help)
+                    }
                 case .open(let place):
                     guard let window = WindowID(rawValue: place.rawValue) else { return .failed(String(localized: "Не получилось открыть окно.")) }
                     NSApp.activate()

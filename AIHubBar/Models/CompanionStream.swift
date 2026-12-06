@@ -76,6 +76,8 @@ enum CompanionStream {
         var outputTokens = 0
         var stopReason: String?
         var error: String?
+        /// The model used a tool: the web search, the only one a question may have.
+        var searched = false
         /// Claude Code's closing `result` line, read like `--output-format json`'s one object.
         var result: String?
 
@@ -111,6 +113,13 @@ enum CompanionStream {
                 let usage = message?["usage"] as? [String: Any]
                 inputTokens = int(usage, "input_tokens") + int(usage, "cache_creation_input_tokens") + int(usage, "cache_read_input_tokens")
                 outputTokens = int(usage, "output_tokens")
+            case "content_block_start":
+                // A search begins: what was written before it («I'll look») is not the answer.
+                let kind = (event["content_block"] as? [String: Any])?["type"] as? String
+                if kind == "server_tool_use" || kind == "tool_use" {
+                    searched = true
+                    text = ""
+                }
             case "content_block_delta":
                 let delta = event["delta"] as? [String: Any]
                 guard delta?["type"] as? String == "text_delta", let piece = delta?["text"] as? String, !piece.isEmpty else { return false }
@@ -134,7 +143,7 @@ enum CompanionStream {
             case "refusal": return .failure(.init(code: "refusal"))
             case "max_tokens": return .failure(.init(code: "too-long"))
             case nil: return .failure(.init(code: "network"))
-            default: return .success(SkillReviewer.Answer(text: text, model: model, inputTokens: inputTokens, outputTokens: outputTokens))
+            default: return .success(SkillReviewer.Answer(text: text, model: model, inputTokens: inputTokens, outputTokens: outputTokens, searched: searched))
             }
         }
     }
@@ -152,5 +161,6 @@ enum CompanionStream {
         }
 
         var result: String? { lock.withLock { tally.result } }
+        var searched: Bool { lock.withLock { tally.searched } }
     }
 }
