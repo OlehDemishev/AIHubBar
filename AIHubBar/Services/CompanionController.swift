@@ -48,13 +48,15 @@ final class CompanionController {
 
     /// The bubble on screen: the current event while it lasts, or what the click opened.
     var bubbleEvent: NotchEvent? { isDragging ? nil : queue.current }
-    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil || breakReminder != nil) }
+    var showsBubble: Bool { !isDragging && (isOpen || queue.current != nil || breakReminder != nil || awayOffer != nil) }
+    /// «Пока вас не было» and the morning (SPEC-companion-acts §5): what it offers to tell, until answered.
+    private(set) var awayOffer: CompanionAway?
     /// «Напоминать о перерыве» (SPEC-companion-life §10): the reminder shows, after this many minutes of work.
     private(set) var breakReminder: Int?
     /// The bubble holds a conversation — it is spoken to, thinks or answers: the comic bubble with circles leading to it
     /// (SPEC-companion-life §9). Its other bubbles keep their plain look.
     var talksInBubble: Bool {
-        showsBubble && dropped == nil && bubbleEvent == nil && breakReminder == nil
+        showsBubble && dropped == nil && bubbleEvent == nil && breakReminder == nil && awayOffer == nil
             && (listening || thinking || (isOpen && !remembered.isEmpty))
     }
     /// Between the character and its bubble: room for the circles in a conversation.
@@ -104,6 +106,8 @@ final class CompanionController {
     /// «Журнал»'s records, read off the main thread; and whether the chosen service has a search of its own (§3).
     @ObservationIgnored var readPast: @Sendable () async -> [JournalEvent] = { [] }
     @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
+    /// What waits in the queues, a line a launch: the morning's summary (§5).
+    @ObservationIgnored var readQueue: () -> [String] = { [] }
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
     @ObservationIgnored var memoryDirectory = CompanionMemory.directory
     @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
@@ -235,6 +239,13 @@ final class CompanionController {
     /// It has been in the island for the event that shows there now: once for each.
     @ObservationIgnored private var divedForThis = false
     @ObservationIgnored private var breakTask: Task<Void, Never>?
+    @ObservationIgnored private var awayClock = CompanionAwayClock()
+    @ObservationIgnored private var awayTask: Task<Void, Never>?
+    /// A summary that came while it could not be shown, and until when it is still worth showing.
+    @ObservationIgnored private var awayHeld: (away: CompanionAway, until: Date)?
+    @ObservationIgnored private var awayShown: Date?
+    /// The limit when the person left: a reset is told by the fall.
+    @ObservationIgnored private var limitWhenLeft: Double?
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
@@ -314,8 +325,9 @@ final class CompanionController {
                     if !locked {
                         Task { @MainActor [weak self] in
                             try? await Task.sleep(for: .seconds(1.5))
-                            guard let self, settings.companion.wavesBack else { return }
-                            play(.wave)
+                            guard let self else { return }
+                            if settings.companion.wavesBack { play(.wave) }
+                            if awayTask != nil { checkAway() }
                         }
                     }
                 }
@@ -507,6 +519,7 @@ final class CompanionController {
         panel?.orderFrontRegardless()
         updateVisibility()
         updateBreakClock()
+        updateAwayClock()
         updateIdleActions()
         updateWander()
         refreshMood()
@@ -539,6 +552,7 @@ final class CompanionController {
         self.panel = nil
         stopWalking()
         updateBreakClock()
+        updateAwayClock()
         updateIdleActions()
         updateWander()
         isOpen = false
@@ -709,6 +723,14 @@ final class CompanionController {
     func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
+        // «Пока вас не было» waits for a yes: told on one, dropped on anything else.
+        if awayOffer != nil, !question.isEmpty {
+            switch CompanionAction.verdict(question) {
+            case .yes: return tellAway(byVoice: byVoice, said: question)
+            case .no: return skipAway()
+            case .other: skipAway()
+            }
+        }
         if pending != nil, !question.isEmpty {
             switch CompanionAction.verdict(question) {
             case .yes: return confirm(byVoice: byVoice, said: question)
@@ -849,9 +871,9 @@ final class CompanionController {
     }
 
     /// The person's yes or no and what came of it, as one more exchange of the conversation.
-    private func settled(_ said: String, _ note: String, aloud: Bool) {
+    private func settled(_ said: String, _ note: String, aloud: Bool, report: Bool = false) {
         talk = remembered
-        talk.append(CompanionExchange(question: said, answer: note, at: .now))
+        talk.append(CompanionExchange(question: said, answer: note, report: report, at: .now))
         talk = Array(talk.suffix(CompanionTalk.memory))
         if aloud { voice.speak(note, rate: settings.companion.voiceRate) }
         followUpDue = aloud && pendingByVoice && settings.companion.followsUp
@@ -1384,6 +1406,7 @@ final class CompanionController {
         let seconds = now.timeIntervalSince(last.at)
         if seconds > CompanionBreakClock.pause {
             if settings.companion.wavesBack { play(.wave) }
+            if awayTask != nil { checkAway() }
             return
         }
         guard seconds > 0 else { return }
@@ -2235,7 +2258,7 @@ final class CompanionController {
             updateMouse(at: NSEvent.mouseLocation)
         }
         // Not over their words, an event, a full-screen app, at night or during a call: it asks at the next check.
-        guard due, breakReminder == nil, !isOpen, !thinking, !listening, !voice.isSpeaking, queue.current == nil, !fullScreen,
+        guard due, breakReminder == nil, awayOffer == nil, !isOpen, !thinking, !listening, !voice.isSpeaking, queue.current == nil, !fullScreen,
               !settings.companion.isNight(hour: Calendar.current.component(.hour, from: now)),
               !CompanionWakeListener.otherAppUsesMicrophone() else { return }
         let minutes = breakClock.minutes(now: now)
@@ -2264,6 +2287,105 @@ final class CompanionController {
     }
 
     var breakEvery: Int { settings.companion.breakEvery }
+
+    // MARK: - «Пока вас не было» and the morning (SPEC-companion-acts §5)
+
+    /// The clock runs while Lumen is on screen and «Рассказывает, что было без меня» is on; nothing otherwise.
+    private func updateAwayClock() {
+        let on = panel != nil && settings.companion.tellsAway
+        if on, awayTask == nil {
+            awayTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    self?.checkAway()
+                    try? await Task.sleep(for: .seconds(CompanionAwayClock.checkEvery))
+                }
+            }
+        } else if !on, awayTask != nil {
+            awayTask?.cancel()
+            awayTask = nil
+            awayClock = CompanionAwayClock()
+            awayHeld = nil
+            if awayOffer != nil { skipAway() }
+        }
+    }
+
+    private func checkAway() {
+        let now = Date.now
+        let wasHere = awayClock.left == nil
+        let since = awayClock.back(now: now, idle: Self.idleSeconds(), locked: screenLocked || screenAsleep)
+        if wasHere, awayClock.left != nil {
+            limitWhenLeft = readInputs().limitPercent
+            // Left without answering: the next return has its own.
+            awayHeld = nil
+            if awayOffer != nil { skipAway() }
+        }
+        // Not answered in three minutes: it does not hang over the work.
+        if awayOffer != nil, let shown = awayShown, now.timeIntervalSince(shown) > 180 { skipAway() }
+        if let since {
+            let before = limitWhenLeft
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let events = await readPast()
+                let inputs = readInputs()
+                var away = CompanionAway.summary(
+                    events: events, since: since,
+                    morning: CompanionAway.isMorning(since: since, now: now, nightTo: settings.companion.nightTo),
+                    others: settings.companion.otherComputers)
+                away.waiting = inputs.waiting
+                away.requests = inputs.requests
+                away.limitReset = CompanionAway.limitReset(before: before, now: inputs.limitPercent)
+                if away.morning {
+                    away.limits = readWork().limits
+                    away.queued = readQueue()
+                }
+                guard !away.isEmpty else {
+                    AppLog.info("Companion: back after \(Int(now.timeIntervalSince(since) / 60)) min away, nothing to tell")
+                    return
+                }
+                awayHeld = (away, now.addingTimeInterval(10 * 60))
+                offerAway()
+            }
+        } else {
+            offerAway()
+        }
+    }
+
+    /// Shows what is held, unless something else has the bubble or the moment is wrong: then at the next check.
+    private func offerAway() {
+        guard let held = awayHeld else { return }
+        let now = Date.now
+        guard now < held.until else {
+            awayHeld = nil
+            return
+        }
+        guard awayOffer == nil, breakReminder == nil, pending == nil, dropped == nil, !isOpen, !thinking, !listening, !voice.isSpeaking,
+              queue.current == nil, !fullScreen, !screenLocked,
+              !settings.companion.isNight(hour: Calendar.current.component(.hour, from: now)),
+              !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        awayHeld = nil
+        awayOffer = held.away
+        awayShown = now
+        play(.wave, interrupting: true)
+        AppLog.info("Companion offers what happened while the person was away (\(held.away.morning ? "morning" : "away"), \(held.away.rows.count) kinds)")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
+
+    /// «Рассказать», or a yes: the telling, as one more exchange of the conversation. Aloud only when asked by voice
+    /// or with «Отвечать голосом».
+    func tellAway(byVoice: Bool = false, said: String? = nil) {
+        guard let away = awayOffer else { return }
+        awayOffer = nil
+        AppLog.info("Companion tells what happened while the person was away")
+        settled(said ?? away.question, away.story, aloud: byVoice || settings.companion.speaksAnswers, report: true)
+    }
+
+    /// «Не надо».
+    func skipAway() {
+        guard awayOffer != nil else { return }
+        awayOffer = nil
+        AppLog.info("Companion: the summary of the absence not wanted")
+        updateMouse(at: NSEvent.mouseLocation)
+    }
 
     func setBreakEvery(_ minutes: Int) {
         settings.companion.breakEvery = minutes

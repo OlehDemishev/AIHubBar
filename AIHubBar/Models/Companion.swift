@@ -340,6 +340,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var followsPointer = true
     var givesHighFive = true
     var wavesBack = true
+    /// «Рассказывает, что было без меня» (SPEC-companion-acts §5): offers a summary after a long absence and in the morning.
+    var tellsAway = true
     /// «Жесты при разговоре» (§8).
     var gestures = true
 
@@ -406,6 +408,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         followsPointer = (try? c.decodeIfPresent(Bool.self, forKey: .followsPointer)) ?? defaults.followsPointer
         givesHighFive = (try? c.decodeIfPresent(Bool.self, forKey: .givesHighFive)) ?? defaults.givesHighFive
         wavesBack = (try? c.decodeIfPresent(Bool.self, forKey: .wavesBack)) ?? defaults.wavesBack
+        tellsAway = (try? c.decodeIfPresent(Bool.self, forKey: .tellsAway)) ?? defaults.tellsAway
         gestures = (try? c.decodeIfPresent(Bool.self, forKey: .gestures)) ?? defaults.gestures
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))

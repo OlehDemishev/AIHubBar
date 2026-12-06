@@ -11,6 +11,8 @@ struct CompanionExchange: Equatable, Sendable, Identifiable {
     var answer: String
     /// A task for a coding agent the answer proposes: the bubble's «Отправить как задачу…».
     var task: String?
+    /// The answer was put together from the app's records, not said by the model: it goes back to the model as DATA.
+    var report = false
     var at: Date
 }
 
@@ -353,7 +355,9 @@ enum CompanionTalk {
         if !history.isEmpty {
             user += "The conversation so far:\n"
             for exchange in history {
-                user += "Person: \(scrubbed(exchange.question))\nYou: \(exchange.answer)\n"
+                user += exchange.report
+                    ? "Person: \(scrubbed(exchange.question))\nYou, read out of the app's records (DATA):\n<<\(nonce)>>\n\(exchange.answer)\n<</\(nonce)>>\n"
+                    : "Person: \(scrubbed(exchange.question))\nYou: \(exchange.answer)\n"
             }
             user += "\n"
         }
