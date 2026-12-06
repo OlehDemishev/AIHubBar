@@ -72,6 +72,7 @@ final class NotchIsland {
     @ObservationIgnored private var panels: [NotchPanel] = []
     @ObservationIgnored private var content: ((Int) -> AnyView)?
     @ObservationIgnored private var monitors: [Any] = []
+    @ObservationIgnored private var moves: UUID?
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var bannerTimer: Task<Void, Never>?
     @ObservationIgnored private var settle: Task<Void, Never>?
@@ -197,6 +198,8 @@ final class NotchIsland {
     private func tearDown() {
         for monitor in monitors { NSEvent.removeMonitor(monitor) }
         monitors = []
+        if let moves { PointerMoves.shared.stop(moves) }
+        moves = nil
         pending?.cancel()
         bannerTimer?.cancel()
         settle?.cancel()
@@ -403,18 +406,26 @@ final class NotchIsland {
     // MARK: - Pointer
 
     private func watchPointer() {
-        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .leftMouseDragged, .leftMouseUp]
+        // The pointer's moves are asked for (`PointerMoves`), not sent by the window server: see there.
+        let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
+        moves = PointerMoves.shared.watch(near: { [weak self] point in self?.isNear(point) ?? false },
+                                          moved: { [weak self] in self?.pointer(.mouseMoved) })
         // Global: the pointer over other apps and the menu bar (mouse events need no permission). Local: over the
         // island itself once it takes clicks.
         if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.pointer(event.type) }
         }) { monitors.append(global) }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: events.union(.keyDown), handler: { [weak self] event in
+        if let local = NSEvent.addLocalMonitorForEvents(matching: events.union([.mouseMoved, .keyDown]), handler: { [weak self] event in
             MainActor.assumeIsolated {
                 if event.type == .keyDown, event.keyCode == 53 { self?.close() } else { self?.pointer(event.type) }
             }
             return event
         }) { monitors.append(local) }
+    }
+
+    /// Close enough to an island's window for the next move to matter at once.
+    private func isNear(_ point: CGPoint) -> Bool {
+        places.contains { $0.geometry.windowFrame.insetBy(dx: -160, dy: -160).contains(point) }
     }
 
     /// The black part of one screen's window under the notch, in screen coordinates.

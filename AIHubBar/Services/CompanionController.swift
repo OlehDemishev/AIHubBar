@@ -125,6 +125,7 @@ final class CompanionController {
     @ObservationIgnored private var panel: CompanionPanel?
     @ObservationIgnored private var content: (() -> AnyView)?
     @ObservationIgnored private var monitors: [Any] = []
+    @ObservationIgnored private var moves: UUID?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var idleTask: Task<Void, Never>?
     @ObservationIgnored private var moodTask: Task<Void, Never>?
@@ -499,6 +500,8 @@ final class CompanionController {
         guard let panel else { return }
         for monitor in monitors { NSEvent.removeMonitor(monitor) }
         monitors = []
+        if let moves { PointerMoves.shared.stop(moves) }
+        moves = nil
         idleTask?.cancel()
         idleTask = nil
         moodTask?.cancel()
@@ -542,17 +545,29 @@ final class CompanionController {
     // MARK: - Mouse
 
     private func watchPointer() {
-        let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown]
+        // Clicks and drags anywhere come from the window server; the pointer's moves are asked for (`PointerMoves`):
+        // every move of the mouse sent to the app cost 5 % of a core.
+        let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.pointer(event.type, outside: true) }
         }) { monitors.append(global) }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: events.union(.keyDown), handler: { [weak self] event in
+        moves = PointerMoves.shared.watch(near: { [weak self] point in self?.isNear(point) ?? false },
+                                          moved: { [weak self] in self?.pointer(.mouseMoved, outside: true) })
+        if let local = NSEvent.addLocalMonitorForEvents(matching: events.union([.mouseMoved, .keyDown]), handler: { [weak self] event in
             MainActor.assumeIsolated {
                 if event.type == .keyDown, event.keyCode == 53 { self?.close() } else { self?.pointer(event.type, outside: false) }
             }
             return event
         }) { monitors.append(local) }
     }
+
+    /// Close enough to Lumen or its bubble for the next move to matter at once: a click on it, a rush at it.
+    private func isNear(_ point: CGPoint) -> Bool {
+        if isDragging || characterFrame.insetBy(dx: -Self.nearby, dy: -Self.nearby).contains(point) { return true }
+        return bubbleFrame?.insetBy(dx: -Self.nearby, dy: -Self.nearby).contains(point) ?? false
+    }
+
+    private static let nearby: CGFloat = 160
 
     /// Where the window takes the mouse: the character, and the bubble while it shows.
     private func interactive(_ point: CGPoint) -> Bool {
@@ -595,6 +610,7 @@ final class CompanionController {
     // MARK: - A dropped file (SPEC-companion §4, as the island's SPEC-notch §9)
 
     private func trackFileDrag(_ type: NSEvent.EventType) {
+        guard type == .leftMouseDown || type == .leftMouseDragged || type == .leftMouseUp else { return }
         let board = NSPasteboard(name: .drag)
         switch type {
         case .leftMouseDown:

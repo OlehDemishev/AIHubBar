@@ -407,6 +407,8 @@ final class MobileAppState: Mobile.HubHandler {
         Mobile.ComputerIDs(hub: computer.id, workers: workers, reported: remote.computerIDs)
     }
 
+    private var freeBytes = Remembered<Int64?>(life: 30)
+
     func collections(now: Date = .now) -> [String: Mobile.Collection] {
         let id = computer.id
         let ids = computerIDs
@@ -477,8 +479,12 @@ final class MobileAppState: Mobile.HubHandler {
                     error: service.error)))
             }
         }
-        let free = (try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage
+        // Asking the volume takes some 20 ms, and this runs every second while a device is connected: on beta.24 it
+        // was 5 % of a core. The figure is sent rounded to 100 MB, so half a minute old is as good.
+        let free = freeBytes.value(now: now) {
+            (try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage
+        }
         return [
             "computers": computers,
             "sessions": items.map {
