@@ -73,6 +73,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-06 — Supertonic 3 as Lumen's local voice (branch `feat/voice-supertonic`)
+
+Done: «Supertonic» as the fifth choice in Lumen's «Голос» (Oleh: «добавить Supertonic 3»): Supertone's Supertonic 3 run by the same sherpa-onnx v1.13.8 tool as Piper, one download (`sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2`, 129 MB, SHA-256 checked) with ten voices — «Женский голос 1–5» and «Мужской голос 1–5», «Женский голос 1» by default; it speaks the app's language (31 languages, all 13 of the app's), `--num-steps=8`. The Gemini/OpenAI fallback takes a ready Piper or Supertonic voice that speaks the language before macOS. `CompanionPiper.Voice` has a `kind` (VITS or Supertonic); spec §5.2 and part 8.
+Checked: `scripts/check.sh` (build, tests, catalog) green; the model run by hand with the tool — ten speakers, sid 0–4 female (167–204 Hz), 5–9 male (87–128 Hz), RTF 0.19 with two threads; two new tests for the arguments and the voices.
+Left: not heard in the app itself (the download and the picker are the same code as Piper's); weights under OpenRAIL-M (use restrictions, commercial use allowed); not in a build.
+
 ## 2026-12-06 — Piper speaks when Gemini's free quota is used up (branch `fix/voice-fallback`)
 
 Done: on Oleh's «Он переключился на стандартный … проверить, почему он упал»: at 01:46 Google answered HTTP 429 «You exceeded your current quota» (the free tier of the TTS model is small; Google's rate-limits page lists no TTS limits) and Lumen fell back to macOS's compact «Milena» for a minute, then tried Gemini again. Now: a refused cloud voice hands the piece and the queue to Piper's voice when one is downloaded (the chosen one first), macOS's only without it; a used-up daily quota (`quotaId` …PerDay…) pauses the cloud voice until midnight Pacific (09:00 CET), a `retryDelay` for as long as Google asks, other 429s for an hour, other failures for a minute; the bubble says once «Бесплатная квота голоса закончилась — до … говорю голосом Piper.» Two texts in 12 languages.

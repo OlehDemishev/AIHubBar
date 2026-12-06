@@ -164,6 +164,12 @@ microphone and speech recognition permissions, and nothing listens before that.
   from k2-fsa/sherpa-onnx's GitHub releases, checked against the SHA-256 kept in the app and unpacked to
   `~/Library/Application Support/AI Hub Bar/Piper`; «Удалить голос» removes it (and the tool with the last voice).
   One piece is made at a time; until the voice is there, or in another language than Russian, macOS speaks.
+  **«Supertonic»** (2026-12-06, Oleh: «добавить Supertonic 3»): free and offline, Supertone's Supertonic 3 (code MIT,
+  weights OpenRAIL-M) through the same sherpa-onnx tool — one download (int8, 129 MB, SHA-256 `82fa96f9…c427`) with ten
+  voices, «Женский голос 1–5» (`--sid` 0–4) and «Мужской голос 1–5» (5–9), «Женский голос 1» by default. It speaks 31
+  languages, all of the app's: `--lang` is the app's language (pt-BR → `pt`); in another language macOS speaks. Eight
+  flow steps, about five times faster than real time on the Mac mini (RTF 0.19 with two threads). When Gemini or
+  OpenAI fall back, a ready Piper or Supertonic voice that speaks the language is taken before macOS.
   Commands and paths are not read aloud character by character.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
   of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
@@ -331,6 +337,8 @@ PR. Stages 0–4 are part of 1.0.
    ready voices, Sulafat by default), the manner in `speech_metadata.style`, a WAV answer or bare PCM wrapped as WAV.
    On Gemini's free tier Google may use the spoken text to improve its products — said in the help. The phone keeps
    its own voice. Not heard live yet: this Mac has no Gemini key.
+   **Part 8, 2026-12-06 (branch `feat/voice-supertonic`):** «Supertonic» as the fifth choice (§5.2) — ten voices in
+   one download, the app's language passed to the model.
 4. **By name.** Listening for the name on the device, the cases it stops, renaming and the warning for a short name,
    the energy measurement of §7 (plan B if needed).
    **Part 1, 2026-12-04 (branch `feat/companion-name`):** Settings → «Компаньон» → «Имя»: the name (empty — «Люмен» in

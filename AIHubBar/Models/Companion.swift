@@ -134,6 +134,8 @@ enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
     case system
     /// Piper's Russian voices on this Mac, free and offline once downloaded.
     case piper
+    /// Supertonic 3's voices on this Mac, in every language of the app; free and offline once downloaded.
+    case supertonic
     /// Gemini's speech model with the person's Gemini key; macOS speaks when it cannot.
     case gemini
     /// OpenAI's speech model with the person's OpenAI key; macOS speaks when it cannot.
@@ -145,6 +147,7 @@ enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
         case .gemini: String(localized: "Gemini")
         case .openai: String(localized: "OpenAI")
         case .piper: String(localized: "Piper")
+        case .supertonic: String(localized: "Supertonic")
         }
     }
 }
@@ -247,6 +250,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var geminiVoice = CompanionGeminiSpeech.defaultVoice
     /// Piper's voice when that is the one speaking.
     var piperVoice = CompanionPiper.defaultVoice
+    /// Supertonic's voice when that is the one speaking.
+    var supertonicVoice = CompanionPiper.defaultSupertonicVoice
     /// Its name (§5.1); nil — «Люмен» in the app's language.
     var name: String?
     /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
@@ -283,6 +288,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         openAIVoice = CompanionCloudSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .openAIVoice)) ?? defaults.openAIVoice)
         geminiVoice = CompanionGeminiSpeech.voice((try? c.decodeIfPresent(String.self, forKey: .geminiVoice)) ?? defaults.geminiVoice)
         piperVoice = CompanionPiper.voice((try? c.decodeIfPresent(String.self, forKey: .piperVoice)) ?? defaults.piperVoice).id
+        supertonicVoice = CompanionPiper.supertonicVoice((try? c.decodeIfPresent(String.self, forKey: .supertonicVoice)) ?? defaults.supertonicVoice).id
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         // Kinds from a newer version are skipped rather than dropping the whole list.

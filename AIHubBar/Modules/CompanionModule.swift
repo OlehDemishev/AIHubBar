@@ -146,8 +146,8 @@ struct CompanionSection: View {
                     Footnote(text: String(localized: "Нет ключа Gemini — пока говорит голос macOS. Добавьте его в «Сервисы AI» → Google Gemini."))
                 }
             }
-            if settings.companion.voiceEngine == .piper {
-                PiperVoiceRows(store: companion.piper)
+            if settings.companion.voiceEngine == .piper || settings.companion.voiceEngine == .supertonic {
+                PiperVoiceRows(store: companion.piper, supertonic: settings.companion.voiceEngine == .supertonic)
             }
             LabeledContent {
                 Slider(value: $settings.companion.voiceRate, in: 0.6...1.6, step: 0.1) {
@@ -269,18 +269,29 @@ struct EventPlacesSection: View {
     }
 }
 
-/// Piper's voice, its download and removal (SPEC-companion §5.2): nothing is fetched before «Скачать голос».
+/// Piper's or Supertonic's voice, its download and removal (SPEC-companion §5.2): nothing is fetched before «Скачать
+/// голос». Supertonic's ten voices are one download.
 private struct PiperVoiceRows: View {
     @Environment(AppSettings.self) private var settings
     let store: CompanionPiperStore
+    let supertonic: Bool
 
     var body: some View {
         @Bindable var settings = settings
-        let voice = CompanionPiper.voice(settings.companion.piperVoice)
-        Picker("Голос Piper", systemImage: "person.wave.2", selection: $settings.companion.piperVoice) {
-            ForEach(CompanionPiper.voices) { Text($0.title).tag($0.id) }
+        let voice = supertonic ? CompanionPiper.supertonicVoice(settings.companion.supertonicVoice) : CompanionPiper.voice(settings.companion.piperVoice)
+        Group {
+            if supertonic {
+                Picker("Голос Supertonic", systemImage: "person.wave.2", selection: $settings.companion.supertonicVoice) {
+                    ForEach(CompanionPiper.supertonicVoices) { Text($0.title).tag($0.id) }
+                }
+            } else {
+                Picker("Голос Piper", systemImage: "person.wave.2", selection: $settings.companion.piperVoice) {
+                    ForEach(CompanionPiper.voices) { Text($0.title).tag($0.id) }
+                }
+            }
         }
         .onAppear { store.refresh() }
+        .onChange(of: voice.id) { store.refresh() }
         switch store.state(voice.id) {
         case .ready:
             Button("Удалить голос", systemImage: "trash") { store.remove(voice) }
@@ -300,7 +311,11 @@ private struct PiperVoiceRows: View {
             }
             Footnote(text: String(localized: "Пока голос не скачан, говорит голос macOS."))
         }
-        if !CompanionPiper.speaks(language: CompanionVoice.language) {
+        if supertonic {
+            if !voice.speaks(language: CompanionVoice.language) {
+                Footnote(text: String(localized: "Supertonic не говорит на языке приложения — говорит голос macOS."))
+            }
+        } else if !CompanionPiper.speaks(language: CompanionVoice.language) {
             Footnote(text: String(localized: "Голоса Piper — русские; на языке приложения говорит голос macOS."))
         }
     }
