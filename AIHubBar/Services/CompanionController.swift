@@ -1252,6 +1252,11 @@ final class CompanionController {
         (NSScreen.screens.first { $0.visibleFrame.intersects(characterFrame) } ?? NSScreen.main)?.visibleFrame
     }
 
+    /// The visible frame of the screen `point` is on.
+    private func visibleFrame(at point: CGPoint) -> CGRect? {
+        NSScreen.screens.first { $0.frame.contains(point) }?.visibleFrame
+    }
+
     /// Whether it may walk at all (§7): never with «Уменьшить движение», asleep, over a full-screen app, unseen or with
     /// the screen locked, nor while carried.
     private var mayWalk: Bool {
@@ -1279,8 +1284,19 @@ final class CompanionController {
         }
         letGo()
         let reach = ground.minX...max(ground.minX, ground.maxX - side)
-        let plan = way ?? CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure),
-                                             off: off, onto: onto, side: side, reach: reach)
+        let plan: CompanionWalk
+        if let way {
+            plan = way
+        } else if let other = visibleFrame(at: CGPoint(x: target.x + side / 2, y: target.y + side / 2)), other != ground {
+            // On another screen (§12, stage 12): by the elevator.
+            AppLog.info("Companion goes to another screen")
+            plan = CompanionWalk.plan(from: characterFrame.origin, to: target, gait: CompanionGait(figure: figure), off: off, onto: onto, side: side,
+                                      here: CompanionWalk.Ground(floor: ground.minY, reach: reach),
+                                      there: CompanionWalk.Ground(floor: other.minY, reach: other.minX...max(other.minX, other.maxX - side)))
+        } else {
+            plan = CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure),
+                                      off: off, onto: onto, side: side, reach: reach)
+        }
         start(plan) { [weak self] in
             guard let self else { return }
             if let away {
@@ -1370,6 +1386,7 @@ final class CompanionController {
             demoTurn += 1
             if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return true }
         }
+        if Double.random(in: 0...1) < (demoRide ? 1 : Self.otherScreenChance), strollToAnotherScreen() { return true }
         if !demoRide {
             if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows || demoTools ? 1 : 0.5), strollToAWindow() { return true }
             let other = Double.random(in: 0...1)
@@ -1385,6 +1402,25 @@ final class CompanionController {
             guard let self else { return }
             play([FigureAction.lookAround, .stretch, .wave].randomElement() ?? .lookAround)
             returnHome(after: demoWalks ? 3 : .random(in: 5...10))
+        }
+        return true
+    }
+
+    /// How often a walk of its own goes to another screen, where there is one.
+    private static let otherScreenChance = 0.12
+
+    /// A stroll to another screen (§12, stage 12): down to the floor, by the elevator to a spot on that screen's
+    /// floor — and back the same way. Where there is one screen, there is no such stroll.
+    private func strollToAnotherScreen() -> Bool {
+        guard let ground else { return false }
+        let others = NSScreen.screens.map(\.visibleFrame).filter { $0 != ground && $0.width >= side * 3 }
+        guard let other = others.randomElement(),
+              let spot = CompanionWalk.spot(on: other, side: side, chance: .random(in: 0...1)) else { return false }
+        AppLog.info("Companion strolls to another screen")
+        go(to: spot, away: .stroll) { [weak self] in
+            guard let self else { return }
+            play([FigureAction.lookAround, .wave].randomElement() ?? .lookAround)
+            returnHome(after: demoWalks ? 4 : .random(in: 8...16))
         }
         return true
     }
@@ -1764,9 +1800,12 @@ final class CompanionController {
         let windows = pid == nil ? [] : CompanionWindowReader.read()
         // Typing in that very window: it waits until the keys rest (§7).
         if typedJustNow, let pid, windows.first?.pid == pid { return }
-        guard let pid, let window = CompanionWindows.front(of: pid, in: windows),
+        // The window may be on another screen (§12, stage 12): its edge is looked for there, and the way is by the elevator.
+        let front = pid.flatMap { CompanionWindows.front(of: $0, in: windows) }
+        let there = front.flatMap { visibleFrame(at: CGPoint(x: $0.frame.midX, y: $0.frame.maxY - 1)) } ?? ground
+        guard let window = front,
               let found = CompanionWindows.spot(on: window.id, near: characterFrame.minX,
-                                                in: CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)) else {
+                                                in: CompanionWindows.perches(windows, visible: there, side: side, sink: sink)) else {
             // Which window is the session's is not known, or there is no room on it (§5): the app's icon in the Dock
             // for a request, the project's folder on the desktop while an agent works there.
             goToAnIcon(for: errand, program: program, folders: programs.workingFolders)

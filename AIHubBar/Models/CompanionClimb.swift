@@ -78,6 +78,65 @@ extension CompanionWalk {
         return CompanionWalk(gait: gait, legs: legs)
     }
 
+    /// A screen's floor and the origins' x Lumen may have on it.
+    struct Ground: Equatable, Sendable {
+        var floor: CGFloat
+        var reach: ClosedRange<CGFloat>
+
+        func clamp(_ x: CGFloat) -> CGFloat { min(max(x, reach.lowerBound), reach.upperBound) }
+    }
+
+    /// To a spot on another screen (§12, stage 12): down to this screen's floor, into the elevator there, out of
+    /// another on that screen's floor right where the rest of the way begins — at the foot of the window's side it
+    /// climbs, or under the spot — and on as on that screen. Every figure that walks rides, whatever the distance;
+    /// those that fly go straight, «Пиксель» goes in pixels. `off` — the perch it stands on now, on this screen;
+    /// `onto` — the perch it goes to, on the other.
+    static func plan(from: CGPoint, to: CGPoint, gait: CompanionGait, off: CompanionPerch?, onto: CompanionPerch?, side: CGFloat,
+                     here start: Ground, there: Ground) -> CompanionWalk {
+        let distance = hypot(to.x - from.x, to.y - from.y)
+        guard distance >= 1 else { return CompanionWalk(gait: gait, legs: []) }
+        if gait == .fly {
+            let time = min(max(Double(distance / gait.speed), 0.6), longest)
+            return CompanionWalk(gait: gait, legs: [Leg(kind: .step, from: from, to: to, duration: time)])
+        }
+        if gait == .run {
+            return CompanionWalk(gait: gait, legs: [Leg(kind: .scatter, from: from, to: to, duration: 0.9)])
+        }
+        var legs: [Leg] = []
+        var here = from
+        if let off {
+            // To the end of the edge nearer to where it goes, and off it.
+            let right = to.x >= from.x
+            let end = CGPoint(x: right ? off.x.upperBound : off.x.lowerBound, y: off.y)
+            if abs(end.x - here.x) >= 1 { legs.append(step(from: here, to: end, gait: gait)) }
+            let landing = CGPoint(x: start.clamp(end.x + (right ? leap : -leap)), y: start.floor)
+            legs.append(Leg(kind: .air, from: end, to: landing, duration: airTime(from: end, to: landing, rise: 12), rise: 12))
+            here = landing
+        } else if abs(from.y - start.floor) > 1 {
+            let landing = CGPoint(x: start.clamp(from.x), y: start.floor)
+            legs.append(Leg(kind: .air, from: from, to: landing, duration: airTime(from: from, to: landing, rise: 14), rise: 14))
+            here = landing
+        }
+        // The rest as on that screen, from under the spot — without the way along its floor: the cabin comes down
+        // right where the climb or the jump begins.
+        let under = CGPoint(x: there.clamp(to.x), y: there.floor)
+        var rest = plan(from: under, to: to, floor: there.floor, gait: gait, off: nil, onto: onto, side: side, reach: there.reach).legs
+        while let first = rest.first, first.kind == .step || first.kind == .board || first.kind == .alight { rest.removeFirst() }
+        let entry = rest.first?.from ?? under
+        legs.append(Leg(kind: .board, from: here, to: here, duration: CompanionRide.boarding))
+        legs.append(Leg(kind: .alight, from: entry, to: entry, duration: CompanionRide.alighting))
+        return CompanionWalk(gait: gait, legs: legs + rest)
+    }
+
+    /// Where a stroll to another screen ends: on its floor, between a quarter and three quarters of its width —
+    /// `chance` 0…1 picks where; nil where the screen has no room for it.
+    static func spot(on visible: CGRect, side: CGFloat, chance: Double) -> CGPoint? {
+        let room = visible.width - side
+        guard room >= side * 2 else { return nil }
+        let share = 0.25 + 0.5 * min(max(chance, 0), 1)
+        return CGPoint(x: (visible.minX + room * share).rounded(), y: visible.minY)
+    }
+
     /// A fall (§4.В): the window it stood on went away — down to the floor with a tumble.
     static func fall(from: CGPoint, floor: CGFloat, gait: CompanionGait) -> CompanionWalk {
         guard from.y > floor + 1 else { return CompanionWalk(gait: gait, legs: []) }
