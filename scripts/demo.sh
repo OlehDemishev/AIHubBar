@@ -111,7 +111,7 @@ if [[ $SOLO -eq 1 ]]; then
   touch "$SOLO_MARK"
 fi
 
-echo "==> Starting scene «$SCENE»"
+echo "==> Starting scene «${SCENE}»"
 ARGS=()
 [[ -n "$LANGUAGE" ]] && ARGS=(--args -AppleLanguages "($LANGUAGE)")
 ENV=(--env "CFFIXED_USER_HOME=$HOME_DIR" --env "AIHUBBAR_DEMO_SCENE=$SCENE")
