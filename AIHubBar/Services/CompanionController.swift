@@ -30,6 +30,8 @@ final class CompanionController {
     private(set) var action: FigureActionState?
     /// Where the pointer is from Lumen's middle, -1…1 each way: the head follows it (§4.Д).
     private(set) var look: CGPoint = .zero
+    /// The walk it is on (SPEC-companion-life §4.Б): the view takes its stride from it.
+    private(set) var walk: CompanionWalkState?
     /// The bubble's size, measured by the view.
     private(set) var bubbleSize: CGSize = .zero
     var size: CompanionSize { settings.companion.size }
@@ -144,6 +146,18 @@ final class CompanionController {
     @ObservationIgnored private var lastPointer: (point: CGPoint, at: Date)?
     @ObservationIgnored private var lastHighFive = Date.distantPast
     @ObservationIgnored private var breakClock = CompanionBreakClock()
+    @ObservationIgnored private var walkTask: Task<Void, Never>?
+    @ObservationIgnored private var wanderTask: Task<Void, Never>?
+    @ObservationIgnored private var homeTask: Task<Void, Never>?
+    @ObservationIgnored private var typingTask: Task<Void, Never>?
+    @ObservationIgnored private var typing = CompanionTypingWatch()
+    /// Where it stands away from its place — a stroll's end, the corner, the floor — and why; nil — at its place.
+    @ObservationIgnored private var standing: CGRect?
+    @ObservationIgnored private var awayFor: Away?
+    /// The pointer's last places while it carries Lumen: how fast it lets go.
+    @ObservationIgnored private var dragTrail: [(point: CGPoint, at: Date)] = []
+    /// The demo walks at once and often (`showDemo`).
+    @ObservationIgnored private var demoWalks = false
     @ObservationIgnored private var breakTask: Task<Void, Never>?
 
     /// Room for the bubble beside the character, before it is measured.
@@ -220,7 +234,8 @@ final class CompanionController {
                     if !locked {
                         Task { @MainActor [weak self] in
                             try? await Task.sleep(for: .seconds(1.5))
-                            self?.play(.wave)
+                            guard let self, settings.companion.wavesBack else { return }
+                            play(.wave)
                         }
                     }
                 }
@@ -386,13 +401,18 @@ final class CompanionController {
             AppLog.info("Companion shown")
             watchPointer()
         }
-        if !isDragging, let frame = CompanionPlacement.frame(for: settings.companion.place, side: side, screens: screens) {
-            place(character: frame)
+        // «Нет», or its spot is off the screens now: back at its place without a walk.
+        if let spot = standing, settings.companion.wander == .off || !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(spot) }) {
+            stopWalking()
+        }
+        if !isDragging, walk == nil, let frame = standing ?? homeFrame {
+            place(character: CGRect(origin: frame.origin, size: CGSize(width: side, height: side)))
         }
         panel?.orderFrontRegardless()
         updateVisibility()
         updateBreakClock()
         updateIdleActions()
+        updateWander()
         refreshMood()
     }
 
@@ -419,8 +439,10 @@ final class CompanionController {
         bubbleTimer?.cancel()
         panel.orderOut(nil)
         self.panel = nil
+        stopWalking()
         updateBreakClock()
         updateIdleActions()
+        updateWander()
         isOpen = false
         isVisible = false
         AppLog.info("Companion hidden")
@@ -727,6 +749,7 @@ final class CompanionController {
         openedByName = !isOpen
         if !isOpen { toggle() }
         refreshMood()
+        comeCloser()
     }
 
     /// The name and nothing after it: back to its mood, the bubble closes if the name opened it.
@@ -834,9 +857,14 @@ final class CompanionController {
     func dragChanged() {
         let mouse = NSEvent.mouseLocation
         if !isDragging {
+            // Picked up mid-walk: the walk is over, where the pointer puts it is its place.
+            stopWalking()
             isDragging = true
             dragOffset = CGPoint(x: mouse.x - characterFrame.minX, y: mouse.y - characterFrame.minY)
+            dragTrail = []
         }
+        dragTrail.append((mouse, .now))
+        if dragTrail.count > 8 { dragTrail.removeFirst(dragTrail.count - 8) }
         let frame = CGRect(x: mouse.x - dragOffset.x, y: mouse.y - dragOffset.y, width: side, height: side)
         place(character: frame)
     }
@@ -844,6 +872,7 @@ final class CompanionController {
     func dragEnded() {
         guard isDragging else { return }
         isDragging = false
+        if throwIfFast() { return }
         let place = CompanionPlacement.place(of: characterFrame, screens: screens)
         AppLog.info("Companion moved to \(place.map { "\($0.screen) \($0.corner.rawValue) \($0.dx),\($0.dy)" } ?? "nowhere")")
         settings.companion.place = place
@@ -961,7 +990,7 @@ final class CompanionController {
     /// Plays an action over the mood, unless one plays already (`interrupting` cuts it short). Only the 3D figures act,
     /// only while seen, never with «Уменьшить движение» or while carried.
     func play(_ new: FigureAction, interrupting: Bool = false) {
-        guard figure.is3D, isVisible, !reducesMotion, !isDragging else { return }
+        guard figure.is3D, isVisible, !reducesMotion, !isDragging, walk == nil else { return }
         if let action, !action.isOver(at: .now), !interrupting { return }
         action = FigureActionState(action: new, started: .now)
         actionTask?.cancel()
@@ -977,14 +1006,17 @@ final class CompanionController {
     private func moodChanged(from old: CompanionMood, to new: CompanionMood) {
         switch new {
         case .happy: play(FigureAction.cheer(figure: figure), interrupting: true)
-        case .calling: play(.knock, interrupting: true)
-        case .speaking:
+        case .calling where settings.companion.knocks: play(.knock, interrupting: true)
+        case .speaking where settings.companion.gestures:
             let text = asking != nil ? partial : (remembered.last?.answer ?? "")
             play(FigureAction.gesture(for: text), interrupting: true)
         case .stuck where figure == .retro: play(.staticNoise, interrupting: true)
+        // A limit near its end (§5): it sits sadly on the Dock's edge.
+        case .hungry: sitOnTheFloor()
         default:
-            if old == .speaking { play(.nod, interrupting: true) }
+            if old == .speaking, settings.companion.gestures { play(.nod, interrupting: true) }
         }
+        if old == .hungry, awayFor == .hungry { returnHome(after: 1) }
     }
 
     /// Between things (§4.А) it does something by itself now and then: every 25–50 s while it is seen, not in a
@@ -997,7 +1029,10 @@ final class CompanionController {
                     try? await Task.sleep(for: .seconds(Double.random(in: 25...50)))
                     guard !Task.isCancelled, let self else { return }
                     guard !talksInBubble, !fullScreen, !showsBubble || bubbleEvent?.kind == .request else { continue }
-                    if let next = FigureAction.idle(mood: mood, figure: figure).randomElement() { play(next) }
+                    let may = FigureAction.idle(mood: mood, figure: figure).filter {
+                        ($0 != .knock || self.settings.companion.knocks) && ($0 != .drawOnGlass || self.settings.companion.drawsOnGlass)
+                    }
+                    if let next = may.randomElement() { play(next) }
                 }
             }
         } else if !on, idleActionTask != nil {
@@ -1014,12 +1049,16 @@ final class CompanionController {
         let middle = CGPoint(x: characterFrame.midX, y: characterFrame.midY)
         let reach: CGFloat = 500
         let target = CGPoint(x: min(max((point.x - middle.x) / reach, -1), 1), y: min(max((point.y - middle.y) / reach, -1), 1))
-        if abs(target.x - look.x) > 0.04 || abs(target.y - look.y) > 0.04 { look = target }
+        if !settings.companion.followsPointer {
+            if look != .zero { look = .zero }
+        } else if abs(target.x - look.x) > 0.04 || abs(target.y - look.y) > 0.04 {
+            look = target
+        }
         defer { lastPointer = (point, now) }
         guard let last = lastPointer else { return }
         let seconds = now.timeIntervalSince(last.at)
         if seconds > CompanionBreakClock.pause {
-            play(.wave)
+            if settings.companion.wavesBack { play(.wave) }
             return
         }
         guard seconds > 0 else { return }
@@ -1028,11 +1067,247 @@ final class CompanionController {
         let nearing = distance < hypot(last.point.x - middle.x, last.point.y - middle.y)
         if distance < characterFrame.width * 0.9, nearing, speed > 2500 {
             play(.dodge)
-        } else if characterFrame.contains(point), point.x > middle.x, point.y > middle.y, speed < 400,
-                  now.timeIntervalSince(lastHighFive) > 20 {
+        } else if settings.companion.givesHighFive, characterFrame.contains(point), point.x > middle.x, point.y > middle.y,
+                  speed < 400, now.timeIntervalSince(lastHighFive) > 20 {
             lastHighFive = now
             play(.highFive)
         }
+    }
+
+    // MARK: - Walking (SPEC-companion-life §4.Б, §5, §10)
+
+    /// Why it stands away from its place.
+    enum Away: Equatable {
+        /// A walk of its own.
+        case stroll
+        /// The person types a lot: the corner.
+        case typing
+        /// A limit near its end: the Dock's edge.
+        case hungry
+        /// Called by its name: nearer the middle.
+        case called
+    }
+
+    var wander: CompanionWander { settings.companion.wander }
+    var pace: CompanionWalkPace { settings.companion.pace }
+    var returnsHome: Bool { settings.companion.returnsHome }
+
+    func setWander(_ wander: CompanionWander) {
+        settings.companion.wander = wander
+        AppLog.info("Companion walks: \(wander.rawValue)")
+    }
+
+    func setPace(_ pace: CompanionWalkPace) { settings.companion.pace = pace }
+    func setReturnsHome(_ on: Bool) { settings.companion.returnsHome = on }
+
+    /// Its place as the person put it.
+    private var homeFrame: CGRect? {
+        CompanionPlacement.frame(for: settings.companion.place, side: side, screens: screens)
+    }
+
+    /// The visible frame of the screen it stands on: its bottom is the floor (the Dock's edge when the Dock is there).
+    private var ground: CGRect? {
+        (NSScreen.screens.first { $0.visibleFrame.intersects(characterFrame) } ?? NSScreen.main)?.visibleFrame
+    }
+
+    /// Whether it may walk at all (§7): never with «Уменьшить движение», asleep, over a full-screen app, unseen or with
+    /// the screen locked, nor while carried.
+    private var mayWalk: Bool {
+        settings.companion.wander != .off && panel != nil && isVisible && !reducesMotion && !isDragging && !fullScreen
+            && !screenLocked && !screenAsleep && mood != .sleeping
+    }
+
+    /// Free for a walk of its own: nothing in its bubble, nobody talking to it, no request or wait it calls for, no
+    /// file over it.
+    private var isFree: Bool {
+        mayWalk && walk == nil && !showsBubble && !mood.isTalk && !mood.isUrgent && !fileDragging && !dropTarget
+    }
+
+    /// Walks to `target` (the character's origin): down to the floor, along it and up, each figure its own way.
+    private func go(to target: CGPoint, away: Away?, then: (@MainActor () -> Void)? = nil) {
+        guard panel != nil, let ground else { return }
+        let plan = CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure))
+        start(plan) { [weak self] in
+            guard let self else { return }
+            if let away {
+                standing = characterFrame
+                awayFor = away
+            } else {
+                standing = nil
+                awayFor = nil
+                layout()
+            }
+            then?()
+        }
+    }
+
+    /// Moves the window along `plan`, a frame every thirtieth of a second, then calls `arrived`.
+    private func start(_ plan: CompanionWalk, arrived: @escaping @MainActor () -> Void) {
+        walkTask?.cancel()
+        guard !plan.legs.isEmpty else {
+            walk = nil
+            arrived()
+            return
+        }
+        actionTask?.cancel()
+        action = nil
+        let state = CompanionWalkState(walk: plan, started: .now)
+        walk = state
+        let size = CGSize(width: side, height: side)
+        walkTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(33))
+                guard !Task.isCancelled, let self else { return }
+                let now = Date.now
+                if state.isOver(at: now) { break }
+                place(character: CGRect(origin: state.moment(at: now).origin, size: size))
+            }
+            guard !Task.isCancelled, let self else { return }
+            place(character: CGRect(origin: plan.end, size: size))
+            walk = nil
+            walkTask = nil
+            arrived()
+        }
+    }
+
+    /// No walk and no spot away from its place: where it is put next is up to `layout` or the pointer.
+    private func stopWalking() {
+        walkTask?.cancel()
+        walkTask = nil
+        homeTask?.cancel()
+        homeTask = nil
+        if walk != nil { walk = nil }
+        standing = nil
+        awayFor = nil
+    }
+
+    /// A walk of its own (§4.Б): to a spot along the floor, a look round there, and back.
+    private func stroll() {
+        guard isFree || (demoWalks && walk == nil), awayFor == nil || awayFor == .stroll, let ground,
+              demoWalks || !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        let range = (ground.minX + 8)...max(ground.minX + 8, ground.maxX - side - 8)
+        let x = CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
+                                           chance: .random(in: 0...1))
+        AppLog.info("Companion strolls to x \(Int(x))")
+        go(to: CGPoint(x: x, y: ground.minY), away: .stroll) { [weak self] in
+            guard let self else { return }
+            play([FigureAction.lookAround, .stretch, .wave].randomElement() ?? .lookAround)
+            returnHome(after: demoWalks ? 3 : .random(in: 5...10))
+        }
+    }
+
+    /// Goes back to its place once it is free to, after `delay`; with «Возвращаться на место» off a stroll's end
+    /// becomes its place instead.
+    private func returnHome(after delay: TimeInterval) {
+        homeTask?.cancel()
+        homeTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            while !Task.isCancelled {
+                guard let self, let spot = standing else { return }
+                if isFree || (demoWalks && walk == nil) {
+                    if awayFor == .stroll, !settings.companion.returnsHome {
+                        settings.companion.place = CompanionPlacement.place(of: spot, screens: screens)
+                        standing = nil
+                        awayFor = nil
+                    } else if let home = homeFrame {
+                        go(to: home.origin, away: nil)
+                    }
+                    return
+                }
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
+    }
+
+    /// «Живо»: a walk of its own every few minutes (§11), while it is on screen. «Не мешать, когда печатаю» keeps
+    /// watch of the keys — how long ago the last was pressed, never which.
+    private func updateWander() {
+        let lively = panel != nil && settings.companion.wander == .lively
+        if lively, wanderTask == nil {
+            wanderTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    let wait = self.map { $0.demoWalks ? 7 : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    try? await Task.sleep(for: .seconds(wait))
+                    guard !Task.isCancelled, let self else { return }
+                    if !typing.isTyping || !settings.companion.quietWhileTyping { stroll() }
+                }
+            }
+        } else if !lively, wanderTask != nil {
+            wanderTask?.cancel()
+            wanderTask = nil
+        }
+        let watches = panel != nil && settings.companion.wander != .off && settings.companion.quietWhileTyping
+        if watches, typingTask == nil {
+            typingTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(CompanionTypingWatch.every))
+                    guard !Task.isCancelled, let self else { return }
+                    let sinceKey = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown)
+                    guard typing.tick(sinceKey: sinceKey) else { continue }
+                    if typing.isTyping { sitInTheCorner() } else if awayFor == .typing { returnHome(after: 0) }
+                }
+            }
+        } else if !watches, typingTask != nil {
+            typingTask?.cancel()
+            typingTask = nil
+            typing = CompanionTypingWatch()
+            if awayFor == .typing { returnHome(after: 0) }
+        }
+    }
+
+    /// The person types a lot (§4.А): it goes to the nearer bottom corner and sits there until they stop.
+    private func sitInTheCorner() {
+        guard isFree, awayFor == nil || awayFor == .stroll, let ground else { return }
+        let margin = CompanionPlacement.margin
+        let x = characterFrame.midX < ground.midX ? ground.minX + margin : ground.maxX - side - margin
+        let corner = CGPoint(x: x, y: ground.minY)
+        // Near enough already (its usual corner): it stays.
+        guard hypot(corner.x - characterFrame.minX, corner.y - characterFrame.minY) > 80 else { return }
+        AppLog.info("Companion: a lot of typing, to the corner")
+        homeTask?.cancel()
+        go(to: corner, away: .typing)
+    }
+
+    /// A limit near its end (§5): down to the Dock's edge under it, until the limit resets.
+    private func sitOnTheFloor() {
+        guard mayWalk, walk == nil, awayFor == nil, let ground, characterFrame.minY - ground.minY > 8 else { return }
+        go(to: CGPoint(x: characterFrame.minX, y: ground.minY), away: .hungry)
+    }
+
+    /// Called by its name (§5): a little nearer the middle of the screen — when it stands low enough to walk there,
+    /// or flies. It goes back when the conversation is over.
+    private func comeCloser() {
+        guard mayWalk, walk == nil, awayFor == nil, let ground else { return }
+        let gait = CompanionGait(figure: figure)
+        guard gait == .fly || characterFrame.minY - ground.minY <= 60 else { return }
+        let middle = ground.midX - side / 2
+        let step = min(abs(middle - characterFrame.minX) * 0.3, 260)
+        guard step > 40 else { return }
+        let x = characterFrame.minX + (middle > characterFrame.minX ? step : -step)
+        go(to: CGPoint(x: x, y: characterFrame.minY), away: .called) { [weak self] in self?.returnHome(after: 2) }
+    }
+
+    /// Let go while the pointer moved fast (§4.Е): it flies on in an arc and lands on the floor; that is its place then.
+    private func throwIfFast() -> Bool {
+        defer { dragTrail = [] }
+        guard settings.companion.wander != .off, !reducesMotion, let ground, let last = dragTrail.last,
+              let first = dragTrail.first(where: { last.at.timeIntervalSince($0.at) <= 0.12 }) else { return false }
+        let seconds = last.at.timeIntervalSince(first.at)
+        // Held still before it was let go: put down, not thrown.
+        guard seconds > 0.02, Date.now.timeIntervalSince(last.at) < 0.08 else { return false }
+        let velocity = CGVector(dx: (last.point.x - first.point.x) / seconds, dy: (last.point.y - first.point.y) / seconds)
+        guard hypot(velocity.dx, velocity.dy) >= CompanionWalk.throwSpeed else { return false }
+        let bounds = CGRect(x: ground.minX, y: ground.minY, width: max(ground.width - side, 0), height: max(ground.height - side, 0))
+        let plan = CompanionWalk.thrown(from: characterFrame.origin, velocity: velocity, bounds: bounds, gait: CompanionGait(figure: figure))
+        guard !plan.legs.isEmpty else { return false }
+        AppLog.info("Companion thrown at \(Int(hypot(velocity.dx, velocity.dy))) pt/s")
+        start(plan) { [weak self] in
+            guard let self else { return }
+            settings.companion.place = CompanionPlacement.place(of: characterFrame, screens: screens)
+            layout()
+            play(.dodge, interrupting: true)
+        }
+        return true
     }
 
     // MARK: - A break (SPEC-companion-life §10)
@@ -1119,6 +1394,13 @@ final class CompanionController {
                     }
                 }
             }
+        case "walk":
+            // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says.
+            demoWalks = true
+            settings.companion.wander = .lively
+            wanderTask?.cancel()
+            wanderTask = nil
+            updateWander()
         case "thinking":
             if !isOpen { toggle() }
             // The canned answer starts after a pause long enough to see the dots.

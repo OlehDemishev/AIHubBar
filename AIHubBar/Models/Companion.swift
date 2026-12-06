@@ -288,6 +288,21 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var followUpSeconds = 8
     /// «Напоминать о перерыве» (SPEC-companion-life §10): every this many minutes of work; 0 — off.
     var breakEvery = 60
+    /// «Гуляет по экрану» (SPEC-companion-life §10, §13.2): by default by itself too, now and then.
+    var wander: CompanionWander = .lively
+    var pace: CompanionWalkPace = .sometimes
+    /// «Возвращаться на место»: after a walk it goes back to where the person put it; off — it stays where it ended.
+    var returnsHome = true
+    /// «Не мешать, когда печатаю»: while the person types a lot it sits in the corner and starts no walk.
+    var quietWhileTyping = true
+    /// The little things, each on by default.
+    var knocks = true
+    var drawsOnGlass = true
+    var followsPointer = true
+    var givesHighFive = true
+    var wavesBack = true
+    /// «Жесты при разговоре» (§8).
+    var gestures = true
 
     /// How long it may wait for a follow-up, and how often it may remind of a break.
     static let followUpChoices = [5, 8, 15]
@@ -332,6 +347,16 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         followUpSeconds = Self.followUpChoices.contains(seconds) ? seconds : defaults.followUpSeconds
         let every = (try? c.decodeIfPresent(Int.self, forKey: .breakEvery)) ?? defaults.breakEvery
         breakEvery = Self.breakChoices.contains(every) ? every : defaults.breakEvery
+        wander = (try? c.decodeIfPresent(CompanionWander.self, forKey: .wander)) ?? defaults.wander
+        pace = (try? c.decodeIfPresent(CompanionWalkPace.self, forKey: .pace)) ?? defaults.pace
+        returnsHome = (try? c.decodeIfPresent(Bool.self, forKey: .returnsHome)) ?? defaults.returnsHome
+        quietWhileTyping = (try? c.decodeIfPresent(Bool.self, forKey: .quietWhileTyping)) ?? defaults.quietWhileTyping
+        knocks = (try? c.decodeIfPresent(Bool.self, forKey: .knocks)) ?? defaults.knocks
+        drawsOnGlass = (try? c.decodeIfPresent(Bool.self, forKey: .drawsOnGlass)) ?? defaults.drawsOnGlass
+        followsPointer = (try? c.decodeIfPresent(Bool.self, forKey: .followsPointer)) ?? defaults.followsPointer
+        givesHighFive = (try? c.decodeIfPresent(Bool.self, forKey: .givesHighFive)) ?? defaults.givesHighFive
+        wavesBack = (try? c.decodeIfPresent(Bool.self, forKey: .wavesBack)) ?? defaults.wavesBack
+        gestures = (try? c.decodeIfPresent(Bool.self, forKey: .gestures)) ?? defaults.gestures
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
     }

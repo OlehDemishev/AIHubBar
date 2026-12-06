@@ -42602,6 +42602,82 @@
         }
       }
     },
+    "Возвращаться на место": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go back to its place"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повертатися на місце"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An seinen Platz zurückkehren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à sa place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a su sitio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tornare al suo posto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar ao lugar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wracać na miejsce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の場所に戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제자리로 돌아오기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العودة إلى مكانه"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali ke tempatnya"
+          }
+        }
+      }
+    },
     "Возвращено файлов: %lld. То, что было до этого, сохранено в списке версий.": {
       "localizations": {
         "ar": {
@@ -54846,6 +54922,82 @@
         }
       }
     },
+    "Гуляет по экрану": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walks around the screen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гуляє екраном"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft über den Bildschirm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se promène sur l'écran"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasea por la pantalla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passeggia sullo schermo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passeia pela tela"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spaceruje po ekranie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を歩き回る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면을 돌아다니기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتجول على الشاشة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berjalan-jalan di layar"
+          }
+        }
+      }
+    },
     "Да": {
       "localizations": {
         "ar": {
@@ -55678,6 +55830,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дати доступ до клавіатури…"
+          }
+        }
+      }
+    },
+    "Даёт пять": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gives a high five"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дає п'ять"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt ein High five"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tape dans la main"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choca los cinco"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dà il cinque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dá um toca aqui"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przybija piątkę"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハイタッチする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하이파이브하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضرب كفًّا بكف"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tos"
           }
         }
       }
@@ -66184,6 +66412,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menunggu jawaban Anda · sisa %lld mnt"
+          }
+        }
+      }
+    },
+    "Живо": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lively"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жваво"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebhaft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vif"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivace"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Żywo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元気に"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활발하게"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بحيوية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lincah"
           }
         }
       }
@@ -79746,6 +80050,82 @@
         }
       }
     },
+    "Иногда": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sometimes"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іноді"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manchmal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parfois"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A veces"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A volte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Às vezes"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czasami"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ときどき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가끔"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحيانًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadang"
+          }
+        }
+      }
+    },
     "Инструкции": {
       "localizations": {
         "ar": {
@@ -83619,6 +83999,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як часто"
+          }
+        }
+      }
+    },
+    "Как часто он гуляет сам: примерно раз в 15, 5 или 2 минуты. Прогулка длится несколько секунд.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How often it walks by itself: about every 15, 5 or 2 minutes. A walk takes a few seconds."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як часто він гуляє сам: приблизно раз на 15, 5 або 2 хвилини. Прогулянка триває кілька секунд."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie oft er von sich aus spaziert: etwa alle 15, 5 oder 2 Minuten. Ein Spaziergang dauert ein paar Sekunden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À quelle fréquence il se promène de lui-même : environ toutes les 15, 5 ou 2 minutes. Une promenade dure quelques secondes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada cuánto pasea por su cuenta: más o menos cada 15, 5 o 2 minutos. Un paseo dura unos segundos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni quanto passeggia da solo: circa ogni 15, 5 o 2 minuti. Una passeggiata dura qualche secondo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com que frequência ele passeia sozinho: cerca de uma vez a cada 15, 5 ou 2 minutos. Um passeio dura alguns segundos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak często sam się przechadza: mniej więcej co 15, 5 lub 2 minuty. Spacer trwa kilka sekund."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分から散歩する頻度：およそ15分、5分、2分に1回。散歩は数秒で終わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스스로 산책하는 빈도: 약 15분, 5분 또는 2분에 한 번. 산책은 몇 초면 끝나요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم مرة يتمشّى من تلقاء نفسه: تقريبًا كل 15 أو 5 دقائق أو كل دقيقتين. تستغرق النزهة بضع ثوانٍ."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seberapa sering ia berjalan-jalan sendiri: kira-kira setiap 15, 5, atau 2 menit. Satu jalan-jalan berlangsung beberapa detik."
           }
         }
       }
@@ -98779,6 +99235,82 @@
         }
       }
     },
+    "Машет, когда я вернулся": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waves when I come back"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Махає, коли я повернувся"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winkt, wenn ich zurück bin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait signe à mon retour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluda cuando vuelvo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluta quando torno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acena quando eu volto"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macha, gdy wracam"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻ったときに手を振る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌아오면 손 흔들기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلوّح عند عودتي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melambai saat saya kembali"
+          }
+        }
+      }
+    },
     "Между числами без своего разделителя": {
       "localizations": {
         "ar": {
@@ -113096,6 +113628,82 @@
         }
       }
     },
+    "Не гуляет и не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете; с «Уменьшить движение» в настройках macOS стоит на месте. То же — в меню по правому клику на компаньоне.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It doesn't walk or remind at night, during a call, over a full-screen app or while you're talking to it; with “Reduce motion” on in macOS settings it stays put. The same is in the companion's right-click menu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не гуляє і не нагадує вночі, під час дзвінка, поверх повноекранної програми і поки ви з ним розмовляєте; з «Зменшити рух» у налаштуваннях macOS стоїть на місці. Те саме — у меню за правим кліком на компаньйоні."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Spaziergang und keine Erinnerung nachts, während eines Anrufs, über einer Vollbild-App und solange Sie mit ihm sprechen; mit „Bewegung reduzieren“ in den macOS-Einstellungen bleibt er stehen. Dasselbe gibt es im Rechtsklick-Menü des Begleiters."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni promenade ni rappel la nuit, pendant un appel, par-dessus une app en plein écran ni pendant que vous lui parlez ; avec « Réduire les animations » dans les réglages de macOS, il reste sur place. Les mêmes réglages sont dans le menu du clic droit sur le compagnon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pasea ni lo recuerda de noche, durante una llamada, sobre una app a pantalla completa ni mientras hablas con él; con «Reducir movimiento» en los ajustes de macOS se queda quieto. Lo mismo está en el menú del clic derecho sobre el compañero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non passeggia e non lo ricorda di notte, durante una chiamata, sopra un'app a schermo intero né mentre gli parli; con «Riduci movimento» nelle impostazioni di macOS resta fermo. Lo stesso è nel menu del clic destro sul compagno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não passeia nem lembra à noite, durante uma chamada, sobre um app em tela cheia nem enquanto você fala com ele; com “Reduzir movimento” nos ajustes do macOS ele fica parado. O mesmo está no menu do clique direito no companheiro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie spaceruje i nie przypomina w nocy, podczas rozmowy, nad aplikacją na pełnym ekranie ani gdy z nim rozmawiasz; z opcją „Redukuj ruch” w ustawieniach macOS stoi w miejscu. To samo jest w menu prawego kliknięcia na towarzyszu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間、通話中、フルスクリーンのアプリの上、そして話しかけている間は、散歩も通知もしません。macOSの設定で「視差効果を減らす」がオンのときは動きません。コンパニオンの右クリックメニューでも同じ設定ができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밤, 통화 중, 전체 화면 앱 위, 그리고 대화하는 동안에는 산책하지도 알리지도 않아요. macOS 설정에서 “동작 줄이기”가 켜져 있으면 제자리에 있어요. 컴패니언을 오른쪽 클릭한 메뉴에도 같은 설정이 있어요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتمشّى ولا يذكّر ليلًا ولا أثناء مكالمة ولا فوق تطبيق بملء الشاشة ولا أثناء حديثك معه؛ ومع «تقليل الحركة» في إعدادات macOS يبقى في مكانه. الإعدادات نفسها في قائمة النقر بالزر الأيمن على الرفيق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak berjalan-jalan dan tidak mengingatkan di malam hari, saat panggilan, di atas aplikasi layar penuh, atau saat Anda berbicara dengannya; dengan “Kurangi gerakan” di pengaturan macOS ia diam di tempat. Pengaturan yang sama ada di menu klik kanan pada pendamping."
+          }
+        }
+      }
+    },
     "Не давать Mac засыпать, пока не выключите": {
       "localizations": {
         "ar": {
@@ -114701,82 +115309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не знайдено. Сесії з’являться, коли Claude Code буде встановлено й запущено там."
-          }
-        }
-      }
-    },
-    "Не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете. То же — в меню по правому клику на компаньоне.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It doesn't remind at night, during a call, over a full-screen app or while you're talking to it. The same is in the companion's right-click menu."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не нагадує вночі, під час дзвінка, поверх повноекранної програми і поки ви з ним розмовляєте. Те саме — у меню за правим кліком на компаньйоні."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Erinnerung nachts, während eines Anrufs, über einer Vollbild-App und solange Sie mit ihm sprechen. Dasselbe gibt es im Rechtsklick-Menü des Begleiters."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas de rappel la nuit, pendant un appel, par-dessus une app en plein écran ni pendant que vous lui parlez. Le même réglage est dans le menu du clic droit sur le compagnon."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No lo recuerda de noche, durante una llamada, sobre una app a pantalla completa ni mientras hablas con él. Lo mismo está en el menú del clic derecho sobre el compañero."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non lo ricorda di notte, durante una chiamata, sopra un'app a schermo intero né mentre gli parli. Lo stesso è nel menu del clic destro sul compagno."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não lembra à noite, durante uma chamada, sobre um app em tela cheia nem enquanto você fala com ele. O mesmo está no menu do clique direito no companheiro."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie przypomina w nocy, podczas rozmowy, nad aplikacją na pełnym ekranie ani gdy z nim rozmawiasz. To samo jest w menu prawego kliknięcia na towarzyszu."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "夜間、通話中、フルスクリーンのアプリの上、そして話しかけている間は知らせません。コンパニオンの右クリックメニューでも同じ設定ができます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "밤, 통화 중, 전체 화면 앱 위, 그리고 대화하는 동안에는 알리지 않아요. 컴패니언을 오른쪽 클릭한 메뉴에도 같은 설정이 있어요."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يذكّر ليلًا ولا أثناء مكالمة ولا فوق تطبيق بملء الشاشة ولا أثناء حديثك معه. الإعداد نفسه في قائمة النقر بالزر الأيمن على الرفيق."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak mengingatkan di malam hari, saat panggilan, di atas aplikasi layar penuh, atau saat Anda berbicara dengannya. Pengaturan yang sama ada di menu klik kanan pada pendamping."
           }
         }
       }
@@ -125602,6 +126134,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Зв’язати через інтернет…» у «Комп’ютерах»: сесії та запити іншого комп’ютера видно тут без SSH і спільної мережі."
+          }
+        }
+      }
+    },
+    "«Спокойно» — %@ ходит, только когда что-то происходит: его позвали, лимит на исходе, вы много печатаете. «Живо» — ещё и сам время от времени прогуливается по низу экрана. Окна и курсор он не трогает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Calm” — %@ walks only when something happens: it is called, a limit is nearly used up, you type a lot. “Lively” — it also takes a walk along the bottom of the screen by itself now and then. It never touches your windows or the pointer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Спокійно» — %@ ходить, лише коли щось відбувається: його покликали, ліміт закінчується, ви багато друкуєте. «Жваво» — ще й сам час від часу прогулюється низом екрана. Вікна й курсор він не чіпає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ruhig“ — %@ läuft nur, wenn etwas passiert: Er wurde gerufen, ein Limit geht zu Ende, Sie tippen viel. „Lebhaft“ — er spaziert außerdem ab und zu von sich aus am unteren Bildschirmrand entlang. Fenster und Mauszeiger rührt er nicht an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Calme » — %@ ne marche que lorsqu'il se passe quelque chose : on l'appelle, une limite est presque atteinte, vous tapez beaucoup. « Vif » — il se promène aussi de lui-même de temps en temps le long du bas de l'écran. Il ne touche ni à vos fenêtres ni au pointeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tranquilo»: %@ camina solo cuando pasa algo: lo han llamado, un límite está a punto de agotarse, escribes mucho. «Animado»: además pasea por su cuenta de vez en cuando por la parte inferior de la pantalla. No toca tus ventanas ni el puntero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Tranquillo» — %@ cammina solo quando succede qualcosa: è stato chiamato, un limite sta per finire, scrivi molto. «Vivace» — ogni tanto passeggia anche da solo lungo il fondo dello schermo. Non tocca le finestre né il puntatore."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tranquilo” — %@ anda só quando algo acontece: foi chamado, um limite está acabando, você digita muito. “Animado” — ele também passeia sozinho de vez em quando pela parte de baixo da tela. Não toca nas suas janelas nem no cursor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Spokojnie” — %@ chodzi tylko wtedy, gdy coś się dzieje: został zawołany, limit się kończy, dużo piszesz. „Żywo” — od czasu do czasu sam też przechadza się dołem ekranu. Okien i kursora nie rusza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「おだやか」— %@は何かが起きたときだけ歩きます：呼ばれたとき、制限が残り少ないとき、たくさん入力しているとき。「元気に」— ときどき自分から画面の下を散歩もします。ウインドウやポインタには触れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“차분하게” — %@은(는) 무슨 일이 있을 때만 걸어요: 이름을 불렀을 때, 한도가 거의 찼을 때, 입력을 많이 할 때. “활발하게” — 가끔 스스로 화면 아래쪽을 산책하기도 해요. 윈도우와 포인터는 건드리지 않아요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«بهدوء» — يمشي %@ فقط عندما يحدث شيء: نودي باسمه، أو أوشك حدّ على النفاد، أو كنت تكتب كثيرًا. «بحيوية» — يتمشّى أيضًا من تلقاء نفسه بين حين وآخر على طول أسفل الشاشة. لا يلمس نوافذك ولا المؤشر."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tenang” — %@ berjalan hanya saat ada sesuatu: ia dipanggil, batas hampir habis, Anda banyak mengetik. “Lincah” — sesekali ia juga berjalan-jalan sendiri di sepanjang bagian bawah layar. Ia tidak menyentuh jendela maupun penunjuk Anda."
           }
         }
       }
@@ -148247,6 +148855,82 @@
         }
       }
     },
+    "Официант": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiter"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офіціант"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kellner"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camarero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cameriere"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garçom"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウェイター"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "웨이터"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نادل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelayan"
+          }
+        }
+      }
+    },
     "Оценка новой версии: %@. Посмотреть изменения и обновить можно в карточке.": {
       "localizations": {
         "ar": {
@@ -155637,6 +156321,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Період"
+          }
+        }
+      }
+    },
+    "Пиксель": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixel"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Піксель"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Píxel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piksel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピクセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "픽셀"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بكسل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piksel"
           }
         }
       }
@@ -164681,6 +165441,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Після оновлення вгорі панелі один раз з’являється картка з тим, що змінилося; «Зрозуміло» її прибирає."
+          }
+        }
+      }
+    },
+    "После прогулки он идёт обратно туда, куда вы его поставили. Выключите — останется там, где закончил.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After a walk it goes back to where you put it. Turn this off and it stays where it ended up."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Після прогулянки він іде назад туди, куди ви його поставили. Вимкніть — залишиться там, де закінчив."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einem Spaziergang geht er dorthin zurück, wo Sie ihn hingestellt haben. Ausgeschaltet bleibt er dort, wo er angekommen ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après une promenade, il retourne là où vous l'avez placé. Désactivez ce réglage et il reste là où il s'est arrêté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de un paseo vuelve a donde lo pusiste. Desactívalo y se quedará donde haya terminado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo una passeggiata torna dove l'hai messo. Disattiva e resterà dove è arrivato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de um passeio ele volta para onde você o colocou. Desative e ele fica onde terminou."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po spacerze wraca tam, gdzie go postawiono. Wyłącz, a zostanie tam, gdzie skończył."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "散歩のあと、置いた場所に戻ります。オフにすると、散歩を終えた場所にとどまります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "산책이 끝나면 놓아 둔 자리로 돌아가요. 끄면 산책을 마친 곳에 그대로 있어요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد النزهة يعود إلى حيث وضعته. عطّل هذا الخيار فيبقى حيث انتهى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah berjalan-jalan ia kembali ke tempat Anda meletakkannya. Matikan, dan ia tetap di tempat ia berhenti."
           }
         }
       }
@@ -179153,6 +179989,82 @@
         }
       }
     },
+    "Редко": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rarely"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рідко"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rarement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rara vez"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raramente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raramente"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rzadko"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まれに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드물게"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نادرًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jarang"
+          }
+        }
+      }
+    },
     "Режим": {
       "localizations": {
         "ar": {
@@ -180525,6 +181437,82 @@
         }
       }
     },
+    "Ретро": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретро"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrò"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrô"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レトロ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레트로"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ريترو"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retro"
+          }
+        }
+      }
+    },
     "Риск": {
       "localizations": {
         "ar": {
@@ -180673,6 +181661,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ризик %lld зі 100"
+          }
+        }
+      }
+    },
+    "Рисует на стекле": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draws on the glass"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Малює на склі"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malt auf das Glas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessine sur la vitre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuja en el cristal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disegna sul vetro"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desenha no vidro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rysuje na szybie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ガラスに絵を描く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유리에 그림 그리기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسم على الزجاج"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menggambar di kaca"
           }
         }
       }
@@ -195061,6 +196125,82 @@
         }
       }
     },
+    "Следит за курсором": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follows the pointer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стежить за курсором"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folgt dem Mauszeiger"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suit le pointeur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue el puntero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segue il puntatore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segue o cursor"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Śledzi kursor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタを目で追う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포인터를 눈으로 따라가기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتابع المؤشر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengikuti penunjuk"
+          }
+        }
+      }
+    },
     "Следующая неделя": {
       "localizations": {
         "ar": {
@@ -200926,6 +202066,82 @@
         }
       }
     },
+    "Спокойно": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спокійно"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhig"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquillo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spokojnie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おだやか"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차분하게"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بهدوء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenang"
+          }
+        }
+      }
+    },
     "Способ входа": {
       "localizations": {
         "en": {
@@ -204798,6 +206014,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Рядок широкий (%lld pt): на MacBook з вирізом його може закрити виріз або приховати система."
+          }
+        }
+      }
+    },
+    "Стучит по экрану": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knocks on the screen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стукає по екрану"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klopft an den Bildschirm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frappe à l'écran"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golpea la pantalla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bussa sullo schermo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bate na tela"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puka w ekran"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面をノックする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면을 두드리기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطرق على الشاشة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengetuk layar"
           }
         }
       }
@@ -227430,6 +228722,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Година без сповіщень у Telegram"
+          }
+        }
+      }
+    },
+    "Часто": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Often"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часто"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souvent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A menudo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spesso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com frequência"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Często"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "よく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자주"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كثيرًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sering"
           }
         }
       }
@@ -263245,6 +264613,82 @@
         }
       }
     },
+    "Пока вы много печатаете, он уходит в ближний нижний угол и не гуляет. Клавиши не читаются — только сколько секунд назад была нажата последняя.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you type a lot it goes to the nearer bottom corner and does not walk. Keys are not read — only how many seconds ago the last one was pressed."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки ви багато друкуєте, він іде в ближчий нижній кут і не гуляє. Клавіші не читаються — лише скільки секунд тому було натиснуто останню."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange Sie viel tippen, geht er in die nähere untere Ecke und spaziert nicht. Tasten werden nicht gelesen — nur, vor wie vielen Sekunden die letzte gedrückt wurde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que vous tapez beaucoup, il va dans le coin inférieur le plus proche et ne se promène pas. Les touches ne sont pas lues — seulement depuis combien de secondes la dernière a été pressée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras escribes mucho, se va a la esquina inferior más cercana y no pasea. No se leen las teclas: solo hace cuántos segundos se pulsó la última."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentre scrivi molto va nell'angolo in basso più vicino e non passeggia. I tasti non vengono letti: solo quanti secondi fa è stato premuto l'ultimo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto você digita muito, ele vai para o canto inferior mais próximo e não passeia. As teclas não são lidas — só há quantos segundos a última foi pressionada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy dużo piszesz, idzie do bliższego dolnego rogu i nie spaceruje. Klawisze nie są odczytywane — tylko to, ile sekund temu naciśnięto ostatni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "たくさん入力している間は、近いほうの下の角に移動して散歩しません。キーの内容は読みません。最後にキーが押されてから何秒たったかだけを見ます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력을 많이 하는 동안에는 가까운 아래쪽 모서리로 가서 산책하지 않아요. 어떤 키인지는 읽지 않고, 마지막 키를 누른 지 몇 초 지났는지만 봐요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما دمت تكتب كثيرًا يذهب إلى أقرب زاوية سفلية ولا يتمشّى. لا تُقرأ المفاتيح — فقط كم ثانية مضت على ضغط آخر مفتاح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama Anda banyak mengetik, ia pergi ke sudut bawah terdekat dan tidak berjalan-jalan. Tombol tidak dibaca — hanya berapa detik lalu tombol terakhir ditekan."
+          }
+        }
+      }
+    },
     "Пока ничего не пришло": {
       "localizations": {
         "en": {
@@ -272365,6 +273809,82 @@
         }
       }
     },
+    "Не мешать, когда печатаю": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep out of the way while I type"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не заважати, коли я друкую"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht stören, wenn ich tippe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas déranger quand je tape"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No molestar mientras escribo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disturbare mentre scrivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não atrapalhar enquanto digito"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przeszkadzać, gdy piszę"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力中は邪魔しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력 중에는 방해하지 않기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدم الإزعاج أثناء الكتابة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan ganggu saat saya mengetik"
+          }
+        }
+      }
+    },
     "Не найдено: файл или сессия уже исчезли.": {
       "localizations": {
         "en": {
@@ -276241,6 +277761,82 @@
         }
       }
     },
+    "Жесты при разговоре": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestures while talking"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жести під час розмови"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesten beim Sprechen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes pendant la conversation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestos al hablar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesti mentre parla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestos ao conversar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesty podczas rozmowy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話中のジェスチャー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화 중 몸짓"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيماءات أثناء الحديث"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerakan saat berbicara"
+          }
+        }
+      }
+    },
     "Мужской голос %lld": {
       "localizations": {
         "en": {
@@ -276389,234 +277985,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supertonic tidak berbicara dalam bahasa aplikasi — suara macOS yang berbicara."
-          }
-        }
-      }
-    },
-    "Ретро": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ретро"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rétro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retrò"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retrô"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レトロ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "레트로"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ريترو"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro"
-          }
-        }
-      }
-    },
-    "Официант": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiter"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Офіціант"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kellner"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camarero"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cameriere"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garçom"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kelner"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウェイター"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "웨이터"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نادل"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pelayan"
-          }
-        }
-      }
-    },
-    "Пиксель": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixel"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Піксель"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixel"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixel"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Píxel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixel"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixel"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piksel"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ピクセル"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "픽셀"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بكسل"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piksel"
           }
         }
       }

@@ -43,9 +43,11 @@ struct CompanionView: View {
     }
 
     private var character: some View {
-        LumenView(mood: controller.mood, animating: controller.isVisible && !reduceMotion && !controller.isDragging,
+        // Carried, a 3D figure swings its legs; the flat ones hold still as before.
+        LumenView(mood: controller.mood,
+                  animating: controller.isVisible && !reduceMotion && (!controller.isDragging || controller.figure.is3D),
                   ear: controller.hearsName, glow: controller.glows, figure: controller.figure,
-                  action: controller.action, look: controller.look)
+                  action: controller.action, look: controller.look, walk: controller.walk, carried: controller.isDragging)
             .frame(width: controller.side, height: controller.side)
             // A file dragged over it: Lumen leans in to take it.
             .scaleEffect(controller.dropTarget ? 1.12 : 1)
@@ -66,6 +68,17 @@ struct CompanionView: View {
                     ForEach(CompanionFigure.choices(current: controller.figure), id: \.self) { Text($0.title).tag($0) }
                 }
                 Menu("Поведение", systemImage: "figure.walk") {
+                    Picker("Гуляет по экрану", selection: Binding(get: { controller.wander }, set: { controller.setWander($0) })) {
+                        ForEach(CompanionWander.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    if controller.wander == .lively {
+                        Picker("Как часто", selection: Binding(get: { controller.pace }, set: { controller.setPace($0) })) {
+                            ForEach(CompanionWalkPace.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }
+                    }
+                    if controller.wander != .off {
+                        Toggle("Возвращаться на место", isOn: Binding(get: { controller.returnsHome }, set: { controller.setReturnsHome($0) }))
+                    }
                     Picker("Напоминать о перерыве", selection: Binding(get: { controller.breakEvery }, set: { controller.setBreakEvery($0) })) {
                         ForEach(CompanionSettings.breakChoices, id: \.self) { Text(CompanionBreakClock.title(every: $0)).tag($0) }
                     }

@@ -17,14 +17,24 @@ struct LumenView: View {
     /// The action played over the mood and where the pointer is (SPEC-companion-life §3, §4.Д): the 3D figures only.
     var action: FigureActionState?
     var look: CGPoint = .zero
+    /// The walk it is on and whether the pointer carries it (§4.Б, §4.Е).
+    var walk: CompanionWalkState?
+    var carried = false
+
+    /// An action, a walk or the pointer's hand needs every frame; a calm mood by itself is drawn slowly.
+    private var frameInterval: TimeInterval {
+        action != nil || walk != nil || carried ? 1.0 / 30 : mood.frameInterval
+    }
 
     var body: some View {
         GeometryReader { proxy in
             // The halo reaches past the figure's box: the canvas is drawn that much larger than the view, so it
             // fades out instead of being cut at the box's edge (the window leaves the same room, `haloRoom`).
             let room = min(proxy.size.width, proxy.size.height) * LumenDrawing.haloRoom
-            TimelineView(.animation(minimumInterval: mood.frameInterval, paused: !animating)) { timeline in
+            TimelineView(.animation(minimumInterval: frameInterval, paused: !animating)) { timeline in
                 let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
+                // «Пиксель» in pixels (§4.Б): 0 — whole, 1 — all in pixels, at the middle of its way.
+                let pixels = animating ? Self.pixels(of: walk, at: timeline.date) : 0
                 ZStack {
                     Canvas { context, size in
                         LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
@@ -32,13 +42,71 @@ struct LumenView: View {
                     }
                     .padding(-room)
                     if figure.is3D {
-                        Figure3D(figure: figure, mood: mood, time: time, action: action, look: look)
+                        Figure3D(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried)
                             .allowsHitTesting(false)
+                            .opacity(1 - pixels)
+                    }
+                    if pixels > 0 {
+                        Canvas { context, size in
+                            LumenPixels(amount: pixels, tint: mood.state.tint.color).draw(in: &context, size: size)
+                        }
+                        .padding(-room)
+                        .allowsHitTesting(false)
                     }
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// How much of it is in pixels at a moment of a walk: rising over the first half of a scatter (where it was),
+    /// falling over the second (where it comes together).
+    static func pixels(of walk: CompanionWalkState?, at date: Date) -> Double {
+        guard let walk, !walk.isOver(at: date) else { return 0 }
+        let moment = walk.moment(at: date)
+        guard moment.kind == .scatter else { return 0 }
+        let k = moment.progress < 0.5 ? moment.progress * 2 : (1 - moment.progress) * 2
+        return FigureAction.smooth(k)
+    }
+}
+
+/// «Пиксель» fallen into pixels: small squares flying out from its middle and fading; gathering is the same backwards.
+struct LumenPixels {
+    /// 0 — together, 1 — all apart and gone.
+    let amount: Double
+    let tint: Color
+
+    static let count = 36
+
+    /// Where square `index` flies to, in the unit box around the middle, and its colour's turn: fixed by its number.
+    static func flight(_ index: Int) -> (dx: CGFloat, dy: CGFloat, shade: Int) {
+        let a = Double(index) * 2.399963 // the golden angle: evenly round
+        let r = 0.25 + 0.75 * (Double((index * 37) % 11) / 10)
+        return (CGFloat(cos(a) * r), CGFloat(sin(a) * r), index % 3)
+    }
+
+    func draw(in context: inout GraphicsContext, size: CGSize) {
+        let box = min(size.width, size.height)
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        let square = max(box / 34, 2)
+        // Seen at once, gone by the end.
+        let alpha = min(1, amount * 5) * (1 - amount)
+        guard alpha > 0 else { return }
+        for index in 0..<Self.count {
+            let flight = Self.flight(index)
+            // Each starts inside the figure and flies out.
+            let start = CGPoint(x: middle.x + flight.dx * box * 0.12, y: middle.y + flight.dy * box * 0.2)
+            let x = start.x + flight.dx * box * 0.34 * amount
+            let y = start.y + flight.dy * box * 0.34 * amount - box * 0.06 * amount
+            let color: Color = switch flight.shade {
+            case 0: .white
+            case 1: tint
+            default: Color(white: 0.25)
+            }
+            // On whole pixels, as its cubes are.
+            let rect = CGRect(x: (x - square / 2).rounded(), y: (y - square / 2).rounded(), width: square.rounded(), height: square.rounded())
+            context.fill(Path(rect), with: .color(color.opacity(alpha)))
+        }
     }
 }
 
