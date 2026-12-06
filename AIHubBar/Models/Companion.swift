@@ -180,6 +180,20 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Offered in «Персонаж». «Бит», «Скаут» and «Чип» are kept for later but not offered (SPEC-companion-life §13.1).
+    var isOffered: Bool {
+        switch self {
+        case .glyph, .robot, .drop, .spark: true
+        case .bit, .scout, .chip: false
+        }
+    }
+
+    /// The figures «Персонаж» lists: the offered ones, and the chosen one if it is no longer offered, so it still shows
+    /// as chosen until another is picked.
+    static func choices(current: CompanionFigure) -> [CompanionFigure] {
+        allCases.filter { $0.isOffered || $0 == current }
+    }
+
     /// Drawn in 3D by SceneKit (`Figure3D`); the others are drawn in the `Canvas`.
     var is3D: Bool {
         switch self {
@@ -256,6 +270,16 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var name: String?
     /// «Откликаться на имя» (§5.1): the microphone listens for the name on the device. Off until switched on.
     var answersToName = false
+    /// «Продолжать разговор без имени» (SPEC-companion-life §8): after answering a spoken question it listens for the
+    /// next one without its name for `followUpSeconds`.
+    var followsUp = true
+    var followUpSeconds = 8
+    /// «Напоминать о перерыве» (SPEC-companion-life §10): every this many minutes of work; 0 — off.
+    var breakEvery = 60
+
+    /// How long it may wait for a follow-up, and how often it may remind of a break.
+    static let followUpChoices = [5, 8, 15]
+    static let breakChoices = [0, 60, 90, 120]
 
     init() {}
 
@@ -291,6 +315,11 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         supertonicVoice = CompanionPiper.supertonicVoice((try? c.decodeIfPresent(String.self, forKey: .supertonicVoice)) ?? defaults.supertonicVoice).id
         name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
+        followsUp = (try? c.decodeIfPresent(Bool.self, forKey: .followsUp)) ?? defaults.followsUp
+        let seconds = (try? c.decodeIfPresent(Int.self, forKey: .followUpSeconds)) ?? defaults.followUpSeconds
+        followUpSeconds = Self.followUpChoices.contains(seconds) ? seconds : defaults.followUpSeconds
+        let every = (try? c.decodeIfPresent(Int.self, forKey: .breakEvery)) ?? defaults.breakEvery
+        breakEvery = Self.breakChoices.contains(every) ? every : defaults.breakEvery
         // Kinds from a newer version are skipped rather than dropping the whole list.
         events = (try? c.decodeIfPresent([String].self, forKey: .events))?.compactMap(NotchEventKind.init(rawValue:))
     }

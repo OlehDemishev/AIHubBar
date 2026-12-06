@@ -71,11 +71,13 @@ enum CompanionWake {
         return nil
     }
 
-    /// «Люмен, стоп»: the phrase is only the stop word.
+    /// The conversation is over (SPEC-companion-life §8): the phrase is only «стоп», «спасибо», «хватит» or «всё», in the
+    /// app's language or in English — after the name or as a follow-up.
     static func isStop(_ phrase: String) -> Bool {
-        let said = words(of: phrase).map { normalize(String(phrase[$0])) }
-        let stops = Set([String(localized: "стоп"), "stop"].map(normalize))
-        return said.count == 1 && stops.contains(said[0])
+        let said = words(of: phrase).map { normalize(String(phrase[$0])) }.joined(separator: " ")
+        let ends = [String(localized: "стоп"), String(localized: "спасибо"), String(localized: "хватит"), String(localized: "всё"),
+                    "stop", "thanks", "thank you", "enough", "that's all"]
+        return !said.isEmpty && Set(ends.map { phrase in words(of: phrase).map { normalize(String(phrase[$0])) }.joined(separator: " ") }).contains(said)
     }
 
     /// Why a name may not work well (§5.1: two or three syllables, so it does not wake up from conversation); nil — fine.
@@ -115,6 +117,11 @@ enum CompanionWake {
             ranges.append(range)
         }
         return ranges
+    }
+
+    /// A follow-up as it was heard, without the spaces and punctuation around it.
+    static func trimmed(_ text: String) -> String {
+        rest(of: text, from: text.startIndex)
     }
 
     private static func rest(of text: String, from index: String.Index) -> String {

@@ -34,6 +34,22 @@ struct CompanionWakeTests {
         #expect(!CompanionWake.isStop(""))
     }
 
+    /// The conversation ends by «спасибо», «хватит», «всё» (and «все», as a recognizer may spell it) alone, in English too.
+    @Test func endWordsEndTheConversation() {
+        for phrase in ["Спасибо!", "хватит", "Всё.", "все", "thank you", "Thanks", "that's all"] {
+            #expect(CompanionWake.isStop(phrase), "\(phrase)")
+        }
+        for phrase in ["всё понятно, а что дальше?", "спасибо, а сколько лимита", "хватит ли лимита"] {
+            #expect(!CompanionWake.isStop(phrase), "\(phrase)")
+        }
+    }
+
+    /// A follow-up is taken as it was heard, without the punctuation around it.
+    @Test func aFollowUpIsTrimmed() {
+        #expect(CompanionWake.trimmed("  а сколько осталось? ") == "а сколько осталось")
+        #expect(CompanionWake.trimmed("...") == "")
+    }
+
     /// A name of the person's own shows where it calls itself: the tile, «Спрятать…», the hint; «Люмен» keeps its case.
     @Test func theOwnNameWhereItCallsItself() {
         #expect(CompanionWake.hideTitle(nil, hidden: false) == "Спрятать Люмена")

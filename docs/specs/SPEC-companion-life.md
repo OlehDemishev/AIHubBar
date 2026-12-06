@@ -206,8 +206,9 @@ Settings → «Модули» → «Компаньон», a new group **«Пов
 - **«Напоминать о перерыве»** — get up, walk a little, as a fitness tracker does (§13.4): off · every 1 h · 1.5 h ·
   2 h of work; default every hour. Work is time with keyboard or pointer use and no pause of 5 min or more; a pause that
   long starts the count again. The reminder is a line in the bubble («Пора встать и пройтись») with «Готово» and
-  «Позже» (15 min); later «Официант» brings its cup and the others show their own sign. Not during a call, a
-  full-screen app or «Не беспокоить».
+  «Позже» (15 min); later «Официант» brings its cup and the others show their own sign. Not at night, during a call,
+  over a full-screen app or while it is spoken to; checked once a minute only while it is on screen and the reminder is
+  on. (Focus / «Не беспокоить» is not read: that needs a permission of its own.)
 - **Conversation:** «Разговор без имени после ответа» (on) and how long it waits: 5 · 8 · 15 s; «Жесты при разговоре»
   (on).
 - Everything here goes with the Mac's settings, not with a profile (SPEC-companion §8).

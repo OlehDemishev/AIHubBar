@@ -37,7 +37,7 @@ struct CompanionSection: View {
         Section {
             Toggle(CompanionWake.hideTitle(settings.companion.name, hidden: false), systemImage: "eye.slash", isOn: $settings.companion.hidden)
             Picker("Персонаж", systemImage: "face.smiling", selection: $settings.companion.figure) {
-                ForEach(CompanionFigure.allCases, id: \.self) { Text($0.title).tag($0) }
+                ForEach(CompanionFigure.choices(current: settings.companion.figure), id: \.self) { Text($0.title).tag($0) }
             }
             .help("Кто стоит на столе: Глиф — стеклянная звёздочка, Робот — графитовый робот с экраном вместо лица, Капля — мягкая стеклянная капля. Имя, голос и настроения у всех одни.")
             Toggle("Свечение", systemImage: "sun.max", isOn: $settings.companion.glows)
@@ -94,7 +94,23 @@ struct CompanionSection: View {
         }
         voice
         name
+        behaviour
         EventPlacesSection()
+    }
+
+    /// «Поведение» (SPEC-companion-life §10): what it does by itself. Walking comes in a later stage.
+    @ViewBuilder private var behaviour: some View {
+        @Bindable var settings = settings
+        Section {
+            Picker("Напоминать о перерыве", systemImage: "figure.walk", selection: $settings.companion.breakEvery) {
+                ForEach(CompanionSettings.breakChoices, id: \.self) { Text(CompanionBreakClock.title(every: $0)).tag($0) }
+            }
+            .help("Как фитнес-трекер: после стольких минут работы без перерыва \(settings.companion.displayName) предложит встать и пройтись. Перерыв — 5 минут без клавиатуры и мыши, после него отсчёт начинается заново.")
+        } header: {
+            Text("Поведение")
+        } footer: {
+            Footnote(text: String(localized: "Не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете. То же — в меню по правому клику на компаньоне."))
+        }
     }
 
     /// «Голос» (SPEC-companion §5): all off until switched on; the key asks for the microphone and recognition once.
@@ -114,6 +130,13 @@ struct CompanionSection: View {
             if settings.companion.talksByKey, settings.companion.talkKey.clashes(with: settings.panelHotKey) {
                 Footnote(text: String(localized: "Эта же клавиша открывает панель — выберите другую здесь или в «Клавишах»."))
             }
+            Toggle("Продолжать разговор без имени", systemImage: "bubble.left.and.bubble.right", isOn: $settings.companion.followsUp)
+                .disabled(!settings.companion.talksByKey && !settings.companion.answersToName)
+                .help("Ответив голосом, \(settings.companion.displayName) ещё несколько секунд слушает следующий вопрос — без имени и без клавиши. «Спасибо», «хватит», «всё» или «стоп» заканчивают разговор, как и Esc или клик мимо.")
+            Picker("Ждать продолжения", systemImage: "timer", selection: $settings.companion.followUpSeconds) {
+                ForEach(CompanionSettings.followUpChoices, id: \.self) { Text("\($0) с").tag($0) }
+            }
+            .disabled(!settings.companion.followsUp || (!settings.companion.talksByKey && !settings.companion.answersToName))
             if settings.companion.talksByKey || settings.companion.answersToName, !refused, !permitted {
                 Button("Разрешить микрофон и распознавание речи…", systemImage: "mic.badge.plus") { askPermissions(true) }
                     .help("macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.")
@@ -188,7 +211,7 @@ struct CompanionSection: View {
         } header: {
             Text("Имя")
         } footer: {
-            Footnote(text: String(localized: "Скажите имя и сразу вопрос: «\(settings.companion.displayName), сколько осталось лимита?» — он дослушает до паузы и ответит. «\(settings.companion.displayName), стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам."))
+            Footnote(text: String(localized: "Скажите имя и сразу вопрос: «\(settings.companion.displayName), сколько осталось лимита?» — он дослушает до паузы и ответит. После ответа он ещё немного слушает — следующий вопрос можно задать без имени; «спасибо», «хватит» или «стоп» заканчивают разговор. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам."))
         }
     }
 

@@ -46403,6 +46403,82 @@
         }
       }
     },
+    "Вы работаете без перерыва уже %@. Встаньте, разомнитесь, пройдитесь пару минут.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've been working without a break for %@. Stand up, stretch, walk around for a couple of minutes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ви працюєте без перерви вже %@. Встаньте, розімніться, пройдіться кілька хвилин."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie arbeiten seit %@ ohne Pause. Stehen Sie auf, strecken Sie sich, gehen Sie ein paar Minuten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous travaillez sans pause depuis %@. Levez-vous, étirez-vous, marchez quelques minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llevas %@ trabajando sin descanso. Levántate, estírate y camina un par de minutos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavori senza pausa da %@. Alzati, sgranchisciti, cammina per un paio di minuti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você está trabalhando sem pausa há %@. Levante-se, alongue-se, caminhe alguns minutos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracujesz bez przerwy już %@. Wstań, rozciągnij się, przejdź się przez parę minut."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩なしで%@作業しています。立ち上がって体を伸ばし、数分歩きましょう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쉬지 않고 %@ 동안 일했어요. 일어나서 몸을 풀고 몇 분 걸어 보세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل دون استراحة منذ %@. قف وتمدّد وتمشَّ بضع دقائق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda sudah bekerja tanpa jeda selama %@. Berdiri, regangkan badan, berjalanlah beberapa menit."
+          }
+        }
+      }
+    },
     "Выберите 2–3 сервиса, затем команду.": {
       "localizations": {
         "ar": {
@@ -65346,6 +65422,82 @@
         }
       }
     },
+    "Ждать продолжения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait for a follow-up"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекати продовження"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Fortsetzung warten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendre la suite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar la continuación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendi il seguito"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar a continuação"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czekaj na ciąg dalszy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続きを待つ時間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이어지는 질문 대기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتظار المتابعة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunggu lanjutan"
+          }
+        }
+      }
+    },
     "Жду «Start» в Telegram (код %@)…": {
       "localizations": {
         "ar": {
@@ -82559,6 +82711,82 @@
         }
       }
     },
+    "Каждые %lld ч": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld h"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожні %lld год"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Std."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les %lld h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada %lld h"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni %lld h"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada %lld h"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co %lld godz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld時間ごと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld시간마다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل %lld ساعة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap %lld jam"
+          }
+        }
+      }
+    },
     "Каждые 10 минут, если что-то изменилось": {
       "localizations": {
         "ar": {
@@ -82707,6 +82935,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Кожні 30 хвилин, якщо щось змінилося"
+          }
+        }
+      }
+    },
+    "Каждые полтора часа": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every hour and a half"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожні півтори години"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle anderthalb Stunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les heures et demie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada hora y media"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni ora e mezza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada hora e meia"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co półtorej godziny"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間半ごと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1시간 30분마다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ساعة ونصف"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap satu setengah jam"
+          }
+        }
+      }
+    },
+    "Каждый час": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every hour"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щогодини"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Stunde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les heures"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada hora"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni ora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada hora"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co godzinę"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間ごと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1시간마다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ساعة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap jam"
           }
         }
       }
@@ -83087,6 +83467,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cara menghitung"
+          }
+        }
+      }
+    },
+    "Как фитнес-трекер: после стольких минут работы без перерыва %@ предложит встать и пройтись. Перерыв — 5 минут без клавиатуры и мыши, после него отсчёт начинается заново.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Like a fitness tracker: after this long working without a break, %@ suggests standing up and walking around. A break is 5 minutes without keyboard and mouse; after it the count starts again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як фітнес-трекер: після стількох хвилин роботи без перерви %@ запропонує встати й пройтися. Перерва — 5 хвилин без клавіатури й миші, після неї відлік починається знову."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie ein Fitness-Tracker: Nach so viel Arbeit ohne Pause schlägt %@ vor, aufzustehen und ein paar Schritte zu gehen. Eine Pause sind 5 Minuten ohne Tastatur und Maus, danach beginnt die Zählung neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme un bracelet d'activité : après ce temps de travail sans pause, %@ propose de se lever et de marcher. Une pause, c'est 5 minutes sans clavier ni souris ; ensuite le décompte repart à zéro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como una pulsera de actividad: tras ese tiempo trabajando sin descanso, %@ te propondrá levantarte y caminar. Un descanso son 5 minutos sin teclado ni ratón; después la cuenta empieza de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come un fitness tracker: dopo questo tempo di lavoro senza pause, %@ ti propone di alzarti e camminare. Una pausa sono 5 minuti senza tastiera e mouse; dopo il conteggio riparte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como uma pulseira fitness: depois desse tempo de trabalho sem pausa, %@ sugere levantar e caminhar. Uma pausa são 5 minutos sem teclado e mouse; depois a contagem recomeça."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak opaska fitness: po tylu minutach pracy bez przerwy %@ zaproponuje, żeby wstać i się przejść. Przerwa to 5 minut bez klawiatury i myszy, po niej odliczanie zaczyna się od nowa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィットネストラッカーのように、休憩なしでこの時間作業すると、%@が立って歩くよう勧めます。キーボードとマウスを5分使わなければ休憩とみなし、カウントをやり直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "피트니스 트래커처럼, 쉬지 않고 이만큼 일하면 %@이(가) 일어나서 걷자고 권해요. 키보드와 마우스를 5분 쓰지 않으면 휴식으로 보고 다시 셉니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثل متتبّع اللياقة: بعد هذا الوقت من العمل دون استراحة يقترح %@ أن تقف وتتمشّى. الاستراحة 5 دقائق دون لوحة مفاتيح أو فأرة، وبعدها يبدأ العدّ من جديد."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seperti pelacak kebugaran: setelah bekerja selama ini tanpa jeda, %@ akan mengajak Anda berdiri dan berjalan. Jeda adalah 5 menit tanpa keyboard dan mouse; setelahnya hitungan dimulai lagi."
           }
         }
       }
@@ -109372,6 +109828,158 @@
         }
       }
     },
+    "Напоминать о перерыве": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me to take a break"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадувати про перерву"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Pausen erinnern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappeler de faire une pause"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar tomar un descanso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricorda di fare una pausa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrar de fazer uma pausa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypominaj o przerwie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をリマインド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴식 알림"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التذكير بالاستراحة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan untuk istirahat"
+          }
+        }
+      }
+    },
+    "Напомнить через 15 минут.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me in 15 minutes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадати через 15 хвилин."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 15 Minuten erinnern."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me le rappeler dans 15 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo en 15 minutos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricordamelo tra 15 minuti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lembrar daqui a 15 minutos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypomnij za 15 minut."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15分後にもう一度知らせます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15분 뒤에 다시 알려 줘요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكّرني بعد 15 دقيقة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan lagi dalam 15 menit."
+          }
+        }
+      }
+    },
     "Направления": {
       "localizations": {
         "ar": {
@@ -114093,6 +114701,158 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не знайдено. Сесії з’являться, коли Claude Code буде встановлено й запущено там."
+          }
+        }
+      }
+    },
+    "Не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете. То же — в меню по правому клику на компаньоне.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It doesn't remind at night, during a call, over a full-screen app or while you're talking to it. The same is in the companion's right-click menu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не нагадує вночі, під час дзвінка, поверх повноекранної програми і поки ви з ним розмовляєте. Те саме — у меню за правим кліком на компаньйоні."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Erinnerung nachts, während eines Anrufs, über einer Vollbild-App und solange Sie mit ihm sprechen. Dasselbe gibt es im Rechtsklick-Menü des Begleiters."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de rappel la nuit, pendant un appel, par-dessus une app en plein écran ni pendant que vous lui parlez. Le même réglage est dans le menu du clic droit sur le compagnon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lo recuerda de noche, durante una llamada, sobre una app a pantalla completa ni mientras hablas con él. Lo mismo está en el menú del clic derecho sobre el compañero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non lo ricorda di notte, durante una chiamata, sopra un'app a schermo intero né mentre gli parli. Lo stesso è nel menu del clic destro sul compagno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não lembra à noite, durante uma chamada, sobre um app em tela cheia nem enquanto você fala com ele. O mesmo está no menu do clique direito no companheiro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przypomina w nocy, podczas rozmowy, nad aplikacją na pełnym ekranie ani gdy z nim rozmawiasz. To samo jest w menu prawego kliknięcia na towarzyszu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間、通話中、フルスクリーンのアプリの上、そして話しかけている間は知らせません。コンパニオンの右クリックメニューでも同じ設定ができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밤, 통화 중, 전체 화면 앱 위, 그리고 대화하는 동안에는 알리지 않아요. 컴패니언을 오른쪽 클릭한 메뉴에도 같은 설정이 있어요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يذكّر ليلًا ولا أثناء مكالمة ولا فوق تطبيق بملء الشاشة ولا أثناء حديثك معه. الإعداد نفسه في قائمة النقر بالزر الأيمن على الرفيق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak mengingatkan di malam hari, saat panggilan, di atas aplikasi layar penuh, atau saat Anda berbicara dengannya. Pengaturan yang sama ada di menu klik kanan pada pendamping."
+          }
+        }
+      }
+    },
+    "Не напоминать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't remind"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не нагадувати"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erinnern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas rappeler"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recordar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ricordare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não lembrar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie przypominaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知らせない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알리지 않음"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تذكّر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan ingatkan"
           }
         }
       }
@@ -125226,6 +125986,82 @@
         }
       }
     },
+    "Ответив голосом, %@ ещё несколько секунд слушает следующий вопрос — без имени и без клавиши. «Спасибо», «хватит», «всё» или «стоп» заканчивают разговор, как и Esc или клик мимо.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After answering aloud, %@ listens a few more seconds for the next question — no name, no key. “Thanks”, “enough” or “stop” ends the conversation, as do Esc or a click away."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповівши голосом, %@ ще кілька секунд слухає наступне запитання — без імені й без клавіші. «Дякую», «досить», «все» чи «стоп» закінчують розмову, як і Esc або клік повз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einer gesprochenen Antwort hört %@ noch ein paar Sekunden auf die nächste Frage — ohne Namen und ohne Taste. „Danke“, „genug“ oder „stopp“ beenden das Gespräch, ebenso Esc oder ein Klick daneben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après avoir répondu à voix haute, %@ écoute encore quelques secondes la question suivante — sans nom ni touche. « Merci », « ça suffit » ou « stop » terminent la conversation, comme Échap ou un clic ailleurs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras responder en voz alta, %@ escucha unos segundos más la siguiente pregunta, sin nombre ni tecla. «Gracias», «basta» o «para» terminan la conversación, igual que Esc o un clic fuera."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo aver risposto a voce, %@ ascolta ancora qualche secondo la domanda successiva — senza nome né tasto. «Grazie», «basta» o «stop» chiudono la conversazione, come Esc o un clic altrove."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de responder em voz alta, %@ ouve mais alguns segundos a próxima pergunta — sem nome nem tecla. “Obrigado”, “chega” ou “pare” encerram a conversa, assim como Esc ou um clique fora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po odpowiedzi głosem %@ jeszcze kilka sekund słucha następnego pytania — bez imienia i bez klawisza. „Dziękuję”, „wystarczy”, „to wszystko” lub „stop” kończą rozmowę, tak jak Esc lub kliknięcie obok."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声で答えたあと、%@はさらに数秒、次の質問を名前もキーもなしで聞きます。「ありがとう」「もういい」「ストップ」、または Esc や外側のクリックで会話が終わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목소리로 답한 뒤 %@은(는) 몇 초 더 다음 질문을 이름이나 키 없이 들어요. “고마워”, “됐어”, “그만” 또는 Esc나 바깥 클릭으로 대화가 끝나요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد أن يجيب بصوته، يستمع %@ بضع ثوانٍ أخرى إلى السؤال التالي — دون اسم ولا مفتاح. «شكرًا» أو «يكفي» أو «توقف» تُنهي المحادثة، وكذلك Esc أو النقر خارجه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah menjawab dengan suara, %@ masih mendengarkan pertanyaan berikutnya beberapa detik — tanpa nama dan tanpa tombol. “Terima kasih”, “cukup” atau “berhenti” mengakhiri percakapan, begitu juga Esc atau klik di luar."
+          }
+        }
+      }
+    },
     "Отвечать голосом": {
       "localizations": {
         "en": {
@@ -125922,6 +126758,82 @@
         }
       }
     },
+    "Перерыв сделан: отсчёт начнётся заново.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break taken: the count starts again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перерву зроблено: відлік почнеться знову."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause gemacht: Die Zählung beginnt neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause faite : le décompte repart à zéro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso hecho: la cuenta empieza de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa fatta: il conteggio riparte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa feita: a contagem recomeça."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przerwa zrobiona: odliczanie zacznie się od nowa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩しました。カウントをやり直します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴식 완료: 다시 세기 시작해요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمّت الاستراحة: سيبدأ العدّ من جديد."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudah istirahat: hitungan dimulai lagi."
+          }
+        }
+      }
+    },
     "Персонаж": {
       "localizations": {
         "en": {
@@ -126146,6 +127058,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Плагін «%@» вимкнено"
+          }
+        }
+      }
+    },
+    "Поведение": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behavior"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поведінка"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verhalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamiento"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamento"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowanie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふるまい"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "행동"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السلوك"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perilaku"
           }
         }
       }
@@ -126454,6 +127442,82 @@
         }
       }
     },
+    "Пора встать и пройтись": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to stand up and walk around"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Час встати й пройтися"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit, aufzustehen und ein paar Schritte zu gehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est temps de se lever et de marcher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de levantarse y caminar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È ora di alzarsi e camminare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de levantar e caminhar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czas wstać i się przejść"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立ち上がって少し歩きましょう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일어나서 좀 걸을 시간이에요"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان وقت الوقوف والتمشّي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saatnya berdiri dan berjalan"
+          }
+        }
+      }
+    },
     "Потеет": {
       "localizations": {
         "en": {
@@ -126754,6 +127818,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевірку фонової задачі запущено в Codex"
+          }
+        }
+      }
+    },
+    "Продолжать разговор без имени": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the conversation going without the name"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжувати розмову без імені"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch ohne Namen fortsetzen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poursuivre la conversation sans le nom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir la conversación sin el nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua la conversazione senza il nome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar a conversa sem o nome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontynuuj rozmowę bez imienia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前なしで会話を続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 없이 대화 이어 가기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة المحادثة دون الاسم"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan percakapan tanpa nama"
           }
         }
       }
@@ -128532,6 +129672,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сесію розпочато на %@, проєкт %@"
+          }
+        }
+      }
+    },
+    "Скажите имя и сразу вопрос: «%@, сколько осталось лимита?» — он дослушает до паузы и ответит. После ответа он ещё немного слушает — следующий вопрос можно задать без имени; «спасибо», «хватит» или «стоп» заканчивают разговор. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say the name and then the question: “%@, how much of the limit is left?” — it listens until a pause and answers. After answering it listens a little longer, so the next question needs no name; “thanks”, “enough” or “stop” ends the conversation. The name is waited for by speech recognition on this Mac, offline; nothing said before the name goes anywhere or is kept. It doesn't listen at night, while the screen is locked or asleep, while another app uses the microphone (a call), or while it speaks itself."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скажіть ім’я й одразу запитання: «%@, скільки лишилося ліміту?» — він дослухає до паузи й відповість. Після відповіді він ще трохи слухає — наступне запитання можна поставити без імені; «дякую», «досить» чи «стоп» закінчують розмову. Ім’я чекає розпізнавання на цьому Mac без інтернету; усе, що сказано до імені, нікуди не йде й не зберігається. Не слухає вночі, коли екран заблоковано або він спить, поки мікрофон зайнятий іншою програмою (дзвінок) і поки говорить сам."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagen Sie den Namen und gleich die Frage: „%@, wie viel vom Limit ist übrig?“ — er hört bis zur Pause zu und antwortet. Nach der Antwort hört er noch kurz zu, die nächste Frage braucht keinen Namen; „danke“, „genug“ oder „stopp“ beenden das Gespräch. Auf den Namen wartet die Spracherkennung auf diesem Mac ohne Internet; alles, was vor dem Namen gesagt wird, geht nirgendwohin und wird nicht gespeichert. Er hört nicht zu nachts, bei gesperrtem oder schlafendem Bildschirm, solange eine andere App das Mikrofon nutzt (ein Anruf) und während er selbst spricht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites le nom puis la question : « %@, combien reste-t-il de la limite ? » — il écoute jusqu'à une pause et répond. Après sa réponse il écoute encore un peu : la question suivante se passe du nom ; « merci », « ça suffit » ou « stop » terminent la conversation. Le nom est attendu par la reconnaissance vocale sur ce Mac, hors ligne ; rien de ce qui est dit avant le nom n'est envoyé ni conservé. Il n'écoute pas la nuit, quand l'écran est verrouillé ou en veille, quand une autre app utilise le micro (un appel) ni quand il parle lui-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di el nombre y luego la pregunta: «%@, ¿cuánto queda del límite?»; escucha hasta una pausa y responde. Después de responder sigue escuchando un poco: la siguiente pregunta no necesita el nombre; «gracias», «basta» o «para» terminan la conversación. El nombre lo espera el reconocimiento de voz en este Mac, sin internet; nada de lo dicho antes del nombre se envía ni se guarda. No escucha de noche, con la pantalla bloqueada o en reposo, mientras otra app usa el micrófono (una llamada) ni mientras habla él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di il nome e poi la domanda: «%@, quanto resta del limite?» — ascolta fino a una pausa e risponde. Dopo la risposta ascolta ancora un po': la domanda successiva non richiede il nome; «grazie», «basta» o «stop» chiudono la conversazione. Il nome è atteso dal riconoscimento vocale su questo Mac, offline; nulla di ciò che è detto prima del nome viene inviato o conservato. Non ascolta di notte, con lo schermo bloccato o in stop, mentre un'altra app usa il microfono (una chiamata) e mentre parla lui stesso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diga o nome e logo a pergunta: “%@, quanto resta do limite?” — ele ouve até uma pausa e responde. Depois de responder ele ainda ouve um pouco: a próxima pergunta dispensa o nome; “obrigado”, “chega” ou “pare” encerram a conversa. O nome é esperado pelo reconhecimento de fala neste Mac, sem internet; nada do que é dito antes do nome é enviado ou guardado. Não ouve à noite, com a tela bloqueada ou em repouso, enquanto outro app usa o microfone (uma chamada) nem enquanto ele mesmo fala."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powiedz imię i od razu pytanie: „%@, ile zostało limitu?” — wysłucha do pauzy i odpowie. Po odpowiedzi jeszcze chwilę słucha — następne pytanie można zadać bez imienia; „dziękuję”, „wystarczy” lub „stop” kończą rozmowę. Na imię czeka rozpoznawanie mowy na tym Macu bez internetu; nic, co powiedziano przed imieniem, nigdzie nie trafia i nie jest przechowywane. Nie słucha w nocy, przy zablokowanym lub uśpionym ekranie, gdy mikrofonu używa inna aplikacja (rozmowa) ani gdy sam mówi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前に続けて質問をどうぞ:「%@、リミットはあとどれくらい?」— 間が空くまで聞いて答えます。答えたあとも少し聞いているので、次の質問は名前なしで大丈夫です。「ありがとう」「もういい」「ストップ」で会話が終わります。名前はこの Mac の音声認識がオフラインで待ちます。名前より前に話したことはどこにも送られず、保存もされません。夜間、画面のロック中やスリープ中、ほかのアプリがマイクを使っている間(通話)、自分が話している間は聞きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름을 말하고 바로 질문하세요: “%@, 한도가 얼마나 남았어?” — 말이 멈출 때까지 듣고 답해요. 답한 뒤에도 잠시 더 들으니 다음 질문은 이름 없이 해도 돼요. “고마워”, “됐어”, “그만”으로 대화가 끝나요. 이름은 이 Mac의 음성 인식이 인터넷 없이 기다려요. 이름 전에 한 말은 어디에도 보내거나 저장하지 않아요. 밤, 화면이 잠겼거나 잠자기일 때, 다른 앱이 마이크를 쓰는 동안(통화), 스스로 말하는 동안에는 듣지 않아요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل الاسم ثم السؤال مباشرة: «%@، كم تبقّى من الحد؟» — يستمع حتى التوقف ثم يجيب. بعد الإجابة يستمع قليلًا بعد، فيمكن طرح السؤال التالي دون الاسم؛ «شكرًا» أو «يكفي» أو «توقف» تُنهي المحادثة. ينتظر التعرّف على الكلام على هذا الـ Mac الاسمَ دون إنترنت؛ لا يُرسل أي شيء قيل قبل الاسم ولا يُحفظ. لا يستمع ليلًا، ولا والشاشة مقفلة أو نائمة، ولا أثناء استخدام تطبيق آخر للميكروفون (مكالمة)، ولا أثناء حديثه هو."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ucapkan nama lalu langsung pertanyaannya: “%@, berapa sisa limitnya?” — ia mendengarkan sampai jeda lalu menjawab. Setelah menjawab ia masih mendengarkan sebentar, jadi pertanyaan berikutnya tak perlu nama; “terima kasih”, “cukup” atau “berhenti” mengakhiri percakapan. Nama ditunggu oleh pengenalan suara di Mac ini tanpa internet; apa pun yang diucapkan sebelum nama tidak dikirim ke mana pun dan tidak disimpan. Ia tidak mendengarkan di malam hari, saat layar terkunci atau tidur, saat aplikasi lain memakai mikrofon (panggilan), atau saat ia sendiri berbicara."
           }
         }
       }
@@ -202598,6 +203814,158 @@
         }
       }
     },
+    "всё": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "that's all"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "все"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "das war's"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "c'est tout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eso es todo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "è tutto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "é isso"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to wszystko"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以上"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끝"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا كل شيء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sudah"
+          }
+        }
+      }
+    },
+    "спасибо": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thanks"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дякую"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "danke"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "merci"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gracias"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grazie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obrigado"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dziękuję"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ありがとう"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고마워"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terima kasih"
+          }
+        }
+      }
+    },
     "стоп": {
       "localizations": {
         "en": {
@@ -258658,6 +260026,82 @@
         }
       }
     },
+    "хватит": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enough"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "досить"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "genug"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ça suffit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "basta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "basta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chega"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wystarczy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もういい"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "됐어"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكفي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cukup"
+          }
+        }
+      }
+    },
     "хуки.md": {
       "localizations": {
         "ar": {
@@ -273501,82 +274945,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tahan tombol dan bicaralah, lalu lepaskan — %@ menjawab dengan suara dan di gelembung. Ucapan dikenali di Mac ini tanpa internet; ke AI hanya dikirim teks pertanyaan, seperti diketik. Suara macOS adalah yang terbaik yang terpasang untuk bahasa aplikasi; suara yang lebih baik bisa diunduh di Pengaturan Sistem → Aksesibilitas → Konten Lisan. Dengan suara OpenAI, yang diucapkan dikirim ke OpenAI; tanpa jaringan atau kunci, suara macOS yang berbicara."
-          }
-        }
-      }
-    },
-    "Скажите имя и сразу вопрос: «%@, сколько осталось лимита?» — он дослушает до паузы и ответит. «%@, стоп» — замолчит. Имя ждёт распознавание на этом Mac без интернета; всё, что сказано до имени, никуда не уходит и не хранится. Не слушает ночью, при заблокированном или спящем экране, пока микрофон занят другой программой (звонок) и пока говорит сам.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Say the name and then the question: “%1$@, how much of the limit is left?” — it listens until a pause and answers. “%2$@, stop” makes it quiet. The name is waited for by speech recognition on this Mac, offline; nothing said before the name goes anywhere or is kept. It doesn't listen at night, while the screen is locked or asleep, while another app uses the microphone (a call), or while it speaks itself."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажіть ім’я й одразу запитання: «%1$@, скільки лишилося ліміту?» — він дослухає до паузи й відповість. «%2$@, стоп» — замовкне. Ім’я чекає розпізнавання на цьому Mac без інтернету; усе, що сказано до імені, нікуди не йде й не зберігається. Не слухає вночі, коли екран заблоковано або він спить, поки мікрофон зайнятий іншою програмою (дзвінок) і поки говорить сам."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sagen Sie den Namen und gleich die Frage: „%1$@, wie viel vom Limit ist übrig?“ — er hört bis zur Pause zu und antwortet. „%2$@, stopp“ — er verstummt. Auf den Namen wartet die Spracherkennung auf diesem Mac ohne Internet; alles, was vor dem Namen gesagt wird, geht nirgendwohin und wird nicht gespeichert. Er hört nicht zu nachts, bei gesperrtem oder schlafendem Bildschirm, solange eine andere App das Mikrofon nutzt (ein Anruf) und während er selbst spricht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dites le nom puis la question : « %1$@, combien reste-t-il de la limite ? » — il écoute jusqu'à une pause et répond. « %2$@, stop » le fait taire. Le nom est attendu par la reconnaissance vocale sur ce Mac, hors ligne ; rien de ce qui est dit avant le nom n'est envoyé ni conservé. Il n'écoute pas la nuit, quand l'écran est verrouillé ou en veille, quand une autre app utilise le micro (un appel) ni quand il parle lui-même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di el nombre y luego la pregunta: «%1$@, ¿cuánto queda del límite?»; escucha hasta una pausa y responde. «%2$@, para» lo hace callar. El nombre lo espera el reconocimiento de voz en este Mac, sin internet; nada de lo dicho antes del nombre se envía ni se guarda. No escucha de noche, con la pantalla bloqueada o en reposo, mientras otra app usa el micrófono (una llamada) ni mientras habla él."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di il nome e poi la domanda: «%1$@, quanto resta del limite?» — ascolta fino a una pausa e risponde. «%2$@, stop» lo fa tacere. Il nome è atteso dal riconoscimento vocale su questo Mac, offline; nulla di ciò che è detto prima del nome viene inviato o conservato. Non ascolta di notte, con lo schermo bloccato o in stop, mentre un'altra app usa il microfono (una chiamata) e mentre parla lui stesso."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diga o nome e logo a pergunta: “%1$@, quanto resta do limite?” — ele ouve até uma pausa e responde. “%2$@, pare” faz ele se calar. O nome é esperado pelo reconhecimento de fala neste Mac, sem internet; nada do que é dito antes do nome é enviado ou guardado. Ele não ouve à noite, com a tela bloqueada ou em repouso, enquanto outro app usa o microfone (uma chamada) nem enquanto ele mesmo fala."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Powiedz imię, a zaraz potem pytanie: „%1$@, ile zostało z limitu?” — wysłucha do pauzy i odpowie. „%2$@, stop” — umilknie. Na imię czeka rozpoznawanie mowy na tym Macu bez internetu; nic, co powiedziano przed imieniem, nigdzie nie trafia ani nie jest przechowywane. Nie słucha w nocy, przy zablokowanym lub uśpionym ekranie, gdy mikrofon zajmuje inna aplikacja (rozmowa) i gdy sam mówi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名前に続けて質問を言ってください。「%1$@、制限はあとどれくらい？」— 間が空くまで聞いて答えます。「%2$@、ストップ」で黙ります。名前はこのMac上のオフライン音声認識が待ち受け、名前より前に話したことはどこにも送られず保存もされません。夜間、画面のロック中やスリープ中、ほかのアプリがマイクを使っている間（通話）、自分が話している間は聞きません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름을 말하고 바로 질문하세요. “%1$@, 한도가 얼마나 남았어?” — 잠시 멈출 때까지 듣고 답합니다. “%2$@, 그만”이라고 하면 조용해집니다. 이름은 인터넷 없이 이 Mac의 음성 인식이 기다리며, 이름 전에 한 말은 어디로도 보내지거나 저장되지 않습니다. 밤에, 화면이 잠겼거나 잠자기 중일 때, 다른 앱이 마이크를 쓰는 동안(통화), 스스로 말하는 동안에는 듣지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قل الاسم ثم السؤال مباشرة: «%1$@، كم تبقّى من الحد؟» فيستمع حتى التوقف ويجيب. «%2$@، توقف» يجعله يصمت. ينتظر الاسمَ التعرّفُ على الكلام على هذا الـ Mac دون إنترنت، ولا يُرسل أي شيء قيل قبل الاسم ولا يُحفظ. لا يستمع ليلًا، ولا عندما تكون الشاشة مقفلة أو نائمة، ولا أثناء استخدام تطبيق آخر للميكروفون (مكالمة)، ولا أثناء حديثه هو."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ucapkan nama lalu langsung pertanyaannya: “%1$@, sisa batasnya berapa?” — ia mendengarkan sampai jeda lalu menjawab. “%2$@, berhenti” membuatnya diam. Nama ditunggu oleh pengenalan ucapan di Mac ini tanpa internet; apa pun yang diucapkan sebelum nama tidak dikirim ke mana pun dan tidak disimpan. Ia tidak mendengarkan di malam hari, saat layar terkunci atau tidur, saat aplikasi lain memakai mikrofon (panggilan), dan saat ia sendiri berbicara."
           }
         }
       }

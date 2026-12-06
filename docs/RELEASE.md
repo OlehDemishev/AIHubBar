@@ -92,7 +92,9 @@ scripts/demo.sh stop                 # quit the copy, delete its home folder, br
   counted from the moment of the start; the session's pace line needs a restart after half an hour.
 - **Scenes** (`DemoMode.Scene`) are the same data set up for one piece of news: `default`, `codex-main` (no Claude,
   Codex leads — 0.11), `content` (a profile of folder projects — two campaigns with a content plan, versions of
-  a draft and a comparison of two services — for «Календарь», «Версии» and «Сравнение»; `DemoContent`).
+  a draft and a comparison of two services — for «Календарь», «Версии» and «Сравнение»; `DemoContent`), `companion`
+  (Lumen on the desktop in a sample conversation; `--moment chat|thinking|break` picks the chat, the dots while it
+  thinks, or the break reminder; a new question gets a canned answer; `DemoCompanion`).
 
 **With every release that has news** — the same moment `WhatsNew.version` changes — bring the demo up to date, in
 the pull request that prepares the release:
