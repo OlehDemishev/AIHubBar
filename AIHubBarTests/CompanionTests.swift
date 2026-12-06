@@ -19,8 +19,8 @@ struct CompanionTests {
         #expect(mood { $0.requests = 1; $0.waiting = 2; $0.running = 3; $0.limitPercent = 95 } == .calling)
         #expect(mood { $0.waiting = 1; $0.stuck = 1; $0.running = 1 } == .waiting)
         #expect(mood { $0.stuck = 1; $0.fullestContext = 0.9 } == .stuck)
-        #expect(mood { $0.fullestContext = 0.86; $0.limitPercent = 95 } == .sweating)
-        #expect(mood { $0.resourcesLow = true; $0.running = 1 } == .sweating)
+        #expect(mood { $0.fullestContext = 0.86; $0.limitPercent = 95; $0.sweatingUntil = now.addingTimeInterval(60) } == .sweating)
+        #expect(mood { $0.resourcesLow = true; $0.running = 1; $0.sweatingUntil = now.addingTimeInterval(60) } == .sweating)
         #expect(mood { $0.limitPercent = 90; $0.running = 2 } == .hungry, "a limit at its end is said before work")
         #expect(mood { $0.running = 1; $0.happyUntil = now.addingTimeInterval(2) } == .working, "joy waits for the work to end")
         #expect(mood { $0.happyUntil = now.addingTimeInterval(2) } == .happy)
@@ -31,6 +31,48 @@ struct CompanionTests {
     @Test func joyAndMealsEndByThemselves() {
         #expect(mood { $0.happyUntil = now.addingTimeInterval(-1) } == .bored)
         #expect(mood { $0.eatingUntil = now } == .bored)
+    }
+
+    /// A full disk or context may stay for hours: «Потеет» passes, and what else is true shows again.
+    @Test func sweatingPassesWhileItsCauseStays() {
+        #expect(mood { $0.resourcesLow = true; $0.running = 1; $0.sweatingUntil = now.addingTimeInterval(-1) } == .working)
+        #expect(mood { $0.fullestContext = 0.9; $0.sweatingUntil = now } == .bored)
+        #expect(mood { $0.resourcesLow = true } == .bored, "no time set: its cause was not noticed yet")
+        #expect(mood { $0.sweatingUntil = now.addingTimeInterval(60) } == .bored, "no cause, no sweat")
+        var inputs = CompanionInputs()
+        #expect(!inputs.isHot)
+        inputs.fullestContext = CompanionMood.contextFull
+        #expect(inputs.isHot)
+    }
+
+    /// The moods that last are drawn in stretches; those that ask for the person or pass in seconds — all the time.
+    @Test func lastingMoodsRest() {
+        for mood in [CompanionMood.sleeping, .bored, .hungry, .working, .waiting, .stuck, .sweating] {
+            #expect(mood.rests && mood.frameInterval == 1.0 / 12)
+        }
+        for mood in [CompanionMood.listening, .speaking, .thinking, .calling, .eating, .happy] {
+            #expect(!mood.rests && mood.frameInterval == 1.0 / 30)
+        }
+    }
+
+    @Test func theRhythmOfALastingMood() {
+        let round = FigureRhythm.period, moving = FigureRhythm.moving
+        #expect(!FigureRhythm.isStill(at: 5 * round + 1))
+        #expect(FigureRhythm.isStill(at: 5 * round + moving))
+        #expect(FigureRhythm.isStill(at: 6 * round - 0.1))
+        #expect(abs(FigureRhythm.untilChange(at: 5 * round + 1) - (moving - 1)) < 1e-9)
+        #expect(abs(FigureRhythm.untilChange(at: 5 * round + moving + 2) - (round - moving - 2)) < 1e-9)
+        // Its clock stands through the still stretch and goes on from there: no jump at either end.
+        #expect(abs(FigureRhythm.played(5 * round + 1) - (5 * moving + 1)) < 1e-9)
+        #expect(abs(FigureRhythm.played(5 * round + moving + 4) - 6 * moving) < 1e-9)
+        #expect(abs(FigureRhythm.played(6 * round) - 6 * moving) < 1e-9)
+        // The mood's own motion follows that clock; the figure stands the same through a still stretch.
+        let early = Figure3D.pose(figure: .retro, mood: .working, time: 5 * round + moving + 1, action: nil, look: .zero, rhythm: true)
+        let late = Figure3D.pose(figure: .retro, mood: .working, time: 6 * round - 0.5, action: nil, look: .zero, rhythm: true)
+        #expect(early == late)
+        let free = Figure3D.pose(figure: .retro, mood: .working, time: 5 * round + moving + 1, action: nil, look: .zero)
+        let freeLate = Figure3D.pose(figure: .retro, mood: .working, time: 6 * round - 0.5, action: nil, look: .zero)
+        #expect(free != freeLate)
     }
 
     @Test func itSleepsWhenNothingHappens() {

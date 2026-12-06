@@ -135,6 +135,7 @@ final class CompanionController {
     @ObservationIgnored private var lastLimit: Double?
     @ObservationIgnored private var happyUntil: Date?
     @ObservationIgnored private var eatingUntil: Date?
+    @ObservationIgnored private var sweatingUntil: Date?
     @ObservationIgnored private var hiddenUntil: Date?
     @ObservationIgnored private var fullScreen = false
     @ObservationIgnored private var dragOffset: CGPoint = .zero
@@ -359,6 +360,13 @@ final class CompanionController {
         inputs.isNight = settings.companion.isNight(hour: Calendar.current.component(.hour, from: now))
         inputs.happyUntil = happyUntil
         inputs.eatingUntil = eatingUntil
+        // «Потеет» starts when its cause appears and passes by itself.
+        if !inputs.isHot {
+            sweatingUntil = nil
+        } else if sweatingUntil == nil {
+            sweatingUntil = now.addingTimeInterval(CompanionMood.sweatingFor)
+        }
+        inputs.sweatingUntil = sweatingUntil
         inputs.listening = voice.isListening || wake.isAwake
         inputs.speaking = voice.isSpeaking
         inputs.thinking = thinking
@@ -371,9 +379,9 @@ final class CompanionController {
             if fullScreen { layout() }
             moodChanged(from: old, to: new)
         }
-        // «Радуется» and «Ест» end by themselves: one sleep until then.
+        // «Радуется», «Ест» and «Потеет» end by themselves: one sleep until then.
         moodTask?.cancel()
-        if let end = [happyUntil, eatingUntil].compactMap({ $0 }).filter({ $0 > now }).min() {
+        if let end = [happyUntil, eatingUntil, sweatingUntil].compactMap({ $0 }).filter({ $0 > now }).min() {
             moodTask = Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow + 0.05))
                 guard !Task.isCancelled else { return }
@@ -1284,17 +1292,19 @@ final class CompanionController {
     }
 
     /// A walk of its own (§4.Б): to a spot along the floor, a look round there, and back.
-    private func stroll() {
+    /// Returns whether it set off.
+    @discardableResult
+    private func stroll() -> Bool {
         guard isFree || (demoWalks && walk == nil), awayFor == nil || awayFor == .stroll, let ground,
-              demoWalks || !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+              demoWalks || !CompanionWakeListener.otherAppUsesMicrophone() else { return false }
         if demoIcons {
             demoTurn += 1
-            if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return }
+            if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return true }
         }
-        if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return }
+        if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return true }
         let other = Double.random(in: 0...1)
-        if other < 0.25, strollToTheDock() { return }
-        if other > 0.9, strollToTheMenuBar() { return }
+        if other < 0.25, strollToTheDock() { return true }
+        if other > 0.9, strollToTheMenuBar() { return true }
         let range = (ground.minX + 8)...max(ground.minX + 8, ground.maxX - side - 8)
         let x = CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
                                            chance: .random(in: 0...1))
@@ -1304,6 +1314,7 @@ final class CompanionController {
             play([FigureAction.lookAround, .stretch, .wave].randomElement() ?? .lookAround)
             returnHome(after: demoWalks ? 3 : .random(in: 5...10))
         }
+        return true
     }
 
     /// Goes back to its place once it is free to, after `delay`; with «Возвращаться на место» off a stroll's end
@@ -1332,6 +1343,13 @@ final class CompanionController {
         }
     }
 
+    /// How soon a walk of its own that could not start is tried again.
+    private static let strollRetry: TimeInterval = 15
+
+    private func strollIfItMay() -> Bool {
+        (!typing.isTyping || !settings.companion.quietWhileTyping) && stroll()
+    }
+
     /// «Живо»: a walk of its own every few minutes (§11), while it is on screen. «Не мешать, когда печатаю» keeps
     /// watch of the keys — how long ago the last was pressed, never which.
     private func updateWander() {
@@ -1341,8 +1359,15 @@ final class CompanionController {
                 while !Task.isCancelled {
                     let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
-                    guard !Task.isCancelled, let self else { return }
-                    if !typing.isTyping || !settings.companion.quietWhileTyping { stroll() }
+                    // A turn that falls on a moment it may not walk — the microphone taken by a dictation, a lot
+                    // of typing, its bubble open — is not lost: it tries again shortly, until the next turn is due.
+                    var left = wait
+                    while !Task.isCancelled {
+                        guard let setOff = self?.strollIfItMay() else { return }
+                        left -= CompanionController.strollRetry
+                        if setOff || left <= 0 { break }
+                        try? await Task.sleep(for: .seconds(CompanionController.strollRetry))
+                    }
                 }
             }
         } else if !lively, wanderTask != nil {
@@ -1901,6 +1926,15 @@ final class CompanionController {
             wanderTask?.cancel()
             wanderTask = nil
             updateWander()
+        case "rest":
+            // It just stands in a mood that lasts («Работает»), with no walks: what an hour of it costs (§11).
+            settings.companion.wander = .off
+            readInputs = {
+                var inputs = CompanionInputs()
+                inputs.running = 1
+                return inputs
+            }
+            refreshMood()
         case "thinking":
             if !isOpen { toggle() }
             // The canned answer starts after a pause long enough to see the dots.

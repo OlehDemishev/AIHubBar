@@ -219,6 +219,10 @@ Settings → «Модули» → «Компаньон», a new group **«Пов
 - During an action: frames up to 30 a second at a third of the pixels, the window list read once (and 4 times a second
   only while it stands on a window). To be measured at each stage on the Mac mini and the Air on battery: CPU during a
   walk and over an hour of «Спокойно», against the same hour with «Нет».
+- Measured 2026-12-06 on the Mac mini (stage 6). The installed 0.17.0-beta.23 with «Ретро» standing in «Потеет»: 14–25 %
+  of a core for the whole app, a quarter of the main thread busy — a lasting mood was drawn 30 times a second without
+  end. The Debug demo copy: 17.9 % drawn that way, 4.9 % at rest with `FigureRhythm` (3 s of motion at 12 frames in
+  every 10 s, nothing drawn between). The Air on battery is still to be measured.
 - A walk is never longer than a few seconds; «Живо» starts at most one by itself every few minutes («Часто»: about
   every 2 min, «Иногда» 5, «Редко» 15 — proposed).
 
@@ -235,6 +239,24 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
    need no window (§5), «Поведение» (§10).
 4. **Windows** (§4.В, §6): perches, climbing, hanging, peeking, falling, riding; the events that go to a window (§5).
 5. **The Dock's and the desktop's icons and the island** (§4.Г with AX), the rest of §4.З.
+
+6. **Rest and energy** (§11, measured 2026-12-06): a lasting mood drawn in stretches (`FigureRhythm`), «Потеет» that
+   passes, a walk of its own tried again when its turn fell on a moment it may not walk. Then «on battery — calmer».
+7. **The elevator** (Oleh, 2026-12-06): a long way across the screen — and later to the other screen — is not run:
+   a cabin comes down on its cable, the doors open, it steps in, the cabin leaves; another comes where it goes and
+   lets it out. «Ретро» and the white robots; «Пиксель» still goes in pixels, «Официант» flies. Built from cubes as
+   the figures. One sample shown to Oleh first.
+8. **Things to climb with** (Oleh): a ladder put against what is low (a Dock icon, a low window), a grapnel swung and
+   thrown onto what is high, then up the rope — instead of hands on the bare edge. Sitting anywhere — a window, an
+   icon, a folder — is one pose, legs over the edge.
+9. **Put on a window by hand:** let go over a window's top edge, it sits there and rides the window until taken off.
+10. **«Ретро»'s screen says more:** how full a session's context is, how many requests wait, a background task's way.
+11. **The time of day and Focus:** a stretch in the morning, a yawn in the evening, asleep on a window at night;
+    «Спокойно» by itself while macOS's Focus is on.
+12. **Two screens:** to the other screen, to the window of a session that waits there — by the elevator.
+
+Stages 6–12 follow Oleh's «Бери сразу все 5» of 2026-12-06 (the three white robots stay in the code for now); each is
+a PR merged when green, a beta on his word.
 
 Windows (`desktop/`) and the phone follow later, on Oleh's word (SPEC-companion §10, stage 5).
 
