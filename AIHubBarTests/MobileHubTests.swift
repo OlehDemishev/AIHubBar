@@ -94,7 +94,7 @@ struct MobileHubTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-hub-\(UUID().uuidString)")
         let identity = Mobile.HubIdentity(
             device: "0123456789abcdef", computer: "C0FFEE00-0000-4000-8000-000000000001", keys: .generate())
-        let info = Mobile.HubInfo(name: "Mac mini", relay: "https://relay.example", app: "0.16.0")
+        var info = Mobile.HubInfo(name: "Mac mini", relay: "https://relay.example", app: "0.16.0")
         let events = Events()
         let journal = Lines()
         let clock = Clock()
