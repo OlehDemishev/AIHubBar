@@ -4,10 +4,11 @@
 # it never reads or changes the installed app's settings, profiles or sign-ins, and it asks no service for anything.
 # The installed app cannot be switched into this mode; this script is the only way in.
 #
-# Usage: scripts/demo.sh [scene] [--lang <code>] [--open <window>] [--solo] [--debug] [--no-build]
+# Usage: scripts/demo.sh [scene] [--lang <code>] [--open <window>] [--moment <m>] [--solo] [--debug] [--no-build]
 #        scripts/demo.sh stop
 #   scene      default (Claude leads), codex-main (no Claude: Codex leads) or content (campaigns as folder
-#              projects: calendar, versions, comparison) — DemoMode.Scene
+#              projects: calendar, versions, comparison) or companion (Lumen in a conversation) — DemoMode.Scene
+#   --moment   the scene companion's moment: chat (default), thinking or break — DemoCompanion
 #   --lang     interface language of the copy: en, ru, de… (default: the Mac's)
 #   --open     a window to open at the start: limits, usage-history, settings, help, calendar…  (WindowID);
 #              it comes to the front and takes the keyboard
@@ -32,12 +33,13 @@ stop_demo() {
   for _ in {1..20}; do pgrep -f "$APP/Contents/MacOS/" >/dev/null || break; sleep 0.25; done
 }
 
-SCENE="default"; LANGUAGE=""; OPEN_WINDOW=""; SOLO=0; CONFIG="Release"; BUILD=1; STOP=0
+SCENE="default"; LANGUAGE=""; OPEN_WINDOW=""; MOMENT=""; SOLO=0; CONFIG="Release"; BUILD=1; STOP=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     stop) STOP=1 ;;
     --lang) LANGUAGE="${2:?--lang needs a language code}"; shift ;;
     --open) OPEN_WINDOW="${2:?--open needs a window}"; shift ;;
+    --moment) MOMENT="${2:?--moment needs chat, thinking or break}"; shift ;;
     --solo) SOLO=1 ;;
     --debug) CONFIG="Debug" ;;
     --no-build) BUILD=0 ;;
@@ -94,6 +96,10 @@ PLIST="$APP/Contents/Info.plist"
 for key in CFBundleURLTypes CFBundleDocumentTypes UTExportedTypeDeclarations; do
   /usr/libexec/PlistBuddy -c "Delete :$key" "$PLIST" 2>/dev/null || true
 done
+# Never an update: a copy that updated itself became the real app and wrote into its settings (2026-11-17, 2026-12-05).
+/usr/libexec/PlistBuddy -c "Set :SUFeedURL file:///dev/null" "$PLIST" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Set :SUEnableAutomaticChecks false" "$PLIST" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Add :SUEnableAutomaticChecks bool false" "$PLIST" 2>/dev/null || true
 codesign --force --deep --sign - "$APP" 2>/dev/null
 defaults delete "$DEMO_ID" >/dev/null 2>&1 || true
 
@@ -108,5 +114,6 @@ ARGS=()
 [[ -n "$LANGUAGE" ]] && ARGS=(--args -AppleLanguages "($LANGUAGE)")
 ENV=(--env "CFFIXED_USER_HOME=$HOME_DIR" --env "AIHUBBAR_DEMO_SCENE=$SCENE")
 [[ -n "$OPEN_WINDOW" ]] && ENV+=(--env "AIHUBBAR_DEMO_OPEN=$OPEN_WINDOW")
+[[ -n "$MOMENT" ]] && ENV+=(--env "AIHUBBAR_DEMO_COMPANION=$MOMENT")
 open -n -g "${ENV[@]}" "$APP" ${ARGS[@]+"${ARGS[@]}"}
 echo "The demo copy is running: its item is in the menu bar. Stop it with: scripts/demo.sh stop"

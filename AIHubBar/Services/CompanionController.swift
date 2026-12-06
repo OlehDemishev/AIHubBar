@@ -142,7 +142,7 @@ final class CompanionController {
     /// Between the character and its bubble.
     static let gap: CGFloat = 12
     /// The same in a conversation, with the circles in it; the window always keeps this much room.
-    static let tailGap: CGFloat = 30
+    static let tailGap: CGFloat = 38
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -991,6 +991,29 @@ final class CompanionController {
 
     func setBreakEvery(_ minutes: Int) {
         settings.companion.breakEvery = minutes
+    }
+
+    // MARK: - The demo copy (`DemoCompanion`)
+
+    /// The demo copy's moment: the conversation open, a question being thought about, or the break reminder.
+    func showDemo(talk: [CompanionExchange], moment: String, question: String) {
+        guard DemoMode.isActive else { return }
+        self.talk = talk
+        switch moment {
+        case "break":
+            breakReminder = 60
+        case "thinking":
+            if !isOpen { toggle() }
+            // The canned answer starts after a pause long enough to see the dots.
+            let ask = askModel
+            askModel = { request, partial in
+                try? await Task.sleep(for: .seconds(20))
+                return await ask(request, partial)
+            }
+            self.ask(question)
+        default:
+            if !isOpen { toggle() }
+        }
     }
 
     // MARK: - Menu

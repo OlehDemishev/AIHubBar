@@ -22,6 +22,8 @@ enum DemoMode {
         /// A profile of folder projects — campaigns with a content plan — so «Календарь», «Версии» and «Сравнение»
         /// have something to show: `DemoContent`.
         case content = "content"
+        /// The standard data with Lumen on the desktop in a conversation (SPEC-companion-life stage 1): `DemoCompanion`.
+        case companion = "companion"
     }
 
     private static var isDemoCopy: Bool { Bundle.main.bundleIdentifier == bundleID }
@@ -56,6 +58,7 @@ enum DemoMode {
         modes.addFromAssistant(template.makeMode(folder: content ? DemoContent.directory : DemoData.projectsDirectory))
         // 0.14: the Skills Catalog, on the sample skills below.
         modes.setOn(.skills, true)
+        if scene == .companion { modes.setOn(.companion, true) }
     }
 
     /// Puts the sample data into the stores. They are not started in the copy, so it stays as shown.
@@ -82,6 +85,7 @@ enum DemoMode {
             app.remoteMachines.logTarget = .init(machineID: DemoData.remoteMachine.id, runID: run.id)
         }
         if scene == .content { DemoContent.show(in: app) }
+        if scene == .companion { DemoCompanion.show(in: app) }
         if let window = windowToOpen { app.requests.openWindow(window) }
         AppLog.info("Demo: scene «\(scene.rawValue)», \(data.sessions.count) sessions, \(data.runs.count) runs, \(data.hubLimits.count) other services")
     }

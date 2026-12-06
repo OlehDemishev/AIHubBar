@@ -269,7 +269,7 @@ struct CompanionTail: View {
     @Environment(\.colorScheme) private var colorScheme
 
     /// Each circle: how far along from the bubble to the head, and its size.
-    private static let circles: [(along: CGFloat, size: CGFloat)] = [(0.16, 11), (0.52, 7.5), (0.84, 4.5)]
+    private static let circles: [(along: CGFloat, size: CGFloat)] = [(0.12, 15), (0.5, 10), (0.84, 6)]
 
     var body: some View {
         let origin = controller.characterOrigin
@@ -278,18 +278,18 @@ struct CompanionTail: View {
         let middle = origin.x + side / 2
         // From just off the bubble's edge, a little to the right, to the top of the head (the bottom when below).
         let start = controller.bubbleBelow
-            ? CGPoint(x: middle + 12, y: origin.y + side + gap - 3)
-            : CGPoint(x: middle + 12, y: origin.y - gap + 3)
+            ? CGPoint(x: middle + 26, y: origin.y + side + gap - 4)
+            : CGPoint(x: middle + 26, y: origin.y - gap + 4)
         let end = controller.bubbleBelow
-            ? CGPoint(x: middle + 3, y: origin.y + side * 0.9)
-            : CGPoint(x: middle + 3, y: origin.y + side * 0.1)
+            ? CGPoint(x: middle + 6, y: origin.y + side * 0.88)
+            : CGPoint(x: middle + 6, y: origin.y + side * 0.12)
         ZStack(alignment: .topLeading) {
             ForEach(Array(Self.circles.enumerated()), id: \.offset) { _, circle in
                 let x = start.x + (end.x - start.x) * circle.along
                 let y = start.y + (end.y - start.y) * circle.along
                 Circle()
                     .fill(.regularMaterial)
-                    .overlay { Circle().strokeBorder(controller.mood.state.tint.color.opacity(0.55), lineWidth: 1) }
+                    .overlay { Circle().strokeBorder(controller.mood.state.tint.color.opacity(0.7), lineWidth: 1.5) }
                     .shadow(color: .black.opacity(colorScheme == .dark ? 0.3 : 0.12), radius: 3, y: 1)
                     .frame(width: circle.size, height: circle.size)
                     .offset(x: x - circle.size / 2, y: y - circle.size / 2)

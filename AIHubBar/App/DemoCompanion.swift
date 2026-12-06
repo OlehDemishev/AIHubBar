@@ -1,0 +1,48 @@
+import Foundation
+
+/// The demo copy's scene `companion` (`scripts/demo.sh companion`): Lumen on the desktop with a sample conversation, so
+/// the chat, the comic bubble and the break reminder (SPEC-companion-life stage 1) can be seen and recorded without a
+/// model or a microphone. `AIHUBBAR_DEMO_COMPANION` picks the moment: `chat` (default), `thinking` or `break`. Answers
+/// to new questions are canned and written out word by word. The samples are not translated: Russian in a Russian
+/// copy, English otherwise.
+@MainActor
+enum DemoCompanion {
+    static let momentVariable = "AIHUBBAR_DEMO_COMPANION"
+
+    static func show(in app: AppContainer) {
+        // Only the conversation's bubble: the sample sessions' requests and waits keep to the mood.
+        app.settings.companion.events = []
+        let russian = Locale.preferredLanguages.first?.hasPrefix("ru") ?? false
+        app.companion.askModel = { _, partial in
+            let answer = russian
+                ? "Можно. Скажите, что сделать, и я предложу это как задачу — запустите её кнопкой."
+                : "Sure. Tell me what to do and I'll propose it as a task — start it with the button."
+            var shown = ""
+            for word in answer.split(separator: " ") {
+                try? await Task.sleep(for: .milliseconds(140))
+                shown += (shown.isEmpty ? "" : " ") + word
+                partial(shown)
+            }
+            return .success(CompanionTalk.Reply(text: answer))
+        }
+        let moment = ProcessInfo.processInfo.environment[momentVariable] ?? "chat"
+        let now = Date.now
+        let talk = russian ? [
+            CompanionExchange(question: "Как там мои сессии?",
+                              answer: "Две работают: «Атлас» пишет тесты, «Маяк» собирает сборку. Одна ждёт вашего ответа — про миграцию базы.",
+                              at: now.addingTimeInterval(-90)),
+            CompanionExchange(question: "А лимит?",
+                              answer: "Пятичасовое окно занято на 57 %, сброс через 3 ч 20 мин. Если не спешить, хватит до вечера.",
+                              at: now.addingTimeInterval(-40)),
+        ] : [
+            CompanionExchange(question: "How are my sessions?",
+                              answer: "Two are working: «Atlas» writes tests, «Beacon» builds. One waits for your answer about the database migration.",
+                              at: now.addingTimeInterval(-90)),
+            CompanionExchange(question: "And the limit?",
+                              answer: "The five-hour window is 57 % used, it resets in 3 h 20 min. Enough until the evening if you take it easy.",
+                              at: now.addingTimeInterval(-40)),
+        ]
+        app.companion.showDemo(talk: talk, moment: moment, question: russian ? "А что можешь сделать сам?" : "What can you do yourself?")
+        AppLog.info("Demo: Lumen, moment «\(moment)»")
+    }
+}
