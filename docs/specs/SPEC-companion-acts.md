@@ -239,6 +239,23 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    told only for the limit the menu bar shows; an app started in the morning has no evening to count from, so the
    first morning after a restart is a plain return.
 5. **The smaller things** (§6): the remembered «no», reading aloud, sounds.
+   **Done 2026-12-06 (branch `feat/companion-small-things`):** `CompanionHabits`, `CompanionSound`,
+   `CompanionReading`. *The «no»:* an event's bubble (not a permission request, which stays until answered) has a
+   «⋯» button — a click closes it, its menu has «Больше не показывать такое»: the kind leaves the companion's list
+   («Где показывать»), and the first time the bubble says where to bring it back. Three bubbles of one kind closed
+   within 3 seconds of appearing (the spec's one second is shorter than a click), in a day — a card asks once,
+   «… — больше не показывать?»; the voice cut off three times in a day (its name, «стоп», Esc) with «Отвечать
+   голосом» on — «Отвечать только в пузыре, без голоса?». «Да» / «Нет» by button or by phrase; the same thing is not
+   asked again for a week. The counts are kept in the app's preferences. *Reading aloud:* the macOS Service
+   «Прочитать вслух с AI Hub Bar» for a text selected in any app (no Accessibility), a text dragged onto Lumen,
+   «Прочитать вслух» on the card of a dropped text file (up to 1 MB, UTF-8 or UTF-16), and the action
+   `read_clipboard` on «прочитай, что в буфере» — done at once, the clipboard is read by the app and never shown to
+   the model. The whole text, 20 000 characters at most, in pieces of whole sentences (600 characters, as a cloud
+   voice takes them); Esc, «стоп» or a click away stops it. Not with the screen locked. *Sounds:* «Звуки» (off) in
+   «Голос» — a system sound for a request (Ping), «ждёт ответа» (Pop) and «готово» or a background task (Glass),
+   for the kinds shown at the companion; not at night, not during a call, and not together with «Озвучивать
+   события». Left: the Service's name in the menu is in Russian only and does not carry the companion's own name; a
+   PDF or a Word file is not read; a paid cloud voice reads a long text at its usual price — nothing warns of that.
 6. **The screen when asked** (§7).
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability.
 

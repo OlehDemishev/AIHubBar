@@ -284572,6 +284572,994 @@
           }
         }
       }
+    },
+    "«%@» больше не показываю. Вернуть: Настройки → «Компаньон» → «Где показывать».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I no longer show “%@”. To bring it back: Settings → “Companion” → “Where to show”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» більше не показую. Повернути: Налаштування → «Компаньйон» → «Де показувати»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ zeige ich nicht mehr. Zurückholen: Einstellungen → „Begleiter“ → „Wo anzeigen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n'affiche plus « %@ ». Pour le rétablir : Réglages → « Compagnon » → « Où afficher »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no muestro «%@». Para recuperarlo: Ajustes → «Compañero» → «Dónde mostrar»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non mostro più «%@». Per ripristinarlo: Impostazioni → «Compagno» → «Dove mostrare»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não mostro mais “%@”. Para trazer de volta: Ajustes → “Companheiro” → “Onde mostrar”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie pokazuję już „%@”. Przywrócić: Ustawienia → „Towarzysz” → „Gdzie pokazywać”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はもう表示しません。元に戻すには: 設定 →「コンパニオン」→「表示場所」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ 항목은 더 이상 표시하지 않습니다. 되돌리려면: 설정 → ‘컴패니언’ → ‘표시 위치’."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن أعرض «%@» بعد الآن. للاستعادة: الإعدادات ← «الرفيق» ← «مكان العرض»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” tidak saya tampilkan lagi. Untuk mengembalikan: Pengaturan → “Pendamping” → “Tampilkan di”."
+          }
+        }
+      }
+    },
+    "«%@» — больше не показывать?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” — stop showing it?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — більше не показувати?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ – nicht mehr anzeigen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » — ne plus l'afficher ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@»: ¿no mostrarlo más?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — non mostrarlo più?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” — não mostrar mais?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” — już nie pokazywać?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」— 今後は表示しませんか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ — 더 이상 표시하지 않을까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — ألا أعرضه بعد الآن؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” — jangan tampilkan lagi?"
+          }
+        }
+      }
+    },
+    "Больше не показывать такое": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't Show These Again"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше не показувати таке"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So etwas nicht mehr anzeigen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus afficher cela"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mostrar más esto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non mostrare più questo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não mostrar mais isso"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie pokazuj już takich"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後は表示しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이런 알림 더 이상 표시 안 함"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدم عرض مثل هذا مجددا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan tampilkan lagi yang seperti ini"
+          }
+        }
+      }
+    },
+    "В буфере обмена нет текста.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no text on the clipboard."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У буфері обміну немає тексту."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Zwischenablage ist kein Text."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y a pas de texte dans le presse-papiers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay texto en el portapapeles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è testo negli appunti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há texto na área de transferência."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W schowku nie ma tekstu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップボードにテキストがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드에 텍스트가 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد نص في الحافظة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada teks di papan klip."
+          }
+        }
+      }
+    },
+    "Весь текст файла голосом компаньона. Esc — остановить. В ИИ текст не отправляется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file's whole text in the companion's voice. Esc stops it. The text is not sent to an AI."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увесь текст файлу голосом компаньйона. Esc — зупинити. До ШІ текст не надсилається."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der ganze Text der Datei mit der Stimme des Begleiters. Esc stoppt. Der Text wird nicht an eine KI gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le texte du fichier avec la voix du compagnon. Échap pour arrêter. Le texte n'est pas envoyé à une IA."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo el texto del archivo con la voz del compañero. Esc lo detiene. El texto no se envía a una IA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto il testo del file con la voce del compagno. Esc per fermare. Il testo non viene inviato a un'IA."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo o texto do arquivo na voz do companheiro. Esc para. O texto não é enviado a uma IA."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cały tekst pliku głosem towarzysza. Esc zatrzymuje. Tekst nie jest wysyłany do AI."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルの全文をコンパニオンの声で読み上げます。Esc で停止。テキストは AI に送信されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일의 전체 텍스트를 컴패니언의 목소리로 읽습니다. Esc로 중지합니다. 텍스트는 AI로 전송되지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص الملف كاملا بصوت الرفيق. Esc للإيقاف. لا يُرسل النص إلى الذكاء الاصطناعي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seluruh teks berkas dengan suara pendamping. Esc untuk berhenti. Teks tidak dikirim ke AI."
+          }
+        }
+      }
+    },
+    "Включите модуль «Компаньон», чтобы читать вслух.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the “Companion” module to read aloud."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкніть модуль «Компаньйон», щоб читати вголос."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalten Sie das Modul „Begleiter“ ein, um vorzulesen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez le module « Compagnon » pour lire à voix haute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active el módulo «Compañero» para leer en voz alta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva il modulo «Compagno» per leggere ad alta voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative o módulo “Companheiro” para ler em voz alta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz moduł „Towarzysz”, aby czytać na głos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げるには「コンパニオン」モジュールをオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽으려면 ‘컴패니언’ 모듈을 켜세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل وحدة «الرفيق» للقراءة بصوت عالٍ."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan modul “Pendamping” untuk membacakan."
+          }
+        }
+      }
+    },
+    "Закрыть. В меню — «Больше не показывать такое».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close. In the menu: “Don't Show These Again”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити. У меню — «Більше не показувати таке»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen. Im Menü: „So etwas nicht mehr anzeigen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer. Dans le menu : « Ne plus afficher cela »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar. En el menú: «No mostrar más esto»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi. Nel menu: «Non mostrare più questo»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar. No menu: “Não mostrar mais isso”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij. W menu: „Nie pokazuj już takich”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる。メニューに「今後は表示しない」があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기. 메뉴에 ‘이런 알림 더 이상 표시 안 함’이 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق. في القائمة: «عدم عرض مثل هذا مجددا»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup. Di menu: “Jangan tampilkan lagi yang seperti ini”."
+          }
+        }
+      }
+    },
+    "Звуки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sounds"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звуки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Töne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sons"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonidos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suoni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sons"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięki"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サウンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사운드"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأصوات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara"
+          }
+        }
+      }
+    },
+    "Короткий звук вместо слов: на запрос разрешения, на «ждёт ответа» и на «готово» — для тех событий, что показываются у компаньона. Ночью и во время звонка молчит, как и голос.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short sound instead of words: for a permission request, “waiting for an answer” and “done” — for the events shown at the companion. Silent at night and during a call, like the voice."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Короткий звук замість слів: на запит дозволу, на «чекає відповіді» та на «готово» — для тих подій, що показуються в компаньйона. Уночі та під час дзвінка мовчить, як і голос."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzer Ton statt Worten: bei einer Berechtigungsanfrage, bei „wartet auf Antwort“ und bei „fertig“ – für die Ereignisse, die beim Begleiter angezeigt werden. Nachts und während eines Anrufs stumm, wie die Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un son bref au lieu de mots : pour une demande d'autorisation, « attend une réponse » et « terminé » — pour les événements affichés chez le compagnon. Silencieux la nuit et pendant un appel, comme la voix."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sonido breve en lugar de palabras: para una solicitud de permiso, «espera respuesta» y «listo», en los eventos que se muestran en el compañero. En silencio de noche y durante una llamada, como la voz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un breve suono al posto delle parole: per una richiesta di autorizzazione, «attende risposta» e «fatto» — per gli eventi mostrati dal compagno. In silenzio di notte e durante una chiamata, come la voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um som curto em vez de palavras: para um pedido de permissão, “aguardando resposta” e “pronto” — nos eventos mostrados no companheiro. Em silêncio à noite e durante uma chamada, como a voz."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krótki dźwięk zamiast słów: przy prośbie o pozwolenie, „czeka na odpowiedź” i „gotowe” — dla zdarzeń pokazywanych u towarzysza. Nocą i podczas rozmowy milczy, tak jak głos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言葉の代わりに短い音を鳴らします。許可のリクエスト、「応答待ち」、「完了」のとき、コンパニオンに表示されるイベントが対象です。夜間と通話中は、声と同じく鳴りません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말 대신 짧은 소리를 냅니다. 권한 요청, ‘응답 대기’, ‘완료’일 때 컴패니언에 표시되는 이벤트에 해당합니다. 밤과 통화 중에는 음성처럼 조용합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت قصير بدل الكلمات: عند طلب إذن، و«ينتظر الرد» و«تم» — للأحداث التي تُعرض عند الرفيق. صامت ليلا وأثناء المكالمات، مثل الصوت."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunyi singkat sebagai pengganti kata-kata: untuk permintaan izin, “menunggu jawaban”, dan “selesai” — bagi peristiwa yang ditampilkan di pendamping. Diam pada malam hari dan saat panggilan, seperti suara."
+          }
+        }
+      }
+    },
+    "Отвечать только в пузыре, без голоса?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer only in the bubble, without the voice?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідати лише в бульбашці, без голосу?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in der Sprechblase antworten, ohne Stimme?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre seulement dans la bulle, sans la voix ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Responder solo en la burbuja, sin voz?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rispondere solo nel fumetto, senza voce?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder só no balão, sem voz?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiadać tylko w dymku, bez głosu?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吹き出しだけで答え、声は使いませんか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 없이 말풍선으로만 답할까요?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أجيب في الفقاعة فقط، دون صوت؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawab hanya di balon, tanpa suara?"
+          }
+        }
+      }
+    },
+    "Прочитать вслух": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read Aloud"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитати вголос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorlesen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire à voix haute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer en voz alta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi ad alta voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler em voz alta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeczytaj na głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة بصوت عالٍ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacakan"
+          }
+        }
+      }
+    },
+    "Читаю вслух начало: текст длинный. Esc — остановить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the beginning aloud: the text is long. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаю вголос початок: текст довгий. Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich lese den Anfang vor: Der Text ist lang. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lis le début à voix haute : le texte est long. Échap pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leo el principio en voz alta: el texto es largo. Esc lo detiene."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggo l'inizio ad alta voce: il testo è lungo. Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo o começo em voz alta: o texto é longo. Esc para."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytam na głos początek: tekst jest długi. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冒頭を読み上げています。テキストが長いためです。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞부분을 소리 내어 읽고 있습니다. 텍스트가 깁니다. Esc로 중지합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقرأ البداية بصوت عالٍ: النص طويل. Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membacakan bagian awal: teksnya panjang. Esc untuk berhenti."
+          }
+        }
+      }
+    },
+    "Читаю вслух. Esc — остановить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading aloud. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаю вголос. Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich lese vor. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lis à voix haute. Échap pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo en voz alta. Esc lo detiene."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggo ad alta voce. Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo em voz alta. Esc para."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytam na głos. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げています。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽고 있습니다. Esc로 중지합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقرأ بصوت عالٍ. Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membacakan. Esc untuk berhenti."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

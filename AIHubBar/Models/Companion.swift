@@ -321,6 +321,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var searchesWeb = true
     /// The first answer that searched has said what goes out.
     var saidAboutWeb = false
+    /// «Больше не показывать такое» was pressed once: where to bring a kind back has been said.
+    var saidAboutMute = false
+    /// «Звуки» (SPEC-companion-acts §6): a short sound for a request, «ждёт ответа» and «готово».
+    var sounds = false
     /// «Напоминать о перерыве» (SPEC-companion-life §10): every this many minutes of work; 0 — off.
     var breakEvery = 60
     /// «Гуляет по экрану» (SPEC-companion-life §10, §13.2): by default by itself too, now and then.
@@ -397,6 +401,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
         knowsClaudeNotes = (try? c.decodeIfPresent(Bool.self, forKey: .knowsClaudeNotes)) ?? defaults.knowsClaudeNotes
         saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb
+        saidAboutMute = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutMute)) ?? defaults.saidAboutMute
+        sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? defaults.sounds
         freeActs = ((try? c.decodeIfPresent(Set<String>.self, forKey: .freeActs)) ?? []).intersection(CompanionAction.askable)
         let seconds = (try? c.decodeIfPresent(Int.self, forKey: .followUpSeconds)) ?? defaults.followUpSeconds
         followUpSeconds = Self.followUpChoices.contains(seconds) ? seconds : defaults.followUpSeconds

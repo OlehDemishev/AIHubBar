@@ -46,6 +46,8 @@ enum CompanionAction: Equatable, Sendable {
     case remember(text: String, asked: Bool)
     /// A fact out of its memory: always after a «Да».
     case forget(id: String, text: String)
+    /// «Прочитай, что в буфере» (§6): the clipboard's text read aloud; it goes to the voice only.
+    case readClipboard
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -57,7 +59,7 @@ enum CompanionAction: Equatable, Sendable {
     /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
     var needsYes: Bool {
         switch self {
-        case .open, .openTopic, .hide, .calmer, .openSession: false
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard: false
         case .startTask, .stopTask, .stopAll, .switchProfile, .forget: true
         case .remember(_, let asked): !asked
         }
@@ -77,6 +79,7 @@ enum CompanionAction: Equatable, Sendable {
         case .switchProfile: "switch_profile"
         case .remember: "remember"
         case .forget: "forget"
+        case .readClipboard: "read_clipboard"
         }
     }
 
@@ -152,7 +155,7 @@ enum CompanionAction: Equatable, Sendable {
 
     /// The kinds the model may name, as the prompt lists them.
     static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
-                        "remember", "forget"]
+                        "remember", "forget", "read_clipboard"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -172,6 +175,7 @@ enum CompanionAction: Equatable, Sendable {
             guard let topic = HelpTopic.allCases.first(where: { $0.rawValue.lowercased() == target.lowercased() }) else { return .failure(.unknown) }
             return .success(.openTopic(topic.rawValue, settings: kind == "open_settings" && topic.settings != nil))
         case "hide": return .success(.hide)
+        case "read_clipboard": return .success(.readClipboard)
         case "calmer": return .success(.calmer)
         case "start_task":
             let text = (task ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -250,7 +254,7 @@ enum CompanionAction: Equatable, Sendable {
         case .switchProfile(_, let name): String(localized: "Включаю профиль «\(name)». Да?")
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
-        case .open, .openTopic, .hide, .calmer, .openSession: ""
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard: ""
         }
     }
 
@@ -269,6 +273,7 @@ enum CompanionAction: Equatable, Sendable {
         // The fact itself stays out of the text log.
         case .remember: "remember a fact"
         case .forget: "forget a fact"
+        case .readClipboard: "read the clipboard aloud"
         }
     }
 
@@ -282,7 +287,7 @@ enum CompanionAction: Equatable, Sendable {
         case .switchProfile(_, let name): String(localized: "профиль «\(name)»")
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
-        case .open, .openTopic, .hide, .calmer, .openSession: logName
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard: logName
         }
     }
 
