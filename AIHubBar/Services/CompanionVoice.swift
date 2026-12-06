@@ -257,7 +257,9 @@ final class CompanionVoice {
     // MARK: - Listening (§5.1)
 
     /// Asks for the microphone and speech recognition (the first switch-on); true when both are allowed.
-    static func requestPermissions() async -> Bool {
+    /// `nonisolated`: the system answers on its own queue, and a callback made here would otherwise be the main
+    /// actor's — Swift stops the app when it runs elsewhere (0.17.0-beta.18, a copy asking for the first time).
+    nonisolated static func requestPermissions() async -> Bool {
         let speech = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0 == .authorized) }
         }
