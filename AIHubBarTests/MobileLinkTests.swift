@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Testing
 @testable import AIHubBar
 
@@ -432,10 +433,115 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The hub's app starts again (seen 2026-12-06 between the Mac mini and the Air): for a few seconds nothing answers
+    /// in the LAN, the link goes to the relay's socket — which stays open whether the hub is there or not — and the
+    /// LAN has to be tried again from there, or the link stays dead until this app starts again.
+    @Test func comesBackToTheLANFromTheRelaysSocket() async throws {
+        let relay = try QuietRelay()
+        let relayPort = try await relay.start()
+        defer { relay.stop() }
+        var fixture = MobileHubTests.Fixture()
+        fixture.info.relay = "http://127.0.0.1:\(relayPort)"
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let auth = Mobile.RelayAuth(url: fixture.info.relay, device: "1111222233334444", token: "token")
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { auth },
+            now: { clock.now }, lanWait: 0.4, lanRetry: 0.3, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // The hub's app quits: the link is on the relay's socket, where no hub answers.
+        server.stop()
+        try await waitFor { await client.states[record.pairing]?.online == false }
+        try await waitFor { relay.opened > 0 }
+
+        // It starts again on the same port, and the link is back in the LAN without anything else happening.
+        let again = try MobileLANServer(hub: hub, port: port, loopbackOnly: true)
+        _ = try await again.start()
+        defer { again.stop() }
+        try await waitFor { await client.states[record.pairing]?.online == true }
+        #expect(await client.states[record.pairing]?.route == .lan)
+        await client.stop()
+    }
+
     @Test @MainActor func onlyAPairingCodeIsTakenFromTheClipboard() {
         #expect(MobileLinks.codeOnClipboard("  aihubbar://pair?v=1&h=x \n") == "aihubbar://pair?v=1&h=x")
         #expect(MobileLinks.codeOnClipboard("https://example.com") == nil)
         #expect(MobileLinks.codeOnClipboard(nil) == nil)
         #expect(MobileLinks.codeOnClipboard("aihubbar://pair?" + String(repeating: "a", count: 3000)) == nil)
+    }
+}
+
+/// A relay that takes a pairing's socket and says nothing: the hub is not there.
+final class QuietRelay: @unchecked Sendable {
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "quiet-relay")
+    private let lock = NSLock()
+    private var connections: [NWConnection] = []
+    private var count = 0
+
+    var opened: Int { lock.withLock { count } }
+
+    init() throws {
+        let parameters = NWParameters.tcp
+        let websocket = NWProtocolWebSocket.Options()
+        websocket.autoReplyPing = true
+        websocket.setClientRequestHandler(queue) { protocols, _ in
+            NWProtocolWebSocket.Response(status: .accept, subprotocol: protocols.first)
+        }
+        parameters.defaultProtocolStack.applicationProtocols.insert(websocket, at: 0)
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] connection in
+            guard let self else { return }
+            lock.withLock { connections.append(connection) }
+            connection.stateUpdateHandler = { [weak self] state in
+                if case .ready = state { self?.lock.withLock { self?.count += 1 } }
+            }
+            connection.start(queue: queue)
+            receive(on: connection)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let done = NSLock()
+            nonisolated(unsafe) var answered = false
+            listener.stateUpdateHandler = { [listener] state in
+                let first = done.withLock { () -> Bool in
+                    if answered { return false }
+                    switch state {
+                    case .ready, .failed: answered = true; return true
+                    default: return false
+                    }
+                }
+                guard first else { return }
+                if case .failed(let error) = state { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: listener.port?.rawValue ?? 0) }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    private func receive(on connection: NWConnection) {
+        connection.receiveMessage { [weak self] _, _, _, error in
+            if error == nil { self?.receive(on: connection) }
+        }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { connections }.forEach { $0.cancel() }
     }
 }
