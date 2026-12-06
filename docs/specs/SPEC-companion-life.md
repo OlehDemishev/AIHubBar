@@ -223,6 +223,14 @@ Settings → «Модули» → «Компаньон», a new group **«Пов
   of a core for the whole app, a quarter of the main thread busy — a lasting mood was drawn 30 times a second without
   end. The Debug demo copy: 17.9 % drawn that way, 4.9 % at rest with `FigureRhythm` (3 s of motion at 12 frames in
   every 10 s, nothing drawn between). The Air on battery is still to be measured.
+- Measured 2026-12-06 on the installed 0.17.0-beta.24, both Macs on the mains, the whole app every 5 s for 6 min, the
+  mood «Работает»: the Mac mini 13.6 % of a core (9 % in the still stretches, 18 % with motion), the Air 9.1 % (5 %
+  and 13 %). A sample of the Mac mini's main thread showed where the still 9 % went, and it was not the figure: 5 % —
+  every move of the mouse sent to the app by the global `.mouseMoved` monitors (Lumen's and the island's), 5 % — the
+  phone hub asking the volume for its free space every second. Now the pointer is asked for (`PointerMoves`,
+  `PointerPace`: 60 times a second while it moves near, 4 at rest far away) and the free space is read twice a minute
+  (`Remembered`). The Release demo copy with the pointer circling far from Lumen: 8.5 % before, 4.2 % after — the
+  same as with the pointer still. The Air on battery is still to be measured.
 - A walk is never longer than a few seconds; «Живо» starts at most one by itself every few minutes («Часто»: about
   every 2 min, «Иногда» 5, «Редко» 15 — proposed).
 
