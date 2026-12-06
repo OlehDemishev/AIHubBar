@@ -241,6 +241,8 @@ final class AppContainer {
             let remoteRuns = others ? remoteMachines.runs.values.joined().filter { $0.state == .running }.count : 0
             inputs.running = working.count + runs.running.count + remoteRuns
             inputs.fullestContext = working.compactMap(\.context).max()
+            let now = Date.now
+            inputs.taskWay = runs.running.compactMap { $0.way(at: now) }.max()
             // The Mac's memory and disk count only with «Ресурсы» on, as its alerts do.
             if modes.isOn(.resources), let snapshot = monitor.snapshot {
                 inputs.resourcesLow = snapshot.pressure == .critical || snapshot.diskFree < Int64(settings.resourceDiskBelowGB) * 1_000_000_000
