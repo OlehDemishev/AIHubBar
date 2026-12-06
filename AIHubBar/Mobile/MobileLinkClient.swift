@@ -97,6 +97,9 @@ actor MobileLinkClient {
     private let lanWait: Double
     /// How often the LAN is tried again while a link is on the relay's socket.
     private let lanRetry: Double
+    /// How often a link's socket is pinged, and how long the answer may take.
+    private let pingEvery: Double
+    private let pingWait: Double
     private let pairWait: Duration
 
     private var sessions: [String: Mobile.LinkSession] = [:]
@@ -113,7 +116,8 @@ actor MobileLinkClient {
         me: @escaping @Sendable () async -> Mobile.ControllerInfo?,
         relayAuth: @escaping @Sendable () async -> Mobile.RelayAuth?,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
-        lanWait: Double = 3, lanRetry: Double = 20, pairWait: Duration = .seconds(Mobile.codeLifetime),
+        lanWait: Double = 3, lanRetry: Double = 20, pingEvery: Double = 15, pingWait: Double = 5,
+        pairWait: Duration = .seconds(Mobile.codeLifetime),
         events: @escaping @Sendable (Event) -> Void = { _ in }
     ) {
         self.store = store
@@ -124,6 +128,8 @@ actor MobileLinkClient {
         self.now = now
         self.lanWait = lanWait
         self.lanRetry = lanRetry
+        self.pingEvery = pingEvery
+        self.pingWait = pingWait
         self.pairWait = pairWait
         self.events = events
         let loaded = store.loadAll()
@@ -408,16 +414,34 @@ actor MobileLinkClient {
             }
         }
         if cachedMe == nil { cachedMe = await me() }
+        let name = sessions[pairing]?.record.hub.name ?? pairing
         if !socket.isRelay {
             update(pairing) { $0.online = true; $0.route = .lan }
+            AppLog.info("Links: \(name) connected in this network")
             greet()
         }
+        // A socket whose other side is gone stays open: the hub's app quit on 2026-12-06 and the Air's socket to it
+        // was «Established» minutes later, read for ever. A ping that is not answered closes it, and the link is
+        // opened again.
+        let every = pingEvery, wait = pingWait
+        let pings = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(every))
+                guard !Task.isCancelled else { return }
+                if await socket.opened(within: wait) { continue }
+                guard !Task.isCancelled else { return }
+                AppLog.info("Links: \(name) does not answer, opening the link again")
+                return socket.close()
+            }
+        }
+        defer { pings.cancel() }
         while let text = await socket.receive() {
             guard sessions[pairing] != nil else { break }
             let bytes = Array(text.utf8)
             if socket.isRelay, !greeted {
                 // The relay's presence notice comes first: the socket is open.
                 update(pairing) { $0.route = .relay }
+                AppLog.info("Links: \(name) reached through the relay")
                 greet()
             }
             if let notice = Mobile.relayNotice(bytes) {
