@@ -475,6 +475,42 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The hub's app quits and the socket to it stays open on this side (seen 2026-12-06 on the Air: «Established»
+    /// minutes after the Mac mini's app was gone), so nothing is ever read from it again. A ping without an answer has
+    /// the socket closed and the link opened again.
+    @Test func aSocketWhoseHubIsGoneIsOpenedAgain() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let proxy = try FreezingProxy(to: port)
+        let through = try await proxy.start()
+        defer { proxy.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(through)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pingEvery: 0.3, pingWait: 0.3, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // Nothing more comes through the sockets that are open, and none of them closes.
+        let before = proxy.accepted
+        proxy.freeze()
+        try await waitFor { proxy.accepted > before }
+        try await waitFor { await client.states[record.pairing]?.online == true }
+        #expect(await client.states[record.pairing]?.route == .lan)
+        await client.stop()
+    }
+
     @Test @MainActor func onlyAPairingCodeIsTakenFromTheClipboard() {
         #expect(MobileLinks.codeOnClipboard("  aihubbar://pair?v=1&h=x \n") == "aihubbar://pair?v=1&h=x")
         #expect(MobileLinks.codeOnClipboard("https://example.com") == nil)
@@ -543,5 +579,92 @@ final class QuietRelay: @unchecked Sendable {
     func stop() {
         listener.cancel()
         lock.withLock { connections }.forEach { $0.cancel() }
+    }
+}
+
+/// A TCP pipe to a local port whose open connections can be frozen: they stay open and carry nothing more, as a
+/// socket does when the other side's app is gone without a word. Connections made after that work.
+final class FreezingProxy: @unchecked Sendable {
+    private final class Pipe: @unchecked Sendable {
+        let near: NWConnection, far: NWConnection
+        private let lock = NSLock()
+        private var frozen = false
+
+        init(near: NWConnection, far: NWConnection) {
+            self.near = near
+            self.far = far
+        }
+
+        func freeze() { lock.withLock { frozen = true } }
+
+        func start(on queue: DispatchQueue) {
+            near.start(queue: queue)
+            far.start(queue: queue)
+            carry(from: near, to: far)
+            carry(from: far, to: near)
+        }
+
+        private func carry(from: NWConnection, to: NWConnection) {
+            from.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { [weak self] data, _, done, error in
+                guard let self, !lock.withLock({ frozen }) else { return }
+                if let data, !data.isEmpty { to.send(content: data, completion: .contentProcessed { _ in }) }
+                if done || error != nil {
+                    near.cancel()
+                    far.cancel()
+                } else {
+                    carry(from: from, to: to)
+                }
+            }
+        }
+    }
+
+    private let listener: NWListener
+    private let target: UInt16
+    private let queue = DispatchQueue(label: "freezing-proxy")
+    private let lock = NSLock()
+    private var pipes: [Pipe] = []
+
+    var accepted: Int { lock.withLock { pipes.count } }
+
+    init(to target: UInt16) throws {
+        self.target = target
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] near in
+            guard let self, let port = NWEndpoint.Port(rawValue: target) else { return }
+            let pipe = Pipe(near: near, far: NWConnection(host: .ipv4(.loopback), port: port, using: .tcp))
+            lock.withLock { pipes.append(pipe) }
+            pipe.start(on: queue)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let done = NSLock()
+            nonisolated(unsafe) var answered = false
+            listener.stateUpdateHandler = { [listener] state in
+                let first = done.withLock { () -> Bool in
+                    if answered { return false }
+                    switch state {
+                    case .ready, .failed: answered = true; return true
+                    default: return false
+                    }
+                }
+                guard first else { return }
+                if case .failed(let error) = state { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: listener.port?.rawValue ?? 0) }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    func freeze() {
+        lock.withLock { pipes }.forEach { $0.freeze() }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { pipes }.forEach { $0.near.cancel(); $0.far.cancel() }
     }
 }
