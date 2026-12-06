@@ -1,19 +1,29 @@
 import SceneKit
 import SwiftUI
 
-/// «Искра» drawn by SceneKit in Lumen's box (SPEC-companion §6). `LumenView` gives it the mood and the time of each
+/// Lumen's 3D figures — «Искра», «Бит», «Скаут», «Чип» — drawn by SceneKit in its box (SPEC-companion §6). `LumenView` gives it the mood and the time of each
 /// frame from the same `TimelineView` as the other figures, so it draws only as often as they do and not at all while
 /// the window is hidden; SceneKit draws a frame when the pose changes. It takes no clicks: they go to Lumen's gestures.
-struct SparkFigure: NSViewRepresentable {
+struct Figure3D: NSViewRepresentable {
+    let figure: CompanionFigure
     let mood: CompanionMood
     let time: TimeInterval
 
-    func makeCoordinator() -> SparkModel { SparkModel() }
+    final class Coordinator {
+        var figure: CompanionFigure
+        var model: FigureModel
+        @MainActor init(_ figure: CompanionFigure) {
+            self.figure = figure
+            model = FigureModel.make(figure)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(figure) }
 
     func makeNSView(context: Context) -> SCNView {
-        let view = SparkSceneView(frame: .zero, options: nil)
-        view.scene = context.coordinator.scene
-        view.pointOfView = context.coordinator.camera
+        let view = FigureSceneView(frame: .zero, options: nil)
+        view.scene = context.coordinator.model.scene
+        view.pointOfView = context.coordinator.model.camera
         view.backgroundColor = .clear
         view.antialiasingMode = .multisampling4X
         view.rendersContinuously = false
@@ -21,19 +31,38 @@ struct SparkFigure: NSViewRepresentable {
         // SceneKit checks for a frame on its own display link; the poses come at most 30 times a second.
         view.preferredFramesPerSecond = 30
         view.allowsCameraControl = false
-        context.coordinator.apply(SparkPose(mood: mood, time: time))
+        context.coordinator.model.apply(FigurePose(mood: mood, time: time))
         return view
     }
 
     func updateNSView(_ view: SCNView, context: Context) {
-        context.coordinator.apply(SparkPose(mood: mood, time: time))
+        let coordinator = context.coordinator
+        if coordinator.figure != figure {
+            // Another figure chosen while it stands there: a scene of its own.
+            coordinator.figure = figure
+            coordinator.model = FigureModel.make(figure)
+            view.scene = coordinator.model.scene
+            view.pointOfView = coordinator.model.camera
+        }
+        coordinator.model.apply(FigurePose(mood: mood, time: time))
+    }
+}
+
+extension FigureModel {
+    static func make(_ figure: CompanionFigure) -> FigureModel {
+        switch figure {
+        case .bit: BitModel()
+        case .scout: ScoutModel()
+        case .chip: ChipModel()
+        case .glyph, .robot, .drop, .spark: SparkModel()
+        }
     }
 }
 
 /// Clicks, drags and the right-click menu pass through to Lumen's own gestures. It also draws again when its window
 /// comes back into sight, moves to another screen or changes size: SceneKit draws only on a change of the scene, and a
 /// still pose («Уменьшить движение») would otherwise leave the box empty once the window's picture was let go.
-private final class SparkSceneView: SCNView {
+private final class FigureSceneView: SCNView {
     /// Removed when the view leaves its window (`viewDidMoveToWindow` with no window).
     private var watch: NSObjectProtocol?
 
@@ -66,8 +95,8 @@ private final class SparkSceneView: SCNView {
     }
 }
 
-extension SparkPose {
-    /// How «Искра» shows a mood: its lights in the mood's colour, its eyes, head and hands, and how it hovers.
+extension FigurePose {
+    /// How a 3D figure shows a mood: its lights in the mood's colour, its eyes, head and hands, and how it hovers.
     init(mood: CompanionMood, time: TimeInterval) {
         func wave(_ period: Double, _ phase: Double = 0) -> CGFloat { CGFloat(sin((time / period + phase) * 2 * .pi)) }
         self.init(color: NSColor(hex: mood.state.tint.dark))

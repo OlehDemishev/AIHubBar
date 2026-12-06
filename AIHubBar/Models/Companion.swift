@@ -158,6 +158,12 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
     case drop
     /// «Искра»: a graphite capsule in 3D hovering over a light, a visor with two eyes, hands beside it.
     case spark
+    /// «Бит»: a white robot in 3D with a big round head, a black visor with ring eyes, headphones and a blue tie.
+    case bit
+    /// «Скаут»: a white robot in 3D with a tablet in its hand, glowing discs for eyes, a light in each ear and sneakers.
+    case scout
+    /// «Чип»: a cheerful white-and-cyan robot in 3D with big round eyes, a smile, headphones and its hands up.
+    case chip
 
     var title: String {
         switch self {
@@ -165,6 +171,17 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
         case .robot: String(localized: "Робот")
         case .drop: String(localized: "Капля")
         case .spark: String(localized: "Искра")
+        case .bit: String(localized: "Бит")
+        case .scout: String(localized: "Скаут")
+        case .chip: String(localized: "Чип")
+        }
+    }
+
+    /// Drawn in 3D by SceneKit (`Figure3D`); the others are drawn in the `Canvas`.
+    var is3D: Bool {
+        switch self {
+        case .glyph, .robot, .drop: false
+        case .spark, .bit, .scout, .chip: true
         }
     }
 }
