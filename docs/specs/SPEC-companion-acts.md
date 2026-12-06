@@ -66,7 +66,7 @@ person already has).
 ## 3. Finding out
 
 - **The web.** «Искать в интернете» (on from the start, §9.2; said once, in the first answer that used it, what goes out): the question may be answered
-  with the service's own search — Claude Code with only its web search and fetch tools allowed, an API service with
+  with the service's own search — Claude Code with only its web search tool allowed (no fetch: see stage 2 in §8), an API service with
   its server-side search where it has one; a service without one says it cannot look and answers from what it knows.
   Fetched pages are data in markers. Without this switch it does not make up weather, prices or news: it says it has
   no way to look.
@@ -184,6 +184,25 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    field is a «Да». The heard phrase is the conversation's own line above the question. Left: «Продолжить…» a
    session (its questions about an open session and the limit need a place in the bubble), SSH computers, the phone.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
+   **Done 2026-12-06 (branch `feat/companion-finds`):** `CompanionFinds`. *The help:* the question's words (four
+   letters and more, without endings) against the help's pages — a word of a title counts for three, of the text for
+   one, a page needs three; the two best go with the question as data, each under its id. Two actions done at once:
+   `open_settings` (the Settings page that help page is about) and `open_help` (the page itself). *The past:*
+   «Журнал»'s records of the last 7 days, the newest 40 (120 with «Подробнее»), a line each — when, what, the
+   project, who if not the person at the Mac, the title's first line, how it ended; under «Рассказывать AI о
+   сессиях», keys taken out. Sent with every question, not only one about the past: telling such a question in
+   thirteen languages would be a guess. *The web:* «Искать в интернете» in Settings → «Компаньон», on. Claude Code
+   gets one tool, `WebSearch` (`--tools WebSearch --allowedTools WebSearch`); the Anthropic API gets its
+   server-side `web_search_20250305`, three searches at most, and the answer's shape is then asked for in the
+   instructions only (a search's citations do not go with a fixed shape); if the organization has web search off (a
+   400), the question is asked again without it. **No fetch tool**, unlike §3 says: a fetched address could carry
+   the summary out, a search's query goes only to the search. Other API services have no search yet: the model is
+   told so and says it cannot look. What is written before a search is dropped from the answer. The answer names its
+   sites («Источники: …», hosts only, three at most, only when a search was really made); the first searched answer
+   says once what went out and where the switch is. Pages are data: an action still comes only from the list and
+   what changes something still waits for «Да». A phone's question gets the help, the past and the web too, without
+   actions. Left: sessions' last lines for the past, a search for OpenAI/Gemini/others, the help has no page about
+   the companion itself.
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
