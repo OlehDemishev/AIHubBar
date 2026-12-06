@@ -101,8 +101,9 @@ final class CompanionController {
     @ObservationIgnored var sendAsTask: (String) -> Void = { _ in }
     /// The projects, profiles and running tasks an action is checked against (SPEC-companion-acts §2).
     @ObservationIgnored var readKnown: () -> CompanionAction.Known = { CompanionAction.Known() }
-    /// Does one of the app's actions; what went wrong in the person's words, nil when done.
-    @ObservationIgnored var act: (CompanionAction) -> String? = { _ in nil }
+    /// Does one of the app's actions and says how it went. What takes time (a task on another computer) answers
+    /// `.said` at once and tells the rest through `report`.
+    @ObservationIgnored var act: (CompanionAction) -> CompanionAction.Outcome = { _ in .done }
     /// Registers the talk key (nil: none); false when it is taken.
     @ObservationIgnored var registerTalkKey: (CompanionTalkKey?) -> Bool = { _ in true }
     /// Whether «Остров у чёлки» is on: which events get a bubble here by default (SPEC-companion §3.1).
@@ -731,12 +732,13 @@ final class CompanionController {
                 // The action the answer names, checked against what there is; only this turn's own phrase can bring one.
                 var note: String?
                 if let known, let named = CompanionTalk.named(reply.text),
-                   let resolved = CompanionAction.resolve(kind: named.kind, target: named.target, task: task, known: known) {
+                   let resolved = CompanionAction.resolve(kind: named.kind, target: named.target, task: task,
+                                                          computer: named.computer, known: known) {
                     task = nil
                     switch resolved {
                     case .success(let action) where screenLocked:
                         AppLog.info("Companion: no action with the screen locked (\(action.logName))")
-                    case .success(let action) where action.needsYes:
+                    case .success(let action) where action.needsYes && !settings.companion.freeActs.contains(action.kind):
                         pending = action
                         pendingByVoice = byVoice
                         note = action.question
@@ -814,28 +816,48 @@ final class CompanionController {
         followUpIfDue()
     }
 
-    /// Does the action — its own, or the app's — and writes it in «Журнал». What went wrong, nil when done.
+    /// Does the action — its own, or the app's — and writes it in «Журнал». What to say of it: the app's own words,
+    /// what went wrong, or «Готово.» for what was asked about first (an action done at once has the answer's words).
     private func perform(_ action: CompanionAction, byVoice: Bool) -> String? {
-        let problem: String?
+        let outcome: CompanionAction.Outcome
         switch action {
         case .hide:
             hideForAnHour()
-            problem = nil
+            outcome = .done
         case .calmer:
             settings.companion.wander = .calm
-            problem = nil
+            outcome = .done
         default:
-            problem = act(action)
+            outcome = act(action)
         }
-        if let problem {
+        if case .failed(let problem) = outcome {
             AppLog.info("Companion could not act (\(action.logName)): \(problem)")
             return problem
         }
+        reportsAloud = byVoice
         let name = settings.companion.displayName
         AppLog.action("Companion acted \(byVoice ? "by voice" : "in the bubble"): \(action.logName)",
                       says: byVoice ? String(localized: "\(name), команда голосом: \(action.journalName)")
                           : String(localized: "\(name), команда в пузыре: \(action.journalName)"))
-        return nil
+        if case .said(let words) = outcome { return words }
+        return action.needsYes ? String(localized: "Готово.") : nil
+    }
+
+    @ObservationIgnored private var reportsAloud = false
+
+    /// How an action that took time ended (a task on another computer): one more line under the last answer.
+    func report(_ note: String) {
+        talk = remembered
+        if let last = talk.indices.last {
+            talk[last].answer += "\n" + note
+            talk[last].at = .now
+        } else {
+            talkNote = note
+        }
+        if reportsAloud || settings.companion.speaksAnswers {
+            voice.speak(note, interrupting: false, rate: settings.companion.voiceRate)
+        }
+        if !isOpen { toggle() }
     }
 
     /// The answer's voice has ended (or there was none): after a breath, so it does not hear itself, it listens for a

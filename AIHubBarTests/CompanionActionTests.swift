@@ -6,11 +6,16 @@ import Testing
 /// voice for an agent's request, nothing with the screen locked.
 @MainActor
 @Suite(.serialized) struct CompanionActionTests {
-    static let known = CompanionAction.Known(projects: ["ClaudePult", "Cantero", "Cantero-site"],
-                                             profiles: [("p1", "Разработка"), ("p2", "Тексты")], running: 2)
+    static let known = CompanionAction.Known(
+        projects: ["ClaudePult", "Cantero", "Cantero-site"],
+        profiles: [.init(id: "p1", name: "Разработка"), .init(id: "p2", name: "Тексты")],
+        tasks: [.init(id: "r1", name: "ClaudePult"), .init(id: "r2", name: "Cantero"), .init(id: "r3", name: "Cantero")],
+        sessions: [.init(id: "s1", name: "ClaudePult"), .init(id: "s2", name: "Cantero · Air")],
+        computers: [.init(pairing: "pair-air", name: "MacBook Air", projects: [.init(id: "k1", name: "Cantero"), .init(id: "k2", name: "Notes")])])
 
-    private func resolve(_ kind: String, _ target: String = "", task: String? = nil) -> Result<CompanionAction, CompanionAction.Problem>? {
-        CompanionAction.resolve(kind: kind, target: target, task: task, known: Self.known)
+    private func resolve(_ kind: String, _ target: String = "", task: String? = nil,
+                         computer: String? = nil) -> Result<CompanionAction, CompanionAction.Problem>? {
+        CompanionAction.resolve(kind: kind, target: target, task: task, computer: computer, known: Self.known)
     }
 
     @Test func onlyTheListIsTaken() {
@@ -33,8 +38,29 @@ import Testing
         #expect(resolve("start_task", "ClaudePult", task: " ") == .failure(.noText))
         #expect(resolve("switch_profile", "тексты") == .success(.switchProfile(id: "p2", name: "Тексты")))
         #expect(resolve("switch_profile", "Игры") == .failure(.noProfile("Игры")))
-        #expect(resolve("stop_all") == .success(.stopAll(count: 2)))
+        #expect(resolve("stop_all") == .success(.stopAll(count: 3)))
         #expect(CompanionAction.resolve(kind: "stop_all", target: "", task: nil, known: .init()) == .failure(.nothingRuns))
+    }
+
+    @Test func aSessionATaskAndAnotherComputer() {
+        #expect(resolve("open_session", "claudepult") == .success(.openSession(id: "s1", place: "ClaudePult")))
+        #expect(resolve("open_session", "Cantero") == .success(.openSession(id: "s2", place: "Cantero · Air")), "the only one that begins so")
+        #expect(resolve("open_session", "Notes") == .failure(.noSession("Notes")))
+        #expect(!CompanionAction.openSession(id: "s1", place: "x").needsYes)
+
+        #expect(resolve("stop_task", "ClaudePult") == .success(.stopTask(id: "r1", project: "ClaudePult")))
+        #expect(resolve("stop_task", "Cantero") == .failure(.noTask("Cantero")), "two run there: it does not pick one")
+        #expect(resolve("stop_task", "Notes") == .failure(.noTask("Notes")))
+        #expect(CompanionAction.resolve(kind: "stop_task", target: "x", task: nil, known: .init()) == .failure(.nothingRuns))
+        #expect(CompanionAction.stopTask(id: "r1", project: "x").needsYes)
+
+        let air = CompanionAction.Remote(pairing: "pair-air", name: "MacBook Air", key: "k2")
+        #expect(resolve("start_task", "notes", task: "x", computer: "air") == .success(.startTask(project: "Notes", text: "x", on: air)))
+        #expect(resolve("start_task", "ClaudePult", task: "x", computer: "Air") == .failure(.noProject("ClaudePult")), "only a project that computer has")
+        #expect(resolve("start_task", "Notes", task: "x", computer: "Windows") == .failure(.noComputer("Windows")))
+        #expect(resolve("start_task", "Notes", task: "x") == .failure(.noProject("Notes")), "no computer named: this Mac's projects only")
+        #expect(CompanionAction.startTask(project: "Notes", text: "x", on: air).question.contains("MacBook Air"))
+        #expect(CompanionAction.askable.allSatisfy { CompanionAction.kinds.contains($0) })
     }
 
     @Test func whatChangesSomethingNeedsAYes() {
@@ -70,14 +96,16 @@ import Testing
         var done: [CompanionAction] = []
         var reply = ""
         var prompts: [SkillReviewer.Prompt] = []
+        var outcome = CompanionAction.Outcome.done
     }
 
-    private func companion(_ calls: Calls, acts: CompanionActs = .confirm) -> CompanionController {
+    private func companion(_ calls: Calls, acts: CompanionActs = .confirm, free: Set<String> = []) -> CompanionController {
         let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-acts-\(UUID().uuidString)")!)
         settings.companion.acts = acts
+        settings.companion.freeActs = free
         let companion = CompanionController(settings: settings)
         companion.readKnown = { Self.known }
-        companion.act = { calls.done.append($0); return nil }
+        companion.act = { calls.done.append($0); return calls.outcome }
         companion.askModel = { request, _ in
             calls.prompts.append(request.prompt)
             return .success(CompanionTalk.Reply(text: calls.reply))
@@ -112,7 +140,7 @@ import Testing
         let companion = companion(calls)
         calls.reply = #"{"answer":"","task":"","action":"stop_all","target":""}"#
         await ask(companion, "останови всё")
-        #expect(companion.pending == .stopAll(count: 2))
+        #expect(companion.pending == .stopAll(count: 3))
         companion.ask("нет")
         #expect(companion.pending == nil && calls.done.isEmpty)
 
@@ -139,6 +167,37 @@ import Testing
         await ask(companion, "покажи лимиты")
         #expect(calls.done == [.open(.limits)] && companion.pending == nil)
         #expect(companion.remembered.last?.answer == "Открываю лимиты.")
+    }
+
+    @Test func withoutAQuestionWhenThePersonChoseSo() async {
+        let calls = Calls()
+        let companion = companion(calls, free: ["stop_task"])
+        calls.reply = #"{"answer":"","task":"","action":"stop_task","target":"ClaudePult","computer":""}"#
+        await ask(companion, "останови задачу в ClaudePult")
+        #expect(calls.done == [.stopTask(id: "r1", project: "ClaudePult")] && companion.pending == nil)
+        #expect(companion.remembered.last?.answer == String(localized: "Готово."))
+        // The others still ask.
+        calls.reply = #"{"answer":"","task":"","action":"stop_all","target":"","computer":""}"#
+        await ask(companion, "останови всё")
+        #expect(companion.pending == .stopAll(count: 3) && calls.done.count == 1)
+    }
+
+    @Test func aTaskOnAnotherComputerTellsTheRestLater() async {
+        let calls = Calls()
+        let companion = companion(calls)
+        calls.outcome = .said("Отправляю на MacBook Air…")
+        calls.reply = #"{"answer":"","task":"x","action":"start_task","target":"Notes","computer":"MacBook Air"}"#
+        await ask(companion, "запусти x в Notes на Air")
+        #expect(companion.pending?.question.contains("MacBook Air") == true && calls.done.isEmpty)
+        companion.confirm()
+        #expect(calls.done.count == 1 && companion.remembered.last?.answer == "Отправляю на MacBook Air…")
+        companion.report("Запущено на MacBook Air.")
+        #expect(companion.remembered.last?.answer == "Отправляю на MacBook Air…\nЗапущено на MacBook Air.")
+
+        calls.outcome = .failed("Тот компьютер не ответил.")
+        await ask(companion, "ещё раз")
+        companion.confirm()
+        #expect(companion.remembered.last?.answer == "Тот компьютер не ответил.")
     }
 
     @Test func nothingWhenOffLockedOrNotOnTheList() async {

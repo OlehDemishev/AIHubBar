@@ -652,33 +652,70 @@ final class AppContainer {
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
             companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
             // What Lumen may do when told to (SPEC-companion-acts §2): only these, each one a command the app already has.
-            companion.readKnown = { [store, modes, runs] in
-                CompanionAction.Known(projects: store.projects.map(\.name), profiles: modes.modes.map { ($0.id, $0.name) },
-                                      running: runs.running.count)
+            companion.readKnown = { [store, modes, runs, sessions, links, settings] in
+                var known = CompanionAction.Known()
+                known.projects = store.projects.map(\.name)
+                known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
+                known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
+                known.sessions = sessions.items
+                    .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
+                    .map { .init(id: $0.id, name: $0.session.placeTitle) }
+                // Linked computers that take a background task for Claude Code right now.
+                known.computers = links.links.filter(\.online).compactMap { link in
+                    guard let computer = links.computer(link.id), computer.hasClaude, computer.backgroundAllowed else { return nil }
+                    let projects = computer.startable.compactMap { project in
+                        project.key.map { CompanionAction.Known.Named(id: $0, name: project.name) }
+                    }
+                    return projects.isEmpty ? nil : .init(pairing: link.id, name: link.name, projects: projects)
+                }
+                return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt] action in
                 switch action {
                 case .open(.panel):
                     PanelOpener.toggle()
                 case .open(.settings):
                     companion.openSettings()
                 case .open(let place):
-                    guard let window = WindowID(rawValue: place.rawValue) else { return String(localized: "Не получилось открыть окно.") }
+                    guard let window = WindowID(rawValue: place.rawValue) else { return .failed(String(localized: "Не получилось открыть окно.")) }
                     NSApp.activate()
                     requests.openWindow(window)
-                case .startTask(let name, let text):
+                case .openSession(let id, let place):
+                    guard let item = sessions.items.first(where: { $0.id == id }) else {
+                        return .failed(CompanionAction.Problem.noSession(place).note ?? "")
+                    }
+                    SessionActions.show(item.session)
+                case .startTask(let name, let text, let remote?):
+                    // Through the link, as «Новая задача» sends it; the answer comes later.
+                    Task { @MainActor in
+                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text) {
+                        case .started:
+                            companion.report(String(localized: "Запущено на \(remote.name)."))
+                        case .question(_, let question):
+                            // The other computer asks first (a limit, a busy folder): «Новая задача» answers it.
+                            companion.report(String(localized: "\(remote.name) сначала спрашивает: \(question)"))
+                            quickPrompt.show(computer: "link:" + remote.pairing, project: name, text: text)
+                        case .failed(let why):
+                            companion.report(why)
+                        }
+                    }
+                    return .said(String(localized: "Отправляю на \(remote.name)…"))
+                case .startTask(let name, let text, nil):
                     guard let project = store.projects.first(where: { $0.name == name }) else {
-                        return CompanionAction.Problem.noProject(name).note
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
                     }
                     launcher.launch(ClaudeCommand.customTask(text), in: project, mode: .background)
+                case .stopTask(let id, let project):
+                    guard runs.run(id: id)?.state == .running else { return .failed(CompanionAction.Problem.noTask(project).note ?? "") }
+                    runs.stop(id)
                 case .stopAll:
-                    if runs.stopAll() == 0 { return CompanionAction.Problem.nothingRuns.note }
+                    if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
                 case .switchProfile(let id, _):
                     modes.select(id)
                 case .hide, .calmer:
                     break
                 }
-                return nil
+                return .done
             }
             // Hold the talk key (SPEC-companion §5.1): registered by the companion while its setting is on.
             companion.registerTalkKey = { GlobalHotKey.registerTalk($0) }

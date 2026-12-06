@@ -194,6 +194,17 @@ struct CompanionSection: View {
                 ForEach(CompanionActs.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .help("\(settings.companion.displayName) может открыть окно, запустить фоновую задачу в проекте, остановить все задачи или сменить профиль — когда вы об этом просите. Перед тем, что что-то меняет, он переспрашивает и ждёт «да». Запросы агентов на разрешение он не подтверждает никогда.")
+            Menu("Без вопроса", systemImage: "checkmark.circle") {
+                ForEach(CompanionAction.askable, id: \.self) { kind in
+                    Toggle(CompanionAction.title(ofKind: kind), isOn: Binding(
+                        get: { settings.companion.freeActs.contains(kind) },
+                        set: { on in
+                            if on { settings.companion.freeActs.insert(kind) } else { settings.companion.freeActs.remove(kind) }
+                        }))
+                }
+            }
+            .disabled(settings.companion.acts == .off)
+            .help("Отмеченное \(settings.companion.displayName) делает сразу, не переспрашивая. Без отметки — ждёт «да».")
             if settings.companion.talksByKey || settings.companion.answersToName, !refused, !permitted {
                 Button("Разрешить микрофон и распознавание речи…", systemImage: "mic.badge.plus") { askPermissions(true) }
                     .help("macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.")
