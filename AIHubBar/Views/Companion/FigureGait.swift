@@ -1,0 +1,80 @@
+import CoreGraphics
+import Foundation
+
+/// How the skeleton moves while it gets about (docs/specs/SPEC-companion-life.md §4.Б, §4.Е): a pose over the mood's for
+/// each moment of a walk — «Ретро» waddles, «Пиксель» and the white robots run, «Официант» and «Искра» fly — and for
+/// being carried. Worked out from the walk's own time, as the actions are.
+enum FigureGait {
+    /// How far it turns towards where it goes.
+    static func turn(_ gait: CompanionGait) -> CGFloat {
+        switch gait {
+        case .waddle: 0.55
+        case .run: 0.8
+        case .fly: 0.5
+        case .hop: 0
+        }
+    }
+
+    static func apply(to pose: FigurePose, moment: CompanionWalk.Moment, gait: CompanionGait) -> FigurePose {
+        var p = pose
+        switch moment.kind {
+        case .scatter:
+            // In pixels: the view draws them; the figure itself stands still.
+            return p
+        case .air:
+            p.bodyYaw += turn(gait) * moment.facing
+            p.leftRaise += 1.5
+            p.rightRaise += 1.5
+            p.leftLeg += 0.35
+            p.rightLeg -= 0.2
+            p.squash *= 1.05
+            p.eyeOpen = max(p.eyeOpen, 1.1)
+        case .step:
+            // Into the stride over the first fifth of a second, so it does not snap.
+            let w = CGFloat(FigureAction.smooth(moment.time / 0.2))
+            let stride = CGFloat(sin(moment.time * gait.cadence * 2 * .pi))
+            p.bodyYaw += turn(gait) * moment.facing * w
+            switch gait {
+            case .waddle:
+                p.leftLeg += 0.4 * stride * w
+                p.rightLeg -= 0.4 * stride * w
+                p.roll += 0.1 * stride * w
+                p.leftSwing -= 0.25 * stride * w
+                p.rightSwing += 0.25 * stride * w
+                p.jump += 0.012 * abs(stride) * w
+            case .run:
+                p.leftLeg += 0.85 * stride * w
+                p.rightLeg -= 0.85 * stride * w
+                p.leftSwing -= 0.9 * stride * w
+                p.rightSwing += 0.9 * stride * w
+                p.lean += 0.14 * w
+                p.jump += 0.035 * abs(stride) * w
+            case .fly:
+                p.lean += 0.2 * abs(moment.facing) * w
+                p.leftLeg -= 0.3 * w
+                p.rightLeg -= 0.3 * w
+                p.jump += (0.05 + 0.02 * stride) * w
+            case .hop:
+                break
+            }
+            // Just landed: a squash.
+            if let landed = moment.landed, landed < 0.18 {
+                p.squash *= 1 - 0.14 * CGFloat(sin(landed / 0.18 * .pi))
+            }
+        }
+        return p
+    }
+
+    /// Carried by the pointer (§4.Е): it hangs with its arms up and swings its legs.
+    static func carried(_ pose: FigurePose, time: TimeInterval) -> FigurePose {
+        var p = pose
+        let swing = CGFloat(sin(time * 5))
+        p.leftRaise += 2.1
+        p.rightRaise += 2.1
+        p.leftLeg += 0.4 * swing
+        p.rightLeg -= 0.4 * swing
+        p.roll += 0.04 * swing
+        p.eyeOpen = max(p.eyeOpen, 1.1)
+        return p
+    }
+}

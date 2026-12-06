@@ -12,10 +12,13 @@ struct Figure3D: NSViewRepresentable {
     var action: FigureActionState?
     /// Where the pointer is, -1…1 each way from its middle: its head follows it (§4.Д).
     var look: CGPoint = .zero
+    /// The walk it is on and whether the pointer carries it (§4.Б, §4.Е).
+    var walk: CompanionWalkState?
+    var carried = false
 
     /// The pose of one frame: the mood's, the head turned to the pointer, its own parts while it listens, the action.
     static func pose(figure: CompanionFigure, mood: CompanionMood, time: TimeInterval, action: FigureActionState?,
-                     look: CGPoint) -> FigurePose {
+                     look: CGPoint, walk: CompanionWalkState? = nil, carried: Bool = false) -> FigurePose {
         var pose = FigurePose(mood: mood, time: time)
         if mood != .sleeping {
             pose.headYaw += 0.4 * look.x
@@ -23,9 +26,14 @@ struct Figure3D: NSViewRepresentable {
         }
         // Listening: «Ретро» straightens its antennas, «Пиксель» its headphones; «Официант»'s own part is its tray.
         if mood == .listening, figure != .waiter { pose.extra = 1 }
-        if let action, time > 0 {
-            pose = action.action.apply(to: pose, at: action.elapsed(at: Date(timeIntervalSinceReferenceDate: time)))
+        guard time > 0 else { return pose }
+        let now = Date(timeIntervalSinceReferenceDate: time)
+        if carried { return FigureGait.carried(pose, time: time) }
+        // Getting about (§4.Б): the stride instead of an action.
+        if let walk, !walk.isOver(at: now) {
+            return FigureGait.apply(to: pose, moment: walk.moment(at: now), gait: walk.walk.gait)
         }
+        if let action { pose = action.action.apply(to: pose, at: action.elapsed(at: now)) }
         return pose
     }
 
@@ -54,7 +62,7 @@ struct Figure3D: NSViewRepresentable {
         // SceneKit checks for a frame on its own display link; the poses come at most 30 times a second.
         view.preferredFramesPerSecond = 30
         view.allowsCameraControl = false
-        context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look))
+        context.coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried))
         return view
     }
 
@@ -69,7 +77,7 @@ struct Figure3D: NSViewRepresentable {
             view.antialiasingMode = figure.isVoxel ? .none : .multisampling4X
             (view as? FigureSceneView)?.pixelated = figure.isVoxel
         }
-        coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look))
+        coordinator.model.apply(Self.pose(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried))
     }
 }
 

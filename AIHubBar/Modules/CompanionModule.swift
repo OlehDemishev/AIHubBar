@@ -98,10 +98,31 @@ struct CompanionSection: View {
         EventPlacesSection()
     }
 
-    /// «Поведение» (SPEC-companion-life §10): what it does by itself. Walking comes in a later stage.
+    /// «Поведение» (SPEC-companion-life §10): what it does by itself.
     @ViewBuilder private var behaviour: some View {
         @Bindable var settings = settings
         Section {
+            Picker("Гуляет по экрану", systemImage: "figure.walk.motion", selection: $settings.companion.wander) {
+                ForEach(CompanionWander.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .help("«Спокойно» — \(settings.companion.displayName) ходит, только когда что-то происходит: его позвали, лимит на исходе, вы много печатаете. «Живо» — ещё и сам время от времени прогуливается по низу экрана. Окна и курсор он не трогает.")
+            Picker("Как часто", systemImage: "timer", selection: $settings.companion.pace) {
+                ForEach(CompanionWalkPace.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .disabled(settings.companion.wander != .lively)
+            .help("Как часто он гуляет сам: примерно раз в 15, 5 или 2 минуты. Прогулка длится несколько секунд.")
+            Toggle("Возвращаться на место", systemImage: "arrow.uturn.backward", isOn: $settings.companion.returnsHome)
+                .disabled(settings.companion.wander == .off)
+                .help("После прогулки он идёт обратно туда, куда вы его поставили. Выключите — останется там, где закончил.")
+            Toggle("Не мешать, когда печатаю", systemImage: "keyboard", isOn: $settings.companion.quietWhileTyping)
+                .disabled(settings.companion.wander == .off)
+                .help("Пока вы много печатаете, он уходит в ближний нижний угол и не гуляет. Клавиши не читаются — только сколько секунд назад была нажата последняя.")
+            Toggle("Стучит по экрану", systemImage: "hand.tap", isOn: $settings.companion.knocks)
+            Toggle("Рисует на стекле", systemImage: "scribble", isOn: $settings.companion.drawsOnGlass)
+            Toggle("Следит за курсором", systemImage: "eye", isOn: $settings.companion.followsPointer)
+            Toggle("Даёт пять", systemImage: "hand.raised", isOn: $settings.companion.givesHighFive)
+            Toggle("Машет, когда я вернулся", systemImage: "hand.wave", isOn: $settings.companion.wavesBack)
+            Toggle("Жесты при разговоре", systemImage: "bubble.left.and.exclamationmark.bubble.right", isOn: $settings.companion.gestures)
             Picker("Напоминать о перерыве", systemImage: "figure.walk", selection: $settings.companion.breakEvery) {
                 ForEach(CompanionSettings.breakChoices, id: \.self) { Text(CompanionBreakClock.title(every: $0)).tag($0) }
             }
@@ -109,7 +130,7 @@ struct CompanionSection: View {
         } header: {
             Text("Поведение")
         } footer: {
-            Footnote(text: String(localized: "Не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете. То же — в меню по правому клику на компаньоне."))
+            Footnote(text: String(localized: "Не гуляет и не напоминает ночью, во время звонка, поверх полноэкранного приложения и пока вы с ним разговариваете; с «Уменьшить движение» в настройках macOS стоит на месте. То же — в меню по правому клику на компаньоне."))
         }
     }
 
