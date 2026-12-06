@@ -79,6 +79,12 @@ Done: three more choices in «Персонаж» (Settings → «Компань�
 Checked: `scripts/check.sh` all green (strings, relay tests, Mac tests incl. new `Figure3DTests`, strings against the code); every figure rendered offscreen with `SCNRenderer` from the same model files in three poses (rest, happy, turned) — «Искра» unchanged.
 Left: not looked at live on the desktop (offscreen renders only); CPU of the white robots not measured (more nodes than «Искра», same frame rule).
 
+## 2026-12-06 — Lumen asks for the microphone when its voice is on but was never allowed (branch `fix/voice-ask-permission`)
+
+Done: on Oleh's «Он меня не слушает … не реагирует на то, как я говорю» — his voice switches were turned on in 0.17.0-beta.18, whose permission ask crashed (#1027), so macOS was never asked and Lumen stayed deaf without a word (no «listening for its name» in the log ever). Now: at launch, when «Откликаться на имя» or «Говорить, удерживая клавишу» is on and the microphone or speech recognition was never asked (`CompanionVoice.undetermined`), the controller asks; the talk key asks too, with the note «Разрешите … в окне macOS, затем нажмите клавишу ещё раз»; the settings show «Разрешить микрофон и распознавание речи…» while the voice is on and not allowed. Three texts in 12 languages.
+Checked: `scripts/check.sh` green (strings, relay tests, Mac tests, catalog against code); the catalog diff is insertions only.
+Left: not seen live (the ask puts the system's dialog in front); Oleh's way now on beta.19 — Settings → «Компаньон» → «Откликаться на имя» off and on again.
+
 ## 2026-12-06 — 0.17.0-beta.19 published (branch `chore/status-beta19`)
 
 Done: `scripts/release.sh 0.17.0-beta.19 --publish` from main 4b053fee on Oleh's «Ок, выпускай» — build 2499, https://github.com/OlehDemishev/AIHubBar/releases/tag/v0.17.0-beta.19; the beta channel's appcast now offers beta.19 and 0.16.0. In it: the crash when Lumen's voice is switched on for the first time (`CompanionVoice.requestPermissions`, issue #1027, closed by #1026), «Искра» drawn only on a new pose and redrawn when seen again (#1025, #1026).

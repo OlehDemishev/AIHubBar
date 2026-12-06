@@ -273961,6 +273961,234 @@
         }
       }
     },
+    "Разрешить микрофон и распознавание речи…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Microphone and Speech Recognition…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити мікрофон і розпізнавання мовлення…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon und Spracherkennung erlauben…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser le micro et la reconnaissance vocale…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir micrófono y reconocimiento de voz…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti microfono e riconoscimento vocale…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir microfone e reconhecimento de fala…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na mikrofon i rozpoznawanie mowy…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクと音声認識を許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 및 음성 인식 허용…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالميكروفون والتعرّف على الكلام…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan Mikrofon dan Pengenalan Ucapan…"
+          }
+        }
+      }
+    },
+    "macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS will ask for the microphone and speech recognition: without them the companion hears neither its name nor the key."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS запитає доступ до мікрофона й розпізнавання мовлення: без них компаньйон не чує ні імені, ні клавіші."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS fragt nach Mikrofon und Spracherkennung: Ohne sie hört der Begleiter weder seinen Namen noch die Taste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS demandera l’accès au micro et à la reconnaissance vocale : sans eux, le compagnon n’entend ni son nom ni la touche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS pedirá acceso al micrófono y al reconocimiento de voz: sin ellos, el compañero no oye ni su nombre ni la tecla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS chiederà l’accesso al microfono e al riconoscimento vocale: senza, il compagno non sente né il suo nome né il tasto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS vai pedir acesso ao microfone e ao reconhecimento de fala: sem eles, o companheiro não ouve nem o nome nem a tecla."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zapyta o mikrofon i rozpoznawanie mowy: bez nich towarzysz nie słyszy ani imienia, ani klawisza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS がマイクと音声認識へのアクセスを求めます。許可しないと、コンパニオンは名前もキーも聞き取れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 마이크와 음성 인식 접근을 요청합니다. 허용하지 않으면 동반자는 이름도 키도 듣지 못합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيطلب macOS الوصول إلى الميكروفون والتعرّف على الكلام: بدونهما لا يسمع الرفيق اسمه ولا المفتاح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS akan meminta akses mikrofon dan pengenalan ucapan: tanpanya pendamping tidak mendengar namanya maupun tombolnya."
+          }
+        }
+      }
+    },
+    "Разрешите микрофон и распознавание речи в окне macOS, затем нажмите клавишу ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow the microphone and speech recognition in the macOS window, then press the key again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте мікрофон і розпізнавання мовлення у вікні macOS, потім натисніть клавішу ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben Sie Mikrofon und Spracherkennung im Fenster von macOS und drücken Sie die Taste dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez le micro et la reconnaissance vocale dans la fenêtre de macOS, puis appuyez de nouveau sur la touche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el micrófono y el reconocimiento de voz en la ventana de macOS y vuelve a pulsar la tecla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti microfono e riconoscimento vocale nella finestra di macOS, poi premi di nuovo il tasto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita o microfone e o reconhecimento de fala na janela do macOS e pressione a tecla de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na mikrofon i rozpoznawanie mowy w oknie macOS, a potem naciśnij klawisz jeszcze raz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS のウインドウでマイクと音声認識を許可してから、もう一度キーを押してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 창에서 마이크와 음성 인식을 허용한 뒤 키를 다시 누르세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح بالميكروفون والتعرّف على الكلام في نافذة macOS، ثم اضغط المفتاح مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan mikrofon dan pengenalan ucapan di jendela macOS, lalu tekan tombolnya lagi."
+          }
+        }
+      }
+    },
     "Бит": {
       "localizations": {
         "en": {
