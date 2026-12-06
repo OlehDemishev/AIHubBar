@@ -218,6 +218,14 @@ enum CompanionFigure: String, Codable, CaseIterable, Sendable {
     }
 
     /// Built from cubes (`VoxelFigure`): drawn small and scaled up without smoothing, so the cubes stay sharp.
+    /// It sits down with its laptop while an agent works: the 3D figures that stand on legs.
+    var sitsToWork: Bool {
+        switch self {
+        case .retro, .pixel, .bit, .scout, .chip: true
+        case .glyph, .robot, .drop, .spark, .waiter: false
+        }
+    }
+
     var isVoxel: Bool { self == .retro || self == .waiter || self == .pixel }
 
     /// Drawn in 3D by SceneKit (`Figure3D`); the others are drawn in the `Canvas`.

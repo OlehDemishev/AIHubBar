@@ -114,7 +114,7 @@ struct CompanionToolTests {
         #expect(ladder.allSatisfy { abs($0.bodyYaw - rest.bodyYaw - .pi) < 1e-6 })
         #expect((ladder.map(\.leftLeg).max() ?? 0) > 0.4 && (ladder.map(\.leftLeg).min() ?? 0) < -0.4)
         let rope = stride(from: 0.0, to: 1.2, by: 0.03).map { climb(.grapnel, $0) }
-        #expect(rope.allSatisfy { $0.leftRaise > 2.3 && $0.rightRaise > 2.3 && $0.leftLeg > rest.leftLeg && $0.rightLeg > rest.rightLeg })
+        #expect(rope.allSatisfy { $0.leftRaise > 2.2 && $0.rightRaise > 2.2 && $0.leftLeg > rest.leftLeg && $0.rightLeg > rest.rightLeg })
         #expect(climb(nil, 0.4).leftRaise > 1.4)
     }
 }

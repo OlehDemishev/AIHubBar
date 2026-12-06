@@ -98,15 +98,24 @@ final class RetroModel: VoxelFigure {
             put(l, in: leg(side: side, at: SCNVector3(side * 0.11, 0.25, 0)))
         }
 
-        // The arms: a round shoulder, an arm, a three-fingered hand.
+        // The arms: a round shoulder, an upper arm, an elbow, a forearm and a three-fingered hand that reaches its
+        // knees — long enough to hold an edge over its head.
         for side in [-1.0, 1.0] {
             let limb = arm(side: side, at: SCNVector3(side * 0.25, 0.58, 0), rest: 0.08)
             var a = grid()
             a.ellipsoid(V(side * 0.26, 0.58, 0), V(0.06, 0.06, 0.06), darkCopper)
-            a.box(V(side * 0.28 - 0.045, 0.36, -0.045), V(side * 0.28 + 0.045, 0.56, 0.045), copper, round: 0.02)
-            a.box(V(side * 0.28 - 0.05, 0.42, -0.05), V(side * 0.28 + 0.05, 0.45, 0.05), brown)
-            a.box(V(side * 0.28 - 0.05, 0.28, -0.05), V(side * 0.28 + 0.05, 0.36, 0.05), brown, round: 0.015)
+            a.box(V(side * 0.28 - 0.045, 0.43, -0.045), V(side * 0.28 + 0.045, 0.56, 0.045), copper, round: 0.02)
             put(a, in: limb)
+            let lower = forearm(side: side, at: SCNVector3(side * 0.28, 0.42, 0))
+            var f = grid()
+            f.ellipsoid(V(side * 0.28, 0.42, 0), V(0.05, 0.05, 0.05), brown)
+            f.box(V(side * 0.28 - 0.04, 0.25, -0.04), V(side * 0.28 + 0.04, 0.41, 0.04), copper, round: 0.02)
+            f.box(V(side * 0.28 - 0.047, 0.25, -0.047), V(side * 0.28 + 0.047, 0.28, 0.047), brown)
+            f.box(V(side * 0.28 - 0.052, 0.17, -0.052), V(side * 0.28 + 0.052, 0.25, 0.052), brown, round: 0.015)
+            for finger in [-0.034, 0.0, 0.034] {
+                f.box(V(side * 0.28 + finger - 0.013, 0.125, -0.02), V(side * 0.28 + finger + 0.013, 0.175, 0.03), brown)
+            }
+            put(f, in: lower)
         }
     }
 }
@@ -241,9 +250,14 @@ final class PixelModel: VoxelFigure {
             let limb = arm(side: side, at: SCNVector3(side * 0.2, 0.58, 0), rest: 0.12)
             var a = grid()
             a.box(V(side * 0.23 - 0.055, 0.5, -0.055), V(side * 0.23 + 0.055, 0.62, 0.055), white, round: 0.025)
-            a.box(V(side * 0.25 - 0.045, 0.36, -0.045), V(side * 0.25 + 0.045, 0.5, 0.045), dark, round: 0.015)
-            a.box(V(side * 0.25 - 0.055, 0.27, -0.055), V(side * 0.25 + 0.055, 0.36, 0.055), ice, round: 0.02)
+            a.box(V(side * 0.25 - 0.045, 0.45, -0.045), V(side * 0.25 + 0.045, 0.5, 0.045), dark, round: 0.015)
             put(a, in: limb)
+            // The forearm bends at the elbow; the glove reaches its knees.
+            let lower = forearm(side: side, at: SCNVector3(side * 0.25, 0.45, 0))
+            var f = grid()
+            f.box(V(side * 0.25 - 0.045, 0.29, -0.045), V(side * 0.25 + 0.045, 0.45, 0.045), dark, round: 0.015)
+            f.box(V(side * 0.25 - 0.055, 0.19, -0.055), V(side * 0.25 + 0.055, 0.29, 0.055), ice, round: 0.02)
+            put(f, in: lower)
         }
     }
 }

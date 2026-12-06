@@ -17,7 +17,11 @@ class FigureModel {
     /// Moved up and down as a whole: «Искра»'s hovering hands.
     let hands = SCNNode()
     /// The arms of the figures that have them: each turns out from its shoulder as the hands lift.
-    private var arms: [(node: SCNNode, side: CGFloat, rest: CGFloat)] = []
+    private var arms: [(node: SCNNode, side: CGFloat, rest: CGFloat, parts: SCNNode, forearm: SCNNode?)] = []
+    /// How far the elbows are bent at rest: an arm never hangs like a stick.
+    static let restBend: CGFloat = 0.14
+    /// The laptop it works on (SPEC-companion-life §5): on its knees while it sits and types, put away when it gets up.
+    private var laptop: SCNNode?
     /// The legs of the figures that stand on them: each swings forward and back from its hip.
     private var legs: [(node: SCNNode, side: CGFloat)] = []
     /// How high its hips are: how far it comes down to sit.
@@ -66,10 +70,24 @@ class FigureModel {
     func arm(side: CGFloat, at shoulder: SCNVector3, rest: CGFloat = 0) -> SCNNode {
         let node = SCNNode()
         let parts = hinge(node, in: body, at: shoulder)
-        arms.append((node, side, rest))
+        arms.append((node, side, rest, parts, nil))
         node.eulerAngles = SCNVector3(0, 0, side * rest)
         return parts
     }
+
+    /// The forearm of the arm on that side, bending at its elbow (`FigurePose.leftBend` / `rightBend`): the hand comes
+    /// forward and up as it bends. Gives the node to put the forearm and the hand in, in the body's coordinates.
+    func forearm(side: CGFloat, at elbow: SCNVector3) -> SCNNode {
+        guard let index = arms.firstIndex(where: { $0.side == side }) else { return body }
+        let node = SCNNode()
+        let parts = hinge(node, in: arms[index].parts, at: elbow)
+        arms[index].forearm = node
+        node.eulerAngles = SCNVector3(-Self.restBend, 0, 0)
+        return parts
+    }
+
+    /// Whether its arms bend at the elbow.
+    var bendsArms: Bool { arms.contains { $0.forearm != nil } }
 
     /// A leg swinging from its hip: `side` -1 for the viewer's left. Gives the node to put its parts in, in the body's
     /// coordinates.
@@ -112,7 +130,9 @@ class FigureModel {
             let left = arm.side < 0
             let raise = left ? pose.leftRaise : pose.rightRaise, swing = left ? pose.leftSwing : pose.rightSwing
             arm.node.eulerAngles = SCNVector3(-swing, 0, arm.side * (arm.rest + max(-0.01, pose.handLift) * 7 + raise))
+            arm.forearm?.eulerAngles = SCNVector3(-(Self.restBend + max(0, left ? pose.leftBend : pose.rightBend)), 0, 0)
         }
+        if pose.laptop != (shown?.laptop ?? 0) { show(laptop: pose.laptop) }
         for leg in legs { leg.node.eulerAngles = SCNVector3(-(leg.side < 0 ? pose.leftLeg : pose.rightLeg) - 1.45 * pose.sit, 0, 0) }
         for part in extras {
             part.node.eulerAngles = SCNVector3(part.axis.x * pose.extra, part.axis.y * pose.extra, part.axis.z * pose.extra)
@@ -128,6 +148,39 @@ class FigureModel {
         if pose.sign != shown?.sign || pose.color != shown?.color { show(sign: pose.sign, color: pose.color) }
         let eyeStrength = pose.glow * pose.eyeGlow
         if eyeStrength != shown.map({ $0.glow * $0.eyeGlow }) { eyeLight.emission.intensity = eyeStrength }
+    }
+
+    /// The laptop on its knees, opened by `amount`: built the first time it is needed, hidden when put away.
+    private func show(laptop amount: CGFloat) {
+        guard amount > 0.01 else {
+            laptop?.isHidden = true
+            return
+        }
+        let node = laptop ?? makeLaptop()
+        laptop = node
+        node.isHidden = false
+        node.scale = SCNVector3(amount, amount, amount)
+    }
+
+    /// A small dark laptop seen from behind its lid, a light of the mood on the lid: it lies on the knees of a figure
+    /// that sits, in front of one that has no legs.
+    private func makeLaptop() -> SCNNode {
+        let node = SCNNode()
+        let seat = hip > 0 ? hip + 0.065 : 0.3
+        node.position = SCNVector3(0, seat, hip > 0 ? 0.3 : 0.34)
+        let shell = Self.material("#22262d", metal: 0.6, rough: 0.4), keys = Self.material("#3a4049", metal: 0.2, rough: 0.6)
+        node.add(SCNBox(width: 0.34, height: 0.022, length: 0.22, chamferRadius: 0.008), shell)
+        node.add(SCNBox(width: 0.28, height: 0.004, length: 0.12, chamferRadius: 0), keys, at: SCNVector3(0, 0.012, -0.02))
+        // The lid stands at the far edge, leaning away from it; its back is to us.
+        let lid = SCNNode()
+        lid.position = SCNVector3(0, 0.011, 0.105)
+        lid.eulerAngles = SCNVector3(0.3, 0, 0)
+        lid.add(SCNBox(width: 0.34, height: 0.2, length: 0.016, chamferRadius: 0.008), shell, at: SCNVector3(0, 0.1, 0))
+        lid.add(SCNBox(width: 0.3, height: 0.165, length: 0.004, chamferRadius: 0), glow, at: SCNVector3(0, 0.1, -0.009))
+        lid.add(SCNCylinder(radius: 0.022, height: 0.004), glow, at: SCNVector3(0, 0.1, 0.009), turn: SCNVector3(CGFloat.pi / 2, 0, 0))
+        node.addChildNode(lid)
+        body.addChildNode(node)
+        return node
     }
 
     /// The figure's screen given to a sign by `amount`; only «Ретро» has one.
@@ -327,6 +380,9 @@ struct FigurePose: Equatable {
     var rightRaise: CGFloat = 0
     var leftSwing: CGFloat = 0
     var rightSwing: CGFloat = 0
+    /// Each elbow bent from its rest: the forearm forward and up (the figures whose arms have an elbow).
+    var leftBend: CGFloat = 0
+    var rightBend: CGFloat = 0
     /// Each leg forward from its hip.
     var leftLeg: CGFloat = 0
     var rightLeg: CGFloat = 0
@@ -336,6 +392,8 @@ struct FigurePose: Equatable {
     var sit: CGFloat = 0
     /// «Ретро»'s screen given to a sign, 0…1 (`FigureSign`): the face goes dark under it.
     var sign: CGFloat = 0
+    /// The laptop on its knees, 0…1: out and open while it sits and types.
+    var laptop: CGFloat = 0
 }
 
 extension SCNNode {

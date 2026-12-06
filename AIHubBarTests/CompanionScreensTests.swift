@@ -59,7 +59,7 @@ struct CompanionScreensTests {
         let perch = CompanionPerch(window: 3, y: 500, x: 2000...2600, left: 2000, right: 2680)
         let to = CGPoint(x: 2100, y: 500)
         let walk = plan(from: CGPoint(x: 1200, y: 70), to: to, onto: perch)
-        #expect(walk.legs.map(\.kind) == [.board, .alight, .setUp, .climb, .air, .step])
+        #expect(walk.legs.map(\.kind) == [.board, .alight, .setUp, .climb, .mantle, .step])
         let foot = walk.legs[1].to
         // The cabin lets it out beside the window's nearer side, on that screen's floor; the grapnel goes up from there.
         #expect(foot.y == -200 && foot.x < 2000 && foot == walk.legs[2].from)

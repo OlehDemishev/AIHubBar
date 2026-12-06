@@ -50,7 +50,10 @@ struct Figure3D: NSViewRepresentable {
             return FigureGait.apply(to: pose, moment: walk.moment(at: now), gait: walk.walk.gait)
         }
         switch stance {
-        case .standing: break
+        case .standing:
+            // An agent works and it has nowhere to go: it sits down where it stands, the laptop on its knees. When it
+            // gets up to walk, the laptop is put away (a walk returns above).
+            if mood == .working, figure.sitsToWork { pose = FigureGait.sitting(pose, time: calm, typing: true) }
         case .sitting: pose = FigureGait.sitting(pose, time: calm, typing: false)
         case .typing: pose = FigureGait.sitting(pose, time: calm, typing: true)
         case .hanging: pose = FigureGait.hanging(pose, time: calm)
