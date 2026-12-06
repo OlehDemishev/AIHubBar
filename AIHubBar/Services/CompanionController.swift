@@ -171,6 +171,8 @@ final class CompanionController {
     @ObservationIgnored private var dragTrail: [(point: CGPoint, at: Date)] = []
     /// The demo walks at once and often (`showDemo`).
     @ObservationIgnored private var demoWalks = false
+    /// The demo's strolls go to the far end of the floor, so each takes the elevator (§12, stage 7).
+    @ObservationIgnored private var demoRide = false
     /// The window it holds on to — standing or sitting on its top edge, hanging under it, peeking from behind it — and
     /// how far along it: it follows the window and falls when it goes (§4.В, §6).
     @ObservationIgnored private var hold: Hold?
@@ -1301,13 +1303,16 @@ final class CompanionController {
             demoTurn += 1
             if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return true }
         }
-        if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return true }
-        let other = Double.random(in: 0...1)
-        if other < 0.25, strollToTheDock() { return true }
-        if other > 0.9, strollToTheMenuBar() { return true }
+        if !demoRide {
+            if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return true }
+            let other = Double.random(in: 0...1)
+            if other < 0.25, strollToTheDock() { return true }
+            if other > 0.9, strollToTheMenuBar() { return true }
+        }
         let range = (ground.minX + 8)...max(ground.minX + 8, ground.maxX - side - 8)
-        let x = CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
-                                           chance: .random(in: 0...1))
+        let far = characterFrame.midX > ground.midX ? range.lowerBound + 300 : range.upperBound - 300
+        let x = demoRide ? far : CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
+                                                            chance: .random(in: 0...1))
         AppLog.info("Companion strolls to x \(Int(x))")
         go(to: CGPoint(x: x, y: ground.minY), away: .stroll) { [weak self] in
             guard let self else { return }
@@ -1357,7 +1362,7 @@ final class CompanionController {
         if lively, wanderTask == nil {
             wanderTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons || $0.demoRide ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
                     // A turn that falls on a moment it may not walk — the microphone taken by a dictation, a lot
                     // of typing, its bubble open — is not lost: it tries again shortly, until the next turn is due.
@@ -1915,12 +1920,14 @@ final class CompanionController {
                     }
                 }
             }
-        case "walk", "windows", "icons":
+        case "walk", "windows", "icons", "ride":
             // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says; «windows» — each to a
-            // window on the screen (stage 4); «icons» — over the Dock's icons and under the menu bar in turn (stage 5).
+            // window on the screen (stage 4); «icons» — over the Dock's icons and under the menu bar in turn (stage 5);
+            // «ride» — to the far end of the floor and back, by the elevator (stage 7).
             demoWalks = true
             demoWindows = moment == "windows"
             demoIcons = moment == "icons"
+            demoRide = moment == "ride"
             if demoIcons { CompanionIconReader.pretends = true }
             settings.companion.wander = .lively
             wanderTask?.cancel()

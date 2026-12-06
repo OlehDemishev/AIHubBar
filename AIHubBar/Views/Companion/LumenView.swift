@@ -43,6 +43,8 @@ struct LumenView: View {
                 let time = animating ? timeline.date.timeIntervalSinceReferenceDate : 0
                 // «Пиксель» in pixels (§4.Б): 0 — whole, 1 — all in pixels, at the middle of its way.
                 let pixels = animating ? Self.pixels(of: walk, at: timeline.date) : 0
+                // In the elevator behind closed doors (§12, stage 7) it is not drawn.
+                let gone = walk.map { !$0.isOver(at: timeline.date) && $0.moment(at: timeline.date).ride?.hidden == true } ?? false
                 ZStack {
                     Canvas { context, size in
                         LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
@@ -63,6 +65,7 @@ struct LumenView: View {
                         .allowsHitTesting(false)
                     }
                 }
+                .opacity(gone ? 0 : 1)
             }
         }
         .accessibilityHidden(true)

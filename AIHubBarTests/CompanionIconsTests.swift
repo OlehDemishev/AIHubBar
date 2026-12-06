@@ -84,14 +84,14 @@ struct CompanionIconsTests {
     @Test func toAnIconAlongTheBottomItWalksUpAndHopsOnThenFromOneToTheNext() {
         // The floor is the Dock's top edge at 70; the icons are under it.
         let seats = [CGPoint(x: 475, y: 40), CGPoint(x: 535, y: 40), CGPoint(x: 595, y: 40)]
-        let walk = CompanionWalk.plan(from: CGPoint(x: 1400, y: 94), toSeat: seats[0], hops: Array(seats.dropFirst()), floor: 70, gait: .waddle,
+        let walk = CompanionWalk.plan(from: CGPoint(x: 1000, y: 94), toSeat: seats[0], hops: Array(seats.dropFirst()), floor: 70, gait: .waddle,
                                       side: side, reach: reach)
         #expect(walk.legs.map(\.kind) == [.air, .step, .air, .air, .air])
         #expect(walk.legs[1].to == CGPoint(x: 475 + CompanionWalk.leap, y: 70), "a step short of the icon")
         #expect(walk.legs[2].to == seats[0])
         #expect(walk.end == seats[2])
         // And back: a hop up onto the floor first, though it stands under it.
-        let back = CompanionWalk.plan(from: seats[2], to: CGPoint(x: 1400, y: 94), floor: 70, gait: .waddle)
+        let back = CompanionWalk.plan(from: seats[2], to: CGPoint(x: 1000, y: 94), floor: 70, gait: .waddle)
         #expect(back.legs.map(\.kind) == [.air, .step, .air])
         #expect(back.legs[0].to.y == 70)
     }
@@ -99,14 +99,14 @@ struct CompanionIconsTests {
     @Test func aDockAtASideIsClimbedByItsEdge() {
         // The Dock takes 67 on the left; the icon is 700 up.
         let seat = CGPoint(x: 5, y: 700)
-        let walk = CompanionWalk.plan(from: CGPoint(x: 900, y: 0), toSeat: seat, hops: [CGPoint(x: 5, y: 760)], floor: 0, gait: .waddle,
+        let walk = CompanionWalk.plan(from: CGPoint(x: 600, y: 0), toSeat: seat, hops: [CGPoint(x: 5, y: 760)], floor: 0, gait: .waddle,
                                       wall: (x: 67, toward: -1), side: side, reach: 67...1500)
         #expect(walk.legs.map(\.kind) == [.step, .climb, .air, .air])
         #expect(walk.legs[1].from == CGPoint(x: 67 - 38, y: 0) && walk.legs[1].toward == -1, "close to the Dock's edge, facing it")
         #expect(walk.legs[1].duration <= CompanionWalk.longestClimb)
         #expect(walk.end == CGPoint(x: 5, y: 760))
         // A low icon is reached with a hop, no climb.
-        let low = CompanionWalk.plan(from: CGPoint(x: 900, y: 0), toSeat: CGPoint(x: 5, y: 60), floor: 0, gait: .waddle,
+        let low = CompanionWalk.plan(from: CGPoint(x: 600, y: 0), toSeat: CGPoint(x: 5, y: 60), floor: 0, gait: .waddle,
                                      wall: (x: 67, toward: -1), side: side, reach: 67...1500)
         #expect(!low.legs.contains { $0.kind == .climb })
     }

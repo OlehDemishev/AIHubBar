@@ -19,8 +19,11 @@ struct CompanionView: View {
                         .offset(bubbleOffset(in: geometry.size))
                         .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: controller.bubbleBelow ? .top : .bottom)))
                 }
+                // The elevator (§12, stage 7): its cabin behind Lumen, its doors in front once Lumen is inside.
+                if let walk = controller.walk, walk.walk.rides { ride(walk, .cabin) }
                 character
                     .offset(x: controller.characterOrigin.x, y: controller.characterOrigin.y)
+                if let walk = controller.walk, walk.walk.rides { ride(walk, .doors) }
                 if let state = controller.action, CompanionGlass.draws(state.action), !reduceMotion {
                     CompanionGlass(state: state, origin: controller.characterOrigin, side: controller.side, tint: controller.mood.state.tint.color)
                         .allowsHitTesting(false)
@@ -30,6 +33,13 @@ struct CompanionView: View {
             .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.15), value: controller.showsBubble)
             .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.15), value: controller.talksInBubble)
         }
+    }
+
+    /// The elevator's cabin or doors over the figure's box, the middles together.
+    private func ride(_ walk: CompanionWalkState, _ part: ElevatorModel.Part) -> some View {
+        CompanionRideView(walk: walk, part: part, side: controller.side, tint: NSColor(hex: controller.mood.state.tint.dark))
+            .offset(x: controller.characterOrigin.x,
+                    y: controller.characterOrigin.y - controller.side * (ElevatorModel.tall - 1) / 2)
     }
 
     /// All of Lumen with its halo, or — peeking — only the half that sticks out from behind the window's edge.
