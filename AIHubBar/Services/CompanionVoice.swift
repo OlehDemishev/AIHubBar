@@ -271,6 +271,11 @@ final class CompanionVoice {
         SFSpeechRecognizer.authorizationStatus() == .authorized && AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     }
 
+    /// Whether the system has not been asked yet for one of the two: then it has to be asked, not pointed to.
+    static var undetermined: Bool {
+        SFSpeechRecognizer.authorizationStatus() == .notDetermined || AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined
+    }
+
     /// Whether the system was asked and said no: the settings then point to «Конфиденциальность».
     static var refused: Bool {
         [.denied, .restricted].contains(SFSpeechRecognizer.authorizationStatus())

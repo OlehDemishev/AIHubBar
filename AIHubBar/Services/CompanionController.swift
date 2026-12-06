@@ -188,6 +188,7 @@ final class CompanionController {
         }
         wake.onGiveUp = { [weak self] in self?.gaveUp() }
         observe()
+        askPermissionsIfNeeded()
     }
 
     // MARK: - Mood (SPEC-companion §3)
@@ -645,6 +646,22 @@ final class CompanionController {
     /// The microphone or recognition was just allowed: the name may be listened for now.
     func permissionsChanged() { updateWake() }
 
+    private var askingPermissions = false
+
+    /// The voice is switched on but the system was never asked (it was switched on before an update, or the first ask
+    /// was lost — 0.17.0-beta.18 stopped right there): ask now, at launch or at the talk key, instead of staying deaf.
+    func askPermissionsIfNeeded() {
+        let companion = settings.companion
+        guard isActive(), companion.answersToName || companion.talksByKey, CompanionVoice.undetermined, !askingPermissions else { return }
+        askingPermissions = true
+        Task { @MainActor [weak self] in
+            let allowed = await CompanionVoice.requestPermissions()
+            AppLog.info("Companion voice permissions \(allowed ? "granted" : "refused") (asked because the voice is on)")
+            self?.askingPermissions = false
+            self?.permissionsChanged()
+        }
+    }
+
     /// «Не откликаться на имя» from its menu.
     func setAnswersToName(_ on: Bool) {
         settings.companion.answersToName = on
@@ -654,7 +671,12 @@ final class CompanionController {
     func startTalking() {
         guard isActive(), settings.companion.talksByKey, !voice.isListening, !thinking else { return }
         if let refusal = voice.startListening() {
-            talkNote = Self.note(refusal)
+            if refusal == .permission, CompanionVoice.undetermined {
+                askPermissionsIfNeeded()
+                talkNote = String(localized: "Разрешите микрофон и распознавание речи в окне macOS, затем нажмите клавишу ещё раз.")
+            } else {
+                talkNote = Self.note(refusal)
+            }
             AppLog.info("Companion cannot listen: \(refusal.rawValue)")
         } else {
             talkNote = nil

@@ -30,6 +30,7 @@ struct CompanionSection: View {
     @Environment(AIServiceStore.self) private var services
     /// The system said no to the microphone or speech recognition.
     @State private var refused = CompanionVoice.refused
+    @State private var permitted = CompanionVoice.permitted
 
     var body: some View {
         @Bindable var settings = settings
@@ -112,6 +113,10 @@ struct CompanionSection: View {
             .disabled(!settings.companion.talksByKey)
             if settings.companion.talksByKey, settings.companion.talkKey.clashes(with: settings.panelHotKey) {
                 Footnote(text: String(localized: "Эта же клавиша открывает панель — выберите другую здесь или в «Клавишах»."))
+            }
+            if settings.companion.talksByKey || settings.companion.answersToName, !refused, !permitted {
+                Button("Разрешить микрофон и распознавание речи…", systemImage: "mic.badge.plus") { askPermissions(true) }
+                    .help("macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.")
             }
             if settings.companion.talksByKey || settings.companion.answersToName, refused {
                 Button("Открыть «Конфиденциальность»", systemImage: "hand.raised") {
@@ -201,6 +206,7 @@ struct CompanionSection: View {
         Task { @MainActor in
             let allowed = await CompanionVoice.requestPermissions()
             refused = !allowed
+            permitted = allowed
             AppLog.info("Companion voice permissions \(allowed ? "granted" : "refused")")
             companion.permissionsChanged()
         }
