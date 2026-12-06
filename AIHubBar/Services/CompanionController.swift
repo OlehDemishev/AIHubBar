@@ -32,6 +32,8 @@ final class CompanionController {
     private(set) var look: CGPoint = .zero
     /// The walk it is on (SPEC-companion-life §4.Б): the view takes its stride from it.
     private(set) var walk: CompanionWalkState?
+    /// How it holds itself where it stands (§4.В): sitting on a window, hanging under one, peeking from behind.
+    private(set) var stance: CompanionStance = .standing
     /// The bubble's size, measured by the view.
     private(set) var bubbleSize: CGSize = .zero
     var size: CompanionSize { settings.companion.size }
@@ -96,6 +98,8 @@ final class CompanionController {
     @ObservationIgnored var islandOn: () -> Bool = { false }
     /// The sessions' and background tasks' states (a task as `.running`, `.done` or `.error`), to notice what finished.
     @ObservationIgnored var workStates: () -> [String: Session.State] = { [:] }
+    /// The terminals of this Mac's sessions that ask, wait and work: whose window it goes to (SPEC-companion-life §5).
+    @ObservationIgnored var sessionPrograms: () -> CompanionSessionPrograms = { CompanionSessionPrograms() }
     /// The sessions and the limit in words: the tooltip and the bubble with nothing happening.
     @ObservationIgnored var summary: () -> [String] = { [] }
     /// The open bubble's first lines: up to three sessions.
@@ -158,6 +162,15 @@ final class CompanionController {
     @ObservationIgnored private var dragTrail: [(point: CGPoint, at: Date)] = []
     /// The demo walks at once and often (`showDemo`).
     @ObservationIgnored private var demoWalks = false
+    /// The window it holds on to — standing or sitting on its top edge, hanging under it, peeking from behind it — and
+    /// how far along it: it follows the window and falls when it goes (§4.В, §6).
+    @ObservationIgnored private var hold: Hold?
+    @ObservationIgnored private var holdTask: Task<Void, Never>?
+    @ObservationIgnored private var lastHop = Date.distantPast
+    /// The demo's strolls all go to windows.
+    @ObservationIgnored private var demoWindows = false
+    /// In the demo the places come in turn: onto a window, under it, from behind it.
+    @ObservationIgnored private var demoTurn = 0
     @ObservationIgnored private var breakTask: Task<Void, Never>?
 
     /// Room for the bubble beside the character, before it is measured.
@@ -208,8 +221,12 @@ final class CompanionController {
         })
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
-            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.spaceChanged() }
+            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                let pid = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
+                MainActor.assumeIsolated {
+                    self?.spaceChanged()
+                    if let pid { self?.appActivated(pid) }
+                }
             })
         }
         // Lumen sleeps with the screen and wakes with it; it does not listen while the screen sleeps or is locked (§5.1).
@@ -272,6 +289,7 @@ final class CompanionController {
             _ = voice.isListening
             _ = voice.isSpeaking
             _ = wake.isAwake
+            _ = sessionPrograms()
             return (readInputs(), openRequests(), workStates())
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -283,7 +301,9 @@ final class CompanionController {
         updateWake()
         followUpIfDue()
         layout()
+        let programs = sessionPrograms()
         guard panel != nil else { return }
+        updateErrand(programs)
         answered.formIntersection(requests.map(\.id))
         // A request still makes Lumen call when its bubble is left out; only the bubble goes.
         let shown = shows(.request) ? requests.filter { !answered.contains($0.id) } : []
@@ -1086,7 +1106,25 @@ final class CompanionController {
         case hungry
         /// Called by its name: nearer the middle.
         case called
+        /// At the window of a session that asks for a permission, waits for an answer, works (§5).
+        case request, waiting, working
+
+        var isErrand: Bool { self == .request || self == .waiting || self == .working }
     }
+
+    /// The window it holds on to and where on it.
+    struct Hold: Equatable {
+        enum Place: Equatable { case top, bottom, side }
+        var window: UInt32
+        var place: Place
+        /// From the window's left edge to its origin.
+        var offset: CGFloat
+        /// The window's frame when it was last looked at.
+        var frame: CGRect
+    }
+
+    var walksWindows: Bool { settings.companion.walksWindows }
+    func setWalksWindows(_ on: Bool) { settings.companion.walksWindows = on }
 
     var wander: CompanionWander { settings.companion.wander }
     var pace: CompanionWalkPace { settings.companion.pace }
@@ -1123,10 +1161,21 @@ final class CompanionController {
         mayWalk && walk == nil && !showsBubble && !mood.isTalk && !mood.isUrgent && !fileDragging && !dropTarget
     }
 
-    /// Walks to `target` (the character's origin): down to the floor, along it and up, each figure its own way.
-    private func go(to target: CGPoint, away: Away?, then: (@MainActor () -> Void)? = nil) {
+    /// Walks to `target` (the character's origin): down to the floor, along it and up, each figure its own way; `onto`
+    /// — the window's top edge it ends on, climbed by the window's side. It leaves the window it holds on to.
+    private func go(to target: CGPoint, away: Away?, onto: CompanionPerch? = nil, then: (@MainActor () -> Void)? = nil) {
         guard panel != nil, let ground else { return }
-        let plan = CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure))
+        // The edge it stands on now, as it was last seen.
+        var off: CompanionPerch?
+        if let hold, hold.place == .top {
+            off = CompanionPerch(window: hold.window, y: hold.frame.maxY - sink, x: hold.frame.minX...max(hold.frame.minX, hold.frame.maxX - side),
+                                 left: hold.frame.minX, right: hold.frame.maxX)
+            if let onto, onto.window == hold.window { off = onto }
+        }
+        letGo()
+        let reach = ground.minX...max(ground.minX, ground.maxX - side)
+        let plan = CompanionWalk.plan(from: characterFrame.origin, to: target, floor: ground.minY, gait: CompanionGait(figure: figure),
+                                      off: off, onto: onto, side: side, reach: reach)
         start(plan) { [weak self] in
             guard let self else { return }
             if let away {
@@ -1136,6 +1185,8 @@ final class CompanionController {
                 standing = nil
                 awayFor = nil
                 layout()
+                // Home: if a session's window still waits for it, it goes there next.
+                updateErrand(sessionPrograms())
             }
             then?()
         }
@@ -1179,12 +1230,14 @@ final class CompanionController {
         if walk != nil { walk = nil }
         standing = nil
         awayFor = nil
+        letGo()
     }
 
     /// A walk of its own (§4.Б): to a spot along the floor, a look round there, and back.
     private func stroll() {
         guard isFree || (demoWalks && walk == nil), awayFor == nil || awayFor == .stroll, let ground,
               demoWalks || !CompanionWakeListener.otherAppUsesMicrophone() else { return }
+        if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return }
         let range = (ground.minX + 8)...max(ground.minX + 8, ground.maxX - side - 8)
         let x = CompanionWalk.strollTarget(from: characterFrame.minX, range: range, least: min(240, ground.width / 4),
                                            chance: .random(in: 0...1))
@@ -1204,14 +1257,16 @@ final class CompanionController {
             try? await Task.sleep(for: .seconds(delay))
             while !Task.isCancelled {
                 guard let self, let spot = standing else { return }
-                if isFree || (demoWalks && walk == nil) {
-                    if awayFor == .stroll, !settings.companion.returnsHome {
+                // From a walk of its own it goes back when it is free; from an event's spot as soon as it may walk.
+                if isFree || (demoWalks && walk == nil) || (awayFor != .stroll && mayWalk && walk == nil && !isOpen) {
+                    if awayFor == .stroll, !settings.companion.returnsHome, hold == nil {
                         settings.companion.place = CompanionPlacement.place(of: spot, screens: screens)
                         standing = nil
                         awayFor = nil
                     } else if let home = homeFrame {
                         go(to: home.origin, away: nil)
                     }
+                    homeTask = nil
                     return
                 }
                 try? await Task.sleep(for: .seconds(3))
@@ -1226,7 +1281,7 @@ final class CompanionController {
         if lively, wanderTask == nil {
             wanderTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    let wait = self.map { $0.demoWalks ? 7 : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    let wait = self.map { $0.demoWalks ? ($0.demoWindows ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
                     guard !Task.isCancelled, let self else { return }
                     if !typing.isTyping || !settings.companion.quietWhileTyping { stroll() }
@@ -1308,6 +1363,204 @@ final class CompanionController {
             play(.dodge, interrupting: true)
         }
         return true
+    }
+
+    // MARK: - Windows (SPEC-companion-life §4.В, §5, §6)
+
+    /// Seconds since the last key press: within 3 s it keeps off the window the person types in (§7).
+    private var typedJustNow: Bool {
+        settings.companion.quietWhileTyping
+            && CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown) < 3
+    }
+
+    /// Lets go of the window it holds on to: it stands by itself again.
+    private func letGo() {
+        holdTask?.cancel()
+        holdTask = nil
+        hold = nil
+        if stance != .standing { stance = .standing }
+    }
+
+    /// How far under a window's top edge its box goes, so that its feet are on the edge: the figures stand a little
+    /// above the bottom of their box. Those that fly hover over the edge.
+    private var sink: CGFloat { CompanionGait(figure: figure) == .fly ? 0 : side * 0.15 }
+
+    /// Holds on to `window` where it stands now and watches it 4 times a second (§6): it rides the window when it
+    /// moves and falls when it goes or something covers the spot.
+    private func take(_ window: CompanionWindow, at grip: Hold.Place, stance new: CompanionStance) {
+        hold = Hold(window: window.id, place: grip, offset: characterFrame.minX - window.frame.minX, frame: window.frame)
+        if stance != new { stance = new }
+        holdTask?.cancel()
+        holdTask = Task { @MainActor [weak self] in
+            var fast = 0
+            while !Task.isCancelled {
+                // A window being dragged is followed every frame for a second after its last move.
+                try? await Task.sleep(for: .milliseconds(fast > 0 ? 33 : 250))
+                guard !Task.isCancelled, let self, let hold, walk == nil, !isDragging else { return }
+                fast = max(0, fast - 1)
+                let windows = CompanionWindowReader.read()
+                guard let now = windows.first(where: { $0.id == hold.window }), let ground else {
+                    fall()
+                    return
+                }
+                guard now.frame != hold.frame else { continue }
+                // It moved: on with it while the spot is still good, otherwise off.
+                guard let spot = spot(of: hold, on: now, in: windows, ground: ground) else {
+                    fall()
+                    return
+                }
+                self.hold?.frame = now.frame
+                let frame = CGRect(origin: spot, size: CGSize(width: side, height: side))
+                standing = frame
+                place(character: frame)
+                if fast == 0, hold.place == .top { play(.lookAround) }
+                fast = 30
+            }
+        }
+    }
+
+    /// Where it would be on `window` now, keeping its hold; nil when it cannot stay (covered, off the screen).
+    private func spot(of hold: Hold, on window: CompanionWindow, in windows: [CompanionWindow], ground: CGRect) -> CGPoint? {
+        let x = window.frame.minX + hold.offset
+        switch hold.place {
+        case .top:
+            let origin = CGPoint(x: x, y: window.frame.maxY - sink)
+            let perches = CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)
+            return perches.contains { $0.window == window.id && $0.contains(origin) } ? origin : nil
+        case .bottom:
+            let origin = CGPoint(x: x, y: window.frame.minY - side * CompanionWindows.hangDrop)
+            let box = CGRect(origin: origin, size: CGSize(width: side, height: side))
+            guard origin.y >= ground.minY, box.minX >= ground.minX, box.maxX <= ground.maxX, let index = windows.firstIndex(of: window),
+                  !windows[..<index].contains(where: { $0.frame.intersects(box) }) else { return nil }
+            return origin
+        case .side:
+            // Behind a window that moved there is nothing to hide behind.
+            return nil
+        }
+    }
+
+    /// The window it held on to went away, or its spot did (§4.В): those that fly stay in the air and go home; the
+    /// others fall with a tumble, dust themselves off and go home.
+    private func fall() {
+        let wasPeeking = hold?.place == .side
+        letGo()
+        guard let ground else { return }
+        let gait = CompanionGait(figure: figure)
+        guard gait != .fly, !wasPeeking, mayWalk else {
+            returnHome(after: 1)
+            return
+        }
+        AppLog.info("Companion falls: its window went away")
+        let plan = CompanionWalk.fall(from: characterFrame.origin, floor: ground.minY, gait: gait)
+        start(plan) { [weak self] in
+            guard let self else { return }
+            standing = characterFrame
+            if awayFor == nil { awayFor = .stroll }
+            play(.scratchHead, interrupting: true)
+            returnHome(after: 3)
+        }
+    }
+
+    /// A stroll to a window (§4.В): onto its top edge to sit there or lean over it, under its bottom edge to hang, or
+    /// to its side to peek from behind. False when no window offers a place.
+    private func strollToAWindow() -> Bool {
+        guard let ground else { return false }
+        let all = CompanionWindowReader.read()
+        // Not onto the window the person types in (§7), nor under the pointer.
+        let windows = typedJustNow ? Array(all.dropFirst()) : all
+        let pointer = NSEvent.mouseLocation
+        let size = CGSize(width: side, height: side)
+        let free = { (origin: CGPoint) in !CGRect(origin: origin, size: size).contains(pointer) }
+        let choice = demoWindows ? [0.9, 0.1, 0.3][demoTurn % 3] : Double.random(in: 0...1)
+        let leans = demoWindows ? demoTurn % 2 == 1 : Bool.random()
+        demoTurn += 1
+        if choice < 0.18, let window = windows.randomElement(),
+           let spot = CompanionWindows.hangSpot(under: window, in: all, visible: ground, side: side, chance: .random(in: 0...1)), free(spot) {
+            AppLog.info("Companion goes to hang under a window")
+            go(to: spot, away: .stroll) { [weak self] in
+                self?.take(window, at: .bottom, stance: .hanging)
+                self?.returnHome(after: .random(in: 4...7))
+            }
+            return true
+        }
+        if choice < 0.36, let found = windows.lazy.compactMap({ window in
+            CompanionWindows.peekSpot(by: window, in: all, visible: ground, side: size.width).map { (window, $0) }
+        }).first, free(found.1.origin) {
+            AppLog.info("Companion goes to peek from behind a window")
+            go(to: found.1.origin, away: .stroll) { [weak self] in
+                self?.take(found.0, at: .side, stance: .peeking(fromLeft: found.1.fromLeft))
+                self?.play(.lookAround, interrupting: true)
+                self?.returnHome(after: .random(in: 5...9))
+            }
+            return true
+        }
+        let perches = CompanionWindows.perches(all, visible: ground, side: side, sink: sink).filter { perch in windows.contains { $0.id == perch.window } }
+        guard let perch = perches.randomElement(), let window = all.first(where: { $0.id == perch.window }) else { return false }
+        let spot = CGPoint(x: .random(in: perch.x), y: perch.y)
+        guard free(spot) else { return false }
+        AppLog.info("Companion goes onto a window")
+        go(to: spot, away: .stroll, onto: perch) { [weak self] in
+            guard let self else { return }
+            // Sits there with its legs over the edge, or leans over as if reading what is inside.
+            take(window, at: .top, stance: leans ? .standing : .sitting)
+            if leans { play(.peer, interrupting: true) }
+            returnHome(after: demoWalks ? 5 : .random(in: 8...16))
+        }
+        return true
+    }
+
+    /// The person made another app's window active (§4.В): now and then, with «Живо», it hops onto it.
+    private func appActivated(_ pid: Int32) {
+        guard settings.companion.wander == .lively, settings.companion.walksWindows, pid != ProcessInfo.processInfo.processIdentifier,
+              Date.now.timeIntervalSince(lastHop) > 180, Double.random(in: 0...1) < 0.25 else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard let self, isFree, awayFor == nil, !typedJustNow, let ground else { return }
+            let windows = CompanionWindowReader.read()
+            guard let window = CompanionWindows.front(of: pid, in: windows),
+                  let found = CompanionWindows.spot(on: window.id, near: characterFrame.minX,
+                                                    in: CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)) else { return }
+            lastHop = .now
+            AppLog.info("Companion hops onto the window made active")
+            go(to: found.origin, away: .stroll, onto: found.perch) { [weak self] in
+                self?.take(window, at: .top, stance: .sitting)
+                self?.returnHome(after: .random(in: 10...20))
+            }
+        }
+    }
+
+    /// «Ходит к окну, которое ждёт» (§5): a session asks for a permission — it runs to its window and knocks; one
+    /// waits for an answer — it sits on its window; an agent works — it sits there tapping on its laptop. The window is
+    /// the frontmost one of the session's terminal app, when that can be told; it never guesses another.
+    private func updateErrand(_ programs: CompanionSessionPrograms) {
+        let due: (Away, String)? = programs.asking.first.map { (.request, $0) } ?? programs.waiting.first.map { (.waiting, $0) }
+            ?? programs.working.first.map { (.working, $0) }
+        let wanted = settings.companion.goesToWindows && settings.companion.walksWindows && settings.companion.wander != .off ? due : nil
+        if let awayFor, awayFor.isErrand, awayFor != wanted?.0 {
+            // What it came for is over: back, and on to the next thing once it is home.
+            if walk == nil, homeTask == nil { returnHome(after: 1.5) }
+            return
+        }
+        guard let (errand, program) = wanted, awayFor == nil || awayFor == .stroll, walk == nil, mayWalk, !isOpen, !mood.isTalk,
+              let ground, let pid = CompanionWindowReader.pid(termProgram: program) else { return }
+        let windows = CompanionWindowReader.read()
+        // Typing in that very window: it waits until the keys rest (§7).
+        if typedJustNow, windows.first?.pid == pid { return }
+        guard let window = CompanionWindows.front(of: pid, in: windows),
+              let found = CompanionWindows.spot(on: window.id, near: characterFrame.minX,
+                                                in: CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)) else { return }
+        AppLog.info("Companion goes to a session's window: \(errand)")
+        homeTask?.cancel()
+        go(to: found.origin, away: errand, onto: found.perch) { [weak self] in
+            guard let self else { return }
+            switch errand {
+            case .request:
+                take(window, at: .top, stance: .standing)
+                if settings.companion.knocks { play(.knock, interrupting: true) }
+            case .waiting: take(window, at: .top, stance: .sitting)
+            default: take(window, at: .top, stance: .typing)
+            }
+        }
     }
 
     // MARK: - A break (SPEC-companion-life §10)
@@ -1394,9 +1647,11 @@ final class CompanionController {
                     }
                 }
             }
-        case "walk":
-            // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says.
+        case "walk", "windows":
+            // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says; «windows» — each to a
+            // window on the screen (stage 4).
             demoWalks = true
+            demoWindows = moment == "windows"
             settings.companion.wander = .lively
             wanderTask?.cancel()
             wanderTask = nil

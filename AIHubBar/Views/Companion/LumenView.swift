@@ -20,10 +20,12 @@ struct LumenView: View {
     /// The walk it is on and whether the pointer carries it (§4.Б, §4.Е).
     var walk: CompanionWalkState?
     var carried = false
+    /// How it holds itself on a window (§4.В).
+    var stance: CompanionStance = .standing
 
-    /// An action, a walk or the pointer's hand needs every frame; a calm mood by itself is drawn slowly.
+    /// An action, a walk, the pointer's hand or a perch needs every frame; a calm mood by itself is drawn slowly.
     private var frameInterval: TimeInterval {
-        action != nil || walk != nil || carried ? 1.0 / 30 : mood.frameInterval
+        action != nil || walk != nil || carried || stance != .standing ? 1.0 / 30 : mood.frameInterval
     }
 
     var body: some View {
@@ -42,7 +44,8 @@ struct LumenView: View {
                     }
                     .padding(-room)
                     if figure.is3D {
-                        Figure3D(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried)
+                        Figure3D(figure: figure, mood: mood, time: time, action: action, look: look, walk: walk, carried: carried,
+                                 stance: stance)
                             .allowsHitTesting(false)
                             .opacity(1 - pixels)
                     }

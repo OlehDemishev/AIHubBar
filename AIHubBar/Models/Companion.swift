@@ -295,6 +295,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var returnsHome = true
     /// «Не мешать, когда печатаю»: while the person types a lot it sits in the corner and starts no walk.
     var quietWhileTyping = true
+    /// «По окнам» (§4.В): it climbs other apps' windows, sits on their top edges, hangs under them, peeks from behind.
+    var walksWindows = true
+    /// «Ходит к окну, которое ждёт» (§5): to the window of the session that asks, waits or works.
+    var goesToWindows = true
     /// The little things, each on by default.
     var knocks = true
     var drawsOnGlass = true
@@ -351,6 +355,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         pace = (try? c.decodeIfPresent(CompanionWalkPace.self, forKey: .pace)) ?? defaults.pace
         returnsHome = (try? c.decodeIfPresent(Bool.self, forKey: .returnsHome)) ?? defaults.returnsHome
         quietWhileTyping = (try? c.decodeIfPresent(Bool.self, forKey: .quietWhileTyping)) ?? defaults.quietWhileTyping
+        walksWindows = (try? c.decodeIfPresent(Bool.self, forKey: .walksWindows)) ?? defaults.walksWindows
+        goesToWindows = (try? c.decodeIfPresent(Bool.self, forKey: .goesToWindows)) ?? defaults.goesToWindows
         knocks = (try? c.decodeIfPresent(Bool.self, forKey: .knocks)) ?? defaults.knocks
         drawsOnGlass = (try? c.decodeIfPresent(Bool.self, forKey: .drawsOnGlass)) ?? defaults.drawsOnGlass
         followsPointer = (try? c.decodeIfPresent(Bool.self, forKey: .followsPointer)) ?? defaults.followsPointer

@@ -137209,6 +137209,82 @@
         }
       }
     },
+    "Он забирается на верхний край окон других программ, сидит там, висит под окном и выглядывает из-за края. Читаются только размеры и положение окон — не содержимое и не заголовки; разрешений для этого не нужно. Сами окна он не двигает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It climbs onto the top edge of other apps' windows, sits there, hangs under a window and peeks from behind its edge. Only the windows' sizes and positions are read — not their contents or titles; no permission is needed. It never moves the windows."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Він залазить на верхній край вікон інших програм, сидить там, висить під вікном і визирає з-за краю. Читаються лише розміри й положення вікон — не вміст і не заголовки; дозволів для цього не потрібно. Самі вікна він не рухає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er klettert auf den oberen Rand der Fenster anderer Apps, sitzt dort, hängt unter einem Fenster und schaut hinter dem Rand hervor. Gelesen werden nur Größe und Position der Fenster — nicht ihr Inhalt und nicht ihre Titel; eine Berechtigung ist dafür nicht nötig. Die Fenster selbst bewegt er nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il grimpe sur le bord supérieur des fenêtres des autres apps, s'y assoit, se suspend sous une fenêtre et jette un œil de derrière son bord. Seules la taille et la position des fenêtres sont lues — ni leur contenu ni leur titre ; aucune autorisation n'est nécessaire. Il ne déplace jamais les fenêtres."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se sube al borde superior de las ventanas de otras apps, se sienta allí, se cuelga bajo una ventana y se asoma por detrás del borde. Solo se leen el tamaño y la posición de las ventanas, no su contenido ni sus títulos; no hace falta ningún permiso. Nunca mueve las ventanas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si arrampica sul bordo superiore delle finestre delle altre app, ci si siede, si appende sotto una finestra e sbircia da dietro il bordo. Vengono lette solo dimensioni e posizione delle finestre, non il contenuto né i titoli; non serve alcun permesso. Non sposta mai le finestre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele sobe na borda superior das janelas de outros apps, senta ali, se pendura embaixo de uma janela e espia por trás da borda. Só o tamanho e a posição das janelas são lidos — não o conteúdo nem os títulos; nenhuma permissão é necessária. Ele nunca move as janelas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wspina się na górną krawędź okien innych aplikacji, siada tam, zwisa pod oknem i wygląda zza krawędzi. Odczytywane są tylko rozmiary i położenie okien — nie ich zawartość ani tytuły; nie trzeba do tego żadnych uprawnień. Samych okien nie przesuwa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリのウインドウの上端に登って座ったり、ウインドウの下にぶら下がったり、端からのぞいたりします。読み取るのはウインドウの大きさと位置だけで、内容やタイトルは読みません。許可も不要です。ウインドウ自体は動かしません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱 윈도우의 위쪽 가장자리에 올라가 앉거나, 윈도우 아래에 매달리거나, 가장자리 뒤에서 내다봐요. 윈도우의 크기와 위치만 읽고 내용이나 제목은 읽지 않으며, 권한도 필요 없어요. 윈도우 자체는 움직이지 않아요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتسلّق إلى الحافة العليا لنوافذ التطبيقات الأخرى ويجلس هناك، ويتدلّى تحت نافذة ويطلّ من خلف حافتها. تُقرأ فقط أحجام النوافذ ومواضعها — لا محتواها ولا عناوينها؛ ولا يلزم أي إذن لذلك. لا يحرّك النوافذ نفسها أبدًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia memanjat ke tepi atas jendela aplikasi lain, duduk di sana, bergelantungan di bawah jendela, dan mengintip dari balik tepinya. Yang dibaca hanya ukuran dan posisi jendela — bukan isi maupun judulnya; tidak perlu izin apa pun. Ia tidak pernah memindahkan jendela."
+          }
+        }
+      }
+    },
     "Опасно": {
       "localizations": {
         "ar": {
@@ -157765,6 +157841,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "По одному проєкту за раз, починаючи зараз"
+          }
+        }
+      }
+    },
+    "По окнам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On windows"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По вікнах"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Fenstern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur les fenêtres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por las ventanas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulle finestre"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelas janelas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po oknach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウの上も歩く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 위로 다니기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على النوافذ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di atas jendela"
           }
         }
       }
@@ -227282,6 +227434,82 @@
         }
       }
     },
+    "Ходит к окну, которое ждёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goes to the window that waits"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ходить до вікна, яке чекає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geht zum Fenster, das wartet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va vers la fenêtre qui attend"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va a la ventana que espera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va alla finestra che aspetta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai até a janela que espera"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chodzi do okna, które czeka"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待っているウインドウへ行く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기다리는 윈도우로 가기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يذهب إلى النافذة التي تنتظر"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergi ke jendela yang menunggu"
+          }
+        }
+      }
+    },
     "Хранить последних": {
       "localizations": {
         "ar": {
@@ -268105,6 +268333,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesi berlanjut di %@: tugasnya akan muncul di bawahnya."
+          }
+        }
+      }
+    },
+    "Сессия просит разрешение — он бежит к окну её терминала и стучит; ждёт ответа — сидит на этом окне; агент работает — сидит там и печатает. Если непонятно, чьё окно, он остаётся на месте.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session asks for a permission — it runs to its terminal's window and knocks; it waits for an answer — it sits on that window; the agent works — it sits there typing. When it can't tell whose window it is, it stays where it is."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія просить дозвіл — він біжить до вікна її термінала і стукає; чекає відповіді — сидить на цьому вікні; агент працює — сидить там і друкує. Якщо незрозуміло, чиє вікно, він лишається на місці."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Sitzung bittet um eine Erlaubnis — er läuft zum Fenster ihres Terminals und klopft; sie wartet auf eine Antwort — er sitzt auf diesem Fenster; der Agent arbeitet — er sitzt dort und tippt. Ist unklar, wessen Fenster es ist, bleibt er an seinem Platz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une session demande une autorisation — il court vers la fenêtre de son terminal et frappe ; elle attend une réponse — il s'assoit sur cette fenêtre ; l'agent travaille — il s'y assoit et tape. S'il ne sait pas à qui est la fenêtre, il reste où il est."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sesión pide permiso: corre a la ventana de su terminal y llama; espera una respuesta: se sienta en esa ventana; el agente trabaja: se sienta allí y teclea. Si no está claro de quién es la ventana, se queda donde está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sessione chiede un permesso: corre alla finestra del suo terminale e bussa; aspetta una risposta: si siede su quella finestra; l'agente lavora: si siede lì e scrive. Se non è chiaro di chi sia la finestra, resta dov'è."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma sessão pede permissão — ele corre até a janela do terminal dela e bate; ela espera uma resposta — ele senta nessa janela; o agente trabalha — ele senta ali e digita. Se não der para saber de quem é a janela, ele fica onde está."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja prosi o pozwolenie — biegnie do okna jej terminala i puka; czeka na odpowiedź — siedzi na tym oknie; agent pracuje — siedzi tam i pisze. Gdy nie wiadomo, czyje to okno, zostaje na miejscu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションが許可を求めると、そのターミナルのウインドウへ走っていってノックします。返事を待っているときはそのウインドウに座り、エージェントが作業中はそこに座ってタイピングします。どのウインドウか分からないときは、その場にとどまります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 권한을 요청하면 그 터미널 윈도우로 달려가 두드려요. 답을 기다리면 그 윈도우에 앉고, 에이전트가 일하는 동안에는 거기 앉아 타이핑해요. 어느 윈도우인지 알 수 없으면 제자리에 있어요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطلب جلسة إذنًا — فيجري إلى نافذة طرفيّتها ويطرق؛ تنتظر ردًّا — فيجلس على تلك النافذة؛ يعمل الوكيل — فيجلس هناك ويكتب. وإن لم يتبيّن لمن النافذة بقي في مكانه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebuah sesi meminta izin — ia berlari ke jendela terminalnya dan mengetuk; sesi menunggu jawaban — ia duduk di jendela itu; agen bekerja — ia duduk di sana sambil mengetik. Jika tidak jelas jendela siapa, ia tetap di tempatnya."
           }
         }
       }

@@ -95,6 +95,8 @@ struct CompanionWalk: Equatable, Sendable {
         case air
         /// «Пиксель» fallen into pixels: gone from the start during the first half, gathering at the end in the second.
         case scatter
+        /// Up a window's side, hand over hand (§4.В).
+        case climb
     }
 
     struct Leg: Equatable, Sendable {
@@ -104,6 +106,10 @@ struct CompanionWalk: Equatable, Sendable {
         var duration: TimeInterval
         /// An arc's rise above the straight line between its ends, at the middle.
         var rise: CGFloat = 0
+        /// A climb: which way the wall is (-1 — to its left, 1 — to its right).
+        var toward: CGFloat = 0
+        /// A fall: it turns over on the way down.
+        var tumbles = false
     }
 
     /// Where it is and what it is doing at a moment.
@@ -118,6 +124,8 @@ struct CompanionWalk: Equatable, Sendable {
         var time: TimeInterval
         /// Seconds since it landed from the air; nil when the leg before was not in the air.
         var landed: TimeInterval?
+        /// In the air, it turns over (a fall).
+        var tumbles = false
     }
 
     var gait: CompanionGait
@@ -143,7 +151,7 @@ struct CompanionWalk: Equatable, Sendable {
                 let k = leg.duration > 0 ? time / leg.duration : 1
                 let landed: TimeInterval? = index > 0 && legs[index - 1].kind == .air && leg.kind == .step ? time : nil
                 return Moment(origin: Self.point(of: leg, at: k, time: time, gait: gait), kind: leg.kind,
-                              facing: Self.facing(leg), progress: k, time: time, landed: landed)
+                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles)
             }
             passed += leg.duration
         }
@@ -151,6 +159,7 @@ struct CompanionWalk: Equatable, Sendable {
     }
 
     private static func facing(_ leg: Leg) -> CGFloat {
+        if leg.kind == .climb { return leg.toward }
         let dx = leg.to.x - leg.from.x
         return abs(dx) < 1 ? 0 : (dx > 0 ? 1 : -1)
     }
@@ -161,8 +170,12 @@ struct CompanionWalk: Equatable, Sendable {
         case .scatter:
             return k < 0.5 ? leg.from : leg.to
         case .air:
+            // A fall speeds up on the way down; a jump goes evenly along its arc.
+            let fall = leg.tumbles ? k * k : k
             return CGPoint(x: leg.from.x + (leg.to.x - leg.from.x) * k,
-                           y: leg.from.y + (leg.to.y - leg.from.y) * k + 4 * leg.rise * k * (1 - k))
+                           y: leg.from.y + (leg.to.y - leg.from.y) * fall + 4 * leg.rise * k * (1 - k))
+        case .climb:
+            return CGPoint(x: leg.from.x, y: leg.from.y + (leg.to.y - leg.from.y) * k)
         case .step:
             // Those that fly ease out of and into their spots; on the floor the steps are even.
             let e = gait == .fly ? k * k * (3 - 2 * k) : k
@@ -228,7 +241,7 @@ struct CompanionWalk: Equatable, Sendable {
     /// How fast the pointer let go of it counts as a throw, in points a second.
     static let throwSpeed: CGFloat = 900
 
-    private static func airTime(from: CGPoint, to: CGPoint, rise: CGFloat) -> TimeInterval {
+    static func airTime(from: CGPoint, to: CGPoint, rise: CGFloat) -> TimeInterval {
         let way = hypot(to.x - from.x, to.y - from.y) + rise
         return min(max(0.28 + Double(way.squareRoot()) / 45, 0.32), 1.1)
     }

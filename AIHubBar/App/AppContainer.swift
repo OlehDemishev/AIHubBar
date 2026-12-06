@@ -248,6 +248,15 @@ final class AppContainer {
             inputs.limitPercent = MainService.current(usage: usage, hub: hub, settings: settings)?.firstLimit?.percent
             return inputs
         }
+        // Where this Mac's sessions run, for Lumen's walks to their windows (SPEC-companion-life §5): only the name of
+        // the terminal program each hook reported.
+        companion.sessionPrograms = { [sessions] in
+            let local = sessions.items.filter { $0.session.machine == nil }
+            return CompanionSessionPrograms(
+                asking: local.filter { sessions.approvals[$0.id].map { $0.machineID == nil } ?? false }.compactMap(\.session.termProgram),
+                waiting: local.filter { $0.state == .waiting }.compactMap(\.session.termProgram),
+                working: local.filter { $0.state == .running }.compactMap(\.session.termProgram))
+        }
         companion.workStates = { [runs, remoteMachines, settings] in
             var states = Dictionary(companionItems().map { ($0.id, $0.state) }) { first, _ in first }
             for run in runs.runs.suffix(50) {
