@@ -101,6 +101,15 @@ final class CompanionController {
     @ObservationIgnored var sendAsTask: (String) -> Void = { _ in }
     /// The projects, profiles and running tasks an action is checked against (SPEC-companion-acts §2).
     @ObservationIgnored var readKnown: () -> CompanionAction.Known = { CompanionAction.Known() }
+    /// «Журнал»'s records, read off the main thread; and whether the chosen service has a search of its own (§3).
+    @ObservationIgnored var readPast: @Sendable () async -> [JournalEvent] = { [] }
+    @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
+
+    /// «Искать в интернете» for a question now.
+    private var web: CompanionTalk.Web {
+        guard settings.companion.searchesWeb else { return .off }
+        return canSearch(settings.companion.service) ? .on : .none
+    }
     /// Does one of the app's actions and says how it went. What takes time (a task on another computer) answers
     /// `.said` at once and tells the rest through `report`.
     @ObservationIgnored var act: (CompanionAction) -> CompanionAction.Outcome = { _ in .done }
@@ -710,15 +719,22 @@ final class CompanionController {
         let companion = settings.companion
         // «Подробнее» only tells more: it never repeats an action.
         let known = companion.acts == .off || detailed ? nil : readKnown()
-        let prompt = CompanionTalk.prompt(question: question, history: talk, work: work, name: companion.displayName,
-                                          language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
-                                          character: companion.character, detailed: detailed, acts: known)
-        let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
-        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"), actions \(known == nil ? "off" : "on"))")
+        let history = talk
+        let web = web
+        // The help's pages that match the question's words (§3).
+        let pages = CompanionFinds.help(for: question)
+        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"), actions \(known == nil ? "off" : "on"), help pages \(pages.count), web \(web))")
         // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
         let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
             guard let self else { return }
+            // What was done in the last days goes with the summary, under the same switch.
+            let past = work == nil ? nil : CompanionFinds.past(await readPast(), now: .now, detailed: detailed)
+            let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
+                                              language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
+                                              character: companion.character, detailed: detailed, acts: known,
+                                              help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web)
+            let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
             let result = await askModel(request) { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
                 written(text, aloud: aloud)
@@ -751,7 +767,18 @@ final class CompanionController {
                     }
                 }
                 if let note { answer = answer.isEmpty ? note : answer + "\n" + note }
-                talk.append(CompanionExchange(question: question, answer: answer, task: task, at: .now))
+                // Where a searched answer comes from, and once — what a search sends out: shown, not read aloud.
+                var shown = answer
+                if reply.searched {
+                    let sites = CompanionFinds.sources(reply.text)
+                    if !sites.isEmpty { shown += "\n" + String(localized: "Источники: \(sites.joined(separator: ", "))") }
+                    if !settings.companion.saidAboutWeb {
+                        settings.companion.saidAboutWeb = true
+                        shown += "\n" + String(localized: "Я искал в интернете: поисковый запрос ушёл в сервис AI, который отвечает. Выключить — «Искать в интернете» в настройках компаньона.")
+                    }
+                    AppLog.info("Companion's answer used the web search (\(sites.count) sources named)")
+                }
+                talk.append(CompanionExchange(question: question, answer: shown, task: task, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
                 if aloud {
                     // What the stream has not said yet; all of it when nothing was streamed.
@@ -896,9 +923,13 @@ final class CompanionController {
         guard !question.isEmpty else { return .refused(code: "invalid") }
         let companion = settings.companion
         let work = companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
+        // The help, the last days and the web go with it as with the bubble's own (SPEC-companion-acts §3); actions do not.
+        let pages = CompanionFinds.help(for: question)
+        let past = work == nil ? nil : CompanionFinds.past(await readPast(), now: .now, detailed: detailed)
         let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
-                                          character: companion.character, detailed: detailed)
+                                          character: companion.character, detailed: detailed,
+                                          help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web)
         let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
         AppLog.info("Companion asked from another device (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         let result = await askModel(request) { text in
@@ -907,7 +938,9 @@ final class CompanionController {
         }
         switch result {
         case .success(let reply):
-            let (answer, task) = CompanionTalk.parse(reply.text)
+            var (answer, task) = CompanionTalk.parse(reply.text)
+            let sites = reply.searched ? CompanionFinds.sources(reply.text) : []
+            if !sites.isEmpty { answer += "\n" + String(localized: "Источники: \(sites.joined(separator: ", "))") }
             return .answered(text: answer, task: task)
         case .failure(let refusal):
             return .refused(code: refusal.code)

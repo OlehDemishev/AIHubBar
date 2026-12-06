@@ -26,6 +26,8 @@ enum CompanionAction: Equatable, Sendable {
     }
 
     case open(Place)
+    /// A help page (`HelpTopic`'s id) or the Settings page it is about (SPEC-companion-acts §3).
+    case openTopic(String, settings: Bool)
     /// «Спрятать на час».
     case hide
     /// «Гуляет по экрану» → «Спокойно».
@@ -50,7 +52,7 @@ enum CompanionAction: Equatable, Sendable {
     /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
     var needsYes: Bool {
         switch self {
-        case .open, .hide, .calmer, .openSession: false
+        case .open, .openTopic, .hide, .calmer, .openSession: false
         case .startTask, .stopTask, .stopAll, .switchProfile: true
         }
     }
@@ -59,6 +61,7 @@ enum CompanionAction: Equatable, Sendable {
     var kind: String {
         switch self {
         case .open: "open"
+        case .openTopic(_, let settings): settings ? "open_settings" : "open_help"
         case .hide: "hide"
         case .calmer: "calmer"
         case .openSession: "open_session"
@@ -136,7 +139,7 @@ enum CompanionAction: Equatable, Sendable {
     }
 
     /// The kinds the model may name, as the prompt lists them.
-    static let kinds = ["open", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile"]
+    static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -150,6 +153,10 @@ enum CompanionAction: Equatable, Sendable {
         case "open":
             guard let place = Place(rawValue: target.lowercased()) else { return .failure(.unknown) }
             return .success(.open(place))
+        case "open_settings", "open_help":
+            // Only a page the help has; a page without settings of its own opens in the help.
+            guard let topic = HelpTopic.allCases.first(where: { $0.rawValue.lowercased() == target.lowercased() }) else { return .failure(.unknown) }
+            return .success(.openTopic(topic.rawValue, settings: kind == "open_settings" && topic.settings != nil))
         case "hide": return .success(.hide)
         case "calmer": return .success(.calmer)
         case "start_task":
@@ -213,7 +220,7 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask(_, let project): String(localized: "Останавливаю задачу в \(project). Да?")
         case .stopAll(let count): String(localized: "Останавливаю все фоновые задачи (\(count)). Да?")
         case .switchProfile(_, let name): String(localized: "Включаю профиль «\(name)». Да?")
-        case .open, .hide, .calmer, .openSession: ""
+        case .open, .openTopic, .hide, .calmer, .openSession: ""
         }
     }
 
@@ -221,6 +228,7 @@ enum CompanionAction: Equatable, Sendable {
     var logName: String {
         switch self {
         case .open(let place): "open \(place.rawValue)"
+        case .openTopic(let topic, let settings): "open \(settings ? "the settings of" : "the help page") \(topic)"
         case .hide: "hide"
         case .calmer: "calmer"
         case .openSession(_, let place): "open the session \(place)"
@@ -239,7 +247,7 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask(_, let project): String(localized: "остановить задачу в \(project)")
         case .stopAll: String(localized: "остановить все фоновые задачи")
         case .switchProfile(_, let name): String(localized: "профиль «\(name)»")
-        case .open, .hide, .calmer, .openSession: logName
+        case .open, .openTopic, .hide, .calmer, .openSession: logName
         }
     }
 

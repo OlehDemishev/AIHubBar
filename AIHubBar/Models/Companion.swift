@@ -305,6 +305,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var acts: CompanionActs = .confirm
     /// «Без вопроса»: the kinds of action (`CompanionAction.askable`) done without the «Да».
     var freeActs: Set<String> = []
+    /// «Искать в интернете» (SPEC-companion-acts §3, §9.2): on from the start. The service that answers searches.
+    var searchesWeb = true
+    /// The first answer that searched has said what goes out.
+    var saidAboutWeb = false
     /// «Напоминать о перерыве» (SPEC-companion-life §10): every this many minutes of work; 0 — off.
     var breakEvery = 60
     /// «Гуляет по экрану» (SPEC-companion-life §10, §13.2): by default by itself too, now and then.
@@ -375,6 +379,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         answersToName = (try? c.decodeIfPresent(Bool.self, forKey: .answersToName)) ?? defaults.answersToName
         followsUp = (try? c.decodeIfPresent(Bool.self, forKey: .followsUp)) ?? defaults.followsUp
         acts = (try? c.decodeIfPresent(CompanionActs.self, forKey: .acts)) ?? defaults.acts
+        searchesWeb = (try? c.decodeIfPresent(Bool.self, forKey: .searchesWeb)) ?? defaults.searchesWeb
+        saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb
         freeActs = ((try? c.decodeIfPresent(Set<String>.self, forKey: .freeActs)) ?? []).intersection(CompanionAction.askable)
         let seconds = (try? c.decodeIfPresent(Int.self, forKey: .followUpSeconds)) ?? defaults.followUpSeconds
         followUpSeconds = Self.followUpChoices.contains(seconds) ? seconds : defaults.followUpSeconds
