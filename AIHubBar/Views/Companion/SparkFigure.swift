@@ -30,9 +30,40 @@ struct SparkFigure: NSViewRepresentable {
     }
 }
 
-/// Clicks, drags and the right-click menu pass through to Lumen's own gestures.
+/// Clicks, drags and the right-click menu pass through to Lumen's own gestures. It also draws again when its window
+/// comes back into sight, moves to another screen or changes size: SceneKit draws only on a change of the scene, and a
+/// still pose («Уменьшить движение») would otherwise leave the box empty once the window's picture was let go.
 private final class SparkSceneView: SCNView {
+    /// Removed when the view leaves its window (`viewDidMoveToWindow` with no window).
+    private var watch: NSObjectProtocol?
+
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let watch { NotificationCenter.default.removeObserver(watch) }
+        watch = window.map { window in
+            NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.redraw() }
+            }
+        }
+        redraw()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        redraw()
+    }
+
+    override func setFrameSize(_ size: NSSize) {
+        super.setFrameSize(size)
+        redraw()
+    }
+
+    private func redraw() {
+        guard window?.occlusionState.contains(.visible) == true else { return }
+        needsDisplay = true
+    }
 }
 
 extension SparkPose {

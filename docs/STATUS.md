@@ -72,6 +72,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-06 — the voice's first permission crash, «Искра» redrawn when seen again (branch `fix/spark-vanishes`)
+
+Done: on Oleh's «Выпусти бету, но проверь, почему-то пропадает искра … через какое-то время». The vanishing «Искра» Oleh saw was most likely my measuring copies (launched and quit every ~30 s in the same corner, figure Spark) — his own app had «Робот» and was hidden; he then set up the last copy (dragged it, «Настройки компаньона», Gemini voice, «Отзываться на имя»), and it **crashed**: `CompanionVoice.requestPermissions` asked for speech recognition from the main actor and the system answered on its own queue (`EXC_BREAKPOINT` in `_swift_task_checkIsolatedSwift`, 0.17.0-beta.18). Fixed: the function is `nonisolated`. The other system callbacks of the voice (the microphone tap, recognition) were already `nonisolated`. Also «Искра» now draws again when its window comes back into sight, changes screen or size — with «Уменьшить движение» its pose never changes and SceneKit would not draw otherwise.
+Checked: `scripts/check.sh` green; the crash report read (the copy, 00:56:05); a beta.18 copy with Oleh's settings (Spark, large, no glow, night) watched for 7.5 min before he touched it — the figure stayed, pixel count steady.
+Left: the permission request not run again live (it would put the system's dialog in front of Oleh); the redraw on reappearing not seen live.
+
 ## 2026-12-06 — «Искра» draws less (branch `perf/spark-cpu`)
 
 Done: on Oleh's «Да, сделай» (lower Spark's CPU): `SparkModel.apply` skips a pose equal to the one shown and sets the lights' material colour and strength only when they change (setting a material's contents, even the same colour, makes SceneKit prepare it again); the `SCNView` is held to 30 frames a second (`preferredFramesPerSecond`), as the poses come. SPEC-companion §6.
