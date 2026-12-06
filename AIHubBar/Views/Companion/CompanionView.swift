@@ -166,6 +166,8 @@ struct CompanionBubble: View {
                 buttons(for: event)
             } else if let minutes = controller.breakReminder {
                 CompanionBreakCard(minutes: minutes, controller: controller)
+            } else if let away = controller.awayOffer {
+                CompanionAwayCard(away: away, controller: controller)
             } else {
                 header(controller.mood.title, state: controller.mood.state)
                 let talk = controller.remembered
@@ -457,6 +459,43 @@ struct CompanionBreakCard: View {
                 Button("Готово") { controller.rested() }
                     .buttonStyle(.borderedProminent)
                     .help("Перерыв сделан: отсчёт начнётся заново.")
+            }
+            .controlSize(.small)
+            .padding(.top, 2)
+        }
+        .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// «Пока вас не было» and the morning (SPEC-companion-acts §5): what there is to tell, a line a kind with its count,
+/// and the two answers. The telling itself comes only on «Рассказать».
+struct CompanionAwayCard: View {
+    let away: CompanionAway
+    let controller: CompanionController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Image(systemName: away.morning ? "sun.horizon" : "clock.arrow.circlepath")
+                    .foregroundStyle(Design.State.done.tint.color)
+                Text(away.title)
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(away.lines.prefix(6).enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(.system(size: 13))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                Button("Не надо") { controller.skipAway() }
+                Button("Рассказать") { controller.tellAway() }
+                    .buttonStyle(.borderedProminent)
+                    .help("Покажет подробности в разговоре: какие задачи и сессии, без обращения к ИИ.")
             }
             .controlSize(.small)
             .padding(.top, 2)

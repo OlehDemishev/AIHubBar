@@ -367,6 +367,11 @@ final class AppContainer {
         }
         companion.readNotes = { await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes() }.value }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
+        companion.readQueue = { [launcher] in
+            launcher.queued.sorted { $0.launchAt < $1.launchAt }.map { launch in
+                "\(launch.projectName) · \(launch.launchAt.formatted(date: .omitted, time: .shortened))"
+            }
+        }
         companion.canSearch = { [services] service in
             CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
         }

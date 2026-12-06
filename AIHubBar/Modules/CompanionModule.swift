@@ -157,6 +157,8 @@ struct CompanionSection: View {
             Toggle("Следит за курсором", systemImage: "eye", isOn: $settings.companion.followsPointer)
             Toggle("Даёт пять", systemImage: "hand.raised", isOn: $settings.companion.givesHighFive)
             Toggle("Машет, когда я вернулся", systemImage: "hand.wave", isOn: $settings.companion.wavesBack)
+            Toggle("Рассказывает, что было без меня", systemImage: "clock.arrow.circlepath", isOn: $settings.companion.tellsAway)
+                .help("После отсутствия от получаса и утром \(settings.companion.displayName) машет и предлагает рассказать, что произошло: какие задачи готовы или не удались, какие сессии закончились или ждут, обновился ли лимит; утром — ещё лимиты и что стоит в очереди. Рассказывает только по «Рассказать» или «да», сам вслух не говорит. Всё берётся из записей приложения, без обращения к ИИ.")
             Toggle("Жесты при разговоре", systemImage: "bubble.left.and.exclamationmark.bubble.right", isOn: $settings.companion.gestures)
             Picker("Напоминать о перерыве", systemImage: "figure.walk", selection: $settings.companion.breakEvery) {
                 ForEach(CompanionSettings.breakChoices, id: \.self) { Text(CompanionBreakClock.title(every: $0)).tag($0) }

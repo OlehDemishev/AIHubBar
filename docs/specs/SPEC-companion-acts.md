@@ -222,6 +222,22 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    `.aihubbar` file, Claude Code's notes of profiles with their own config folder, the notes' full files (only the
    indexes go).
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
+   **Done 2026-12-06 (branch `feat/companion-speaks-first`):** `CompanionAwayClock` and `CompanionAway`. Away is a
+   locked or sleeping screen, or no keyboard and pointer for 5 minutes; a check that comes half an hour after the one
+   before means the Mac slept. Back after 30 minutes or more, Lumen reads «Журнал» from the moment the person left:
+   background tasks that finished well, tasks that failed or ran out of time, sessions that ended; adds the sessions
+   waiting and the permission requests open now, and «Лимит обновился» when the shown limit fell by 20 points or
+   more. With something to tell it waves and shows a card — «Пока вас не было», a line a kind with its count,
+   «Не надо» and «Рассказать» — never aloud. «Рассказать», or a yes typed or spoken, puts the telling into the
+   conversation (the names too, five a kind at most, keys taken out; aloud only when asked by voice or with
+   «Отвечать голосом»); anything else drops it, and so do three minutes without an answer. *The morning:* the absence
+   began before the night's end («До», 7 by default) and it is before 14:00 — the card says «Доброе утро» and adds the
+   limits and what waits in the queues with its time. All from the app's own records, no model; if the person then
+   asks about it, the telling goes to the model as DATA between the markers, like the rest. Not over an event, a
+   conversation, a break reminder, a full-screen app, at night or during a call: held for ten minutes, then dropped.
+   One switch, «Рассказывает, что было без меня» (on), in «Поведение». Left: «on the way out»; a limit's reset is
+   told only for the limit the menu bar shows; an app started in the morning has no evening to count from, so the
+   first morning after a restart is a plain return.
 5. **The smaller things** (§6): the remembered «no», reading aloud, sounds.
 6. **The screen when asked** (§7).
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability.
