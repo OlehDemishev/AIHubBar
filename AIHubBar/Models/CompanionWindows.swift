@@ -148,6 +148,16 @@ enum CompanionWindows {
         return nil
     }
 
+    /// Let go of at `origin` (§12, stage 9): the edge it was put on — its feet within a third of its size of the edge,
+    /// its middle over the stretch it can stand on; the nearest of several — and where it sits on it.
+    static func put(at origin: CGPoint, on perches: [CompanionPerch], side: CGFloat) -> (perch: CompanionPerch, origin: CGPoint)? {
+        let near = perches.filter { perch in
+            abs(origin.y - perch.y) <= side / 3 && origin.x >= perch.x.lowerBound - side / 2 && origin.x <= perch.x.upperBound + side / 2
+        }
+        guard let perch = near.min(by: { abs(origin.y - $0.y) < abs(origin.y - $1.y) }) else { return nil }
+        return (perch, CGPoint(x: min(max(origin.x, perch.x.lowerBound), perch.x.upperBound), y: perch.y))
+    }
+
     /// The perch under `origin`, when it still stands on one.
     static func perch(under origin: CGPoint, in perches: [CompanionPerch]) -> CompanionPerch? {
         perches.first { $0.contains(origin) }

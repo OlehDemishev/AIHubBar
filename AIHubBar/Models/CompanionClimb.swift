@@ -2,8 +2,8 @@ import CoreGraphics
 import Foundation
 
 // Walks that leave or reach a window's top edge (docs/specs/SPEC-companion-life.md §4.В): along the edge to its end
-// and a jump down; along the floor to the window's side, a climb up it and a step onto the top — or a leap where
-// there is no side to climb. Those that fly go straight, «Пиксель» goes far in pixels, as on the floor.
+// and a jump down; along the floor to the window's side, a climb up it — by a ladder or a grapnel's rope
+// (`CompanionTool`) — and a step onto the top; in front of the window where there is no side to climb. Those that fly go straight, «Пиксель» goes far in pixels, as on the floor.
 extension CompanionWalk {
     /// How fast it climbs, points a second, and the longest a climb takes.
     static let climbSpeed: CGFloat = 170
@@ -54,14 +54,21 @@ extension CompanionWalk {
             legs += rest.legs
             let foot = CGPoint(x: wall.x, y: floor), hands = CGPoint(x: wall.x, y: onto.y - side * 0.3)
             if hands.y > foot.y {
-                let time = min(Double((hands.y - foot.y) / climbSpeed), longestClimb)
-                legs.append(Leg(kind: .climb, from: foot, to: hands, duration: max(time, 0.3), toward: wall.toward))
+                legs += climb(from: foot, to: hands, toward: wall.toward, height: onto.y - floor, side: side)
             }
             let top = CGPoint(x: wall.top, y: onto.y)
             legs.append(Leg(kind: .air, from: legs.last?.to ?? foot, to: top, duration: 0.32, rise: 10))
             if abs(to.x - top.x) >= 1 { legs.append(step(from: top, to: to, gait: gait)) }
+        } else if CompanionTool.pick(height: onto.y - floor, side: side) != nil {
+            // No side to climb: under the spot, a tool against the edge in front of the window, up it and onto the edge.
+            let foot = CGPoint(x: min(max(to.x, reach.lowerBound), reach.upperBound), y: floor)
+            let rest = plan(from: here, to: foot, floor: floor, gait: gait)
+            legs += rest.legs
+            let hands = CGPoint(x: foot.x, y: onto.y - side * 0.3)
+            legs += climb(from: foot, to: hands, toward: 0, height: onto.y - floor, side: side)
+            legs.append(Leg(kind: .air, from: hands, to: to, duration: 0.32, rise: 10))
         } else {
-            // No side to climb: under the spot along the floor, and a leap up onto it.
+            // A low edge with no side to climb: under the spot along the floor, and a leap up onto it.
             let direction: CGFloat = to.x >= here.x ? 1 : -1
             let under = CGPoint(x: min(max(to.x - direction * leap, reach.lowerBound), reach.upperBound), y: floor)
             let rest = plan(from: here, to: under, floor: floor, gait: gait)

@@ -56,15 +56,39 @@ enum FigureGait {
                 p.headPitch -= 0.3 * CGFloat(ride.drop * ride.shown)
                 p.headYaw += 0.35 * CGFloat(ride.drop * ride.shown)
             }
+        case .setUp:
+            p = ready(p, tool: moment.tool, time: moment.time, toward: moment.facing)
         case .climb:
-            // Up a window's side: turned to the wall, hand over hand, the legs pushing in turn.
-            let reach = CGFloat(sin(moment.time * 2.2 * 2 * .pi))
-            p.bodyYaw += 1.25 * moment.facing
-            p.leftRaise += 2.0 + 0.5 * reach
-            p.rightRaise += 2.0 - 0.5 * reach
-            p.leftLeg -= 0.45 * reach
-            p.rightLeg += 0.45 * reach
-            p.lean += 0.08
+            // Turned to the wall, or its back to us where the tool stands in front of a window.
+            p.bodyYaw += wallYaw(moment.facing)
+            switch moment.tool {
+            case .ladder:
+                // Rung by rung: a hand and the other foot together, unhurried.
+                let step = CGFloat(sin(moment.time * 1.7 * 2 * .pi))
+                p.leftRaise += 1.75 + 0.4 * step
+                p.rightRaise += 1.75 - 0.4 * step
+                p.leftLeg -= 0.55 * step
+                p.rightLeg += 0.55 * step
+                p.roll += 0.05 * step
+                p.jump += 0.01 * abs(step)
+            case .grapnel:
+                // Up the rope: both hands over its head, one above the other in turn, the legs round the rope.
+                let pull = CGFloat(sin(moment.time * 2.0 * 2 * .pi))
+                p.leftRaise += 2.75 + 0.3 * pull
+                p.rightRaise += 2.75 - 0.3 * pull
+                p.leftLeg += 0.3 + 0.2 * abs(pull)
+                p.rightLeg += 0.3 + 0.2 * abs(pull)
+                p.roll += 0.06 * CGFloat(sin(moment.time * 1.3 * 2 * .pi))
+                p.squash *= 1 - 0.03 * abs(pull)
+            case nil:
+                // A low edge, by the hands alone: hand over hand, the legs pushing in turn.
+                let reach = CGFloat(sin(moment.time * 2.2 * 2 * .pi))
+                p.leftRaise += 2.0 + 0.5 * reach
+                p.rightRaise += 2.0 - 0.5 * reach
+                p.leftLeg -= 0.45 * reach
+                p.rightLeg += 0.45 * reach
+                p.lean += 0.08
+            }
         case .step:
             // Into the stride over the first fifth of a second, so it does not snap.
             let w = CGFloat(FigureAction.smooth(moment.time / 0.2))
@@ -97,6 +121,63 @@ enum FigureGait {
             if let landed = moment.landed, landed < 0.18 {
                 p.squash *= 1 - 0.14 * CGFloat(sin(landed / 0.18 * .pi))
             }
+        }
+        return p
+    }
+
+    /// How far it turns to climb: to the wall at its side, or right round where what it climbs stands in front.
+    static func wallYaw(_ toward: CGFloat) -> CGFloat { toward == 0 ? .pi : 1.25 * toward }
+
+    /// Getting a tool ready (§12, stage 8), `time` seconds in. The ladder: it turns to the wall and pushes the ladder
+    /// up with both hands. The grapnel: it looks up and whirls the hook over its head with the hand on the wall's
+    /// side, throws it, then turns to the rope and tugs it twice.
+    static func ready(_ pose: FigurePose, tool: CompanionTool?, time: TimeInterval, toward: CGFloat) -> FigurePose {
+        var p = pose
+        guard let tool else { return p }
+        let prop = CompanionProp(tool: tool, foot: .zero, height: 0, toward: toward, readyFor: time)
+        switch tool {
+        case .ladder:
+            let turned = CGFloat(FigureAction.smooth(time / 0.25))
+            let up = CGFloat(prop.up)
+            p.bodyYaw += wallYaw(toward) * turned
+            p.leftRaise += (0.7 + 1.3 * up) * turned
+            p.rightRaise += (0.7 + 1.3 * up) * turned
+            p.leftSwing += 0.5 * turned
+            p.rightSwing += 0.5 * turned
+            p.headPitch -= 0.25 * up
+            // The ladder is up: a small settle.
+            let settle = CGFloat(CompanionRide.ramp(time, 0.85, tool.setUp))
+            p.squash *= 1 - 0.05 * sin(settle * .pi)
+        case .grapnel:
+            // The hand on the wall's side: the viewer's right unless the wall is to the left.
+            let right = toward >= 0
+            let caught = CGFloat(FigureAction.smooth((time - CompanionProp.landed) / 0.25))
+            p.headPitch -= 0.3 * (1 - caught)
+            p.bodyYaw += wallYaw(toward) * caught
+            var arm: CGFloat = 2.3, swing: CGFloat = 0
+            if let whirl = prop.whirl {
+                swing = 0.45 * CGFloat(sin(whirl * 2 * .pi))
+                arm += 0.25 * CGFloat(cos(whirl * 2 * .pi))
+                p.lean -= 0.06
+                p.roll += (right ? -1 : 1) * 0.04 * CGFloat(sin(whirl * 2 * .pi))
+            } else {
+                // The throw: the arm goes right up after the hook, the body stretches after it.
+                let flight = CGFloat(prop.up)
+                arm += 0.7 * flight
+                p.squash *= 1 + 0.06 * sin(flight * .pi)
+                p.jump += 0.03 * sin(flight * .pi)
+            }
+            if right {
+                p.rightRaise += arm
+                p.rightSwing += swing
+                p.leftRaise += 2.4 * caught
+            } else {
+                p.leftRaise += arm
+                p.leftSwing += swing
+                p.rightRaise += 2.4 * caught
+            }
+            // The tugs: down on the rope with its weight.
+            p.squash *= 1 - 0.05 * abs(CGFloat(prop.tug))
         }
         return p
     }

@@ -248,7 +248,8 @@ Each stage is a PR (or a few), merged on Oleh's word, then a beta for him to loo
    as the figures. The sample shown to Oleh 2026-12-06: «Лифт понравился, все хорошо».
 8. **Things to climb with** (Oleh): a ladder put against what is low (a Dock icon, a low window), a grapnel swung and
    thrown onto what is high, then up the rope — instead of hands on the bare edge. Sitting anywhere — a window, an
-   icon, a folder — is one pose, legs over the edge.
+   icon, a folder — is one pose, legs over the edge. Made as `CompanionTool`: by the edge's height — a pull up
+   under 0.6 of its size, the ladder up to 2.2, the grapnel above; drawn in a window of its own behind Lumen's.
 9. **Put on a window by hand:** let go over a window's top edge, it sits there and rides the window until taken off.
 10. **«Ретро»'s screen says more:** how full a session's context is, how many requests wait, a background task's way.
 11. **The time of day and Focus:** a stretch in the morning, a yawn in the evening, asleep on a window at night;

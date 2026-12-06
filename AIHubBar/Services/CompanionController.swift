@@ -173,6 +173,10 @@ final class CompanionController {
     @ObservationIgnored private var demoWalks = false
     /// The demo's strolls go to the far end of the floor, so each takes the elevator (§12, stage 7).
     @ObservationIgnored private var demoRide = false
+    /// The demo's strolls go onto the windows' top edges, so each climbs with a tool (§12, stage 8).
+    @ObservationIgnored private var demoTools = false
+    /// The window its ladder or its rope is drawn in, behind its own (`CompanionPropView`).
+    @ObservationIgnored private var propPanel: CompanionPropPanel?
     /// The window it holds on to — standing or sitting on its top edge, hanging under it, peeking from behind it — and
     /// how far along it: it follows the window and falls when it goes (§4.В, §6).
     @ObservationIgnored private var hold: Hold?
@@ -454,7 +458,8 @@ final class CompanionController {
             watchPointer()
         }
         // «Нет», or its spot is off the screens now: back at its place without a walk.
-        if let spot = standing, settings.companion.wander == .off || !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(spot) }) {
+        // (Where it was put by hand it stays, whatever «Гуляет по экрану» says.)
+        if let spot = standing, (settings.companion.wander == .off && awayFor != .put) || !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(spot) }) {
             stopWalking()
         }
         if !isDragging, walk == nil, let frame = standing ?? homeFrame {
@@ -924,7 +929,7 @@ final class CompanionController {
     func dragEnded() {
         guard isDragging else { return }
         isDragging = false
-        if throwIfFast() { return }
+        if throwIfFast() || putOnAWindow() { return }
         let place = CompanionPlacement.place(of: characterFrame, screens: screens)
         AppLog.info("Companion moved to \(place.map { "\($0.screen) \($0.corner.rawValue) \($0.dx),\($0.dy)" } ?? "nowhere")")
         settings.companion.place = place
@@ -1167,6 +1172,8 @@ final class CompanionController {
         case request, waiting, working
         /// In the island while it shows an event (§4.Г).
         case island
+        /// Put on a window's top edge by hand (§12, stage 9): it stays until it is taken off or the window goes.
+        case put
 
         var isErrand: Bool { self == .request || self == .waiting || self == .working }
     }
@@ -1257,6 +1264,7 @@ final class CompanionController {
         walkTask?.cancel()
         guard !plan.legs.isEmpty else {
             walk = nil
+            showProp(for: nil)
             arrived()
             return
         }
@@ -1264,6 +1272,7 @@ final class CompanionController {
         action = nil
         let state = CompanionWalkState(walk: plan, started: .now)
         walk = state
+        showProp(for: plan)
         let size = CGSize(width: side, height: side)
         walkTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -1277,8 +1286,27 @@ final class CompanionController {
             place(character: CGRect(origin: plan.end, size: size))
             walk = nil
             walkTask = nil
+            showProp(for: nil)
             arrived()
         }
+    }
+
+    /// Opens the tools' window for a walk that uses a ladder or a grapnel, behind Lumen's own; closes it otherwise.
+    private func showProp(for plan: CompanionWalk?) {
+        guard let panel, let frame = plan?.propFrame(side: side) else {
+            propPanel?.orderOut(nil)
+            return
+        }
+        let prop = propPanel ?? {
+            let new = CompanionPropPanel()
+            let host = NSHostingView(rootView: CompanionPropView(controller: self))
+            host.sizingOptions = []
+            new.contentView = host
+            propPanel = new
+            return new
+        }()
+        prop.setFrame(frame, display: true)
+        prop.order(.below, relativeTo: panel.windowNumber)
     }
 
     /// No walk and no spot away from its place: where it is put next is up to `layout` or the pointer.
@@ -1288,6 +1316,7 @@ final class CompanionController {
         homeTask?.cancel()
         homeTask = nil
         if walk != nil { walk = nil }
+        showProp(for: nil)
         standing = nil
         awayFor = nil
         letGo()
@@ -1304,7 +1333,7 @@ final class CompanionController {
             if demoTurn % 2 == 1 ? strollToTheDock() : strollToTheMenuBar() { return true }
         }
         if !demoRide {
-            if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows ? 1 : 0.5), strollToAWindow() { return true }
+            if settings.companion.walksWindows, Double.random(in: 0...1) < (demoWindows || demoTools ? 1 : 0.5), strollToAWindow() { return true }
             let other = Double.random(in: 0...1)
             if other < 0.25, strollToTheDock() { return true }
             if other > 0.9, strollToTheMenuBar() { return true }
@@ -1362,7 +1391,7 @@ final class CompanionController {
         if lively, wanderTask == nil {
             wanderTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons || $0.demoRide ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
+                    let wait = self.map { $0.demoWalks ? ($0.demoWindows || $0.demoIcons || $0.demoRide || $0.demoTools ? 14 : 7) : $0.settings.companion.pace.wait(chance: .random(in: 0...1)) } ?? 60
                     try? await Task.sleep(for: .seconds(wait))
                     // A turn that falls on a moment it may not walk — the microphone taken by a dictation, a lot
                     // of typing, its bubble open — is not lost: it tries again shortly, until the next turn is due.
@@ -1555,6 +1584,23 @@ final class CompanionController {
         }
     }
 
+    /// Let go of over a window's top edge (§12, stage 9): it sits there, its legs over the edge, and rides the window
+    /// until it is picked up again; when the window goes it falls and walks home. Its place stays where it was.
+    private func putOnAWindow() -> Bool {
+        guard !reducesMotion, let ground else { return false }
+        let windows = CompanionWindowReader.read()
+        let perches = CompanionWindows.perches(windows, visible: ground, side: side, sink: sink)
+        guard let found = CompanionWindows.put(at: characterFrame.origin, on: perches, side: side),
+              let window = windows.first(where: { $0.id == found.perch.window }) else { return false }
+        AppLog.info("Companion put on a window by hand")
+        let frame = CGRect(origin: found.origin, size: CGSize(width: side, height: side))
+        place(character: frame)
+        standing = frame
+        awayFor = .put
+        take(window, at: .top, stance: CompanionGait(figure: figure) == .fly ? .standing : .sitting)
+        return true
+    }
+
     /// A stroll to a window (§4.В): onto its top edge to sit there or lean over it, under its bottom edge to hang, or
     /// to its side to peek from behind. False when no window offers a place.
     private func strollToAWindow() -> Bool {
@@ -1565,8 +1611,8 @@ final class CompanionController {
         let pointer = NSEvent.mouseLocation
         let size = CGSize(width: side, height: side)
         let free = { (origin: CGPoint) in !CGRect(origin: origin, size: size).contains(pointer) }
-        let choice = demoWindows ? [0.9, 0.1, 0.3][demoTurn % 3] : Double.random(in: 0...1)
-        let leans = demoWindows ? demoTurn % 2 == 1 : Bool.random()
+        let choice = demoTools ? 0.9 : demoWindows ? [0.9, 0.1, 0.3][demoTurn % 3] : Double.random(in: 0...1)
+        let leans = demoTools ? false : demoWindows ? demoTurn % 2 == 1 : Bool.random()
         demoTurn += 1
         if choice < 0.18, let window = windows.randomElement(),
            let spot = CompanionWindows.hangSpot(under: window, in: all, visible: ground, side: side, chance: .random(in: 0...1)), free(spot) {
@@ -1920,14 +1966,16 @@ final class CompanionController {
                     }
                 }
             }
-        case "walk", "windows", "icons", "ride":
+        case "walk", "windows", "icons", "ride", "tools":
             // Strolls one after another, a few seconds apart, whatever «Гуляет по экрану» says; «windows» — each to a
             // window on the screen (stage 4); «icons» — over the Dock's icons and under the menu bar in turn (stage 5);
-            // «ride» — to the far end of the floor and back, by the elevator (stage 7).
+            // «ride» — to the far end of the floor and back, by the elevator (stage 7); «tools» — onto the windows'
+            // top edges, by the ladder or the grapnel (stage 8).
             demoWalks = true
             demoWindows = moment == "windows"
             demoIcons = moment == "icons"
             demoRide = moment == "ride"
+            demoTools = moment == "tools"
             if demoIcons { CompanionIconReader.pretends = true }
             settings.companion.wander = .lively
             wanderTask?.cancel()
