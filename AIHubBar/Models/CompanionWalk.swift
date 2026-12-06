@@ -97,6 +97,9 @@ struct CompanionWalk: Equatable, Sendable {
         case scatter
         /// Up a window's side, hand over hand (§4.В).
         case climb
+        /// Over a window's corner (§4.В): from hanging under the edge by its hands it pulls itself up, throws a leg
+        /// over and stands on the top — or, with `descends`, the same backwards, from the top down onto its hands.
+        case mantle
         /// Into the elevator where it stands, and out of another where it goes (`CompanionRide`, §12 stage 7): it
         /// stays at the leg's spot, the cabin comes and leaves.
         case board, alight
@@ -118,6 +121,8 @@ struct CompanionWalk: Equatable, Sendable {
         var tumbles = false
         /// What it gets ready, or climbs with; nil — bare hands.
         var tool: CompanionTool?
+        /// A climb or a corner taken downwards.
+        var descends = false
     }
 
     /// Where it is and what it is doing at a moment.
@@ -138,6 +143,8 @@ struct CompanionWalk: Equatable, Sendable {
         var ride: CompanionRide?
         /// What it gets ready or climbs with.
         var tool: CompanionTool?
+        /// A corner taken downwards.
+        var descends = false
     }
 
     var gait: CompanionGait
@@ -149,6 +156,11 @@ struct CompanionWalk: Equatable, Sendable {
 
     /// A walk is never longer than this on the floor (§11): a long way is taken faster.
     static let longest: TimeInterval = 5
+    /// How long it takes over a corner, and the part of that spent pulling itself up before it goes over.
+    static let mantleTime: TimeInterval = 1.0
+    static let mantlePull = 0.45
+    /// How fast it comes down a window's side, points a second.
+    static let descentSpeed: CGFloat = 300
     /// Further than this «Пиксель» goes in pixels.
     static let scatterBeyond: CGFloat = 520
     /// How far along the floor a jump down or up carries it.
@@ -173,7 +185,8 @@ struct CompanionWalk: Equatable, Sendable {
                 default: nil
                 }
                 return Moment(origin: Self.point(of: leg, at: k, time: time, gait: gait), kind: leg.kind,
-                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles, ride: ride, tool: leg.tool)
+                              facing: Self.facing(leg), progress: k, time: time, landed: landed, tumbles: leg.tumbles, ride: ride, tool: leg.tool,
+                              descends: leg.descends)
             }
             passed += leg.duration
         }
@@ -181,7 +194,7 @@ struct CompanionWalk: Equatable, Sendable {
     }
 
     private static func facing(_ leg: Leg) -> CGFloat {
-        if leg.kind == .climb || leg.kind == .setUp { return leg.toward }
+        if leg.kind == .climb || leg.kind == .setUp || leg.kind == .mantle { return leg.toward }
         if leg.kind == .board || leg.kind == .alight { return 0 }
         let dx = leg.to.x - leg.from.x
         return abs(dx) < 1 ? 0 : (dx > 0 ? 1 : -1)
@@ -199,6 +212,15 @@ struct CompanionWalk: Equatable, Sendable {
                            y: leg.from.y + (leg.to.y - leg.from.y) * fall + 4 * leg.rise * k * (1 - k))
         case .climb:
             return CGPoint(x: leg.from.x, y: leg.from.y + (leg.to.y - leg.from.y) * k)
+        case .mantle:
+            // Upwards: straight up by its arms first, then over the edge and along onto the top. Downwards the same
+            // path the other way.
+            let low = leg.descends ? leg.to : leg.from, high = leg.descends ? leg.from : leg.to
+            let way = leg.descends ? 1 - k : k
+            let pull = CGFloat(FigureAction.smooth(Double(way) / mantlePull))
+            let over = CGFloat(FigureAction.smooth(Double(way - CGFloat(mantlePull)) / (1 - mantlePull)))
+            let lift = (high.y - low.y) * (0.8 * pull + 0.2 * over)
+            return CGPoint(x: low.x + (high.x - low.x) * over, y: low.y + lift + 0.12 * (high.y - low.y) * sin(over * .pi))
         case .board, .alight, .setUp:
             return leg.to
         case .step:

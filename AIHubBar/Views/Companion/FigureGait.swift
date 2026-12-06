@@ -25,6 +25,8 @@ enum FigureGait {
             p.bodyYaw += turn(gait) * moment.facing
             p.leftRaise += 1.5
             p.rightRaise += 1.5
+            p.leftBend += 0.35
+            p.rightBend += 0.35
             p.leftLeg += 0.35
             p.rightLeg -= 0.2
             p.squash *= 1.05
@@ -65,8 +67,7 @@ enum FigureGait {
             case .ladder:
                 // Rung by rung: a hand and the other foot together, unhurried.
                 let step = CGFloat(sin(moment.time * 1.7 * 2 * .pi))
-                p.leftRaise += 1.75 + 0.4 * step
-                p.rightRaise += 1.75 - 0.4 * step
+                p = reach(p, left: 0.45 + 0.4 * step, right: 0.45 - 0.4 * step, toward: moment.facing)
                 p.leftLeg -= 0.55 * step
                 p.rightLeg += 0.55 * step
                 p.roll += 0.05 * step
@@ -74,21 +75,25 @@ enum FigureGait {
             case .grapnel:
                 // Up the rope: both hands over its head, one above the other in turn, the legs round the rope.
                 let pull = CGFloat(sin(moment.time * 2.0 * 2 * .pi))
-                p.leftRaise += 2.75 + 0.3 * pull
-                p.rightRaise += 2.75 - 0.3 * pull
+                p = reach(p, left: 0.85 + 0.15 * pull, right: 0.85 - 0.15 * pull, toward: moment.facing)
                 p.leftLeg += 0.3 + 0.2 * abs(pull)
                 p.rightLeg += 0.3 + 0.2 * abs(pull)
                 p.roll += 0.06 * CGFloat(sin(moment.time * 1.3 * 2 * .pi))
                 p.squash *= 1 - 0.03 * abs(pull)
             case nil:
                 // A low edge, by the hands alone: hand over hand, the legs pushing in turn.
+                // Each reach: one arm goes up straight and takes hold, the other bends and pulls the body up to it.
                 let reach = CGFloat(sin(moment.time * 2.2 * 2 * .pi))
-                p.leftRaise += 2.0 + 0.5 * reach
-                p.rightRaise += 2.0 - 0.5 * reach
-                p.leftLeg -= 0.45 * reach
-                p.rightLeg += 0.45 * reach
+                p = self.reach(p, left: 0.55 + 0.45 * reach, right: 0.55 - 0.45 * reach, toward: moment.facing)
+                p.leftLeg -= 0.55 * reach
+                p.rightLeg += 0.55 * reach
+                p.roll += 0.07 * reach
+                p.jump += 0.02 * abs(reach)
                 p.lean += 0.08
+                p.headPitch -= 0.2
             }
+        case .mantle:
+            p = mantle(p, progress: moment.progress, toward: moment.facing, gait: gait, down: moment.descends)
         case .step:
             // Into the stride over the first fifth of a second, so it does not snap.
             let w = CGFloat(FigureAction.smooth(moment.time / 0.2))
@@ -101,8 +106,13 @@ enum FigureGait {
                 p.roll += 0.1 * stride * w
                 p.leftSwing -= 0.25 * stride * w
                 p.rightSwing += 0.25 * stride * w
+                // The arm that comes forward bends a little, as an arm does.
+                p.leftBend += (0.3 - 0.25 * stride) * w
+                p.rightBend += (0.3 + 0.25 * stride) * w
                 p.jump += 0.012 * abs(stride) * w
             case .run:
+                p.leftBend += 1.1 * w
+                p.rightBend += 1.1 * w
                 p.leftLeg += 0.85 * stride * w
                 p.rightLeg -= 0.85 * stride * w
                 p.leftSwing -= 0.9 * stride * w
@@ -122,6 +132,72 @@ enum FigureGait {
                 p.squash *= 1 - 0.14 * CGFloat(sin(landed / 0.18 * .pi))
             }
         }
+        return p
+    }
+
+    /// Its hands on what it climbs, each `left` / `right` 0…1 up its reach. Seen from the side the arms go forward to
+    /// the wall — the upper arm out before it, the forearm up, so they clear its wide head; the hand that reaches is
+    /// straighter and higher, the one that pulls is bent and lower. With its back to us they go out and up round
+    /// the head instead.
+    static func reach(_ pose: FigurePose, left: CGFloat, right: CGFloat, toward: CGFloat) -> FigurePose {
+        var p = pose
+        if toward == 0 {
+            p.leftRaise += 1.75 + 0.7 * left
+            p.rightRaise += 1.75 + 0.7 * right
+            p.leftBend += 0.9 * (1 - left)
+            p.rightBend += 0.9 * (1 - right)
+        } else {
+            p.leftSwing += 1.1 + 0.9 * left
+            p.rightSwing += 1.1 + 0.9 * right
+            p.leftBend += 1.25 - 0.75 * left
+            p.rightBend += 1.25 - 0.75 * right
+            p.leftRaise += 0.18
+            p.rightRaise += 0.18
+        }
+        return p
+    }
+
+    /// Over a window's corner (§4.В): hanging by its hands under the edge it pulls itself up until its arms push
+    /// down on the edge, throws a leg over, leans onto the top and stands up, turning from the wall to the way it
+    /// goes. `down` — the same backwards: it kneels at the edge, lets its legs over and comes down onto its arms.
+    static func mantle(_ pose: FigurePose, progress: Double, toward: CGFloat, gait: CompanionGait, down: Bool) -> FigurePose {
+        var p = pose
+        let k = CGFloat(down ? 1 - progress : progress)
+        // The pull: arms straight over its head → bent, hands at the chest.
+        let pull = CGFloat(FigureAction.smooth(Double(k) / CompanionWalk.mantlePull))
+        // Over the edge: the leg up, the lean, then standing.
+        let over = CGFloat(FigureAction.smooth(Double(k - CGFloat(CompanionWalk.mantlePull)) / (1 - CompanionWalk.mantlePull)))
+        let up = sin(over * .pi)
+        // From the wall to the way it walks on.
+        let wall = wallYaw(toward), along = turn(gait) * (toward == 0 ? 0 : toward)
+        p.bodyYaw += wall + (along - wall) * over
+        // The hands stay on the edge in front of it: over its head while it hangs, at its chest when it has pulled
+        // itself up, by its sides when it stands.
+        if toward == 0 {
+            // Its back to us: the arms out and up round its head, the elbows out as it pushes itself over.
+            let raise = 2.45 - 1.25 * pull - 1.0 * over
+            p.leftRaise += raise
+            p.rightRaise += raise
+            p.leftBend += 1.5 * pull * (1 - over)
+            p.rightBend += 1.5 * pull * (1 - over)
+        } else {
+            // From the side: the hands on the edge before it — high while it hangs, at its chest when it is up.
+            let swing = 2.0 - 1.1 * pull - 0.7 * over
+            p.leftSwing += swing
+            p.rightSwing += swing
+            let bend = (0.5 + 0.9 * pull) * (1 - over)
+            p.leftBend += bend
+            p.rightBend += bend
+            p.leftRaise += 0.18 * (1 - over)
+            p.rightRaise += 0.18 * (1 - over)
+        }
+        // Hanging, the legs kick for a hold; then the one on the wall's side goes over first.
+        let kick = CGFloat(sin(Double(k) * 9)) * (1 - pull)
+        p.leftLeg += 0.3 * kick + (toward <= 0 ? 1.25 : 0.35) * up
+        p.rightLeg += -0.3 * kick + (toward <= 0 ? 0.35 : 1.25) * up
+        p.lean += 0.12 * pull * (1 - over) + 0.4 * up
+        p.squash *= 1 - 0.08 * up
+        p.headPitch -= 0.3 * (1 - pull)
         return p
     }
 
@@ -192,11 +268,15 @@ enum FigureGait {
         p.rightLeg -= 0.22 * swing
         if typing {
             let tap = CGFloat(sin(time * 13))
-            p.leftSwing += 1.0 + 0.12 * tap
-            p.rightSwing += 1.0 - 0.12 * tap
-            p.leftRaise += 0.25
-            p.rightRaise += 0.25
+            // The upper arms a little forward, the forearms over the keys, the fingers tapping in turn.
+            p.leftSwing += 0.5 + 0.06 * tap
+            p.rightSwing += 0.5 - 0.06 * tap
+            p.leftBend += 0.95 + 0.14 * tap
+            p.rightBend += 0.95 - 0.14 * tap
+            p.leftRaise += 0.02
+            p.rightRaise += 0.02
             p.headPitch += 0.22
+            p.laptop = 1
         }
         return p
     }
@@ -205,8 +285,8 @@ enum FigureGait {
     static func hanging(_ pose: FigurePose, time: TimeInterval) -> FigurePose {
         var p = pose
         let swing = CGFloat(sin(time * 2.6))
-        p.leftRaise += 2.6
-        p.rightRaise += 2.6
+        p.leftRaise += 2.4
+        p.rightRaise += 2.4
         p.roll += 0.12 * swing
         p.leftLeg += 0.25 * swing
         p.rightLeg += 0.25 * swing
@@ -219,6 +299,8 @@ enum FigureGait {
         let swing = CGFloat(sin(time * 5))
         p.leftRaise += 2.1
         p.rightRaise += 2.1
+        p.leftBend += 0.3 + 0.2 * swing
+        p.rightBend += 0.3 - 0.2 * swing
         p.leftLeg += 0.4 * swing
         p.rightLeg -= 0.4 * swing
         p.roll += 0.04 * swing

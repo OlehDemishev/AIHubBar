@@ -267,6 +267,7 @@ enum CompanionTalk {
             "open_help" — open that help page itself, "target" is its id; \
             "open_session" — bring a session's window forward, "target" is the session's name as in the state given; \
             "hide" — hide yourself for an hour; "calmer" — stop walking about the screen by yourself; \
+            "read_clipboard" — read aloud the text they copied (the clipboard), which you cannot see: leave "answer" empty; \
             "start_task" — start a background task for a coding agent in one of their projects: "target" is the project's \
             name exactly as in the list given, "task" is what they asked for, in their own words, as one clear line; when \
             the project is not clear from their phrase or the conversation, name no action and ask which project; only \
@@ -275,7 +276,7 @@ enum CompanionTalk {
             "stop_task" — stop one background task, "target" is its project; \
             "stop_all" — stop all background tasks; "switch_profile" — "target" is the profile's name as in the list. \
             \(memory)\
-            The app does open, open_settings, open_help, open_session, hide and calmer at once: say so in a few words. For start_task, stop_task, \
+            The app does open, open_settings, open_help, open_session, hide, calmer and read_clipboard at once: say so in a few words. For start_task, stop_task, \
             stop_all and switch_profile the app itself asks the person to confirm and then does it: leave "answer" empty, \
             never say it is done or will be done. Anything else they ask to be done you cannot do: say so. To allow or deny a permission request, tell \
             them to use its buttons in the bubble — there is no action for that. "task" is an empty string unless the \

@@ -75,26 +75,32 @@ enum FigureAction: String, CaseIterable, Sendable {
         case .yawn:
             p.headPitch -= 0.3 * w
             p.eyeOpen = min(p.eyeOpen, 1 - 0.85 * w)
-            p.rightRaise += 1.2 * w
-            p.rightSwing += 0.7 * w
+            p.rightRaise += 0.9 * w
+            p.rightSwing += 0.9 * w
+            p.rightBend += 1.5 * w
         case .lookAround:
             p.headYaw += 0.55 * w * wave(1.6)
             p.headPitch -= 0.05 * w
         case .scratchHead:
-            p.rightRaise += 2.6 * w
-            p.rightSwing += (0.3 + 0.15 * wave(0.33)) * w
+            p.rightRaise += 2.3 * w
+            p.rightSwing += 0.3 * w
+            // The forearm does the scratching.
+            p.rightBend += (0.9 + 0.3 * wave(0.33)) * w
             p.headRoll += 0.15 * w
             p.eyeOpen = min(p.eyeOpen, 1 - 0.3 * w)
         case .checkWatch:
-            p.leftSwing += 1.3 * w
-            p.leftRaise += 0.4 * w
+            p.leftSwing += 0.7 * w
+            p.leftRaise += 0.25 * w
+            p.leftBend += 1.3 * w
             p.headPitch += 0.2 * w
             p.headYaw -= 0.25 * w
         case .tapFoot:
             p.rightLeg += 0.25 * w * max(0, wave(0.4))
             p.roll += 0.02 * w * wave(0.8)
         case .wave:
-            p.rightRaise += (2.4 + 0.35 * wave(0.45)) * w
+            // The arm up and out, the forearm waving from the elbow.
+            p.rightRaise += (2.2 + 0.12 * wave(0.45)) * w
+            p.rightBend += (0.35 + 0.35 * wave(0.45)) * w
             p.headRoll -= 0.08 * w
             p.eyeOpen = max(p.eyeOpen, w)
         case .jump:
@@ -104,7 +110,9 @@ enum FigureAction: String, CaseIterable, Sendable {
         case .knock:
             p.lean += 0.18 * w
             let tap = Self.knocks.map { max(0, 1 - abs(t - $0) / 0.12) }.max() ?? 0
-            p.rightSwing += (1.4 + 0.35 * CGFloat(tap)) * w
+            // The elbow back, the forearm knocking.
+            p.rightSwing += (0.9 + 0.2 * CGFloat(tap)) * w
+            p.rightBend += (1.1 - 0.7 * CGFloat(tap)) * w
             p.rightRaise += 0.3 * w
             p.headPitch -= 0.06 * w
         case .drawOnGlass:
@@ -134,7 +142,8 @@ enum FigureAction: String, CaseIterable, Sendable {
             p.jump += 0.04 * w * max(0, wave(0.65))
             p.eyeOpen = max(p.eyeOpen, 1 + 0.1 * w)
         case .countFingers:
-            p.rightSwing += 0.9 * w
+            p.rightSwing += 0.6 * w
+            p.rightBend += 1.0 * w
             p.rightRaise += (0.5 + 0.15 * max(0, wave(0.8))) * w
             p.headPitch += 0.08 * w
         case .sideStep:

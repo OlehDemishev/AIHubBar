@@ -104,7 +104,16 @@ struct CompanionWindowsTests {
         let from = CGPoint(x: 100, y: 70), to = CGPoint(x: 600, y: 600)
         let walk = CompanionWalk.plan(from: from, to: to, floor: 70, gait: .waddle, off: nil, onto: perch, side: side, reach: reach)
         // The edge is high: the grapnel is thrown first, then up the rope.
-        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .air, .step])
+        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .mantle, .step])
+        // Over the corner: from its hands under the edge onto the top where the edge begins, the wall still to its right.
+        let corner = walk.legs[3]
+        #expect(corner.from == walk.legs[2].to && corner.to == CGPoint(x: 400, y: 600) && corner.toward == 1 && !corner.descends)
+        let start = walk.legs[0...2].reduce(0) { $0 + $1.duration }
+        let pulled = walk.moment(at: start + corner.duration * CompanionWalk.mantlePull)
+        #expect(pulled.kind == .mantle && pulled.origin.x == corner.from.x, "first straight up by its arms")
+        #expect(pulled.origin.y > corner.from.y + 20 && pulled.origin.y < 600)
+        let over = walk.moment(at: start + corner.duration * 0.8)
+        #expect(over.origin.x > corner.from.x + 20 && over.origin.x < 400, "then over the edge")
         #expect(walk.legs[1].tool == .grapnel && walk.legs[1].from == walk.legs[2].from && walk.legs[1].rise == 530)
         let climb = walk.legs[2]
         #expect(climb.from.x == 400 - 62 && climb.to.x == climb.from.x, "straight up beside the window's left side")
@@ -145,7 +154,8 @@ struct CompanionWindowsTests {
         let inner = CompanionPerch(window: 1, y: 600, x: 500...800, left: 400, right: 1000)
         let walk = CompanionWalk.plan(from: CGPoint(x: 100, y: 70), to: CGPoint(x: 600, y: 600), floor: 70, gait: .waddle, off: nil,
                                       onto: inner, side: side, reach: reach)
-        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .air])
+        #expect(walk.legs.map(\.kind) == [.step, .setUp, .climb, .mantle])
+        #expect(walk.legs[3].toward == 0)
         #expect(walk.legs[2].from == CGPoint(x: 600, y: 70) && walk.legs[2].toward == 0, "under the spot, no wall beside it")
         #expect(walk.end == CGPoint(x: 600, y: 600))
         // A low edge needs no tool: it leaps up as before.
@@ -156,13 +166,27 @@ struct CompanionWindowsTests {
         #expect(leap.legs.last?.kind == .air && leap.end == CGPoint(x: 600, y: 120))
     }
 
-    @Test func itWalksToTheEdgesEndAndJumpsDown() {
+    @Test func itWalksToTheEdgesEndAndClimbsDownTheSide() {
         let from = CGPoint(x: 600, y: 600), home = CGPoint(x: 1400, y: 94)
         let walk = CompanionWalk.plan(from: from, to: home, floor: 70, gait: .waddle, off: perch, onto: nil, side: side, reach: reach)
-        #expect(walk.legs.map(\.kind) == [.step, .air, .step, .air])
+        // The edge ends at the window's right side: over the corner onto its hands, down the side, and on.
+        #expect(walk.legs.map(\.kind) == [.step, .mantle, .climb, .step, .air])
         #expect(walk.legs[0].to == CGPoint(x: 900, y: 600), "to the end of the edge on the way")
-        #expect(walk.legs[1].to.y == 70)
+        let corner = walk.legs[1], down = walk.legs[2]
+        #expect(corner.descends && corner.from == CGPoint(x: 900, y: 600) && corner.to == CGPoint(x: 1000 - 38, y: 600 - 30))
+        #expect(down.descends && down.toward == -1 && down.from == corner.to && down.to == CGPoint(x: 1000 - 38, y: 70))
+        #expect(down.duration <= CompanionWalk.longestClimb)
+        // Coming down, the corner is the way up backwards: over the edge first, then down onto its arms.
+        let start = walk.legs[0].duration
+        let leaving = walk.moment(at: start + corner.duration * 0.3)
+        #expect(leaving.descends && leaving.origin.x > 900 && leaving.origin.x <= 962)
+        #expect(walk.moment(at: start + corner.duration * 0.9).origin.x == 962)
         #expect(walk.end == home)
+        // Where the edge ends in the open — another window covers the rest — it jumps down as before.
+        let open = CompanionPerch(window: 1, y: 600, x: 400...700, left: 400, right: 1000)
+        let jump = CompanionWalk.plan(from: from, to: home, floor: 70, gait: .waddle, off: open, onto: nil, side: side, reach: reach)
+        #expect(jump.legs.map(\.kind) == [.step, .air, .step, .air])
+        #expect(jump.legs[1].to.y == 70)
         // Along the same edge: just steps.
         let along = CompanionWalk.plan(from: from, to: CGPoint(x: 450, y: 600), floor: 70, gait: .waddle, off: perch, onto: perch, side: side, reach: reach)
         #expect(along.legs.map(\.kind) == [.step])
@@ -188,9 +212,15 @@ struct CompanionWindowsTests {
         #expect(FigureGait.apply(to: rest, moment: half, gait: .waddle).lean < -2)
         let climb = CompanionWalk.Moment(origin: .zero, kind: .climb, facing: 1, progress: 0.5, time: 0.4)
         let climbing = FigureGait.apply(to: rest, moment: climb, gait: .waddle)
-        #expect(climbing.leftRaise > 1.4 && climbing.rightRaise > 1.4 && climbing.bodyYaw > 1)
+        #expect(climbing.leftSwing > 1 && climbing.rightSwing > 1 && climbing.bodyYaw > 1, "its arms forward to the wall")
+        // Hand over hand: the arm that reaches is higher and straighter than the one that pulls.
+        let (high, low) = climbing.leftSwing > climbing.rightSwing
+            ? (climbing.leftBend, climbing.rightBend) : (climbing.rightBend, climbing.leftBend)
+        #expect(high < low)
         #expect(FigureGait.sitting(rest, time: 1, typing: false).sit == 1)
-        #expect(FigureGait.sitting(rest, time: 1, typing: true).leftSwing > 0.8)
+        let typing = FigureGait.sitting(rest, time: 1, typing: true)
+        #expect(typing.leftBend > 0.8 && typing.rightBend > 0.8 && typing.laptop == 1, "its forearms over the keys of its laptop")
+        #expect(FigureGait.sitting(rest, time: 1, typing: false).laptop == 0)
         #expect(FigureGait.hanging(rest, time: 1).leftRaise > 2)
     }
 

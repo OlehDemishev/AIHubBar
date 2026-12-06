@@ -168,6 +168,20 @@ struct CompanionBubble: View {
                 CompanionBreakCard(minutes: minutes, controller: controller)
             } else if let away = controller.awayOffer {
                 CompanionAwayCard(away: away, controller: controller)
+            } else if let offer = controller.habitOffer {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(offer.question)
+                        .font(.system(size: 13))
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        Spacer(minLength: 0)
+                        Button("Нет") { controller.answerHabit(yes: false) }
+                        Button("Да") { controller.answerHabit(yes: true) }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .controlSize(.small)
+                }
+                .frame(width: CompanionController.bubbleRoom.width - 28, alignment: .leading)
             } else {
                 header(controller.mood.title, state: controller.mood.state)
                 let talk = controller.remembered
@@ -218,9 +232,24 @@ struct CompanionBubble: View {
     private func buttons(for event: NotchEvent) -> some View {
         let isRequest = if case .approval = event.target { true } else { false }
         let opens = if case .none = event.target { false } else { true }
-        if isRequest || opens {
-            HStack(spacing: 6) {
-                Spacer(minLength: 0)
+        HStack(spacing: 6) {
+            // A request stays until answered; any other bubble can be waved away, for now or for good.
+            if !isRequest {
+                Menu {
+                    Button("Закрыть") { controller.dismiss(event) }
+                    Button("Больше не показывать такое") { controller.mute(event) }
+                } label: {
+                    Image(systemName: "ellipsis")
+                } primaryAction: {
+                    controller.dismiss(event)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("Закрыть. В меню — «Больше не показывать такое».")
+                .accessibilityLabel(Text("Закрыть"))
+            }
+            Spacer(minLength: 0)
+            if isRequest || opens {
                 if opens { Button("Открыть") { controller.openTarget(of: event) } }
                 if isRequest {
                     Button("Отклонить") { controller.answer(event, allow: false) }
@@ -230,9 +259,9 @@ struct CompanionBubble: View {
                         .disabled(!controller.armed)
                 }
             }
-            .controlSize(.small)
-            .padding(.top, 2)
         }
+        .controlSize(.small)
+        .padding(.top, 2)
     }
 }
 
@@ -273,6 +302,11 @@ struct CompanionDropCard: View {
                         .truncationMode(.head)
                 }
                 Spacer(minLength: 0)
+                if CompanionReading.text(of: url) != nil {
+                    Button("Прочитать вслух") { controller.readFile(url) }
+                        .buttonStyle(.borderless)
+                        .help("Весь текст файла голосом компаньона. Esc — остановить. В ИИ текст не отправляется.")
+                }
                 Button("Отмена") { controller.close() }
                     .buttonStyle(.borderless)
                     .keyboardShortcut(.cancelAction)
