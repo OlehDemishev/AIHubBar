@@ -41,6 +41,11 @@ enum CompanionAction: Equatable, Sendable {
     /// «Остановить все» of the background tasks.
     case stopAll(count: Int)
     case switchProfile(id: String, name: String)
+    /// A fact for its memory (§4). `asked`: the person's own phrase said «запомни» — then at once; its own idea waits
+    /// for a «Да».
+    case remember(text: String, asked: Bool)
+    /// A fact out of its memory: always after a «Да».
+    case forget(id: String, text: String)
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -53,7 +58,8 @@ enum CompanionAction: Equatable, Sendable {
     var needsYes: Bool {
         switch self {
         case .open, .openTopic, .hide, .calmer, .openSession: false
-        case .startTask, .stopTask, .stopAll, .switchProfile: true
+        case .startTask, .stopTask, .stopAll, .switchProfile, .forget: true
+        case .remember(_, let asked): !asked
         }
     }
 
@@ -69,6 +75,8 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask: "stop_task"
         case .stopAll: "stop_all"
         case .switchProfile: "switch_profile"
+        case .remember: "remember"
+        case .forget: "forget"
         }
     }
 
@@ -107,6 +115,8 @@ enum CompanionAction: Equatable, Sendable {
         var sessions: [Named] = []
         /// Linked computers that take background tasks now.
         var computers: [Computer] = []
+        /// What it remembers, as the prompt numbers them: the file and the text. Nil — the memory is off.
+        var facts: [Named]?
         var running: Int { tasks.count }
     }
 
@@ -121,6 +131,7 @@ enum CompanionAction: Equatable, Sendable {
         case noTask(String)
         case noSession(String)
         case noComputer(String)
+        case noFact
 
         var note: String? {
             switch self {
@@ -134,17 +145,20 @@ enum CompanionAction: Equatable, Sendable {
             case .noTask(let name): String(localized: "Не нашёл одну фоновую задачу в «\(name)».")
             case .noSession(let name): String(localized: "Не нашёл сессию «\(name)».")
             case .noComputer(let name): String(localized: "Не нашёл компьютер «\(name)», который принимает задачи.")
+            case .noFact: String(localized: "Не нашёл такого в памяти.")
             }
         }
     }
 
     /// The kinds the model may name, as the prompt lists them.
-    static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile"]
+    static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
+                        "remember", "forget"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
+    /// `said`: the person's own phrase of this turn — only it can make a «remember» one that needs no «Да».
     static func resolve(kind: String?, target: String?, task: String?, computer: String? = nil,
-                        known: Known) -> Result<CompanionAction, Problem>? {
+                        known: Known, said: String = "") -> Result<CompanionAction, Problem>? {
         let kind = (kind ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let target = (target ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let computer = (computer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -191,6 +205,20 @@ enum CompanionAction: Equatable, Sendable {
             guard let name = match(target, in: known.profiles.map(\.name)),
                   let profile = known.profiles.first(where: { $0.name == name }) else { return .failure(.noProfile(target)) }
             return .success(.switchProfile(id: profile.id, name: profile.name))
+        case "remember":
+            // With the memory off there is no such action at all.
+            guard known.facts != nil else { return .failure(.unknown) }
+            guard let text = CompanionMemory.clean(target) else { return .failure(.noFact) }
+            return .success(.remember(text: text, asked: CompanionMemory.asksToRemember(said)))
+        case "forget":
+            guard let facts = known.facts else { return .failure(.unknown) }
+            // By its number in the list given, or by its words.
+            let number = Int(target.trimmingCharacters(in: CharacterSet(charactersIn: "#№. ")))
+            if let number, facts.indices.contains(number - 1) { return .success(.forget(id: facts[number - 1].id, text: facts[number - 1].name)) }
+            guard number == nil, let text = match(target, in: facts.map(\.name)), let fact = facts.first(where: { $0.name == text }) else {
+                return .failure(.noFact)
+            }
+            return .success(.forget(id: fact.id, text: fact.name))
         default:
             return .failure(.unknown)
         }
@@ -220,6 +248,8 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask(_, let project): String(localized: "Останавливаю задачу в \(project). Да?")
         case .stopAll(let count): String(localized: "Останавливаю все фоновые задачи (\(count)). Да?")
         case .switchProfile(_, let name): String(localized: "Включаю профиль «\(name)». Да?")
+        case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
+        case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
         case .open, .openTopic, .hide, .calmer, .openSession: ""
         }
     }
@@ -236,6 +266,9 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask(_, let project): "stop the task in \(project)"
         case .stopAll(let count): "stop all (\(count))"
         case .switchProfile(_, let name): "switch the profile to \(name)"
+        // The fact itself stays out of the text log.
+        case .remember: "remember a fact"
+        case .forget: "forget a fact"
         }
     }
 
@@ -247,6 +280,8 @@ enum CompanionAction: Equatable, Sendable {
         case .stopTask(_, let project): String(localized: "остановить задачу в \(project)")
         case .stopAll: String(localized: "остановить все фоновые задачи")
         case .switchProfile(_, let name): String(localized: "профиль «\(name)»")
+        case .remember(let text, _): String(localized: "запомнить: \(text)")
+        case .forget(_, let text): String(localized: "забыть: \(text)")
         case .open, .openTopic, .hide, .calmer, .openSession: logName
         }
     }

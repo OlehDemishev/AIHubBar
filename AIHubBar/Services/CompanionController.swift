@@ -104,6 +104,20 @@ final class CompanionController {
     /// «Журнал»'s records, read off the main thread; and whether the chosen service has a search of its own (§3).
     @ObservationIgnored var readPast: @Sendable () async -> [JournalEvent] = { [] }
     @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
+    /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
+    @ObservationIgnored var memoryDirectory = CompanionMemory.directory
+    @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
+
+    /// What it remembers that goes with a question; nil — «Помнить» is off.
+    private func facts(for question: String) -> [CompanionMemory.Fact]? {
+        settings.companion.remembers ? CompanionMemory.chosen(CompanionMemory.load(in: memoryDirectory), for: question) : nil
+    }
+
+    /// Claude Code's notes go only where they already are: to Claude Code or the Anthropic API (§4).
+    private func notes() async -> String? {
+        guard settings.companion.knowsClaudeNotes, canSearch(settings.companion.service) else { return nil }
+        return await readNotes()
+    }
 
     /// «Искать в интернете» for a question now.
     private var web: CompanionTalk.Web {
@@ -718,7 +732,9 @@ final class CompanionController {
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         let companion = settings.companion
         // «Подробнее» only tells more: it never repeats an action.
-        let known = companion.acts == .off || detailed ? nil : readKnown()
+        var known = companion.acts == .off || detailed ? nil : readKnown()
+        let facts = facts(for: question)
+        known?.facts = facts?.map { .init(id: $0.id, name: $0.text) }
         let history = talk
         let web = web
         // The help's pages that match the question's words (§3).
@@ -733,7 +749,8 @@ final class CompanionController {
             let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                               language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                               character: companion.character, detailed: detailed, acts: known,
-                                              help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web)
+                                              help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
+                                              facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
             let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
             let result = await askModel(request) { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
@@ -748,8 +765,9 @@ final class CompanionController {
                 // The action the answer names, checked against what there is; only this turn's own phrase can bring one.
                 var note: String?
                 if let known, let named = CompanionTalk.named(reply.text),
+                   // After a search the phrase alone does not make a fact kept at once: a page may have put it there.
                    let resolved = CompanionAction.resolve(kind: named.kind, target: named.target, task: task,
-                                                          computer: named.computer, known: known) {
+                                                          computer: named.computer, known: known, said: reply.searched ? "" : question) {
                     task = nil
                     switch resolved {
                     case .success(let action) where screenLocked:
@@ -854,6 +872,12 @@ final class CompanionController {
         case .calmer:
             settings.companion.wander = .calm
             outcome = .done
+        case .remember(let text, _):
+            outcome = CompanionMemory.add(text, in: memoryDirectory) == nil
+                ? .failed(String(localized: "Не получилось запомнить.")) : .said(String(localized: "Запомнил: «\(text)»."))
+        case .forget(let id, let text):
+            outcome = CompanionMemory.remove(id, in: memoryDirectory)
+                ? .said(String(localized: "Забыл: «\(text)».")) : .failed(CompanionAction.Problem.noFact.note ?? "")
         default:
             outcome = act(action)
         }
@@ -926,10 +950,12 @@ final class CompanionController {
         // The help, the last days and the web go with it as with the bubble's own (SPEC-companion-acts §3); actions do not.
         let pages = CompanionFinds.help(for: question)
         let past = work == nil ? nil : CompanionFinds.past(await readPast(), now: .now, detailed: detailed)
+        let facts = facts(for: question)
         let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                           character: companion.character, detailed: detailed,
-                                          help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web)
+                                          help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
+                                          facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
         let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
         AppLog.info("Companion asked from another device (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         let result = await askModel(request) { text in

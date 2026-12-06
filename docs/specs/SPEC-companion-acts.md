@@ -205,6 +205,22 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    the companion itself.
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.
+   **Done 2026-12-06 (branch `feat/companion-memory`):** `CompanionMemory`. A fact is a file
+   `Companion/Memory/<UTC date-time>-<slug>.md` holding one line (300 characters at most, keys taken out), with
+   `MEMORY.md` as the index; 200 facts at most, the same words kept once. Two actions: `remember` — kept at once only
+   when the person's own phrase has a remember word of the app's language or English («запомни», «remember»), else
+   asked «Запомнить: «…»? Да?»; after a web search always asked, whatever the phrase (a page must not plant a fact);
+   `forget` — by the fact's number in the list given, always after «Да». Neither has «Без вопроса». The app itself
+   says «Запомнил: «…».» / «Забыл: «…».». All facts go with a question while they are 40 or fewer, past that the ones
+   its words match and then the newest; numbered, with the day kept, as data that may be out of date. «Что ты обо
+   мне помнишь?» is answered from that list. Settings → «Компаньон» → «Память»: «Помнить» (on), the facts with their
+   dates — edited in place, removed one by one, «Забыть всё…», «Показать в Finder». «Знать то, что помнит Claude
+   Code» (on): the `MEMORY.md` indexes under `~/.claude/projects/*/memory/`, 8 projects touched last, 30 lines each,
+   6000 characters in all, links and keys taken out — read only, and sent only when Claude Code or the Anthropic API
+   answers. A phone's question gets the facts and the notes too, without the actions. Left: the one-time yes that
+   would let another service have Claude Code's notes (they simply stay out), «Хранить разговоры», the facts in the
+   `.aihubbar` file, Claude Code's notes of profiles with their own config folder, the notes' full files (only the
+   indexes go).
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
 5. **The smaller things** (§6): the remembered «no», reading aloud, sounds.
 6. **The screen when asked** (§7).
