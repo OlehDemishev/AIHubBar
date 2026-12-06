@@ -49,7 +49,11 @@ struct LumenView: View {
                 let gone = walk.map { !$0.isOver(at: timeline.date) && $0.moment(at: timeline.date).ride?.hidden == true } ?? false
                 ZStack {
                     Canvas { context, size in
-                        LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure)
+                        // The flat laptop: put away while it walks or is carried; the figures that sit to work have
+                        // one of their own on their knees.
+                        let moving = carried || (walk.map { !$0.isOver(at: timeline.date) } ?? false)
+                        LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure,
+                                     laptop: !moving && !figure.sitsToWork && (stance == .standing || stance == .typing))
                             .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
                     }
                     .padding(-room)
@@ -141,6 +145,8 @@ struct LumenDrawing {
     var ear = false
     var glow = true
     var figure: CompanionFigure = .glyph
+    /// The flat laptop of «Работает» is out: not while it walks, and not for a figure that has its own.
+    var laptop = true
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -521,7 +527,7 @@ struct LumenDrawing {
                 faded.opacity = 1 - p
                 faded.stroke(arc, with: tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             }
-        case .working:
+        case .working where laptop:
             context.fill(Path(roundedRect: CGRect(x: 38, y: 92, width: 44, height: 22), cornerRadius: 4), with: .color(Color(white: 0.16)))
             context.stroke(Path(roundedRect: CGRect(x: 38, y: 92, width: 44, height: 22), cornerRadius: 4), with: .color(.white.opacity(0.16)), lineWidth: 1)
             context.fill(Path(roundedRect: CGRect(x: 31, y: 113, width: 58, height: 4.5), cornerRadius: 2.2), with: .color(Color(white: 0.24)))
@@ -529,6 +535,8 @@ struct LumenDrawing {
             let first = CGFloat(Int(time / 0.22) % 5 + 1) / 5, second = CGFloat(Int(time / 0.26 + 2) % 6 + 1) / 6
             context.fill(Path(roundedRect: CGRect(x: 44, y: 99, width: 20 * first, height: 2.4), cornerRadius: 1.2), with: tint)
             context.fill(Path(roundedRect: CGRect(x: 44, y: 105, width: 28 * second, height: 2.4), cornerRadius: 1.2), with: .color(self.tint.opacity(0.55)))
+        case .working:
+            break
         case .sleeping:
             for (index, size) in [13.0, 10.0].enumerated() {
                 let p = (time / 2.6 + Double(index) * 0.5).truncatingRemainder(dividingBy: 1)

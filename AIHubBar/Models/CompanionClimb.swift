@@ -35,9 +35,23 @@ extension CompanionWalk {
             let right = to.x >= from.x
             let end = CGPoint(x: right ? off.x.upperBound : off.x.lowerBound, y: off.y)
             if abs(end.x - here.x) >= 1 { legs.append(step(from: here, to: end, gait: gait)) }
-            let landing = CGPoint(x: min(max(end.x + (right ? leap : -leap), reach.lowerBound), reach.upperBound), y: floor)
-            legs.append(Leg(kind: .air, from: end, to: landing, duration: airTime(from: end, to: landing, rise: 12), rise: 12))
-            here = landing
+            // Where the edge ends at the window's side, it climbs down that side: over the corner onto its hands and
+            // down to the floor. Where the edge ends in the open (another window covers the rest), it jumps.
+            let wallX = right ? off.right - side * 0.38 : off.left - side * 0.62
+            let atSide = right ? abs(off.x.upperBound + side - off.right) < 2 : abs(off.x.lowerBound - off.left) < 2
+            let hands = CGPoint(x: wallX, y: off.y - side * 0.3)
+            if atSide, reach.contains(wallX), hands.y - floor > side * 0.25 {
+                let toward: CGFloat = right ? -1 : 1
+                legs.append(Leg(kind: .mantle, from: end, to: hands, duration: mantleTime, toward: toward, descends: true))
+                let foot = CGPoint(x: wallX, y: floor)
+                let time = min(Double((hands.y - floor) / descentSpeed), longestClimb)
+                legs.append(Leg(kind: .climb, from: hands, to: foot, duration: max(time, 0.3), toward: toward, descends: true))
+                here = foot
+            } else {
+                let landing = CGPoint(x: min(max(end.x + (right ? leap : -leap), reach.lowerBound), reach.upperBound), y: floor)
+                legs.append(Leg(kind: .air, from: end, to: landing, duration: airTime(from: end, to: landing, rise: 12), rise: 12))
+                here = landing
+            }
         }
         guard let onto else {
             // The rest as on the floor: along it, and a jump up to a place above it.
@@ -57,7 +71,8 @@ extension CompanionWalk {
                 legs += climb(from: foot, to: hands, toward: wall.toward, height: onto.y - floor, side: side)
             }
             let top = CGPoint(x: wall.top, y: onto.y)
-            legs.append(Leg(kind: .air, from: legs.last?.to ?? foot, to: top, duration: 0.32, rise: 10))
+            // Over the corner: it pulls itself up by the edge and steps onto the top.
+            legs.append(Leg(kind: .mantle, from: legs.last?.to ?? foot, to: top, duration: mantleTime, toward: wall.toward))
             if abs(to.x - top.x) >= 1 { legs.append(step(from: top, to: to, gait: gait)) }
         } else if CompanionTool.pick(height: onto.y - floor, side: side) != nil {
             // No side to climb: under the spot, a tool against the edge in front of the window, up it and onto the edge.
@@ -66,7 +81,7 @@ extension CompanionWalk {
             legs += rest.legs
             let hands = CGPoint(x: foot.x, y: onto.y - side * 0.3)
             legs += climb(from: foot, to: hands, toward: 0, height: onto.y - floor, side: side)
-            legs.append(Leg(kind: .air, from: hands, to: to, duration: 0.32, rise: 10))
+            legs.append(Leg(kind: .mantle, from: hands, to: to, duration: mantleTime, toward: 0))
         } else {
             // A low edge with no side to climb: under the spot along the floor, and a leap up onto it.
             let direction: CGFloat = to.x >= here.x ? 1 : -1
