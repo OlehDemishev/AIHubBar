@@ -50,6 +50,7 @@ enum JournalText {
         case (.agentDecided, _): return String(localized: "Запуск отклонён")
         case (.permissionAsked, _): return name.isEmpty ? String(localized: "Запрошено разрешение") : String(localized: "Запрошено разрешение: \(name)")
         case (.permissionAnswered, .allowed): return String(localized: "Разрешено")
+        case (.permissionAnswered, .answered): return String(localized: "Ответ на вопрос")
         case (.permissionAnswered, _): return String(localized: "Отклонено")
         case (.phonePaired, _): return String(localized: "Привязан телефон «\(name)»")
         case (.phoneUnpaired, _): return String(localized: "Телефон «\(name)» отвязан")
@@ -93,7 +94,7 @@ enum JournalText {
 
     static func symbol(_ event: JournalEvent) -> String {
         switch event.result {
-        case .allowed: return "checkmark"
+        case .allowed, .answered: return "checkmark"
         case .denied: return "xmark"
         case .notCancelled: return "timer"
         default: return symbol(event.kind)
@@ -123,7 +124,7 @@ enum JournalText {
     static func state(_ event: JournalEvent) -> Design.State {
         switch event.result {
         case .failed, .denied: return .error
-        case .succeeded, .allowed: return .done
+        case .succeeded, .allowed, .answered: return .done
         case .timedOut, .stopped, .off: return .ended
         case .notCancelled: return .waiting
         case .on, nil: break
@@ -206,8 +207,8 @@ struct MainJournalView: View {
             }
             HStack(spacing: 0) {
                 feed(shown, chosen: chosen)
-                    .frame(width: Design.sidePane * min(scale, 1.15))
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                    .sidePaneFrame()
+                PaneDivider(side: .leading)
                 ScrollView {
                     Group {
                         if let chosen {
@@ -226,6 +227,7 @@ struct MainJournalView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: String(localized: "Журнал хранится только на этом Mac: названия задач, кто и что разрешил. Ответов агентов в нём нет."), actions: [
                 BarAction(id: "clear", title: String(localized: "Очистить журнал…"), isDestructive: true) { confirmingClear = true },
             ])
@@ -328,7 +330,7 @@ private struct JournalThread: View {
                 if index > 0 { connector(JournalText.link(step.event.kind)) }
                 HStack(alignment: .top, spacing: 10) {
                     card(step.event)
-                        .frame(width: 330 * scale, alignment: .leading)
+                        .frame(minWidth: 200 * scale, idealWidth: 330 * scale, maxWidth: 330 * scale, alignment: .leading)
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(step.decisions) { decision($0) }
                     }

@@ -254,26 +254,54 @@ extension Mobile {
             hash: requestHash(sealed: bytes), computer: computer?.string, reverse: reverse?.bool)
     }
 
+    /// Why a code needs no press, and the one computer it is for (README «Without the six digits»): `ssh` — fetched by
+    /// AI Hub Bar's restricted SSH key through the gate (the device unknown then); `offer` — sent sealed inside an
+    /// already confirmed pairing as `link.offer`, for that pairing's hub (its computer id and device id from that
+    /// pairing's `pair.accept`).
+    struct Approval: Sendable, Equatable {
+        enum Why: String, Sendable { case ssh, offer }
+        let why: Why
+        let computer: String
+        var device: String? = nil
+        /// `ssh`: the name the helper passed and the SSH client's address, kept with the pairing and in «Журнал».
+        var name: String? = nil
+        var from: String? = nil
+
+        /// Whether a request is the one computer (and device, when named) this code was made for.
+        func admits(_ request: PairRequest) -> Bool {
+            request.platform.isComputer && Mobile.sameComputer(request.computer, computer)
+                && (device == nil || request.device == device)
+        }
+    }
+
     /// A pairing code the hub shows, until the person presses «Привязать» (README «The six digits»): the first valid
     /// request uses it up, the same request again (a resend) is the same request, and a different valid one is
-    /// `conflict`, after which the code is dead for both.
+    /// `conflict`, after which the code is dead for both. An approved code takes only a request of the computer it was
+    /// made for, with no press (else `proof`, and the code is dead).
     struct OpenCode: Sendable {
         let hub: KeyPair
         let secret: [UInt8]
         let expires: Int64
+        /// A code the person consented to beforehand, for one computer only (README «Without the six digits»).
+        let approved: Approval?
         private(set) var first: PairRequest?
         private(set) var dead = false
 
-        init(hub: KeyPair, secret: [UInt8], expires: Int64) {
+        init(hub: KeyPair, secret: [UInt8], expires: Int64, approved: Approval? = nil) {
             self.hub = hub
             self.secret = secret
             self.expires = expires
+            self.approved = approved
         }
 
+        /// Whether the hub shows the six digits and waits for «Привязать»: always, except on an approved code.
+        var needsPress: Bool { approved == nil }
+
         /// A new code with a fresh secret, valid for `codeLifetime` from `now`, and what its QR code says.
-        static func make(hubID: String, hub: KeyPair, name: String, relay: String, lan: [String], now: Int64)
-            throws(Refusal) -> (code: OpenCode, url: String) {
-            let open = OpenCode(hub: hub, secret: Libsodium.random(Mobile.secretBytes), expires: now + codeLifetime)
+        static func make(hubID: String, hub: KeyPair, name: String, relay: String, lan: [String], now: Int64,
+                         approved: Approval? = nil) throws(Refusal) -> (code: OpenCode, url: String) {
+            let open = OpenCode(hub: hub, secret: Libsodium.random(Mobile.secretBytes), expires: now + codeLifetime,
+                                approved: approved)
             let url = try Mobile.pairingURL(PairingCode(
                 hub: hubID, hubKey: hub.publicKey, secret: open.secret, expires: open.expires, name: name,
                 relay: relay, lan: lan))
@@ -284,6 +312,10 @@ extension Mobile {
             guard !dead else { throw .conflict }
             let request = try Mobile.openPairRequest(
                 sealed: sealed, hub: hub, secret: secret, expires: expires, now: now)
+            if let approved, !approved.admits(request) {
+                dead = true
+                throw .proof
+            }
             if let first, first.hash != request.hash {
                 dead = true
                 throw .conflict
@@ -309,6 +341,16 @@ extension Mobile {
         var rendezvous: String {
             Mobile.rendezvous(secret: secret)
         }
+    }
+
+    /// The hub side of «both ways» (README «Both ways in one step»): a `link.offer` code must be the offering
+    /// controller's own hub — the same device id (`h`) as its `pair.request`'s `device` (else `proof`) — and still
+    /// valid at `now` (else `expired`).
+    static func checkOfferedCode(_ url: String, controllerDevice: String, now: Int64) throws(Refusal) -> PairingCode {
+        let code = try parsePairingURL(url)
+        guard code.hub == controllerDevice else { throw .proof }
+        guard now <= code.expires else { throw .expired }
+        return code
     }
 
     // MARK: Session keys

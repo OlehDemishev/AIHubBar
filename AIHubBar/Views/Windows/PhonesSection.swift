@@ -65,6 +65,8 @@ struct PhonesSection: View {
 struct PhonePairingSheet: View {
     @Environment(MobilePhones.self) private var phones
     @Environment(\.dismiss) private var dismiss
+    /// «И этот Mac будет видеть …» for a computer that offers to be seen back; on by default.
+    @State private var seeBack = true
     /// «Привязать компьютер»: the same code, copied to another computer's «Связать через интернет…» (SPEC-computers-relay).
     var forComputer = false
     /// Inside «Добавить устройство»: that sheet has the title and the edges.
@@ -100,7 +102,8 @@ struct PhonePairingSheet: View {
 
     @ViewBuilder private var content: some View {
         switch phones.step {
-        case .idle where passive, .starting where passive, .showing where passive, .expired where passive:
+        case .idle where passive, .starting where passive, .showing where passive && phones.knockedOverLAN == nil,
+             .expired where passive:
             VStack(spacing: 12) {
                 Text("Запросов на привязку нет.").foregroundStyle(Design.Base.secondary.color)
                 Button("Закрыть") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -122,13 +125,19 @@ struct PhonePairingSheet: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(.white))
                         .accessibilityLabel(String(localized: "QR-код для телефона"))
                 }
-                Text(forComputer
-                     ? String(localized: "Скопируйте код и вставьте его на другом компьютере: «Компьютеры» → «Связать через интернет…». Тот компьютер будет видеть сессии этого Mac из любой сети.")
-                     : phones.usesRelay
-                     ? String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.")
-                     : String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети."))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let knocked = phones.knockedOverLAN {
+                    Text("«\(knocked)» в этой сети просит код, чтобы видеть этот Mac. Нажмите «Скопировать код»: тот Mac возьмёт его из общего буфера обмена. Не знаете этот компьютер — нажмите «Отмена».")
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(forComputer
+                         ? String(localized: "Скопируйте код и вставьте его на другом компьютере: «Компьютеры» → «Связать через интернет…». Тот компьютер будет видеть сессии этого Mac из любой сети.")
+                         : phones.usesRelay
+                         ? String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон найдёт Mac в той же сети или через ретранслятор.")
+                         : String(localized: "Откройте AI Hub Bar на телефоне: «Компьютеры» → «Привязать компьютер» — и наведите камеру на код. Телефон и Mac должны быть в одной сети."))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text("Код действует до \(expires.formatted(date: .omitted, time: .shortened)).")
                     .scaledFont(.callout)
                     .foregroundStyle(Design.Base.secondary.color)
@@ -153,10 +162,13 @@ struct PhonePairingSheet: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Design.Base.secondary.color)
                     .fixedSize(horizontal: false, vertical: true)
+                if request.reverse {
+                    Toggle(isOn: $seeBack) { Text("И этот Mac будет видеть «\(request.name)»") }
+                }
                 HStack {
                     Button("Отклонить") { phones.decide(false) }
                     Spacer()
-                    Button("Привязать") { phones.decide(true) }
+                    Button("Привязать") { phones.decide(true, reverse: seeBack) }
                         .keyboardShortcut(.defaultAction)
                 }
             }

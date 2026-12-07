@@ -426,6 +426,12 @@ impl Hub {
             return;
         };
         let offered = open.offer(sealed, now);
+        if offered.as_ref().is_ok_and(|request| request.platform.is_computer()) {
+            // Another computer links to the Mac only for now (SPEC-computers-relay; this hub has no controller side
+            // and no «и наоборот» yet): refused, the code stays as it was for a phone.
+            connection.close(close::PAIRING_REFUSED, Refusal::Shape.code());
+            return;
+        }
         self.code = Some(open.clone());
         let request = match offered {
             Ok(request) => request,
@@ -593,6 +599,8 @@ impl Hub {
                 self.forget(pairing, true);
                 return;
             }
+            // Only a hub that answered `pair.accept {reverse: true}` takes an offer, and this one never does.
+            HubCommand::LinkOffer { .. } => Some((MessageType::Reply, error_body("not_allowed"))),
             // Kept with the pairing here, since the hub is the one that pushes.
             HubCommand::PushPrefs { events, quiet } => {
                 let prefs = super::store::PushPrefs { events: events.iter().cloned().collect(), quiet: *quiet };

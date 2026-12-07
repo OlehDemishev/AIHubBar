@@ -62,7 +62,7 @@ extension TelegramBotController {
                 return .failure(String(localized: "Быстрые команды через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Быстрые команды через общий бот»."))
             }
             guard let command = settings.quickCommands.first(where: { $0.id == id }) else { return .failure(String(localized: "Команда не найдена")) }
-            AppLog.action("Telegram Mini App: quick command started")
+            AppLog.action("Telegram Mini App: quick command started", says: String(localized: "Telegram Mini App: быстрая команда запущена"))
             let result = await runCommand(command)
             return MiniAppReply(ok: result.ok, error: result.ok ? nil : result.text, note: result.ok ? result.text : nil, state: miniAppState)
         case let .event(event, on):
@@ -101,7 +101,7 @@ extension TelegramBotController {
                     since: item.session.updatedAt
                 )
             },
-            requests: sessions.approvals.values.filter { answeredHere[$0.id] == nil }.sorted { $0.created < $1.created }.map { request in
+            requests: sessions.approvals.values.filter { answeredHere[$0.id] == nil && $0.questions == nil }.sorted { $0.created < $1.created }.map { request in
                 MiniAppState.Request(id: request.id, project: projectName(request), tool: request.tool, summary: request.summary,
                                      task: sessions.items.first { $0.id == request.sessionID }?.session.task)
             },

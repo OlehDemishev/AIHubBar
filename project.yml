@@ -58,10 +58,22 @@ targets:
         CFBundleDevelopmentRegion: ru
         CFBundleLocalizations: [ru, en, es, pt-BR, fr, de, ja, id, ko, it, ar, pl, uk]
         NSAppleEventsUsageDescription: "AI Hub Bar открывает окна Терминала и запускает в них Claude Code для ваших проектов."
+        # «Компаньон» (SPEC-companion §5.1): the talk key held — on-device recognition, only after the person switches it on.
+        NSMicrophoneUsageDescription: "Пока вы удерживаете клавишу разговора, Люмен слушает ваш вопрос через микрофон. Звук не записывается и не покидает Mac."
+        # «Компаньон» → «Спокойно при фокусировании»: asked only when the person switches it on, in a build signed with the
+        # «Communication Notifications» capability (docs/RELEASE.md «Focus»).
+        NSFocusStatusUsageDescription: "Люмен не гуляет сам, пока у вас включено фокусирование. AI Hub Bar видит только, включено оно или нет."
+        NSSpeechRecognitionUsageDescription: "Люмен распознаёт ваш вопрос на этом Mac, без интернета, и отправляет в AI только его текст."
         # «Сессии на других компьютерах»: the wizard finds computers with «Удалённый вход» on, and ssh reaches them.
         NSLocalNetworkUsageDescription: "AI Hub Bar находит в вашей сети компьютеры, сессии агентов которых вы добавляете в панель, подключается к ним по SSH и принимает подключения ваших телефонов."
         # _aihubbar._tcp: the mobile protocol's server on the local network (AIHubBar/Mobile/MobileLAN.swift).
         NSBonjourServices: [_ssh._tcp, _aihubbar._tcp]
+        # «Компаньон» (SPEC-companion-acts §6): a text selected in any app, read aloud by Lumen (`AppDelegate.readAloud`).
+        NSServices:
+          - NSMenuItem:
+              default: "Прочитать вслух с AI Hub Bar"
+            NSMessage: readAloud
+            NSSendTypes: [NSStringPboardType, public.utf8-plain-text]
         # Updates (scripts/release.sh): the latest release's appcast, signed with this public key.
         SUFeedURL: https://github.com/OlehDemishev/AIHubBar/releases/latest/download/appcast.xml
         SUPublicEDKey: 8ahufHSAtzNg3nCxBQh1jlSoWriuxFfxkLH0AD7dNmY=

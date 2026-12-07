@@ -182,5 +182,74 @@ struct MobileStateTests {
         let noPrice = try #require(try json(Mobile.economics(
             size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now)).object)
         #expect(noPrice["days"]?.array?.isEmpty == true && noPrice["read_at"] == .null)
+        // The month by kind goes with or without a price: another computer prices it at its own models.
+        #expect(noPrice["month_tokens"]?.object == ["input": .number(1_000_000), "output": .number(100_000),
+                                                    "cache_read": .number(0), "cache_write": .number(0)])
+    }
+
+    /// `journal`: newest first, 50 at a time older than `before`, the Mac's filter, texts cut to one line; an unknown
+    /// `before` gives an empty page.
+    @Test func journalPagesNewestFirstWithTheMacsFilter() throws {
+        let start = Date(timeIntervalSince1970: 1_764_460_800)
+        var events = (0..<120).map { index in
+            JournalEvent(id: "e\(index)", at: start.addingTimeInterval(Double(index)), kind: index.isMultiple(of: 3) ? .phonePaired : .taskStarted,
+                         origin: .mac, keys: [], project: "Cantero", computer: nil, title: "Задача \(index)", detail: nil, result: nil)
+        }
+        events[119].origin = JournalEvent.Origin(place: .phone, name: "iPhone")
+        events[119].title = "Строка\nвторая " + String(repeating: "я", count: 200)
+        events[119].result = .succeeded
+        let all = JournalText.Filter.all
+        let first = try #require(try json(Mobile.journal(events, before: nil, filter: "all", takes: all.takes)).object)
+        let page = try #require(first["events"]?.array?.compactMap { $0.object })
+        #expect(page.count == 50 && first["more"] == .bool(true) && first["filter"] == .string("all"))
+        #expect(page[0]["id"] == .string("e119") && page[49]["id"] == .string("e70"))
+        #expect(page[0]["origin"]?.object == ["place": .string("phone"), "name": .string("iPhone")])
+        #expect(page[0]["kind"] == .string("taskStarted") && page[0]["result"] == .string("succeeded") && page[1]["result"] == nil)
+        #expect(page[0]["at"] == .number(1_764_460_919) && page[0]["computer"] == nil)
+        let title = try #require(page[0]["title"]?.string)
+        #expect(!title.contains("\n") && title.hasSuffix(" […]") && title.count == 124)
+        let last = try #require(try json(Mobile.journal(events, before: "e20", filter: "all", takes: all.takes)).object)
+        #expect(last["events"]?.array?.count == 20 && last["more"] == .bool(false))
+        let tasks = try #require(try json(Mobile.journal(events, before: nil, filter: "tasks", takes: JournalText.Filter.tasks.takes)).object)
+        #expect(tasks["events"]?.array?.allSatisfy { $0.object?["kind"] == .string("taskStarted") } == true)
+        let access = try #require(try json(Mobile.journal(events, before: "e100", filter: "access", takes: JournalText.Filter.access.takes)).object)
+        #expect(access["events"]?.array?.count == 34 && access["more"] == .bool(false)) // 0, 3 … 99
+        let unknown = try #require(try json(Mobile.journal(events, before: "gone", filter: "all", takes: all.takes)).object)
+        #expect(unknown["events"]?.array?.isEmpty == true && unknown["more"] == .bool(false))
+    }
+
+    /// The controller reads a linked computer's month from the same `economics`: tokens and cost summed, no price there
+    /// — no cost; a broken day is skipped, anything but `economics` is nothing.
+    @Test func aLinkedComputersMonthIsReadFromItsEconomics() throws {
+        let now = Date(timeIntervalSince1970: 1_764_460_800)
+        let days = [
+            UsageDay(day: "2025-11-28", input: 1_000_000, output: 100_000, cacheWrite: 0, cacheRead: 0),
+            UsageDay(day: "2025-11-29", input: 2_000_000, output: 0, cacheWrite: 0, cacheRead: 0),
+        ]
+        func message(_ out: Mobile.JSONOut, _ t: Mobile.MessageType = .economics) throws -> Mobile.Message {
+            Mobile.Message(t: t, id: "m1", re: "m0", at: 0, b: try #require(try json(out).object))
+        }
+        let priced = try message(Mobile.economics(size: "task", days: days, price: APIPrice(input: 3, output: 15), models: [], speeds: [:],
+                                                  readAt: nil, now: now))
+        let month = try #require(Mobile.linkedMonth(priced))
+        #expect(month.tokens == 3_100_000 && month.days == 2)
+        #expect(abs((month.cost ?? 0) - 10.5) < 0.001) // 4.5 + 6
+        #expect(month.byKind == TaskTokens(input: 3_000_000, output: 100_000))
+        let unpriced = try message(Mobile.economics(size: "task", days: days, price: nil, models: [], speeds: [:], readAt: nil, now: now))
+        let unpricedMonth = Mobile.linkedMonth(unpriced)
+        #expect(unpricedMonth == Mobile.LinkedMonth(tokens: 3_100_000, cost: nil, days: 0, byKind: TaskTokens(input: 3_000_000, output: 100_000)))
+        // Priced here at the chosen model, whatever is set there: 3M × $15 + 0.1M × $75.
+        let opus = ModelPrice(provider: "anthropic", model: "claude-opus", name: "Claude Opus", input: 15, output: 75, released: "2025-10-01")
+        #expect(abs(opus.cost(try #require(unpricedMonth?.byKind)) - 52.5) < 0.001)
+        // A kind missing or below zero: no month by kind (a computer on an older version sends none).
+        let bad = Mobile.Message(t: .economics, id: "m1", re: nil, at: 0, b: ["days": .array([]), "month_tokens": .object([
+            "input": .number(-1), "output": .number(0), "cache_read": .number(0), "cache_write": .number(0)])])
+        #expect(Mobile.linkedMonth(bad)?.byKind == nil)
+        let broken = Mobile.Message(t: .economics, id: "m1", re: nil, at: 0, b: ["days": .array([
+            .object(["day": .string("2025-11-29"), "tokens": .number(-5), "cost_usd": .number(1)]),
+            .object(["day": .string("2025-11-29"), "tokens": .number(10), "cost_usd": .number(0.5)]),
+        ])])
+        #expect(Mobile.linkedMonth(broken) == Mobile.LinkedMonth(tokens: 10, cost: 0.5, days: 1))
+        #expect(Mobile.linkedMonth(try message(.object([("ok", .bool(false))]), .reply)) == nil)
     }
 }

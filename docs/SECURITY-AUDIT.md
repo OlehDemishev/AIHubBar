@@ -2,6 +2,35 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-05 — The hub's sessions and files for other devices (branch `fix/hub-sessions-security`)
+
+**Scope.** What SPEC-remote-sessions added to the hub after the pass over the phone's hub (#838): `session.log`,
+`session.send` / `interrupt` / `start`, `session.rename` / `end` / `hide`, `session.diff`, `files.list` / `read` /
+`write` (`AIHubBar/Mobile/MobileAppState.swift`, `AIHubBar/Services/SessionFolderFiles.swift`). The relay and the
+phone app had their pass the same day (AIHubBar-mobile `docs/SECURITY-AUDIT.md`). Windows answers every file
+command `not_allowed` (`desktop/app/src/phone_state.rs`): nothing to check there yet.
+
+**The attackers.** A paired device that was lost or taken; an agent after a prompt injection that leaves a link or
+a strange name in the folder for the phone to follow.
+
+**What a paired device may do, and why the rules are worth keeping.** It can already start tasks and type into
+sessions the hub runs, so an agent will run what it asks. The file rules keep what it reads and writes to the
+session's folder without its keys, so a lost phone doesn't hand over the person's home and secrets in a few taps.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 4 | Validation | OK | Every field is parsed by its pattern and length (`MobileMessages.swift`); paths relative with no `..`, `//`, `\\` (`Mobile.isPath`); edits ascending, inside the file, on character boundaries, against the version read (`applied`). |
+| 11 | Who may do what | OK | Typing and interrupting only into sessions the hub runs (`intoSession`); renaming, hiding and ending only this Mac's sessions (`manage`); files only of this Mac's sessions, never while the agent answers (`files`). Every action goes to «Журнал» with who did it, never the text. |
+| 12, 18 | Paths | **Fixed** | Links are followed and must stay in the folder; `.git/` and secret names are refused (`resolve`). **Fixed (1):** `.git` was compared with its case, and the Mac's disk ignores case — `.GIT/config` was read and written as `.git/config`, where `core.fsmonitor` names a command that git runs at its next call (the hub itself runs `git diff` there for `session.diff`). Now any case (`isGit`). **Fixed (2):** a session started in the home folder (or at `/`, `/Users`) opened every file of the person's — `~/.config`, `~/.zshrc`, other projects' keys. Its files are now `not_allowed` (`isSessionFolder`, in `files` and `resolve`). **Fixed (3):** the secret names had `.env*` but not `.dev.vars` (Wrangler's, as `RemoteMachines` already refuses), `.git-credentials`, nor the folders `.ssh`, `.gnupg`, `.aws`. Tests: `SessionFolderFilesTests` `gitAndSecretsWhateverTheirCase`, `noFilesOfTheHomeFolderOrAbove`. |
+| 13 | Files | OK | Text up to 1 MB edited, the rest shown; written aside and moved over, keeping the mode; a new file only into an existing folder. |
+| 16 | Leaks | Partly | `session.diff` counts the lines of a new untracked file by reading it directly. A link there that leads out of the folder gives its target's line count, never its text (the diff goes through `resolve`). Left as it is. |
+| 21 | Logs | OK | «Журнал» names the session, the project and the path written, not the edit or the message. |
+
+**Left.**
+1. The protocol README's list of secret names (AIHubBar-mobile `protocol/README.md` «Files of a session») is to say the
+   same: changed there in its own PR.
+2. When Windows ports stage 4, it takes these rules with it: `.git` in any case, the home folder, the names.
+
 ## 2026-12-03 — accounts, the Mac's side (branch `chore/accounts-security-audit`)
 
 **Scope.** `AIHubBar/Mobile/AccountSignIn.swift`, `MobileAccount.swift`, `MobileAccountWire.swift`, the window that

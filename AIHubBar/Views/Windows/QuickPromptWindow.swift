@@ -12,6 +12,8 @@ struct QuickPromptWindow: View {
     @Environment(AppRequests.self) private var requests
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(RemoteMachines.self) private var remote
+    @Environment(MobileLinks.self) private var links
+    @Environment(HostedSessions.self) private var hosted
     @Environment(UsageStore.self) private var usage
     @Environment(\.panelTextScale) private var scale
     /// The project of the window in front when this one opened, for «тот, что в окне впереди».
@@ -34,6 +36,16 @@ struct QuickPromptWindow: View {
     /// The project's ignored configuration files here, and the ones ticked to go there (remembered per project and computer).
     @State private var secretFiles: [String] = []
     @State private var secretTicked: Set<String> = []
+    /// A computer linked through the relay (`computer` is "link:" and its pairing): the project there by its key, the
+    /// agent, and what its hub asked before starting.
+    @State private var linkedProject: String?
+    @State private var linkedAgent = "claude"
+    @State private var linkedQuestion: LinkedQuestion?
+
+    private struct LinkedQuestion: Equatable {
+        let kind: String
+        let text: String
+    }
 
     /// A project there, or one of this Mac's to bring there first (SPEC-remote-tasks stage 2).
     private enum RemoteTarget: Hashable {
@@ -44,6 +56,8 @@ struct QuickPromptWindow: View {
     @State private var projectPath: String?
     @State private var agent: AgentKind = .claudeCode
     @State private var mode: LaunchMode = .background
+    /// «Как» → «Сессия»: a Claude Code session AI Hub Bar runs (SPEC-remote-sessions stage 2) instead of a run that ends.
+    @State private var asSession = false
     /// The same task to Codex as well, each service in its own worktree.
     @State private var alsoCodex = false
     /// The project a Claude Code launch went to: the window waits for its answer there.
@@ -61,10 +75,15 @@ struct QuickPromptWindow: View {
     }
 
     private var canSend: Bool {
+        if let linked {
+            let task = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !task.isEmpty && task.count <= HubMCP.longestTask && linkedProject != nil && linked.link.online
+                && linked.computer.backgroundAllowed && !sendingRemote && linkedQuestion == nil
+        }
         if let place {
             return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && remoteTarget != nil && place.agents.background && !sendingRemote
         }
-        return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !launcher.working.contains(projectPath ?? "")
+        return QuickPrompt.canSend(text, project: project?.path) && !isLaunching && !sendingRemote && !launcher.working.contains(projectPath ?? "")
     }
 
     /// The chosen computer, when it is not this Mac.
@@ -73,6 +92,27 @@ struct QuickPromptWindow: View {
     }
 
     private func name(_ machine: RemoteMachine) -> String { machine.name.isEmpty ? machine.host : machine.name }
+
+    private static let linkPrefix = "link:"
+
+    /// Computers linked through the relay that a task can go to: a state came from them, and they are not also added
+    /// over SSH and answering there (then the SSH entry is the one).
+    private var linkedTargets: [(link: MobileLinks.Link, computer: Mobile.LinkedComputer)] {
+        links.links.filter { !$0.viaSSH }.compactMap { link in
+            links.computer(link.id).flatMap { $0.hasClaude || $0.hasCodex ? (link, $0) : nil }
+        }
+    }
+
+    /// The chosen computer, when it is one linked through the relay.
+    private var linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)? {
+        guard computer.hasPrefix(Self.linkPrefix) else { return nil }
+        let pairing = String(computer.dropFirst(Self.linkPrefix.count))
+        return linkedTargets.first { $0.link.id == pairing }
+    }
+
+    private func linkColor(_ link: MobileLinks.Link) -> Color {
+        Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1)
+    }
 
     /// The project's folder on the chosen computer, when it is there (brought already counts).
     private var folderThere: String? {
@@ -126,7 +166,9 @@ struct QuickPromptWindow: View {
                         .scaledFont(.callout)
                         .foregroundStyle(Design.Base.secondary.color)
                 }
-                if let place {
+                if let linked {
+                    linkedDetails(linked)
+                } else if let place {
                     remoteDetails(place)
                 } else {
                     localDetails
@@ -158,6 +200,8 @@ struct QuickPromptWindow: View {
         }
         .onChange(of: computer) {
             remoteFailure = nil
+            linkedQuestion = nil
+            pickLinked()
             // The same project there when it has one by that name, else the newest.
             // Not there: this Mac's project is brought there — the task is meant for it.
             let local = project
@@ -282,8 +326,10 @@ struct QuickPromptWindow: View {
 
     @ViewBuilder private var chips: some View {
         FlowRow {
-            if !remoteComputers.isEmpty { whereChip }
-            if let place {
+            if !remoteComputers.isEmpty || !linkedTargets.isEmpty { whereChip }
+            if let linked {
+                linkedChips(linked)
+            } else if let place {
                 remoteProjectChip(place)
                 TaskChip(label: "Агент", value: AgentKind.claudeCode.title, isMenu: false) { EmptyView() }
                 TaskChip(label: "Как", value: LaunchMode.background.title, isMenu: false) { EmptyView() }
@@ -302,10 +348,10 @@ struct QuickPromptWindow: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 }
-                let modes = QuickPrompt.modes(for: agent)
-                TaskChip(label: "Как", value: mode.title, isMenu: modes.count > 1) {
-                    Picker("Как", selection: $mode) {
-                        ForEach(modes, id: \.self) { Text($0.title).tag($0) }
+                let modes = QuickPrompt.modes(for: agent).map(\.rawValue) + (Self.sessionAgents.contains(agent) ? [Self.sessionChoice] : [])
+                TaskChip(label: "Как", value: how.wrappedValue == Self.sessionChoice ? Self.sessionTitle : mode.title, isMenu: modes.count > 1) {
+                    Picker("Как", selection: how) {
+                        ForEach(modes, id: \.self) { Text(Self.howTitle($0)).tag($0) }
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
@@ -318,6 +364,8 @@ struct QuickPromptWindow: View {
         let items = [(id: "", title: Self.thisMacName + " · " + String(localized: "этот"), color: Design.computer(0))]
             + remoteComputers.map { (id: $0.machine.id, title: name($0.machine),
                                      color: Design.computer(MachineColor.index(for: $0.machine.id, in: settings.remoteMachines) + 1)) }
+            + linkedTargets.map { (id: Self.linkPrefix + $0.link.id, title: $0.link.name + " · " + String(localized: "через интернет"),
+                                   color: linkColor($0.link)) }
         let chosen = items.first { $0.id == computer } ?? items[0]
         return TaskChip(label: "Где", value: chosen.id.isEmpty ? Self.thisMacName : chosen.title, dot: chosen.color) {
             Picker("Где выполнить", selection: $computer) {
@@ -350,6 +398,118 @@ struct QuickPromptWindow: View {
             .pickerStyle(.inline)
             .labelsHidden()
         }
+    }
+
+    /// A computer linked through the relay: its projects (none carried there), Claude Code or Codex if it has it, in
+    /// the background.
+    @ViewBuilder private func linkedChips(_ linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)) -> some View {
+        let startable = linked.computer.startable
+        TaskChip(label: "Проект", value: startable.first { $0.key == linkedProject }?.name ?? "—", isMenu: !startable.isEmpty) {
+            Picker("Проект", selection: $linkedProject) {
+                Section("На «\(linked.link.name)»") {
+                    ForEach(startable) { Text(verbatim: $0.name).tag($0.key) }
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+        let agents = (linked.computer.hasClaude ? ["claude"] : []) + (linked.computer.hasCodex ? ["codex"] : [])
+        TaskChip(label: "Агент", value: (linkedAgent == "codex" ? AgentKind.codex : AgentKind.claudeCode).title, isMenu: agents.count > 1) {
+            Picker("Агент", selection: $linkedAgent) {
+                ForEach(agents, id: \.self) { Text((($0 == "codex") ? AgentKind.codex : AgentKind.claudeCode).title).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+        let choices = [LaunchMode.background.rawValue, Self.sessionChoice]
+        let chosen = asSession
+        TaskChip(label: "Как", value: chosen ? Self.sessionTitle : LaunchMode.background.title, isMenu: choices.count > 1) {
+            Picker("Как", selection: Binding(get: { chosen ? Self.sessionChoice : LaunchMode.background.rawValue },
+                                             set: { asSession = $0 == Self.sessionChoice })) {
+                ForEach(choices, id: \.self) { Text(Self.howTitle($0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+    }
+
+    // MARK: «Как» with «Сессия»
+
+    private static let sessionChoice = "session"
+    private static var sessionTitle: String { String(localized: "Сессия") }
+    /// The agents AI Hub Bar runs a session of (`HostedSessions`).
+    private static let sessionAgents: Set<AgentKind> = [.claudeCode, .codex]
+
+    private static func howTitle(_ choice: String) -> String {
+        choice == sessionChoice ? sessionTitle : (LaunchMode(rawValue: choice)?.title ?? choice)
+    }
+
+    /// This Mac's «Как»: a launch mode, or «Сессия» for Claude Code and Codex.
+    private var how: Binding<String> {
+        Binding(get: { asSession && Self.sessionAgents.contains(agent) ? Self.sessionChoice : mode.rawValue },
+                set: { choice in
+                    asSession = choice == Self.sessionChoice
+                    if let launch = LaunchMode(rawValue: choice) { mode = launch }
+                })
+    }
+
+    @ViewBuilder private func linkedDetails(_ linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)) -> some View {
+        Text(asSession
+             ? "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера"
+             : "В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда")
+            .scaledFont(.caption)
+            .foregroundStyle(Design.Base.secondary.color)
+            .fixedSize(horizontal: false, vertical: true)
+        if !linked.link.online {
+            Label("«\(linked.link.name)» сейчас не на связи: задачу можно будет отправить, когда он ответит.", systemImage: "wifi.slash")
+                .scaledFont(.callout)
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !linked.computer.backgroundAllowed {
+            Label("На «\(linked.link.name)» фоновые задачи ещё не разрешены: это включается там, в настройках AI Hub Bar.", systemImage: "key")
+                .scaledFont(.callout)
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if linked.computer.startable.isEmpty {
+            Label("На «\(linked.link.name)» нет проектов. Проект отсюда через интернет не переносится: склонируйте его там.", systemImage: "folder.badge.questionmark")
+                .scaledFont(.callout)
+                .foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).count > HubMCP.longestTask {
+            Label("Через интернет уходит не больше \(HubMCP.longestTask) знаков: сократите задачу.", systemImage: "text.badge.xmark")
+                .scaledFont(.callout)
+                .foregroundStyle(Design.State.error.tint.color)
+        }
+    }
+
+    /// The hub asked before starting, as it asks the phone: the limit is nearly used up, or the folder is busy.
+    private func linkedQuestionView(_ question: LinkedQuestion) -> some View {
+        let state = Design.State.waiting
+        return VStack(alignment: .leading, spacing: 10) {
+            Label {
+                Text(verbatim: question.text).fontWeight(.semibold).foregroundStyle(state.chipText.color).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle").foregroundStyle(state.chipText.color)
+            }
+            HStack(spacing: 8) {
+                if question.kind == "limit" {
+                    Button("Запустить после сброса") { sendLinked(whenLimit: "after_reset") }
+                        .buttonStyle(.borderedProminent)
+                    Button("Запустить сейчас") { sendLinked(whenLimit: "force") }
+                } else {
+                    Button("Запустить всё равно") { sendLinked(worktree: "yes") }
+                        .buttonStyle(.borderedProminent)
+                }
+                Button("Отмена") { linkedQuestion = nil }
+            }
+            .disabled(sendingRemote)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(state.chip.color))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(state.tint.color.opacity(0.35)))
+        .accessibilityElement(children: .contain)
     }
 
     // MARK: Under the chips: what the choice means, the limit
@@ -523,7 +683,9 @@ struct QuickPromptWindow: View {
 
     /// How the request went, and the launcher's questions («Запустить всё равно», the limit).
     @ViewBuilder private var answer: some View {
-        if let remoteFailure {
+        if let linkedQuestion {
+            linkedQuestionView(linkedQuestion)
+        } else if let remoteFailure {
             messageLabel(LaunchController.Message(text: remoteFailure, isError: true))
         } else if let path = sentPath, !isLaunching, let message = launcher.messages[path], let project {
             if let pending = launcher.pendingLimit[path] {
@@ -592,7 +754,7 @@ struct QuickPromptWindow: View {
 
     /// A new request: empty text, Claude Code, the project in front (or the last one).
     private func reset() {
-        text = ""
+        text = quickPrompt.presetText ?? ""
         files = []
         sentPath = nil
         agent = .claudeCode
@@ -602,10 +764,57 @@ struct QuickPromptWindow: View {
         mode = QuickPrompt.mode(for: agent, last: settings.quickPrompt.lastMode.flatMap(LaunchMode.init(rawValue:)),
                                 preferred: settings.defaultLaunchMode)
         if let preset = quickPrompt.presetComputer { computer = preset }
+        linkedQuestion = nil
+        pickLinked()
         focused = true
     }
 
+    /// The project there: the one asked for, else the one by this project's name, else the first; nothing is carried
+    /// through the link.
+    private func pickLinked() {
+        guard let linked else { return }
+        let startable = linked.computer.startable
+        let wanted = quickPrompt.presetProject ?? project?.name
+        if linkedProject == nil || quickPrompt.presetProject != nil || !startable.contains(where: { $0.key == linkedProject }) {
+            linkedProject = (startable.first { $0.name == wanted } ?? startable.first)?.key
+        }
+        if !(linked.computer.hasClaude && linkedAgent == "claude") && !(linked.computer.hasCodex && linkedAgent == "codex") {
+            linkedAgent = linked.computer.hasClaude ? "claude" : "codex"
+        }
+    }
+
+    /// To a computer linked through the relay: `task.start`, then the same task again with the answer to its question.
+    private func sendLinked(whenLimit: String? = nil, worktree: String? = nil) {
+        guard let linked, let key = linkedProject else { return }
+        let task = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !task.isEmpty, task.count <= HubMCP.longestTask else { return }
+        sendingRemote = true
+        remoteFailure = nil
+        let session = asSession
+        Task {
+            defer { sendingRemote = false }
+            let answer = session
+                ? await links.startSession(on: linked.link.id, project: key, agent: linkedAgent, text: task, whenLimit: whenLimit)
+                : await links.startTask(on: linked.link.id, project: key, agent: linkedAgent, text: task, whenLimit: whenLimit, worktree: worktree)
+            switch answer {
+            case .started:
+                linkedQuestion = nil
+                dismiss()
+            case let .question(kind, text):
+                linkedQuestion = LinkedQuestion(kind: kind, text: text)
+            case let .failed(text):
+                linkedQuestion = nil
+                remoteFailure = text
+            }
+        }
+    }
+
     private func send() {
+        if linked != nil {
+            guard canSend else { return }
+            sendLinked()
+            return
+        }
         if let place, let target = remoteTarget {
             guard canSend else { return }
             let task = QuickPrompt.task(text, files: [])
@@ -653,6 +862,19 @@ struct QuickPromptWindow: View {
         }
         guard canSend, let project else { return }
         let task = QuickPrompt.task(text, files: files)
+        if asSession, Self.sessionAgents.contains(agent) {
+            sendingRemote = true
+            Task {
+                defer { sendingRemote = false }
+                do {
+                    try await hosted.start(agent, folder: project.path, project: project.name, text: task)
+                    dismiss()
+                } catch {
+                    remoteFailure = error.localizedDescription
+                }
+            }
+            return
+        }
         quickPrompt.send(task, project: project, agent: agent, mode: mode, alsoCodex: alsoCodex)
         guard agent == .claudeCode || (agent == .codex && mode == .background) else { return }
         sentPath = project.path
@@ -795,8 +1017,25 @@ struct ChoiceBar<ID: Hashable>: View {
 
     @Binding var selection: ID
     let items: [Item]
+    /// In a section's search bar with no room: a menu with the chosen item's name.
+    @Environment(\.barCompact) private var compact
 
     var body: some View {
+        if compact {
+            Picker(selection: $selection) {
+                ForEach(items) { Text(verbatim: $0.title).tag($0.id) }
+            } label: {
+                EmptyView()
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        } else {
+            tabs
+        }
+    }
+
+    private var tabs: some View {
         HStack(spacing: 2) {
             ForEach(items) { item in
                 let on = item.id == selection

@@ -90,6 +90,26 @@ impl Phone {
         (text, sealed)
     }
 
+    /// The same request from another computer: `macos`, its computer id, offering to be seen back.
+    fn computer_request(&self, at: i64) -> String {
+        let body = Out::object(vec![
+            ("v", Out::Integer(1)),
+            ("t", Out::str("pair.request")),
+            ("phone_key", Out::str(sodium::base64url(&self.keys.public_key))),
+            ("device", Out::str("1122334455667788")),
+            ("name", Out::str(&self.name)),
+            ("platform", Out::str("macos")),
+            ("model", Out::str("Mac14,2")),
+            ("app", Out::str("0.17.0")),
+            ("proof", Out::str(sodium::base64url(&proof(&self.code.secret, &self.keys.public_key)))),
+            ("at", Out::Integer(at)),
+            ("computer", Out::str("C0FFEE00-0000-4000-8000-000000000002")),
+            ("reverse", Out::Bool(true)),
+        ]);
+        let sealed = sodium::seal(&body.bytes(), &self.code.hub_key).unwrap();
+        Out::object(vec![("rv", Out::str(rendezvous(&self.code.secret))), ("sealed", Out::str(sodium::base64url(&sealed)))]).text()
+    }
+
     fn keys_ready(&mut self) -> SessionKeys {
         if self.session.is_none() {
             self.session = Some(phone_session_keys(&self.keys, &self.code.hub_key, &self.code.secret).unwrap());
@@ -654,3 +674,35 @@ fn the_listener_keeps_four_sockets_a_host() {
 
 #[path = "relay_tests.rs"]
 mod relay_tests;
+
+// Computers as controllers: on the Mac only for now
+
+#[test]
+fn a_computer_is_refused_and_the_code_stays_for_a_phone() {
+    let fixture = Fixture::new();
+    let mut hub = fixture.hub();
+    let url = hub.new_code(&["192.168.1.20:47321".into()]).unwrap();
+    let computer = Phone::new(&url, "MacBook Air");
+    let socket = FakeConnection::new();
+    hub.received(computer.computer_request(fixture.now()).as_bytes(), &dynamic(&socket));
+    assert_eq!(socket.closed().map(|(_, reason)| reason), Some("shape".to_owned()));
+    assert!(!fixture.events().iter().any(|event| matches!(event, HubEvent::Pending(Some(_)))));
+    let phone = Phone::new(&url, "iPhone Олега");
+    let other = FakeConnection::new();
+    hub.received(phone.request(fixture.now()).0.as_bytes(), &dynamic(&other));
+    assert!(other.closed().is_none());
+    assert!(matches!(fixture.events().last(), Some(HubEvent::Pending(Some(_)))));
+}
+
+#[test]
+fn link_offer_and_session_continue_are_not_taken_here() {
+    let fixture = Fixture::new();
+    let mut hub = fixture.hub();
+    let (mut phone, socket) = pair(&mut hub, &fixture);
+    let offer = Out::object(vec![("code", Out::str("aihubbar://pair?v=1&h=1122334455667788"))]);
+    hub.received(&phone.frame("link.offer", offer, None, fixture.now()), &dynamic(&socket));
+    assert_eq!(error_code(&phone.open(&socket.sent()[1])), Some("not_allowed"));
+    let more = Out::object(vec![("session", Out::str("6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f")), ("text", Out::str("Дальше"))]);
+    hub.received(&phone.frame("session.continue", more, None, fixture.now()), &dynamic(&socket));
+    assert_eq!(error_code(&phone.open(&socket.sent()[2])), Some("not_allowed"));
+}

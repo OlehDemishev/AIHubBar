@@ -1,0 +1,423 @@
+import AppKit
+import SwiftUI
+
+/// Where a session's conversation is read: this Mac's transcript file, or the linked computer it runs on.
+enum ConversationSource: Equatable, Sendable {
+    case file(URL)
+    case link(pairing: String)
+}
+
+/// What the conversation sheet shows: a session and where its conversation comes from.
+struct ConversationTarget: Identifiable {
+    let session: Session
+    let source: ConversationSource
+    var id: String { session.id }
+
+    /// A local session with its transcript, or a linked computer's Claude Code or Codex session; nil for the rest.
+    @MainActor static func of(_ session: Session, links: MobileLinks) -> ConversationTarget? {
+        if let url = SessionTranscript.file(of: session) { return ConversationTarget(session: session, source: .file(url)) }
+        guard let machine = session.machine, [.claudeCode, .codex].contains(session.agent),
+              let pairing = links.pairing(forMachine: machine.id) else { return nil }
+        return ConversationTarget(session: session, source: .link(pairing: pairing))
+    }
+}
+
+/// A conversation kept up to date: a local file through `SessionTranscriptCache`; a linked computer's session through
+/// `session.log` — the whole of it at once, newest page first (decision 2 of SPEC-remote-sessions), then what it adds
+/// whenever its `log_rev` moves.
+@MainActor
+@Observable
+final class ConversationFeed {
+    private(set) var entries: [SessionTranscript.Entry] = []
+    private(set) var loaded = false
+    /// Why a linked computer's conversation isn't shown.
+    private(set) var problem: String?
+    @ObservationIgnored private var lines: [SessionTranscript.Line] = []
+    @ObservationIgnored private var count = 0
+
+    /// Runs until cancelled. `whole` false reads only the newest page of a linked session (the inspector's preview).
+    func follow(_ target: ConversationTarget, links: MobileLinks, whole: Bool = true, every: Duration = .seconds(1.5)) async {
+        switch target.source {
+        case .file(let url):
+            while !Task.isCancelled {
+                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
+                    count = read.count
+                    entries = read.entries
+                }
+                loaded = true
+                try? await Task.sleep(for: every)
+            }
+        case .link(let pairing):
+            var rev: Int64?
+            while !Task.isCancelled {
+                let known = links.logRev(session: target.session.id, on: pairing)
+                // Rewritten there (its file got shorter): read again from the start.
+                if let known, let rev, known < rev { lines = [] }
+                if lines.isEmpty {
+                    if case .page(let page)? = await ask(target, pairing, links) {
+                        lines = page.lines
+                        rev = page.rev
+                        show()
+                        var more = page.more
+                        while whole, more, let first = lines.first, !Task.isCancelled {
+                            guard case .page(let older)? = await ask(target, pairing, links, before: first.n), !older.lines.isEmpty else { break }
+                            lines = older.lines + lines
+                            more = older.more
+                            show()
+                        }
+                    }
+                } else if known == nil || known != rev {
+                    var more = true
+                    while more, let last = lines.last, !Task.isCancelled {
+                        guard case .page(let newer)? = await ask(target, pairing, links, after: last.n) else { break }
+                        lines += newer.lines
+                        rev = newer.rev ?? rev
+                        more = newer.more && !newer.lines.isEmpty
+                        show()
+                    }
+                }
+                loaded = true
+                try? await Task.sleep(for: every)
+            }
+        }
+    }
+
+    private func ask(_ target: ConversationTarget, _ pairing: String, _ links: MobileLinks, before: Int? = nil, after: Int? = nil) async
+        -> Mobile.SessionLogAnswer? {
+        let answer = await links.sessionLog(target.session.id, on: pairing, before: before, after: after)
+        switch answer {
+        case .page?: problem = nil
+        case .refused(let code)?:
+            problem = switch code {
+            case "unknown": String(localized: "На том компьютере AI Hub Bar старше: обновите его, чтобы читать переписку.")
+            case "not_found": String(localized: "Этой сессии там уже нет.")
+            default: String(localized: "Переписку этой сессии тот компьютер не отдаёт.")
+            }
+        case nil: problem = String(localized: "Тот компьютер не на связи.")
+        }
+        return answer
+    }
+
+    private func show() {
+        let next = SessionTranscript.entries(lines)
+        if next != entries { entries = next }
+    }
+}
+
+/// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
+/// stage 1). Under it, for a session AI Hub Bar runs itself, the field to write into it (stage 2).
+struct SessionConversationView: View {
+    let target: ConversationTarget
+    @Environment(\.dismiss) private var dismiss
+    @Environment(MobileLinks.self) private var links
+    @Environment(SessionStore.self) private var sessions
+    @Environment(HostedSessions.self) private var hosted
+    @State private var feed = ConversationFeed()
+    /// The conversation, or the session's files beside it (stage 4).
+    @State private var showsFiles = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            if showsFiles, let source = FilesSource.of(target.session, links: links) {
+                SessionFilesPane(session: target.session, source: source)
+            } else {
+                conversation
+            }
+        }
+        .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
+        .sectionBackground()
+        .task(id: target.id) { await feed.follow(target, links: links) }
+    }
+
+    @ViewBuilder private var conversation: some View {
+            if feed.entries.isEmpty, let problem = feed.problem {
+                ContentUnavailableView(problem, systemImage: "exclamationmark.bubble")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if feed.loaded, feed.entries.isEmpty {
+                ContentUnavailableView(String(localized: "В переписке пока ничего нет"), systemImage: "text.bubble")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if !feed.loaded {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ConversationList(entries: feed.entries)
+            }
+            if let request = sessions.approvals[target.session.id], request.questions != nil {
+                // Where the agent asked it, above the field (SPEC-remote-sessions stage 2).
+                VStack(alignment: .leading, spacing: 0) {
+                    Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                    ScrollView {
+                        QuestionCard(request: request,
+                                     onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
+                                     onDecline: { sessions.decide(requestID: request.id, allow: false) })
+                            .padding(.horizontal, 20).padding(.vertical, 14)
+                    }
+                    .frame(maxHeight: 360)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .id(request.id)
+            }
+            ConversationComposer(target: target)
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Переписка").sectionCaption()
+                Text(verbatim: target.session.displayProject)
+                    .scaledFont(size: 17, weight: .semibold).tracking(-0.2).lineLimit(1)
+                Text(verbatim: [target.session.machine?.name, target.session.worktreeName, target.session.agent.title].compactMap { $0 }
+                    .joined(separator: " · "))
+                    .scaledFont(size: 12, design: .monospaced)
+                    .foregroundStyle(Design.Base.secondary.color)
+            }
+            Spacer()
+            if FilesSource.of(target.session, links: links) != nil {
+                Picker("Показать", selection: $showsFiles) {
+                    Text("Переписка").tag(false)
+                    Text("Файлы").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            // A session AI Hub Bar runs has no terminal: it is written to here.
+            if target.session.machine == nil, !hosted.isHosted(target.session.id) {
+                Button("Открыть в Терминале") { SessionActions.show(target.session) }
+                    .help("Продолжить эту сессию там, где она идёт")
+            }
+            Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+    }
+}
+
+/// The conversation as a column of texts; it follows the end while it is scrolled there.
+struct ConversationList: View {
+    let entries: [SessionTranscript.Entry]
+    @State private var followsEnd = true
+    @State private var placed = false
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    ForEach(entries) { entry in
+                        ConversationRow(entry: entry).id(entry.id)
+                    }
+                    // On screen only while the conversation is scrolled to its end.
+                    Color.clear.frame(height: 1)
+                        .onAppear { followsEnd = true }
+                        .onDisappear { followsEnd = false }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 18)
+                .frame(maxWidth: 820, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .textSelection(.enabled)
+            }
+            .onAppear {
+                // Opened at its end: the latest is what one comes for.
+                if let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
+                placed = true
+            }
+            .onChange(of: entries.count) {
+                if followsEnd || !placed, let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
+                placed = true
+            }
+        }
+    }
+}
+
+/// One text of the conversation, drawn by who wrote it.
+struct ConversationRow: View {
+    let entry: SessionTranscript.Entry
+    @State private var open = false
+
+    var body: some View {
+        switch entry.kind {
+        case .user:
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    Text("Вы").sectionCaption()
+                    if let at = entry.at { Text(verbatim: at.formatted(date: .omitted, time: .shortened)).sectionCaption() }
+                }
+                Text(verbatim: entry.text).scaledFont(size: 13.5).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.action.color.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.action.color.opacity(0.14)))
+            .padding(.top, 6)
+        case .assistant:
+            Text(MarkdownText.attributed(entry.text))
+                .scaledFont(size: 13.5)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        case .tool:
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "chevron.right.2").imageScale(.small)
+                Text(verbatim: entry.tool ?? "").fontWeight(.semibold)
+                Text(verbatim: entry.text).lineLimit(3).truncationMode(.middle)
+            }
+            .scaledFont(size: 12, design: .monospaced)
+            .foregroundStyle(Design.Base.secondary.color)
+        case .result, .error:
+            output
+        case .note:
+            HStack(spacing: 10) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                Text(verbatim: entry.text).scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).lineLimit(1).fixedSize()
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            }
+        }
+    }
+
+    /// A tool's output: folded to its first line, an error in red; open shows all of it.
+    private var output: some View {
+        let failed = entry.kind == .error
+        let tint = failed ? Color.failure : Design.Base.secondary.color
+        let first = entry.text.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? ""
+        let more = entry.text.contains("\n") || first.count > 140
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                withAnimation(.snappy(duration: 0.2)) { open.toggle() }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: more ? (open ? "chevron.down" : "chevron.right") : (failed ? "xmark" : "checkmark"))
+                        .imageScale(.small).frame(width: 12)
+                    Text(verbatim: first.isEmpty ? String(localized: "пусто") : first).lineLimit(1)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!more)
+            if open {
+                Text(verbatim: entry.text)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .scaledFont(size: 12, design: .monospaced)
+        .foregroundStyle(tint)
+        .padding(.leading, 20)
+    }
+}
+
+/// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
+/// field and «Стоп»; a Claude Code or Codex session of this Mac no longer open anywhere can go on here («Продолжить здесь»); one
+/// open in a terminal goes on there.
+struct ConversationComposer: View {
+    let target: ConversationTarget
+    @Environment(HostedSessions.self) private var hosted
+    @Environment(SessionStore.self) private var sessions
+    @Environment(MobileLinks.self) private var links
+    @State private var text = ""
+    @State private var problem: String?
+    @State private var sending = false
+
+    private var session: Session { target.session }
+
+    /// Whether the field shows, and whether the session answers now («Стоп»).
+    private var writable: (on: Bool, answering: Bool) {
+        switch target.source {
+        case .file:
+            guard let info = hosted.sessions[session.id] else { return (false, false) }
+            return (true, info.answering)
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing), row.writable else { return (false, false) }
+            return (true, row.running)
+        }
+    }
+
+    private var resumable: Bool {
+        guard case .file = target.source, [.claudeCode, .codex].contains(session.agent), !hosted.isHosted(session.id) else { return false }
+        return sessions.items.first { $0.id == session.id }?.state == .ended
+    }
+
+    var body: some View {
+        let state = writable
+        if state.on {
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                if let problem {
+                    Text(verbatim: problem).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
+                HStack(alignment: .bottom, spacing: 10) {
+                    TextField("Написать в сессию", text: $text, axis: .vertical)
+                        .textFieldStyle(.plain)
+                        .scaledFont(size: 13.5)
+                        .lineLimit(1...8)
+                        .onSubmit(send)
+                    if state.answering {
+                        Button("Стоп", action: stop)
+                            .help("Остановить ответ; сессия останется")
+                    }
+                    Button("Отправить", action: send)
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+            }
+        } else if resumable {
+            VStack(spacing: 0) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                HStack(spacing: 10) {
+                    Text(problem ?? String(localized: "Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства."))
+                        .scaledFont(size: 12)
+                        .foregroundStyle(problem == nil ? Design.Base.secondary.color : Color.failure)
+                    Spacer()
+                    Button("Продолжить здесь", action: resume)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+            }
+        }
+    }
+
+    private func send() {
+        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty, !sending else { return }
+        switch target.source {
+        case .file:
+            guard hosted.send(session.id, message) else { return }
+            text = ""
+        case .link(let pairing):
+            sending = true
+            Task {
+                problem = await links.intoSession(session.id, text: message, on: pairing)
+                if problem == nil { text = "" }
+                sending = false
+            }
+        }
+    }
+
+    private func stop() {
+        switch target.source {
+        case .file:
+            hosted.interrupt(session.id)
+        case .link(let pairing):
+            Task { problem = await links.intoSession(session.id, text: nil, on: pairing) }
+        }
+    }
+
+    private func resume() {
+        let session = session
+        Task {
+            do {
+                try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: nil, resume: session.id)
+                problem = nil
+            } catch {
+                problem = error.localizedDescription
+            }
+        }
+    }
+}

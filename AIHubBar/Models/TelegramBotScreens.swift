@@ -50,7 +50,9 @@ enum BotScreens {
                 var row = [BotMessage.Button(title: "ℹ️ \(number)", route: .requestDetails(request.id))]
                 if canAnswer {
                     row.insert(BotMessage.Button(title: "❌ \(number)", route: .answer(requestID: request.id, allow: false)), at: 0)
-                    row.insert(BotMessage.Button(title: "✅ \(number)", route: .answer(requestID: request.id, allow: true)), at: 0)
+                    if !request.question {
+                        row.insert(BotMessage.Button(title: "✅ \(number)", route: .answer(requestID: request.id, allow: true)), at: 0)
+                    }
                 }
                 rows.append(row)
             }
@@ -60,10 +62,36 @@ enum BotScreens {
         return BotMessage(html: text.joined(separator: "\n"), buttons: rows)
     }
 
-    /// A new permission request, sent by the Mac where Claude asks.
+    /// The request as the chat shows it, under the project's name as this Mac knows it.
+    private static func shown(_ request: ApprovalRequest, project: String) -> ApprovalRequest {
+        var shown = request
+        shown.project = project
+        return shown
+    }
+
+    /// A question's buttons: an option each when one tap answers it, and «Отклонить»; else a note where to answer.
+    private static func questionButtons(_ request: ApprovalRequest, html: inout String, canAnswer: Bool) -> [[BotMessage.Button]] {
+        guard canAnswer else { return [] }
+        guard let choices = TelegramApprovalText.choices(request) else {
+            html += "\n💬 " + RunMessage.escape(TelegramApprovalText.answerElsewhere)
+            return [[button("❌", String(localized: "Отклонить"), .answer(requestID: request.id, allow: false))]]
+        }
+        return choices.enumerated().map { index, label in
+            [BotMessage.Button(title: "\(index + 1). " + String(label.prefix(40)), route: .choose(requestID: request.id, option: index))]
+        } + [[button("❌", String(localized: "Отклонить"), .answer(requestID: request.id, allow: false))]]
+    }
+
+    /// A new permission request or question, sent by the Mac where the agent asks.
     static func request(_ request: ApprovalRequest, project: String, canAnswer: Bool) -> BotMessage {
-        var html = TelegramApprovalText.html(ApprovalRequest(id: request.id, sessionID: request.sessionID, project: project,
-                                                              tool: request.tool, summary: request.summary, created: request.created, pid: request.pid))
+        var html = TelegramApprovalText.html(shown(request, project: project))
+        if request.questions != nil {
+            var rows = questionButtons(request, html: &html, canAnswer: canAnswer)
+            if !canAnswer {
+                html += "\n🔒 " + RunMessage.escape(String(localized: "Ответить можно на Mac или с включёнными «Ответами на запросы через общий бот»."))
+            }
+            rows.append([button("ℹ️", String(localized: "Подробнее"), .requestDetails(request.id))])
+            return BotMessage(html: html, buttons: rows)
+        }
         var row = [button("ℹ️", String(localized: "Подробнее"), .requestDetails(request.id))]
         if canAnswer {
             row.insert(button("❌", String(localized: "Отклонить"), .answer(requestID: request.id, allow: false)), at: 0)
@@ -76,9 +104,9 @@ enum BotScreens {
 
     /// The request message once it is answered (here, on the Mac or by Claude itself): no more buttons.
     static func requestClosed(_ request: ApprovalRequest, project: String, outcome: Bool?) -> BotMessage {
-        let base = TelegramApprovalText.html(ApprovalRequest(id: request.id, sessionID: request.sessionID, project: project,
-                                                              tool: request.tool, summary: request.summary, created: request.created, pid: request.pid))
+        let base = TelegramApprovalText.html(shown(request, project: project))
         let note = switch outcome {
+        case true? where request.questions != nil: "✅ " + RunMessage.escape(String(localized: "Ответ на вопрос"))
         case true?: "✅ " + RunMessage.escape(String(localized: "Разрешено"))
         case false?: "❌ " + RunMessage.escape(String(localized: "Отклонено"))
         case nil: "☑️ " + RunMessage.escape(String(localized: "Ответ уже дан"))
@@ -93,6 +121,14 @@ enum BotScreens {
         if let task, !task.isEmpty { lines.append(RunMessage.escape(String(localized: "Задача сессии:")) + " " + RunMessage.escape(String(task.prefix(300)))) }
         if let folder { lines.append("📁 <code>" + RunMessage.escape(PathText.tilde(folder)) + "</code>") }
         var rows: [[BotMessage.Button]] = [[button("🤖", String(localized: "Сессии"), .show(.sessions))]]
+        if request.questions != nil {
+            // The question and its options as the request's own message shows them.
+            var html = TelegramApprovalText.html(shown(request, project: project))
+            if let task, !task.isEmpty { html += "\n" + RunMessage.escape(String(localized: "Задача сессии:")) + " " + RunMessage.escape(String(task.prefix(300))) }
+            if let folder { html += "\n📁 <code>" + RunMessage.escape(PathText.tilde(folder)) + "</code>" }
+            let buttons = questionButtons(request, html: &html, canAnswer: canAnswer)
+            return BotMessage(html: html, buttons: buttons + rows)
+        }
         if canAnswer {
             rows.insert([button("✅", String(localized: "Разрешить"), .answer(requestID: request.id, allow: true)),
                          button("❌", String(localized: "Отклонить"), .answer(requestID: request.id, allow: false))], at: 0)
@@ -292,6 +328,33 @@ enum BotScreens {
             : button("🔕", String(localized: "Тишина на 1 ч"), .mute(true))])
         rows.append([button("⚙️", String(localized: "Настроить меню"), .show(.menu)), back])
         return BotMessage(html: lines.joined(separator: "\n"), buttons: rows)
+    }
+
+    /// `/journal`: the last records of «Журнал», newest first, under their day — the time, what was done, where and
+    /// who. Older ones are left out when the message would pass Telegram's length.
+    static func journal(_ events: [JournalEvent], count: Int, now: Date = .now, limit: Int = 3800) -> BotMessage {
+        let last = events.suffix(count).reversed()
+        guard !last.isEmpty else {
+            return BotMessage(html: "📓 " + RunMessage.escape(String(localized: "В «Журнале» пока пусто.")))
+        }
+        var lines = ["📓 <b>" + RunMessage.escape(String(localized: "Журнал")) + "</b>"]
+        var length = lines[0].count
+        var day: String?
+        for event in last {
+            var block: [String] = []
+            let today = JournalText.day(event.at, now: now)
+            if today != day { block += ["", "<i>" + RunMessage.escape(today) + "</i>"] }
+            var line = event.at.formatted(date: .omitted, time: .shortened) + " " + JournalText.title(event)
+            if let place = JournalText.place(event) { line += " — " + place }
+            line += " · " + JournalText.origin(event.origin)
+            block.append(RunMessage.escape(line))
+            let added = block.reduce(0) { $0 + $1.count + 1 }
+            guard length + added <= limit else { break }
+            length += added
+            lines += block
+            day = today
+        }
+        return BotMessage(html: lines.joined(separator: "\n"))
     }
 
     static var cleanupConfirm: BotMessage {

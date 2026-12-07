@@ -41,6 +41,8 @@ struct MainComputersView: View {
     @State private var pairsPhone = false
     @State private var pairsComputer = false
     @State private var linksComputer = false
+    /// A computer added over SSH with AI Hub Bar's key, linked through the relay in one click.
+    @State private var linkingOverSSH: RemoteMachine?
     @State private var unpairing: Mobile.PairingRecord?
     @State private var unlinking: MobileLinks.Link?
     @FocusState private var searchFocused: Bool
@@ -83,6 +85,19 @@ struct MainComputersView: View {
     }
 
     var body: some View {
+        if case .link(let pairing) = chosen, let link = links.links.first(where: { $0.id == pairing }) {
+            // A computer seen through the relay has a screen of its own: its projects, sessions and tasks.
+            LinkedComputerView(link: link) {
+                picked = .thisMac
+                sidebarSelection = MainSection.computers.rawValue
+            }
+            .id(link.id)
+        } else {
+            computersBody
+        }
+    }
+
+    private var computersBody: some View {
         let connected = settings.remoteMachines.filter { remote.links[$0.id] == .connected }.count
         return VStack(spacing: 0) {
             SectionSearchBar(prompt: "Найти компьютер или проект…", text: $search, focus: $searchFocused) {
@@ -96,8 +111,8 @@ struct MainComputersView: View {
             }
             HStack(spacing: 0) {
                 list
-                    .frame(width: Design.sidePane * min(scale, 1.15))
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                    .sidePaneFrame()
+                PaneDivider(side: .leading)
                 ScrollView {
                     detail
                         .padding(.horizontal, 26)
@@ -106,6 +121,7 @@ struct MainComputersView: View {
                 }
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: note, actions: actions)
         }
         .background {
@@ -116,6 +132,7 @@ struct MainComputersView: View {
         .sheet(isPresented: $pairsPhone) { PhonePairingSheet() }
         .sheet(isPresented: $pairsComputer) { PhonePairingSheet(forComputer: true) }
         .sheet(isPresented: $linksComputer) { LinkSheet() }
+        .sheet(item: $linkingOverSSH) { machine in LinkSheet(overSSH: machine) }
         .modifier(UnlinkDialog(unlinking: $unlinking) { picked = .thisMac })
         .confirmationDialog(
             unpairing.map { String(localized: "Отвязать «\($0.phone.name)»?") } ?? "",
@@ -157,7 +174,8 @@ struct MainComputersView: View {
                 }
                 ForEach(linkList) { link in
                     row(.link(link.id)) {
-                        GlassTile(symbol: "network", top: Color(white: 0.42), bottom: Color(white: 0.3), size: 30)
+                        let color = Design.computer(MachineColor.index(for: Mobile.linkMachineID(link.computer), in: settings.remoteMachines) + 1)
+                        GlassTile(symbol: "network", top: color.opacity(0.85), bottom: color, size: 30)
                         nameBlock(link.name, note: String(localized: "через интернет"))
                         status(LinkText.state(link), color: link.online || link.viaSSH ? Design.State.done.tint.color
                                : Design.State.ended.tint.color, live: link.online)
@@ -258,8 +276,10 @@ struct MainComputersView: View {
     }
 
     private func linkDetail(_ link: MobileLinks.Link) -> some View {
-        let machine = Mobile.linkMachineID(link.computer)
-        let shown = sessions.items.filter { $0.session.machine?.id == machine && $0.state != .ended }
+        let ssh = remote.computerIDs.first { Mobile.sameComputer($0.value, link.computer) }?.key
+        let shown = link.openSessions(in: sessions.items, sshMachine: ssh)
+        // Before its first state (just started, or that computer off since) the counts are unknown, not zero.
+        let count = { (n: Int) in link.known || link.viaSSH ? "\(n)" : "—" }
         return VStack(alignment: .leading, spacing: 18) {
             DetailHeader(state: LinkText.state(link), stateColor: link.online || link.viaSSH ? Design.State.done.tint.color
                          : Design.State.ended.tint.color, live: link.online, title: link.name, colorIndex: nil)
@@ -269,8 +289,8 @@ struct MainComputersView: View {
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                DetailTile(title: "Сессии") { bigNumber("\(shown.count)") }
-                DetailTile(title: "Ждут ответа") { bigNumber("\(shown.filter { $0.state == .waiting }.count)") }
+                DetailTile(title: "Сессии") { bigNumber(count(shown.count)) }
+                DetailTile(title: "Ждут ответа") { bigNumber(count(shown.filter { $0.state == .waiting }.count)) }
                 DetailTile(title: "Связан") { bigNumber(link.paired.formatted(date: .abbreviated, time: .omitted)) }
             }
         }
@@ -305,6 +325,7 @@ struct MainComputersView: View {
             if let note = phones.relayNote(for: phone.pairing) {
                 Text(verbatim: note).foregroundStyle(.attention).fixedSize(horizontal: false, vertical: true)
             }
+            KeepSeenAwakeToggle()
         }
     }
 
@@ -343,8 +364,16 @@ struct MainComputersView: View {
             switch remote.links[id] {
             case .connected?:
                 let canRun = remote.places[id]?.agents.claude == true
-                return canRun ? [BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
-                                           shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show(computer: id) }] : []
+                var list = canRun ? [BarAction(id: "task", title: String(localized: "Фоновая задача"), keys: ["⌘", "B"],
+                                               shortcut: KeyboardShortcut("b", modifiers: .command), isMain: true) { quickPrompt.show(computer: id) }] : []
+                // One click (SPEC-computers-relay decision 1): seen from any network, not only while SSH answers.
+                let computer = remote.computerIDs[id]
+                if MobileFeature.isOn, machine.usesAppKey, computer != nil,
+                   !links.links.contains(where: { Mobile.sameComputer($0.computer, computer) }) {
+                    list.append(BarAction(id: "link-ssh", title: String(localized: "Связать через интернет"), keys: ["⌘", "L"],
+                                          shortcut: KeyboardShortcut("l", modifiers: .command)) { linkingOverSSH = machine })
+                }
+                return list
             case .offline?:
                 return [BarAction(id: "reconnect", title: String(localized: "Подключиться снова"), keys: ["⌘", "R"],
                                   shortcut: KeyboardShortcut("r", modifiers: .command), isMain: true) { remote.reconnect(machine) }]

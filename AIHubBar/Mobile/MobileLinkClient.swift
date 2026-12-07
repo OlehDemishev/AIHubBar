@@ -95,6 +95,11 @@ actor MobileLinkClient {
     private let now: @Sendable () -> Int64
     /// How long a LAN address gets to answer before the next one.
     private let lanWait: Double
+    /// How often the LAN is tried again while a link is on the relay's socket.
+    private let lanRetry: Double
+    /// How often a link's socket is pinged, and how long the answer may take.
+    private let pingEvery: Double
+    private let pingWait: Double
     private let pairWait: Duration
 
     private var sessions: [String: Mobile.LinkSession] = [:]
@@ -102,6 +107,8 @@ actor MobileLinkClient {
     private var lines: [String: Task<Void, Never>] = [:]
     private var sockets: [String: LinkSocket] = [:]
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
+    /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
+    private var reverseAgreed: Set<String> = []
 
     init(
         store: Mobile.LinkStore, http: Mobile.RelayHTTP = Mobile.RelayHTTP(),
@@ -109,7 +116,8 @@ actor MobileLinkClient {
         me: @escaping @Sendable () async -> Mobile.ControllerInfo?,
         relayAuth: @escaping @Sendable () async -> Mobile.RelayAuth?,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
-        lanWait: Double = 3, pairWait: Duration = .seconds(Mobile.codeLifetime),
+        lanWait: Double = 3, lanRetry: Double = 20, pingEvery: Double = 15, pingWait: Double = 5,
+        pairWait: Duration = .seconds(Mobile.codeLifetime),
         events: @escaping @Sendable (Event) -> Void = { _ in }
     ) {
         self.store = store
@@ -119,6 +127,9 @@ actor MobileLinkClient {
         self.relayAuth = relayAuth
         self.now = now
         self.lanWait = lanWait
+        self.lanRetry = lanRetry
+        self.pingEvery = pingEvery
+        self.pingWait = pingWait
         self.pairWait = pairWait
         self.events = events
         let loaded = store.loadAll()
@@ -257,12 +268,31 @@ actor MobileLinkClient {
             }
             guard let kept = Mobile.LinkSession(record: record, store: store) else { throw .failed }
             sessions[record.pairing] = kept
+            if accept.reverse == true { reverseAgreed.insert(record.pairing) }
             AppLog.info("Links: linked with \(accept.hubName) (\(record.pairing.prefix(8)))")
             ActionJournal.record(.computerLinked, computer: accept.hubName)
             events(.linked(record))
             connect(record.pairing)
             return record
         }
+    }
+
+    // MARK: Both ways
+
+    /// Whether the hub of a link just made agreed to see this computer back; asked once.
+    func takeReverseAgreed(_ pairing: String) -> Bool {
+        reverseAgreed.remove(pairing) != nil
+    }
+
+    /// `link.offer` (README «Both ways in one step»): this computer's own hub's code, approved for that hub alone, sent
+    /// inside the link once its socket is open. Whether the hub took it.
+    func offer(_ code: String, on pairing: String, within seconds: Double = 30) async -> Bool {
+        let deadline = Date.now.addingTimeInterval(seconds)
+        while sockets[pairing] == nil, Date.now < deadline, sessions[pairing] != nil {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        let reply = await request(.linkOffer, body: .object([("code", .string(code))]), to: pairing)
+        return reply?.b["ok"]?.bool == true
     }
 
     // MARK: Unpairing
@@ -283,6 +313,7 @@ actor MobileLinkClient {
         lines[pairing] = nil
         sessions[pairing] = nil
         states[pairing] = nil
+        reverseAgreed.remove(pairing)
         store.remove(pairing)
         let socket = sockets.removeValue(forKey: pairing)
         guard removeOnRelay, let record else {
@@ -324,13 +355,49 @@ actor MobileLinkClient {
             var lasted: TimeInterval = 0
             if let socket {
                 let start = Date.now
-                await run(socket, pairing: pairing)
+                var next: LinkSocket? = socket
+                while let current = next, !Task.isCancelled {
+                    next = nil
+                    guard current.isRelay, !record.lan.isEmpty else {
+                        await run(current, pairing: pairing)
+                        continue
+                    }
+                    // The relay's socket stays open whether the hub is there or not. A hub whose app started again
+                    // answers in this network a few seconds later, and may never come to the relay: without another
+                    // try of the LAN the link stayed dead until this app was started again (seen 2026-12-06).
+                    let addresses = record.lan, session = urlSession, wait = lanWait, every = lanRetry
+                    let again = Task { await Self.lanAgain(addresses, session: session, wait: wait, every: every, closing: current) }
+                    await run(current, pairing: pairing)
+                    again.cancel()
+                    next = await again.value
+                }
+                next?.close()
                 lasted = Date.now.timeIntervalSince(start)
             }
             guard !Task.isCancelled, sessions[pairing] != nil else { return }
             pause = lasted >= 10 ? 1 : min(pause * 2, 30)
             try? await Task.sleep(for: .seconds(pause))
         }
+    }
+
+    /// While a link is on the relay: every `every` seconds the hub's LAN addresses are tried; the first that answers
+    /// closes the relay's socket and is returned open. nil when cancelled first.
+    private static func lanAgain(
+        _ addresses: [String], session: URLSession, wait: Double, every: Double, closing relay: LinkSocket
+    ) async -> LinkSocket? {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(every))
+            guard !Task.isCancelled else { return nil }
+            for address in addresses {
+                guard let candidate = LinkSocket.lan(address, session: session) else { continue }
+                if await candidate.opened(within: wait) {
+                    relay.close()
+                    return candidate
+                }
+                candidate.close()
+            }
+        }
+        return nil
     }
 
     /// Reads one socket until it closes.
@@ -347,16 +414,34 @@ actor MobileLinkClient {
             }
         }
         if cachedMe == nil { cachedMe = await me() }
+        let name = sessions[pairing]?.record.hub.name ?? pairing
         if !socket.isRelay {
             update(pairing) { $0.online = true; $0.route = .lan }
+            AppLog.info("Links: \(name) connected in this network")
             greet()
         }
+        // A socket whose other side is gone stays open: the hub's app quit on 2026-12-06 and the Air's socket to it
+        // was «Established» minutes later, read for ever. A ping that is not answered closes it, and the link is
+        // opened again.
+        let every = pingEvery, wait = pingWait
+        let pings = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(every))
+                guard !Task.isCancelled else { return }
+                if await socket.opened(within: wait) { continue }
+                guard !Task.isCancelled else { return }
+                AppLog.info("Links: \(name) does not answer, opening the link again")
+                return socket.close()
+            }
+        }
+        defer { pings.cancel() }
         while let text = await socket.receive() {
             guard sessions[pairing] != nil else { break }
             let bytes = Array(text.utf8)
             if socket.isRelay, !greeted {
                 // The relay's presence notice comes first: the socket is open.
                 update(pairing) { $0.route = .relay }
+                AppLog.info("Links: \(name) reached through the relay")
                 greet()
             }
             if let notice = Mobile.relayNotice(bytes) {
@@ -430,7 +515,8 @@ actor MobileLinkClient {
                 state.lastSeen = .now
                 state.online = true
             }
-        case .reply, .economics, .runLog:
+        case .reply, .economics, .runLog, .sessionLog, .sessionDiff, .filesList, .filesRead, .filesWrite:
+            // Every answer the hub gives under its own type; left out, a request waits its whole timeout for nothing.
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:
             AppLog.info("Links: \(sessions[pairing]?.record.hub.name ?? pairing) unlinked this computer")
@@ -464,7 +550,7 @@ actor MobileLinkClient {
 
     // MARK: Requests
 
-    /// A request to the hub and its answer (`reply`, `economics`, `run.log`); nil when the hub isn't connected or
+    /// A request to the hub and its answer (`reply`, or the request's own type: `economics`, `run.log`, `files.list`…); nil when the hub isn't connected or
     /// didn't answer within `timeout`.
     func request(_ t: Mobile.MessageType, body: Mobile.JSONOut, to pairing: String, timeout: Duration = .seconds(10)) async
         -> Mobile.Message? {
@@ -487,8 +573,10 @@ actor MobileLinkClient {
     }
 
     /// «Разрешить» / «Отклонить» on a request of the hub: whether the hub took it.
-    func answer(request id: String, allow: Bool, on pairing: String) async -> Bool {
-        let reply = await request(.approvalAnswer, body: .object([("id", .string(id)), ("allow", .bool(allow))]), to: pairing)
+    func answer(request id: String, allow: Bool, answers: [String]? = nil, on pairing: String) async -> Bool {
+        var body: [(String, Mobile.JSONOut)] = [("id", .string(id)), ("allow", .bool(allow))]
+        if let answers { body.append(("answers", .array(answers.map { .string($0) }))) }
+        let reply = await request(.approvalAnswer, body: .object(body), to: pairing)
         return reply?.b["ok"]?.bool == true
     }
 }

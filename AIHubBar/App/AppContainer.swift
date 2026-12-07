@@ -14,6 +14,7 @@ extension KeepAwakeController: ModuleService {}
 extension ClipboardHistory: ModuleService {}
 extension NotesStore: ModuleService {}
 extension NotchIsland: ModuleService {}
+extension CompanionController: ModuleService {}
 extension LayoutSwitcher: ModuleService {}
 extension VersionKeeper: ModuleService {}
 extension QuickPromptController: ModuleService {}
@@ -52,6 +53,8 @@ final class AppContainer {
     let widgetStatus: WidgetStatusWriter
     let hooks: HookController
     let runs: RunStore
+    /// Claude Code sessions AI Hub Bar runs itself (SPEC-remote-sessions stage 2).
+    let hosted: HostedSessions
     let commands: CommandStore
     let requests: AppRequests
     let usage: UsageStore
@@ -72,6 +75,7 @@ final class AppContainer {
     let clipboard: ClipboardHistory
     let notesStore: NotesStore
     let notchIsland: NotchIsland
+    let companion: CompanionController
     let layoutSwitcher: LayoutSwitcher
     let quickPrompt: QuickPromptController
     let notifications = NotificationPermission()
@@ -122,6 +126,7 @@ final class AppContainer {
         let phones = MobilePhones()
         self.phones = phones
         links = MobileLinks(phones: phones, sessions: sessions, remote: remoteMachines)
+        links.projectFolder = { [store] name in store.projects.first { $0.name == name }?.path }
         account = MobileAccount(phones: phones)
         let newComputerHint = NewComputerHint(settings: settings, isActive: { [modes] in modes.isOn(.sessions) })
         self.newComputerHint = newComputerHint
@@ -145,10 +150,15 @@ final class AppContainer {
         self.keepAwake = keepAwake
         let notchIsland = NotchIsland(settings: settings)
         self.notchIsland = notchIsland
+        let companion = CompanionController(settings: settings)
+        self.companion = companion
         let layoutSwitcher = LayoutSwitcher(settings: settings)
         self.layoutSwitcher = layoutSwitcher
         let runs = RunStore(settings: settings)
         self.runs = runs
+        let hosted = HostedSessions()
+        hosted.claudePath = { [settings] in ClaudeLocator.resolve(configured: settings.claudePath) }
+        self.hosted = hosted
         let engine = CommandEngine(settings: settings, runs: runs)
         self.engine = engine
         let versionKeeper = VersionKeeper(settings: settings, folders: folders)
@@ -160,6 +170,8 @@ final class AppContainer {
         let launcher = LaunchController(settings: settings, store: store, runs: runs, usage: usage)
         let telegramBot = TelegramBotController(settings: settings, sessions: sessions, runs: runs, usage: usage, approvals: telegramApprovals)
         telegramBot.remote = remoteMachines
+        telegramBot.links = links
+        links.toTelegram = { [settings] html in Telegram.notify(.backgroundResults, html: html, settings: settings) }
         self.telegramBot = telegramBot
         telegramApprovals.botReads = { [telegramBot] token in telegramBot.reads(token) }
         self.weeklySummary = WeeklySummarySender(settings: settings, usage: usage, runs: runs, hub: hub, sessions: sessions, projects: store)
@@ -182,7 +194,7 @@ final class AppContainer {
         // Each module's service works only while its module does (SPEC-settings §1): one table, not a closure each.
         let moduleServices: [(ModuleKind, any ModuleService)] = [
             (.limits, usage), (.limits, hub), (.resources, monitor), (.keepAwake, keepAwake), (.clipboard, clipboard),
-            (.notes, notesStore), (.notch, notchIsland), (.layout, layoutSwitcher), (.quickPrompt, quickPrompt),
+            (.notes, notesStore), (.notch, notchIsland), (.companion, companion), (.layout, layoutSwitcher), (.quickPrompt, quickPrompt),
             (.versions, versionKeeper),
             (.telegram, telegramBot),
             (.skills, skills),
@@ -207,7 +219,201 @@ final class AppContainer {
             }
         }
         notchIsland.sessionItems = { [sessions] in sessions.items }
+        // «Учитывать другие компьютеры» off: only this Mac's sessions, requests and tasks (SPEC-companion §3).
+        let companionItems = { [sessions, settings] in
+            sessions.items.filter { settings.companion.otherComputers || $0.session.machine == nil }
+        }
+        companion.openRequests = { [notchIsland, sessions, settings] in
+            guard !settings.companion.otherComputers else { return notchIsland.openRequests() }
+            let others = Set(sessions.approvals.values.filter { $0.machineID != nil }.map { "request-\($0.id)" })
+            return notchIsland.openRequests().filter { !others.contains($0.id) }
+        }
+        companion.islandOn = { [modes] in modes.isOn(.notch) }
+        companion.readInputs = { [sessions, runs, remoteMachines, monitor, usage, hub, settings, modes] in
+            var inputs = CompanionInputs()
+            let others = settings.companion.otherComputers
+            let items = companionItems()
+            inputs.requests = sessions.approvals.values.filter { others || $0.machineID == nil }.count
+            inputs.waiting = items.filter { $0.state == .waiting }.count
+            let ids = Set(items.map(\.id))
+            inputs.stuck = sessions.stuckAlerts.entries.keys.filter(ids.contains).count
+            let working = items.filter { $0.state == .running }
+            let remoteRuns = others ? remoteMachines.runs.values.joined().filter { $0.state == .running }.count : 0
+            inputs.running = working.count + runs.running.count + remoteRuns
+            inputs.fullestContext = working.compactMap(\.context).max()
+            let now = Date.now
+            inputs.taskWay = runs.running.compactMap { $0.way(at: now) }.max()
+            // The Mac's memory and disk count only with «Ресурсы» on, as its alerts do.
+            if modes.isOn(.resources), let snapshot = monitor.snapshot {
+                inputs.resourcesLow = snapshot.pressure == .critical || snapshot.diskFree < Int64(settings.resourceDiskBelowGB) * 1_000_000_000
+            }
+            inputs.limitPercent = MainService.current(usage: usage, hub: hub, settings: settings)?.firstLimit?.percent
+            return inputs
+        }
+        // Where this Mac's sessions run, for Lumen's walks to their windows (SPEC-companion-life §5): only the name of
+        // the terminal program each hook reported.
+        companion.sessionPrograms = { [sessions] in
+            let local = sessions.items.filter { $0.session.machine == nil }
+            return CompanionSessionPrograms(
+                asking: local.filter { sessions.approvals[$0.id].map { $0.machineID == nil } ?? false }.compactMap(\.session.termProgram),
+                waiting: local.filter { $0.state == .waiting }.compactMap(\.session.termProgram),
+                working: local.filter { $0.state == .running }.compactMap(\.session.termProgram),
+                workingFolders: local.filter { $0.state == .running }.map { URL(fileURLWithPath: $0.session.projectPath ?? $0.session.cwd) })
+        }
+        // The notch (or the pill) of each screen where the island shows an event now: Lumen leaps into it (§4.Г).
+        companion.islandEvents = { [notchIsland] in
+            notchIsland.places.indices.filter { notchIsland.banner(on: $0) != nil }.map { notchIsland.places[$0].geometry.notch }
+        }
+        companion.menuBarItem = { PanelOpener.itemFrame }
+        companion.workStates = { [runs, remoteMachines, settings] in
+            var states = Dictionary(companionItems().map { ($0.id, $0.state) }) { first, _ in first }
+            for run in runs.runs.suffix(50) {
+                states["run:\(run.id)"] = run.state == .running ? .running : run.state == .succeeded ? .done : .error
+            }
+            if settings.companion.otherComputers {
+                for (machine, list) in remoteMachines.runs {
+                    for run in list.suffix(20) {
+                        states["run:\(machine):\(run.id)"] = run.state == .running ? .running : run.state == .succeeded ? .done : .error
+                    }
+                }
+            }
+            return states
+        }
+        companion.sessionLines = {
+            companionItems().filter { [.waiting, .running].contains($0.state) }.prefix(3).map { item in
+                // Another computer's session carries its name: «AIHubBar · Air».
+                "\(item.session.placeTitle) · \(item.session.actionText ?? item.state.title)"
+            }
+        }
+        companion.summary = { [usage, hub, runs, settings] in
+            let main = MainService.current(usage: usage, hub: hub, settings: settings)
+            var lines: [String] = []
+            if main?.firstLimit?.percent != nil { lines.append(NotchText.earSummary(.sessionLimit, main: main, sessions: [], background: 0)) }
+            if !runs.running.isEmpty { lines.append(NotchText.earSummary(.background, main: main, sessions: [], background: runs.running.count)) }
+            return lines
+        }
+        companion.readLimits = { [usage, hub] in
+            // Claude's own limits and every other service's, as the panel's rings show them.
+            let claude = usage.snapshot.map {
+                ServiceUsage.claude($0, forecast: usage.forecast, pace: usage.pace, week: usage.weekUsage, error: usage.lastError)
+            }
+            var limits: [String: Double] = [:]
+            for service in [claude].compactMap({ $0 }) + hub.usages {
+                for ring in service.rings { if let percent = ring.percent { limits["\(service.title) · \(ring.title)"] = percent } }
+            }
+            return limits
+        }
+        companion.scale = { [settings] in settings.panelTextSize.scale }
+        // What a question to Lumen knows about the work: names, states and first lines only (SPEC-companion §5.2).
+        companion.readWork = { [companion, runs, remoteMachines, settings] in
+            var work = CompanionTalk.Work()
+            work.sessions = companionItems().filter { $0.state != .ended }.map { item in
+                CompanionTalk.Work.Session(place: item.session.placeTitle, state: item.state.title,
+                                           action: item.session.actionText, task: item.session.task)
+            }
+            work.tasks = runs.running.map { "\($0.project): \($0.task)" }
+            if settings.companion.otherComputers {
+                for (machine, list) in remoteMachines.runs {
+                    let name = settings.remoteMachines.first { $0.id == machine }?.name ?? machine
+                    work.tasks += list.filter { $0.state == .running }.map { "\(($0.folder as NSString).lastPathComponent) · \(name): \($0.task ?? "")" }
+                }
+            }
+            work.limits = companion.summary()
+            return work
+        }
+        companion.askModel = { [engine, services, settings] request, partial in
+            let claude = AgentLocator.detect("claude")
+            guard let route = CompanionTalk.route(request.service, claudeCode: claude != nil, keys: services.hasKey) else {
+                return .failure(CompanionTalk.Refusal(code: "nobody"))
+            }
+            let prompt = request.prompt
+            let reply: Swift.Result<(text: String, spend: SpendRecord?, searched: Bool), CompanionTalk.Refusal>
+            // A picture goes only where it is taken: Claude Code and the Anthropic API.
+            if prompt.picture != nil, case .other = route { return .failure(CompanionTalk.Refusal(code: "no-pictures")) }
+            switch route {
+            case .claudeCode, .anthropic:
+                let who: SkillReviewer.Who
+                if route == .claudeCode, let claude {
+                    who = .claudeCode(claude)
+                } else if let key = await APIKeyStore.read(.anthropic), !key.isEmpty {
+                    who = .api(key)
+                } else {
+                    return .failure(CompanionTalk.Refusal(code: "nobody"))
+                }
+                let scratch = FileManager.default.temporaryDirectory.appending(path: "aihubbar-companion-\(UUID().uuidString)")
+                // The text so far goes to the bubble as it is written (SPEC-companion §5.2).
+                let onText: @Sendable (String) -> Void = { text in Task { @MainActor in partial(text) } }
+                switch await SkillReviewer.ask(prompt, who: who, model: request.model.id, scratch: scratch, onText: onText) {
+                case .success(let answer):
+                    // The API's tokens count in «Экономика AI» like the app's other model calls, as the companion's (§5.3).
+                    let spend = route == .anthropic ? SpendRecord(date: .now, provider: .anthropic, model: answer.model, inputTokens: answer.inputTokens,
+                                                                  outputTokens: answer.outputTokens, source: SpendRecord.companion) : nil
+                    reply = .success((answer.text, spend, answer.searched))
+                case .failure(let refusal):
+                    reply = .failure(CompanionTalk.Refusal(code: refusal.code))
+                }
+            case .other(let provider):
+                do {
+                    let answer = try await APIClient.complete(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
+                                                              maxTokens: prompt.maxTokens)
+                    reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
+                                                               inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
+                                                               source: SpendRecord.companion), false))
+                } catch {
+                    reply = .failure(CompanionTalk.Refusal(code: error.localizedDescription))
+                }
+            }
+            switch reply {
+            case .success(let answer):
+                if let spend = answer.spend { engine.record(spend) }
+                let service = switch route {
+                case .claudeCode: "Claude Code"
+                case .anthropic: "Anthropic API"
+                case .other(let provider): provider.title
+                }
+                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))\(answer.searched ? " with a web search" : "")\(prompt.picture == nil ? "" : " with a picture of the screen")",
+                              says: String(localized: "\(settings.companion.displayName): ответ на вопрос (\(service))"))
+                return .success(CompanionTalk.Reply(text: answer.text, searched: answer.searched))
+            case .failure(let refusal):
+                return .failure(refusal)
+            }
+        }
+        companion.readNotes = { [settings] in
+            // The main account's notes and those of accounts with a config folder of their own.
+            let roots = await MainActor.run { [CompanionMemory.claudeProjects] + settings.claudeAccounts.map { CompanionMemory.claudeProjects(configDir: $0.expandedDir) } }
+            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots) }.value
+        }
+        AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
+        companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
+        companion.readLeft = { [companion, sessions, runs, remoteMachines, settings] in
+            let others = settings.companion.otherComputers
+            let items = sessions.items.filter { others || $0.session.machine == nil }
+            var left = CompanionLeft()
+            left.requests = companion.readInputs().requests
+            left.waiting = items.filter { $0.state == .waiting }.map(\.session.placeTitle)
+            left.working = items.filter { $0.state == .running }.map(\.session.placeTitle)
+            left.tasks = runs.running.map { "\($0.project): \($0.task)" }
+            if others {
+                for (machine, list) in remoteMachines.runs {
+                    let name = settings.remoteMachines.first { $0.id == machine }?.name ?? machine
+                    left.tasks += list.filter { $0.state == .running }.map { "\(($0.folder as NSString).lastPathComponent) · \(name): \($0.task ?? "")" }
+                }
+            }
+            return left
+        }
+        companion.readQueue = { [launcher] in
+            launcher.queued.sorted { $0.launchAt < $1.launchAt }.map { launch in
+                "\(launch.projectName) · \(launch.launchAt.formatted(date: .omitted, time: .shortened))"
+            }
+        }
+        let shortcuts = CompanionShortcuts.Shelf()
+        companion.readShortcuts = { shortcuts.current() }
+        companion.takePicture = { whole in await CompanionEye.take(whole: whole) }
+        companion.canSearch = { [services] service in
+            CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
+        }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
+        hosted.codexPath = { [services] in services.agents[.codex]?.path }
         launcher.codexLimits = { [hub] in hub.usages.first { $0.hubSource == .codex }?.rings ?? [] }
         hub.mainUsage = { [usage, hub, settings] in MainService.current(usage: usage, hub: hub, settings: settings) }
         hub.claudePercent = { [usage] in [usage.snapshot?.session?.utilization, usage.snapshot?.week?.utilization].compactMap { $0 }.max() }
@@ -223,6 +429,9 @@ final class AppContainer {
         }
         Notifier.island = { [notchIsland] id, kind, title, body, target in
             notchIsland.notification(id: id, kind: kind, title: title, body: body, target: target)
+        }
+        Notifier.companion = { [companion] id, kind, title, body, target in
+            companion.notification(id: id, kind: kind, title: title, body: body, target: target)
         }
         sessions.approvalsEnabled = { [settings] in settings.approvalsFromApp }
         self.widgetStatus = WidgetStatusWriter { [sessions, runs, store, keepAwake, modes] in
@@ -241,6 +450,8 @@ final class AppContainer {
         keepAwake.claudeWorking = { [sessions, runs] in
             ClaudeActivity(sessions: sessions, runs: runs).isWorking
         }
+        keepAwake.seen = { [phones, runs] in (!phones.phones.isEmpty, phones.connected, !runs.running.isEmpty) }
+        phones.onConnectedChange = { [keepAwake] in keepAwake.evaluate() }
         modes.didApply = { [telegramBot] in
             telegramBot.profileChanged()
             // A first profile turns the limits on: the loop would otherwise wait out its 5 minutes.
@@ -252,7 +463,19 @@ final class AppContainer {
             hooks.refresh()
             remoteMachines.sync()
         }
-        AppDelegate.willTerminate = { keepAwake.releaseOnQuit() }
+        AppDelegate.willTerminate = {
+            keepAwake.releaseOnQuit()
+            // Not asked (an update, a logout): they go on at the next launch.
+            if !hosted.quitting { hosted.quit(keep: true) }
+        }
+        AppDelegate.shouldTerminate = { HostedQuit.ask(hosted) }
+        SessionActions.openConversation = { [hosted, requests] id in
+            guard hosted.isHosted(id) else { return false }
+            MainRoute.shared.conversation = id
+            UserDefaults.standard.set(MainSection.sessions.rawValue, forKey: MainSection.storageKey)
+            requests.openWindow(.main)
+            return true
+        }
         GlobalHotKey.action = { QuickSearch.show() }
         QuickSearch.open = { [requests] in requests.openWindow(.search) }
         quickPrompt.openWindow = { [requests] in requests.openWindow(.quickPrompt) }
@@ -335,12 +558,13 @@ final class AppContainer {
                 followBetaUpdates()
                 Updates.start()
                 sessions.start()
+                hosted.restore()
                 remoteMachines.start()
                 agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
                 widgetStatus.start { [keepAwake, widgetStatus] on in
-                    AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center")
+                    AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center", says: (on ? String(localized: "«Не спать» включено") : String(localized: "«Не спать» выключено")))
                     if on { keepAwake.holdManually(for: nil) } else { keepAwake.stopManual() }
                     widgetStatus.update()
                 } onRefreshLimits: { [usage, hub] in
@@ -356,7 +580,25 @@ final class AppContainer {
                 telegramBot.start()
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
-                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices)
+                    launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
+                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
+                // Lumen on the phone (README «The companion»): its look, a question as the bubble's, its OpenAI voice.
+                phones.appState?.companion = Mobile.CompanionSide(
+                    row: { [settings, companion] in
+                        let own = settings.companion
+                        return Mobile.CompanionRow(name: own.displayName, figure: own.figure.rawValue, answers: companion.isActive(),
+                                                   // The wire knows `system` and `openai`: Piper's and Gemini's
+                                                   // voices stay the Mac's own, and the phone says the answer in its voice.
+                                                   voice: own.voiceEngine == .openai ? "openai" : "system")
+                    },
+                    ask: { [companion] ask, part in
+                        await companion.answerAway(ask.text, history: Mobile.companionHistory(ask.history), detailed: ask.detailed, part: part)
+                    },
+                    speech: { [settings] text in
+                        let (voice, base) = await MainActor.run { (settings.companion.openAIVoice, settings.aiServices.baseURL(.openai)) }
+                        return await Mobile.openAISpeech(text, voice: voice, baseURL: base)
+                    })
+                phones.appState?.resumeLaterContinues()
                 phones.start()
                 links.start()
                 phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
@@ -387,6 +629,9 @@ final class AppContainer {
             DispatchQueue.main.async { [unowned self] in
                 notchIsland.start { [unowned self] index in
                     AnyView(NotchIslandView(index: index).appEnvironment(self))
+                }
+                companion.start { [unowned self] in
+                    AnyView(CompanionView(controller: companion).appEnvironment(self))
                 }
             }
             // The shell lookup first: the scan reports which agents it found.
@@ -450,6 +695,167 @@ final class AppContainer {
             }
             NotificationRouter.shared.install(handle)
             notchIsland.perform = handle
+            companion.perform = handle
+            companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
+            companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
+            // What Lumen may do when told to (SPEC-companion-acts §2): only these, each one a command the app already has.
+            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted] in
+                var known = CompanionAction.Known()
+                known.projects = store.projects.map(\.name)
+                known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
+                known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
+                known.sessions = sessions.items
+                    .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
+                    .map { .init(id: $0.id, name: $0.session.placeTitle) }
+                // Sessions AI Hub Bar runs itself — here or on a linked computer — and ended ones that can go on.
+                known.writable = sessions.items.compactMap { item in
+                    let session = item.session
+                    guard [.claudeCode, .codex].contains(session.agent) else { return nil }
+                    if let machine = session.machine {
+                        // Any session there: one its hub does not run and is open, that computer offers to continue as a copy.
+                        guard settings.companion.otherComputers, links.pairing(forMachine: machine.id) != nil else { return nil }
+                    } else {
+                        guard hosted.isHosted(session.id) || item.state == .ended else { return nil }
+                    }
+                    return .init(id: item.id, name: session.placeTitle)
+                }
+                // Linked computers that take a background task for Claude Code right now.
+                known.computers = links.links.filter(\.online).compactMap { link in
+                    guard let computer = links.computer(link.id), computer.hasClaude, computer.backgroundAllowed else { return nil }
+                    let projects = computer.startable.compactMap { project in
+                        project.key.map { CompanionAction.Known.Named(id: $0, name: project.name) }
+                    }
+                    return projects.isEmpty ? nil : .init(pairing: link.id, name: link.name, projects: projects)
+                }
+                return known
+            }
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted] action in
+                switch action {
+                case .open(.panel):
+                    PanelOpener.open()
+                case .open(.settings):
+                    companion.openSettings()
+                case .openTopic(let id, let inSettings):
+                    guard let topic = HelpTopic(rawValue: id) else { return .failed(String(localized: "Не получилось открыть окно.")) }
+                    NSApp.activate()
+                    if inSettings, let pane = topic.settings {
+                        SettingsRoute.open(pane)
+                        requests.openWindow(.settings)
+                    } else {
+                        UserDefaults.standard.set(topic.rawValue, forKey: StorageKey.helpTopic)
+                        requests.openWindow(.help)
+                    }
+                case .open(let place):
+                    guard let window = WindowID(rawValue: place.rawValue) else { return .failed(String(localized: "Не получилось открыть окно.")) }
+                    NSApp.activate()
+                    requests.openWindow(window)
+                case .openSession(let id, let place):
+                    guard let item = sessions.items.first(where: { $0.id == id }) else {
+                        return .failed(CompanionAction.Problem.noSession(place).note ?? "")
+                    }
+                    SessionActions.show(item.session)
+                case .startTask(let name, let text, let remote?):
+                    // Through the link, as «Новая задача» sends it; the answer comes later.
+                    Task { @MainActor in
+                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text) {
+                        case .started:
+                            companion.report(String(localized: "Запущено на \(remote.name)."))
+                        case .question(_, let question):
+                            // The other computer asks first (a limit, a busy folder): «Новая задача» answers it.
+                            companion.report(String(localized: "\(remote.name) сначала спрашивает: \(question)"))
+                            quickPrompt.show(computer: "link:" + remote.pairing, project: name, text: text)
+                        case .failed(let why):
+                            companion.report(why)
+                        }
+                    }
+                    return .said(String(localized: "Отправляю на \(remote.name)…"))
+                case .startTask(let name, let text, nil):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    launcher.launch(ClaudeCommand.customTask(text), in: project, mode: .background)
+                case .stopTask(let id, let project):
+                    guard runs.run(id: id)?.state == .running else { return .failed(CompanionAction.Problem.noTask(project).note ?? "") }
+                    runs.stop(id)
+                case .stopAll:
+                    if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
+                case .switchProfile(let id, _):
+                    modes.select(id)
+                case .runShortcut(let name):
+                    // The system runs it; how it ended comes as one more line.
+                    Task { @MainActor in
+                        let ended = await CompanionShortcuts.run(name)
+                        if ended.ok, let answer = ended.answer {
+                            // What the shortcut gave back (the home's state): its text is DATA for the next question.
+                            companion.report(String(localized: "Команда «\(name)» ответила: \(answer)"), data: true)
+                        } else if ended.ok {
+                            companion.report(String(localized: "Команда «\(name)» выполнена."))
+                        } else {
+                            companion.report(String(localized: "Команда «\(name)» не выполнилась."))
+                        }
+                    }
+                    return .said(String(localized: "Запускаю команду «\(name)»."))
+                case .continueSession(let id, let place, let text, let asCopy):
+                    guard let item = sessions.items.first(where: { $0.id == id }) else {
+                        return .failed(CompanionAction.Problem.noSession(place).note ?? "")
+                    }
+                    let session = item.session
+                    if let machine = session.machine {
+                        // Through the link: into a session its hub runs, or an ended one going on there.
+                        guard let pairing = links.pairing(forMachine: machine.id) else { return .failed(String(localized: "Тот компьютер не ответил.")) }
+                        let writable = links.sessionRow(id, on: pairing)?.writable == true
+                        Task { @MainActor in
+                            if writable {
+                                companion.report(await links.intoSession(id, text: text, on: pairing) ?? String(localized: "Сообщение в сессии \(place)."))
+                                return
+                            }
+                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, ifOpen: asCopy ? "fork" : nil)
+                            switch answer {
+                            case .started:
+                                companion.report(note ?? String(localized: "Сессия \(place) продолжается."))
+                            case .question("session_open", let question) where !asCopy:
+                                // The session is open there: its question is the next «Да?» — a copy goes on, the open one stays.
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true),
+                                                  saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
+                            case .question(_, let question):
+                                // Another question of that computer's (a limit): answered by hand, at the session.
+                                companion.report(String(localized: "\(machine.name) сначала спрашивает: \(question)") + " "
+                                    + String(localized: "Ответить можно в «Компьютерах»: «Продолжить…» у этой сессии."))
+                            case .failed(let why):
+                                companion.report(why)
+                            }
+                        }
+                        return .said(String(localized: "Отправляю в сессию \(place)…"))
+                    }
+                    if hosted.isHosted(id) {
+                        return hosted.send(id, text) ? .said(String(localized: "Сообщение в сессии \(place)."))
+                            : .failed(String(localized: "Сессия \(place) не приняла сообщение."))
+                    }
+                    guard item.state == .ended else { return .failed(CompanionAction.Problem.sessionElsewhere(place).note ?? "") }
+                    Task { @MainActor in
+                        do {
+                            try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: text, resume: id)
+                            companion.report(String(localized: "Сессия \(place) продолжается."))
+                        } catch {
+                            companion.report(error.localizedDescription)
+                        }
+                    }
+                    return .said(String(localized: "Продолжаю сессию \(place)…"))
+                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft:
+                    break
+                }
+                return .done
+            }
+            // Hold the talk key (SPEC-companion §5.1): registered by the companion while its setting is on.
+            companion.registerTalkKey = { GlobalHotKey.registerTalk($0) }
+            GlobalHotKey.talkAction = { [companion] pressed in
+                if pressed { companion.startTalking() } else { companion.stopTalking() }
+            }
+            companion.openSettings = { [requests] in
+                SettingsRoute.open(module: .companion)
+                NSApp.activate()
+                requests.openWindow(.settings)
+            }
             notchIsland.needsSetup = { [requests] in
                 NSApp.activate()
                 requests.openWindow(.notchSetup)
@@ -533,6 +939,7 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.telegramBot)
             .environment(app.hooks)
             .environment(app.runs)
+            .environment(app.hosted)
             .environment(app.commands)
             .environment(app.requests)
             .environment(app.usage)
@@ -563,5 +970,6 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.calendar)
             .environment(app.skills)
             .environment(app.modelPrices)
+            .environment(app.companion)
     }
 }

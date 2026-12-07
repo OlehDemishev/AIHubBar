@@ -653,6 +653,102 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Mostra o que está acontecendo: chama em um pedido de permissão, espera com uma sessão, trabalha, fica feliz quando algo termina.",
+              "name" : "Humor"
+            },
+            {
+              "detail" : "Responde a qualquer pergunta — em texto no balão ou em voz alta. Quem responde é o Claude Code ou um serviço de “Serviços de IA”.",
+              "name" : "Conversa"
+            },
+            {
+              "detail" : "“Abra os limites”, “rode os testes no projeto”, “pare todas as tarefas”, “mude para o perfil”. Abre janelas na hora; antes de uma tarefa, de uma parada ou de uma troca de perfil, pergunta e espera um “sim”.",
+              "name" : "Comandos por voz e texto"
+            },
+            {
+              "detail" : "Procura o tempo, as notícias e os preços com a busca do serviço que responde, e cita os sites.",
+              "name" : "Busca na web"
+            },
+            {
+              "detail" : "“Lembre que os lançamentos são às terças” — ele guarda isso em um arquivo no seu Mac. “O que você lembra?” lista, “esqueça…” remove depois de um “sim”.",
+              "name" : "Memória do companheiro"
+            },
+            {
+              "detail" : "“Continue a sessão Cantero: adicione os testes” — depois de um “sim” ele escreve em uma sessão conduzida pelo AI Hub Bar ou continua uma encerrada. Não escreve em uma sessão aberta em um terminal.",
+              "name" : "Mensagem para uma sessão"
+            },
+            {
+              "detail" : "“O que falta?” — ele lista os pedidos de permissão, as sessões que esperam e as que trabalham, as tarefas em segundo plano e a fila.",
+              "name" : "O que falta"
+            },
+            {
+              "detail" : "De volta depois de meia hora ou mais — mostra o que terminou, o que está esperando e qual limite foi redefinido.",
+              "name" : "Enquanto você esteve fora"
+            },
+            {
+              "detail" : "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, um escaneamento ou a foto de uma página. Esc para parar.",
+              "name" : "Leitura em voz alta"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "O que faz"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "“Olhe para a tela”, “que erro é este?” — tira uma imagem da janela da frente e responde com base nela. Requer a permissão “Gravação de Tela” do macOS. A imagem não é guardada.",
+              "name" : "Olha para a tela quando pedem"
+            },
+            {
+              "detail" : "Janelas de gerenciadores de senhas e janelas privadas do navegador; nada com a tela bloqueada ou durante uma chamada.",
+              "name" : "O que nunca captura"
+            },
+            {
+              "detail" : "“Execute o atalho ‘Noite’” — executa o seu atalho com esse nome do app Atalhos, depois de um “sim”.",
+              "name" : "Comandos rápidos"
+            },
+            {
+              "detail" : "Adicione uma cena ou um acessório do app Casa a um atalho — e peça pelo nome dele. Se o atalho terminar com um texto (se uma luz está acesa, a temperatura), o companheiro mostra.",
+              "name" : "Casa inteligente"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "A tela e a casa"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Não permite nem nega pedidos por voz: só com os botões.",
+              "name" : "Pedidos dos agentes"
+            },
+            {
+              "detail" : "Só age pela sua própria frase: um texto de uma página, de uma sessão ou de uma imagem não inicia nada.",
+              "name" : "Texto de terceiros"
+            },
+            {
+              "detail" : "Não olha para a tela nem memoriza por conta própria; com a tela bloqueada não faz nada.",
+              "name" : "Sem pedir"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "O que nunca faz"
+        }
+      ],
+      "steps" : [
+        "Ative “Companheiro” na página “O que mostrar”.",
+        "Clique na figura e digite uma pergunta — ou chame pelo nome e pergunte em voz alta.",
+        "Clique com o botão direito na figura — personagem, comportamento e ajustes."
+      ],
+      "summary" : "Lumen é um pequeno personagem na mesa: pelo humor dele dá para ver o que os agentes e os limites estão fazendo; clique para ver o que aconteceu, clique duplo para “Pedido rápido”.",
+      "title" : "Companheiro"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

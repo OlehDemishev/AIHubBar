@@ -55,7 +55,18 @@ In the «Компьютеры» window and in Settings → «Сессии на �
    six digits, the person presses «Привязать» on the computer being linked — as with a phone, nothing is paired
    without that press.
 3. **The same network**: the controller finds hubs over Bonjour (`_aihubbar._tcp`, already announced) and lists them
-   («В этой сети: MacBook Air»); choosing one is way 2 with the code fetched over the LAN instead of copied.
+   in «Связать через интернет» («В этой сети: MacBook Air»); «Попросить код» **knocks** — the first text message on
+   that hub's LAN socket is `{"knock": {"name", "computer"}}`, answered `{"knock": "shown"}` or `"busy"` and closed.
+   The hub opens its «Привязать устройство» window with a fresh code and «"MacBook Air" в этой сети просит код…»; the
+   person presses «Скопировать код» there, and the controller takes the code from the clipboard by itself (Universal
+   Clipboard between one person's Macs), then it is way 2: the six digits and the press. Changed on 2026-12-03 (Oleh:
+   «Плюс стук по сети»): the code is **not** fetched over the LAN, because a code that travels unauthenticated lets
+   anyone on the network stand in the middle — answer the controller with its own code, pair with the real hub
+   itself, and try keys until both screens show the same six digits (a million tries take seconds). The digits
+   protect only a code that came by a trusted path (the QR code, the clipboard). The knock carries no secret, one is
+   acted on in 30 seconds whoever sends it, a knock from the hub's own computer id is refused, and nothing opens while
+   a code is already on screen there. A hub is announced only while its server runs (a phone or computer paired, or a
+   code open), so a computer with nothing linked is not listed: «Из любой сети: показать этот Mac» there makes it so.
 
 Unlinking from either side, as a phone: «Отвязать» on the card; the other side drops the pairing on `unpair`.
 
@@ -94,6 +105,14 @@ Unlinking from either side, as a phone: «Отвязать» on the card; the ot
 
 - `desktop/` (Windows, Linux) gets the controller's side — the same steps, after the Mac's.
 - History and economics of linked computers in «Экономика AI» (`economics.get` exists).
+  Economics part 1 (2026-12-04, `feat/linked-economics`): «Экономика» in the main window asks each linked computer
+  on line for `economics` and shows its own 30 days under the month here — Claude Code's tokens there and their cost at
+  the Anthropic API price set on that computer («цена API там не задана» without one).
+  Part 2 (2026-12-04, `feat/linked-month-by-model`): `economics` carries `month_tokens` — the same 30 days by kind
+  (`input`, `output`, `cache_read`, `cache_write`, whole numbers), sent with or without a price. The controller prices
+  a linked computer's month at the model chosen in the table, as its own card; a computer on an older version sends
+  none and keeps part 1's line. An added body field, which every reader ignores until it needs it (the protocol
+  README: unknown body fields are allowed); the README's `economics` to describe it — the mobile session.
 
 ## What it asks of the wire (`AIHubBar-mobile`, a PR there that both sides read)
 

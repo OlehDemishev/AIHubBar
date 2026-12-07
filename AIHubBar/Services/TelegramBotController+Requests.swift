@@ -51,6 +51,18 @@ extension TelegramBotController {
         }
     }
 
+    /// An option pressed under a question with one answer: that option's text is the answer.
+    func choose(_ requestID: String, option: Int, messageID: Int?) async {
+        guard canAnswer, let request = sessions.approvals.values.first(where: { $0.id == requestID }),
+              let choices = TelegramApprovalText.choices(request), choices.indices.contains(option) else { return }
+        answeredHere[requestID] = true
+        ActionJournal.$origin.withValue(.telegram) { sessions.answer(requestID: requestID, answers: [choices[option]]) }
+        AppLog.info("Question answered from Telegram")
+        if let messageID, !sentRequests.values.contains(where: { $0.message == messageID }) {
+            await edit(messageID, sessionsScreen)
+        }
+    }
+
     func sendRequestDetails(_ id: String) async {
         guard let request = sessions.approvals.values.first(where: { $0.id == id }) else {
             _ = await send(BotMessage(html: "☑️ " + RunMessage.escape(String(localized: "Ответ уже дан"))))
@@ -70,7 +82,8 @@ extension TelegramBotController {
             )
         }
         let requests = sessions.approvals.values.filter { answeredHere[$0.id] == nil }.sorted { $0.created < $1.created }
-            .map { BotRequestLine(id: $0.id, project: projectName($0), tool: $0.tool, summary: $0.summary) }
+            .map { BotRequestLine(id: $0.id, project: projectName($0), tool: $0.questions != nil ? $0.asksQuestionTitle : $0.tool,
+                                  summary: $0.summary, question: $0.questions != nil) }
         return BotScreens.sessions(lines, requests: requests, canAnswer: canAnswer && handlesRequests, now: .now)
     }
 

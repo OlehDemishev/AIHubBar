@@ -9,6 +9,9 @@ struct EconomicsWindow: View {
     var embedded = false
     @Environment(ModelPriceStore.self) private var prices
     @Environment(UsageStore.self) private var usage
+    @Environment(MobileLinks.self) private var links
+    /// Each linked computer's own month of Claude Code, by link, as it answered (SPEC-computers-relay stage 3).
+    @State private var linkedMonths: [String: Mobile.LinkedMonth] = [:]
     @Environment(\.openSettingsPage) private var openSettings
     @State private var size = TaskSize.task
     @State private var provider = ""
@@ -83,16 +86,17 @@ struct EconomicsWindow: View {
                     if prices.list == nil { empty } else { table.scrollContentBackground(.hidden).alternatingRowBackgrounds(.disabled) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                PaneDivider(side: .trailing)
                 ScrollView {
                     modelDetail(chosen)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 22)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(width: Design.sidePane * min(scale, 1.15))
+                .sidePaneFrame()
                 .background(Design.Base.text.color.opacity(0.015))
             }
+            .sidePaneRow()
             ActionBar(note: barNote, actions: [
                 BarAction(id: "years", title: recentOnly ? String(localized: "Показать все годы") : String(localized: "Только за последний год"),
                           keys: ["⌘", "Y"], shortcut: KeyboardShortcut("y", modifiers: .command)) { recentOnly.toggle() },
@@ -108,6 +112,48 @@ struct EconomicsWindow: View {
         }
         .sectionBackground()
         .task { await prices.refreshIfStale() }
+        // Again whenever a linked computer comes on line: right after a launch the links aren't up yet.
+        .task(id: onlineLinks) { await readLinkedMonths() }
+    }
+
+    private var onlineLinks: [String] { links.links.filter(\.online).map(\.id) }
+
+    /// Asks every linked computer that is on line now for its month; one that doesn't answer is left out.
+    private func readLinkedMonths() async {
+        for link in links.links where link.online && linkedMonths[link.id] == nil {
+            if let month = await links.month(on: link.id) { linkedMonths[link.id] = month }
+        }
+    }
+
+    /// The linked computers' own 30 days, under the month here: Claude Code's tokens there and their cost at the
+    /// chosen model's price, as the card above; a computer on an older version — at the Anthropic API price set there.
+    @ViewBuilder private func otherComputers(_ row: ModelPriceRow) -> some View {
+        let shown = links.links.compactMap { link in linkedMonths[link.id].map { (link, $0) } }
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("На других компьютерах, 30 дней").sectionCaption()
+                // Name and figure one under the other: in the side pane both are cut off on one line.
+                ForEach(shown, id: \.0.id) { link, month in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: link.name).scaledFont(size: 12.5, weight: .medium)
+                        Text(verbatim: Self.monthText(month, at: row.price)).scaledFont(size: 12.5).monospacedDigit()
+                            .foregroundStyle(Design.Base.secondary.color)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Group {
+                    if shown.contains(where: { $0.1.byKind != nil }) { Text("Claude Code там за 30 дней, по прейскуранту этой модели") }
+                    if shown.contains(where: { $0.1.byKind == nil }) { Text("Claude Code там, по цене Anthropic API, заданной на том компьютере") }
+                }
+                .scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    static func monthText(_ month: Mobile.LinkedMonth, at model: ModelPrice) -> String {
+        let cost = month.byKind.map { model.cost($0) } ?? month.cost
+        guard let cost else { return String(localized: "цена API там не задана") }
+        return String(localized: "\(TokenBreakdown.tokensText(Int(month.tokens))) токенов") + " · " + ModelPriceRow.money(cost)
     }
 
     private var barNote: String {
@@ -137,6 +183,7 @@ struct EconomicsWindow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+                otherComputers(row)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     DetailTile(title: "Цена задачи") { figure(ModelPriceRow.money(row.taskCost)) }
                     DetailTile(title: "Время задачи") { figure(ModelPriceRow.durationText(row.taskSeconds)) }

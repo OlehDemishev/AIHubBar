@@ -27,6 +27,7 @@ extension ModuleUI {
 /// «Остров у чёлки» (SPEC-notch §6): what the ears show and how the card opens.
 struct NotchSection: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(ProfileStore.self) private var modes
 
     static var earsHint: String { String(localized: "Ушки видны на экране с чёлкой и со сводкой «только в острове».") }
 
@@ -73,15 +74,21 @@ struct NotchSection: View {
                 ? String(localized: "Без наведения карточка открывается кликом по чёлке. В покое остров пропускает клики к строке меню.")
                 : String(localized: "На этом Mac сейчас нет экрана с чёлкой: остров появится, когда она будет (например, на встроенном экране MacBook)."))
         }
+        // With the companion on, one table «Где показывать» for both (SPEC-companion §3.1).
+        if modes.isOn(.companion) {
+            EventPlacesSection()
+        }
         Section {
-            ForEach(NotchEventKind.allCases, id: \.self) { kind in
-                Toggle(isOn: Binding(
-                    get: { settings.notch.events.contains(kind) },
-                    set: { on in
-                        settings.notch.events = NotchEventKind.allCases.filter { $0 == kind ? on : settings.notch.events.contains($0) }
+            if !modes.isOn(.companion) {
+                ForEach(NotchEventKind.allCases, id: \.self) { kind in
+                    Toggle(isOn: Binding(
+                        get: { settings.notch.events.contains(kind) },
+                        set: { on in
+                            settings.notch.events = NotchEventKind.allCases.filter { $0 == kind ? on : settings.notch.events.contains($0) }
+                        }
+                    )) {
+                        Label(kind.title, systemImage: kind.symbol)
                     }
-                )) {
-                    Label(kind.title, systemImage: kind.symbol)
                 }
             }
             Toggle("Запросы и ожидание — только в острове", systemImage: "bell.slash", isOn: $settings.notch.replaceNotifications)

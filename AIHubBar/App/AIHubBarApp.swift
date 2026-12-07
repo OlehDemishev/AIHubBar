@@ -296,10 +296,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A click on the Dock icon, or AI Hub Bar opened again from Finder, Spotlight or Launchpad while it runs: the main
     /// window.
     @MainActor static var reopen: (() -> Void)?
+    /// The macOS Service «Прочитать вслух с AI Hub Bar»: the selected text, for Lumen to read; false — it cannot now.
+    @MainActor static var readAloud: ((String) -> Bool)?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.servicesProvider = self
+    }
+
+    @MainActor @objc func readAloud(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        guard let text = pasteboard.string(forType: .string), Self.readAloud?(text) == true else {
+            error.pointee = String(localized: "Включите модуль «Компаньон», чтобы читать вслух.") as NSString
+            return
+        }
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { Self.reopen?() }
         return true
+    }
+
+    /// Before the app quits: may ask first (sessions AI Hub Bar runs).
+    @MainActor static var shouldTerminate: (() -> NSApplication.TerminateReply)?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainActor.assumeIsolated { Self.shouldTerminate?() ?? .terminateNow }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

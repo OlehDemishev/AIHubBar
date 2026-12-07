@@ -215,15 +215,16 @@ struct MainSkillsView: View {
                 .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity)
-            Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+            PaneDivider(side: .trailing)
             ScrollView {
                 contextCard
                     .padding(.horizontal, 24)
                     .padding(.vertical, 22)
             }
-            .frame(width: Design.sidePane * min(scale, 1.15))
+            .sidePaneFrame()
             .background(Design.Base.text.color.opacity(0.015))
         }
+        .sidePaneRow()
     }
 
     /// «Требует внимания» on top of the list: dangerous, blocked, name conflicts, changes outside the catalog, updates.
@@ -344,6 +345,12 @@ struct MainSkillsView: View {
 
     private static let shareColors = [Design.Base.action, Design.computerToken(0).pair, Design.computerToken(1).pair]
 
+    @ViewBuilder private var tabLinks: some View {
+        Button("Похожие…") { tab = .similar }.fixedSize()
+        Button("Порядок…") { tab = .order }.fixedSize()
+        Button("Для проекта…") { tab = .project }.fixedSize()
+    }
+
     private var contextCard: some View {
         let total = order.context.reduce(0) { $0 + $1.tokens }
         let shares = MainSkills.shares(order.context)
@@ -391,10 +398,10 @@ struct MainSkillsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: Design.Radius.medium).fill(Design.State.waiting.chip.color))
             }
-            HStack(spacing: 14) {
-                Button("Похожие…") { tab = .similar }
-                Button("Порядок…") { tab = .order }
-                Button("Для проекта…") { tab = .project }
+            // One line while the pane has room, else one under another: never a word broken over lines.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { tabLinks }
+                VStack(alignment: .leading, spacing: 6) { tabLinks }
             }
             .buttonStyle(.link)
             .scaledFont(.callout)

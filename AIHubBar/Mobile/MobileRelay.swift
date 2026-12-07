@@ -689,29 +689,30 @@ actor MobileRelay: MobileRelayRoute {
 
     // MARK: The rendezvous mailbox
 
-    /// While the hub's code is open, its mailbox is read every 1.5 s, so a phone off the LAN can pair (README «Pairing
-    /// through the relay»).
+    /// While a code of the hub is open, its mailbox is read every 1.5 s, so a phone or a computer off the LAN can pair
+    /// (README «Pairing through the relay»).
     func watchRendezvous() {
         guard polling == nil else { return }
         polling = Task { await self.poll() }
     }
 
     private func poll() async {
-        var seen = Set<String>()
-        var mailbox = ""
+        // What each open mailbox already gave; a mailbox no longer open is forgotten.
+        var seen: [String: Set<String>] = [:]
         defer { polling = nil }
         while !Task.isCancelled {
-            guard let hub, let rendezvous = await hub.openRendezvous else { return }
-            if rendezvous != mailbox {
-                mailbox = rendezvous
-                seen = []
-            }
+            guard let hub else { return }
+            let mailboxes = await hub.openRendezvous
+            guard !mailboxes.isEmpty else { return }
+            seen = seen.filter { mailboxes.contains($0.key) }
             if await ensureDevice(), let auth {
-                let answer = await http.readRendezvous(auth, rendezvous: rendezvous)
-                if answer.status == 401 { await forgetToken() }
-                for sealed in answer.sealed where !seen.contains(sealed) {
-                    seen.insert(sealed)
-                    await hub.mailboxRequest(sealed)
+                for rendezvous in mailboxes {
+                    let answer = await http.readRendezvous(auth, rendezvous: rendezvous)
+                    if answer.status == 401 { await forgetToken() }
+                    for sealed in answer.sealed where seen[rendezvous]?.contains(sealed) != true {
+                        seen[rendezvous, default: []].insert(sealed)
+                        await hub.mailboxRequest(sealed)
+                    }
                 }
             }
             try? await Task.sleep(for: .milliseconds(1500))

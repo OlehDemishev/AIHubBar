@@ -416,7 +416,11 @@ impl HubHandler for PhoneState {
         let from = &pairing.phone.name;
         let reply = |ok: bool, error: Option<&str>| Some((MessageType::Reply, state::reply(ok, error, None, None)));
         match command {
-            HubCommand::ApprovalAnswer { id, allow } => {
+            HubCommand::ApprovalAnswer { id, allow, answers } => {
+                // This hub asks no questions with options (no sessions of its own yet): answers fit no request here.
+                if answers.is_some() {
+                    return reply(false, Some("invalid"));
+                }
                 let open = crate::sessions::open_requests(&crate::sessions::shown());
                 let machine = if open.values().any(|r| &r.id == id) {
                     None
@@ -481,7 +485,28 @@ impl HubHandler for PhoneState {
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
             // `push.prefs` is kept by the hub itself.
-            HubCommand::Hello(_) | HubCommand::Sync { .. } | HubCommand::Unpair | HubCommand::PushPrefs { .. } | HubCommand::NotForHub(_) => None,
+            // Continuing a session (the Mac's #899) is not ported yet.
+            HubCommand::SessionContinue(_) => reply(false, Some("not_allowed")),
+            // Reading and working in a session (the Mac's SPEC-remote-sessions) is not ported yet.
+            HubCommand::SessionLog { .. } | HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
+                reply(false, Some("not_allowed"))
+            }
+            // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
+            HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
+            // «Журнал» (the Mac's ActionJournal) is not ported yet: a hub without a journal says so.
+            HubCommand::JournalGet { .. } => reply(false, Some("not_allowed")),
+            // Windows has no companion yet (README «The companion»).
+            HubCommand::CompanionAsk { .. } | HubCommand::CompanionSpeech { .. } => reply(false, Some("not_allowed")),
+            // The files of a session (the Mac's stage 4) are not ported yet.
+            HubCommand::SessionDiff { .. } | HubCommand::FilesList { .. } | HubCommand::FilesRead { .. } | HubCommand::FilesWrite { .. } => {
+                reply(false, Some("not_allowed"))
+            }
+            HubCommand::Hello(_)
+            | HubCommand::Sync { .. }
+            | HubCommand::Unpair
+            | HubCommand::PushPrefs { .. }
+            | HubCommand::LinkOffer { .. }
+            | HubCommand::NotForHub(_) => None,
         }
     }
 }

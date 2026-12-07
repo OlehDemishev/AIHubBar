@@ -57,6 +57,33 @@ sign "$SPARKLE/Autoupdate"
 sign "$SPARKLE/Updater.app"
 sign "$APP/Contents/Frameworks/Sparkle.framework"
 for extension in "$APP"/Contents/PlugIns/*.appex; do sign "$extension"; done
+# «Спокойно при фокусировании» (CompanionFocusReader) needs the «Communication Notifications» capability, and macOS
+# honours it only with a provisioning profile inside the app (docs/RELEASE.md «Focus»). When
+# $KEYS/developer-id.provisionprofile is there, carries the capability and is for this app's bundle id, it goes in with
+# the entitlements it needs. Otherwise the app is signed as before and the setting is not shown: a profile for another
+# id would keep the app from starting.
+PROFILE="$KEYS/developer-id.provisionprofile"
+FOCUS="com.apple.developer.usernotifications.communication"
+if [[ -f "$PROFILE" ]]; then
+  DECODED="$(mktemp)"
+  security cms -D -i "$PROFILE" >"$DECODED" 2>/dev/null || true
+  PROFILE_APP="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.application-identifier" "$DECODED" 2>/dev/null || true)"
+  PROFILE_FOCUS="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:$FOCUS" "$DECODED" 2>/dev/null || true)"
+  BUNDLE_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist")"
+  rm -f "$DECODED"
+  if [[ "$PROFILE_FOCUS" == "true" && "$PROFILE_APP" == "365835Q3S6.$BUNDLE_ID" ]]; then
+    cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
+    WITH_PROFILE="$(mktemp)"
+    cp "$ENTITLEMENTS" "$WITH_PROFILE"
+    /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $PROFILE_APP" \
+      -c "Add :com.apple.developer.team-identifier string 365835Q3S6" \
+      -c "Add :$FOCUS bool true" "$WITH_PROFILE" >/dev/null
+    ENTITLEMENTS="$WITH_PROFILE"
+    echo "    with the provisioning profile (Focus)"
+  else
+    echo "    the provisioning profile is left out (for «${PROFILE_APP:-?}», this app is «$BUNDLE_ID»; the Focus capability in it: ${PROFILE_FOCUS:-no})"
+  fi
+fi
 # The app drives Terminal with Apple Events, which the hardened runtime blocks without this entitlement.
 codesign --force --keychain "$KC" -s "$IDENTITY" --options runtime ${TIMESTAMP[@]+"${TIMESTAMP[@]}"} --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --deep --strict "$APP"

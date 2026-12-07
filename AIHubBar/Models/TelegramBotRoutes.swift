@@ -92,6 +92,8 @@ enum BotRoute: Equatable, Sendable {
     case allCommands
     /// A permission request, in the approvals bot's format.
     case answer(requestID: String, allow: Bool)
+    /// An option of a question with one answer (`TelegramApprovalText.choices`), by its number from 0.
+    case choose(requestID: String, option: Int)
     /// ⚙️ «Меню»: switch a button on or off; the buttons in a row.
     case menuToggle(BotMenuItem)
     case menuColumns(Int)
@@ -146,6 +148,7 @@ enum BotRoute: Equatable, Sendable {
         case .cleanupRun: "cln:run"
         case .allCommands: "help:all"
         case let .answer(id, allow): "\(allow ? "allow" : "deny"):\(id)"
+        case let .choose(id, option): "opt:\(option):\(id)"
         case let .menuToggle(item): "mt:\(item.id)"
         case let .menuColumns(columns): "mc:\(columns)"
         case .menuDone: "md"
@@ -194,6 +197,10 @@ enum BotRoute: Equatable, Sendable {
         case ("allow", 2), ("deny", 2):
             guard ApprovalFiles.isValidID(parts[1]) else { return nil }
             self = .answer(requestID: parts[1], allow: parts[0] == "allow")
+        case ("opt", 3):
+            guard let option = Int(parts[1]), ApprovalQuestion.optionsRange.upperBound > option, option >= 0,
+                  ApprovalFiles.isValidID(parts[2]) else { return nil }
+            self = .choose(requestID: parts[2], option: option)
         case ("mc", 2):
             guard let columns = Int(parts[1]), [2, 3].contains(columns) else { return nil }
             self = .menuColumns(columns)
@@ -241,7 +248,7 @@ enum BotRoute: Equatable, Sendable {
         switch self {
         case .show, .cleanupAsk, .allCommands, .menuToggle, .menuColumns, .menuDone, .requestDetails, .limitAlerts,
              .taskProject, .taskCancel, .runLog, .runStopAsk, .event, .quiet, .mute: false
-        case .report, .cleanupCheck, .cleanupRun, .answer, .runCommand, .taskGo, .taskForce, .taskAfterReset, .taskWorktree, .runStop,
+        case .report, .cleanupCheck, .cleanupRun, .answer, .choose, .runCommand, .taskGo, .taskForce, .taskAfterReset, .taskWorktree, .runStop,
              .runReview, .runHandOver, .keepAwake: true
         }
     }
@@ -262,7 +269,12 @@ enum BotCommand: Equatable, Sendable {
     /// `/run <computer> <project> <task>` (SPEC-remote-tasks stage 3): everything after the command, read against the
     /// computers and their projects by the controller.
     case remoteRun(String)
+    /// `/journal [N]`: the last N records of «Журнал» (15 when none is given, at most 30).
+    case journal(count: Int)
     case unknown
+
+    static let journalCount = 15
+    static let journalMax = 30
 
     /// The commands in the bot's Menu button, for `setMyCommands`.
     static var menuList: [(command: String, description: String)] {
@@ -272,6 +284,7 @@ enum BotCommand: Equatable, Sendable {
             ("status", String(localized: "Быстрая сводка без AI")),
             ("clean", String(localized: "Очистка сборок (/clean check — только показать)")),
             ("run", String(localized: "Задача на другом компьютере: /run Air проект что сделать")),
+            ("journal", String(localized: "Что сделано через AI Hub Bar: последние записи «Журнала» (или /journal 30)")),
             ("help", String(localized: "Команды бота")),
         ]
     }
@@ -298,6 +311,9 @@ enum BotCommand: Equatable, Sendable {
             }
         case "clean": self = .clean(check: argument.map { ["check", "dry", "проверка", "?"].contains($0.lowercased()) } ?? false)
         case "cancel", "отмена": self = .cancel
+        case "journal", "log", "журнал":
+            let asked = argument.flatMap { Int($0) } ?? Self.journalCount
+            self = .journal(count: min(Self.journalMax, max(1, asked)))
         case "run":
             let rest = text.drop { !$0.isWhitespace }.trimmingCharacters(in: .whitespacesAndNewlines)
             self = .remoteRun(rest)

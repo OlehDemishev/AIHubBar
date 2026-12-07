@@ -69,6 +69,7 @@ enum SessionPick: Hashable {
     case session(String)
     case run(String)
     case remoteRun(machine: String, id: String)
+    case linkedRun(pairing: String, id: String)
 }
 
 /// «Сессии и задачи» in variant D (chosen 2026-11-30): a search bar, the list in three parts — waiting for you,
@@ -78,12 +79,20 @@ struct MainSessionsView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(RunStore.self) private var runs
     @Environment(RemoteMachines.self) private var remote
+    @Environment(MobileLinks.self) private var links
+    @Environment(HostedSessions.self) private var hosted
     @Environment(AppSettings.self) private var settings
     @Environment(QuickPromptController.self) private var quickPrompt
     @Environment(ProjectStore.self) private var store
     @Environment(\.openWindow) private var openWindow
     @State private var search = ""
     @State private var picked: SessionPick?
+    /// A linked computer's task whose log is open, with the link it came through.
+    @State private var linkedLog: LinkedLog?
+    /// A local session whose conversation is open.
+    @State private var conversation: ConversationTarget?
+    /// A session's menu waiting on a title, a confirmation or a refusal.
+    @State private var manageAsk: SessionManageAsk?
     @FocusState private var searchFocused: Bool
     @FocusState private var listFocused: Bool
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
@@ -106,6 +115,8 @@ struct MainSessionsView: View {
             case session(SessionStore.Item)
             case run(BackgroundRun)
             case remoteRun(RemoteSnapshot.Run, machineID: String)
+            /// A task of a computer seen through the relay, from its last state.
+            case linkedRun(Mobile.LinkedRun, link: MobileLinks.Link)
         }
 
         let pick: SessionPick
@@ -113,6 +124,12 @@ struct MainSessionsView: View {
         let computer: String
         let colorIndex: Int
         var id: SessionPick { pick }
+    }
+
+    struct LinkedLog: Identifiable {
+        let run: Mobile.LinkedRun
+        let link: MobileLinks.Link
+        var id: String { run.id }
     }
 
     struct Parts {
@@ -132,7 +149,10 @@ struct MainSessionsView: View {
         let asking = Set(requests.map(\.sessionID))
 
         let runIDs = Set(runs.runs.map(\.id))
-        let remoteRunIDs = Set(remote.runs.values.flatMap { $0 }.map(\.id))
+        // Linked computers added over SSH as well bring their tasks from there.
+        let linked = links.links.filter { !$0.viaSSH }.compactMap { link in links.computer(link.id).map { (link, $0) } }
+        let linkedRuns = linked.flatMap { link, computer in computer.projects.flatMap(\.runs).map { (link, $0) } }
+        let remoteRunIDs = Set(remote.runs.values.flatMap { $0 }.map(\.id) + linkedRuns.map(\.1.id))
         for item in sessions.items where !runIDs.contains(item.id) && !remoteRunIDs.contains(item.id) && !asking.contains(item.id) {
             guard matches(item.session.displayProject, item.session.task, item.session.worktreeName) else { continue }
             let machine = item.session.machine?.id
@@ -157,6 +177,12 @@ struct MainSessionsView: View {
                 if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
             }
         }
+        for (link, run) in linkedRuns where run.state == .running || run.latest > dayAgo {
+            guard matches(run.project, run.title, run.task) else { continue }
+            let row = Row(pick: .linkedRun(pairing: link.id, id: run.id), kind: .linkedRun(run, link: link),
+                          computer: link.name, colorIndex: colorIndex(Mobile.linkMachineID(link.computer)))
+            if run.state == .running { parts.working.append(row) } else { parts.done.append(row); parts.doneToday += 1 }
+        }
         parts.working.sort { Self.updated($0) > Self.updated($1) }
         parts.done.sort { Self.updated($0) > Self.updated($1) }
         return parts
@@ -168,6 +194,7 @@ struct MainSessionsView: View {
         case .session(let item): item.session.updatedAt
         case .run(let run): run.finishedAt ?? run.startedAt
         case .remoteRun(let run, _): run.finished ?? run.started ?? .distantPast
+        case .linkedRun(let run, _): run.latest
         }
     }
 
@@ -187,11 +214,15 @@ struct MainSessionsView: View {
                 }
                 HStack(spacing: 0) {
                     list(parts, chosen: chosen, now: now)
-                        .frame(minWidth: 360, maxWidth: .infinity)
-                    Rectangle().fill(Design.Base.separator.color).frame(width: 1)
-                    SessionInspector(row: chosen, now: now)
-                        .frame(width: Design.sidePane * min(scale, 1.15))
+                        .frame(maxWidth: .infinity)
+                    PaneDivider(side: .trailing)
+                    SessionInspector(row: chosen, now: now, openConversation: { conversation = $0 }, manage: { manageAsk = $0 })
+                        .sidePaneFrame()
                 }
+                .sidePaneRow()
+                .sheet(item: $conversation) { SessionConversationView(target: $0) }
+                .onChange(of: MainRoute.shared.conversation, initial: true) { openAsked() }
+                .onChange(of: sessions.items.contains { $0.id == MainRoute.shared.conversation }) { openAsked() }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
             .background {
@@ -199,6 +230,8 @@ struct MainSessionsView: View {
                 Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
             }
             .sectionBackground()
+            .sessionManageSheets($manageAsk)
+            .sheet(item: $linkedLog) { log in LinkedRunLogView(run: log.run, pairing: log.link.id, computer: log.link.name) }
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(30))
@@ -221,6 +254,15 @@ struct MainSessionsView: View {
                 if !parts.done.isEmpty {
                     ListSectionTitle(title: String(localized: "Готово · \(parts.done.count)"))
                     ForEach(parts.done) { rowView($0, chosen: chosen, now: now) }
+                }
+                if !sessions.hiddenItems.isEmpty {
+                    Button("Показать скрытые · \(sessions.hiddenItems.count)") { sessions.showHidden() }
+                        .buttonStyle(.plain)
+                        .scaledFont(size: 12)
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .padding(.horizontal, 12)
+                        .padding(.top, 14)
+                        .help("Скрытые сессии возвращаются и сами, когда снова работают или ждут вас")
                 }
                 if parts.all.isEmpty {
                     ContentUnavailableView(
@@ -255,6 +297,9 @@ struct MainSessionsView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(row.pick == chosen?.pick ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { picked = row.pick }
+            .contextMenu {
+                if case .session(let item) = row.kind { SessionManageItems(item: item) { manageAsk = $0 } }
+            }
     }
 
     /// The one picked; else what waits for you, else the first working one, else the newest.
@@ -265,6 +310,14 @@ struct MainSessionsView: View {
 
     // MARK: The action bar
 
+    /// A conversation asked from outside the window (`MainRoute`), once its session is in the list.
+    private func openAsked() {
+        guard let id = MainRoute.shared.conversation, let item = sessions.items.first(where: { $0.id == id }),
+              let target = ConversationTarget.of(item.session, links: links) else { return }
+        MainRoute.shared.conversation = nil
+        conversation = target
+    }
+
     private func note(for row: Row?) -> String {
         guard let row else { return "" }
         switch row.kind {
@@ -272,12 +325,21 @@ struct MainSessionsView: View {
         case .session(let item): return String(localized: "Выбрано: \(item.session.displayProject)")
         case .run(let run): return String(localized: "Выбрано: фоновая задача \(run.project)")
         case .remoteRun(let run, _): return String(localized: "Выбрано: фоновая задача \(run.project)")
+        case .linkedRun(let run, let link):
+            return link.online ? String(localized: "Выбрано: фоновая задача \(run.project)")
+                : String(localized: "Выбрано: \(run.project) на \(link.name) · действия вернутся, когда он ответит")
         }
     }
 
     private func actions(for row: Row?) -> [BarAction] {
         guard let row else { return [] }
         switch row.kind {
+        case .request(let request) where request.questions != nil:
+            // Answered on the card in the side pane; the bar only declines.
+            return [
+                BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
+                          isDestructive: true) { sessions.decide(requestID: request.id, allow: false) },
+            ]
         case .request(let request):
             return [
                 BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
@@ -285,6 +347,17 @@ struct MainSessionsView: View {
                 BarAction(id: "allow", title: String(localized: "Разрешить"), keys: ["⌘", "↩"], shortcut: KeyboardShortcut(.return, modifiers: .command),
                           isMain: true) { sessions.decide(requestID: request.id, allow: true) },
             ]
+        case .session(let item) where item.session.machine == nil && hosted.isHosted(item.id):
+            // A session AI Hub Bar runs has no terminal: its conversation is where it is written to.
+            var list = [BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
+                                  shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
+            }]
+            if let target = ConversationTarget.of(item.session, links: links) {
+                list.append(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command), isMain: true) { conversation = target })
+            }
+            return list
         case .session(let item):
             var list = [BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
                                   shortcut: KeyboardShortcut("t", modifiers: .command), isMain: true) { SessionActions.show(item.session) }]
@@ -293,6 +366,12 @@ struct MainSessionsView: View {
                                       shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
                 }, at: 0)
+            }
+            if let target = ConversationTarget.of(item.session, links: links) {
+                list.insert(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
+                                      shortcut: KeyboardShortcut("l", modifiers: .command)) {
+                    conversation = target
+                }, at: list.count - 1)
             }
             return list
         case .run(let run):
@@ -325,6 +404,22 @@ struct MainSessionsView: View {
                 NSApp.activate()
                 openWindow(.remoteRunLog)
             })
+            return list
+        case .linkedRun(let run, let link):
+            // Away: what it showed last, without actions — they go through it.
+            guard link.online else { return [] }
+            var list: [BarAction] = []
+            if run.state == .running {
+                list.append(BarAction(id: "stop", title: String(localized: "Остановить"), keys: ["⌘", "."],
+                                      shortcut: KeyboardShortcut(".", modifiers: .command), isDestructive: true) { links.stop(run: run.id, on: link.id) })
+            } else if run.branch != nil, run.state == .succeeded, links.fetches[run.id] != .fetching,
+                      !RemoteFetchText.isDone(links.fetches[run.id]) {
+                list.append(BarAction(id: "fetch", title: String(localized: "Забрать ветку"), keys: ["⌘", "B"], shortcut: KeyboardShortcut("b", modifiers: .command)) {
+                    links.fetchBranch(run, on: link.id)
+                })
+            }
+            list.append(BarAction(id: "log", title: String(localized: "Журнал"), keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command),
+                                  isMain: true) { linkedLog = LinkedLog(run: run, link: link) })
             return list
         }
     }
@@ -369,13 +464,25 @@ private struct PultSessionRow: View {
                 .foregroundColor(Design.Base.secondary.color)
         }
         if !rest.isEmpty { text = text + Text(verbatim: "  " + rest).foregroundColor(Design.Base.secondary.color) }
-        return text.lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+        // The figures and the computer's tag are laid out first; the name keeps a few letters whatever is left.
+        return text.lineLimit(1).truncationMode(.tail)
+            .frame(minWidth: 56 * scale, maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(-1)
     }
 
     /// Another computer's name on its colour; nothing for this Mac, which most rows are.
     @ViewBuilder private var computer: some View {
         // Its own width, up to the tag's limit: the tag alone would take the whole limit from the text beside it.
-        if row.colorIndex != 0 { ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize() }
+        // In a narrow row only its colour, the dot the sidebar shows beside the computer, instead of pushing the
+        // time out of the row.
+        if row.colorIndex != 0 {
+            ViewThatFits(in: .horizontal) {
+                ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize()
+                Circle().fill(Design.computer(row.colorIndex)).frame(width: 8 * scale, height: 8 * scale)
+                    .help(row.computer)
+                    .accessibilityLabel(Text(verbatim: row.computer))
+            }
+        }
     }
 
     /// The trailing columns, the same width in every row so the figures and the times stand under each other.
@@ -416,6 +523,9 @@ private struct PultSessionRow: View {
             case .remoteRun(let run, _):
                 runCells(project: run.project, task: run.task ?? "", state: MainState.of(run), paused: false,
                          date: run.finished ?? run.started ?? now)
+            case .linkedRun(let run, _):
+                runCells(project: run.project, task: run.title ?? run.task, state: LinkedComputerView.state(run),
+                         paused: run.pausedByLimit, date: run.latest)
             }
         }
     }
@@ -445,9 +555,14 @@ private struct PultSessionRow: View {
 private struct SessionInspector: View {
     let row: MainSessionsView.Row?
     let now: Date
+    /// Opens a local session's whole conversation.
+    var openConversation: (ConversationTarget) -> Void = { _ in }
+    /// A session's menu asks the window for a title, a confirmation or shows a refusal.
+    var manage: (SessionManageAsk) -> Void = { _ in }
     @Environment(SessionStore.self) private var sessions
     @Environment(SessionChangesStore.self) private var changesStore
     @Environment(RemoteMachines.self) private var remote
+    @Environment(MobileLinks.self) private var links
 
     var body: some View {
         ScrollView {
@@ -462,6 +577,10 @@ private struct SessionInspector: View {
                     case .remoteRun(let run, _):
                         let failure: String? = if case .failed(let text)? = remote.fetched[run.id] { text } else { nil }
                         runDetail(project: run.project, task: run.task ?? "", summary: run.summary, state: MainState.of(run),
+                                  started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
+                    case .linkedRun(let run, _):
+                        let failure: String? = if case .failed(let text)? = links.fetches[run.id] { text } else { nil }
+                        runDetail(project: run.project, task: run.task, summary: run.summary, state: LinkedComputerView.state(run),
                                   started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
                     }
                 } else {
@@ -514,10 +633,17 @@ private struct SessionInspector: View {
         let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
         VStack(alignment: .leading, spacing: 8) {
             stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
-            title("\(request.project ?? request.tool) — \(request.asksTitle)")
+            title("\(request.project ?? request.tool) — \(request.questions == nil ? request.asksTitle : request.asksQuestionTitle)")
             meta([request.tool, row.computer])
         }
-        if !request.summary.isEmpty { mono(request.summary) }
+        if request.questions != nil {
+            QuestionCard(request: request,
+                         onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
+                         onDecline: { sessions.decide(requestID: request.id, allow: false) })
+                .id(request.id)
+        } else if !request.summary.isEmpty {
+            mono(request.summary)
+        }
         if let item = sessions.items.first(where: { $0.id == request.sessionID }) {
             if let task = item.session.task {
                 VStack(alignment: .leading, spacing: 6) {
@@ -534,7 +660,21 @@ private struct SessionInspector: View {
         VStack(alignment: .leading, spacing: 8) {
             stateLine(MainState.title(state) + (item.session.startedAt.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state,
                       live: state == .running || state == .waiting)
-            title(item.session.displayProject)
+            HStack(alignment: .firstTextBaseline) {
+                title(item.session.displayProject)
+                Spacer(minLength: 8)
+                if SessionManageItems.manageable(item, links: links) {
+                    Menu {
+                        SessionManageItems(item: item, ask: manage)
+                    } label: {
+                        Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Действия с сессией"))
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Переименовать, завершить, скрыть")
+                }
+            }
             meta([item.session.worktreeName ?? "", item.session.agent.title, row.computer])
         }
         if let task = item.session.task {
@@ -546,6 +686,10 @@ private struct SessionInspector: View {
                 caption(String(localized: "Сейчас"))
                 mono(action)
             }
+        }
+        if let target = ConversationTarget.of(item.session, links: links) {
+            ConversationPreview(target: target) { openConversation(target) }
+                .id(item.id)
         }
         plan(item)
         let changes = changes(of: item)
@@ -559,11 +703,12 @@ private struct SessionInspector: View {
                 if let changes, !changes.isEmpty {
                     let added = changes.files.compactMap(\.added).reduce(0, +)
                     let removed = changes.files.compactMap(\.removed).reduce(0, +)
-                    HStack(spacing: 6) {
-                        Text(verbatim: "+\(added)").foregroundStyle(Design.State.done.tint.color)
-                        Text(verbatim: "−\(removed)").foregroundStyle(Design.State.error.tint.color)
-                    }
-                    .scaledFont(size: 18, weight: .semibold).monospacedDigit()
+                    // One line in a narrow pane: smaller figures rather than «+21» over «9».
+                    (Text(verbatim: "+\(added)").foregroundColor(Design.State.done.tint.color)
+                        + Text(verbatim: "  −\(removed)").foregroundColor(Design.State.error.tint.color))
+                        .scaledFont(size: 18, weight: .semibold).monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Text("файлов: \(changes.files.count)").scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color)
                 } else {
                     Text(verbatim: "—").scaledFont(size: 18, weight: .semibold)
@@ -662,5 +807,52 @@ private struct SessionInspector: View {
     private func changes(of item: SessionStore.Item) -> SessionChanges? {
         if item.session.machine != nil { return item.remoteChanges }
         return changesStore.changes(folder: item.session.cwd, since: item.session.startedAt)
+    }
+}
+
+/// The end of a local session's conversation in the inspector: the last things said, and the way to all of it.
+private struct ConversationPreview: View {
+    let target: ConversationTarget
+    let open: () -> Void
+    @Environment(MobileLinks.self) private var links
+    @State private var feed = ConversationFeed()
+
+    private var last: [SessionTranscript.Entry] {
+        Array(feed.entries.filter { $0.kind == .user || $0.kind == .assistant }.suffix(2))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Переписка").sectionCaption()
+                Spacer()
+                Button(action: open) {
+                    HStack(spacing: 4) {
+                        Text("Вся переписка")
+                        Text(verbatim: "⌘L").foregroundStyle(Design.Base.secondary.color)
+                    }
+                    .scaledFont(size: 12, weight: .medium)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Design.Base.action.color)
+            }
+            if last.isEmpty {
+                Text(verbatim: feed.problem ?? String(localized: "Пока ничего не сказано"))
+                    .scaledFont(size: 12.5).foregroundStyle(Design.Base.secondary.color)
+            }
+            ForEach(last) { entry in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.kind == .user ? "Вы" : "Агент").sectionCaption()
+                    Text(verbatim: entry.text)
+                        .scaledFont(size: 12.5)
+                        .foregroundStyle(entry.kind == .user ? Design.Base.text.color : Design.Base.secondary.color)
+                        .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2, perform: open)
+        .task(id: target.id) { await feed.follow(target, links: links, whole: false, every: .seconds(2)) }
     }
 }

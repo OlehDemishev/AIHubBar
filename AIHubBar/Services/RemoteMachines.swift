@@ -246,7 +246,7 @@ final class RemoteMachines {
             if result.isError {
                 AppLog.error("Remote install on \(machine.host): \(result.text)")
             } else {
-                AppLog.action("Remote install on \(machine.host): \(result.text)")
+                AppLog.action("Remote install on \(machine.host): \(result.text)", says: String(localized: "AI Hub Bar установлен на \(machine.name)"))
                 reconnect(machine)
             }
         }
@@ -260,7 +260,7 @@ final class RemoteMachines {
         let token = machine.usesAppKey ? AppSSHKey.token() : nil
         let arguments = machine.sshArguments(remote: SSHCommand.helper(token.map { "uninstall --key \($0)" } ?? "uninstall"))
         let result = try? await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(30))
-        AppLog.action("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")")
+        AppLog.action("Remote uninstall on \(machine.host): \(result.map { "exit \($0.exitCode)" } ?? "no answer")", says: String(localized: "AI Hub Bar удаляется с \(machine.name)"))
     }
 
     /// Once per run: seen running and now over, or found over within ten minutes (AI Hub Bar started meanwhile).
@@ -307,6 +307,24 @@ final class RemoteMachines {
         case refused(String)
     }
 
+    /// One computer `/run` may name: added over SSH (its machine id), or linked through the relay (its pairing;
+    /// SPEC-computers-relay stage 2 — a computer answering over SSH is named there only).
+    struct RunTarget: Equatable, Sendable {
+        var id: String
+        var name: String
+        var host = ""
+        var pairing: String?
+        /// Its projects' names, the home folder left out; nil while it doesn't answer.
+        var projects: [String]?
+
+        var title: String { name.isEmpty ? host : name }
+    }
+
+    enum ParsedRun: Equatable, Sendable {
+        case run(target: RunTarget, project: String, task: String)
+        case refused(String)
+    }
+
     /// A computer by what a person or an agent calls it: its name, its address or its id, any case; else one word of its
     /// name («Air» for «Demishev’s MacBook Air») when only one computer has that word.
     nonisolated static func machine(named query: String, in machines: [RemoteMachine]) -> RemoteMachine? {
@@ -316,8 +334,36 @@ final class RemoteMachines {
         return owners.count == 1 ? owners.first : nil
     }
 
+    /// The same for `/run`'s targets: of two with that word (one computer added over SSH and linked), the one that answers.
+    nonisolated static func target(named query: String, in targets: [RunTarget]) -> RunTarget? {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let exact = targets.filter { [$0.name, $0.host, $0.id].contains { !$0.isEmpty && $0.caseInsensitiveCompare(query) == .orderedSame } }
+        let owners = exact.isEmpty
+            ? targets.filter { $0.name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == query.lowercased()[...] } }
+            : exact
+        if owners.count == 1 { return owners[0] }
+        let answering = owners.filter { $0.projects != nil }
+        return answering.count == 1 ? answering[0] : nil
+    }
+
     nonisolated static func runRequest(_ text: String, machines: [RemoteMachine], projects: [String: [RemoteSnapshot.Project]]) -> RunRequest {
-        let names = machines.map { $0.name.isEmpty ? $0.host : $0.name }.joined(separator: ", ")
+        let targets = machines.map { machine in
+            RunTarget(id: machine.id, name: machine.name, host: machine.host,
+                      projects: projects[machine.id].map { $0.filter { !$0.isHome }.map(\.name) })
+        }
+        switch parseRun(text, targets: targets) {
+        case let .refused(reason):
+            return .refused(reason)
+        case let .run(target, name, task):
+            guard let project = projects[target.id]?.first(where: { $0.name == name && !$0.isHome }) else { return .refused("") }
+            return .run(machineID: target.id, project: project, task: task)
+        }
+    }
+
+    nonisolated static func parseRun(_ text: String, targets: [RunTarget]) -> ParsedRun {
+        var titles: [String] = []
+        for target in targets where !titles.contains(target.title) { titles.append(target.title) }
+        let names = titles.joined(separator: ", ")
         let example = String(localized: "Пример: /run Air AIHubBar прогони тесты")
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .refused(example + (names.isEmpty ? "" : ". " + String(localized: "Компьютеры: \(names)."))) }
@@ -330,43 +376,48 @@ final class RemoteMachines {
             }
             return nil
         }
-        var found: (machine: RemoteMachine, rest: String)?
-        for machine in machines {
-            if let hit = prefix(text, [machine.name, machine.host]), hit.match.count > (found.map { text.count - $0.rest.count } ?? 0) {
-                found = (machine, hit.rest)
-            }
+        var found: (target: RunTarget, length: Int, rest: String)?
+        for target in targets {
+            guard let hit = prefix(text, [target.name, target.host]) else { continue }
+            // Longer wins; of the same name, the one that answers (a computer added over SSH and linked too).
+            let better = found.map { hit.match.count > $0.length || (hit.match.count == $0.length && $0.target.projects == nil && target.projects != nil) } ?? true
+            if better { found = (target, hit.match.count, hit.rest) }
         }
         if found == nil {
             // One word of a computer's name: «Air» for «Demishev’s MacBook Air», when only one computer has it.
             let word = String(text.prefix { !$0.isWhitespace })
-            if let owner = machine(named: word, in: machines) {
-                found = (owner, text.dropFirst(word.count).trimmingCharacters(in: .whitespacesAndNewlines))
+            if let owner = target(named: word, in: targets) {
+                found = (owner, word.count, text.dropFirst(word.count).trimmingCharacters(in: .whitespacesAndNewlines))
             }
         }
-        guard let (machine, rest) = found else {
+        guard let (target, _, rest) = found else {
             let word = String(text.prefix { !$0.isWhitespace })
             return .refused(String(localized: "Не нашёл компьютер «\(word)». Есть: \(names)."))
         }
-        let computer = machine.name.isEmpty ? machine.host : machine.name
-        // Not the home folder: a task there has no worktree and may edit everything in it. That is picked on the Mac only.
-        guard let list = projects[machine.id]?.filter({ !$0.isHome }) else { return .refused(String(localized: "«\(computer)» сейчас не на связи.")) }
-        guard let hit = prefix(rest, list.map(\.name)), let project = list.first(where: { $0.name == hit.match }) else {
+        let computer = target.title
+        guard let list = target.projects else { return .refused(String(localized: "«\(computer)» сейчас не на связи.")) }
+        guard let hit = prefix(rest, list) else {
             let word = String(rest.prefix { !$0.isWhitespace })
-            return .refused(String(localized: "На «\(computer)» нет проекта «\(word)». Есть: \(list.map(\.name).joined(separator: ", ")). Проект с этого Mac переносится из «Быстрого запроса» на Mac."))
+            return .refused(String(localized: "На «\(computer)» нет проекта «\(word)». Есть: \(list.joined(separator: ", ")). Проект с этого Mac переносится из «Быстрого запроса» на Mac."))
         }
         guard !hit.rest.isEmpty else { return .refused(String(localized: "Что сделать? \(example)")) }
-        return .run(machineID: machine.id, project: project, task: hit.rest)
+        return .run(target: target, project: hit.match, task: hit.rest)
     }
 
-    /// `/run …` from Telegram: the reply, in words.
-    func startRun(fromTelegram text: String) async -> String {
-        let machines = settings.remoteMachines.filter(\.isOn)
-        let request = Self.runRequest(text, machines: machines, projects: places.mapValues(\.projects))
-        guard case let .run(machineID, project, task) = request else {
-            if case let .refused(reason) = request { return reason }
-            return ""
+    /// The computers added over SSH that `/run` may name.
+    var runTargets: [RunTarget] {
+        settings.remoteMachines.filter(\.isOn).map { machine in
+            RunTarget(id: machine.id, name: machine.name, host: machine.host,
+                      projects: places[machine.id].map { $0.projects.filter { !$0.isHome }.map(\.name) })
         }
+    }
+
+    /// `/run …` from Telegram on a computer added over SSH: the reply, in words.
+    func startRun(fromTelegram machineID: String, project name: String, task: String) async -> String {
         let computer = machine(machineID).map { $0.name.isEmpty ? $0.host : $0.name } ?? ""
+        guard let project = places[machineID]?.projects.first(where: { $0.name == name && !$0.isHome }) else {
+            return String(localized: "«\(computer)» сейчас не на связи.")
+        }
         guard places[machineID]?.agents.background == true else {
             return String(localized: "На «\(computer)» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках на Mac.")
         }
@@ -502,7 +553,7 @@ final class RemoteMachines {
         func outcome(_ reply: TransferReply) -> Result<String, TransferError>? {
             switch reply {
             case let .done(there, viaBundle):
-                AppLog.action("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")")
+                AppLog.action("Project \(name) brought to \(machine.host) \(viaBundle ? "from this Mac" : "from its remote")", says: (viaBundle ? String(localized: "Проект \(name) перенесён на \(machine.name) с этого Mac") : String(localized: "Проект \(name) перенесён на \(machine.name) из репозитория")))
                 return .success(there)
             case let .exists(there):
                 return .failure(TransferError(message: String(localized: "На «\(machine.title)» уже есть папка \(there) — поверх неё проект не переносится.")))
@@ -592,7 +643,7 @@ final class RemoteMachines {
                                                     timeout: .seconds(300))
             if fetch.exitCode == 0 {
                 fetched[run.id] = .done(branch: branch, project: project)
-                AppLog.action("Branch \(branch) fetched from \(machine.host) into \(project)")
+                AppLog.action("Branch \(branch) fetched from \(machine.host) into \(project)", says: String(localized: "Ветка \(branch) забрана с \(machine.name) в \(project)"))
                 // Here now: the worktree there can go.
                 _ = try? await ProcessRunner.run(SSHCommand.executable, machine.sshArguments(remote: SSHCommand.helper("fetched \(run.id)")), timeout: .seconds(60))
             } else {
@@ -623,6 +674,46 @@ final class RemoteMachines {
               let object = SSHCommand.reply(result.stdoutText),
               let next = object["offset"] as? Int, let text = object["text"] as? String else { return nil }
         return (next, text)
+    }
+
+    /// One click to link a computer added over SSH (SPEC-computers-relay decision 1): its helper, through the gate of
+    /// AI Hub Bar's key, asks AI Hub Bar there for a code approved for this computer alone. The code, or why not.
+    func pairCode(machineID: String, computer: String, name: String) async -> Result<String, PairCodeFailure> {
+        guard let machine = machine(machineID) else { return .failure(.gone) }
+        guard machine.usesAppKey else { return .failure(.ownKey) }
+        let command = "pair-code --computer \(computer) --name \(SSHCommand.quote(Mobile.cutToBytes(name, 128)))"
+        let arguments = machine.sshArguments(remote: SSHCommand.helper(command))
+        do {
+            let result = try await ProcessRunner.run(SSHCommand.executable, arguments, timeout: .seconds(40))
+            return Self.pairCodeReply(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+        } catch {
+            return .failure(.ssh(error.localizedDescription))
+        }
+    }
+
+    enum PairCodeFailure: Error, Equatable {
+        case gone
+        /// Added with the person's own key: no gate there, so the six digits (way 2).
+        case ownKey
+        /// AI Hub Bar there didn't answer: not running, or not a Mac.
+        case noAnswer
+        /// The helper there is older and has no `pair-code`.
+        case oldHelper
+        case refused(String)
+        case ssh(String)
+    }
+
+    nonisolated static func pairCodeReply(exitCode: Int32, stdout: String, stderr: String) -> Result<String, PairCodeFailure> {
+        let object = SSHCommand.reply(stdout)
+        if exitCode == 0, let code = object?["code"] as? String, code.hasPrefix(Mobile.pairingURLPrefix) { return .success(code) }
+        switch object?["error"] as? String {
+        case "no answer"?, "no app"?: return .failure(.noAnswer)
+        case "unknown command"?, "not allowed"?: return .failure(.oldHelper)
+        case let error?: return .failure(.refused(error))
+        case nil:
+            if SSHCommand.isMissingHelper(stderr: stderr) { return .failure(.oldHelper) }
+            return .failure(.ssh(SSHCommand.reason(stderr: stderr, exitCode: exitCode)))
+        }
     }
 
     /// What a project there needs before work; nil when the computer can't be asked.
@@ -723,7 +814,7 @@ final class RemoteMachines {
         do {
             let result = try await ProcessRunner.run(SSHCommand.executable, arguments, input: payload, timeout: .seconds(120))
             if result.exitCode == 0 {
-                AppLog.action("\(items.count) configuration file(s) sent to \(machine.host)")
+                AppLog.action("\(items.count) configuration file(s) sent to \(machine.host)", says: String(localized: "Файлы настроек отправлены на \(machine.name): \(items.count)"))
                 return nil
             }
             let object = SSHCommand.reply(result.stdoutText)

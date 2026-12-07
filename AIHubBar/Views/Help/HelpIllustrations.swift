@@ -49,6 +49,7 @@ struct HelpIllustration: View {
         case .calendar: CalendarScene()
         case .reports: ReportsScene()
         case .notch: NotchScene()
+        case .companion: CompanionScene()
         case .layout: LayoutScene()
         case .utilities: UtilitiesScene()
         case .alerts: AlertsScene()
@@ -618,6 +619,42 @@ private struct NotchScene: View {
             .frame(height: 6)
             Text(verbatim: "\(Int(value)) %").foregroundStyle(.white).monospacedDigit()
         }
+    }
+}
+
+/// A question about the screen, the look, the answer; then a shortcut that waits for its «да».
+private struct CompanionScene: View {
+    var body: some View {
+        HelpLoop(count: 5, interval: 1.6) { phase in
+            HStack(alignment: .bottom, spacing: 14) {
+                VStack(alignment: .trailing, spacing: 8) {
+                    if phase < 3 {
+                        line(String(localized: "Что это за ошибка?"), mine: true)
+                        if phase == 1 { line(CompanionSight.looking(at: "Xcode"), mine: false) }
+                        if phase == 2 { line(String(localized: "В строке 12 не закрыта скобка."), mine: false) }
+                    } else {
+                        line(String(localized: "Запусти команду «Вечер»"), mine: true)
+                        if phase == 4 { line(CompanionAction.runShortcut(name: String(localized: "Вечер")).question, mine: false) }
+                    }
+                }
+                .frame(width: 250, height: 96, alignment: .bottomTrailing)
+                Image(systemName: phase == 1 ? "eye" : ModuleKind.companion.symbol)
+                    .font(.system(size: 34))
+                    .foregroundStyle(phase == 1 || phase == 4 ? Color.orange : Color.accentColor)
+                    .frame(width: 48, height: 48)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func line(_ text: String, mine: Bool) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(mine ? Color.white : Color.primary)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 10).fill(mine ? Color.accentColor : Color.primary.opacity(0.08)))
+            .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 }
 

@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 
 /// The helper's `FORMAT`: a computer answering with another one gets this helper again, once.
-pub const FORMAT: u64 = 17;
+pub const FORMAT: u64 = 18;
 /// Where the helper lives there, from the home folder.
 pub const HELPER_PATH: &str = ".aihubbar/remote.py";
 pub const HELPER: &str = include_str!("../remote/helper.py");

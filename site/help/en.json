@@ -653,6 +653,102 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "It shows what is going on: calls on a permission request, waits with a session, works, is glad when something is done.",
+              "name" : "Mood"
+            },
+            {
+              "detail" : "It answers any question — as text in the bubble or aloud. Claude Code or a service from “AI Services” answers.",
+              "name" : "Conversation"
+            },
+            {
+              "detail" : "“Open the limits”, “run the tests in the project”, “stop all tasks”, “switch to the profile”. Windows open at once; before a task, a stop or a profile change it asks and waits for a “yes”.",
+              "name" : "Commands by Voice and Text"
+            },
+            {
+              "detail" : "It looks up the weather, news and prices with the search of the service that answers, and names the sites.",
+              "name" : "Web Search"
+            },
+            {
+              "detail" : "“Remember that releases are on Tuesdays” — it keeps that as a file on your Mac. “What do you remember?” lists it, “forget…” removes it after a “yes”.",
+              "name" : "The Companion's Memory"
+            },
+            {
+              "detail" : "“Continue the Cantero session: add the tests” — after a “yes” it writes into a session AI Hub Bar runs, or goes on with an ended one. It does not write into a session open in a terminal.",
+              "name" : "A message into a session"
+            },
+            {
+              "detail" : "“What is left?” — it lists the permission requests, the sessions waiting and working, the background tasks and the queue.",
+              "name" : "What is left"
+            },
+            {
+              "detail" : "Back after half an hour or more — it shows what finished, what is waiting and which limit reset.",
+              "name" : "While you were away"
+            },
+            {
+              "detail" : "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's in the clipboard”. A file can be a text, a PDF, a Word file, a scan or a photo of a page. Esc stops it.",
+              "name" : "Reading Aloud"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "What it does"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "“Look at the screen”, “what is this error?” — it takes one picture of the frontmost window and answers from it. Needs the macOS “Screen Recording” permission. The picture is not kept.",
+              "name" : "Looks at the Screen When Asked"
+            },
+            {
+              "detail" : "Windows of password managers and private browser windows; nothing at all with the screen locked or during a call.",
+              "name" : "What It Never Takes"
+            },
+            {
+              "detail" : "“Run the shortcut ‘Evening’” — it runs your shortcut of that name from the Shortcuts app, after a “yes”.",
+              "name" : "Quick Commands"
+            },
+            {
+              "detail" : "Add a scene or an accessory from the Home app to a shortcut — and ask by its name. If the shortcut ends with a text (whether a light is on, the temperature), the companion shows it.",
+              "name" : "Smart Home"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "The Screen and the Home"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "It neither allows nor denies requests by voice: only with the buttons.",
+              "name" : "Agents' Requests"
+            },
+            {
+              "detail" : "It acts only on your own phrase: a text from a page, a session or a picture starts nothing.",
+              "name" : "Someone Else's Text"
+            },
+            {
+              "detail" : "It does not look at the screen or remember by itself; with the screen locked it does nothing.",
+              "name" : "Without Being Asked"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "What It Never Does"
+        }
+      ],
+      "steps" : [
+        "Turn on “Companion” on the “What to Show” page.",
+        "Click the figure and type a question — or call it by name and ask aloud.",
+        "Right-click the figure for the character, behavior and settings."
+      ],
+      "summary" : "Lumen is a small character on your desktop: its mood shows what the agents and the limits are doing; click for what happened, double-click for “Quick Prompt”.",
+      "title" : "Companion"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

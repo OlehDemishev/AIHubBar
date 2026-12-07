@@ -38,8 +38,21 @@ extension DismissWindowAction {
     @MainActor func callAsFunction(_ id: WindowID) { callAsFunction(id: id.rawValue) }
 }
 
+/// A session's conversation the main window opens next: asked from outside it — a notification, the notch, the
+/// panel — for a session AI Hub Bar runs, which has no terminal window to bring forward.
+@MainActor
+@Observable
+final class MainRoute {
+    static let shared = MainRoute()
+    var conversation: String?
+}
+
 /// Keys of small UI states kept in UserDefaults — open pages, folded blocks. Settings proper live in `AppSettings`.
 enum StorageKey {
+    /// What the person keeps waving away at the companion (`CompanionHabits`, JSON).
+    static let companionHabits = "companionHabits"
+    /// When the person was last seen at the Mac (seconds since 1970): the absence across a restart.
+    static let companionLastSeen = "companionLastSeen"
     /// The Settings page that opens next (`SettingsPane.rawValue`).
     static let settingsPage = "settingsPage"
     /// Panel blocks folded by a click on their title (`PanelBlock` raw values).

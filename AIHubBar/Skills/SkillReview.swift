@@ -266,13 +266,13 @@ extension SkillCatalog {
         try applyReview(contentHash: contentHash)
     }
 
-    /// Sets `effective` — the verdict the list shows — for every copy of this content: the static verdict, or the
-    /// model's when that is stricter.
+    /// Sets `effective` — the verdict the list shows — for every copy of this content: the static verdict (capped for
+    /// a skill the agent's maker vouches for, `shownVerdict`), or the model's when that is stricter.
     func applyReview(contentHash: String) throws {
         let llm = try rememberedVerdict(contentHash: contentHash)
-        for (id, verdict) in try db.query("SELECT r.skill_id, r.verdict FROM scan_results r JOIN skills s ON s.id = r.skill_id WHERE s.content_hash = ?1",
-                                         .text(contentHash), map: { ($0.int(0), SkillVerdict(rawValue: $0.text(1)) ?? .review) }) {
-            try db.run("UPDATE scan_results SET effective = ?2 WHERE skill_id = ?1", .int(Int64(id)), .text(max(verdict, llm ?? verdict).rawValue))
+        for (id, verdict, official) in try db.query("SELECT r.skill_id, r.verdict, \(Self.vouchedSQL) FROM scan_results r JOIN skills s ON s.id = r.skill_id WHERE s.content_hash = ?1",
+                                                   .text(contentHash), map: { ($0.int(0), SkillVerdict(rawValue: $0.text(1)) ?? .review, $0.bool(2)) }) {
+            try db.run("UPDATE scan_results SET effective = ?2 WHERE skill_id = ?1", .int(Int64(id)), .text(Self.shownVerdict(static: verdict, llm: llm, official: official).rawValue))
         }
     }
 

@@ -131,6 +131,11 @@ final class AppSettings {
         didSet { defaults.setEncoded(notch, forKey: Keys.notch) }
     }
 
+    /// «Компаньон» (SPEC-companion §8).
+    var companion: CompanionSettings {
+        didSet { defaults.setEncoded(companion, forKey: Keys.companion) }
+    }
+
     /// Beta builds through Sparkle and the modules still in beta testing (docs/RELEASE.md «Beta builds»).
     var betaUpdates: Bool {
         didSet { defaults.set(betaUpdates, forKey: Keys.betaUpdates) }
@@ -445,6 +450,7 @@ final class AppSettings {
         quickToggles = toggles
         keepAwakeRules = defaults.decoded(KeepAwakeRules.self, forKey: Keys.keepAwakeRules) ?? KeepAwakeRules()
         notch = defaults.decoded(NotchSettings.self, forKey: Keys.notch) ?? NotchSettings()
+        companion = defaults.decoded(CompanionSettings.self, forKey: Keys.companion) ?? CompanionSettings()
         betaUpdates = defaults.bool(forKey: Keys.betaUpdates)
         layout = defaults.decoded(LayoutSettings.self, forKey: Keys.layout) ?? LayoutSettings()
         versions = defaults.decoded(VersionsSettings.self, forKey: Keys.versions) ?? VersionsSettings()
@@ -521,6 +527,7 @@ final class AppSettings {
         static let telegramToggleAdded = "quickTogglesTelegramAdded"
         static let keepAwakeRules = "keepAwakeRules"
         static let notch = "notch"
+        static let companion = "companion"
         static let layout = "layout"
         static let versions = "versions"
         static let quickPrompt = "quickPrompt"

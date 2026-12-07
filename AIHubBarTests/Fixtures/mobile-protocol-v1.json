@@ -71,6 +71,132 @@
       "seed_hex": "0505050505050505050505050505050505050505050505050505050505050505",
       "public": "XY8N0ZmnibhzD_NUzp15PXo_RyyISVrhTiJeTGk2Tn0"
     },
+    "computer": {
+      "note": "a computer as the controller (README «Computers as controllers»): its request, codes approved without the press, link.offer",
+      "controller": {
+        "seed_hex": "0606060606060606060606060606060606060606060606060606060606060606",
+        "public": "saPolGDojTqNVCEdyV8LkD_yBetxkS1tuPSvmA0tuDo"
+      },
+      "request": {
+        "rv": "bb317ea6bbdb546aeba7570f691434e0",
+        "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+        "sas": "974659",
+        "opens_to": {
+          "device": "1122334455667788",
+          "name": "MacBook Air",
+          "platform": "macos",
+          "model": "Mac14,2",
+          "app": "2.3.0",
+          "at": 1764420100,
+          "computer": "C0FFEE00-0000-4000-8000-000000000002",
+          "reverse": true,
+          "v": 1,
+          "t": "pair.request",
+          "phone_key": "saPolGDojTqNVCEdyV8LkD_yBetxkS1tuPSvmA0tuDo",
+          "proof": "Y__6Naj4_34zNKXkoRagUGEriaEriWRgp-1RqsdsFMs"
+        }
+      },
+      "approved": {
+        "note": "one OpenCode each, the request at now = 1764420100; `press`: the six digits and «Привязать», `no_press`: paired at once",
+        "cases": [
+          {
+            "why": "a code without approval: the six digits and the press",
+            "approval": null,
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "press"
+          },
+          {
+            "why": "fetched over SSH for this computer",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "computer ids compare ignoring case",
+            "approval": {
+              "why": "ssh",
+              "computer": "c0ffee00-0000-4000-8000-000000000002"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "offered inside a pairing to this computer and device",
+            "approval": {
+              "why": "offer",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002",
+              "device": "1122334455667788"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "no_press"
+          },
+          {
+            "why": "fetched over SSH for another computer",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000003"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "proof"
+          },
+          {
+            "why": "offered to this computer id but another device",
+            "approval": {
+              "why": "offer",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002",
+              "device": "8877665544332211"
+            },
+            "sealed": "YFBJvv5XX4yETjjiq48VkYnxtloI77F081MBknvx8HYp1oOwkKj7Hvni_Kn5bfnTC0TSVzBuY1CtHgiPN93SbxLA4Cb72_Ilv-sbYHVxiG2yfRWLX2zwtT3IDPJjcUG0jGEH8CAbgj8ziWgqBfQ1EQKV5m1x9GlATGW4DtMbaouIq-7rnJdiMVm36Jz7BZmqIRGoRKxf3BAtICQG_Pe56f9p4t3buuefA1usYfSv4vEIJ_oS384rayUpC1zoXHCOVlgJRGMa67aDrquYbkCKNQ0DEbrF66ymdEjOzXHZHinhEDTbKHiZNGZ7caqLiPgOJcmRup76Hq-6sRamVtkYkhvUsMy5-sc1alyC0IhH0QdiwfgFAl2LHOWRfuH9_deWqRUC-VscZSmQBsggHvGBnaRFxCPy_CKvan5Z2HbaUuBMWNH-3Ew3zNRtLU3gN1yOAOvIivvwy7DW6t-14608Yhq_km8pLtAzqgEEqrnOTA",
+            "expect": "proof"
+          },
+          {
+            "why": "an approved code taken by a phone",
+            "approval": {
+              "why": "ssh",
+              "computer": "C0FFEE00-0000-4000-8000-000000000002"
+            },
+            "sealed": "DIco3TgX6dxsDd6U1ZzRDzQeWbXWpHiRITzI1xJBWgwKBPN8aDexVBYSq1YRm2KCA1bknHj1JKE-Rt-FfC-8eAJusHh2QP02HRcKnMEaExaDOKgo-JzYWBEVzAYytx87dps6BLLw_E89jMdSMQR3DkAC0tQ9tmEswXTJkSvPW5-eSLLb6qztO6Mtgr4WFWMbk9BP6vlrR0I_Xcc1E-zgGlwdoJe9devybijpO6mRCSAX7nregk6bW0W4fDiCM896EAS4P2XtV_0oZ1Ykngc76vcf-bFRf2VyWXUNdko0J9ccbq8fo5YvfluOkpahB1Qajyucfk8P4KytV2Q_PC2FSZjYuTomEyjqfb0MCNQxuGv8fK41pc7J2g3wvSLyrNmw7Qe-ZmqLeg46W55g6NocviK9ylTC",
+            "expect": "proof"
+          }
+        ]
+      },
+      "link_offer": {
+        "note": "checkOfferedCode on the controller's hub side",
+        "cases": [
+          {
+            "why": "the offering controller's own hub, in time",
+            "url": "aihubbar://pair?v=1&h=1122334455667788&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "ok"
+          },
+          {
+            "why": "another hub's code",
+            "url": "aihubbar://pair?v=1&h=8877665544332211&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "proof"
+          },
+          {
+            "why": "expired",
+            "url": "aihubbar://pair?v=1&h=1122334455667788&k=jbV3-bnCdEeYmH21V78xykis0gWp24wyDl1J8wKpZHQ&s=cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8&e=1764420400&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev&l=192.168.1.31%3A47321",
+            "controller_device": "1122334455667788",
+            "now": 1764420401,
+            "expect": "expired"
+          },
+          {
+            "why": "not a pairing code",
+            "url": "https://example.com/pair",
+            "controller_device": "1122334455667788",
+            "now": 1764420120,
+            "expect": "shape"
+          }
+        ]
+      }
+    },
     "conflict": {
       "note": "one OpenCode on the hub, in order (README «The six digits»)",
       "steps": [
@@ -141,6 +267,30 @@
         "why": "not JSON inside",
         "code": "shape",
         "sealed": "fYxw8IGQ3_w7N1EwAaVO6CSOYhH7uNqC2vJa1GjFeitr1GE4lBUGaTr49BN9RvJ-4gyI_BOGAR-U",
+        "now": 1764420100
+      },
+      {
+        "why": "a computer without its computer id",
+        "code": "shape",
+        "sealed": "GiG-dq-Tbna60uV9RnsxPKRHV3yB6Sfrh1zsll3Oxz34xED26UtjWYZPzW-1fjk-WuSoalvzpzBJAs6SmD17dRHDASIiYhtM9UfCvnDtIAODmwzjbHynIGGRsfYQ1m6qOevaxAQPFj6O0r6B9IhkTKDS5gEDYK1Nm88vAwWo2YOEkJiILeAjS-K-NIEmwtgLMNPBjxhI-R3I-tcs6NiKiOrOezZqWOEBFuvsmG0J1797XP6aiAF3pctaA0N8VndE97BnyLjhNFVxeWsFz3MaxjubtyECSS0XIUM86ZKZWD5IafoAaDVgdyqSWAcoL0c5fHQJVAeP_8ipehvutjixRvA210CmVO44rMVNcTrzn2szer19dry-nKKkza86gj_V1En2aSbCp0srci40wnA",
+        "now": 1764420100
+      },
+      {
+        "why": "a computer id that is not a UUID",
+        "code": "shape",
+        "sealed": "0CvbQ2x_FU67zBYb-wXKbFEXcNde9h5gDhmEL6_HkCst2FjuhRwhueFyZ82WcYRpRKqEvA61-ylvnelNdyYFltJp_zMayp42spPh5IRWhVmkFxxEm8i3qan8uNrDNUQvBMyrTo-PVQPALwbqziFrT2XvSGhZuXnQ_QqqSM6jiaOV8n2kcKQsqQ2hLW9syCZoRpFRJE6ScO9mvw422DojFRhzc78jP9_3rnh5sWEGTXve4STiLFU2oYYupvqFs8q34hji95wg-5c3O1GHBxIKY8eMpvoWnkQhY8eFJtU5wdg-hMDsBKCDuDpvFoKVVBze8XhzDv1lxYFh0UDHxhwJ40eguLMEad0R5IO0fe351ABUAq3cDkyKSBuZrFZUeBsTwnyw10J3NuLZ73ExxNen52yNJMOp257GalI22a8SR5nCt0xPhOu6zibVc7HNz-kF5tYBHS2I",
+        "now": 1764420100
+      },
+      {
+        "why": "a phone with a computer id",
+        "code": "shape",
+        "sealed": "l_Ry5vPPxnDq56A14bHZmnUx7uzoc24F9UlfV25PfFXnLbV9-iSnUxQTMPXmABo1WuJwcWeZmtpclWp9bXVQ_v44C0t7cyCIolJkdh9ML1PKZPtkWn2f7T1NZUC9ALq3rLRuRQTDHW5hTXVOhjGbiijHTepP1j-giYCVzoxSfmZ-XUv_KL8GYi1_EtUPutDwCt0g3QZWDbpquPqQ_cWkmqmnEFkxYOwb46i4wJeTBTxAzvzNpE4VBuHDMVq6XBVMoTrA5E8DSGrrYYQs9A-ZCCWzIgKRd_4S0EjAf--zlxM3VHC8ZowULxKZ04wSxliBKu70WfjldFEoeuAzROWxc1mZvhWBICVQF7UDHhJ08zR3GGDfOaVFwaCAOoOStm7au9h_r1lEshPJXGENHVB52aulf7JO32mqFwo8P_DDute1yxi0oWqQRZkP9c279bUAjM0aP8RWrWexNEWPxkwT9rUmMHlendU",
+        "now": 1764420100
+      },
+      {
+        "why": "a phone offering the reverse pairing",
+        "code": "shape",
+        "sealed": "D3YoxAiYDuqbWKuv3HPxNNx8Y2v9man0ojzkw_phQ2VjAzXSkguUSLgmbldP_BoLiPbQv2a__XR-pfh9HQ8d-pCngqx8rcWj1H5WYEGlb-TF1rIWJm7rrzBg4EnBISwOe3cCxDd23b_5nz49CBkTarzlz6WXvKqapbSB_1p6310dKHLzVs-7r9Z8AGG12Kj15raQOVVPGtgLfzY6J51S9JMoGoVO-q4T3QMwLMrF5H3JiONJ6lfuXBnmMoma6H6T0cgApEg8Ido9-16BMsOuos_JgDQhcTF9fgfyen-CMme8_l5Vuzemg619zKpyK5WsUaiTIJxo2tDrZGIm8nVYzDPwf8zzcOwm66QPGKXxroroZZqThyUFMjXsMWm5dY4h5PCJUX0zS9jIPfr98DmYfpyL1SkvYSAGZ_gvTslJLzNCExyC",
         "now": 1764420100
       }
     ],
@@ -320,14 +470,14 @@
       "q": 1,
       "nonce": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX",
       "ad": "616968623185718097f94f6737d446520b4313ebb4000000000000000001",
-      "plaintext": "{\"v\":1,\"t\":\"state\",\"id\":\"00000000000000000000000000000007\",\"re\":null,\"at\":1764420000,\"b\":{\"rev\":41,\"c\":{\"computers\":[{\"id\":\"C0FFEE00-0000-4000-8000-000000000001\",\"name\":\"Mac mini\",\"color\":0,\"via\":\"self\",\"online\":true,\"agents\":{\"claude\":true,\"codex\":true,\"copilot\":false},\"background_allowed\":true,\"projects\":[{\"key\":\"a1b2c3d4\",\"name\":\"ClaudePult\"}],\"running_tasks\":1,\"last_seen\":1764420000},{\"id\":\"C0FFEE00-0000-4000-8000-000000000002\",\"name\":\"MacBook Air\",\"color\":3,\"via\":\"worker\",\"online\":true,\"agents\":{\"claude\":true},\"background_allowed\":true,\"projects\":[{\"key\":\"e5f6a7b8\",\"name\":\"MeisterHub\"}],\"running_tasks\":0,\"last_seen\":1764419970}],\"sessions\":[{\"id\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"worktree\":\"money-closed\",\"state\":\"waiting\",\"task\":\"Убери всё про деньги из публичных документов\",\"doing\":\"Bash git push\",\"context_percent\":41.5,\"changed_files\":2,\"started_at\":1764419100,\"updated_at\":1764419995}],\"requests\":[{\"id\":\"req-1\",\"session\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"tool\":\"Bash\",\"summary\":\"gh pr merge 746 --merge\",\"created_at\":1764419995,\"expires_at\":1764420285}],\"runs\":[{\"id\":\"run-7a8b\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000002\",\"agent\":\"claude\",\"project\":\"MeisterHub\",\"title\":null,\"task\":\"Fix the layout of the calendar on small screens\",\"state\":\"succeeded\",\"paused_by_limit\":false,\"started_at\":1764416400,\"finished_at\":1764418800,\"summary\":\"Fixed; 3 files, tests green\",\"branch\":\"aihubbar/calendar-layout\",\"branch_pending\":true,\"pr\":null,\"tokens\":182000,\"cost_usd\":1.42}],\"limits\":[{\"id\":\"claude|five_hour\",\"service\":\"claude\",\"window\":\"five_hour\",\"title\":\"5 часов\",\"used_percent\":63,\"resets_at\":1764425400,\"runs_out_at\":1764424000,\"read_at\":1764419940,\"stale\":false,\"error\":null}],\"hub\":[{\"id\":\"hub\",\"keep_awake\":true,\"free_bytes\":118000000000,\"muted_until\":null,\"quiet\":{\"from\":23,\"to\":8},\"tasks_allowed\":true}]}}}",
+      "plaintext": "{\"v\":1,\"t\":\"state\",\"id\":\"00000000000000000000000000000007\",\"re\":null,\"at\":1764420000,\"b\":{\"rev\":41,\"c\":{\"computers\":[{\"id\":\"C0FFEE00-0000-4000-8000-000000000001\",\"name\":\"Mac mini\",\"color\":0,\"via\":\"self\",\"online\":true,\"agents\":{\"claude\":true,\"codex\":true,\"copilot\":false},\"background_allowed\":true,\"projects\":[{\"key\":\"a1b2c3d4\",\"name\":\"ClaudePult\"}],\"running_tasks\":1,\"last_seen\":1764420000},{\"id\":\"C0FFEE00-0000-4000-8000-000000000002\",\"name\":\"MacBook Air\",\"color\":3,\"via\":\"worker\",\"online\":true,\"agents\":{\"claude\":true},\"background_allowed\":true,\"projects\":[{\"key\":\"e5f6a7b8\",\"name\":\"MeisterHub\"}],\"running_tasks\":0,\"last_seen\":1764419970}],\"sessions\":[{\"id\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"worktree\":\"money-closed\",\"state\":\"waiting\",\"task\":\"Убери всё про деньги из публичных документов\",\"doing\":\"Bash git push\",\"context_percent\":41.5,\"changed_files\":2,\"started_at\":1764419100,\"updated_at\":1764419995}],\"requests\":[{\"id\":\"req-1\",\"session\":\"6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000001\",\"agent\":\"claude\",\"project\":\"ClaudePult\",\"tool\":\"Bash\",\"summary\":\"gh pr merge 746 --merge\",\"created_at\":1764419995,\"expires_at\":1764420285}],\"runs\":[{\"id\":\"run-7a8b\",\"computer\":\"C0FFEE00-0000-4000-8000-000000000002\",\"agent\":\"claude\",\"project\":\"MeisterHub\",\"title\":null,\"task\":\"Fix the layout of the calendar on small screens\",\"state\":\"succeeded\",\"paused_by_limit\":false,\"started_at\":1764416400,\"finished_at\":1764418800,\"summary\":\"Fixed; 3 files, tests green\",\"branch\":\"aihubbar/calendar-layout\",\"branch_pending\":true,\"pr\":null,\"tokens\":182000,\"cost_usd\":1.42}],\"limits\":[{\"id\":\"claude|five_hour\",\"service\":\"claude\",\"window\":\"five_hour\",\"title\":\"5 часов\",\"used_percent\":63,\"resets_at\":1764425400,\"runs_out_at\":1764424000,\"read_at\":1764419940,\"stale\":false,\"error\":null}],\"hub\":[{\"id\":\"hub\",\"keep_awake\":true,\"free_bytes\":118000000000,\"muted_until\":null,\"quiet\":{\"from\":23,\"to\":8},\"tasks_allowed\":true,\"companion\":{\"name\":\"Люмен\",\"figure\":\"glyph\",\"answers\":true,\"voice\":\"openai\"}}]}}}",
       "padded_bytes": 4096,
       "frame": {
         "p": "85718097f94f6737d446520b4313ebb4",
         "d": 0,
         "q": 1,
         "n": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX",
-        "c": "bqqheSCJdp8W0193JL1N3d-nYh7TteO4B2AR9xJONz93h65GzkErH8kRvLk0QLsr8wsPqOXKd61-zz9Ihy-OcJXJRxNdoMr2hwuO1WBiLcvCRFUIbJDxOCgl6te5pNECiiCdV7YMI2h8MeuC7amP_7JYb_N2zfhXCBJ93Kmvz1_9JZ0DS5S5iwInmwcBNEL3b14IBWT619nyFu7l628IGEW_zMWDAwEtEA-8O3YVPel8NhOqve9KVidahTzK4wXOsBcxhhNWPiEQTgOmUrRh95abkjJ_uidBtRDsPc5BnC0q_I-puQgf54xP9NAbB6fMLJhUDa8bERnJ8whMivs53sHDXG0Gbg8eMuLi_Q-wtAHo8KBnFKAhn1CQG72DBKtMs3f1jjSZTTMcLSyYuEpteuvNtWftYngXdz7xyJpAWU_3m6vtmxafIcyOGCc-0GAnsIr8baIOAAKtSrnFf0kn5DYk_Q3L2JQWywme3IxjB2Tc-wtTcSqzq5xJ8ZApd1jomz6OrBxczisp5UGTewlw27Ty2qUlgvwT43QdNS-hchMz5HVoFa8TIHSQTMkqjiY0Lub0tJxfoywZzwEDBhj6gFr20zpToiC1X6KzZuZyUP8IYZ3Jf2paFm4fFFOY3wSdmdidkvBikl9faMNxMjHW6v45r-aEOOhodM0Xjq9CUNPfpEaXRwthDHsnLCMWvhtQ35L1YdVZFXWBErvObV9L1Ng-VhhW9S52aSdfrJkj4-s2ZNma63fNAOAOsvJy6y0iEz-x79_coaxJrsOR-3dIHRvWsnOtrSkY3cs6ZIQOFFg9YOaxDgqhbEitppKw9xu0nl1G7ukivVZx4SqvAtleO_BFBTyhr_vob3q4nSdr3b7DyridIow0uvmBMH1l19WKUPTNCQ9T7hK2vkYYmy90I2Y55aPC4ieaOXZqCUD6dxjjqP3L_gHksTQ0zJC0TIu7tlMaCN9joVekC-mx-c_nqgwEP0MktsrmHsbJqKAtVdJaJRNkYesx1Yh0JlModFI6nJtNJCg365lsvH-EMoiqXGr4lN0isLQkuaUHxV8grDNNd-qDrUP3aepDBiOPR3vke3r10ES3ZBUAw8nRauJ_whLxzdVqepXb6UQ7tkY8rp_mQOOXYYOD02pJ8C-0PjVsvyM6eRygkI_Y_KFikoX7vsvb6LgexHAb17caOSdf-S1uWZU258w3sxrwhf8bJV2WuJbFaJFxTwOf5eM508JXwBAIUb8EsS2J_skzYvTzGXN4Z2ZVrFOD70x-zAKhjeu-eT-qkenVOwymfaGFiwiTe8ghEjRRKEZPZESPyKN4vkl1aNIURQa3Ap9dwJ7QExxZeC-ACOHoapiFzxo_Kxu78_GKj9ghnQ_LTHlowFydjZD12mpIQ1z9FxkdOqcYH7BrHvxBqF3kb3DGBt-WD_Wptn7o67v2y9Eap_0R1QdPuU3LlZ1X1_i9bOV6JX6YJTZ-hKLoUEbjaIPS7mAXXvgQmM5fobIaOMUz1kraz53MBUCmaqXYAwoQ5abmuEXUc9os_SE7VXhfz19IGwZTySR3oKY1rf5IA7oDJUmFVeDcoRUPAtu70JD_Kxu-x-OwKMgvs7Z6g9cI1vyx4wxGfBMZwjC5FvlfDO5VbERbwTZBmW9K1cpF4FZDE6AbXlK4qmz4zoRQ1Mz7FMWkTmCK_JYItd7GbVvo2ZKZLYOHEkMSMUZPfFpBRngv0xQp2eamQMPHGPEGgPfk9DUlEsoi5aY9qBzILFfBD4c6qNxtm_joK62Zq2YcxSix9bROgUKGM20HrFzUO9_2etZ1Bsb0xs1ZqhdmvHeZc8Wa9-eRhd3a-A38uHP96nY5gZUAcQ-W4Gwg-RpNxyNunoPHo01mof488VO86sIdmo2DkEvFRfG14L6RhaKlTXJwtx_N2hW97FlvAEXtAerHl7NJjc5xV_fheS5lv8-WgLOaNjEcU8EifDugvHljwvsMcuWMbQLnopoo64pDCWWLMqym6gidWVA9YeAXk2YhvxWPYuVxUsDHFydewAER7nVQl9v7ECHu9gVXdKEucX6AnmsSbiU3ejSms73L8eF7fR6_MGOhZRPsZ5UXIgDmI4XSswPdMqcTo0BUEnEO-lDknDADruO3bcrpKNsE27dPPwV23mhWSjz6KaYXr_C1WFkXmT_r0XQJyg_uaENpAqY_ZgsdBrhRDGEH8B2r_g2S5rqrH2l22l3NQgNTsf1nNJWrugHLHV84Lg8pfqa3PHO_G8-Gt7YLU37Q2qUxSukBPsmUBNH8IoVMlgu81QJbVPU-y1OdkpIIeuYB_0R5kn2K5C66YjZNYk_5v3z-SJnq8mnZQ_mjduq9qj2n0aAyd6r51LTr8Uui9WNTeBms7OUeZvZRvuneVkvclDs5dhfcpb1d0wMfZjkkrUrtqsPVLw0c75Gwqus2ZioSP8NSyUZwMivFbGNesDRpW-F2ZmuTpUwGyVh2E1yiUrujw109eCvn08ir81I7XTuGsdxFXNLJ57_R6oBjDiPP2UhXgh2M6YxfNumAy_RYixDZ4vism3wxpCORizyfVmh0tBGMs38Kw0HSuMP9ALFHxUyCkTSR4-DJ5Cwq0sJRfwJaT8pwzo-bIOtEbDrQFaULpSqRYa41QlvqKrAZ8ThyRHqeqiCHcf9eSlhHhka2q5nbxYwIVy1jAaJdLk1mbkbKWJG2aphIBYcoDhaUa1Oh9OSQIUl7Uz_-s8KgieGo2INKCYpc61o157OVt3i90h5mJw_i3N8Y2ZOfEVh56tRDPnJ6Y7FJr-YbSoviyrG3UopNLuDRA6spLAJv8wzzkr9Lsg7Hhr6jnWoP8E-hj421jVQ7rRYKA5VGj8W-jhmV8w_r1y2hAd8-x0YfnIx4UgARg-fZmPtfSV-NrxyFVTP_EFhl7CBhLijJeQSzHO3Mr_8wjVd5dVTwnLK8ogOTxm1cLSUHuorV-RR2EYg2jOmBUUMkFlsm6akv39G-eOGPOXUYiABVjf018uk5iklYtV0I3lCJ8Hi1zMa4QWaQPwwuRSWmb6LZZUMETq_Sk4Idb9mLHVN7W2VxcESrQE5iZhQwe-DVWQDtU8TjkY_8d7Ox5cQxP0SX0tC7dYrlPWNOzuMnWDmzZ41swFKzWLL79svudgjj73FgPO9M5F1v2J6IgTv1u5OjZrnSY55uxp-k5e313NhiuJuZ-jjaqaWoWR1XLA_t0fxwKyOHtL2yFffSUbtmsbMM7nFW0kw0jCrDhF_rFoORUespDmv8ux9CSD5V_a5YY5mD3_vR3EqOT4QzDfMulUFcXFAt_PSs77uJBE2vyYF3Jp1-AKhvYQWwwVUAz9iQdbgBgQzcya73pAo68PPV-IBF9m7_Gu3iP-9VKMvO0XrdHi7C_2A8h0EQa2tU5D4Xz8Gefnq_9qbvDknW6nax0IvcAUUgQQLXY3AorO-j2AWsHYyaFLgcxRcW4c_b6lzJ5k5E-NBcDxcGMjDnfofrXPZ5eHwS5dibiq40iFmm_TazGAjarYSgp5z-23NY-HZ8YDhaw3XbZnVwbwZ486muARStQ9u2sQvo6Z7WfYyybpZLY7yIH3ypDwVYj9K8_ncAf60AtsnQlL34SZ6Y5tXm0QkrX93-J3md2KZPdKX1Sg-_L_fvNDd3nIOcQQ0LbM6CBr3ibF-snoMMEfNJglOwh_tL3JMZUfB39T7cVbwb-UBzlIaFgXhhEBoN1We-Ylxbrdn4PqOaHuztn5jBod6ZqCKg9k8r5SzbYvKTAmyvSq44VVHEGBPWbQgBn68j-zEZKxnF7pkY7TlAfNfgQLcN0JJtZM5MLfediE54X9T7v9g7HRWkgmr0aAD9QCg73qGgLi0f36qBq-Drvz-9SVlRaiJJGmpLejseS5ewQdehfDOcfoHJ2jDMnrF6PajyquoVo7ok7BjWqbJsmZFBmDW0e7BrKG1wXkrOkFdFVFQLmmm-w9P7Tr8t_4Ep50Md3obxSSdHz43q2iy_aIBeyRo4GUrCXn7Y3P9p537WGYT_Lpze4fApklRA7hufkD2KruSk--ewpIqJpK8X-YAU7RioMaGxZeBF04336sZRfXU3aauIe-baNFuxXn8WlxB2SxD8e8v2qjhOqxhHRbgbWlvhBJwjiDrqrxKKoINKf03RVKjBAblsH58Jm-XgRXHrOaQ5zU4x_eWZK-e1k8VmaG99wGiu8uQIerNsAwBG91VB53LLqZb0ENvIy5EBb7Qf8zul4Ga7TPvhvWn3NBVjkxA2i4usZ3ikzv5LtGYVLepkFEaXQWeLkZ1-Tb3iq-4B44_MRrocpbbynI3smfeCEuC-cx8XqlHIPMIIYKaG4eVDdWPyFN6lj2KEKoU2GLuIjbNdZ-cKjLv66OW8uNbmrYWnhjbcFisZII4kHJ0QEAmBe3bMRgNrxZogaVkQ5K1htysvseiDJWlA7w9dS0oYHQcgXVTyAnB6hAlgeoTR5DfoUQT-feWKj3Sgnp0F1_fJYGF0VXTYJwD-c52X6baBmkpFoRiCDOZjEqxkbGz5fa28K9JMxFoQMztUOhqduorqp3mHOybCwDrXzLa3wjC_TxeX4zEXG_ztTzybclts9JPVhxRF-G3scKIGdGukqAEuuvvICQc-iq5HhcdF6aw-0Jq36DxdLF3fiZyz3wDajbYB59RCzb7tsNPGNtEQaZ5NYjimfDJLqpJXPDQZgmWJ48jqz1FUrRkwRQe8AB4fO9Bj5CC9ZYEfJolM_2NGlszmAqVbl-MlZLATOOHEfguTk830ueMF6kMOHsht9b0gJa7i6ky6lDhyPsiR5EV2xJCyHLFtmVkWbXZ0eNFAXb2Gh6z21D4GgEGhVKkPMiudox-m8tKUcFVdWRnuxnztQT-wIKfwMLwzl2t344yU1xdqCh-XELriOrkAUFgA-WY_WgS-Qd23MAgm83GUoCoXn7YduB7-BlQcgCDegZg8e0v_KSfVqyFU19JqwQJFqW3rzbjhgzFflQgBUPkieQxSUgUE6TaMcKUtSXasvbYKIRRJuI300RMSusZeaPEGSBvSX28iMV__kM2mWKKix9ZVeIlBp4q5NfG_XKMm5n9Fu9UrsPTOtbaus7_MmDBU2SrdzpZPBAuE1Sv0d29OWSVMDZfX9xc_I78YffbgFz9MCxp9WQzqqzxPlrne7JL3crvJnPfYot5cXIR_Lu0q1zCw4V2TwPt7F2_X1PfjK8P6N1o8SWxFD3LsJV2uKVvED0qLgL6Yw7EjoqspNKYrJx4yKK8DMM-9uHVaiO3p_a-Rlsc3Rrq51w5-wTLMuDsfuv3TcGCc28JTHWM90a0f5s-ulUCbr13YkA10t8gnvMFvpmNEwPEGdrX-cDTapq3cBHlrHRBW7NQbwZyVPo9JDeVUm6gTlk_ouvlm11RPA1shmF6gvUVnJfyEmxcXoxhe5i4lvH91n-l2MzwEMRTl1LzffttWjiJT5IH-LvAZfoA8649vNJCn-W8Z2w2pLGOyoIOoa4g"
+        "c": "bqqheSCJdp8W0193JL1N3d-nYh7TteO4B2AR9xJONz93h65GzkErH8kRvLk0QLsr8wsPqOXKd61-zz9Ihy-OcJXJRxNdoMr2hwuO1WBiLcvCRFUIbJDxOCgl6te5pNECiiCdV7YMI2h8MeuC7amP_7JYb_N2zfhXCBJ93Kmvz1_9JZ0DS5S5iwInmwcBNEL3b14IBWT619nyFu7l628IGEW_zMWDAwEtEA-8O3YVPel8NhOqve9KVidahTzK4wXOsBcxhhNWPiEQTgOmUrRh95abkjJ_uidBtRDsPc5BnC0q_I-puQgf54xP9NAbB6fMLJhUDa8bERnJ8whMivs53sHDXG0Gbg8eMuLi_Q-wtAHo8KBnFKAhn1CQG72DBKtMs3f1jjSZTTMcLSyYuEpteuvNtWftYngXdz7xyJpAWU_3m6vtmxafIcyOGCc-0GAnsIr8baIOAAKtSrnFf0kn5DYk_Q3L2JQWywme3IxjB2Tc-wtTcSqzq5xJ8ZApd1jomz6OrBxczisp5UGTewlw27Ty2qUlgvwT43QdNS-hchMz5HVoFa8TIHSQTMkqjiY0Lub0tJxfoywZzwEDBhj6gFr20zpToiC1X6KzZuZyUP8IYZ3Jf2paFm4fFFOY3wSdmdidkvBikl9faMNxMjHW6v45r-aEOOhodM0Xjq9CUNPfpEaXRwthDHsnLCMWvhtQ35L1YdVZFXWBErvObV9L1Ng-VhhW9S52aSdfrJkj4-s2ZNma63fNAOAOsvJy6y0iEz-x79_coaxJrsOR-3dIHRvWsnOtrSkY3cs6ZIQOFFg9YOaxDgqhbEitppKw9xu0nl1G7ukivVZx4SqvAtleO_BFBTyhr_vob3q4nSdr3b7DyridIow0uvmBMH1l19WKUPTNCQ9T7hK2vkYYmy90I2Y55aPC4ieaOXZqCUD6dxjjqP3L_gHksTQ0zJC0TIu7tlMaCN9joVekC-mx-c_nqgwEP0MktsrmHsbJqKAtVdJaJRNkYesx1Yh0JlModFI6nJtNJCg365lsvH-EMoiqXGr4lN0isLQkuaUHxV8grDNNd-qDrUP3aepDBiOPR3vke3r10ES3ZBUAw8nRauJ_whLxzdVqepXb6UQ7tkY8rp_mQOOXYYOD02pJ8C-0PjVsvyM6eRygkI_Y_KFikoX7vsvb6LgexHAb17caOSdf-S1uWZU258w3sxrwhf8bJV2WuJbFaJFxTwOf5eM508JXwBAIUb8EsS2J_skzYvTzGXN4Z2ZVrFOD70x-zAKhjeu-eT-qkenVOwymfaGFiwiTe8ghEjRRKEZPZESPyKN4vkl1aNIURQa3Ap9dwJ7QExxZeC-ACOHoapiFzxo_Kxu78_GKj9ghnQ_LTHlowFydjZD12mpIQ1z9FxkdOqcYH7BrHvxBqF3kb3DGBt-WD_Wptn7o67v2y9Eap_0R1QdPuU3LlZ1X1_i9bOV6JX6YJTZ-hKLoUEbjaIPS7mAXXvgQmM5fobIaOMUz1kraz53MBUCmaqXYAwoQ5abmuEXUc9os_SE7VXhfz19IGwZTySR3oKY1rf5IA7oDJUmFVeDcoRUPAtu70JD_Kxu-x-OwKMgvs7Z6g9cI1vyx4wxGfBMZwjC5FvlfDO5VbERbwTZBmW9K1cpF4FZDE6AbXlK4qmz4zoRQ1Mz7FMWkTmCK_JYItd7GbVvo2ZKZLYOHEkMSMUZPfFpBRngv0xQp2eamQMPHGPEGgPfk9DUlEsoi5aY9qBzILFfBD4c6qNxtm_joK62Zq2YcxSix9bROgUKGM20HrFzUO9_2etZ1Bsb0xs1ZqhdmvHeZc8Wa9-eRhd3a-A38uHP96nY5gZUAcQ-W4Gwg-RpNxyNunoPHo01mof488VO86sIdmo2DkEvFRfG14L6RhaKlTXJwtx_N2hW97FlvAEXtAerHl7NJjc5xV_fheS5lv8-WgLOaNjEcU8EifDugvHljwvsMcuWMbQLnopoo64pDCWWLMqym6gidWVA9YeAXk2YhvxWPYuVxUsDHFydewAER7nVQl9v7ECHu9gVXdKEucX6AnmsSbiU3ejSms73L8eF7fR6_MGOhZRPsZ5UXIgDmI4XSswPdMqcTo0BUEnEO-lDknDADruO3bcrpKNsE27dPPwV23mhWSjz6KaYXr_C1WFkXmT_r0XQJyg_uaENpAqY_ZgsdBrhRDGEH8B2r_g2S5rqrH2l22l3NQgNTsf1nNJWrugHLHV84Lg8pfqa3PHO_G8-Gt7YLU37Q2qUxSukBPsmUBNH8IoVMlgu81QJbVPU-y1OdkpIIeuYB_0R5kn2K5C66YjZNYk_5v3z-SJnq8mnZQ_mjduq9qj2n0aAyd6r51LTr8Uui9WNTeBms7OUeZvZRvuneVkvclDs5dhfcpb1d0wMfZjkkrUrtqsPVLw0c75Gwqus2ZioSP8NSyUZwMivFbGNesDRpW-F2ZmuTpUwGyVh2E1yiUrujw109eCvn08ir81I7XTuGsdxFXNLJ57_R6oBjDiPP2UhXgh2M6YxfNumAy_RYixDZ4vism3wxpCORizyfVmh0tBGMs38Kw0HSuMP9ALFHxUyCkTSR4-DJ5Cwq0sJRfwJaT8pwzo-bIOtEbDrQFaULpSqRYa41QlvqKrAZ8ThyRHqeqiCHcf9eSlhHhka2q5nbxYwIVy1jAaJdLk1mbkbKWJG2aphIBYcoDhaUa1Oh9OSQIUl7Uz_-s8KgieGo2INKCYpc61o157OVt3i90h5mJw_i3I5nx4GP4TkXg7stHEgBQd8owoM5cKkyUWA5gjadmzBsIYcLSmsIhn6WsIVp1WK-9taBsUhunjzW6v_Gr25P32NvL7cw4Kzd6zuv0WCbskPAaP1Duhti4fH4UgARg-fZmPtfSV-NrxyFVTP_EFhl7CBhLijJeQSzHO3Mr_8wjVd5dVTwnLK8ogOTxm1cLSUHuorV-RR2EYg2jOmBUUMkFlsm6akv39G-eOGPOXUYiABVjf018uk5iklYtV0I3lCJ8Hi1zMa4QWaQPwwuRSWmb6LZZUMETq_Sk4Idb9mLHVN7W2VxcESrQE5iZhQwe-DVWQDtU8TjkY_8d7Ox5cQxP0SX0tC7dYrlPWNOzuMnWDmzZ41swFKzWLL79svudgjj73FgPO9M5F1v2J6IgTv1u5OjZrnSY55uxp-k5e313NhiuJuZ-jjaqaWoWR1XLA_t0fxwKyOHtL2yFffSUbtmsbMM7nFW0kw0jCrDhF_rFoORUespDmv8ux9CSD5V_a5YY5mD3_vR3EqOT4QzDfMulUFcXFAt_PSs77uJBE2vyYF3Jp1-AKhvYQWwwVUAz9iQdbgBgQzcya73pAo68PPV-IBF9m7_Gu3iP-9VKMvO0XrdHi7C_2A8h0EQa2tU5D4Xz8Gefnq_9qbvDknW6nax0IvcAUUgQQLXY3AorO-j2AWsHYyaFLgcxRcW4c_b6lzJ5k5E-NBcDxcGMjDnfofrXPZ5eHwS5dibiq40iFmm_TazGAjarYSgp5z-23NY-HZ8YDhaw3XbZnVwbwZ486muARStQ9u2sQvo6Z7WfYyybpZLY7yIH3ypDwVYj9K8_ncAf60AtsnQlL34SZ6Y5tXm0QkrX93-J3md2KZPdKX1Sg-_L_fvNDd3nIOcQQ0LbM6CBr3ibF-snoMMEfNJglOwh_tL3JMZUfB39T7cVbwb-UBzlIaFgXhhEBoN1We-Ylxbrdn4PqOaHuztn5jBod6ZqCKg9k8r5SzbYvKTAmyvSq44VVHEGBPWbQgBn68j-zEZKxnF7pkY7TlAfNfgQLcN0JJtZM5MLfediE54X9T7v9g7HRWkgmr0aAD9QCg73qGgLi0f36qBq-Drvz-9SVlRaiJJGmpLejseS5ewQdehfDOcfoHJ2jDMnrF6PajyquoVo7ok7BjWqbJsmZFBmDW0e7BrKG1wXkrOkFdFVFQLmmm-w9P7Tr8t_4Ep50Md3obxSSdHz43q2iy_aIBeyRo4GUrCXn7Y3P9p537WGYT_Lpze4fApklRA7hufkD2KruSk--ewpIqJpK8X-YAU7RioMaGxZeBF04336sZRfXU3aauIe-baNFuxXn8WlxB2SxD8e8v2qjhOqxhHRbgbWlvhBJwjiDrqrxKKoINKf03RVKjBAblsH58Jm-XgRXHrOaQ5zU4x_eWZK-e1k8VmaG99wGiu8uQIerNsAwBG91VB53LLqZb0ENvIy5EBb7Qf8zul4Ga7TPvhvWn3NBVjkxA2i4usZ3ikzv5LtGYVLepkFEaXQWeLkZ1-Tb3iq-4B44_MRrocpbbynI3smfeCEuC-cx8XqlHIPMIIYKaG4eVDdWPyFN6lj2KEKoU2GLuIjbNdZ-cKjLv66OW8uNbmrYWnhjbcFisZII4kHJ0QEAmBe3bMRgNrxZogaVkQ5K1htysvseiDJWlA7w9dS0oYHQcgXVTyAnB6hAlgeoTR5DfoUQT-feWKj3Sgnp0F1_fJYGF0VXTYJwD-c52X6baBmkpFoRiCDOZjEqxkbGz5fa28K9JMxFoQMztUOhqduorqp3mHOybCwDrXzLa3wjC_TxeX4zEXG_ztTzybclts9JPVhxRF-G3scKIGdGukqAEuuvvICQc-iq5HhcdF6aw-0Jq36DxdLF3fiZyz3wDajbYB59RCzb7tsNPGNtEQaZ5NYjimfDJLqpJXPDQZgmWJ48jqz1FUrRkwRQe8AB4fO9Bj5CC9ZYEfJolM_2NGlszmAqVbl-MlZLATOOHEfguTk830ueMF6kMOHsht9b0gJa7i6ky6lDhyPsiR5EV2xJCyHLFtmVkWbXZ0eNFAXb2Gh6z21D4GgEGhVKkPMiudox-m8tKUcFVdWRnuxnztQT-wIKfwMLwzl2t344yU1xdqCh-XELriOrkAUFgA-WY_WgS-Qd23MAgm83GUoCoXn7YduB7-BlQcgCDegZg8e0v_KSfVqyFU19JqwQJFqW3rzbjhgzFflQgBUPkieQxSUgUE6TaMcKUtSXasvbYKIRRJuI300RMSusZeaPEGSBvSX28iMV__kM2mWKKix9ZVeIlBp4q5NfG_XKMm5n9Fu9UrsPTOtbaus7_MmDBU2SrdzpZPBAuE1Sv0d29OWSVMDZfX9xc_I78YffbgFz9MCxp9WQzqqzxPlrne7JL3crvJnPfYot5cXIR_Lu0q1zCw4V2TwPt7F2_X1PfjK8P6N1o8SWxFD3LsJV2uKVvED0qLgL6Yw7EjoqspNKYrJx4yKK8DMM-9uHVaiO3p_a-Rlsc3Rrq51w5-wTLMuDsfuv3TcGCc28JTHWM90a0f5s-ulUCbr13YkA10t8gnvMFvpmNEwPEGdrX-cDTapq3cBHlrHRBW7NQbwZyVPo9JDeVUm6gTlk_ouvlm11RPA1shmF6gvUVnJfyEmxcXoxhe5i4lvH91n-l2MzwEMRTl1LzffttWjiJT5IH-LvAZfoA8649vNAv4TgZSJ8HmSLeCYqLR3qw"
       }
     }
   ],
@@ -561,6 +711,24 @@
       "at": 1764400000,
       "now": 1764420000,
       "ok": true
+    },
+    {
+      "t": "session.continue",
+      "at": 1764420000,
+      "now": 1764420301,
+      "ok": false
+    },
+    {
+      "t": "session.send",
+      "at": 1764420000,
+      "now": 1764420301,
+      "ok": false
+    },
+    {
+      "t": "session.log",
+      "at": 1764400000,
+      "now": 1764420000,
+      "ok": true
     }
   ],
   "messages": {
@@ -775,7 +943,13 @@
                   "from": 23,
                   "to": 8
                 },
-                "tasks_allowed": true
+                "tasks_allowed": true,
+                "companion": {
+                  "name": "Люмен",
+                  "figure": "glyph",
+                  "answers": true,
+                  "voice": "openai"
+                }
               }
             ]
           }
@@ -1039,6 +1213,1031 @@
           "computer": "C0FFEE00-0000-4000-8000-000000000002",
           "run": "run-7a8b"
         }
+      },
+      {
+        "v": 1,
+        "t": "pair.accept",
+        "id": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "hub": "0123456789abcdef",
+          "hub_name": "Mac mini",
+          "computer": "C0FFEE00-0000-4000-8000-000000000001",
+          "protocols": [
+            1
+          ],
+          "relay": "https://aihubbar-relay.example.workers.dev",
+          "request": "abababababababababababababababab",
+          "reverse": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "hello",
+        "id": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "device": "1122334455667788",
+          "name": "MacBook Air",
+          "role": "phone",
+          "platform": "macos",
+          "app": "2.3.0",
+          "protocols": [
+            1
+          ],
+          "computer": "C0FFEE00-0000-4000-8000-000000000002",
+          "locale": "ru"
+        }
+      },
+      {
+        "v": 1,
+        "t": "link.offer",
+        "id": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "code": "aihubbar://pair?v=1&h=1122334455667788&k=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA&s=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA&e=1764420300&n=MacBook%20Air&r=https%3A%2F%2Faihubbar-relay.example.workers.dev"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.continue",
+        "id": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Теперь допиши тесты на это",
+          "when_limit": "ask",
+          "if_open": "ask"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+        "re": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": null,
+          "question": {
+            "kind": "session_open",
+            "text": "Сессия открыта на Mac mini. Продолжить копией?"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.continue",
+        "id": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Теперь допиши тесты на это",
+          "when_limit": "ask",
+          "if_open": "fork"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3",
+        "re": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": "Продолжаю копией",
+          "id": "run-9c0d"
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 43,
+          "base": 42,
+          "ops": [
+            {
+              "op": "put",
+              "c": "runs",
+              "v": {
+                "id": "run-9c0d",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "title": null,
+                "task": "Теперь допиши тесты на это",
+                "state": "running",
+                "paused_by_limit": false,
+                "started_at": 1764420000,
+                "finished_at": null,
+                "summary": null,
+                "branch": null,
+                "branch_pending": false,
+                "pr": null,
+                "tokens": null,
+                "cost_usd": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "re": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "rev": 7,
+          "more": true,
+          "lines": [
+            {
+              "n": 118,
+              "kind": "user",
+              "at": 1764419940,
+              "text": "Теперь добавь тесты на пустой календарь"
+            },
+            {
+              "n": 119,
+              "kind": "assistant",
+              "at": 1764419945,
+              "text": "Добавлю тест: календарь без событий рисует пустую сетку."
+            },
+            {
+              "n": 120,
+              "kind": "tool",
+              "at": 1764419950,
+              "tool": "Edit",
+              "text": "src/calendar.test.ts"
+            },
+            {
+              "n": 121,
+              "kind": "result",
+              "at": 1764419951,
+              "tool": "Edit",
+              "text": "+ it(\"draws an empty grid\", () => {"
+            },
+            {
+              "n": 122,
+              "kind": "tool",
+              "at": 1764419960,
+              "tool": "Bash",
+              "text": "npm test"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "before": 118
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "after": 122
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+        "re": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "rev": 8,
+          "more": false,
+          "lines": [
+            {
+              "n": 123,
+              "kind": "result",
+              "at": 1764419980,
+              "tool": "Bash",
+              "text": "Tests: 41 passed"
+            },
+            {
+              "n": 124,
+              "kind": "assistant",
+              "at": 1764419990,
+              "text": "Готово: тест проходит. Готово: тест проходит. "
+            },
+            {
+              "n": 125,
+              "kind": "assistant",
+              "at": 1764419990,
+              "text": "Продолжение длинного ответа.",
+              "cont": true
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.send",
+        "id": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Теперь закоммить и открой PR"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6",
+        "re": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": null
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.interrupt",
+        "id": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.start",
+        "id": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "computer": "C0FFEE00-0000-4000-8000-000000000001",
+          "project": "a1b2c3d4",
+          "agent": "claude",
+          "text": "Посмотри, почему падает сборка",
+          "when_limit": "ask",
+          "worktree": "auto"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+        "re": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": "Сессия начата",
+          "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "cacacacacacacacacacacacacacacaca",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 44,
+          "base": 43,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "running",
+                "task": "Посмотри, почему падает сборка",
+                "doing": null,
+                "context_percent": 3,
+                "changed_files": 0,
+                "started_at": 1764420000,
+                "updated_at": 1764420000,
+                "log_rev": 1,
+                "writable": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "cbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcb",
+        "re": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "not_allowed",
+            "text": "Сессия открыта в терминале: продолжите её через «Продолжить…»"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 45,
+          "base": 44,
+          "ops": [
+            {
+              "op": "put",
+              "c": "requests",
+              "v": {
+                "id": "req-2",
+                "session": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "tool": "AskUserQuestion",
+                "summary": "Где хранить кэш?",
+                "created_at": 1764420000,
+                "expires_at": 1764420290,
+                "questions": [
+                  {
+                    "question": "Где хранить кэш?",
+                    "header": "Кэш",
+                    "multi": false,
+                    "options": [
+                      {
+                        "label": "В памяти",
+                        "description": "Быстро, пропадает при перезапуске"
+                      },
+                      {
+                        "label": "На диске"
+                      }
+                    ]
+                  },
+                  {
+                    "question": "Какие тесты добавить?",
+                    "multi": true,
+                    "options": [
+                      {
+                        "label": "Юнит"
+                      },
+                      {
+                        "label": "Интеграционные"
+                      },
+                      {
+                        "label": "UI"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "approval.answer",
+        "id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "id": "req-2",
+          "allow": true,
+          "answers": [
+            "На диске",
+            "Юнит, UI"
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+        "re": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": "Ответ отправлен"
+        }
+      },
+      {
+        "v": 1,
+        "t": "approval.answer",
+        "id": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "id": "req-2",
+          "allow": true,
+          "answers": [
+            "В памяти",
+            "Только юнит, остальное потом"
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+        "re": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "invalid",
+            "text": "Ответов не столько, сколько вопросов"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.rename",
+        "id": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "title": "Кэш календаря"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "re": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": null
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 46,
+          "base": 45,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "waiting",
+                "task": "Посмотри, почему падает сборка",
+                "title": "Кэш календаря",
+                "doing": null,
+                "context_percent": 9,
+                "changed_files": 2,
+                "started_at": 1764420000,
+                "updated_at": 1764420000,
+                "log_rev": 6,
+                "writable": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.rename",
+        "id": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "title": ""
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.end",
+        "id": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "re": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "not_allowed",
+            "text": "Сессия открыта в терминале: завершите её там"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.hide",
+        "id": "e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 47,
+          "base": 46,
+          "ops": [
+            {
+              "op": "del",
+              "c": "sessions",
+              "id": "7a2e0d1c-4b5f-4c6d-9e8f-0a1b2c3d4e5f"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.diff",
+        "id": "90909090909090909090909090909090",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.diff",
+        "id": "91919191919191919191919191919191",
+        "re": "90909090909090909090909090909090",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "more": false,
+          "files": [
+            {
+              "path": "AIHubBar/Services/CalendarCache.swift",
+              "status": "added",
+              "added": 84,
+              "removed": 0
+            },
+            {
+              "path": "AIHubBar/Views/Календарь.swift",
+              "status": "modified",
+              "added": 12,
+              "removed": 3
+            },
+            {
+              "path": "AIHubBar/Old.swift",
+              "status": "renamed",
+              "from": "AIHubBar/Older.swift",
+              "added": 1,
+              "removed": 1
+            },
+            {
+              "path": "docs/shot.png",
+              "status": "modified",
+              "binary": true
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.diff",
+        "id": "92929292929292929292929292929292",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "AIHubBar/Views/Календарь.swift"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.diff",
+        "id": "93939393939393939393939393939393",
+        "re": "92929292929292929292929292929292",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "AIHubBar/Views/Календарь.swift",
+          "cut": false,
+          "diff": "@@ -10,3 +10,4 @@ struct CalendarView: View {\n     var body: some View {\n-        List(events) { Row($0) }\n+        List(cache.events) { Row($0) }\n+            .task { await cache.load() }\n     }\n"
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.list",
+        "id": "f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": ""
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.list",
+        "id": "f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5",
+        "re": "f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "",
+          "more": false,
+          "entries": [
+            {
+              "name": "AIHubBar",
+              "kind": "dir",
+              "modified": 1764420000
+            },
+            {
+              "name": "docs",
+              "kind": "dir",
+              "modified": 1764420000
+            },
+            {
+              "name": "README.md",
+              "kind": "file",
+              "size": 4210,
+              "modified": 1764420000
+            },
+            {
+              "name": "latest",
+              "kind": "link"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.list",
+        "id": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "AIHubBar/Views",
+          "after": "Календарь.swift"
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.read",
+        "id": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "README.md"
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.read",
+        "id": "f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8",
+        "re": "f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "README.md",
+          "size": 4210,
+          "version": "0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a",
+          "offset": 0,
+          "more": false,
+          "editable": true,
+          "text": "# ClaudePult\n\nAI limits in the menu bar.\n"
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.read",
+        "id": "f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "docs/shot.png",
+          "offset": 0
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.read",
+        "id": "fafafafafafafafafafafafafafafafa",
+        "re": "f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "docs/shot.png",
+          "size": 182044,
+          "version": "9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e",
+          "offset": 0,
+          "binary": true,
+          "more": false,
+          "editable": false
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.write",
+        "id": "fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "README.md",
+          "version": "0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a",
+          "edits": [
+            {
+              "from": 14,
+              "to": 14,
+              "text": "\nAI limits and sessions."
+            },
+            {
+              "from": 40,
+              "to": 41,
+              "text": ""
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.write",
+        "id": "fcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfc",
+        "re": "fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "README.md",
+          "version": "9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e9c1e"
+        }
+      },
+      {
+        "v": 1,
+        "t": "files.write",
+        "id": "fdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfd",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "path": "docs/notes.md",
+          "version": null,
+          "edits": [
+            {
+              "from": 0,
+              "to": 0,
+              "text": "Заметки\n"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "fefefefefefefefefefefefefefefefe",
+        "re": "fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "changed",
+            "text": "Файл изменился на том компьютере"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "journal.get",
+        "id": "94949494949494949494949494949494",
+        "re": null,
+        "at": 1764420000,
+        "b": {}
+      },
+      {
+        "v": 1,
+        "t": "journal",
+        "id": "95959595959595959595959595959595",
+        "re": "94949494949494949494949494949494",
+        "at": 1764420000,
+        "b": {
+          "more": true,
+          "events": [
+            {
+              "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+              "at": 1764419940,
+              "kind": "permissionAnswered",
+              "origin": {
+                "place": "phone",
+                "name": "iPhone Олега"
+              },
+              "project": "ClaudePult",
+              "title": "Bash",
+              "detail": "npm test",
+              "result": "allowed"
+            },
+            {
+              "id": "16fd2706-8baf-433b-82eb-8c7fada847da",
+              "at": 1764419880,
+              "kind": "taskStarted",
+              "origin": {
+                "place": "mac"
+              },
+              "project": "ClaudePult",
+              "computer": "Mac mini",
+              "title": "Починить календарь"
+            },
+            {
+              "id": "886313e1-3b8a-4372-9b90-0c9aee199e5d",
+              "at": 1764419400,
+              "kind": "other",
+              "origin": {
+                "place": "app"
+              },
+              "title": "Hooks reinstalled for Claude Code"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "journal.get",
+        "id": "96969696969696969696969696969696",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "before": "886313e1-3b8a-4372-9b90-0c9aee199e5d",
+          "filter": "tasks"
+        }
+      },
+      {
+        "v": 1,
+        "t": "journal",
+        "id": "97979797979797979797979797979797",
+        "re": "96969696969696969696969696969696",
+        "at": 1764420000,
+        "b": {
+          "filter": "tasks",
+          "more": false,
+          "events": []
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.ask",
+        "id": "98989898989898989898989898989898",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Сколько осталось лимита?",
+          "history": [
+            {
+              "q": "Что делают агенты?",
+              "a": "Две сессии работают, одна ждёт вас."
+            }
+          ],
+          "voice": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "99999999999999999999999999999999",
+        "re": "98989898989898989898989898989898",
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 %",
+          "done": false
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+        "re": "98989898989898989898989898989898",
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 % пятичасового лимита, сброс в 18:40.",
+          "done": true,
+          "task": {
+            "text": "Проверь, почему тесты ClaudePult идут дольше обычного"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.ask",
+        "id": "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Расскажи подробнее",
+          "detailed": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.answer",
+        "id": "9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c",
+        "re": "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+        "at": 1764420000,
+        "b": {
+          "text": "",
+          "done": true,
+          "error": {
+            "code": "busy"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.speech",
+        "id": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "text": "Осталось 74 % пятичасового лимита."
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.audio",
+        "id": "9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e",
+        "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "at": 1764420000,
+        "b": {
+          "data": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA",
+          "format": "mp3",
+          "n": 0,
+          "done": false
+        }
+      },
+      {
+        "v": 1,
+        "t": "companion.audio",
+        "id": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+        "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+        "at": 1764420000,
+        "b": {
+          "data": "",
+          "format": "mp3",
+          "n": 1,
+          "done": true,
+          "error": {
+            "code": "network",
+            "text": "OpenAI did not answer"
+          }
+        }
       }
     ],
     "invalid": [
@@ -1136,6 +2335,653 @@
             "project": "e5f6a7b8",
             "agent": "claude",
             "text": ""
+          }
+        }
+      },
+      {
+        "why": "continue with empty text",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": ""
+          }
+        }
+      },
+      {
+        "why": "continue without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": "Дальше"
+          }
+        }
+      },
+      {
+        "why": "continue with an unknown if_open",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.continue",
+          "id": "d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": "Дальше",
+            "if_open": "type_into_it"
+          }
+        }
+      },
+      {
+        "why": "send with empty text",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.send",
+          "id": "cccccccccccccccccccccccccccccccc",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": ""
+          }
+        }
+      },
+      {
+        "why": "send text too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.send",
+          "id": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      {
+        "why": "log line of an unknown kind",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "cececececececececececececececece",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "thought",
+                "text": "…"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "log line too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "cfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "assistant",
+                "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "log line without its number",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "kind": "user",
+                "text": "Привет"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "start without a project",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.start",
+          "id": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "computer": "C0FFEE00-0000-4000-8000-000000000001",
+            "agent": "claude",
+            "text": "Привет"
+          }
+        }
+      },
+      {
+        "why": "rename without a title",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.rename",
+          "id": "e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "title too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.rename",
+          "id": "e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      {
+        "why": "end without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.end",
+          "id": "eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaea",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
+        "why": "hide without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.hide",
+          "id": "ebebebebebebebebebebebebebebebeb",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
+        "why": "diff of an absolute path",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.diff",
+          "id": "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "/etc/passwd"
+          }
+        }
+      },
+      {
+        "why": "list out of the folder",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.list",
+          "id": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "AIHubBar/../.."
+          }
+        }
+      },
+      {
+        "why": "list without a path",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.list",
+          "id": "b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "read the folder itself",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.read",
+          "id": "b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": ""
+          }
+        }
+      },
+      {
+        "why": "read with a backslash",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.read",
+          "id": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "AIHubBar\\..\\x"
+          }
+        }
+      },
+      {
+        "why": "write without a version",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.write",
+          "id": "b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "README.md",
+            "edits": [
+              {
+                "from": 0,
+                "to": 0,
+                "text": "x"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "write with a short version",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.write",
+          "id": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "README.md",
+            "version": "0f3a",
+            "edits": [
+              {
+                "from": 0,
+                "to": 0,
+                "text": "x"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "write with no edits",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.write",
+          "id": "babababababababababababababababa",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "README.md",
+            "version": "0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a",
+            "edits": []
+          }
+        }
+      },
+      {
+        "why": "edit text too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.write",
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "README.md",
+            "version": "0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a",
+            "edits": [
+              {
+                "from": 0,
+                "to": 0,
+                "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "edit with a negative offset",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "files.write",
+          "id": "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "path": "README.md",
+            "version": "0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a0f3a",
+            "edits": [
+              {
+                "from": -1,
+                "to": 0,
+                "text": "x"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "interrupt without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.interrupt",
+          "id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
+        "why": "question with one option",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "five questions",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    },
+                    {
+                      "question": "Где хранить кэш?",
+                      "multi": false,
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "question without multi",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 46,
+            "base": 45,
+            "ops": [
+              {
+                "op": "put",
+                "c": "requests",
+                "v": {
+                  "id": "req-2",
+                  "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "tool": "AskUserQuestion",
+                  "summary": "Где хранить кэш?",
+                  "created_at": 1764420000,
+                  "expires_at": 1764420290,
+                  "questions": [
+                    {
+                      "question": "Где хранить кэш?",
+                      "options": [
+                        {
+                          "label": "В памяти"
+                        },
+                        {
+                          "label": "На диске"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "answer with an empty choice",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "approval.answer",
+          "id": "a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "id": "req-2",
+            "allow": true,
+            "answers": [
+              ""
+            ]
+          }
+        }
+      },
+      {
+        "why": "answer too long",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "approval.answer",
+          "id": "a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "id": "req-2",
+            "allow": true,
+            "answers": [
+              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            ]
           }
         }
       },
@@ -1326,7 +3172,13 @@
                     "from": 23,
                     "to": 8
                   },
-                  "tasks_allowed": true
+                  "tasks_allowed": true,
+                  "companion": {
+                    "name": "Люмен",
+                    "figure": "glyph",
+                    "answers": true,
+                    "voice": "openai"
+                  }
                 }
               ]
             }
@@ -1395,6 +3247,34 @@
         }
       },
       {
+        "why": "link.offer with a code that is not a pairing code",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "link.offer",
+          "id": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "code": "https://example.com/pair"
+          }
+        }
+      },
+      {
+        "why": "link.offer without a code",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "link.offer",
+          "id": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
         "why": "push without a title",
         "code": "shape",
         "envelope": false,
@@ -1408,6 +3288,151 @@
             "kind": "run",
             "text": "y",
             "computer": "C0FFEE00-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      {
+        "why": "journal.get with an unknown filter",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal.get",
+          "id": "bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "filter": "secrets"
+          }
+        }
+      },
+      {
+        "why": "journal record without who did it",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal",
+          "id": "bebebebebebebebebebebebebebebebe",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "more": false,
+            "events": [
+              {
+                "id": "x",
+                "at": 1764420000,
+                "kind": "taskStarted"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "journal without more",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "journal",
+          "id": "bfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbf",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "events": []
+          }
+        }
+      },
+      {
+        "why": "companion.ask without a question",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.ask",
+          "id": "acacacacacacacacacacacacacacacac",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": ""
+          }
+        }
+      },
+      {
+        "why": "companion.ask with too long a history",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.ask",
+          "id": "adadadadadadadadadadadadadadadad",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "text": "?",
+            "history": [
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              },
+              {
+                "q": "q",
+                "a": "a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "companion.answer without done",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.answer",
+          "id": "aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae",
+          "re": "98989898989898989898989898989898",
+          "at": 1764420000,
+          "b": {
+            "text": "Осталось"
+          }
+        }
+      },
+      {
+        "why": "companion.audio in a format the phone can't play",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "companion.audio",
+          "id": "afafafafafafafafafafafafafafafaf",
+          "re": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+          "at": 1764420000,
+          "b": {
+            "data": "",
+            "format": "wav",
+            "n": 0,
+            "done": true
           }
         }
       }
@@ -1478,7 +3503,7 @@
         "sealed": {
           "p": "85718097f94f6737d446520b4313ebb4",
           "n": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZX",
-          "c": "qJxhrFvu-b7NGmBvTLM_J1hoySErkVhn4vA-cwbh6EGQXiEU2gWJ5Ps2NoodQMj73aH9H_WB90y47aLw7w3fnSTXFUH-uBTKfLEE-IuHMSMTlp7E8avhwDGR82ZGq_dsPp2dl3NDmFR53k8Ai6GyC7cUHeyK3hVstcFYl4VoNTT4Lwa8ZHsfbeTLVNbzhaEkGtKASwTzKrerlulkBLpku0vDgA_ATFBXWTTrcpW242cqdu5r8i2MfXO2ZjdnjyM4PI1lcclcvt9lUrieWqeb0f6Bcon6WkIFllCgxPVhJ17pR_D0B53Mx5FELTU6Cq41YnTbnm2IMksJZWvd-Nw6k5KVy9NGgCRgTwDwteBAg2sXPQiC-ArTezbSiVO3FcOkamLG64EJxkawcWip8YOwPHnIzl7BCA7cM70uMjuCC9t2VYD2nXrF2IlMMkeiZSncc2pmKQyVc_zzGgukpD_XdHwsWJFs2EHOqthZISnYMwyV9m_EC_OPMgxHbj9n6nbSATJRgaW2IqRaQZbqxJPwoFNWlXcmhkQjtlDp9Vp8RHvUOTTy1BDm2Lx2VHIe1umOrkvBmLrV3R1i6ryIBvJAhcbHQ_r10B26oQSne8X4h17MUPw0RjUC29x3oZl70d3c2Y_7Ei-c0Q0TVewmhOEB_0A7O-Qyw0_gP9kmQbtW_D9kh6fZgdthhLHzfL6csoC0JaiB8FViYWbqzeg52iQEpG8uIyQTWjNbMeyxBCcJzlLCpQVVGfiG8TSffYstazZ-0fXAbzYqDbZVQFVlRzP_I_5DDQ04n9DvZ6Rrcx1yIgKhxBefINJ_pkcybkwHarg4DvddNzWmKovQ9b75cMExMahV8AtfJw-zdNaihdJ4m7471F4HJEZzNzJ9-UmNfsNBmnv2oGEdh7diA2Zbi8uheOzi9Gm4jo6LG3RxN2d5NDVE890tz6T43SUeOjBtz7NK8r_EswxOnZylEzqVmNs2mTs-2qoopZK9mOe6o1472rlZf6_VjZrcEHEfXKkh06oxqj8SNV6xMcONlRQg86_q6xhuIzgcVxnFyStnu4fCH8qoVRtpGZM7edijInk1YBzadLK-TIcCUWJ-Y1XcZzaQdXu5dSwCYVIOla_oeBZjvGuVA1kM3nO1UlmTuB0x3ntW4aA-MYz-_qcrL56FYjN9mxATKvJ_PVs_NcV7NKhs3Yl_TW3H4bctXIh8E_Fii9vJx55iMPu8MIDN_QHHPNmt9huqB3vGv_272f8onhgd_8hIsu8G9HtP1rC-HkQP7m9ZdLB2ODr-wnx3NsV3LbfGT2K2ElEqGSvoPp3kogrQ8ToFbQk8Iwl1UIaoyX2RNbjL8dqnOLygFuyFayHycE_bfjhbSUEn_LNvzFwEGf4mwI4"
+          "c": "qJxhrFvu-b7NGmBvTLM_J1hoySErkVhn4vA-cwbh6EGQXiEU2gWJ5Ps2NoodQMj73aH9H_WB90y47aLw7w3fnSTXFUH-uBTKfLEE-IuHMSMTlp7E8avhwDGR82ZGq_dsPp2dl3NDmFR53k8Ai6GyC7cUHeyK3hVstcFYl4VoNTT4Lwa8ZHsfbeTLVNbzhaEkGtKASwTzKrerlulkBLpku0vDgA_ATFBXWTTrcpW242cqdu5r8i2MfXO2ZjdnjyM4PI1lcclcvt9lUrieWqeb0f6Bcon6WkIFllCgxPVhJ17pR_D0B53Mx5FELTU6Cq41YnTbnm2IMksJZWvd-Nw6k5KVy9NGgCRgTwDwteBAg2sXPQiC-ArTezbSiVO3FcOkamLG64FZnEK2cDz98YO3aijIz1mfCAveOr9_N2XZDNwkWYOsxnrF2IlMMkeiZSncc2pmKQyVc_zzGgukpD_XdHwsWJFs2EHOqthZISnYMwyV9m_EC_OPMgxHbj9n6nbSATJRgaW2IqRaQZbqxJPwoFNWlXcmhkQjtlDp9Vp8RHvUOTTy1BDm2Lx2VHIe1umOrkvBmLrV3R1i6ryIBvJAhcbHQ_r10B26oQSne8X4h17MUPw0RjUC29x3oZl70d3c2Y_7Ei-c0Q0TVewmhOEB_0A7O-Qyw0_gP9kmQbtW_D9kh6fZgdthhLHzfL6csoC0JaiB8FViYWbqzeg52iQEpG8uIyQTWjNbMeyxBCcJzlLCpQVVGfiG8TSffYstazZ-0fXAbzYqDbZVQFVlRzP_I_5DDQ04n9DvZ6Rrcx1yIgKhxBefINJ_pkcybkwHarg4DvddNzWmKovQ9b75cMExMahV8AtfJw-zdNaihdJ4m7471F4HJEZzNzJ9-UmNfsNBmnv2oGEdh7diA2Zbi8uheOzi9Gm4jo6LG3RxN2d5NDVE890tz6T43SUeOjBtz7NK8r_EswxOnZylEzqVmNs2mTs-2qoopZK9mOe6o1472rlZf6_VjZrcEHEfXKkh06oxqj8SNV6xMcONlRQg86_q6xhuIzgcVxnFyStnu4fCH8qoVRtpGZM7edijInk1YBzadLK-TIcCUWJ-Y1XcZzaQdXu5dSwCYVIOla_oeBZjvGuVA1kM3nO1UlmTuB0x3ntW4aA-MYz-_qcrL56FYjN9mxATKvJ_PVs_NcV7NKhs3Yl_TW3H4bctXIh8E_Fii9vJx55iMPu8MIDN_QHHPNmt9huqB3vGv_272f8onhgd_8hIsu8G9HtP1rC-HkQP7m9ZdLB2ODr-wnx3NsV3LbfGT2K2ElEqGSvoPp3kogrQ8ToFbQk8Iwl1UIaoyX2RNbjL8dqnOLygFuyFayHycE_bfqIJX1hu6ZZCQi6xWNhkBJE"
         },
         "now": 1764420000
       },

@@ -426,13 +426,15 @@ private struct NotchRequestView: View {
                     .buttonStyle(.borderless)
                     .help("Перейти к сессии")
                 Spacer()
-                Group {
-                    Button("Отклонить") { island.answer(event, allow: false) }
-                        .buttonStyle(NotchButtonStyle(fill: .white.opacity(0.18)))
-                    Button("Разрешить") { island.answer(event, allow: true) }
-                        .buttonStyle(NotchButtonStyle(fill: Self.allowFill))
+                if case .approval = event.target {
+                    Group {
+                        Button("Отклонить") { island.answer(event, allow: false) }
+                            .buttonStyle(NotchButtonStyle(fill: .white.opacity(0.18)))
+                        Button("Разрешить") { island.answer(event, allow: true) }
+                            .buttonStyle(NotchButtonStyle(fill: Self.allowFill))
+                    }
+                    .disabled(!island.armed)
                 }
-                .disabled(!island.armed)
             }
             .controlSize(.small)
         }

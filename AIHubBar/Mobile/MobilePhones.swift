@@ -55,8 +55,24 @@ final class MobilePhones {
     @ObservationIgnored private var forKnock = false
     /// Opens the «Привязать?» window when a knock's request arrives; set by the app.
     @ObservationIgnored var onKnockRequest: (() -> Void)?
+    /// A computer in this network asked for the code (`LANKnock`): its name while that code is on screen in the
+    /// window that opened by itself.
+    private(set) var knockedOverLAN: String?
     /// The app's data for the phones; set by the app once its stores exist.
     @ObservationIgnored var appState: MobileAppState?
+    /// A phone or another computer is connected right now (read every second while the hub listens).
+    private(set) var connected = false
+    /// Told when `connected` changes: «Не спать» looks again at once.
+    @ObservationIgnored var onConnectedChange: (() -> Void)?
+    /// A computer this Mac agreed to see back sent its own code (`link.offer`): the code and that computer's id. Set by
+    /// `MobileLinks`, which pairs with it as a controller.
+    @ObservationIgnored var onLinkOffer: ((_ code: String, _ computer: String) -> Void)?
+    /// A computer paired on a code approved for it (it now sees this Mac): its computer id, its name, and whether the
+    /// code came over SSH (one click) rather than inside a link («и наоборот»).
+    @ObservationIgnored var onLinkedBack: ((_ computer: String, _ name: String, _ overSSH: Bool) -> Void)?
+    /// `pair-code` requests from the helper being answered, by id.
+    @ObservationIgnored private var answering: Set<String> = []
+    @ObservationIgnored private var pairCodeWatch: Task<Void, Never>?
 
     init(store: Mobile.PairingStore = .standard) {
         self.store = store
@@ -68,6 +84,7 @@ final class MobilePhones {
     /// At launch: phones paired earlier get their server back.
     func start() {
         guard MobileFeature.isOn else { return }
+        watchPairCodes()
         if !store.isEmpty {
             Task { _ = try? await running() }
         } else if usesRelay, Mobile.RelayRemovals.standard.hasPending {
@@ -83,6 +100,7 @@ final class MobilePhones {
 
     func pairPhone() {
         forKnock = false
+        knockedOverLAN = nil
         step = .starting
         Task {
             do {
@@ -99,16 +117,38 @@ final class MobilePhones {
         }
     }
 
-    func decide(_ accept: Bool) {
+    /// `reverse`: a computer that asked to be seen back keeps «И этот Mac будет видеть …» ticked.
+    func decide(_ accept: Bool, reverse: Bool = true) {
         guard case .waiting = step, let hub else { return }
         if !accept { step = .idle }
-        Task { await hub.decide(accept) }
+        Task { await hub.decide(accept, reverse: reverse) }
+    }
+
+    /// A code approved for one computer (README «Without the six digits»), made with no window: its request pairs with
+    /// no six digits and no press. Nil when the hub could not start.
+    func approvedCode(for approval: Mobile.Approval) async -> String? {
+        do {
+            let hub = try await running()
+            await relay?.ensureDevice()
+            let url = try await hub.newApprovedCode(lan: Mobile.lanAddresses(port: port), for: approval)
+            await relay?.watchRendezvous()
+            // An approved code nobody used: the server goes after it, unless something else keeps it.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Mobile.codeLifetime + 5))
+                await self?.stopIfIdle()
+            }
+            return url
+        } catch {
+            AppLog.error("Mobile: no approved code: \(Self.describe(error))")
+            return nil
+        }
     }
 
     /// The sheet closed: the code goes, and the server too if no phone is paired.
     func cancel() {
         expiry?.cancel()
         forKnock = false
+        knockedOverLAN = nil
         step = .idle
         guard let hub else { return }
         Task {
@@ -131,6 +171,46 @@ final class MobilePhones {
         guard usesRelay, let identity = try? await Mobile.IdentityStore.load() else { return nil }
         if let stale { return await madeRelay(identity).authForLinks(replacing: stale) }
         return await madeRelay(identity).authForLinks()
+    }
+
+    // MARK: One click over SSH
+
+    /// The helper's `pair-code` requests (`PairCodeFiles`), read every second: each gets a code approved for the
+    /// computer that asked over SSH, or a refusal.
+    private func watchPairCodes() {
+        guard pairCodeWatch == nil else { return }
+        pairCodeWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                let requests = await Task.detached(priority: .utility) { PairCodeFiles.requests() }.value
+                guard let self else { return }
+                // A request stays in the folder until the helper reads its answer: it is answered once.
+                answering.formIntersection(requests.map(\.id))
+                for request in requests where !answering.contains(request.id) {
+                    answering.insert(request.id)
+                    Task { await self.answer(request) }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func answer(_ request: PairCodeFiles.Request) async {
+        guard let identity = try? await Mobile.IdentityStore.load() else {
+            PairCodeFiles.answer(request.id, .init(error: "no identity"))
+            return
+        }
+        if let refusal = PairCodeFiles.refusal(request, thisComputer: identity.computer) {
+            AppLog.info("Mobile: a pairing code over SSH refused: \(refusal)")
+            PairCodeFiles.answer(request.id, .init(error: refusal))
+            return
+        }
+        let approval = Mobile.Approval(why: .ssh, computer: request.computer, name: request.name, from: request.from)
+        guard let url = await approvedCode(for: approval) else {
+            PairCodeFiles.answer(request.id, .init(error: "failed"))
+            return
+        }
+        AppLog.info("Mobile: a pairing code for \(request.name) over SSH from \(request.from ?? "?")")
+        PairCodeFiles.answer(request.id, .init(code: url))
     }
 
     // MARK: A knock through the account
@@ -160,6 +240,18 @@ final class MobilePhones {
             AppLog.error("Mobile: no code for a knock: \(Self.describe(error))")
             return nil
         }
+    }
+
+    // MARK: A knock in this network
+
+    /// A computer found this Mac over Bonjour and asked for its code: the window «Привязать устройство» opens with a
+    /// fresh code to copy there. Nothing when a code is already on screen or being compared: the person is busy here.
+    private func answerLANKnock(from name: String) async {
+        guard await codeForKnock() != nil else {
+            return AppLog.info("Mobile: \(name) in this network asked for a code — one is already open")
+        }
+        knockedOverLAN = name
+        onKnockRequest?()
     }
 
     // MARK: The hub and the server
@@ -204,6 +296,12 @@ final class MobilePhones {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 guard let self, self.server != nil else { continue }
+                let connected = await hub.hasConnections
+                if connected != self.connected {
+                    self.connected = connected
+                    AppLog.info("Mobile: " + (connected ? "a phone or computer connected" : "nothing connected"))
+                    self.onConnectedChange?()
+                }
                 // A phone away from the Mac hears of a request, a waiting session, a finished task through a push.
                 for push in self.appState?.pushEvents() ?? [] {
                     await hub.push(push)
@@ -220,6 +318,10 @@ final class MobilePhones {
         server = nil
         ticker?.cancel()
         ticker = nil
+        if connected {
+            connected = false
+            onConnectedChange?()
+        }
         AppLog.info("Mobile: stopped listening")
     }
 
@@ -248,6 +350,13 @@ final class MobilePhones {
         case .paired(let record):
             step = .paired(record.phone.name)
             refresh()
+        case .linkedBack(let record):
+            refresh()
+            if let computer = record.phone.computer { onLinkedBack?(computer, record.phone.name, record.consent?.why == "ssh") }
+        case let .linkOffered(code, _, computer):
+            onLinkOffer?(code, computer)
+        case let .lanKnock(name, _):
+            Task { await self.answerLANKnock(from: name) }
         case .failed(let reason):
             step = .failed(Self.describe(reason))
         case .unpaired, .lost:

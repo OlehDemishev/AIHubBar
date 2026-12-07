@@ -68,6 +68,7 @@ struct TelegramBotTests {
             .runStop("0f3a9c2e-1111-4222-8333-444455556666"), .runReview("0f3a9c2e-1111-4222-8333-444455556666"),
             .runHandOver("0f3a9c2e-1111-4222-8333-444455556666"), .event(.limitAlerts), .event(.weeklySummary),
             .quiet(nil), .quiet(QuietHours(from: 23, to: 8)), .mute(true), .mute(false), .keepAwake(true), .keepAwake(false),
+            .choose(requestID: "0f3a9c2e-1111-4222-8333-444455556666", option: 0), .choose(requestID: "0f3a9c", option: 3),
         ]
         for route in routes {
             #expect(BotRoute(data: route.data) == route)
@@ -202,7 +203,7 @@ struct TelegramBotTests {
         #expect(BotCommand(text: "/HELP") == .help)
         #expect(BotCommand(text: "/rm") == .unknown)
         #expect(BotCommand(text: "/cancel") == .cancel)
-        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "help"])
+        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "journal", "help"])
         #expect(BotCommand(text: "/run Air app go") == .remoteRun("Air app go"))
     }
 
@@ -313,6 +314,43 @@ struct TelegramSessionsLimitsTests {
         let details = BotScreens.requestDetails(request, project: "Ambo", task: "Почини <сборку>", folder: "/tmp/ambo", canAnswer: true)
         #expect(details.html.contains("<pre>rm -rf build &amp;&amp; echo &lt;ok&gt;</pre>") && details.html.contains("Почини &lt;сборку&gt;"))
         #expect(details.buttons.count == 2)
+    }
+
+    /// A question with options (`AskUserQuestion`, Codex's `requestUserInput`): never «Разрешить»; one question with one
+    /// answer gets its options as buttons, anything else is answered in AI Hub Bar or on the phone.
+    @Test func aQuestionShowsItsOptionsNotAllow() {
+        var question = ApprovalRequest(id: "0f3a9c", sessionID: "s1", project: "Ambo", tool: "AskUserQuestion", summary: "Где хранить кэш?",
+                                       created: 0, pid: nil, agent: "claude",
+                                       questions: [ApprovalQuestion(question: "Где хранить кэш?", header: "Кэш", multi: false,
+                                                                    options: [.init(label: "В памяти", description: "Быстро"), .init(label: "На диске")])])
+        let open = BotScreens.request(question, project: "Ambo", canAnswer: true)
+        #expect(open.html.contains("Claude спрашивает") && open.html.contains("<b>Где хранить кэш?</b>") && open.html.contains("1. В памяти — Быстро"))
+        #expect(open.buttons.map { $0.map(\.route) } == [[.choose(requestID: "0f3a9c", option: 0)], [.choose(requestID: "0f3a9c", option: 1)],
+                                                         [.answer(requestID: "0f3a9c", allow: false)], [.requestDetails("0f3a9c")]])
+        #expect(open.buttons[0][0].title == "1. В памяти")
+        #expect(!open.buttons.joined().contains { $0.route == .answer(requestID: "0f3a9c", allow: true) })
+        #expect(TelegramApprovalText.choices(question) == ["В памяти", "На диске"])
+        #expect(BotScreens.requestClosed(question, project: "Ambo", outcome: true).html.hasSuffix("✅ Ответ на вопрос"))
+        let details = BotScreens.requestDetails(question, project: "Ambo", task: "кэш", folder: "/tmp/ambo", canAnswer: true)
+        #expect(details.buttons.first?.first?.route == .choose(requestID: "0f3a9c", option: 0) && details.html.contains("2. На диске"))
+
+        // Several answers: no option buttons, «Отклонить» and where to answer.
+        question.questions?[0].multi = true
+        #expect(TelegramApprovalText.choices(question) == nil)
+        let several = BotScreens.request(question, project: "Ambo", canAnswer: true)
+        #expect(several.buttons.map { $0.map(\.route) } == [[.answer(requestID: "0f3a9c", allow: false)], [.requestDetails("0f3a9c")]])
+        #expect(several.html.contains("Ответить можно в AI Hub Bar или на телефоне."))
+        #expect(BotScreens.request(question, project: "Ambo", canAnswer: false).buttons.map { $0.map(\.route) } == [[.requestDetails("0f3a9c")]])
+
+        // In the list: ❌ and ℹ️ only.
+        let screen = BotScreens.sessions([], requests: [BotRequestLine(id: "0f3a9c", project: "Ambo", tool: "Claude спрашивает",
+                                                                       summary: "Где?", question: true)], canAnswer: true, now: now)
+        #expect(screen.buttons[0].map(\.title) == ["❌ 1", "ℹ️ 1"])
+
+        // The separate approvals bot: «Отклонить» only.
+        let rows = TelegramApprovalText.keyboard(question)["inline_keyboard"] as? [[[String: String]]]
+        #expect(rows?.joined().map { $0["callback_data"] } == ["deny:0f3a9c"])
+        #expect(BotRoute(data: "opt:4:0f3a9c") == nil && BotRoute(data: "opt:-1:0f3a9c") == nil && BotRoute(data: "opt:1:../x") == nil)
     }
 
     @Test func limitsOfEveryService() {
@@ -450,5 +488,42 @@ struct TelegramSettingsTests {
         #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: false).buttons[1].map(\.route) == [.keepAwake(true)])
         #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: true).buttons[1].map(\.route) == [.keepAwake(false)])
         #expect(BotRoute.keepAwake(true).isAction && !BotRoute.event(.requests).isAction && !BotRoute.mute(true).isAction)
+    }
+}
+
+/// `/journal`: «Журнал» in the chat — the last records, newest first, short enough for one message.
+struct TelegramJournalTests {
+    private func event(_ minutesAgo: Double, _ detail: String, project: String? = nil, now: Date) -> JournalEvent {
+        JournalEvent(id: UUID().uuidString, at: now.addingTimeInterval(-minutesAgo * 60), kind: .other, origin: .telegram, keys: [],
+                     project: project, computer: nil, title: nil, detail: detail, result: nil)
+    }
+
+    @Test func commandTakesACount() {
+        #expect(BotCommand(text: "/journal") == .journal(count: BotCommand.journalCount))
+        #expect(BotCommand(text: "/journal 5") == .journal(count: 5))
+        #expect(BotCommand(text: "/журнал 500") == .journal(count: BotCommand.journalMax))
+        #expect(BotCommand(text: "/log 0") == .journal(count: 1))
+        #expect(BotCommand(text: "/journal many") == .journal(count: BotCommand.journalCount))
+        #expect(BotCommand.menuList.contains { $0.command == "journal" })
+    }
+
+    @Test func newestFirstAndOnlyTheLastOnes() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let events = [event(30, "Первое", now: now), event(20, "Второе <b>", project: "ClaudePult", now: now), event(10, "Третье", now: now)]
+        let html = BotScreens.journal(events, count: 2, now: now).html
+        #expect(!html.contains("Первое"))
+        let second = try #require(html.range(of: "Второе &lt;b&gt; — ClaudePult"))
+        let third = try #require(html.range(of: "Третье"))
+        #expect(third.lowerBound < second.lowerBound)
+    }
+
+    @Test func emptyAndLong() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(BotScreens.journal([], count: 15, now: now).html.contains("пусто"))
+        let many = (0..<30).reversed().map { event(Double($0), String(repeating: "x", count: 150) + "\($0)", now: now) }
+        let html = BotScreens.journal(many, count: 30, now: now, limit: 1000).html
+        #expect(html.count <= 1000)
+        #expect(html.contains("x0"))
+        #expect(!html.contains("x29"))
     }
 }

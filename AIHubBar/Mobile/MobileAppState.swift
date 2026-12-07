@@ -72,7 +72,7 @@ extension Mobile {
 
     // MARK: Items
 
-    static func session(_ item: SessionStore.Item, computer: String) -> JSONOut {
+    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -84,25 +84,79 @@ extension Mobile {
         let doing = session.lastTool.map { tool in
             [tool, session.lastTarget.map { ($0 as NSString).lastPathComponent }].compactMap { $0 }.joined(separator: " ")
         }
-        return .object([
+        var fields: [(String, JSONOut)] = [
             ("id", .string(session.id)), ("computer", .string(computer)), ("agent", .string(agent(session.agent))),
             ("project", .string(String(session.displayProject.prefix(128)))),
             ("worktree", optional(session.worktreeName.map { String($0.prefix(128)) })), ("state", .string(state)),
-            ("task", optional(session.task.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
+            ("task", optional(session.promptTask.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
             ("context_percent", item.context.map { .number(($0 * 1000).rounded() / 10) } ?? .null),
             ("started_at", session.startedAt.map(seconds) ?? .null), ("updated_at", seconds(session.updatedAt)),
-        ])
+        ]
+        // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
+        if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
+        if writable { fields.append(("writable", .bool(true))) }
+        if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
+        return .object(fields)
+    }
+
+    /// The most lines in a `session.log` page, and the most bytes they take, so the frame stays under 60 KB.
+    static let logPageLines = 500
+    static let logPageBytes = 56_000
+
+    /// `session.log`'s answer: with `after` the lines newer than it, oldest first; else the page that ends before
+    /// `before` (or at the end). Lines are numbered by their place, so `n` is an index.
+    static func sessionLog(session: String, lines: [SessionTranscript.Line], rev: Int64, before: Int64?, after: Int64?) -> JSONOut {
+        func line(_ line: SessionTranscript.Line) -> JSONOut {
+            var fields: [(String, JSONOut)] = [("n", .integer(Int64(line.n))), ("kind", .string(line.kind.rawValue))]
+            if let at = line.at { fields.append(("at", seconds(at))) }
+            fields.append(("text", .string(line.text)))
+            if let tool = line.tool { fields.append(("tool", .string(String(tool.prefix(64))))) }
+            if line.cont { fields.append(("cont", .bool(true))) }
+            return .object(fields)
+        }
+        var page: [JSONOut] = []
+        var bytes = 0
+        func fits(_ value: JSONOut) -> Bool {
+            let size = value.bytes.count + 1
+            guard page.isEmpty || (page.count < logPageLines && bytes + size <= logPageBytes) else { return false }
+            bytes += size
+            return true
+        }
+        let more: Bool
+        if let after {
+            var index = Int(min(after, Int64(lines.count - 1))) + 1
+            while index < lines.count {
+                let value = line(lines[index])
+                guard fits(value) else { break }
+                page.append(value)
+                index += 1
+            }
+            more = index < lines.count
+        } else {
+            var index = Int(min(before ?? Int64(lines.count), Int64(lines.count)))
+            while index > 0 {
+                let value = line(lines[index - 1])
+                guard fits(value) else { break }
+                page.append(value)
+                index -= 1
+            }
+            page.reverse()
+            more = index > 0
+        }
+        return .object([("session", .string(session)), ("lines", .array(page)), ("more", .bool(more)), ("rev", .integer(rev))])
     }
 
     static func request(_ request: ApprovalRequest, agent: String, computer: String) -> JSONOut {
         let created = Date(timeIntervalSince1970: request.created)
-        return .object([
+        var fields: [(String, JSONOut)] = [
             ("id", .string(request.id)), ("session", .string(request.sessionID)), ("computer", .string(computer)),
             ("agent", .string(agent)), ("project", optional(request.project.map { String($0.prefix(128)) })),
             ("tool", .string(String((request.tool.isEmpty ? "?" : request.tool).prefix(64)))),
             ("summary", .string(cut(request.summary))), ("created_at", seconds(created)),
             ("expires_at", seconds(created.addingTimeInterval(TimeInterval(ApprovalFiles.waitSeconds)))),
-        ])
+        ]
+        if let questions = request.questions { fields.append(("questions", Mobile.questions(questions))) }
+        return .object(fields)
     }
 
     static func run(_ run: BackgroundRun, computer: String) -> JSONOut {
@@ -115,6 +169,7 @@ extension Mobile {
             ("task", .string(cut(run.task))), ("state", .string(run.state.rawValue)),
             ("paused_by_limit", .bool(run.isPaused)), ("started_at", seconds(run.startedAt)),
             ("finished_at", run.finishedAt.map(seconds) ?? .null), ("summary", optional(run.summary.map { cut($0) })),
+            ("session", optional(run.continues)),
             ("branch", optional(run.worktreeBranch.map { String($0.prefix(200)) })), ("branch_pending", .bool(false)),
             ("pr", optional(pr)), ("tokens", run.usage.map { .integer(Int64($0.tokens)) } ?? .null),
             ("cost_usd", run.usage?.cost.map { .number(($0 * 100).rounded() / 100) } ?? .null),
@@ -159,7 +214,7 @@ extension Mobile {
         ])
     }
 
-    static func reply(ok: Bool, error code: String? = nil, text: String? = nil, id: String? = nil) -> JSONOut {
+    static func reply(ok: Bool, error code: String? = nil, text: String? = nil, id: String? = nil, note: String? = nil) -> JSONOut {
         var fields: [(String, JSONOut)] = [("ok", .bool(ok))]
         if let code {
             var error: [(String, JSONOut)] = [("code", .string(code))]
@@ -167,6 +222,7 @@ extension Mobile {
             fields.append(("error", .object(error)))
         }
         if let id { fields.append(("id", .string(id))) }
+        if let note { fields.append(("note", .string(String(note.prefix(500))))) }
         return .object(fields)
     }
 
@@ -208,6 +264,41 @@ extension Mobile {
         ])
     }
 
+    // MARK: Journal
+
+    /// `journal`: a page of «Журнал», newest first — the records older than `before` (none when nobody has that id) that
+    /// `takes` keeps, each text one line cut as README «Журнал» says.
+    static func journal(_ events: [JournalEvent], before: String?, filter: String, takes: (JournalEvent.Kind) -> Bool,
+                        page: Int = 50) -> JSONOut {
+        var older = events.sorted { $0.at > $1.at }[...]
+        if let before {
+            guard let index = older.firstIndex(where: { $0.id == before }) else {
+                return .object([("filter", .string(filter)), ("events", .array([])), ("more", .bool(false))])
+            }
+            older = older[(index + 1)...]
+        }
+        var shown: [JournalEvent] = []
+        for event in older where takes(event.kind) {
+            shown.append(event)
+            if shown.count > page { break }
+        }
+        func text(_ key: String, _ value: String?, _ limit: Int) -> [(String, JSONOut)] {
+            guard let value, !value.isEmpty else { return [] }
+            return [(key, .string(ActionJournal.line(value, limit: limit)))]
+        }
+        let items: [JSONOut] = shown.prefix(page).map { event in
+            let origin: [(String, JSONOut)] = [("place", .string(event.origin.place.rawValue))] + text("name", event.origin.name, 64)
+            var fields: [(String, JSONOut)] = [
+                ("id", .string(event.id)), ("at", seconds(event.at)), ("kind", .string(event.kind.rawValue)), ("origin", .object(origin)),
+            ]
+            fields += text("project", event.project, 80) + text("computer", event.computer, 80) + text("title", event.title, 120)
+                + text("detail", event.detail, 160)
+            if let result = event.result { fields.append(("result", .string(result.rawValue))) }
+            return .object(fields)
+        }
+        return .object([("filter", .string(filter)), ("events", .array(items)), ("more", .bool(shown.count > page))])
+    }
+
     // MARK: Economics
 
     /// `economics`: the last 30 days of Claude Code tokens (priced with the Anthropic API price from Settings, as
@@ -243,9 +334,16 @@ extension Mobile {
                 ("task_seconds", row.taskSeconds.isFinite ? .number(row.taskSeconds.rounded()) : .null),
             ])
         }
+        // The month's tokens by kind: a computer that sees this one prices them at any model it has (a field the
+        // phone ignores until it needs it — unknown body fields are allowed).
+        let month = TaskTokens.of(Array(recent))
         return .object([
             ("size", .string(size)), ("days", .array(dayItems)), ("models", .array(modelItems)),
             ("read_at", readAt.map(seconds) ?? .null),
+            ("month_tokens", .object([
+                ("input", .integer(Int64(month.input))), ("output", .integer(Int64(month.output))),
+                ("cache_read", .integer(Int64(month.cacheRead))), ("cache_write", .integer(Int64(month.cacheWrite))),
+            ])),
         ])
     }
 }
@@ -263,10 +361,20 @@ final class MobileAppState: Mobile.HubHandler {
     private let services: AIServiceStore
     private let remote: RemoteMachines
     private let prices: ModelPriceStore
+    private let hosted: HostedSessions
     /// This computer's id and name, known once the hub's identity is read.
     var computer = (id: "", name: "Mac")
     /// Where a phone's actions are written: «Журнал» (`AppLog`); tests read them here.
     var journal: (String) -> Void = { AppLog.info($0) }
+    /// Whether «Не спать» holds this Mac awake now (`hub.keep_awake`); nil — not known.
+    var keepsAwake: () -> Bool? = { nil }
+    /// Lumen's side (README «The companion»); nil — the hub has none.
+    var companion: Mobile.CompanionSide?
+    /// The pairings whose question the companion is answering now: one at a time each (`busy`).
+    private var companionAsking: Set<String> = []
+
+    /// `session.continue` requests waiting for a limit's reset, kept across quits (tests point it at a temporary file).
+    var later = Mobile.LaterContinues(file: SessionFiles.supportDirectory.appending(path: "later-continues.json"))
 
     private var rev: Int64 = 0
     private var sent: [String: Mobile.Collection] = [:]
@@ -274,7 +382,7 @@ final class MobileAppState: Mobile.HubHandler {
 
     init(settings: AppSettings, sessions: SessionStore, runs: RunStore, usage: UsageStore, limits: HubLimitsStore,
          projects: ProjectStore, launcher: LaunchController, services: AIServiceStore, remote: RemoteMachines,
-         prices: ModelPriceStore) {
+         prices: ModelPriceStore, hosted: HostedSessions) {
         self.settings = settings
         self.sessions = sessions
         self.runs = runs
@@ -285,6 +393,7 @@ final class MobileAppState: Mobile.HubHandler {
         self.services = services
         self.remote = remote
         self.prices = prices
+        self.hosted = hosted
     }
 
     /// The other computers the phone sees: those switched on in Settings.
@@ -297,6 +406,8 @@ final class MobileAppState: Mobile.HubHandler {
     private var computerIDs: Mobile.ComputerIDs {
         Mobile.ComputerIDs(hub: computer.id, workers: workers, reported: remote.computerIDs)
     }
+
+    private var freeBytes = Remembered<Int64?>(life: 30)
 
     func collections(now: Date = .now) -> [String: Mobile.Collection] {
         let id = computer.id
@@ -368,11 +479,19 @@ final class MobileAppState: Mobile.HubHandler {
                     error: service.error)))
             }
         }
-        let free = (try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage
+        // Asking the volume takes some 20 ms, and this runs every second while a device is connected: on beta.24 it
+        // was 5 % of a core. The figure is sent rounded to 100 MB, so half a minute old is as good.
+        let free = freeBytes.value(now: now) {
+            (try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage
+        }
         return [
             "computers": computers,
-            "sessions": items.map { ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id)) },
+            "sessions": items.map {
+                ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
+                                       logRev: SessionTranscript.logRev(of: $0.session),
+                                       writable: $0.session.machine == nil && hosted.isHosted($0.id)))
+            },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
             },
@@ -381,7 +500,8 @@ final class MobileAppState: Mobile.HubHandler {
             "hub": [("hub", .object([
                 // In steps of 100 MB: the exact count moves all the time.
                 ("id", .string("hub")), ("free_bytes", free.map { .integer(max(0, $0) / 100_000_000 * 100_000_000) } ?? .null),
-                ("tasks_allowed", .bool(true)),
+                ("tasks_allowed", .bool(true)), ("keep_awake", keepsAwake().map { .bool($0) } ?? .null),
+                ("companion", companion?.row().map(Mobile.companionRow) ?? .null),
             ]))],
         ]
     }
@@ -424,10 +544,13 @@ final class MobileAppState: Mobile.HubHandler {
         let items = sessions.items.filter { $0.session.machine.map { shown.contains($0.id) } ?? true }
         for request in sessions.approvals.values where request.machineID.map(shown.contains) ?? true {
             let place = items.first { $0.id == request.sessionID }?.session.placeTitle
+            // A question is answered in the app: its push has no «Разрешить / Отклонить».
+            let asks = request.questions != nil
+            let title = asks ? request.asksQuestionTitle : request.asksTitle
             list.append(("approval|\(request.id)", Mobile.PushBody(
-                kind: .approval, title: place.map { "\(request.asksTitle) — \($0)" } ?? request.asksTitle,
-                text: [request.project, request.text].compactMap { $0 }.joined(separator: ": "),
-                computer: request.machineID.map(ids.computer(for:)) ?? id, request: request.id, session: request.sessionID)))
+                kind: .approval, title: place.map { "\(title) — \($0)" } ?? title,
+                text: [request.project, asks ? request.summary : request.text].compactMap { $0 }.joined(separator: ": "),
+                computer: request.machineID.map(ids.computer(for:)) ?? id, request: asks ? nil : request.id, session: request.sessionID)))
         }
         for item in items where item.state == .waiting && sessions.approvals[item.id] == nil {
             let session = item.session
@@ -478,19 +601,31 @@ final class MobileAppState: Mobile.HubHandler {
         -> (Mobile.MessageType, Mobile.JSONOut)? {
         let from = pairing.phone.name
         switch command {
-        case let .approvalAnswer(id, allow):
+        case let .approvalAnswer(id, allow, answers):
             let shown = Set(workers.map(\.id))
             guard let request = sessions.approvals.values.first(where: {
                 $0.id == id && ($0.machineID.map(shown.contains) ?? true)
             }) else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
             }
+            if let answers {
+                // Only to a question, one text per question; a plain «Разрешить» to one is told to the agent as such.
+                guard allow, answers.count == request.questions?.count else { return (.reply, Mobile.reply(ok: false, error: "invalid")) }
+                ActionJournal.$origin.withValue(.phone(from)) { sessions.answer(requestID: id, answers: answers) }
+                journal(Mobile.Journal.answered(tool: request.tool, project: request.project, from: from))
+                return (.reply, Mobile.reply(ok: true))
+            }
             ActionJournal.$origin.withValue(.phone(from)) { sessions.decide(requestID: id, allow: allow) }
             journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .taskStart(task):
-            if task.computer == computer.id { return (.reply, await start(task, from: from)) }
+            if Mobile.sameComputer(task.computer, computer.id) { return (.reply, await start(task, from: from)) }
             return (.reply, await startRemotely(task, from: from))
+        case let .sessionContinue(request):
+            return (.reply, await continueSession(request, from: from))
+        case .linkOffer:
+            // Answered by the hub itself, which knows whether it agreed to see that computer back.
+            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
         case let .runStop(id):
             if let run = runs.run(id: id), run.state == .running {
                 ActionJournal.$origin.withValue(.phone(from)) { runs.stop(id) }
@@ -522,7 +657,54 @@ final class MobileAppState: Mobile.HubHandler {
             }
             let entries = await Task.detached(priority: .utility) { StreamJSON.entries(fromLog: text) }.value
             return (.runLog, Mobile.runLog(id: id, entries: entries, after: Int(after ?? 0)))
+        case let .sessionLog(id, before, after):
+            return await sessionLog(id, before: before, after: after)
+        case let .sessionSend(id, text):
+            return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
+        case let .sessionInterrupt(id):
+            return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
+        case let .sessionRename(id, title):
+            return (.reply, manage(id, "renamed", from: from) { sessions.rename(id, to: title) })
+        case let .sessionHide(id):
+            return (.reply, manage(id, "hidden", from: from) { sessions.hide(id) })
+        case let .sessionEnd(id):
+            guard hosted.isHosted(id) else {
+                // A terminal session ends in its terminal; another computer's on that computer.
+                return (.reply, Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found"))
+            }
+            return (.reply, manage(id, "ended", from: from) { hosted.end(id); return true })
+        case let .sessionStart(request):
+            return (.reply, await startSession(request, from: from))
+        case let .sessionDiff(id, path):
+            return await files(id, answer: .sessionDiff) { folder, session in
+                if let path {
+                    let diff = try await SessionFolderFiles.diff(path, in: folder, since: session.startedAt)
+                    return Mobile.sessionDiff(session: id, path: path, diff: diff.text, cut: diff.cut)
+                }
+                let changes = await SessionFolderFiles.changes(in: folder, since: session.startedAt) ?? []
+                return Mobile.sessionDiff(session: id, changes: changes)
+            }
+        case let .filesList(id, path, after):
+            return await files(id, answer: .filesList) { folder, _ in
+                let list = try SessionFolderFiles.list(path, in: folder, after: after)
+                return Mobile.filesList(session: id, path: path, entries: list.entries, more: list.more)
+            }
+        case let .filesRead(id, path, offset):
+            return await files(id, answer: .filesRead) { folder, _ in
+                let page = try await Task.detached(priority: .userInitiated) {
+                    try SessionFolderFiles.read(path, in: folder, offset: Int(clamping: offset))
+                }.value
+                return Mobile.filesRead(session: id, path: path, page: page)
+            }
+        case let .filesWrite(request):
+            return await files(request.session, answer: .filesWrite, writing: true) { folder, session in
+                let version = try SessionFolderFiles.write(request, in: folder)
+                journal(Mobile.Journal.fileWritten(request.path, session: request.session, project: session.displayProject, from: from))
+                return Mobile.filesWritten(session: request.session, path: request.path, version: version)
+            }
         case let .runFetchBranch(id):
+            // A computer that sees this one takes a run of this Mac's own through GitHub (no bundle fits a link).
+            if pairing.isComputer, let run = runs.run(id: id) { return (.reply, await pushBranch(run, from: from)) }
             return (.reply, await fetchBranch(id, from: from))
         case let .economicsGet(size):
             // The price list as «Экономика AI» keeps it; speeds only as last read (asking for them takes long).
@@ -531,9 +713,149 @@ final class MobileAppState: Mobile.HubHandler {
                 size: size, days: usage.days, price: settings.aiServices.prices[APIProvider.anthropic.rawValue],
                 models: prices.list?.models ?? [], speeds: prices.speeds?.speeds ?? [:], readAt: prices.list?.fetchedAt,
                 now: .now))
+        case let .journalGet(before, filter):
+            // Up to 20 000 lines: read away from the main thread.
+            let events = await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value
+            let kept = JournalText.Filter(rawValue: filter) ?? .all
+            return (.journal, Mobile.journal(events, before: before, filter: kept.rawValue, takes: kept.takes))
         case .hello, .sync, .unpair, .pushPrefs, .notForHub: // `push.prefs` is kept by the hub itself
             return nil
+        case .companionAsk, .companionSpeech: // answered in pieces (`stream`)
+            return nil
         }
+    }
+
+    // MARK: The companion
+
+    func stream(_ command: Mobile.HubCommand, from pairing: Mobile.PairingRecord,
+                part: @escaping @Sendable (Mobile.MessageType, Mobile.JSONOut) async -> Void) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        let refused = (Mobile.MessageType.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        guard let companion, let row = companion.row() else { return refused }
+        switch command {
+        case let .companionAsk(ask):
+            guard row.answers else { return refused }
+            guard companionAsking.insert(pairing.pairing).inserted else {
+                return (.companionAnswer, Mobile.companionAnswer("", done: true, error: "busy"))
+            }
+            defer { companionAsking.remove(pairing.pairing) }
+            journal(Mobile.Journal.companionAsked(byVoice: ask.voice, detailed: ask.detailed, from: pairing.phone.name))
+            let pace = CompanionPace()
+            let outcome = await companion.ask(ask) { text in
+                // The whole text so far, at most four times a second: the last one carries it all anyway.
+                guard pace.due(Date()) else { return }
+                Task { await part(.companionAnswer, Mobile.companionAnswer(text, done: false)) }
+            }
+            switch outcome {
+            case let .answered(text, task):
+                return (.companionAnswer, Mobile.companionAnswer(text, done: true, task: task))
+            case let .refused(code):
+                return (.companionAnswer, Mobile.companionAnswer("", done: true, error: code))
+            }
+        case let .companionSpeech(text):
+            guard row.voice == CompanionVoiceEngine.openai.rawValue else { return refused }
+            switch await companion.speech(text) {
+            case let .success(audio):
+                let parts = Mobile.companionAudioParts(audio)
+                for (n, data) in parts.dropLast().enumerated() {
+                    await part(.companionAudio, Mobile.companionAudio(data, n: n, done: false))
+                }
+                return (.companionAudio, Mobile.companionAudio(parts[parts.count - 1], n: parts.count - 1, done: true))
+            case let .failure(refusal):
+                return (.companionAudio, Mobile.companionAudio("", n: 0, done: true, error: refusal.code))
+            }
+        default:
+            return refused
+        }
+    }
+
+    /// `session.send` / `session.interrupt`: only into a session the hub runs itself; a terminal session goes on through
+    /// `session.continue` (`not_allowed`). «Журнал» says who and which session, never the text.
+    private func intoSession(_ id: String, from: String, interrupt: Bool = false, _ act: () -> Bool) -> Mobile.JSONOut {
+        guard hosted.isHosted(id) else {
+            // Its row can lag behind a session just started; a terminal session (or another computer's) is not typed into.
+            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+        }
+        let project = hosted.sessions[id]?.project ?? "?"
+        guard act() else { return Mobile.reply(ok: false, error: "failed") }
+        journal(Mobile.Journal.intoSession(id, project: project, interrupt: interrupt, from: from))
+        return Mobile.reply(ok: true)
+    }
+
+    /// `session.rename` / `session.hide` / `session.end` (stage 3): only this Mac's own sessions — another computer's
+    /// is managed there (`not_allowed`). «Журнал» says who and which session, never the title.
+    private func manage(_ id: String, _ what: String, from: String, _ act: () -> Bool) -> Mobile.JSONOut {
+        guard sessions.isLocal(id) else {
+            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+        }
+        let project = (sessions.items + sessions.hiddenItems).first { $0.id == id }?.session.displayProject ?? "?"
+        guard act() else { return Mobile.reply(ok: false, error: "failed") }
+        journal(Mobile.Journal.managed(what, id, project: project, from: from))
+        return Mobile.reply(ok: true)
+    }
+
+    /// The files of one of this Mac's sessions (stage 4): its own folder, never another computer's session's
+    /// (`not_allowed`); a write never while its agent answers (`busy`). A refusal is a `reply` with its code.
+    private func files(_ id: String, answer: Mobile.MessageType, writing: Bool = false,
+                       _ act: (String, Session) async throws -> Mobile.JSONOut) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        guard let item = (sessions.items + sessions.hiddenItems).first(where: { $0.id == id }) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_found"))
+        }
+        // Not another computer's session, and not one started in the home folder or above it (all the person's files).
+        guard item.session.machine == nil, !item.session.cwd.isEmpty, SessionFolderFiles.isSessionFolder(item.session.cwd) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
+        }
+        if writing, item.state == .running {
+            return (.reply, Mobile.reply(ok: false, error: "busy", text: String(localized: "Агент сейчас отвечает: файл можно изменить, когда он закончит.")))
+        }
+        do {
+            return (answer, try await act(item.session.cwd, item.session))
+        } catch {
+            return (.reply, Mobile.reply(ok: false, error: (error as? SessionFolderFiles.Refusal)?.rawValue ?? "failed"))
+        }
+    }
+
+    /// `session.start`: a session the hub runs itself, in one of this Mac's projects, with its first message — Claude Code
+    /// or Codex (`app-server`); the limit question is `task.start`'s.
+    private func startSession(_ request: Mobile.SessionStart, from: String) async -> Mobile.JSONOut {
+        guard Mobile.sameComputer(request.computer, computer.id) else {
+            // Another computer's session is started there (Mac ↔ Mac comes next).
+            return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        guard let project = projects.projects.first(where: { Mobile.projectKey($0.path) == request.project }) else {
+            return Mobile.reply(ok: false, error: "not_found")
+        }
+        let agent: AgentKind
+        switch request.agent {
+        case .claude: agent = .claudeCode
+        case .codex: agent = .codex
+        default: return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        if request.whenLimit != "force", let limit = limitHold(codex: agent == .codex) {
+            journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
+            return question("limit", limit.text)
+        }
+        do {
+            let id = try await ActionJournal.$origin.withValue(.phone(from)) {
+                try await hosted.start(agent, folder: project.path, project: project.name, text: request.text)
+            }
+            journal(Mobile.Journal.sessionStarted(id, project: project.name, from: from))
+            return Mobile.reply(ok: true, id: id)
+        } catch {
+            journal(Mobile.Journal.task(.failed, project: project.name, from: from))
+            return Mobile.reply(ok: false, error: "failed", text: error.localizedDescription)
+        }
+    }
+
+    /// A page of a local session's conversation, read from the file its hooks named. Another computer's session is read
+    /// on that computer, an agent whose file isn't known answers `not_allowed`.
+    private func sessionLog(_ id: String, before: Int64?, after: Int64?) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        let shown = Set(workers.map(\.id))
+        guard let item = sessions.items.first(where: { $0.id == id && ($0.session.machine.map { shown.contains($0.id) } ?? true) }) else {
+            return (.reply, Mobile.reply(ok: false, error: "not_found"))
+        }
+        guard let url = SessionTranscript.file(of: item.session) else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        let read = await SessionTranscriptCache.shared.lines(of: url)
+        return (.sessionLog, Mobile.sessionLog(session: id, lines: read.lines, rev: read.rev, before: before, after: after))
     }
 
     /// `task.start` the way the Telegram bot starts a task: the launcher's background rules, its limit guard and its
@@ -626,10 +948,136 @@ final class MobileAppState: Mobile.HubHandler {
         }
     }
 
+    /// «Забрать ветку» asked by a computer that sees this one: the run's branch, with what it left uncommitted, pushed to
+    /// the project's remote; that computer fetches it from there.
+    private func pushBranch(_ run: BackgroundRun, from: String) async -> Mobile.JSONOut {
+        guard let branch = run.worktreeBranch, !branch.isEmpty, run.discarded != true else {
+            return Mobile.reply(ok: false, error: "not_found")
+        }
+        guard run.state != .running else { return Mobile.reply(ok: false, error: "busy") }
+        let outcome = await ActionJournal.$origin.withValue(.phone(from)) {
+            await Mobile.pushRunBranch(folder: run.folder, branch: branch, task: run.task)
+        }
+        journal(Mobile.Journal.branchPushed(run.id, project: run.project, pushed: outcome == .pushed, from: from))
+        switch outcome {
+        case .pushed: return Mobile.reply(ok: true)
+        case .noRemote: return Mobile.reply(ok: false, error: "not_allowed", text: "no remote")
+        case .failed(let text): return Mobile.reply(ok: false, error: "failed", text: text)
+        }
+    }
+
+    /// `session.continue` (protocol README «Continuing a session»): one of this Mac's sessions goes on with a new
+    /// instruction as a background run tied to it. An open session is never typed into: asked first, then a copy.
+    private func continueSession(_ request: Mobile.SessionContinue, from: String) async -> Mobile.JSONOut {
+        guard let item = sessions.items.first(where: { $0.id == request.session }) else { return Mobile.reply(ok: false, error: "not_found") }
+        // Workers' sessions go on there; that is not done through this Mac yet.
+        guard item.session.machine == nil else { return Mobile.reply(ok: false, error: "not_allowed", text: String(localized: "Это сессия другого компьютера: продолжите её там.")) }
+        let codex: Bool
+        switch item.session.agent {
+        case .claudeCode: codex = false
+        case .codex: codex = true
+        default: return Mobile.reply(ok: false, error: "not_allowed")
+        }
+        let project = item.session.displayProject
+        if runs.running.contains(where: { $0.continues == request.session || $0.id == request.session }) {
+            journal(Mobile.Journal.task(.failed, project: project, from: from))
+            return Mobile.reply(ok: false, error: "busy")
+        }
+        let open = item.state == .running || item.state == .waiting || item.state == .unknown
+        if open, request.ifOpen != "fork" {
+            journal(Mobile.Journal.task(.asked("session_open"), project: project, from: from))
+            return question("session_open", String(localized: "Сессия открыта на \(computer.name). Продолжить копией?"))
+        }
+        if open, codex {
+            return Mobile.reply(ok: false, error: "not_allowed", text: String(localized: "Сессию Codex, пока она открыта, копией продолжить нельзя."))
+        }
+        let folder = item.session.cwd
+        guard FileManager.default.fileExists(atPath: folder) else { return Mobile.reply(ok: false, error: "not_found") }
+        let codexPath = codex ? services.agents[.codex]?.path : nil
+        if codex, codexPath == nil { return Mobile.reply(ok: false, error: "not_found") }
+        if request.whenLimit != "force", let limit = limitHold(codex: codex) {
+            guard request.whenLimit == "after_reset" else {
+                journal(Mobile.Journal.task(.asked("limit"), project: project, from: from))
+                return question("limit", limit.text)
+            }
+            // After the reset: the same request again then, with the limit no longer in the way (kept on disk).
+            let at = (limit.resetsAt ?? .now.addingTimeInterval(3600)).addingTimeInterval(120)
+            let item = Mobile.LaterContinue(id: UUID().uuidString, at: at, session: request.session, text: request.text,
+                                            ifOpen: request.ifOpen, from: from)
+            later.add(item)
+            schedule(item)
+            journal(Mobile.Journal.task(.started(run: nil), project: project, from: from))
+            return Mobile.reply(ok: true, note: String(localized: "Продолжу после сброса лимита, в \(at.formatted(date: .omitted, time: .shortened))"))
+        }
+        let projectPath = projects.projects.filter { folder == $0.path || folder.hasPrefix($0.path + "/") }
+            .max { $0.path.count < $1.path.count }?.path ?? folder
+        let branch = CodexExec.isWorktree(folder: folder) ? await Self.currentBranch(folder) : nil
+        do {
+            let run = try ActionJournal.$origin.withValue(.phone(from)) {
+                try runs.launch(
+                    title: String(localized: "Продолжение сессии"), prompt: request.text, project: project, projectPath: projectPath,
+                    folder: folder, worktreeBranch: branch, profile: .code, resultFile: nil,
+                    claudePath: ClaudeLocator.resolve(configured: settings.claudePath), codexPath: codexPath,
+                    resume: (request.session, open))
+            }
+            journal(Mobile.Journal.task(.started(run: run.id), project: project, from: from))
+            return Mobile.reply(ok: true, id: run.id, note: open ? String(localized: "Продолжаю копией") : nil)
+        } catch {
+            journal(Mobile.Journal.task(.failed, project: project, from: from))
+            return Mobile.reply(ok: false, error: "failed", text: error.localizedDescription)
+        }
+    }
+
+    /// The continuations saved before a quit, each sent at its time (or a minute after the launch, once the sessions
+    /// are read, when its time has passed).
+    func resumeLaterContinues() {
+        for item in later.load() { schedule(item, settle: 60) }
+    }
+
+    private func schedule(_ item: Mobile.LaterContinue, settle: TimeInterval = 0) {
+        let wait = Mobile.LaterContinues.delay(until: item.at, settle: settle)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, self.later.take(item.id) else { return }
+            AppLog.info("Continuing session \(item.session) after the limit's reset, asked by \(item.from)")
+            _ = await self.continueSession(item.request, from: item.from)
+        }
+    }
+
+    /// The launcher's limit guard in its words, with its reset: the session window (Claude) or Codex's nearly used up.
+    private func limitHold(codex: Bool) -> (text: String, resetsAt: Date?)? {
+        if codex {
+            guard let window = launcher.codexLimits().first(where: { ($0.percent ?? 0) > LaunchController.backgroundLimitGuard }) else { return nil }
+            let reset = window.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
+            return (String(localized: "\(AgentKind.codex.title): \(window.title) использовано на \(UsageText.percent(window.percent ?? 0))\(reset). Фоновая задача может упереться в лимит."), window.resetsAt)
+        }
+        guard let session = usage.snapshot?.session, session.utilization > LaunchController.backgroundLimitGuard else { return nil }
+        let reset = session.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
+        return (String(localized: "Сессия использована на \(UsageText.percent(session.utilization))\(reset). Фоновая задача может упереться в лимит."), session.resetsAt)
+    }
+
+    nonisolated private static func currentBranch(_ folder: String) async -> String? {
+        let result = try? await ProcessRunner.run("/usr/bin/git", ["-C", folder, "rev-parse", "--abbrev-ref", "HEAD"], timeout: .seconds(10))
+        let name = result?.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return result?.exitCode == 0 && !name.isEmpty && name != "HEAD" ? name : nil
+    }
+
     private func question(_ kind: String, _ text: String) -> Mobile.JSONOut {
         .object([
             ("ok", .bool(false)), ("error", .null),
             ("question", .object([("kind", .string(kind)), ("text", .string(String((text.isEmpty ? "?" : text).prefix(500))))])),
         ])
+    }
+}
+
+/// How often pieces of a companion's answer go to the phone.
+@MainActor
+private final class CompanionPace {
+    private var last = Date.distantPast
+
+    func due(_ now: Date) -> Bool {
+        guard now.timeIntervalSince(last) >= Mobile.companionPartInterval else { return false }
+        last = now
+        return true
     }
 }

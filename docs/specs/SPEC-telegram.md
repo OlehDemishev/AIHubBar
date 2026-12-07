@@ -84,6 +84,9 @@ Code: `AIHubBar/Models/TelegramBot.swift` (updates, callback data, screens — p
   commands do; one at a time («⏳ Уже идёт другая задача»). `report.py` sends the report itself through the
   `config.json` bot; the screen says «⏳ Готовлю…», then «✅ Отчёт отправлен» or the error's last lines.
 - `/help` — the bot's commands; «📖 Все команды Мака» sends `_daily-report/help.txt` when it exists.
+- `/journal [N]` (also `/log`, `/журнал`) — the last N records of «Журнал» (15, at most 30), newest first under their
+  day: the time, what was done, where and who; older ones are left out when the message would pass ~3800 characters.
+  Added 2026-12-04.
 
 ## 3. Callback data
 

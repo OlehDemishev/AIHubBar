@@ -28,7 +28,9 @@ enum APIClient {
         }
     }
 
-    static func request(_ provider: APIProvider, baseURL: String, key: String?, model: String, prompt: String) -> URLRequest? {
+    /// `system` — instructions apart from the prompt (Anthropic's `system`, the others' first message).
+    static func request(_ provider: APIProvider, baseURL: String, key: String?, model: String, prompt: String,
+                        system: String? = nil, maxTokens: Int = 16_000) -> URLRequest? {
         let base = baseURL.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         let anthropic = provider == .anthropic
         guard let url = URL(string: base + (anthropic ? "/messages" : "/chat/completions")), url.scheme?.hasPrefix("http") == true else {
@@ -46,8 +48,13 @@ enum APIClient {
             }
         }
         if anthropic { request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version") }
-        var body: [String: Any] = ["model": model, "messages": [["role": "user", "content": prompt]]]
-        if anthropic { body["max_tokens"] = 16_000 }
+        var messages = [["role": "user", "content": prompt]]
+        if let system, !anthropic { messages.insert(["role": "system", "content": system], at: 0) }
+        var body: [String: Any] = ["model": model, "messages": messages]
+        if anthropic {
+            body["max_tokens"] = maxTokens
+            if let system { body["system"] = system }
+        }
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         return request
     }
@@ -77,11 +84,13 @@ enum APIClient {
         return String((message ?? "").prefix(200))
     }
 
-    static func complete(_ provider: APIProvider, config: AIServicesConfig, prompt: String) async throws -> Reply {
+    static func complete(_ provider: APIProvider, config: AIServicesConfig, prompt: String, system: String? = nil,
+                         maxTokens: Int = 16_000) async throws -> Reply {
         let key = await APIKeyStore.read(provider)
         if provider.keyRequired, key == nil { throw APIError.noKey }
         guard let model = config.model(provider) else { throw APIError.noModel }
-        guard let request = request(provider, baseURL: config.baseURL(provider), key: key, model: model, prompt: prompt) else {
+        guard let request = request(provider, baseURL: config.baseURL(provider), key: key, model: model, prompt: prompt,
+                                    system: system, maxTokens: maxTokens) else {
             throw APIError.badURL
         }
         let data: Data, response: URLResponse
@@ -110,6 +119,10 @@ struct SpendRecord: Codable, Equatable, Sendable {
     var model: String
     var inputTokens: Int
     var outputTokens: Int
+    /// What asked: nil — commands and skills; «companion» — Lumen's answers (SPEC-companion §5.3).
+    var source: String?
+
+    static let companion = "companion"
 }
 
 struct SpendSummary: Equatable, Sendable {

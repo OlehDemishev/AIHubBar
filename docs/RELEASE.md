@@ -92,7 +92,9 @@ scripts/demo.sh stop                 # quit the copy, delete its home folder, br
   counted from the moment of the start; the session's pace line needs a restart after half an hour.
 - **Scenes** (`DemoMode.Scene`) are the same data set up for one piece of news: `default`, `codex-main` (no Claude,
   Codex leads — 0.11), `content` (a profile of folder projects — two campaigns with a content plan, versions of
-  a draft and a comparison of two services — for «Календарь», «Версии» and «Сравнение»; `DemoContent`).
+  a draft and a comparison of two services — for «Календарь», «Версии» and «Сравнение»; `DemoContent`), `companion`
+  (Lumen on the desktop in a sample conversation; `--moment chat|thinking|break` picks the chat, the dots while it
+  thinks, or the break reminder; a new question gets a canned answer; `DemoCompanion`).
 
 **With every release that has news** — the same moment `WhatsNew.version` changes — bring the demo up to date, in
 the pull request that prepares the release:
@@ -104,6 +106,25 @@ the pull request that prepares the release:
 3. Start `scripts/demo.sh` and look at the new feature in the copy before the recording.
 
 A release without news leaves both versions alone.
+
+## Focus
+
+Lumen's «Спокойно при фокусировании» (`CompanionFocusReader`) asks macOS whether a Focus is on. macOS answers only an
+app signed with the «Communication Notifications» capability, and that capability counts only with a provisioning
+profile inside the app. Until the profile is in the keys folder the app is signed as before and the setting is not
+shown. To switch it on, once:
+
+1. developer.apple.com → Certificates, IDs & Profiles → Identifiers → `com.demishev.aihubbar` → Capabilities →
+   «Communication Notifications» on → Save.
+2. Profiles → «AI Hub Bar Developer ID» → Edit → Save (it is made again with the capability) → Download.
+3. Put the file into `~/Library/Application Support/ClaudePult-release/` as `developer-id.provisionprofile`.
+4. `scripts/build-and-install.sh` first: `sign-app.sh` says «with the provisioning profile (Focus)», the app starts,
+   Settings → «Компаньон» → «Поведение» has «Спокойно при фокусировании», and switching it on makes macOS ask. A profile
+   that does not match keeps the app from starting — so never a release before this local build has started.
+5. Then a beta, as for anything that touches the signature.
+
+The script leaves the profile out, and says so, when it lacks the capability or is for another bundle id (the Debug
+and demo copies).
 
 ## What goes to beta first
 

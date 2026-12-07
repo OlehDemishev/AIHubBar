@@ -1258,6 +1258,10 @@ struct SkillCardView: View {
     private func why(_ assessment: SkillAssessment) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(Self.headline(assessment)).scaledFont(.callout, weight: .medium)
+            if assessment.official {
+                Label("Официальный скилл разработчика агента: без AI-проверки оценка не выше «Проверить». Находки ниже — то, что он делает.", systemImage: "checkmark.seal.fill")
+                    .scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+            }
             ForEach(Array(assessment.reasons.enumerated()), id: \.offset) { _, reason in
                 Button { Task { await show(reason.finding.file, line: reason.finding.line) } } label: {
                     VStack(alignment: .leading, spacing: 1) {

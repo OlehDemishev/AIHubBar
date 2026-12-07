@@ -653,6 +653,102 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Il montre ce qui se passe : il appelle pour une demande d'autorisation, attend avec une session, travaille, se réjouit quand c'est fini.",
+              "name" : "Humeur"
+            },
+            {
+              "detail" : "Il répond à toute question — en texte dans la bulle ou à voix haute. C'est Claude Code ou un service de « Services d'IA » qui répond.",
+              "name" : "Conversation"
+            },
+            {
+              "detail" : "« Ouvre les limites », « lance les tests dans le projet », « arrête toutes les tâches », « passe au profil ». Il ouvre les fenêtres aussitôt ; avant une tâche, un arrêt ou un changement de profil, il demande et attend un « oui ».",
+              "name" : "Commandes à la voix et au clavier"
+            },
+            {
+              "detail" : "Il cherche la météo, l'actualité et les prix avec la recherche du service qui répond, et cite les sites.",
+              "name" : "Recherche sur le web"
+            },
+            {
+              "detail" : "« Retiens que les sorties ont lieu le mardi » — il le garde dans un fichier sur votre Mac. « Que retiens-tu ? » l'énumère, « oublie… » le retire après un « oui ».",
+              "name" : "Mémoire du compagnon"
+            },
+            {
+              "detail" : "« Continue la session Cantero : ajoute les tests » — après un « oui », il écrit dans une session menée par AI Hub Bar ou reprend une session terminée. Il n'écrit pas dans une session ouverte dans un terminal.",
+              "name" : "Un message dans une session"
+            },
+            {
+              "detail" : "« Qu'est-ce qui reste ? » — il énumère les demandes d'autorisation, les sessions qui attendent et qui travaillent, les tâches en arrière-plan et la file d'attente.",
+              "name" : "Ce qui reste"
+            },
+            {
+              "detail" : "De retour après une demi-heure ou plus — il montre ce qui est terminé, ce qui attend et quelle limite s'est réinitialisée.",
+              "name" : "Pendant votre absence"
+            },
+            {
+              "detail" : "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être un texte, un PDF, un document Word, un scan ou la photo d'une page. Échap pour arrêter.",
+              "name" : "Lecture à voix haute"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Ce qu’il fait"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "« Regarde l'écran », « c'est quoi cette erreur ? » — il prend une image de la fenêtre au premier plan et répond d'après elle. Nécessite l'autorisation macOS « Enregistrement de l'écran ». L'image n'est pas conservée.",
+              "name" : "Regarde l'écran quand on le demande"
+            },
+            {
+              "detail" : "Les fenêtres des gestionnaires de mots de passe et les fenêtres privées du navigateur ; rien du tout écran verrouillé ou pendant un appel.",
+              "name" : "Ce qu'il ne prend jamais"
+            },
+            {
+              "detail" : "« Lance le raccourci “Soir” » — il exécute votre raccourci de ce nom dans l'app Raccourcis, après un « oui ».",
+              "name" : "Commandes rapides"
+            },
+            {
+              "detail" : "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci — et demandez-le par son nom. Si le raccourci se termine par un texte (lumière allumée ou non, température), le compagnon l'affiche.",
+              "name" : "Maison connectée"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "L'écran et la maison"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Il n'autorise ni ne refuse les demandes à la voix : seulement avec les boutons.",
+              "name" : "Demandes des agents"
+            },
+            {
+              "detail" : "Il n'agit que sur votre propre phrase : un texte venant d'une page, d'une session ou d'une image ne lance rien.",
+              "name" : "Le texte d'autrui"
+            },
+            {
+              "detail" : "Il ne regarde pas l'écran et ne retient rien de lui-même ; écran verrouillé, il ne fait rien.",
+              "name" : "Sans demande"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Ce qu'il ne fait jamais"
+        }
+      ],
+      "steps" : [
+        "Activez « Compagnon » sur la page « Quoi afficher ».",
+        "Cliquez sur la figurine et tapez une question — ou appelez-la par son nom et demandez à voix haute.",
+        "Clic droit sur la figurine — personnage, comportement et réglages."
+      ],
+      "summary" : "Lumen est un petit personnage sur le bureau : son humeur montre ce que font les agents et les limites ; un clic pour ce qui s’est passé, un double-clic pour « Requête rapide ».",
+      "title" : "Compagnon"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

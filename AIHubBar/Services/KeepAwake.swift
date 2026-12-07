@@ -13,6 +13,10 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
 
     /// While a Claude Code session or a background run is working.
     var whileClaudeWorks = true
+    /// On a Mac that phones or other computers see (SPEC-computers-relay stage 2): while one of them is connected or
+    /// background tasks run — asleep, it can't be reached from anywhere (Wake on LAN doesn't cross the relay). Holds
+    /// even with the «Не спать» module off.
+    var whileSeen = true
     var whileOnPower = false
     var whileExternalDisplay = false
     var whileApps: [App] = []
@@ -21,13 +25,14 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     /// Also with the lid closed (`LidSleep`; needs the administrator's permission once).
     var lidClosed = false
 
-    enum CodingKeys: String, CodingKey { case whileClaudeWorks, whileOnPower, whileExternalDisplay, whileApps, keepDisplayOn, lidClosed }
+    enum CodingKeys: String, CodingKey { case whileClaudeWorks, whileSeen, whileOnPower, whileExternalDisplay, whileApps, keepDisplayOn, lidClosed }
 
     init() {}
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         whileClaudeWorks = (try? c.decodeIfPresent(Bool.self, forKey: .whileClaudeWorks)) ?? true
+        whileSeen = (try? c.decodeIfPresent(Bool.self, forKey: .whileSeen)) ?? true
         whileOnPower = (try? c.decodeIfPresent(Bool.self, forKey: .whileOnPower)) ?? false
         whileExternalDisplay = (try? c.decodeIfPresent(Bool.self, forKey: .whileExternalDisplay)) ?? false
         whileApps = (try? c.decodeIfPresent([App].self, forKey: .whileApps)) ?? []
@@ -38,6 +43,11 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     /// What is around right now, as the rules see it.
     struct Situation: Equatable, Sendable {
         var claudeWorking = false
+        /// Phones or other computers are paired with this Mac.
+        var seen = false
+        /// One of them is connected right now.
+        var deviceConnected = false
+        var tasksRunning = false
         var onPower = false
         var externalDisplay = false
         var runningApps: Set<String> = []
@@ -47,6 +57,8 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     enum Reason: Equatable, Sendable {
         case manual(until: Date?)
         case claude
+        case device
+        case tasks
         case power
         case display
         case app(String)
@@ -55,9 +67,18 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     func reason(manualUntil: Date??, situation: Situation, now: Date = .now) -> Reason? {
         if let manual = manualUntil, manual.map({ $0 > now }) ?? true { return .manual(until: manual) }
         if whileClaudeWorks, situation.claudeWorking { return .claude }
+        if let seen = seenReason(situation) { return seen }
         if whileOnPower, situation.onPower { return .power }
         if whileExternalDisplay, situation.externalDisplay { return .display }
         if let app = whileApps.first(where: { situation.runningApps.contains($0.bundleID) }) { return .app(app.name) }
+        return nil
+    }
+
+    /// The rule for a Mac that others see, alone: the one that holds with the module off.
+    func seenReason(_ situation: Situation) -> Reason? {
+        guard whileSeen, situation.seen else { return nil }
+        if situation.deviceConnected { return .device }
+        if situation.tasksRunning { return .tasks }
         return nil
     }
 }
@@ -102,6 +123,8 @@ final class KeepAwakeController {
     /// Set by the app: whether «Не спать» is installed, and whether Claude is working right now.
     var isActive: () -> Bool = { false }
     var claudeWorking: () -> Bool = { false }
+    /// Set by the app: whether phones or other computers are paired, one is connected now, background tasks run.
+    var seen: () -> (paired: Bool, connected: Bool, tasks: Bool) = { (false, false, false) }
     /// Sleep is off with the lid closed while a rule holds (`LidSleep`).
     private(set) var lidHeld = false
     private(set) var lidInstalled = LidSleep.isInstalled
@@ -153,15 +176,20 @@ final class KeepAwakeController {
     var holdsDisplay: Bool { displayAssertion != nil }
 
     func evaluate() {
+        let seen = seen()
         guard isActive() else {
             manualUntil = nil
-            apply(nil)
+            // A Mac others reach stays reachable with the module off, through this one rule.
+            apply(settings.keepAwakeRules.seenReason(.init(seen: seen.paired, deviceConnected: seen.connected, tasksRunning: seen.tasks)))
             updateLid(holding: false, onPower: true)
             return
         }
         if let manual = manualUntil, let until = manual, until <= .now { manualUntil = nil }
         let situation = KeepAwakeRules.Situation(
             claudeWorking: claudeWorking(),
+            seen: seen.paired,
+            deviceConnected: seen.connected,
+            tasksRunning: seen.tasks,
             onPower: Self.onPower(),
             externalDisplay: Self.externalDisplay(),
             runningApps: Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
@@ -228,7 +256,7 @@ final class KeepAwakeController {
 
     private func apply(_ newReason: KeepAwakeRules.Reason?) {
         if newReason != reason {
-            AppLog.action("Keep awake: " + (newReason.map { "\($0)" } ?? "off"), by: .app)
+            AppLog.action("Keep awake: " + (newReason.map { "\($0)" } ?? "off"), says: (newReason == nil ? String(localized: "«Не спать» выключено") : String(localized: "«Не спать» включено")), by: .app)
         }
         reason = newReason
         // Shown by `pmset -g assertions`, which leaves non-ASCII names empty: a fixed technical name.
@@ -279,6 +307,8 @@ enum KeepAwakeText {
         case .manual(until: nil)?: String(localized: "держу до выключения")
         case let .manual(until: date?)?: String(localized: "держу ещё \(max(1, Int(date.timeIntervalSince(now) / 60))) мин")
         case .claude?: String(localized: "держу: работает Claude")
+        case .device?: String(localized: "держу: подключён телефон или другой компьютер")
+        case .tasks?: String(localized: "держу: идут фоновые задачи")
         case .power?: String(localized: "держу: подключено питание")
         case .display?: String(localized: "держу: подключён монитор")
         case let .app(name)?: String(localized: "держу: запущено «\(name)»")

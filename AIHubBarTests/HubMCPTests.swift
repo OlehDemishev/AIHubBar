@@ -118,6 +118,24 @@ struct HubMCPTests {
         #expect(home.contains("«~»") && !home.contains("~,") && !home.hasSuffix("~."))
     }
 
+    /// `/run` names a linked computer too (SPEC-computers-relay stage 2): of a computer added over SSH and linked, the
+    /// one that answers takes the task.
+    @Test func runInTelegramReachesALinkedComputer() {
+        typealias Target = RemoteMachines.RunTarget
+        let sshAsleep = Target(id: "5D1C3E2A-0000-4000-8000-0000000000A1", name: "MacBook Air", host: "oleh@air.local", projects: nil)
+        let linked = Target(id: "link:c0ffee", name: "MacBook Air", pairing: "p-1", projects: ["Papiro", "AI Hub"])
+        let mini = Target(id: "link:beef", name: "Mac mini", pairing: "p-2", projects: nil)
+        let targets = [linked, mini, sshAsleep]
+        #expect(RemoteMachines.parseRun("MacBook Air Papiro fix the header", targets: targets) == .run(target: linked, project: "Papiro", task: "fix the header"))
+        #expect(RemoteMachines.parseRun("MacBook Air Papiro go", targets: [sshAsleep, linked]) == .run(target: linked, project: "Papiro", task: "go"),
+                "the one that answers, whichever comes first")
+        #expect(RemoteMachines.parseRun("air ai hub go", targets: targets) == .run(target: linked, project: "AI Hub", task: "go"), "one word of two names")
+        guard case let .refused(asleep) = RemoteMachines.parseRun("mini Papiro go", targets: targets) else { Issue.record("not online"); return }
+        #expect(asleep.contains("не на связи"))
+        guard case let .refused(empty) = RemoteMachines.parseRun("", targets: targets) else { Issue.record("an empty /run explains itself"); return }
+        #expect(empty.contains("MacBook Air, Mac mini") && !empty.contains("MacBook Air, Mac mini, MacBook Air"), "each name once")
+    }
+
     @Test func aTaskGoesToAnotherComputerAndItsStateComesBack() throws {
         let bench = try Bench()
         defer { bench.cleanUp() }
@@ -185,6 +203,62 @@ struct HubMCPTests {
         #expect(abs((status["cost_usd"] as? Double ?? 0) - 0.07) < 0.0001, "rounded to cents")
         #expect(try call("task_status", ["id": "ffffffff"])["isError"] as? Bool == true)
         #expect(try call("task_status", ["id": "../x"])["isError"] as? Bool == true)
+    }
+
+    /// A computer linked through the internet: listed as the app last saw it, a task sent through the app (which
+    /// asks the person itself), its state from what the app wrote; no project is carried there.
+    @Test func aTaskGoesToALinkedComputerThroughTheApp() throws {
+        let bench = try Bench()
+        defer { bench.cleanUp() }
+        let run = LinkTaskFiles.Run(id: "9a1b2c3d-run", project: "Papiro", state: "running", task: "Fix the build", summary: nil,
+                                    branch: "aihubbar/9a1b2c3d", cost: 0.123, started: 1_795_000_000, finished: nil)
+        var mini = LinkTaskFiles.Computer(pairing: String(repeating: "ab", count: 16), name: "Mac mini", online: true, lastSeen: 1_795_000_100,
+                                          claude: true, codex: false, backgroundAllowed: true, projects: ["Papiro", "Cantero"], runs: [run])
+        let asked = SentBox()
+        var context = bench.context
+        context.machines = { [] }
+        let connected = mini
+        context.linked = { [connected] }
+        context.askLink = { request in
+            asked.value = "\(request.pairing.prefix(4)) \(request.project) \(request.task) \(request.thread != nil)"
+            return LinkTaskFiles.Answer(run: "new-linked-run")
+        }
+        func call(_ name: String, _ arguments: [String: Any]) throws -> [String: Any] {
+            let request = HubMCP.encode(["jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": ["name": name, "arguments": arguments]])
+            let line = try #require(HubMCP.handle(request, context: context))
+            return try #require((try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])?["result"] as? [String: Any])
+        }
+
+        let listed = try #require(try call("list_computers", [:])["structuredContent"] as? [String: Any])
+        let computers = try #require(listed["computers"] as? [[String: Any]])
+        #expect(computers.count == 1)
+        #expect(computers[0]["name"] as? String == "Mac mini" && computers[0]["via"] as? String == "internet")
+        #expect(computers[0]["projects"] as? [String] == ["Papiro", "Cantero"] && computers[0]["running_tasks"] as? Int == 1)
+
+        let started = try call("run_task", ["computer": "mini", "project": "papiro", "task": "Run the tests"])
+        #expect(started["isError"] as? Bool == false)
+        #expect((started["structuredContent"] as? [String: Any])?["id"] as? String == "new-linked-run")
+        #expect(asked.value == "abab Papiro Run the tests true", "the project by its name there, one journal thread")
+
+        asked.value = nil
+        #expect(try call("run_task", ["computer": "Mac mini", "project": "ClaudePult", "task": "x"])["isError"] as? Bool == true,
+                "only a project that is there")
+        context.askLink = { _ in LinkTaskFiles.Answer(question: "The limit is nearly used up.") }
+        let question = try call("run_task", ["computer": "Mac mini", "project": "Papiro", "task": "x"])
+        #expect(question["isError"] as? Bool == true)
+        #expect(((question["content"] as? [[String: Any]])?.first?["text"] as? String)?.contains("nearly used up") == true)
+        context.askLink = { _ in nil }
+        #expect(try call("run_task", ["computer": "Mac mini", "project": "Papiro", "task": "x"])["isError"] as? Bool == true, "the app is closed")
+        mini.online = false
+        let away = mini
+        context.linked = { [away] }
+        context.askLink = { _ in asked.value = "sent"; return LinkTaskFiles.Answer(run: "x") }
+        #expect(try call("run_task", ["computer": "Mac mini", "project": "Papiro", "task": "x"])["isError"] as? Bool == true)
+        #expect(asked.value == nil, "nothing goes to a computer that isn't connected")
+
+        let status = try #require(try call("task_status", ["id": "9a1b2c3d"])["structuredContent"] as? [String: Any])
+        #expect(status["state"] as? String == "running" && status["via"] as? String == "internet")
+        #expect(status["branch"] as? String == "aihubbar/9a1b2c3d")
     }
 
     @Test func limitsComeFromWhatTheAppLastWrote() throws {

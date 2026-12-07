@@ -21,6 +21,10 @@ final class QuickPromptController {
     private(set) var note: LaunchController.Message?
     /// A computer to start on, from «Компьютеры» → «Фоновая задача…»; nil keeps the window's last choice.
     private(set) var presetComputer: String?
+    /// A project there by its name, from a linked computer's screen.
+    private(set) var presetProject: String?
+    /// The task's text, from Lumen's «Отправить как задачу…» (SPEC-companion §5.2); the person still sends it.
+    private(set) var presetText: String?
 
     private let settings: AppSettings
     private let launcher: LaunchController
@@ -52,8 +56,10 @@ final class QuickPromptController {
 
     /// The hot key and `--app-command quick-prompt`: reads what is in front, then brings the window up. With the
     /// module off it opens its Settings page instead.
-    func show(computer: String? = nil) {
+    func show(computer: String? = nil, project: String? = nil, text: String? = nil) {
         presetComputer = computer
+        presetProject = project
+        presetText = text
         guard isActive() else {
             AppLog.info("Quick prompt asked for while its module is off: opening its page")
             openSettings?()
@@ -74,13 +80,13 @@ final class QuickPromptController {
         let command = ClaudeCommand.customTask(text)
         if agent == .claudeCode, mode == .background, alsoCodex, launcher.canLaunchBoth {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.action("Quick prompt → Claude Code and Codex (background) in \(project.name)")
+            AppLog.action("Quick prompt → Claude Code and Codex (background) in \(project.name)", says: String(localized: "«Быстрый запрос» → Claude Code и Codex в фоне, \(project.name)"))
             launcher.launchBoth(command, in: project)
             return
         }
         if agent == .claudeCode {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.action("Quick prompt → Claude Code (\(mode.rawValue)) in \(project.name)")
+            AppLog.action("Quick prompt → Claude Code (\(mode.rawValue)) in \(project.name)", says: String(localized: "«Быстрый запрос» → Claude Code, \(project.name)"))
             launcher.launch(command, in: project, mode: mode)
             return
         }
@@ -90,7 +96,7 @@ final class QuickPromptController {
         }
         if agent == .codex, mode == .background {
             settings.quickPrompt.lastMode = mode.rawValue
-            AppLog.action("Quick prompt → Codex (background) in \(project.name)")
+            AppLog.action("Quick prompt → Codex (background) in \(project.name)", says: String(localized: "«Быстрый запрос» → Codex в фоне, \(project.name)"))
             launcher.launch(command, in: project, mode: .background, codexPath: path)
             return
         }
@@ -102,7 +108,7 @@ final class QuickPromptController {
         Task {
             do {
                 try await TerminalLauncher.run(agent.terminalCommandLine(folder: project.path, path: path))
-                AppLog.action("Quick prompt → \(agent.binary) in Terminal: \(project.name)")
+                AppLog.action("Quick prompt → \(agent.binary) in Terminal: \(project.name)", says: String(localized: "«Быстрый запрос» → \(agent.binary) в Терминале, \(project.name)"))
             } catch {
                 note = LaunchController.Message(text: error.localizedDescription, isError: true)
                 AppLog.error("Quick prompt → \(agent.binary) failed: \(error.localizedDescription)")

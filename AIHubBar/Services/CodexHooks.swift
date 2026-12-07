@@ -51,7 +51,7 @@ struct CodexHooks {
         if let current, NSDictionary(dictionary: current).isEqual(to: hooks) { return nil }
         let backup = try file.backup()
         try file.write(hooks)
-        AppLog.action("Codex hooks installed into \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        AppLog.action("Codex hooks installed into \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""), says: String(localized: "Hooks Codex установлены"))
         return backup
     }
 
@@ -67,7 +67,7 @@ struct CodexHooks {
         } else {
             try file.write(hooks)
         }
-        AppLog.action("Codex hooks removed from \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""))
+        AppLog.action("Codex hooks removed from \(fileURL.path)" + (backup.map { ", backup \($0.lastPathComponent)" } ?? ""), says: String(localized: "Hooks Codex убраны"))
         return backup
     }
 

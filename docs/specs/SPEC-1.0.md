@@ -26,6 +26,9 @@ Android. This is the one exception to «all in Swift» (2026-11-26): the Mac app
    translations read by people.
 5. **SECURITY-CHECKLIST** over the protocol, the relay, the pairing and the mobile app, `docs/SECURITY-AUDIT.md`
    updated.
+6. **«Компаньон»** (Oleh, 2026-12-04: «До 1.0»; docs/specs/SPEC-companion.md) — a small character on the Mac's
+   desktop whose moods show the agents, limits and computers, answering to its name and to any question by voice;
+   stages 0–4 of its spec (Windows and the phone on Oleh's word).
 
 0.x releases go on as before — on Tuesday, on Oleh's word — so what is done reaches people before 1.0. The mobile app
 goes to TestFlight and Google Play's internal testing first.
@@ -93,6 +96,7 @@ free and open (MIT); nothing of it is closed.
 ## To agree with Oleh
 
 - the main window and the new design: mock-ups before code;
+- «Компаньон»: its name, and one of the three characters from the mock-up, before code;
 - the store side only Oleh can do (both accounts are paid, 2026-11-29): Apple — the Paid Apps agreement, bank and tax
   in App Store Connect, the App Small Business Program, the App ID and the APNs key; Google — the payments profile and
   a Firebase project for FCM; the accounts for the paid part.

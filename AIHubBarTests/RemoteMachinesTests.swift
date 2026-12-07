@@ -407,6 +407,58 @@ extension RemoteScriptTests {
         }
     }
 
+    /// One click over SSH (SPEC-computers-relay decision 1): `pair-code` only through the gate, its request left for
+    /// the app in `pair-codes`, the app's answer printed and both files gone.
+    @Test func pairCodeGoesThroughTheGateToTheApp() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.home) }
+        _ = try await h.install(key: Self.key)
+        let folder = h.root.appending(path: "pair-codes")
+        let computer = "B0BA0000-0000-4000-8000-000000000002"
+        let command = "python3 .aihubbar/remote.py pair-code --computer \(computer) --name \(SSHCommand.quote("MacBook Air Олега"))"
+
+        // The app's side: answers the first request it finds.
+        let seen = Task { () -> PairCodeFiles.Request? in
+            for _ in 0..<80 {
+                if let request = PairCodeFiles.requests(in: folder).first {
+                    PairCodeFiles.answer(request.id, .init(code: "aihubbar://pair?v=1&h=x"), in: folder)
+                    return request
+                }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            return nil
+        }
+        let result = try await h.python([RemoteScript.helperPath, "gate"],
+                                        environment: ["SSH_ORIGINAL_COMMAND": command, "SSH_CONNECTION": "10.0.0.5 50000 10.0.0.9 22"])
+        let request = try #require(await seen.value)
+        #expect(request.computer == computer && request.name == "MacBook Air Олега" && request.gate && request.from == "10.0.0.5")
+        #expect(RemoteMachines.pairCodeReply(exitCode: result.exitCode, stdout: result.stdoutText, stderr: result.stderrText)
+                == .success("aihubbar://pair?v=1&h=x"))
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        #expect(left.isEmpty, "the request and the answer are gone")
+        let mode = try FileManager.default.attributesOfItem(atPath: folder.path)[.posixPermissions] as? Int
+        #expect(mode == 0o700)
+
+        // Not through the gate (the person's own key, or anyone else on that computer): refused before any request.
+        let direct = try await h.python([RemoteScript.helperPath, "pair-code", "--computer", computer, "--name", "x"])
+        #expect(direct.exitCode == 3 && SSHCommand.reply(direct.stdoutText)?["error"] as? String == "gate only")
+        // Strict arguments.
+        for bad in ["pair-code --computer nope --name x", "pair-code --computer \(computer) --name ''",
+                    "pair-code --computer \(computer) --name x --more", "pair-code --name x --computer \(computer)"] {
+            let refused = try await h.gate("python3 .aihubbar/remote.py " + bad)
+            #expect(refused.exitCode == 2, "\(bad)")
+        }
+        #expect(((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).isEmpty)
+    }
+
+    @Test func pairCodeRepliesAreRead() {
+        #expect(RemoteMachines.pairCodeReply(exitCode: 4, stdout: #"{"error": "no answer"}"#, stderr: "") == .failure(.noAnswer))
+        #expect(RemoteMachines.pairCodeReply(exitCode: 2, stdout: #"{"error": "unknown command", "format": 17}"#, stderr: "")
+                == .failure(.oldHelper))
+        #expect(RemoteMachines.pairCodeReply(exitCode: 5, stdout: #"{"error": "bad computer"}"#, stderr: "") == .failure(.refused("bad computer")))
+        #expect(RemoteMachines.pairCodeReply(exitCode: 0, stdout: #"{"code": "https://example.com"}"#, stderr: "") != .success("https://example.com"))
+    }
+
     @Test func aClaudeThatCannotRunIsNotFound() async throws {
         let h = try Harness()
         _ = try await h.install()

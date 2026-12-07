@@ -10,21 +10,47 @@ extension Mobile {
         case hello, sync, state, patch, reply
         case approvalAnswer = "approval.answer"
         case taskStart = "task.start"
+        case sessionContinue = "session.continue"
         case runStop = "run.stop"
         case runStopAll = "run.stop_all"
         case runFetchBranch = "run.fetch_branch"
         case runLog = "run.log"
+        /// A session's conversation, a page at a time (README «Reading and working in a session»).
+        case sessionLog = "session.log"
+        case sessionSend = "session.send"
+        case sessionInterrupt = "session.interrupt"
+        case sessionStart = "session.start"
+        /// Managing a session (README «Managing a session»).
+        case sessionRename = "session.rename"
+        case sessionEnd = "session.end"
+        case sessionHide = "session.hide"
+        /// The files of a session (README «Files of a session»).
+        case sessionDiff = "session.diff"
+        case filesList = "files.list"
+        case filesRead = "files.read"
+        case filesWrite = "files.write"
         case economicsGet = "economics.get"
         case economics
+        /// «Журнал»: a page of the computer's journal, newest first (README «Журнал»).
+        case journalGet = "journal.get"
+        case journal
+        /// Lumen on the phone (README «The companion»): a question answered in pieces, and its OpenAI voice.
+        case companionAsk = "companion.ask"
+        case companionAnswer = "companion.answer"
+        case companionSpeech = "companion.speech"
+        case companionAudio = "companion.audio"
         case pushPrefs = "push.prefs"
         case unpair
         /// Hub → phone, only sealed inside a push (README «Push»), never on a socket.
         case push
+        /// A computer's own code, offered right after a pairing that asked for the reverse one («Both ways in one step»).
+        case linkOffer = "link.offer"
 
         /// What changes something on a computer: refused when its `at` is far from now (README «Commands»).
         var isCommand: Bool {
             switch self {
-            case .approvalAnswer, .taskStart, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair: true
+            case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
+                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionRename, .sessionEnd, .sessionHide, .filesWrite: true
             default: false
             }
         }
@@ -106,6 +132,25 @@ extension Mobile {
         let worktree: String?
     }
 
+    /// `session.continue`: one of the hub's sessions goes on with a new instruction, in the background.
+    struct SessionContinue: Sendable, Equatable {
+        let session: String
+        let text: String
+        let whenLimit: String?
+        /// `ask` (the default) or `fork`: an open session is never typed into, a copy of it goes on.
+        let ifOpen: String?
+    }
+
+    /// `session.start`: a session the hub runs itself, with its first message.
+    struct SessionStart: Sendable, Equatable {
+        let computer: String
+        let project: String
+        let agent: Agent
+        let text: String
+        let whenLimit: String?
+        let worktree: String?
+    }
+
     struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
@@ -116,15 +161,39 @@ extension Mobile {
     enum HubCommand: Sendable, Equatable {
         case hello(Hello)
         case sync(rev: Int64?)
-        case approvalAnswer(id: String, allow: Bool)
+        /// `answers`: one text per question of a request with `questions` (README «A question with options»).
+        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil)
         case taskStart(TaskStart)
+        case sessionContinue(SessionContinue)
         case runStop(id: String)
         case runStopAll
         case runFetchBranch(id: String)
         case runLog(id: String, after: Int64?)
+        /// The page older than line `before`, newer than line `after`, or with neither the newest.
+        case sessionLog(session: String, before: Int64?, after: Int64?)
+        case sessionSend(session: String, text: String)
+        case sessionInterrupt(session: String)
+        case sessionStart(SessionStart)
+        /// An empty title takes the person's title away.
+        case sessionRename(session: String, title: String)
+        case sessionEnd(session: String)
+        case sessionHide(session: String)
+        /// The changed files (no path) or one file's diff.
+        case sessionDiff(session: String, path: String?)
+        /// A folder of the session's (`""` its own) from the entry after `after`.
+        case filesList(session: String, path: String, after: String?)
+        case filesRead(session: String, path: String, offset: Int64)
+        case filesWrite(FilesWrite)
         case economicsGet(size: String)
+        /// Records older than `before` (the newest when nil), of one of «Всё», «Задачи», «Доступ», «Прочее».
+        case journalGet(before: String?, filter: String)
+        /// A question for the companion, answered by several `companion.answer`.
+        case companionAsk(CompanionAsk)
+        /// One piece of an answer to be said by the Mac's OpenAI voice, answered by several `companion.audio`.
+        case companionSpeech(text: String)
         case pushPrefs(events: [String: Bool], quiet: Quiet?)
         case unpair
+        case linkOffer(code: String)
         /// Only the hub sends these; a phone that sends one is ignored.
         case notForHub(MessageType)
     }
@@ -161,7 +230,15 @@ extension Mobile {
         case .approvalAnswer:
             let id = try b.required("id") { ascii($0, 1...64) { isAlphanumeric($0) || $0 == 0x2D } }
             guard let allow = b.value("allow")?.bool else { throw .shape }
-            return .approvalAnswer(id: id, allow: allow)
+            var answers: [String]?
+            if let value = b.value("answers") {
+                guard let list = value.array, ApprovalQuestion.questionsRange.contains(list.count) else { throw .shape }
+                answers = try list.map { item throws(Refusal) -> String in
+                    guard let text = item.string, (1...ApprovalQuestion.answerLimit).contains(text.unicodeScalars.count) else { throw .shape }
+                    return text
+                }
+            }
+            return .approvalAnswer(id: id, allow: allow, answers: answers)
         case .taskStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .taskStart(TaskStart(
@@ -171,6 +248,14 @@ extension Mobile {
                 text: try b.required("text") { (1...4000).contains($0.unicodeScalars.count) },
                 whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
                 worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .sessionContinue:
+            return .sessionContinue(SessionContinue(
+                session: try b.required("session", isID),
+                text: try b.required("text") { (1...4000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
+                ifOpen: try b.optional("if_open") { ["ask", "fork"].contains($0) }))
+        case .linkOffer:
+            return .linkOffer(code: try b.required("code") { $0.unicodeScalars.count <= 2048 && $0.hasPrefix("aihubbar://pair?") })
         case .runStop:
             return .runStop(id: try b.required("id", isID))
         case .runStopAll:
@@ -195,8 +280,146 @@ extension Mobile {
             }
             _ = try b.optionalBool("more")
             return .runLog(id: id, after: after)
+        case .sessionLog:
+            let session = try b.required("session", isID)
+            let before = try b.optionalCount("before")
+            let after = try b.optionalCount("after")
+            // The hub's answer carries the page: read here only to refuse a malformed one.
+            if let lines = b.value("lines") {
+                guard let items = lines.array, items.count <= 500 else { throw .shape }
+                for item in items {
+                    guard let fields = item.object else { throw .shape }
+                    let line = Body(fields)
+                    guard (line.value("n")?.safeInteger ?? -1) >= 0,
+                          let kind = line.string("kind"), ["user", "assistant", "tool", "result", "error", "note"].contains(kind),
+                          let text = line.string("text"), text.unicodeScalars.count <= 8000 else { throw .shape }
+                    switch line.value("at") {
+                    case nil, .null?: break
+                    case let at? where (at.safeInteger ?? -1) >= 0: break
+                    default: throw .shape
+                    }
+                    switch line.value("tool") {
+                    case nil, .null?: break
+                    case .string(let tool)? where tool.unicodeScalars.count <= 64: break
+                    default: throw .shape
+                    }
+                    _ = try line.optionalBool("cont")
+                }
+            }
+            _ = try b.optionalBool("more")
+            _ = try b.optionalCount("rev")
+            return .sessionLog(session: session, before: before, after: after)
+        case .sessionSend:
+            return .sessionSend(session: try b.required("session", isID),
+                                text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) })
+        case .sessionInterrupt:
+            return .sessionInterrupt(session: try b.required("session", isID))
+        case .sessionStart:
+            guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
+            return .sessionStart(SessionStart(
+                computer: try b.required("computer", isID),
+                project: try b.required("project", isID),
+                agent: agent,
+                text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
+                worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .sessionRename:
+            return .sessionRename(session: try b.required("session", isID),
+                                  title: try b.required("title") { $0.unicodeScalars.count <= SessionMarks.titleLimit })
+        case .sessionEnd:
+            return .sessionEnd(session: try b.required("session", isID))
+        case .sessionHide:
+            return .sessionHide(session: try b.required("session", isID))
+        case .sessionDiff:
+            let session = try b.required("session", isID)
+            let path = try b.optional("path", isPath)
+            // The hub's answer: read here only to refuse a malformed one.
+            if let files = b.value("files") {
+                guard let items = files.array, items.count <= 500 else { throw .shape }
+                for item in items {
+                    let file = Body(item.object ?? [:])
+                    guard item.object != nil, let filePath = file.string("path"), isPath(filePath),
+                          let status = file.string("status"), ["added", "modified", "deleted", "renamed"].contains(status) else { throw .shape }
+                    _ = try file.optionalCount("added")
+                    _ = try file.optionalCount("removed")
+                    _ = try file.optionalBool("binary")
+                }
+            }
+            _ = try b.optional("diff") { $0.unicodeScalars.count <= Mobile.filePageText }
+            _ = try b.optionalBool("cut")
+            _ = try b.optionalBool("more")
+            return .sessionDiff(session: session, path: path)
+        case .filesList:
+            let session = try b.required("session", isID)
+            let path = try b.required("path", isPath)
+            let after = try b.optional("after") { (1...255).contains($0.unicodeScalars.count) }
+            if let entries = b.value("entries") {
+                guard let items = entries.array, items.count <= 1000 else { throw .shape }
+                for item in items {
+                    let entry = Body(item.object ?? [:])
+                    guard item.object != nil, let name = entry.string("name"), (1...255).contains(name.unicodeScalars.count),
+                          let kind = entry.string("kind"), ["file", "dir", "link"].contains(kind) else { throw .shape }
+                    _ = try entry.optionalCount("size")
+                    _ = try entry.optionalCount("modified")
+                }
+            }
+            _ = try b.optionalBool("more")
+            return .filesList(session: session, path: path, after: after)
+        case .filesRead:
+            let session = try b.required("session", isID)
+            let path = try b.required("path") { !$0.isEmpty && isPath($0) }
+            let offset = try b.optionalCount("offset") ?? 0
+            _ = try b.optionalCount("size")
+            _ = try b.optional("version") { isLowerHex($0, count: 64) }
+            _ = try b.optional("text") { $0.unicodeScalars.count <= Mobile.filePageText }
+            _ = try b.optionalBool("binary")
+            _ = try b.optionalBool("more")
+            _ = try b.optionalBool("editable")
+            return .filesRead(session: session, path: path, offset: offset)
+        case .filesWrite:
+            let session = try b.required("session", isID)
+            let path = try b.required("path") { !$0.isEmpty && isPath($0) }
+            let version: String?
+            switch b.value("version") {
+            case .null?: version = nil
+            case .string(let text)? where isLowerHex(text, count: 64): version = text
+            default: throw .shape
+            }
+            var edits: [FilesWrite.Edit] = []
+            // The answer (the new version) carries no edits.
+            if let list = b.value("edits") {
+                guard let items = list.array, (1...100).contains(items.count) else { throw .shape }
+                for item in items {
+                    let edit = Body(item.object ?? [:])
+                    guard item.object != nil, let from = edit.value("from")?.safeInteger, from >= 0,
+                          let to = edit.value("to")?.safeInteger, to >= 0,
+                          let text = edit.string("text"), text.unicodeScalars.count <= Mobile.filePageText else { throw .shape }
+                    edits.append(FilesWrite.Edit(from: Int(from), to: Int(to), text: text))
+                }
+            }
+            return .filesWrite(FilesWrite(session: session, path: path, version: version, edits: edits))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
+        case .journalGet:
+            return .journalGet(before: try b.optional("before", isID),
+                               filter: try b.optional("filter") { ["all", "tasks", "access", "other"].contains($0) } ?? "all")
+        case .companionAsk:
+            let text = try b.required("text") { (1...CompanionAsk.longest).contains($0.unicodeScalars.count) }
+            var history: [CompanionAsk.Exchange] = []
+            if let value = b.value("history") {
+                guard let list = value.array, list.count <= CompanionAsk.historyLimit else { throw .shape }
+                history = try list.map { item throws(Refusal) -> CompanionAsk.Exchange in
+                    let exchange = Body(item.object ?? [:])
+                    guard item.object != nil,
+                          let q = exchange.string("q"), q.unicodeScalars.count <= CompanionAsk.historyQuestion,
+                          let a = exchange.string("a"), a.unicodeScalars.count <= CompanionAsk.historyAnswer else { throw .shape }
+                    return CompanionAsk.Exchange(q: q, a: a)
+                }
+            }
+            return .companionAsk(CompanionAsk(text: text, history: history, detailed: try b.optionalBool("detailed") ?? false,
+                                              voice: try b.optionalBool("voice") ?? false))
+        case .companionSpeech:
+            return .companionSpeech(text: try b.required("text") { (1...600).contains($0.unicodeScalars.count) })
         case .pushPrefs:
             guard let events = b.value("events")?.object else { throw .shape }
             var prefs = [String: Bool]()
@@ -218,9 +441,35 @@ extension Mobile {
             return .pushPrefs(events: prefs, quiet: quiet)
         case .unpair:
             return .unpair
-        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .push:
+        case .pairAccept, .pairReject, .state, .patch, .reply, .economics, .journal, .companionAnswer, .companionAudio, .push:
             return .notForHub(message.t)
         }
+    }
+
+    /// A path inside a session's folder (README «Files of a session»): relative, `/`-separated, no empty, `.` or `..`
+    /// segment, no backslash or NUL, at most 1024 code points; `""` is the folder itself.
+    static func isPath(_ text: String) -> Bool {
+        guard text.unicodeScalars.count <= 1024 else { return false }
+        if text.isEmpty { return true }
+        guard !text.unicodeScalars.contains(where: { $0 == "\\" || $0 == "\u{0}" }) else { return false }
+        return text.split(separator: "/", omittingEmptySubsequences: false).allSatisfy { !$0.isEmpty && $0 != "." && $0 != ".." }
+    }
+
+    /// The most text in one page of a file or a diff (README «Files of a session»).
+    static let filePageText = 48000
+
+    /// `files.write`: byte-range edits against the version they were made from (`nil`: a new file).
+    struct FilesWrite: Sendable, Equatable {
+        struct Edit: Sendable, Equatable {
+            let from: Int
+            let to: Int
+            let text: String
+        }
+
+        let session: String
+        let path: String
+        let version: String?
+        let edits: [Edit]
     }
 
     /// `^[A-Za-z0-9._:|-]{1,128}$`
@@ -253,6 +502,13 @@ extension Mobile {
             guard let value = fields[key] else { return nil }
             guard let text = value.string, valid(text) else { throw .shape }
             return text
+        }
+
+        /// Absent is fine; present must be a whole number of at least 0.
+        func optionalCount(_ key: String) throws(Refusal) -> Int64? {
+            guard let value = fields[key] else { return nil }
+            guard let number = value.safeInteger, number >= 0 else { throw .shape }
+            return number
         }
 
         func optionalBool(_ key: String) throws(Refusal) -> Bool? {

@@ -106,7 +106,8 @@ struct QuickTogglesView: View {
                         Button {
                             if toggle.needsConfirmation { confirming = toggle } else { tools.perform(toggle) }
                         } label: {
-                            QuickToggleTile(toggle: toggle, isOn: on, isRunning: tools.running.contains(toggle.rawValue))
+                            QuickToggleTile(toggle: toggle, title: toggle.shortTitle(companion: settings.companion.displayName), isOn: on,
+                                            isRunning: tools.running.contains(toggle.rawValue))
                         }
                         .buttonStyle(.plain)
                         .accessibilityValue(on ? String(localized: "включено") : String(localized: "выключено"))
@@ -152,12 +153,16 @@ struct QuickTogglesView: View {
     }
 
     /// The tile's hover hint: its name, its state when known, and what turning it off takes away.
-    private func hint(for toggle: QuickToggle) -> String { toggle.hint(isOn: tools.isOn(toggle)) }
+    private func hint(for toggle: QuickToggle) -> String {
+        toggle.hint(isOn: tools.isOn(toggle), companion: settings.companion.displayName)
+    }
 }
 
 /// One tile in «Быстрые переключатели»: the symbol (or a spinner while it runs) over the short name.
 private struct QuickToggleTile: View {
     let toggle: QuickToggle
+    /// Its short name (the companion's own name for its tile).
+    let title: String
     let isOn: Bool
     let isRunning: Bool
 
@@ -171,7 +176,7 @@ private struct QuickToggleTile: View {
                 }
             }
             .frame(height: 18)
-            Text(toggle.shortTitle)
+            Text(title)
                 .scaledFont(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

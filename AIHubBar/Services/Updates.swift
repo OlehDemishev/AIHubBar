@@ -19,7 +19,7 @@ enum Updates {
     static var beta = false {
         didSet {
             guard beta != oldValue, let updater = controller?.updater else { return }
-            AppLog.action("Updates: beta channel \(beta ? "on" : "off")")
+            AppLog.action("Updates: beta channel \(beta ? "on" : "off")", says: (beta ? String(localized: "«Бета-версии» включены") : String(localized: "«Бета-версии» выключены")))
             if beta { updater.checkForUpdatesInBackground() }
         }
     }

@@ -21,6 +21,8 @@ enum SkillReviewer {
         var model: String
         var inputTokens: Int
         var outputTokens: Int
+        /// The model looked on the web for it (`Prompt.web`).
+        var searched = false
     }
 
     /// The answer's shape for the API's structured output. The strict reading afterwards stays: the answer is untrusted.
@@ -47,7 +49,15 @@ enum SkillReviewer {
         var maxTokens = 16000
         /// The API tries its fallback model on a refusal. Not for Haiku, which has none.
         var fallbacks = true
+        /// The model may search the web: Claude Code's web search tool and nothing else, the API's server-side search.
+        /// Only Lumen's conversation asks for it (SPEC-companion-acts §3); a review never does.
+        var web = false
+        /// A JPEG that goes with the question: Lumen's one picture of the screen (SPEC-companion-acts §7). Never written to disk.
+        var picture: Data?
     }
+
+    /// How many searches one answer may make.
+    static let searches = 3
 
     static func prompt(_ request: SkillReview.Request) -> Prompt {
         Prompt(system: request.system, user: request.user, schema: (try? JSONSerialization.data(withJSONObject: schema)) ?? Data())
@@ -60,11 +70,32 @@ enum SkillReviewer {
             "model": model,
             "max_tokens": prompt.maxTokens,
             "system": prompt.system,
-            "messages": [["role": "user", "content": prompt.user]],
+            "messages": [["role": "user", "content": content(prompt)]],
             "output_config": ["effort": prompt.effort, "format": ["type": "json_schema", "schema": (try? JSONSerialization.jsonObject(with: prompt.schema)) ?? [:]]],
         ]
+        if prompt.web {
+            // The basic search every model has, called directly. Its answers always carry citations, which the fixed
+            // answer shape does not go with: the shape is then only asked for in the instructions, as with Claude Code.
+            body["tools"] = [["type": "web_search_20250305", "name": "web_search", "max_uses": searches]]
+            body["output_config"] = ["effort": prompt.effort]
+        }
         if prompt.fallbacks { body["fallbacks"] = "default" }
         return body
+    }
+
+    /// The question as the Messages API takes it: plain text, or the picture and the text after it.
+    static func content(_ prompt: Prompt) -> Any {
+        guard let picture = prompt.picture else { return prompt.user }
+        return [["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": picture.base64EncodedString()]],
+                ["type": "text", "text": prompt.user]] as [[String: Any]]
+    }
+
+    /// What Claude Code reads on its input: the text, or — with a picture — one user message as a line of JSON
+    /// (`--input-format stream-json`). The picture goes in the message itself: Claude Code gets no tool to read files.
+    static func claudeInput(_ prompt: Prompt) -> Data {
+        guard prompt.picture != nil else { return Data(prompt.user.utf8) }
+        let line: [String: Any] = ["type": "user", "message": ["role": "user", "content": content(prompt)]]
+        return ((try? JSONSerialization.data(withJSONObject: line)) ?? Data()) + Data("\n".utf8)
     }
 
     static func apiBody(_ request: SkillReview.Request, model: String) -> [String: Any] { apiBody(prompt(request), model: model) }
@@ -77,11 +108,15 @@ enum SkillReviewer {
         case "max_tokens": return .failure(.init(code: "too-long"))
         default: break
         }
-        let text = ((root["content"] as? [[String: Any]]) ?? []).filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined()
+        let blocks = (root["content"] as? [[String: Any]]) ?? []
+        // What is written before a search («I'll look») is not the answer: the text after the last one is.
+        let last = blocks.lastIndex { $0["type"] as? String == "server_tool_use" }
+        let text = blocks.suffix(from: last.map { $0 + 1 } ?? 0).filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined()
         let usage = root["usage"] as? [String: Any] ?? [:]
         func int(_ key: String) -> Int { (usage[key] as? NSNumber)?.intValue ?? 0 }
         return .success(Answer(text: text, model: root["model"] as? String ?? model,
-                               inputTokens: int("input_tokens") + int("cache_creation_input_tokens") + int("cache_read_input_tokens"), outputTokens: int("output_tokens")))
+                               inputTokens: int("input_tokens") + int("cache_creation_input_tokens") + int("cache_read_input_tokens"), outputTokens: int("output_tokens"),
+                               searched: last != nil))
     }
 
     /// Asks the Anthropic API. The key is sent in its header and nowhere else, never logged.
@@ -89,7 +124,21 @@ enum SkillReviewer {
         await viaAPI(prompt(request), key: key, model: model)
     }
 
-    static func viaAPI(_ prompt: Prompt, key: String, model: String) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    /// `onText`: the text so far, each time it grows — the answer is streamed (Lumen's bubble, SPEC-companion §5.2).
+    static func viaAPI(_ prompt: Prompt, key: String, model: String,
+                       onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+        let result = await send(prompt, key: key, model: model, onText: onText)
+        // An organization may have web search switched off in the Console (a 400): the question is asked again without it.
+        if prompt.web, case .failure(let refusal) = result, refusal.code.hasPrefix("HTTP 400") {
+            var plain = prompt
+            plain.web = false
+            return await send(plain, key: key, model: model, onText: onText)
+        }
+        return result
+    }
+
+    private static func send(_ prompt: Prompt, key: String, model: String,
+                             onText: (@Sendable (String) -> Void)?) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         var http = URLRequest(url: api, timeoutInterval: 600)
         http.httpMethod = "POST"
         http.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -97,7 +146,13 @@ enum SkillReviewer {
         http.setValue(key, forHTTPHeaderField: "x-api-key")
         http.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         if prompt.fallbacks { http.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta") }
-        http.httpBody = try? JSONSerialization.data(withJSONObject: apiBody(prompt, model: model))
+        var body = apiBody(prompt, model: model)
+        if let onText {
+            body["stream"] = true
+            http.httpBody = try? JSONSerialization.data(withJSONObject: body)
+            return await streamAPI(http, model: model, onText: onText)
+        }
+        http.httpBody = try? JSONSerialization.data(withJSONObject: body)
         guard let (data, response) = try? await URLSession.shared.data(for: http), let status = (response as? HTTPURLResponse)?.statusCode else {
             return .failure(.init(code: "network"))
         }
@@ -110,10 +165,37 @@ enum SkillReviewer {
         }
     }
 
-    /// `claude`'s arguments. The skill itself is not among them: it goes on stdin.
-    static func claudeArguments(systemFile: String, model: String) -> [String] {
-        ["-p", "--tools", "", "--output-format", "json", "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config",
-         "--disable-slash-commands", "--model", model, "--system-prompt-file", systemFile]
+    /// The API's answer as server-sent events; the text so far goes to `onText` as it grows.
+    private static func streamAPI(_ http: URLRequest, model: String,
+                                  onText: @Sendable (String) -> Void) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: http), let status = (response as? HTTPURLResponse)?.statusCode else {
+            return .failure(.init(code: "network"))
+        }
+        guard (200..<300).contains(status) else {
+            if status == 401 || status == 403 { return .failure(.init(code: "bad-key")) }
+            var data = Data()
+            do { for try await byte in bytes { data.append(byte) } } catch {}
+            let message = APIClient.errorMessage(data)
+            return .failure(.init(code: "HTTP \(status)" + (message.isEmpty ? "" : ": \(message)")))
+        }
+        var tally = CompanionStream.Tally(model: model)
+        do {
+            for try await line in bytes.lines where tally.read(event: line) { onText(tally.text) }
+        } catch {
+            return .failure(.init(code: "network"))
+        }
+        return tally.answer
+    }
+
+    /// `claude`'s arguments. The skill itself is not among them: it goes on stdin. `streaming`: the answer as it is
+    /// written, line by line (`stream-json` needs `--verbose` with `-p`).
+    /// `web`: the one tool it gets is the web search — not the fetch, whose address could carry the question's data out.
+    static func claudeArguments(systemFile: String, model: String, streaming: Bool = false, web: Bool = false, picture: Bool = false) -> [String] {
+        ["-p", "--tools", web ? "WebSearch" : ""] + (web ? ["--allowedTools", "WebSearch"] : [])
+            + (picture ? ["--input-format", "stream-json"] : [])
+            + ["--output-format", streaming ? "stream-json" : "json"] + (streaming ? ["--verbose", "--include-partial-messages"] : [])
+            + ["--no-session-persistence", "--setting-sources", "", "--strict-mcp-config",
+               "--disable-slash-commands", "--model", model, "--system-prompt-file", systemFile]
     }
 
     /// The text of `claude -p --output-format json`'s one result object.
@@ -140,7 +222,8 @@ enum SkillReviewer {
         await viaClaude(prompt(request), program: program, scratch: scratch, model: model)
     }
 
-    static func viaClaude(_ prompt: Prompt, program: String, scratch: URL, model: String) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    static func viaClaude(_ prompt: Prompt, program: String, scratch: URL, model: String,
+                          onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         let manager = FileManager.default
         try? manager.removeItem(at: scratch)
         defer { try? manager.removeItem(at: scratch) }
@@ -153,8 +236,28 @@ enum SkillReviewer {
             return .failure(.init(code: error.localizedDescription))
         }
         do {
-            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model), currentDirectory: folder,
-                                                     input: Data(prompt.user.utf8), timeout: timeout)
+            var box: CompanionStream.Box?
+            var lines: (@Sendable (String) -> Void)?
+            // A picture is sent as a stream of messages, and Claude Code then answers as a stream too.
+            let silent: @Sendable (String) -> Void = { _ in }
+            let onText: (@Sendable (String) -> Void)? = onText ?? (prompt.picture == nil ? nil : silent)
+            if let onText {
+                let tally = CompanionStream.Box(model: model)
+                box = tally
+                lines = { line in
+                    if let text = tally.read(claude: line) { onText(text) }
+                }
+            }
+            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model, streaming: onText != nil, web: prompt.web, picture: prompt.picture != nil),
+                                                     currentDirectory: folder, input: claudeInput(prompt), timeout: timeout, stdoutLines: lines)
+            if let box {
+                guard let line = box.result else { return .failure(.init(code: "unreadable")) }
+                return claudeAnswer(line, model: model).map { answer in
+                    var answer = answer
+                    answer.searched = box.searched
+                    return answer
+                }
+            }
             return claudeAnswer(result.stdoutText, model: model)
         } catch ProcessError.timedOut {
             return .failure(.init(code: "timeout"))
@@ -178,10 +281,11 @@ enum SkillReviewer {
     }
 
     /// Sends a prompt the way `who` can: Claude Code in an empty folder of its own, or the API.
-    static func ask(_ prompt: Prompt, who: Who, model: String, scratch: URL) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
+    static func ask(_ prompt: Prompt, who: Who, model: String, scratch: URL,
+                    onText: (@Sendable (String) -> Void)? = nil) async -> Swift.Result<Answer, SkillCatalog.Refusal> {
         switch who {
-        case .claudeCode(let program): await viaClaude(prompt, program: program, scratch: scratch, model: model)
-        case .api(let key): await viaAPI(prompt, key: key, model: model)
+        case .claudeCode(let program): await viaClaude(prompt, program: program, scratch: scratch, model: model, onText: onText)
+        case .api(let key): await viaAPI(prompt, key: key, model: model, onText: onText)
         }
     }
 

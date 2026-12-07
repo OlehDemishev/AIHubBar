@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Testing
 @testable import AIHubBar
 
@@ -156,6 +157,205 @@ struct MobileLinkTests {
         #expect(items.requests.first?.machineID == Mobile.linkMachineID(hubComputer))
     }
 
+    /// «Сессии 0» on the Air (2026-12-03): a session as the hub writes it reaches the link's card as one open session,
+    /// and so does the same computer's row while it answers over SSH instead.
+    @Test func hubSessionCountsOnTheLinksCard() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let hubItem = SessionStore.Item(session: session, state: .waiting, context: 0.3)
+        let wire = try Mobile.parseJSON(Mobile.session(hubItem, computer: hubComputer).bytes)
+        var state = MobileLinkClient.HubState(rev: 1)
+        state.collections["sessions"] = ["s1": wire]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let entries = Mobile.linkedItems(state, hub: hubInfo).entries
+        let items = SessionStore.merged(local: [], remote: entries, now: Date(timeIntervalSince1970: TimeInterval(now + 60)))
+        let link = MobileLinks.Link(id: "p", name: "Mac mini", computer: hubComputer, paired: .now, online: true,
+                                    route: .relay, lastSeen: .now, viaSSH: false, known: true)
+        #expect(link.openSessions(in: items, sshMachine: nil).map(\.id) == ["s1"])
+
+        var overSSH = session
+        overSSH.machine = SessionMachine(id: "ssh-mini", name: "Mac mini", host: "mini.local")
+        let sshItems = [SessionStore.Item(session: overSSH, state: .running)]
+        #expect(link.openSessions(in: sshItems, sshMachine: "ssh-mini").isEmpty)
+        var both = link
+        both.viaSSH = true
+        #expect(both.openSessions(in: sshItems, sshMachine: "ssh-mini").map(\.id) == ["s1"])
+    }
+
+    /// The linked computer's screen: its projects, the one waiting for you first, then by their last move, empty ones
+    /// last; another computer's task (the hub passes its workers' on) is not this one's.
+    @Test func linkedComputerPutsWaitingProjectsFirst() throws {
+        let file: [String: Any] = ["session_id": "s1", "cwd": "/Users/me/Projects/Papiro", "state": "waiting",
+                                   "updated_at": Date(timeIntervalSince1970: TimeInterval(now - 600)).formatted(.iso8601),
+                                   "agent": "claude"]
+        let session = try JSONDecoder().decode(Session.self, from: JSONSerialization.data(withJSONObject: file))
+        let wire = try Mobile.parseJSON(Mobile.session(SessionStore.Item(session: session, state: .waiting), computer: hubComputer).bytes)
+        func json(_ value: Any) throws -> JSON { try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: value))) }
+        var state = MobileLinkClient.HubState(rev: 3)
+        state.collections["sessions"] = ["s1": wire]
+        state.collections["computers"] = ["c": try json([
+            "id": hubComputer, "name": "Mac mini",
+            "projects": [["key": "a", "name": "Quiet"], ["key": "b", "name": "Papiro"], ["key": "c", "name": "Busy"]],
+        ])]
+        state.collections["runs"] = [
+            "r1": try json(["id": "r1", "computer": hubComputer.lowercased(), "project": "Busy", "task": "Fix it", "state": "running",
+                            "paused_by_limit": false, "started_at": now - 60, "branch": "aihubbar/fix", "cost_usd": 0.42]),
+            "r2": try json(["id": "r2", "computer": "someone-else", "project": "Busy", "task": "Theirs", "state": "succeeded",
+                            "started_at": now - 30, "finished_at": now - 10]),
+        ]
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        let computer = Mobile.LinkedComputer(state, hub: hubInfo)
+        #expect(computer.projects.map(\.name) == ["Papiro", "Busy", "Quiet"])
+        #expect(computer.projects[0].waits)
+        let busy = computer.projects[1]
+        #expect(busy.runs.map(\.id) == ["r1"])
+        #expect(busy.runningRuns == 1)
+        #expect(busy.runs[0].cost == 0.42)
+        #expect(busy.runs[0].branch == "aihubbar/fix")
+        #expect(computer.projects[2].sessions.isEmpty && computer.projects[2].runs.isEmpty)
+    }
+
+    /// The last state is kept on disk, readable only by this user, so the screen shows it with its time after a restart.
+    @Test func linkStateCacheKeepsTheLastState() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "LinkStates-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = Mobile.LinkStateCache(folder: folder)
+        let pairing = "0123456789abcdef0123456789abcdef"
+        var state = MobileLinkClient.HubState(rev: 7)
+        state.collections["runs"] = ["r1": .object(["id": .string("r1"), "state": .string("running"), "started_at": .number(1000)])]
+        state.lastSeen = Date(timeIntervalSince1970: TimeInterval(now))
+        state.online = true
+        cache.save(state, pairing: pairing)
+
+        let loaded = try #require(cache.load(pairing))
+        #expect(loaded.rev == 7)
+        #expect(loaded.collections == state.collections)
+        #expect(loaded.lastSeen == state.lastSeen)
+        #expect(!loaded.online)
+        let file = folder.appending(path: pairing + ".json").path
+        let mode = try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int
+        #expect(mode == 0o600)
+
+        cache.save(state, pairing: "../elsewhere")
+        #expect(cache.load("../elsewhere") == nil)
+        cache.remove(pairing)
+        #expect(cache.load(pairing) == nil)
+    }
+
+    /// What the hub answers `task.start`: the run, its question (asked the person here, then sent again), or why not.
+    @Test func taskStartAnswers() {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(true), "id": .string("run-1")])) == .started(run: "run-1"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("limit"), "text": .string("Almost out")])]))
+                == .question(kind: "limit", text: "Almost out"))
+        guard case .failed = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])])) else {
+            Issue.record("not_found is a failure")
+            return
+        }
+        guard case .failed(let text) = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("failed"), "text": .string("no claude")])])) else {
+            Issue.record("failed is a failure")
+            return
+        }
+        #expect(text.contains("no claude"))
+        guard case .failed = Mobile.TaskAnswer(nil) else {
+            Issue.record("no answer is a failure")
+            return
+        }
+    }
+
+    /// What the hub answers `session.continue`: its question about an open session, its own words for a refusal, and
+    /// the task under its session.
+    @Test func sessionContinueAnswers() throws {
+        func reply(_ body: [String: JSON]) -> Mobile.Message { Mobile.Message(t: .reply, id: "a", re: "b", at: now, b: body) }
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "question": .object(["kind": .string("session_open"), "text": .string("Open")])]),
+                                  session: true) == .question(kind: "session_open", text: "Open"))
+        #expect(Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_allowed"), "text": .string("Go on there")])]),
+                                  session: true) == .failed("Go on there"))
+        let project = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]))
+        let session = Mobile.TaskAnswer(reply(["ok": .bool(false), "error": .object(["code": .string("not_found")])]), session: true)
+        #expect(project != session)
+        let run = try #require(Mobile.LinkedRun([
+            "id": .string("r1"), "project": .string("Ambo"), "state": .string("running"), "started_at": .number(1), "session": .string("s1"),
+        ]))
+        #expect(run.session == "s1")
+    }
+
+    /// A task there that ended, or stopped for the limit, is told here once: only one seen running before, only the
+    /// hub's own.
+    @Test func runChangesBetweenTwoStates() throws {
+        let hubInfo = Mobile.LinkRecord.Hub(device: "fedcba9876543210", name: "Mac mini", computer: hubComputer.lowercased())
+        func state(_ runs: [String: (String, Bool)], computer: String? = nil) throws -> MobileLinkClient.HubState {
+            var state = MobileLinkClient.HubState(rev: 1)
+            state.collections["runs"] = try runs.mapValues { value in
+                try Mobile.parseJSON(Array(JSONSerialization.data(withJSONObject: [
+                    "id": "", "computer": computer ?? hubComputer, "project": "Papiro", "task": "t", "state": value.0,
+                    "paused_by_limit": value.1, "started_at": now,
+                ])))
+            }
+            for key in state.collections["runs"]!.keys {
+                if case .object(var fields)? = state.collections["runs"]?[key] {
+                    fields["id"] = .string(key)
+                    state.collections["runs"]?[key] = .object(fields)
+                }
+            }
+            return state
+        }
+        let before = try state(["a": ("running", false), "b": ("running", false), "c": ("succeeded", false)])
+        let after = try state(["a": ("succeeded", false), "b": ("running", true), "c": ("succeeded", false), "d": ("failed", false)])
+        let changes = Mobile.runChanges(before: before, after: after, hub: hubInfo)
+        #expect(changes.finished.map(\.id) == ["a"])
+        #expect(changes.paused.map(\.id) == ["b"])
+        #expect(Mobile.runChanges(before: nil, after: after, hub: hubInfo) == Mobile.RunChanges(), "nothing for a first state")
+        let theirs = Mobile.runChanges(before: try state(["a": ("running", false)], computer: "other"),
+                                       after: try state(["a": ("succeeded", false)], computer: "other"), hub: hubInfo)
+        #expect(theirs.finished.isEmpty)
+        let notice = Mobile.RunNotice(finished: changes.finished[0], computer: "Mac mini")
+        #expect(notice.title.contains("Mac mini") && notice.title.contains("Papiro"))
+        let html = notice.telegramHTML(changes.finished[0])
+        #expect(html.hasPrefix("<b>") && html.contains(RunMessage.escape(notice.title)), "Telegram gets the same title, in bold")
+        #expect(!html.contains("<i></i>"))
+    }
+
+    /// MCP's way to a linked computer: a request beside the app, its answer back; only the MCP server's own request
+    /// while it runs.
+    @Test func linkTaskFilesCarryARequestAndItsAnswer() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "link-tasks-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let request = LinkTaskFiles.Request(id: "req-1", pairing: "p", project: "Papiro", task: "Run", created: Date.now.timeIntervalSince1970,
+                                            pid: ProcessInfo.processInfo.processIdentifier, thread: nil)
+        let app = Task { () -> LinkTaskFiles.Request? in
+            for _ in 0..<100 {
+                if let found = LinkTaskFiles.requests(in: folder).first {
+                    LinkTaskFiles.answer(found.id, .init(run: "run-9"), in: folder)
+                    return found
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return nil
+        }
+        let answer = await LinkTaskFiles.ask(request, in: folder, wait: 5, poll: .milliseconds(20))
+        #expect(answer == LinkTaskFiles.Answer(run: "run-9"))
+        #expect(await app.value == request)
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "nothing is left behind")
+
+        var dead = request
+        dead.id = "req-2"
+        dead.pid = 999_999
+        LinkTaskFiles.answer("x", .init(), in: folder) // makes the folder
+        try JSONEncoder().encode(dead).write(to: folder.appending(path: "req-2.request.json"))
+        #expect(LinkTaskFiles.requests(in: folder).isEmpty, "a request whose server is gone is not sent")
+
+        let computers = [("Mac mini", "a"), ("MacBook Air", "b"), ("Mac Studio", "c")].map {
+            LinkTaskFiles.Computer(pairing: $0.1, name: $0.0, online: true, lastSeen: nil, claude: true, codex: false,
+                                   backgroundAllowed: true, projects: [], runs: [])
+        }
+        #expect(LinkTaskFiles.computer(named: "mac mini", in: computers)?.pairing == "a")
+        #expect(LinkTaskFiles.computer(named: "Air", in: computers)?.pairing == "b")
+        #expect(LinkTaskFiles.computer(named: "Mac", in: computers) == nil, "more than one has that word")
+    }
+
     // MARK: Against the hub
 
     final class Box<Value: Sendable>: @unchecked Sendable {
@@ -233,10 +433,299 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The hub answers a session's files under the request's own type, not `reply` (seen 2026-12-06 from the Air:
+    /// «Файлы» of a Mac mini session turned until «Тот компьютер не ответил», the answers were dropped on arrival).
+    @Test func filesAnswersReachTheOneWhoAsked() async throws {
+        struct FilesHandler: Mobile.HubHandler {
+            let basic: Mobile.BasicHandler
+            func state(for pairing: Mobile.PairingRecord) async -> Mobile.JSONOut { await basic.state(for: pairing) }
+            func answer(_ command: Mobile.HubCommand, to message: Mobile.Message, from pairing: Mobile.PairingRecord) async
+                -> (Mobile.MessageType, Mobile.JSONOut)? {
+                let session = Mobile.JSONOut.string("0123456789abcdef")
+                switch command {
+                case .sessionDiff: return (.sessionDiff, .object([("session", session), ("files", .array([]))]))
+                case .filesList: return (.filesList, .object([("session", session), ("path", .string("")), ("entries", .array([]))]))
+                case .filesRead:
+                    return (.filesRead, .object([("session", session), ("path", .string("a.txt")), ("offset", .integer(0)),
+                                                 ("size", .integer(2)), ("version", .string(String(repeating: "a", count: 64))),
+                                                 ("text", .string("hi"))]))
+                case .filesWrite:
+                    return (.filesWrite, .object([("session", session), ("path", .string("a.txt")),
+                                                  ("version", .string(String(repeating: "b", count: 64)))]))
+                default: return await basic.answer(command, to: message, from: pairing)
+                }
+            }
+        }
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let clock = fixture.clock, events = fixture.events
+        let hub = MobileHub(
+            identity: fixture.identity, store: fixture.store,
+            handler: FilesHandler(basic: .init(computer: fixture.identity.computer, name: fixture.info.name)), info: fixture.info,
+            now: { clock.now }, events: { events.add($0) }, journal: { _ in })
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: false) { _ in } }
+        try await waitFor { events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.rev != nil }
+
+        let session = ("session", Mobile.JSONOut.string("0123456789abcdef"))
+        let asked: [(Mobile.MessageType, [(String, Mobile.JSONOut)])] = [
+            (.sessionDiff, [session]),
+            (.filesList, [session, ("path", .string(""))]),
+            (.filesRead, [session, ("path", .string("a.txt")), ("offset", .integer(0))]),
+            (.filesWrite, [session, ("path", .string("a.txt")), ("version", .string(String(repeating: "a", count: 64))),
+                           ("edits", .array([.object([("from", .integer(0)), ("to", .integer(2)), ("text", .string("ho"))])]))]),
+        ]
+        for (type, body) in asked {
+            let answer = await client.request(type, body: .object(body), to: record.pairing, timeout: .seconds(3))
+            #expect(answer?.t == type, "\(type.rawValue)")
+        }
+        await client.stop()
+    }
+
+    /// The hub's app starts again (seen 2026-12-06 between the Mac mini and the Air): for a few seconds nothing answers
+    /// in the LAN, the link goes to the relay's socket — which stays open whether the hub is there or not — and the
+    /// LAN has to be tried again from there, or the link stays dead until this app starts again.
+    @Test func comesBackToTheLANFromTheRelaysSocket() async throws {
+        let relay = try QuietRelay()
+        let relayPort = try await relay.start()
+        defer { relay.stop() }
+        var fixture = MobileHubTests.Fixture()
+        fixture.info.relay = "http://127.0.0.1:\(relayPort)"
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let auth = Mobile.RelayAuth(url: fixture.info.relay, device: "1111222233334444", token: "token")
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { auth },
+            now: { clock.now }, lanWait: 0.4, lanRetry: 0.3, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // The hub's app quits: the link is on the relay's socket, where no hub answers.
+        server.stop()
+        try await waitFor { await client.states[record.pairing]?.online == false }
+        try await waitFor { relay.opened > 0 }
+
+        // It starts again on the same port, and the link is back in the LAN without anything else happening.
+        let again = try MobileLANServer(hub: hub, port: port, loopbackOnly: true)
+        _ = try await again.start()
+        defer { again.stop() }
+        try await waitFor { await client.states[record.pairing]?.online == true }
+        #expect(await client.states[record.pairing]?.route == .lan)
+        await client.stop()
+    }
+
+    /// The hub's app quits and the socket to it stays open on this side (seen 2026-12-06 on the Air: «Established»
+    /// minutes after the Mac mini's app was gone), so nothing is ever read from it again. A ping without an answer has
+    /// the socket closed and the link opened again.
+    @Test func aSocketWhoseHubIsGoneIsOpenedAgain() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        defer { server.stop() }
+        let proxy = try FreezingProxy(to: port)
+        let through = try await proxy.start()
+        defer { proxy.stop() }
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(through)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { nil },
+            now: { clock.now }, lanWait: 2, pingEvery: 0.3, pingWait: 0.3, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // Nothing more comes through the sockets that are open, and none of them closes.
+        let before = proxy.accepted
+        proxy.freeze()
+        try await waitFor { proxy.accepted > before }
+        try await waitFor { await client.states[record.pairing]?.online == true }
+        #expect(await client.states[record.pairing]?.route == .lan)
+        await client.stop()
+    }
+
     @Test @MainActor func onlyAPairingCodeIsTakenFromTheClipboard() {
         #expect(MobileLinks.codeOnClipboard("  aihubbar://pair?v=1&h=x \n") == "aihubbar://pair?v=1&h=x")
         #expect(MobileLinks.codeOnClipboard("https://example.com") == nil)
         #expect(MobileLinks.codeOnClipboard(nil) == nil)
         #expect(MobileLinks.codeOnClipboard("aihubbar://pair?" + String(repeating: "a", count: 3000)) == nil)
+    }
+}
+
+/// A relay that takes a pairing's socket and says nothing: the hub is not there.
+final class QuietRelay: @unchecked Sendable {
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "quiet-relay")
+    private let lock = NSLock()
+    private var connections: [NWConnection] = []
+    private var count = 0
+
+    var opened: Int { lock.withLock { count } }
+
+    init() throws {
+        let parameters = NWParameters.tcp
+        let websocket = NWProtocolWebSocket.Options()
+        websocket.autoReplyPing = true
+        websocket.setClientRequestHandler(queue) { protocols, _ in
+            NWProtocolWebSocket.Response(status: .accept, subprotocol: protocols.first)
+        }
+        parameters.defaultProtocolStack.applicationProtocols.insert(websocket, at: 0)
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] connection in
+            guard let self else { return }
+            lock.withLock { connections.append(connection) }
+            connection.stateUpdateHandler = { [weak self] state in
+                if case .ready = state { self?.lock.withLock { self?.count += 1 } }
+            }
+            connection.start(queue: queue)
+            receive(on: connection)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let done = NSLock()
+            nonisolated(unsafe) var answered = false
+            listener.stateUpdateHandler = { [listener] state in
+                let first = done.withLock { () -> Bool in
+                    if answered { return false }
+                    switch state {
+                    case .ready, .failed: answered = true; return true
+                    default: return false
+                    }
+                }
+                guard first else { return }
+                if case .failed(let error) = state { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: listener.port?.rawValue ?? 0) }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    private func receive(on connection: NWConnection) {
+        connection.receiveMessage { [weak self] _, _, _, error in
+            if error == nil { self?.receive(on: connection) }
+        }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { connections }.forEach { $0.cancel() }
+    }
+}
+
+/// A TCP pipe to a local port whose open connections can be frozen: they stay open and carry nothing more, as a
+/// socket does when the other side's app is gone without a word. Connections made after that work.
+final class FreezingProxy: @unchecked Sendable {
+    private final class Pipe: @unchecked Sendable {
+        let near: NWConnection, far: NWConnection
+        private let lock = NSLock()
+        private var frozen = false
+
+        init(near: NWConnection, far: NWConnection) {
+            self.near = near
+            self.far = far
+        }
+
+        func freeze() { lock.withLock { frozen = true } }
+
+        func start(on queue: DispatchQueue) {
+            near.start(queue: queue)
+            far.start(queue: queue)
+            carry(from: near, to: far)
+            carry(from: far, to: near)
+        }
+
+        private func carry(from: NWConnection, to: NWConnection) {
+            from.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { [weak self] data, _, done, error in
+                guard let self, !lock.withLock({ frozen }) else { return }
+                if let data, !data.isEmpty { to.send(content: data, completion: .contentProcessed { _ in }) }
+                if done || error != nil {
+                    near.cancel()
+                    far.cancel()
+                } else {
+                    carry(from: from, to: to)
+                }
+            }
+        }
+    }
+
+    private let listener: NWListener
+    private let target: UInt16
+    private let queue = DispatchQueue(label: "freezing-proxy")
+    private let lock = NSLock()
+    private var pipes: [Pipe] = []
+
+    var accepted: Int { lock.withLock { pipes.count } }
+
+    init(to target: UInt16) throws {
+        self.target = target
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] near in
+            guard let self, let port = NWEndpoint.Port(rawValue: target) else { return }
+            let pipe = Pipe(near: near, far: NWConnection(host: .ipv4(.loopback), port: port, using: .tcp))
+            lock.withLock { pipes.append(pipe) }
+            pipe.start(on: queue)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let done = NSLock()
+            nonisolated(unsafe) var answered = false
+            listener.stateUpdateHandler = { [listener] state in
+                let first = done.withLock { () -> Bool in
+                    if answered { return false }
+                    switch state {
+                    case .ready, .failed: answered = true; return true
+                    default: return false
+                    }
+                }
+                guard first else { return }
+                if case .failed(let error) = state { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: listener.port?.rawValue ?? 0) }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    func freeze() {
+        lock.withLock { pipes }.forEach { $0.freeze() }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { pipes }.forEach { $0.near.cancel(); $0.far.cancel() }
     }
 }

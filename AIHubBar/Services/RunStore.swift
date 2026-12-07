@@ -62,7 +62,8 @@ final class RunStore {
     func launch(
         title: String, prompt: String, project: String, projectPath: String, folder: String, worktreeBranch: String?,
         profile: PermissionProfile, resultFile: String?, claudePath: String, taskTitle: String? = nil,
-        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false
+        codexPath: String? = nil, reviewOf: String? = nil, pair: String? = nil, quiet: Bool = false,
+        resume: (session: String, fork: Bool)? = nil
     ) throws -> BackgroundRun {
         let id = UUID().uuidString.lowercased()
         var run = BackgroundRun(
@@ -71,6 +72,7 @@ final class RunStore {
             timeLimitMinutes: settings.backgroundTimeLimitMinutes, pid: nil, state: .running, notified: quiet,
             resultFile: resultFile, agent: codexPath == nil ? nil : CodexExec.agent, prompt: prompt, reviewOf: reviewOf, pair: pair
         )
+        run.continues = resume?.session
 
         try FileManager.default.createDirectory(at: BackgroundRun.runsDirectory, withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: run.logURL.path, contents: nil)
@@ -78,12 +80,19 @@ final class RunStore {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: codexPath ?? claudePath)
-        process.arguments = codexPath == nil
-            ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
-            : CodexExec.arguments(
-                prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
-                gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
-            )
+        if let resume {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.resuming(BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile),
+                                                 session: resume.session, fork: resume.fork)
+                : CodexExec.resumeArguments(session: resume.session, prompt: prompt, gitDirectory: CodexExec.gitDirectory(folder: folder))
+        } else {
+            process.arguments = codexPath == nil
+                ? BackgroundPermissions.arguments(prompt: prompt, sessionID: id, profile: profile, readOnly: reviewOf != nil)
+                : CodexExec.arguments(
+                    prompt: prompt + (reviewOf == nil && CodexExec.isWorktree(folder: folder) ? CodexExec.worktreeNote : ""),
+                    gitDirectory: CodexExec.gitDirectory(folder: folder), readOnly: reviewOf != nil
+                )
+        }
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         process.environment = ProcessRunner.environment()
         process.standardInput = FileHandle.nullDevice
@@ -135,7 +144,7 @@ final class RunStore {
     @discardableResult
     func stopAll() -> Int {
         let ids = running.map(\.id)
-        if !ids.isEmpty { AppLog.action("Background runs: stopping all \(ids.count)") }
+        if !ids.isEmpty { AppLog.action("Background runs: stopping all \(ids.count)", says: String(localized: "«Остановить все»: фоновых задач — \(ids.count)")) }
         ids.forEach { stop($0) }
         return ids.count
     }
@@ -146,7 +155,7 @@ final class RunStore {
         kill(pid, SIGSTOP)
         run.pausedAt = .now
         update(run)
-        AppLog.action("Background run \(id): paused by the limit guard", by: .app)
+        AppLog.action("Background run \(id): paused by the limit guard", says: String(localized: "Фоновая задача приостановлена у лимита"), by: .app)
     }
 
     func resume(_ id: String) {
@@ -155,7 +164,7 @@ final class RunStore {
         run.pausedSeconds = (run.pausedSeconds ?? 0) + Date.now.timeIntervalSince(pausedAt)
         run.pausedAt = nil
         update(run)
-        AppLog.action("Background run \(id): resumed")
+        AppLog.action("Background run \(id): resumed", says: String(localized: "Фоновая задача продолжена"))
     }
 
     /// Whether `pid` is still this run's process: started by this app instance, or alive with the run's start time.
@@ -171,7 +180,7 @@ final class RunStore {
         try await GitService.discardWorktree(other.folder, branch: branch, projectPath: other.projectPath)
         other.discarded = true
         update(other)
-        AppLog.action("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")")
+        AppLog.action("Pair \(pair): kept \(keep.agent ?? "claude"), removed \(other.agent ?? "claude")", says: String(localized: "Пара: оставлен \(keep.agent ?? "claude"), убран \(other.agent ?? "claude")"))
     }
 
     /// «Влить в …»: the variant's branch goes into the branch the project's folder is on.

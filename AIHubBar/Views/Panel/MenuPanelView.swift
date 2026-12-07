@@ -462,13 +462,23 @@ struct MenuPanelView: View {
             .help(settings.notch.hidden ? String(localized: "Показать остров у чёлки") : String(localized: "Скрыть остров у чёлки"))
             .accessibilityLabel(settings.notch.hidden ? String(localized: "Показать остров у чёлки") : String(localized: "Скрыть остров у чёлки"))
         }
+        // «Спрятать Люмена» in one click, as the island's (SPEC-companion §10, stage 2), while the companion is installed.
+        if modes.isOn(.companion) {
+            Button { settings.companion.hidden.toggle() } label: {
+                // No crossed-out sparkle among the symbols: hidden, it is drawn faint.
+                Image(systemName: "sparkle")
+                    .foregroundStyle(settings.companion.hidden ? Color.secondary.opacity(0.5) : Color.primary)
+            }
+            .help(CompanionWake.hideTitle(settings.companion.name, hidden: settings.companion.hidden))
+            .accessibilityLabel(CompanionWake.hideTitle(settings.companion.name, hidden: settings.companion.hidden))
+        }
         // Telegram notifications off and on in one click (asked by Oleh 2026-11-19). Here and not only as a tile:
         // «Быстрые переключатели» is switched off in his profile, so the tile alone was out of sight.
         if modes.isOn(.telegram) {
             let muted = settings.telegramBot.isMuted(now: .now)
             Button {
                 settings.telegramBot.toggleMute(now: .now)
-                AppLog.action("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel's header")
+                AppLog.action("Telegram notifications \(settings.telegramBot.mutedUntil == nil ? "on" : "off") from the panel's header", says: (settings.telegramBot.mutedUntil == nil ? String(localized: "Уведомления Telegram включены") : String(localized: "Уведомления Telegram выключены")))
             } label: {
                 Image(systemName: muted ? "bell.slash.fill" : "bell")
                     .foregroundStyle(muted ? Color.attention : Color.primary)
@@ -728,7 +738,7 @@ struct MenuPanelView: View {
             SkillsBlockView(openSection: { id in withAnimation(calm ? nil : .snappy(duration: 0.2)) { section = .skills(id) } })
                 .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
-        case .notch, .layout, .quickPrompt, .telegram, .versions:
+        case .notch, .companion, .layout, .quickPrompt, .telegram, .versions:
             EmptyView()
         }
     }

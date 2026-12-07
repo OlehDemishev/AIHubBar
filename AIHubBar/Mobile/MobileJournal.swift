@@ -33,6 +33,12 @@ extension Mobile {
             return "Mobile: permission \(allow ? "allowed" : "denied") from \(phone(name)): \(what)"
         }
 
+        /// A question with options answered (never the answers themselves).
+        static func answered(tool: String, project: String?, from name: String) -> String {
+            let what = [plain(tool), project.map { "in \(plain($0))" }].compactMap { $0 }.joined(separator: " ")
+            return "Mobile: question answered from \(phone(name)): \(what)"
+        }
+
         static func runStopped(_ id: String, project: String, computer: String? = nil, from name: String) -> String {
             let place = computer.map { ", \(plain($0))" } ?? ""
             return "Mobile: background run \(plain(id)) (\(plain(project))\(place)) stopped from \(phone(name))"
@@ -58,6 +64,30 @@ extension Mobile {
             case let .asked(kind): "Mobile: task for \(place) from \(phone(name)) waits for an answer (\(plain(kind)))"
             case .failed: "Mobile: task for \(place) from \(phone(name)) did not start"
             }
+        }
+
+        /// A message typed (or «Стоп») into a session the hub runs itself: who and which session, never the text.
+        static func intoSession(_ id: String, project: String, interrupt: Bool, from name: String) -> String {
+            "Mobile: \(interrupt ? "answer stopped in" : "message sent into") session \(plain(id)) (\(plain(project))) from \(phone(name))"
+        }
+
+        /// `session.rename` / `session.end` / `session.hide` (never the title itself).
+        static func managed(_ what: String, _ id: String, project: String, from name: String) -> String {
+            "Mobile: session \(plain(id)) (\(plain(project))) \(what) from \(phone(name))"
+        }
+
+        /// `files.write`: which file of which session (never the text).
+        static func fileWritten(_ path: String, session id: String, project: String, from name: String) -> String {
+            "Mobile: file \(cut(path, 200)) written in session \(plain(id)) (\(plain(project))) from \(phone(name))"
+        }
+
+        static func sessionStarted(_ id: String, project: String, from name: String) -> String {
+            "Mobile: session \(plain(id)) started in \(plain(project)) from \(phone(name))"
+        }
+
+        /// «Забрать ветку» from a computer that sees this one: the run's branch pushed to the project's remote for it.
+        static func branchPushed(_ id: String, project: String, pushed: Bool, from name: String) -> String {
+            "Mobile: branch of run \(plain(id)) in \(plain(project)) \(pushed ? "pushed" : "not pushed") for \(phone(name))"
         }
 
         static func branch(_ id: String, project: String, computer: String, fetched: Bool?, from name: String) -> String {

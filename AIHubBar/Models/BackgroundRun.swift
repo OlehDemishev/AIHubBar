@@ -47,10 +47,19 @@ struct BackgroundRun: Codable, Identifiable, Equatable, Sendable {
     /// What the run used, read from the end of its log when it finished. Nil for a run that ended without a word, and
     /// for runs finished before the app kept it — «Журнал» then reads it from the log.
     var usage: RunUsage? = nil
+    /// The session this run goes on with (`session.continue`): resumed in place, or a copy of it when it was open.
+    var continues: String? = nil
 
     var agentTitle: String { agent == CodexExec.agent ? AgentKind.codex.title : AgentKind.claudeCode.title }
 
     var isPaused: Bool { state == .running && pausedAt != nil }
+
+    /// How far through its time limit it is at `date`, 0…1, the pauses left out; nil when it does not run or has no limit.
+    func way(at date: Date) -> Double? {
+        guard state == .running, timeLimitMinutes > 0 else { return nil }
+        let paused = (pausedSeconds ?? 0) + (pausedAt.map { date.timeIntervalSince($0) } ?? 0)
+        return min(max((date.timeIntervalSince(startedAt) - paused) / (Double(timeLimitMinutes) * 60), 0), 1)
+    }
 
     static var runsDirectory: URL { SessionFiles.supportDirectory.appending(path: "runs", directoryHint: .isDirectory) }
     var logURL: URL { Self.runsDirectory.appending(path: "\(id).log") }

@@ -271,7 +271,7 @@ private struct AgentStatesSection: View {
             AppLog.error("\(agent.binary) hook install/uninstall failed: \(error.localizedDescription)")
         }
         refresh()
-        AppLog.action("\(agent.binary) hook: \(status)")
+        AppLog.action("\(agent.binary) hook: \(status)", says: String(localized: "Отслеживание \(agent.binary): \(status.title)"))
     }
 }
 
@@ -379,6 +379,11 @@ private struct SpendSection: View {
         Section {
             IconRow("Сегодня", systemImage: "sun.max", value: SpendText.line(today))
             IconRow("В этом месяце", systemImage: "calendar", value: SpendText.line(month))
+            let companion = SpendSummary.of(engine.spend.filter { $0.source == SpendRecord.companion }, since: engine.monthStart,
+                                            prices: settings.aiServices.prices)
+            if companion.tokens > 0 {
+                IconRow("Из них «Компаньон»", systemImage: "sparkle", value: SpendText.line(companion))
+            }
             IconRow("Бюджет в месяц, $", systemImage: "dollarsign.circle") {
                 TextField("", value: $settings.aiServices.monthlyBudget, format: .number, prompt: Text("нет"))
                     .multilineTextAlignment(.trailing)
