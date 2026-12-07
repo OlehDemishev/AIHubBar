@@ -370,6 +370,22 @@ final class AppContainer {
         companion.readNotes = { await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes() }.value }
         AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
+        companion.readLeft = { [companion, sessions, runs, remoteMachines, settings] in
+            let others = settings.companion.otherComputers
+            let items = sessions.items.filter { others || $0.session.machine == nil }
+            var left = CompanionLeft()
+            left.requests = companion.readInputs().requests
+            left.waiting = items.filter { $0.state == .waiting }.map(\.session.placeTitle)
+            left.working = items.filter { $0.state == .running }.map(\.session.placeTitle)
+            left.tasks = runs.running.map { "\($0.project): \($0.task)" }
+            if others {
+                for (machine, list) in remoteMachines.runs {
+                    let name = settings.remoteMachines.first { $0.id == machine }?.name ?? machine
+                    left.tasks += list.filter { $0.state == .running }.map { "\(($0.folder as NSString).lastPathComponent) · \(name): \($0.task ?? "")" }
+                }
+            }
+            return left
+        }
         companion.readQueue = { [launcher] in
             launcher.queued.sorted { $0.launchAt < $1.launchAt }.map { launch in
                 "\(launch.projectName) · \(launch.launchAt.formatted(date: .omitted, time: .shortened))"
@@ -748,7 +764,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Запускаю команду «\(name)»."))
-                case .hide, .calmer, .remember, .forget, .readClipboard, .look:
+                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft:
                     break
                 }
                 return .done

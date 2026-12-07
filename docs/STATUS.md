@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen: «что осталось?» (branch `feat/companion-what-is-left`)
+
+Done: the first of five leftovers of SPEC-companion-acts taken on Oleh's «начинай следующие 5 шагов» (the five, chosen by the agent from the spec's «Left» lines: «что осталось?», «Продолжить…» a session by voice, a shortcut's answer told — the home's state, the eyes turned to the window looked at, a PDF or Word file read aloud). The action `what_is_left`, done at once: the app tells what waits and what runs now from its own state (`CompanionLeft` — requests, sessions waiting and working, background tasks, the queues), without the model; the telling stays in the conversation as DATA. Three strings in 12 languages, a release note, the spec's §5 and §8.
+Checked: `scripts/check.sh`; two new tests (the telling's order, one line a task, no key; the action needs no «Да» and is in the prompt only with «Выполнять команды»).
+Left: not asked live in the app (the model's choice of the action is not seen); not offered by itself on leaving.
+
 ## 2026-12-07 — The site's help exported with the companion's page (branch `docs/help-export-companion`)
 
 Done: `scripts/export-help.sh` on main 91fff882 — `site/help/<language>.json` in 13 languages now has 17 topics; the new one is «Компаньон» (#1089). Only additions, the other 16 topics are unchanged. On Oleh's «Выгрузи справку».

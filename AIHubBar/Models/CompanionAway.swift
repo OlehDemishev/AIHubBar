@@ -126,7 +126,9 @@ nonisolated struct CompanionAway: Equatable, Sendable {
     }
 
     /// The telling, a line a kind, the names after the count; the same name once with how many times.
-    var story: String {
+    var story: String { Self.story(rows) }
+
+    static func story(_ rows: [Row]) -> String {
         rows.map { row in
             guard !row.items.isEmpty else { return row.count.map { "\(row.title): \($0)." } ?? "\(row.title)." }
             var counts: [(name: String, count: Int)] = []
@@ -142,4 +144,40 @@ nonisolated struct CompanionAway: Equatable, Sendable {
 
     /// The person's side of the telling in the conversation.
     var question: String { morning ? String(localized: "Что нового с утра?") : String(localized: "Что было, пока меня не было?") }
+}
+
+/// «Что осталось?» (SPEC-companion-acts §5, on the way out): what still runs and what waits now, when asked. From the
+/// app's own state, without the model.
+nonisolated struct CompanionLeft: Equatable, Sendable {
+    /// Background tasks running: «project: the task's first line».
+    var tasks: [String] = []
+    /// Sessions at work and sessions waiting for an answer, by their place («AIHubBar», «AIHubBar · Air»).
+    var working: [String] = []
+    var waiting: [String] = []
+    /// The permission requests open now.
+    var requests = 0
+    /// What is planned in the queues.
+    var queued: [String] = []
+
+    var isEmpty: Bool { tasks.isEmpty && working.isEmpty && waiting.isEmpty && requests == 0 && queued.isEmpty }
+
+    /// What waits for the person first, then what goes on without them.
+    var rows: [CompanionAway.Row] {
+        var rows: [CompanionAway.Row] = []
+        func add(_ title: String, _ items: [String]) {
+            let lines = items.map { ActionJournal.line(CompanionTalk.scrubbed($0), limit: CompanionAway.lineLimit) }.filter { !$0.isEmpty }
+            if !lines.isEmpty { rows.append(.init(title: title, count: lines.count, items: lines)) }
+        }
+        if requests > 0 { rows.append(.init(title: String(localized: "Запросы разрешения"), count: requests)) }
+        add(String(localized: "Ждут ответа"), waiting)
+        add(String(localized: "Сессии работают"), working)
+        add(String(localized: "Задачи работают"), tasks)
+        add(String(localized: "В очереди"), queued)
+        return rows
+    }
+
+    /// The telling: a line a kind, or the one line that nothing is left.
+    var story: String {
+        isEmpty ? String(localized: "Ничего не осталось: ничего не работает и никто не ждёт ответа.") : CompanionAway.story(rows)
+    }
 }

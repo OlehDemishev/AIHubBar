@@ -116,6 +116,8 @@ final class CompanionController {
     @ObservationIgnored var onCall: () -> Bool = { CompanionWakeListener.otherAppUsesMicrophone() }
     /// What waits in the queues, a line a launch: the morning's summary (§5).
     @ObservationIgnored var readQueue: () -> [String] = { [] }
+    /// What still runs and what waits now: «что осталось?» (§5).
+    @ObservationIgnored var readLeft: () -> CompanionLeft = { CompanionLeft() }
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
     @ObservationIgnored var memoryDirectory = CompanionMemory.directory
     @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
@@ -842,6 +844,7 @@ final class CompanionController {
                 if let sightNote { (answer, task) = (sightNote, nil) }
                 // The action the answer names, checked against what there is; only this turn's own phrase can bring one.
                 var note: String?
+                var told = false
                 if let known, let named = CompanionTalk.named(reply.text),
                    // After a search the phrase alone does not make a fact kept at once: a page may have put it there.
                    let resolved = CompanionAction.resolve(kind: named.kind, target: named.target, task: task,
@@ -857,12 +860,14 @@ final class CompanionController {
                         AppLog.info("Companion asks before it acts: \(action.logName)")
                     case .success(let action):
                         note = perform(action, byVoice: byVoice)
+                        // Read out of the app's state: the model's own words do not stand beside it.
+                        if action == .whatIsLeft, let note { (answer, told) = (note, true) }
                     case .failure(let problem):
                         note = problem.note
                         AppLog.info("Companion: an action not taken (\(named.kind): \(problem))")
                     }
                 }
-                if let note { answer = answer.isEmpty ? note : answer + "\n" + note }
+                if let note, !told { answer = answer.isEmpty ? note : answer + "\n" + note }
                 // Where a searched answer comes from, and once — what a search sends out: shown, not read aloud.
                 var shown = answer
                 if reply.searched {
@@ -874,7 +879,7 @@ final class CompanionController {
                     }
                     AppLog.info("Companion's answer used the web search (\(sites.count) sources named)")
                 }
-                talk.append(CompanionExchange(question: question, answer: shown, task: task, at: .now))
+                talk.append(CompanionExchange(question: question, answer: shown, task: task, report: told, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
                 if aloud {
                     // What the stream has not said yet; all of it when nothing was streamed.
@@ -977,6 +982,11 @@ final class CompanionController {
             } else {
                 outcome = .failed(String(localized: "В буфере обмена нет текста."))
             }
+        case .whatIsLeft:
+            // The app's own state in the app's own words; no model.
+            var left = readLeft()
+            left.queued = readQueue()
+            outcome = .said(left.story)
         case .remember(let text, _):
             outcome = CompanionMemory.add(text, in: memoryDirectory) == nil
                 ? .failed(String(localized: "Не получилось запомнить.")) : .said(String(localized: "Запомнил: «\(text)»."))

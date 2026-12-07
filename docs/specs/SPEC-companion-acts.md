@@ -111,7 +111,7 @@ the memory is the app's to keep.
   2 сессии закончили, одна ждёт. Рассказать?» — and tells only on a yes or a click. Never aloud by itself.
 - **The morning.** The first return of the day (after the night hours): the same, with the limits and what is planned
   in the queues.
-- **On the way out** (later): «что осталось?» — what still runs and what waits, when asked.
+- **On the way out**: «что осталось?» — what still runs and what waits, when asked (done 2026-12-07, see §8, stage 4).
 - A summary is told from the app's own data, without the model, unless the person asks a question about it.
 
 ## 6. Three smaller things
@@ -238,6 +238,12 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    One switch, «Рассказывает, что было без меня» (on), in «Поведение». Left: «on the way out»; a limit's reset is
    told only for the limit the menu bar shows; an app started in the morning has no evening to count from, so the
    first morning after a restart is a plain return.
+   **«Что осталось?», 2026-12-07 (branch `feat/companion-what-is-left`):** the action `what_is_left`, done at once —
+   the model names it on «что осталось?», «что ещё работает?»; the app tells from its own state (`CompanionLeft`):
+   the permission requests open, the sessions waiting and working by their place, the background tasks running
+   (other computers' with «Учитывать другие компьютеры»), the queues; or one line that nothing is left. The model's
+   own words are not put beside it, and the telling goes on in the conversation as DATA. Left: it is not offered by
+   itself when the person leaves (a locked screen has no one to tell).
 5. **The smaller things** (§6): the remembered «no», reading aloud, sounds.
    **Done 2026-12-06 (branch `feat/companion-small-things`):** `CompanionHabits`, `CompanionSound`,
    `CompanionReading`. *The «no»:* an event's bubble (not a permission request, which stays until answered) has a

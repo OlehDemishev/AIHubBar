@@ -275,6 +275,8 @@ enum CompanionTalk {
             "open_session" — bring a session's window forward, "target" is the session's name as in the state given; \
             "hide" — hide yourself for an hour; "calmer" — stop walking about the screen by yourself; \
             "read_clipboard" — read aloud the text they copied (the clipboard), which you cannot see: leave "answer" empty; \
+            "what_is_left" — when they ask what is left, what still runs or what waits for them now («что осталось?», \
+            before they leave): the app itself tells it from its own state — leave "answer" empty; \
             "look_screen" — you cannot see their screen, but when their phrase asks you to look at it or asks about what is \
             on it («посмотри на экран», «что это за ошибка?», «что здесь написано?») the app takes one picture and asks \
             you again with it: "target" is "screen" only when they say the whole screen, otherwise "window"; leave \
