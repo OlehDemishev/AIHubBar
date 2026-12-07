@@ -292,6 +292,13 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    ended comes as one more line («выполнена» / «не выполнилась»). The shortcut's name is in «Журнал», not in the
    text log. **Not done:** HomeKit's state («горит ли свет?») — it says it cannot read it; whether a Developer ID
    app may have the HomeKit capability is still to be checked.
+   **A shortcut's answer, 2026-12-07 (branch `feat/companion-shortcut-answer`):** the home's state without HomeKit —
+   a shortcut that ends with a text (the Home app's «Get the state of…» and a text out) writes it to `shortcuts run`'s
+   output; the app takes a text only (UTF-8, no control characters, 6 lines and 400 characters at most, keys taken
+   out) and says «Команда «…» ответила: …» instead of «выполнена». The model is told that a shortcut may answer and
+   names one for a question about the state only when its name plainly fits; the answer stays in the conversation
+   as DATA. Still after a «Да», unless that shortcut is ticked «без вопроса». HomeKit itself stays not done: on
+   macOS the framework is for Mac Catalyst apps, not for an AppKit app signed with Developer ID.
 
 The phone (AIHubBar-mobile, SPEC-companion-phone) asks the Mac's Lumen through the hub: actions asked from the phone
 are confirmed on the phone, by a tap; that part follows on Oleh's word.

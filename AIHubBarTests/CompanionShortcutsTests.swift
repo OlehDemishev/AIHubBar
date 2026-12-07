@@ -129,4 +129,19 @@ struct CompanionShortcutsTests {
         let back = try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings))
         #expect(!back.runsShortcuts && back.freeShortcuts == ["Вечер"])
     }
+
+    @Test func aShortcutsAnswerIsAFewLinesOfText() {
+        func answer(_ text: String) -> String? { CompanionShortcuts.answer(Data(text.utf8)) }
+        #expect(answer("") == nil && answer(" \n\n ") == nil)
+        #expect(answer("Свет в кабинете: включён\n") == "Свет в кабинете: включён")
+        #expect(answer(" 21,5 °C \n\n Влажность 40 % ") == "21,5 °C\nВлажность 40 %")
+        // Not a text: a picture's bytes, a control character.
+        #expect(CompanionShortcuts.answer(Data([0x89, 0x50, 0x4E, 0x47, 0xFF, 0xD8])) == nil)
+        #expect(answer("ok\u{07}") == nil)
+        #expect(CompanionShortcuts.answer(Data(repeating: 0x61, count: 64_001)) == nil)
+        // Long ones are cut, many lines too; a key does not stay.
+        #expect(answer(String(repeating: "я", count: 900))?.count == CompanionShortcuts.longestAnswer)
+        #expect(answer((1...9).map { "line \($0)" }.joined(separator: "\n")) == (1...6).map { "line \($0)" }.joined(separator: "\n") + "\n…")
+        #expect(answer("token sk-ant-abc123def456ghi789jkl")?.contains("sk-ant-abc123") == false)
+    }
 }

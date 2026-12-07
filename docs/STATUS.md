@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen tells a shortcut's answer (branch `feat/companion-shortcut-answer`)
+
+Done: the third of the five leftovers — the home's state through the person's own shortcut. A shortcut that ends with a text gives it back through `shortcuts run`; the app shows «Команда «…» ответила: …» (a text only, 6 lines and 400 characters at most, keys taken out) and keeps that exchange as DATA for the next question. The prompt says a shortcut may answer. One string in 12 languages, a release note, the spec's stage 7. Stacked on `feat/companion-continue`.
+Checked: `scripts/check.sh`; a new test of the answer's reading (text, not a picture, cut, no key).
+Left: no shortcut was run — that `shortcuts run` writes the text to a pipe is from the tool's manual, not seen here; Settings' and the help's words still say Lumen does not read the home's state (true of HomeKit, not of a shortcut that answers).
+
 ## 2026-12-07 — Lumen writes into a session and continues one (branch `feat/companion-continue`)
 
 Done: the second of the five leftovers. The action `continue_session`: a message into a session AI Hub Bar runs (this Mac, or a linked computer with «Учитывать другие компьютеры») or an ended Claude Code / Codex session going on with it — always after a «Да» with the message said back, never «Без вопроса». The model is told of it only when such sessions exist and gets their names as DATA. A linked computer's question (the session open there, a limit) is said with where to answer; a session open in a terminal is refused in words. Ten strings in 12 languages, a release note, the spec's stage 1. Stacked on `feat/companion-what-is-left` (#1092).

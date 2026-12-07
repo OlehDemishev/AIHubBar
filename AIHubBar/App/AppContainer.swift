@@ -769,7 +769,11 @@ final class AppContainer {
                 case .runShortcut(let name):
                     // The system runs it; how it ended comes as one more line.
                     Task { @MainActor in
-                        if await CompanionShortcuts.run(name) {
+                        let ended = await CompanionShortcuts.run(name)
+                        if ended.ok, let answer = ended.answer {
+                            // What the shortcut gave back (the home's state): its text is DATA for the next question.
+                            companion.report(String(localized: "Команда «\(name)» ответила: \(answer)"), data: true)
+                        } else if ended.ok {
                             companion.report(String(localized: "Команда «\(name)» выполнена."))
                         } else {
                             companion.report(String(localized: "Команда «\(name)» не выполнилась."))

@@ -26,11 +26,34 @@ enum CompanionShortcuts {
         return names(result.stdoutText)
     }
 
-    /// Runs one by its exact name; false — it did not run or ended with an error.
-    static func run(_ name: String) async -> Bool {
+    /// The longest answer of a shortcut that is told, and its lines.
+    static let longestAnswer = 400
+    static let mostLines = 6
+
+    /// How a run ended: whether it ran, and the text it gave back, if it gave one.
+    struct Ended: Equatable, Sendable {
+        var ok: Bool
+        var answer: String?
+    }
+
+    /// Runs one by its exact name. A shortcut that ends with a text («Получить состояние дома» → the text) writes it
+    /// to the tool's output: that is the home's state, read by the person's own shortcut.
+    static func run(_ name: String) async -> Ended {
         guard FileManager.default.isExecutableFile(atPath: program),
-              let result = try? await ProcessRunner.run(program, ["run", name], timeout: .seconds(120)) else { return false }
-        return result.exitCode == 0
+              let result = try? await ProcessRunner.run(program, ["run", name], timeout: .seconds(120)) else { return Ended(ok: false) }
+        return Ended(ok: result.exitCode == 0, answer: result.exitCode == 0 ? answer(result.stdout) : nil)
+    }
+
+    /// A shortcut's output as a few lines of text: nil when there is none or it is not a text (a picture, a file).
+    /// Keys are taken out: it is shown, may be spoken and stays in the conversation as DATA.
+    static func answer(_ output: Data) -> String? {
+        guard !output.isEmpty, output.count <= 64_000, let text = String(data: output, encoding: .utf8),
+              !text.unicodeScalars.contains(where: { $0.value < 32 && $0 != "\n" && $0 != "\r" && $0 != "\t" }) else { return nil }
+        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !lines.isEmpty else { return nil }
+        var told = CompanionTalk.scrubbed(lines.prefix(mostLines).joined(separator: "\n"))
+        if told.count > longestAnswer { told = String(told.prefix(longestAnswer - 1)) + "…" } else if lines.count > mostLines { told += "\n…" }
+        return told
     }
 
     /// The list kept between questions: a question never waits for the system's answer.
