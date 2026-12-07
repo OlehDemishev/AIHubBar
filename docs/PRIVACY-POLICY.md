@@ -1,15 +1,14 @@
 # AI Hub Bar — Privacy Policy
 
-> **DRAFT, 2026-12-08 — not published, not legal advice.** Written by the agent from the code of both repositories
-> (the data inventory is at the end). Before it goes on the site and into the App Store, Google Play and Microsoft
-> Store listings, Oleh fills the places marked **[TO FILL]**, decides the points in «Open questions», and ideally has
-> a lawyer read it. SECURITY-AUDIT item 38 (both repositories) waits for it.
+> The source of the page `site/privacy.html` (https://olehdemishev.github.io/AIHubBar/privacy.html): change both
+> together. Drafted 2026-12-08 from an inventory of the code (sources at the end), filled with Oleh's answers the same
+> day; not read by a lawyer.
 
-**Effective date:** [TO FILL]
+**Effective date:** 8 December 2026
 
 AI Hub Bar is a menu bar app for macOS and Windows that shows your AI coding agents, their limits and costs, and lets
 you work with them from your other computers and from the AI Hub Bar app on your phone or tablet. It is made by
-**Oleh Demishev** («we», «us»), an independent developer, [TO FILL: country of residence]. AI Hub Bar is not
+**Oleh Demishev** («we», «us»), an independent developer in Germany, who is responsible for the processing described here (the «controller» under the GDPR). Contact: oleh.demishev@gmail.com. AI Hub Bar is not
 affiliated with Anthropic, OpenAI, Google or any other AI provider.
 
 The short version:
@@ -99,14 +98,11 @@ counts and two labels, which go through Apple.
 
 ### Accounts (optional)
 
-An account links your devices without scanning a code each time. You sign in with Apple, Google or [TO FILL when
-built: an e-mail code]. We keep:
+An account links your devices without scanning a code each time. You sign in with Apple or Google. We keep:
 
 - the sign-in provider and **your e-mail address as the provider gave it** (shown to you in Settings), and a hash of
   that address or of the provider's id, to find your account;
 - your devices' names (as you named them), platforms, and when they were added and last seen (at most 32 devices);
-- for an e-mail sign-in: the code as a salted hash, for 10 minutes. [TO FILL when built: the e-mail with the code is
-  sent through Resend, which receives your address and the code.]
 
 **Deleting your account**: Settings → «Account» → «Delete Account…» on the Mac or in the phone app deletes the
 account, its sign-ins and its device list at once. Device links you made stay until you unlink them or they are
@@ -121,10 +117,8 @@ Your own bot does not go through it.
 
 ## 4. Payments (AI Hub Bar Pro)
 
-[TO FILL when Pro is live.] Draft: Pro for the phone app is bought through the App Store or Google Play. We never see
-your payment details. RevenueCat, our subscription service, receives your account's id and your store purchase, and
-tells the relay whether Pro is active; the relay keeps that answer for an hour (three days if RevenueCat cannot be
-reached). A purchase stays with the store after you delete your account; cancel it in your store settings.
+Pro is not available yet; this section will say how payments are handled before it is. The plan: Pro for the phone
+app is bought through the App Store or Google Play, and we never see your payment details.
 
 ## 5. What we do not do
 
@@ -135,37 +129,19 @@ reached). A purchase stays with the store after you delete your account; cancel 
 ## 6. Legal basis, your rights, children
 
 - **Legal basis (EU/UK GDPR)**: the relay and accounts process data to provide the service you asked for
-  (Art. 6(1)(b)); a minimum of metadata and rate limiting are kept for security (Art. 6(1)(f)). [TO FILL: confirm.]
+  (Art. 6(1)(b)); a minimum of metadata and rate limiting are kept for security (Art. 6(1)(f)).
 - **Your rights**: access, correction, deletion, restriction, portability and objection. Most of your data is on your
-  own devices, under your control. For the relay, delete your account in the app or write to us. You may complain to
-  your data protection authority.
+  own devices, under your control. For the relay, delete your account in the app or write to us. You may complain to a data
+  protection authority, in particular in the EU country where you live or work.
 - **Transfers**: Cloudflare, Apple, Google and the AI services you choose may process data outside your country,
   under their own safeguards.
-- **Children**: AI Hub Bar is a tool for developers and is not directed at children under [TO FILL: 13 / 16 in the
-  EEA]. We do not knowingly keep data of children.
+- **Children**: AI Hub Bar is a tool for developers and is not directed at children under 16. We do not knowingly keep data of children.
 
 ## 7. Changes and contact
 
 We will publish changes here with a new effective date, and mention significant ones in the release notes.
 
-Contact: [TO FILL: an e-mail address — the stores require one; today `site/support.html` has only GitHub issues].
-Security issues: [TO FILL: the same address, or GitHub's private vulnerability reporting] — see docs/drafts/INCIDENT-PLAN.md.
-
----
-
-## For Oleh: open questions
-
-1. **A contact e-mail** — needed by the App Store, Google Play and GDPR. None exists in the repositories today.
-2. **Your country of residence** — the operator's location and which data protection authority applies.
-3. **Minimum age** — 13 everywhere, or 16 in the EEA (the GDPR's default for consent).
-4. **Where it lives** — proposed: `site/privacy.html` (the site's address goes to the stores), with this Markdown as
-   the source; a Russian version beside it if you want one.
-5. **README and the site are now out of date**: `README.md` (lines 23, 90) and `site/index.html` (line 283) say there is
-   no account and nothing goes through a server of ours. Since 0.17 there are optional accounts and the relay. To fix
-   together with publishing the policy.
-6. **Gemini's free tier** — the voice and the web search through Gemini: Google may use that text. Keep the warning in
-   the policy only, or also in the app next to the choice?
-7. **A deletion route without a device** (e-mail) — the draft promises it; needs the contact address.
+Contact, data requests and security reports: **oleh.demishev@gmail.com**.
 
 ## Sources (the inventory, 2026-12-08)
 

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Hub Bar — Privacy Policy</title>
+<meta name="description" content="What AI Hub Bar keeps, where it goes and how to delete it.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.policy { max-width: 760px; padding-top: 56px; padding-bottom: 24px; }
+.policy h1 { margin-bottom: 12px; }
+.policy h2 { font-size: 24px; margin: 40px 0 14px; }
+.policy h3 { margin: 24px 0 10px; }
+.policy p { color: var(--ink-2); margin: 0 0 14px; }
+.policy ul { margin: 0 0 14px; }
+.policy ul ul { margin: 8px 0 0; }
+.policy .table { overflow-x: auto; margin: 0 0 18px; }
+.policy table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.policy th, .policy td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.policy th { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="icon.png" alt="" width="28" height="28">AI Hub Bar</a>
+    <nav>
+      <a href="help.html">Help</a>
+      <a href="https://github.com/OlehDemishev/AIHubBar">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap policy">
+<h1>Privacy Policy</h1>
+<p><b>Effective date:</b> 8 December 2026</p>
+<p>AI Hub Bar is a menu bar app for macOS and Windows that shows your AI coding agents, their limits and costs, and lets you work with them from your other computers and from the AI Hub Bar app on your phone or tablet. It is made by <b>Oleh Demishev</b> (“we”, “us”), an independent developer in Germany, who is responsible for the processing described here (the “controller” under the GDPR). Contact: <a href="mailto:oleh.demishev@gmail.com">oleh.demishev@gmail.com</a>. AI Hub Bar is not affiliated with Anthropic, OpenAI, Google or any other AI provider.</p>
+<p>The short version:</p>
+<ul>
+<li><b>Most of what AI Hub Bar knows stays on your own devices.</b> There is no analytics, no tracking and no crash reporting service in the apps.</li>
+<li><b>An account is optional.</b> You need one only to link devices through our relay from any network.</li>
+<li><b>What goes through our relay is sealed end to end.</b> The relay passes messages between your devices but cannot read them; it sees only who is linked to whom, when, and how much.</li>
+<li><b>AI questions go to the AI service you chose</b>, under your own key or sign-in, and under that service's terms.</li>
+</ul>
+<h2>1. What stays on your devices</h2>
+<p>These are kept only on the device itself. We never receive them.</p>
+<ul>
+<li><b>Settings, profiles and history</b> on the Mac (<code>~/Library/Application Support/AI Hub Bar</code>) and on Windows (<code>%LOCALAPPDATA%</code>): your projects, sessions, limits, costs, background tasks and the clipboard history (items from password managers are skipped).</li>
+<li><b>Keys and tokens</b>: AI provider keys, Telegram bot tokens, the SSH key's passphrase, the GitHub token and the keys that seal your device links. They are kept in the macOS Keychain or Windows Credential Manager, and on the phone in its secure storage (“after first unlock, this device only”). AI Hub Bar reads Claude Code's own sign-in when it checks your limits and does not store it.</li>
+<li><b>“Log” (“Журнал”)</b>: a record of what was done through the app (tasks, sessions, permission requests and who answered them). Your linked phones and your Telegram bot can show it to you (see section 3).</li>
+<li><b>Lumen, the companion</b> (an optional module on the Mac):
+<ul>
+<li>What you ask it to remember is kept as plain files on the Mac (at most 200 facts). You can see, edit and delete them in Settings → “Companion” → “Memory”.</li>
+<li><b>Kept conversations</b> (“Keep conversations”, off by default): when you turn it on, each question and answer is written to “Log”, with keys removed, so the companion can answer “what did we talk about this morning?”.</li>
+<li><b>Voice</b>: the wake word and speech recognition run on the device (Apple's on-device recognition). The microphone is used only while the companion listens.</li>
+<li><b>The screen</b>: only when you ask it to look, it takes one picture of the front window (or the whole screen, if you say so). The picture is sent to the AI service with your question and is not kept.</li>
+</ul></li>
+<li><b>Logs</b>: a technical log on the Mac (<code>~/Library/Logs/AI Hub Bar</code>, up to 1 MB, without keys or tokens).</li>
+</ul>
+<p>You can delete all of this by removing the app's folders, or the app itself, from your device.</p>
+<h2>2. What goes to the services you choose</h2>
+<p>AI Hub Bar works with third-party services that <b>you</b> choose and sign in to. What you send them is governed by their own privacy policies, not this one.</p>
+<ul>
+<li><b>AI providers</b> (for example Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, Mistral, Alibaba Qwen, Moonshot Kimi, Z.ai, MiniMax, OpenRouter, Cursor, or any compatible server you set up), with your own key or sign-in:
+<ul>
+<li>to read your limits and costs (usage and cost reports);</li>
+<li>when you run a task or ask a question: the prompt, and the context you allowed — for the companion, a summary of your sessions and of the last days of “Log”, the facts it remembers, kept conversations if you turned them on, the notes Claude Code keeps on this Mac (by default only to Claude), and a picture of the screen only when you asked;</li>
+<li>web search, when on: the search goes through that AI service's own search tool;</li>
+<li>a skill's files to Anthropic, only when you ask for an AI review of that skill (“Check”) and confirm. Keys and tokens are removed from what the companion sends.</li>
+</ul></li>
+<li><b>Paid voices</b> (OpenAI, Google Gemini), if you choose them: the text to be read aloud. Google may use text sent to the free tier of the Gemini API to improve its products. The free voices (Piper, Supertonic) are downloaded from GitHub once, when you press “Download”, and then run on your Mac.</li>
+<li><b>Telegram</b>, if you connect a bot: your own bot talks to Telegram directly. The shared bot @AIHubBarBot goes through our Telegram relay (section 3).</li>
+<li><b>GitHub</b>: the apps check GitHub Releases for updates, and the “Skills” section reads public GitHub repositories. GitHub sees your device's IP address and what is downloaded. Feedback and crash reports open a pre-filled GitHub issue page in your browser; nothing is sent unless you submit that page yourself.</li>
+<li><b>Public price and status data</b>: the list of model prices (models.dev) and Claude's status page. Nothing about you is sent.</li>
+</ul>
+<h2>3. Our relays</h2>
+<p>We run two relays on Cloudflare (Workers and Durable Objects). Cloudflare processes this data for us as a hosting provider.</p>
+<h3>The device relay (phone app, linked computers, accounts)</h3>
+<p>Messages between your devices — sessions, conversations, files, permission requests, pushes — are <b>sealed end to end</b> with keys that only your devices hold. The relay cannot read them. It stores:</p>
+<div class="table"><table><thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead><tbody>
+<tr><td>A device record: a hash of its token, the platform (iOS, Android, macOS, Windows), when it was first and last seen, its pairings, its push token (if you allowed notifications)</td><td>to deliver messages and notifications</td><td>until the device has no pairing and was not seen for 30 days</td></tr>
+<tr><td>A pairing: the ids of the two linked devices</td><td>to know who may talk to whom</td><td>until you unlink, or 30 days unused</td></tr>
+<tr><td>Sealed messages waiting for a device that is offline</td><td>to deliver them later</td><td>up to 24 hours (at most 2 MiB per pairing)</td></tr>
+<tr><td>Pairing requests, sealed</td><td>linking a new device</td><td>5 minutes</td></tr></tbody></table></div>
+<p>The relay sees metadata it cannot avoid: which devices are linked, when they are online, how much they send, and which kind of notification goes out and when (not its text). It keeps no logs of its own. Your IP address is used for rate limiting and is not stored.</p>
+<p><b>Notifications</b> go through Apple Push Notification service (iPhone, iPad) or Firebase Cloud Messaging (Android). They carry a neutral title and a sealed part; the text is opened on your phone. A Live Activity on iPhone shows plain counts and two labels, which go through Apple.</p>
+<h3>Accounts (optional)</h3>
+<p>An account links your devices without scanning a code each time. You sign in with Apple or Google. We keep:</p>
+<ul>
+<li>the sign-in provider and <b>your e-mail address as the provider gave it</b> (shown to you in Settings), and a hash of that address or of the provider's id, to find your account;</li>
+<li>your devices' names (as you named them), platforms, and when they were added and last seen (at most 32 devices);</li>
+</ul>
+<p><b>Deleting your account</b>: Settings → “Account” → “Delete Account…” on the Mac or in the phone app deletes the account, its sign-ins and its device list at once. Device links you made stay until you unlink them or they are unused for 30 days. Without a signed-in device, write to us (section 7) and we delete it by hand.</p>
+<h3>The Telegram relay (the shared bot @AIHubBarBot)</h3>
+<p>If you use the shared bot instead of your own, the relay keeps which Telegram chat belongs to which of your devices, the device's name and a hash of its key, and queues Telegram's updates (your message text and Telegram's sender fields) for a Mac that is offline, for up to 24 hours. Pairing codes last 10 minutes. It logs only HTTP status codes. Your own bot does not go through it.</p>
+<h2>4. Payments (AI Hub Bar Pro)</h2>
+<p>Pro is not available yet; this section will say how payments are handled before it is. The plan: Pro for the phone app is bought through the App Store or Google Play, and we never see your payment details.</p>
+<h2>5. What we do not do</h2>
+<ul>
+<li>No analytics, advertising or tracking in the apps, and no crash reporting service.</li>
+<li>We do not sell or share your data, and we do not use it to train AI models.</li>
+<li>We never hold your projects or your AI keys on a server.</li>
+</ul>
+<h2>6. Legal basis, your rights, children</h2>
+<ul>
+<li><b>Legal basis (EU/UK GDPR)</b>: the relay and accounts process data to provide the service you asked for (Art. 6(1)(b)); a minimum of metadata and rate limiting are kept for security (Art. 6(1)(f)).</li>
+<li><b>Your rights</b>: access, correction, deletion, restriction, portability and objection. Most of your data is on your own devices, under your control. For the relay, delete your account in the app or write to us. You may complain to a data protection authority, in particular in the EU country where you live or work.</li>
+<li><b>Transfers</b>: Cloudflare, Apple, Google and the AI services you choose may process data outside your country, under their own safeguards.</li>
+<li><b>Children</b>: AI Hub Bar is a tool for developers and is not directed at children under 16. We do not knowingly keep data of children.</li>
+</ul>
+<h2>7. Changes and contact</h2>
+<p>We will publish changes here with a new effective date, and mention significant ones in the release notes.</p>
+<p>Contact, data requests and security reports: <b><a href="mailto:oleh.demishev@gmail.com">oleh.demishev@gmail.com</a></b>.</p>
+
+</main>
+
+<footer class="wrap foot">
+  <span>MIT license · <a href="https://github.com/OlehDemishev/AIHubBar">Source on GitHub</a> · <a href="support.html">Support the project</a> · <a href="privacy.html">Privacy</a></span>
+  <span>An independent project, not affiliated with Anthropic, OpenAI, Google, GitHub or Apple.</span>
+</footer>
+
+</body>
+</html>

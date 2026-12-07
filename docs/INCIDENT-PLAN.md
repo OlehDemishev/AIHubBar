@@ -1,8 +1,8 @@
 # AI Hub Bar — incident plan
 
-> **DRAFT, 2026-12-08 — not agreed with Oleh.** SECURITY-AUDIT item 37 (both repositories): «who revokes, how people
-> are told», needed before a store release. Places marked **[TO FILL]** are Oleh's. This file names which keys exist and
-> where their kind lives, never a key itself; `docs/RELEASE.md` already says as much in public.
+> Filled with Oleh's answers 2026-12-08 (SECURITY-AUDIT item 37 in both repositories). The places marked **[TO FILL]** are
+> still Oleh's. This file names which keys exist and where their kind lives, never a key itself; `docs/RELEASE.md`
+> already says as much in public.
 
 ## Who
 
@@ -10,8 +10,8 @@ AI Hub Bar has one person behind it: **Oleh Demishev** decides, revokes and tell
 everything (find the cause, write the fix, draft the notice, run the release script) but publishes, revokes keys,
 writes to people and contacts authorities only on Oleh's word.
 
-Reach Oleh: [TO FILL: phone / Telegram]. A report from outside comes to [TO FILL: security e-mail, or GitHub's
-private vulnerability reporting on `OlehDemishev/AIHubBar`, to be switched on].
+Reach Oleh: [TO FILL: phone / Telegram]. A report from outside comes to oleh.demishev@gmail.com (the privacy policy names it), or
+through GitHub's private vulnerability reporting on `OlehDemishev/AIHubBar` once it is switched on.
 
 ## What counts as an incident
 
@@ -56,10 +56,9 @@ that drops the affected pairings; people link their devices again with «Add Dev
   what they should do (update, unlink devices, change a key they gave the app if it could be affected).
 - **No data, but people must act** (update now, download again): the same channels, the same day.
 - **Channels**: the GitHub release notes and a pinned issue on `OlehDemishev/AIHubBar`; the site's front page; the
-  panel's «What's New» card in the fixed release; the phone app's store notes; e-mail to account holders when the
-  e-mail sign-in exists [TO FILL: from which address]; the Telegram bot only to say «update now», never details.
+  panel's «What's New» card in the fixed release; the phone app's store notes; e-mail to account holders from oleh.demishev@gmail.com (their sign-in address); the Telegram bot only to say «update now», never details.
 - **The data protection authority** (GDPR Art. 33): within 72 hours when a breach of personal data is likely to harm
-  people — [TO FILL: which authority, by Oleh's country of residence]. Keep a record of every breach even when nobody
+  people — the data protection authority of the German federal state where Oleh lives (Germany: one per state) [TO FILL: which state]. Keep a record of every breach even when nobody
   is told (what, when, why it needed no notice).
 - **The stores**: Apple, Google and Microsoft when their accounts or builds are involved.
 - **Partners**: Cloudflare, Apple, Google, RevenueCat or Resend when the incident is on their side or used their
@@ -83,5 +82,4 @@ A notice draft (fill and shorten):
 - [ ] Back up the release keys' folder and the Windows updater key (STATUS «Needs Oleh» already asks for the second).
 - [ ] MFA on GitHub, the Apple developer account, Google, Cloudflare, Microsoft Partner Center, the stores.
 - [ ] Switch on private vulnerability reporting on GitHub and add a `SECURITY.md` that points to it.
-- [ ] A contact e-mail (also needed by the privacy policy and the stores).
 - [ ] Try one revocation dry run per year, e.g. replace a relay secret and deploy.
