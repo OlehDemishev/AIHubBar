@@ -107,7 +107,7 @@ Attach `site/demo.mp4`. Answer the first comments within the hour.
 
 [One sentence in your own words: why you made it.]
 
-AI Hub Bar sits in the menu bar and shows how much is left of your AI limits and what your coding agents are doing right now. It's free and open source (MIT), with no paid tier, no account and no analytics.
+AI Hub Bar sits in the menu bar and shows how much is left of your AI limits and what your coding agents are doing right now. It's free and open source (MIT), with no analytics; an account is optional, only to link your phone and other computers.
 
 **What it does**
 
@@ -158,7 +158,7 @@ AI Hub Bar is a native SwiftUI menu bar app. It shows Claude's 5-hour and weekly
 
 How it works: a Claude Code hook writes small status files on the Mac, and the app reads those and the session journals. The hook doesn't change what Claude does. Limits come from an undocumented Anthropic usage endpoint with Claude Code's sign-in, read from the Keychain on each refresh and never stored, so that part can break if the endpoint changes.
 
-There is no account and no analytics, and nothing goes through a server of ours unless you turn on the shared Telegram bot. MIT licensed.
+No analytics. An account is optional: it links your phone and other computers through our relay, sealed end to end. MIT licensed.
 
 I'd like to hear what's missing and what you'd want to check in the code before trusting it.
 
@@ -178,7 +178,7 @@ I'd like to hear what's missing and what you'd want to check in the code before 
 
 I built AI Hub Bar: a free, open-source Mac menu bar app that shows your Claude limits, a forecast from your pace, and every Claude Code session with what it's doing right now. Allow or deny requests from a notification.
 
-No account, no analytics.
+No analytics, account optional.
 
 https://olehdemishev.github.io/AIHubBar/
 
