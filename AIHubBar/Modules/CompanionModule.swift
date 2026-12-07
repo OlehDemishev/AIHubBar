@@ -98,6 +98,7 @@ struct CompanionSection: View {
             Footnote(text: String(localized: "Кликните по компаньону и спросите что угодно — о работе или нет. Вопрос уходит в Claude Code по вашей подписке, а без него — в Anthropic API с вашим ключом, вместе со сводкой. Сам он ничего не запускает: если нужно что-то сделать, он предложит кнопку «Отправить как задачу…». Разговор помнится 10 минут и не сохраняется."))
         }
         CompanionMemorySection()
+        CompanionRemindersSection()
         voice
         name
         behaviour
@@ -361,6 +362,11 @@ struct EventPlacesSection: View {
                     }
                 }
             }
+            Toggle("Запросы и ожидание — только у компаньона", systemImage: "bell.slash", isOn: Binding(
+                get: { settings.companion.replacesNotifications },
+                set: { settings.companion.replacesNotifications = $0 }
+            ))
+            .help("Пока \(settings.companion.displayName) виден на экране и показывает запросы и ожидание, уведомление macOS о них не приходит. Спрятан, экран заблокирован или спит — уведомление придёт как обычно. Telegram — без изменений.")
         } header: {
             Text("Где показывать")
         } footer: {
@@ -438,6 +444,36 @@ private struct PiperVoiceRows: View {
     }
 }
 
+
+/// «Напоминания» (SPEC-companion-acts §2): what it was asked to remind about — seen and removed. Shown only while
+/// there are some.
+struct CompanionRemindersSection: View {
+    @Environment(CompanionController.self) private var companion
+
+    var body: some View {
+        if !companion.reminders.isEmpty {
+            Section {
+                ForEach(companion.reminders) { reminder in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(reminder.text)
+                        Spacer()
+                        Text(reminder.at.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button("Убрать", systemImage: "trash", role: .destructive) { companion.removeReminder(reminder.id) }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
+                            .help("Убрать это напоминание")
+                    }
+                }
+            } header: {
+                Text("Напоминания")
+            } footer: {
+                Footnote(text: String(localized: "«Напомни через 20 минут…» — скажет в это время, а без вас у Mac — когда вернётесь. Хранятся только на этом Mac."))
+            }
+        }
+    }
+}
 
 /// «Память» (SPEC-companion-acts §4): what the companion was asked to keep — seen, edited, removed.
 struct CompanionMemorySection: View {

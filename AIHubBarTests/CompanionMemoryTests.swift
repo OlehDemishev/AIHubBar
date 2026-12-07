@@ -96,7 +96,7 @@ import Testing
         #expect(empty.system.contains("\"remember\"") && empty.system.contains("\"forget\""))
         #expect(empty.system.contains("never a secret") && empty.user.contains("You remember nothing about the person yet."))
         // A shortcut comes with the shortcuts (CompanionShortcutsTests).
-        for kind in CompanionAction.kinds where !["run_shortcut", "continue_session"].contains(kind) { #expect(empty.system.contains("\"\(kind)\""), "\(kind)") }
+        for kind in CompanionAction.kinds where !["run_shortcut", "continue_session", "switch", "keep_awake", "start_session"].contains(kind) { #expect(empty.system.contains("\"\(kind)\""), "\(kind)") }
         let full = prompt(facts: "1. Любит чай (6 дек. 2026 г.)", notes: "ClaudePult:\n- Отвечать по-русски")
         #expect(full.user.contains("<<N1>>\n1. Любит чай (6 дек. 2026 г.)\n<</N1>>"))
         #expect(full.user.contains("<<N1>>\nClaudePult:\n- Отвечать по-русски\n<</N1>>"))
@@ -152,7 +152,7 @@ import Testing
         let companion = CompanionController(settings: settings)
         companion.memoryDirectory = dir
         companion.canSearch = { _ in claude }
-        companion.readNotes = { "ClaudePult:\n- Отвечать по-русски" }
+        companion.readNotes = { _ in "ClaudePult:\n- Отвечать по-русски" }
         companion.askModel = { request, _ in
             calls.prompts.append(request.prompt)
             return .success(calls.reply)
@@ -277,5 +277,30 @@ import Testing
         settings.companion.knowsClaudeNotes = false
         await ask(companion, "и ещё")
         #expect(calls.prompts.last?.user.contains("Отвечать по-русски") == false)
+    }
+
+    @Test func aNoteTheQuestionIsAboutGoesInFull() throws {
+        let root = folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let dir = root.appending(path: "-Users-me-Projects-ClaudePult/memory")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "- [Weekly release cadence](weekly.md) — releases once a week on Tuesday\n- [Other](other.md) — nothing of the kind\n- [Outside](../../secret.md) — release cadence weekly\n"
+            .write(to: dir.appending(path: "MEMORY.md"), atomically: true, encoding: .utf8)
+        try "---\nname: weekly\n---\n\nReleases go out on Tuesday, see [the plan](https://example.com/plan). Key sk-ant-abcdefghijklmnop.\n"
+            .write(to: dir.appending(path: "weekly.md"), atomically: true, encoding: .utf8)
+        try "Other body".write(to: dir.appending(path: "other.md"), atomically: true, encoding: .utf8)
+        try "SECRET".write(to: root.appending(path: "secret.md"), atomically: true, encoding: .utf8)
+        // Without a question, and with one that names nothing: the indexes only.
+        #expect(CompanionMemory.claudeNotes(in: [root])?.contains("the note in full") == false)
+        #expect(CompanionMemory.claudeNotes(in: [root], for: "What is the weather?")?.contains("the note in full") == false)
+        let notes = try #require(CompanionMemory.claudeNotes(in: [root], for: "When is the weekly release?"))
+        #expect(notes.contains("ClaudePult — Weekly release cadence, the note in full:\nReleases go out on Tuesday, see the plan."))
+        #expect(!notes.contains("name: weekly") && !notes.contains("example.com") && !notes.contains("sk-ant-"), "front matter, addresses and keys stay out")
+        #expect(!notes.contains("Other body") && !notes.contains("SECRET"), "only a matching file of the folder itself")
+        // A link out of the folder is not followed, a long note is cut.
+        try FileManager.default.createSymbolicLink(at: dir.appending(path: "link.md"), withDestinationURL: root.appending(path: "secret.md"))
+        #expect(CompanionMemory.noteBody(dir.appending(path: "link.md")) == nil)
+        try String(repeating: "word ", count: 2000).write(to: dir.appending(path: "long.md"), atomically: true, encoding: .utf8)
+        #expect(CompanionMemory.noteBody(dir.appending(path: "long.md"))?.count == CompanionMemory.longestNote)
     }
 }

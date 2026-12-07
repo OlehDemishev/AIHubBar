@@ -158,8 +158,11 @@ nonisolated enum CompanionMemory {
 
     /// The same over several accounts' folders: the main one and those with a config folder of their own. A project
     /// that two accounts have notes about is taken from the one touched last.
-    static func claudeNotes(in roots: [URL]) -> String? {
+    static func claudeNotes(in roots: [URL], for question: String? = nil) -> String? {
         let manager = FileManager.default
+        let wanted = question.map { CompanionFinds.stems($0) } ?? []
+        // The notes a question's words name twice or more, to go in full: the project, the title, the file, the score.
+        var matching: [(project: String, title: String, file: URL, at: Date, score: Int)] = []
         var found: [(name: String, at: Date, lines: [String])] = []
         var seen = Set<String>()
         let all = roots.filter { seen.insert($0.standardizedFileURL.path).inserted }.flatMap { root in
@@ -180,6 +183,17 @@ nonisolated enum CompanionMemory {
             // «-Users-me-Projects-ClaudePult» is the folder's path with dashes: its last part names the project.
             let name = folder.split(separator: "-").last.map(String.init) ?? folder
             found.append((name, at, Array(lines.prefix(noteLines))))
+            guard !wanted.isEmpty else { continue }
+            for match in raw.matches(of: /\[([^\]]*)\]\(([^)\/]+\.md)\)([^\n]*)/) {
+                // Only a file of this very folder, by its plain name.
+                let file = String(match.output.2)
+                guard !file.hasPrefix("."), file != indexName else { continue }
+                let line = (String(match.output.1) + " " + String(match.output.3)).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                let score = wanted.filter { line.contains($0) }.count
+                if score >= 2 {
+                    matching.append((name, String(match.output.1), url.deletingLastPathComponent().appending(path: file), at, score))
+                }
+            }
         }
         guard !found.isEmpty else { return nil }
         var text = ""
@@ -189,6 +203,30 @@ nonisolated enum CompanionMemory {
             guard text.count + block.count <= longestNotes else { break }
             text += block
         }
+        // The notes the question is about, in full: the best two, each cut, after the indexes.
+        for note in matching.sorted(by: { ($0.score, $0.at) > ($1.score, $1.at) }).prefix(fullNotes) {
+            guard let body = noteBody(note.file) else { continue }
+            text += "\(CompanionTalk.scrubbed(note.project)) — \(CompanionTalk.scrubbed(note.title)), the note in full:\n\(body)\n"
+        }
         return text.isEmpty ? nil : text.trimmingCharacters(in: .newlines)
+    }
+
+    /// How many notes go in full with a question, and how much of each.
+    static let fullNotes = 2
+    static let longestNote = 1500
+
+    /// A note's own text without its front matter, links' addresses and keys taken out, cut. Nil — not a plain file
+    /// of its folder (a link out of it is not followed), too big, empty.
+    static func noteBody(_ file: URL) -> String? {
+        let folder = file.deletingLastPathComponent().resolvingSymlinksInPath().path
+        guard file.resolvingSymlinksInPath().deletingLastPathComponent().path == folder,
+              let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true,
+              let size = values.fileSize, size > 0, size <= 200_000, var raw = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        if raw.hasPrefix("---"), let end = raw.range(of: "\n---", range: raw.index(raw.startIndex, offsetBy: 3)..<raw.endIndex) {
+            raw = String(raw[end.upperBound...])
+        }
+        let plain = raw.replacing(/\[([^\]]*)\]\([^)]*\)/) { String($0.output.1) }.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !plain.isEmpty else { return nil }
+        return CompanionTalk.scrubbed(plain.count > longestNote ? String(plain.prefix(longestNote - 1)) + "…" : plain)
     }
 }

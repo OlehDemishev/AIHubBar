@@ -354,8 +354,9 @@ final class AppContainer {
                 }
             case .other(let provider):
                 do {
-                    let answer = try await APIClient.complete(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
-                                                              maxTokens: prompt.maxTokens)
+                    // The other services' answers are shown as they are written too (SPEC-companion §5.2).
+                    let answer = try await APIClient.stream(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
+                                                            maxTokens: prompt.maxTokens) { text in Task { @MainActor in partial(text) } }
                     reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
                                                                inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
                                                                source: SpendRecord.companion), false))
@@ -378,10 +379,10 @@ final class AppContainer {
                 return .failure(refusal)
             }
         }
-        companion.readNotes = { [settings] in
+        companion.readNotes = { [settings] question in
             // The main account's notes and those of accounts with a config folder of their own.
             let roots = await MainActor.run { [CompanionMemory.claudeProjects] + settings.claudeAccounts.map { CompanionMemory.claudeProjects(configDir: $0.expandedDir) } }
-            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots) }.value
+            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots, for: question) }.value
         }
         AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
@@ -704,6 +705,13 @@ final class AppContainer {
                 known.projects = store.projects.map(\.name)
                 known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
                 known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
+                known.taskTitles = Dictionary(runs.running.map { ($0.id, $0.commandTitle + " " + $0.task) }, uniquingKeysWith: { first, _ in first })
+                // The Mac's quick switches a voice may ask for: never the tiles that delete or unmount.
+                let tiles = QuickToggle.available(installed: modes.activeModules)
+                known.switches = [.darkMode, .lockScreen, .displayOff]
+                    + (tiles.contains(.telegram) ? [.telegram] : []) + (tiles.contains(.notchIsland) ? [.island] : [])
+                known.keepsAwake = modes.isOn(.keepAwake)
+                known.hostsSessions = AgentLocator.detect("claude") != nil
                 known.sessions = sessions.items
                     .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
                     .map { .init(id: $0.id, name: $0.session.placeTitle) }
@@ -729,8 +737,47 @@ final class AppContainer {
                 }
                 return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake] action in
                 switch action {
+                case .setSwitch(let which, let on):
+                    let tile: QuickToggle = switch which {
+                    case .darkMode: .darkMode
+                    case .lockScreen: .lockScreen
+                    case .displayOff: .displaySleep
+                    case .telegram: .telegram
+                    case .island: .notchIsland
+                    }
+                    quickTools.refreshStates()
+                    // The tile flips; asked for the state it is in already, nothing is pressed.
+                    if which.hasState, quickTools.isOn(tile) == on {
+                        return .failed(on ? String(localized: "Это уже включено.") : String(localized: "Это уже выключено."))
+                    }
+                    quickTools.perform(tile)
+                case .keepAwake(let minutes):
+                    keepAwake.holdManually(for: minutes.map { TimeInterval($0 * 60) })
+                case .letSleep:
+                    keepAwake.stopManual()
+                case .openProject(let name, let terminal):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    if terminal { ProjectActions.openInTerminal(project.path) } else { ProjectActions.openInFinder(project.path) }
+                case .startSession(let name, let text):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    Task { @MainActor in
+                        do {
+                            let id = try await hosted.start(.claudeCode, folder: project.path, project: project.name, text: text)
+                            companion.report(String(localized: "Сессия в \(name) начата."))
+                            // Its window comes forward once the list has it.
+                            try? await Task.sleep(for: .seconds(1))
+                            if let item = sessions.items.first(where: { $0.id == id }) { SessionActions.show(item.session) }
+                        } catch {
+                            companion.report(error.localizedDescription)
+                        }
+                    }
+                    return .said(String(localized: "Начинаю сессию в \(name)…"))
                 case .open(.panel):
                     PanelOpener.open()
                 case .open(.settings):
@@ -745,6 +792,11 @@ final class AppContainer {
                         UserDefaults.standard.set(topic.rawValue, forKey: StorageKey.helpTopic)
                         requests.openWindow(.help)
                     }
+                case .open(let place) where MainSection(rawValue: place.rawValue) != nil && WindowID(rawValue: place.rawValue) == nil:
+                    // The main window on that section.
+                    UserDefaults.standard.set(place.rawValue, forKey: MainSection.storageKey)
+                    NSApp.activate()
+                    requests.openWindow(.main)
                 case .open(let place):
                     guard let window = WindowID(rawValue: place.rawValue) else { return .failed(String(localized: "Не получилось открыть окно.")) }
                     NSApp.activate()
@@ -757,9 +809,17 @@ final class AppContainer {
                 case .startTask(let name, let text, let remote?):
                     // Through the link, as «Новая задача» sends it; the answer comes later.
                     Task { @MainActor in
-                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text) {
-                        case .started:
-                            companion.report(String(localized: "Запущено на \(remote.name)."))
+                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text,
+                                                     whenLimit: remote.afterReset ? "after_reset" : nil) {
+                        case .started(let run):
+                            companion.report(run == nil && remote.afterReset ? String(localized: "Запустится на \(remote.name) после сброса лимита.")
+                                : String(localized: "Запущено на \(remote.name)."))
+                        case .question("limit", let question) where !remote.afterReset:
+                            // A limit there: the next «Да?» is to start after its reset — «сейчас» is only by hand.
+                            var later = remote
+                            later.afterReset = true
+                            companion.propose(.startTask(project: name, text: text, on: later),
+                                              saying: String(localized: "\(remote.name) сначала спрашивает: \(question)"))
                         case .question(_, let question):
                             // The other computer asks first (a limit, a busy folder): «Новая задача» answers it.
                             companion.report(String(localized: "\(remote.name) сначала спрашивает: \(question)"))
@@ -795,7 +855,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Запускаю команду «\(name)»."))
-                case .continueSession(let id, let place, let text, let asCopy):
+                case .continueSession(let id, let place, let text, let asCopy, let afterReset):
                     guard let item = sessions.items.first(where: { $0.id == id }) else {
                         return .failed(CompanionAction.Problem.noSession(place).note ?? "")
                     }
@@ -809,13 +869,18 @@ final class AppContainer {
                                 companion.report(await links.intoSession(id, text: text, on: pairing) ?? String(localized: "Сообщение в сессии \(place)."))
                                 return
                             }
-                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, ifOpen: asCopy ? "fork" : nil)
+                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, whenLimit: afterReset ? "after_reset" : nil,
+                                                                                  ifOpen: asCopy ? "fork" : nil)
                             switch answer {
                             case .started:
                                 companion.report(note ?? String(localized: "Сессия \(place) продолжается."))
                             case .question("session_open", let question) where !asCopy:
                                 // The session is open there: its question is the next «Да?» — a copy goes on, the open one stays.
-                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true),
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true, afterReset: afterReset),
+                                                  saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
+                            case .question("limit", let question) where !afterReset:
+                                // A limit there: the next «Да?» is to go on after its reset — «сейчас» is only by hand.
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: asCopy, afterReset: true),
                                                   saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
                             case .question(_, let question):
                                 // Another question of that computer's (a limit): answered by hand, at the session.
@@ -841,7 +906,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Продолжаю сессию \(place)…"))
-                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft:
+                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft, .remind, .cancelReminders, .repeatLast, .voice:
                     break
                 }
                 return .done

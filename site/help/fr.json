@@ -690,7 +690,7 @@
               "name" : "Pendant votre absence"
             },
             {
-              "detail" : "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être un texte, un PDF, un document Word, un scan ou la photo d'une page. Échap pour arrêter.",
+              "detail" : "Le texte sélectionné via le menu Services, un texte ou un fichier déposé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être du texte, un PDF, Word, Pages (ce que contient son aperçu), un scan ou la photo d'une page. Un long texte n'est lu par une voix payante qu'après « Lire ». Esc pour arrêter.",
               "name" : "Lecture à voix haute"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "« Active le mode sombre », « verrouille l'écran », « éteins l'écran », « reste éveillé une heure », « démarre une session dans le projet » — après votre « oui ». « Ouvre le projet dans le Finder » ou « dans le Terminal » — tout de suite. Il ne touche jamais à la corbeille ni aux disques à la voix.",
+              "name" : "Le Mac sur demande"
+            },
+            {
+              "detail" : "« Rappelle-moi dans 20 minutes de vérifier le déploiement » — il le dit à cette heure-là, ou à votre retour si vous n'êtes pas devant le Mac. « Qu'est-ce qu'il reste ? » les énumère, « supprime les rappels » les retire après un « oui ». Aussi : « répète », « parle plus vite » ou « plus lentement ».",
+              "name" : "Rappels"
+            },
             {
               "detail" : "« Regarde l'écran », « c'est quoi cette erreur ? » — il prend une image de la fenêtre au premier plan et répond d'après elle. Nécessite l'autorisation macOS « Enregistrement de l'écran ». L'image n'est pas conservée.",
               "name" : "Regarde l'écran quand on le demande"

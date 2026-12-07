@@ -690,7 +690,7 @@
               "name" : "Während Sie weg waren"
             },
             {
-              "detail" : "Markierter Text über das Menü „Dienste“, ein Text oder eine Datei, auf die Figur gezogen, oder „Lies vor, was in der Zwischenablage ist“. Eine Datei kann Text, PDF, Word, ein Scan oder ein Foto einer Seite sein. Esc stoppt.",
+              "detail" : "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei oder „lies vor, was in der Zwischenablage ist“. Die Datei kann Text, PDF, Word, Pages (was die Vorschau enthält), ein Scan oder ein Foto einer Seite sein. Ein langer Text wird mit einer kostenpflichtigen Stimme erst nach „Vorlesen“ gelesen. Esc stoppt.",
               "name" : "Vorlesen"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "„Schalte den Dunkelmodus ein“, „sperre den Bildschirm“, „schalte das Display aus“, „bleib eine Stunde wach“, „starte eine Sitzung im Projekt“ – nach Ihrem „Ja“. „Öffne das Projekt im Finder“ oder „im Terminal“ – sofort. Papierkorb und Laufwerke rührt er per Stimme nicht an.",
+              "name" : "Der Mac auf Zuruf"
+            },
+            {
+              "detail" : "„Erinnere mich in 20 Minuten daran, das Deployment zu prüfen“ – er sagt es zu dieser Zeit oder, wenn Sie nicht am Mac sind, sobald Sie zurück sind. „Was ist noch offen?“ zählt sie auf, „lösche die Erinnerungen“ entfernt sie nach einem „Ja“. Außerdem: „wiederhole“, „sprich schneller“ oder „langsamer“.",
+              "name" : "Erinnerungen"
+            },
             {
               "detail" : "„Sieh auf den Bildschirm“, „Was ist das für ein Fehler?“ – macht ein Bild des vordersten Fensters und antwortet danach. Benötigt die macOS-Berechtigung „Bildschirmaufnahme“. Das Bild wird nicht gespeichert.",
               "name" : "Sieht auf den Bildschirm, wenn man darum bittet"

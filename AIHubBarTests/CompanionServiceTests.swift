@@ -89,4 +89,40 @@ struct CompanionServiceTests {
         let record = SpendRecord(date: .now, provider: .openai, model: "m", inputTokens: 1, outputTokens: 2, source: SpendRecord.companion)
         #expect(try JSONDecoder().decode(SpendRecord.self, from: JSONEncoder().encode(record)) == record)
     }
+
+    @Test func anotherServicesAnswerIsReadAsItIsWritten() throws {
+        var tally = APIClient.StreamTally()
+        let lines = [": keep-alive", "", #"data: {"choices":[{"delta":{"role":"assistant"}}]}"#,
+                     #"data: {"choices":[{"delta":{"content":"{\"answer\": \"При"}}]}"#,
+                     #"data:{"choices":[{"delta":{"content":"вет\"}"}}]}"#,
+                     #"data: {"choices":[],"usage":{"prompt_tokens":120,"completion_tokens":9}}"#, "data: [DONE]"]
+        var grew: [Bool] = []
+        for line in lines { grew.append(tally.read(line)) }
+        #expect(grew == [false, false, false, true, true, false, false])
+        #expect(tally.reply == APIClient.Reply(text: #"{"answer": "Привет"}"#, inputTokens: 120, outputTokens: 9))
+        #expect(CompanionStream.answer(soFar: tally.text) == "Привет")
+        var failed = APIClient.StreamTally()
+        let none = failed.read(#"data: {"error":{"message":"overloaded"}}"#)
+        #expect(!none && failed.error == "overloaded")
+        // The request asks for a stream with the usage in its last piece; the rest of the body is untouched.
+        let plain = try #require(APIClient.request(.openai, baseURL: "https://api.openai.com/v1", key: "k", model: "m", prompt: "p", system: "s"))
+        let data = try #require(APIClient.streaming(plain).httpBody)
+        let body = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(body["stream"] as? Bool == true && (body["stream_options"] as? [String: Bool]) == ["include_usage": true])
+        #expect(body["model"] as? String == "m" && (body["messages"] as? [[String: String]])?.count == 2)
+    }
+
+    @Test func requestsAndWaitsOnlyAtTheCompanion() throws {
+        var settings = CompanionSettings()
+        #expect(!settings.replaces(.request, islandOn: false, seen: true), "off until switched on")
+        settings.replacesNotifications = true
+        #expect(settings.replaces(.request, islandOn: false, seen: true) && settings.replaces(.waiting, islandOn: false, seen: true))
+        #expect(!settings.replaces(.request, islandOn: false, seen: false), "hidden, locked or asleep: the notification comes")
+        #expect(!settings.replaces(.done, islandOn: false, seen: true), "only requests and waits")
+        settings.events = [.done]
+        #expect(!settings.replaces(.request, islandOn: false, seen: true), "a kind it does not show is not kept back")
+        let kept = try JSONDecoder().decode(CompanionSettings.self, from: JSONEncoder().encode(settings))
+        #expect(kept.replacesNotifications)
+        #expect(try JSONDecoder().decode(CompanionSettings.self, from: Data("{}".utf8)).replacesNotifications == false)
+    }
 }

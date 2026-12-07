@@ -197,6 +197,34 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
    «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
    still answered by hand at the session.
+   **The reminders' list, private windows in more languages, 2026-12-07 (branch `feat/companion-leftovers-8`):**
+   Settings → «Компаньон» → «Напоминания» lists what is set, each with «Убрать» (by hand, no question). A private
+   browser window is told by its title in every language of the app, not only English, Russian, German, French and
+   Spanish (`CompanionSight.privateMarks`), so its picture is not taken there either.
+   **Reminders, «повтори», the voice's speed, 2026-12-07 (branch `feat/companion-leftovers-7`):** `remind` —
+   «напомни через 20 минут проверить деплой»: the minutes from now (the prompt gives the time, so a clock time can
+   be counted) and the person's words, a week ahead at most, 20 at most, 200 characters each, keys taken out
+   (`CompanionReminders`); set at once and said back («Напомню: 18:40 — проверить деплой.»), kept in the app's
+   settings on this Mac between launches. At the time the bubble says «Напоминание: …» (aloud with «Отвечать
+   голосом»); hidden, locked, asleep — it waits and is said when the person can see it. «Что осталось?» lists them;
+   `cancel_reminders` drops them all after a «Да». `repeat` says the last answer once more without asking the model
+   again; `voice` — «говори быстрее» / «медленнее», a step of «Скорость голоса». `open` takes the main window's
+   sections too: sessions, skills, journal.
+   **The Mac's own switches, a project, a session, 2026-12-07 (branch `feat/companion-leftovers-6`):** five more
+   kinds. `switch` — the dark appearance on or off, the screen locked, the display off, and (when installed)
+   Telegram's notifications and the island: a fixed few of «Быстрые переключатели», the state asked for named in
+   the target («dark_mode on»); the tiles that delete or unmount (the trash, the disks) are not among them and
+   have no name the model could give. `keep_awake` — «не засыпай час» / «пока не скажу» / «можно спать», with
+   «Не спать» installed. `start_session` — a new Claude Code session in a project from the list, run by the app,
+   with a first message or without one; its window comes forward. All three only after a «Да», none with «Без
+   вопроса». `open_project` and `open_terminal` — the project's folder in Finder or Terminal in it, at once, like
+   a window. `stop_task` in a project where several run: the one whose own words the phrase names («останови ту,
+   что про тесты»), and only if it is one — otherwise it asks which.
+   **A limit's question, 2026-12-07 (branch `feat/companion-leftovers-5`):** when that computer answers `limit` —
+   to «продолжи сессию …» or to a task started there — its words are said and the next action waiting for a «Да»
+   is the same one *after the limit's reset* (`when_limit: after_reset`; «Продолжу сессию … после сброса лимита: …
+   Да?», «Запущу на Air в … после сброса лимита: … Да?»). «Сейчас, несмотря на лимит» is never offered by Lumen:
+   that stays a choice made by hand. Another question (a busy folder) still opens «Новая задача» filled in.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
    **Done 2026-12-06 (branch `feat/companion-finds`):** `CompanionFinds`. *The help:* the question's words (four
    letters and more, without endings) against the help's pages — a word of a title counts for three, of the text for
@@ -242,6 +270,12 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    **The yes for another service, 2026-12-07 (branch `feat/companion-leftovers-3`):** «Давать заметки Claude Code
    и другим сервисам» in «Память» (off): only with it on do the notes go with a question to a service that is not
    Claude Code or the Anthropic API.
+   **The notes in full, 2026-12-07 (branch `feat/companion-leftovers-5`):** a note whose line in a `MEMORY.md`
+   index is named by two or more of the question's words goes with it in full — the two best, 1500 characters each,
+   without the front matter, links' addresses and keys; only a plain file of that very `memory` folder (a link out
+   of it is not followed). They go where the indexes go: to Claude, or to any service with «Давать заметки Claude
+   Code и другим сервисам» on. «Хранить разговоры» is not built: «Журнал» is read by the phone and Telegram too,
+   so where a conversation's text may go is Oleh's to say first.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
    **Done 2026-12-06 (branch `feat/companion-speaks-first`):** `CompanionAwayClock` and `CompanionAway`. Away is a
    locked or sleeping screen, or no keyboard and pointer for 5 minutes; a check that comes half an hour after the one

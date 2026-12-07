@@ -690,7 +690,7 @@
               "name" : "While you were away"
             },
             {
-              "detail" : "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's in the clipboard”. A file can be a text, a PDF, a Word file, a scan or a photo of a page. Esc stops it.",
+              "detail" : "Selected text through the Services menu, a text or a file dropped on the figure, or “read what's on the clipboard”. A file can be text, a PDF, Word, Pages (what its preview holds), a scan or a photo of a page. A long text with a paid voice is read only after “Read”. Esc stops it.",
               "name" : "Reading Aloud"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "“Turn on dark mode”, “lock the screen”, “turn the display off”, “stay awake for an hour”, “start a session in the project” — after your “yes”. “Open the project in Finder” or “in Terminal” — at once. It never touches the Trash or the disks by voice.",
+              "name" : "The Mac When Asked"
+            },
+            {
+              "detail" : "“Remind me in 20 minutes to check the deploy” — it says so at that time, or when you are back if you are away from the Mac. “What's left?” lists them, “drop the reminders” removes them after a “yes”. Also: “say that again”, “speak faster” or “slower”.",
+              "name" : "Reminders"
+            },
             {
               "detail" : "“Look at the screen”, “what is this error?” — it takes one picture of the frontmost window and answers from it. Needs the macOS “Screen Recording” permission. The picture is not kept.",
               "name" : "Looks at the Screen When Asked"
