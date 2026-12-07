@@ -91,6 +91,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen: the third five leftovers (branch `feat/companion-leftovers-3`)
+
+Done: on Oleh's «Делай следующие 5 шагов», five more «Left» lines of SPEC-companion-acts, chosen by the agent, in one PR. 1) The macOS Service «Прочитать вслух с AI Hub Bar» is named in all 13 languages (`ServicesMenu.xcstrings`). 2) The time across a restart of the app is an absence (the last moment the person was seen is kept), so the morning after a restart or an update gets «Доброе утро». 3) A reset is told for every limit shown, by name, not only the menu bar's. 4) «Давать заметки Claude Code и другим сервисам» in «Память» (off): the person's yes for a service that is not Claude. 5) A linked computer's «Продолжить копией?» is the next «Да?» in the bubble; any session of a linked computer can be named for a message. Three strings in 12 languages, a release note, the spec.
+Checked: `scripts/check.sh`; new tests — the clock across a restart, the limits named, the notes with and without the switch, the question that comes back (asked, not done; nothing with the screen locked); the built app has `ServicesMenu.strings` in 13 `.lproj` folders (en and ja read).
+Left: none of it seen live — the Services menu in another language, a morning after a restart, a real `session_open` answer from the Air; «sessions' last lines for the past» was looked at and not taken (it would send transcripts' text to the model).
+
 ## 2026-12-07 — 0.17.0-beta.33 published, both Macs on it (branch `chore/status-beta33`)
 
 Done: `scripts/release.sh 0.17.0-beta.33 --publish` from main 2acd2a1f on Oleh's «Да, выпускай» — build 2665, signed and notarized, GitHub pre-release, the beta channel's appcast replaced («latest» stays v0.16.0). In it the second five leftovers of Lumen acts (#1097): the price word for a long text read by a paid voice, «Подробнее» with the picture taken again, scans and pictures of a text read by recognition, Claude Code's notes from every Claude account, the help's and Settings' words. Put on both Macs from the notarized disk image, the old copies in each Mac's Trash.

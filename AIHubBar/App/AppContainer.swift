@@ -292,6 +292,17 @@ final class AppContainer {
             if !runs.running.isEmpty { lines.append(NotchText.earSummary(.background, main: main, sessions: [], background: runs.running.count)) }
             return lines
         }
+        companion.readLimits = { [usage, hub] in
+            // Claude's own limits and every other service's, as the panel's rings show them.
+            let claude = usage.snapshot.map {
+                ServiceUsage.claude($0, forecast: usage.forecast, pace: usage.pace, week: usage.weekUsage, error: usage.lastError)
+            }
+            var limits: [String: Double] = [:]
+            for service in [claude].compactMap({ $0 }) + hub.usages {
+                for ring in service.rings { if let percent = ring.percent { limits["\(service.title) · \(ring.title)"] = percent } }
+            }
+            return limits
+        }
         companion.scale = { [settings] in settings.panelTextSize.scale }
         // What a question to Lumen knows about the work: names, states and first lines only (SPEC-companion §5.2).
         companion.readWork = { [companion, runs, remoteMachines, settings] in
@@ -701,8 +712,8 @@ final class AppContainer {
                     let session = item.session
                     guard [.claudeCode, .codex].contains(session.agent) else { return nil }
                     if let machine = session.machine {
-                        guard settings.companion.otherComputers, let pairing = links.pairing(forMachine: machine.id),
-                              links.sessionRow(session.id, on: pairing)?.writable == true || item.state == .ended else { return nil }
+                        // Any session there: one its hub does not run and is open, that computer offers to continue as a copy.
+                        guard settings.companion.otherComputers, links.pairing(forMachine: machine.id) != nil else { return nil }
                     } else {
                         guard hosted.isHosted(session.id) || item.state == .ended else { return nil }
                     }
@@ -784,7 +795,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Запускаю команду «\(name)»."))
-                case .continueSession(let id, let place, let text):
+                case .continueSession(let id, let place, let text, let asCopy):
                     guard let item = sessions.items.first(where: { $0.id == id }) else {
                         return .failed(CompanionAction.Problem.noSession(place).note ?? "")
                     }
@@ -798,12 +809,16 @@ final class AppContainer {
                                 companion.report(await links.intoSession(id, text: text, on: pairing) ?? String(localized: "Сообщение в сессии \(place)."))
                                 return
                             }
-                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text)
+                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, ifOpen: asCopy ? "fork" : nil)
                             switch answer {
                             case .started:
                                 companion.report(note ?? String(localized: "Сессия \(place) продолжается."))
+                            case .question("session_open", let question) where !asCopy:
+                                // The session is open there: its question is the next «Да?» — a copy goes on, the open one stays.
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true),
+                                                  saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
                             case .question(_, let question):
-                                // That computer asks first (an open session, a limit): answered by hand, at the session.
+                                // Another question of that computer's (a limit): answered by hand, at the session.
                                 companion.report(String(localized: "\(machine.name) сначала спрашивает: \(question)") + " "
                                     + String(localized: "Ответить можно в «Компьютерах»: «Продолжить…» у этой сессии."))
                             case .failed(let why):

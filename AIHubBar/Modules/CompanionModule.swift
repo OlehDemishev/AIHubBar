@@ -452,6 +452,9 @@ struct CompanionMemorySection: View {
                 .help("«\(settings.companion.displayName), запомни, что релизы по вторникам» — и он это помнит. Сам он может предложить что-то запомнить, но сначала спросит. Факты лежат на этом Mac обычными файлами и уходят с вопросом в выбранный сервис AI, как сводка; ключи вырезаются.")
             Toggle("Знать то, что помнит Claude Code", systemImage: "books.vertical", isOn: $settings.companion.knowsClaudeNotes)
                 .help("Заметки, которые Claude Code ведёт о ваших проектах на этом Mac, читаются — никогда не меняются — и уходят с вопросом. Только когда отвечает Claude Code или Anthropic API: другим сервисам они не передаются.")
+            Toggle("Давать заметки Claude Code и другим сервисам", systemImage: "arrowshape.turn.up.right", isOn: $settings.companion.notesToOthers)
+                .disabled(!settings.companion.knowsClaudeNotes)
+                .help("Обычно заметки Claude Code уходят с вопросом только в Claude Code или Anthropic API — там они уже есть. Включите, и их получит любой сервис, который отвечает компаньону (OpenAI, Gemini, OpenRouter и другие): раньше ему их не передавали.")
             ForEach(facts) { fact in
                 HStack(alignment: .firstTextBaseline) {
                     TextField("Факт", text: Binding(get: { fact.text }, set: { edit(fact, $0) }), axis: .vertical)

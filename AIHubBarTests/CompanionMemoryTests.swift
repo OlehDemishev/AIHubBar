@@ -259,4 +259,23 @@ import Testing
         await ask(second, "привет")
         #expect(other.prompts.last?.user.contains("Отвечать по-русски") == false)
     }
+
+    @Test func claudesNotesGoToAnotherServiceOnlyOnThePersonsYes() async {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        // Another service answers (not Claude Code, not the Anthropic API): the notes stay out…
+        let calls = Calls()
+        let (companion, settings) = companion(calls, in: dir, claude: false)
+        #expect(!settings.companion.notesToOthers, "off from the start")
+        calls.reply = .init(text: reply("", "", answer: "a"))
+        await ask(companion, "привет")
+        #expect(calls.prompts.last?.user.contains("Отвечать по-русски") == false)
+        // …until the switch says they may go; and never with «Знать то, что помнит Claude Code» off.
+        settings.companion.notesToOthers = true
+        await ask(companion, "привет ещё раз")
+        #expect(calls.prompts.last?.user.contains("Отвечать по-русски") == true)
+        settings.companion.knowsClaudeNotes = false
+        await ask(companion, "и ещё")
+        #expect(calls.prompts.last?.user.contains("Отвечать по-русски") == false)
+    }
 }

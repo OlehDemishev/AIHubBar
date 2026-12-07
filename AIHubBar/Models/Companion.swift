@@ -320,6 +320,9 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var remembers = true
     /// «Знать то, что помнит Claude Code» (§4, §9.4): on from the start. Read on this Mac, sent only to Claude.
     var knowsClaudeNotes = true
+    /// «Давать заметки Claude Code и другим сервисам» (§4): off — the notes go only to Claude Code or the Anthropic
+    /// API, where they already are. On is the person's own yes for whichever service answers.
+    var notesToOthers = false
     /// «Искать в интернете» (SPEC-companion-acts §3, §9.2): on from the start. The service that answers searches.
     var searchesWeb = true
     /// «Смотреть на экран, когда прошу» (SPEC-companion-acts §7): one picture for one question, never by itself.
@@ -412,6 +415,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         freeShortcuts = (try? c.decodeIfPresent(Set<String>.self, forKey: .freeShortcuts)) ?? []
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
         knowsClaudeNotes = (try? c.decodeIfPresent(Bool.self, forKey: .knowsClaudeNotes)) ?? defaults.knowsClaudeNotes
+        notesToOthers = (try? c.decodeIfPresent(Bool.self, forKey: .notesToOthers)) ?? defaults.notesToOthers
         saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb
         saidAboutMute = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutMute)) ?? defaults.saidAboutMute
         sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? defaults.sounds

@@ -57,7 +57,7 @@ enum CompanionAction: Equatable, Sendable {
     case whatIsLeft
     /// «Продолжи сессию Cantero: добавь тесты» (§2): a message into a session that takes one from here — one AI Hub Bar
     /// runs, here or on a linked computer — or an ended one going on with it. Always after a «Да».
-    case continueSession(id: String, place: String, text: String)
+    case continueSession(id: String, place: String, text: String, asCopy: Bool = false)
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -298,7 +298,8 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
         case .runShortcut(let name): String(localized: "Запускаю быструю команду «\(name)». Да?")
-        case .continueSession(_, let place, let text): String(localized: "Пишу в сессию \(place): \(text). Да?")
+        case .continueSession(_, let place, let text, false): String(localized: "Пишу в сессию \(place): \(text). Да?")
+        case .continueSession(_, let place, let text, true): String(localized: "Продолжаю копией сессию \(place): \(text). Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: ""
         }
     }
@@ -323,7 +324,7 @@ enum CompanionAction: Equatable, Sendable {
         // The shortcut's name stays out of the text log.
         case .runShortcut: "run a shortcut"
         case .whatIsLeft: "tell what is left"
-        case .continueSession(_, let place, _): "write into the session \(place)"
+        case .continueSession(_, let place, _, let asCopy): "\(asCopy ? "continue a copy of" : "write into") the session \(place)"
         }
     }
 
@@ -338,7 +339,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
         case .runShortcut(let name): String(localized: "быстрая команда «\(name)»")
-        case .continueSession(_, let place, let text): String(localized: "в сессию \(place): \(text)")
+        case .continueSession(_, let place, let text, _): String(localized: "в сессию \(place): \(text)")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: logName
         }
     }

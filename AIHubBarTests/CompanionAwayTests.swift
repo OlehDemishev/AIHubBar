@@ -138,6 +138,38 @@ import Testing
         #expect(!CompanionAway.limitReset(before: nil, now: 3))
     }
 
+    @Test func everyLimitThatFellIsNamed() {
+        let before = ["Claude · Сессия (5 ч)": 90.0, "Claude · Неделя": 40, "Codex · 5 часов": 75, "Gemini · День": 10]
+        let after = ["Claude · Сессия (5 ч)": 2.0, "Claude · Неделя": 41, "Codex · 5 часов": 0]
+        #expect(CompanionAway.resets(before: before, now: after) == ["Claude · Сессия (5 ч)", "Codex · 5 часов"])
+        #expect(CompanionAway.resets(before: [:], now: after).isEmpty)
+        var away = CompanionAway(since: now)
+        #expect(away.isEmpty)
+        away.resets = ["Claude · Сессия (5 ч)", "Codex · 5 часов"]
+        #expect(!away.isEmpty && away.lines == ["Лимит обновился"])
+        #expect(away.story == "Лимит обновился: Claude · Сессия (5 ч); Codex · 5 часов.")
+        // Without the names (an older reader of the limits): the one line as before.
+        away.resets = []
+        away.limitReset = true
+        #expect(away.story == "Лимит обновился.")
+    }
+
+    @Test func theTimeAcrossARestartIsAnAbsence() {
+        // Seen yesterday evening, the app started in the morning: back since then at the first check.
+        var clock = CompanionAwayClock(lastSeen: now.addingTimeInterval(-10 * 3600), now: now)
+        #expect(clock.left == now.addingTimeInterval(-10 * 3600))
+        #expect(clock.back(now: now, idle: 1, locked: false) == now.addingTimeInterval(-10 * 3600))
+        #expect(clock.left == nil)
+        // Restarted a few minutes after it was seen: no absence. Never seen, or a week ago: none either.
+        #expect(CompanionAwayClock(lastSeen: now.addingTimeInterval(-300), now: now).left == nil)
+        #expect(CompanionAwayClock(lastSeen: nil, now: now).left == nil)
+        #expect(CompanionAwayClock(lastSeen: now.addingTimeInterval(-7 * 86400), now: now).left == nil)
+        // Started with the screen still locked: the absence goes on until the person is there.
+        clock = CompanionAwayClock(lastSeen: now.addingTimeInterval(-3600), now: now)
+        #expect(clock.back(now: now, idle: 0, locked: true) == nil)
+        #expect(clock.back(now: now.addingTimeInterval(60), idle: 1, locked: false) == now.addingTimeInterval(-3600))
+    }
+
     // MARK: - The telling in the conversation goes to the model as DATA
 
     @Test func theTellingIsMarkedAsData() {

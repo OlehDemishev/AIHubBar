@@ -11,6 +11,18 @@ nonisolated struct CompanionAwayClock: Equatable, Sendable {
     /// Since when the person is away; nil — at the Mac.
     private(set) var left: Date?
     private var checked: Date?
+    /// An absence older than this is not told after a restart: too much has happened to call it a return.
+    static let oldest: TimeInterval = 3 * 24 * 3600
+
+    init() {}
+
+    /// The app has just started: `lastSeen` is when the person was last at the Mac while it ran before. Long ago
+    /// enough, the time in between is an absence — so the first morning after a restart is a morning too.
+    init(lastSeen: Date?, now: Date) {
+        guard let lastSeen else { return }
+        let gone = now.timeIntervalSince(lastSeen)
+        if gone >= Self.long, gone <= Self.oldest { left = lastSeen }
+    }
 
     /// A check. The person is back after a long absence: since when they were away.
     mutating func back(now: Date, idle: TimeInterval, locked: Bool) -> Date? {
@@ -49,13 +61,15 @@ nonisolated struct CompanionAway: Equatable, Sendable {
     var waiting = 0
     var requests = 0
     var limitReset = false
+    /// The limits that were reset meanwhile, by name («Claude · Сессия (5 ч)»): every one shown, not only the menu bar's.
+    var resets: [String] = []
     /// The morning's: the limits as the bubble shows them, and what is planned in the queues.
     var limits: [String] = []
     var queued: [String] = []
 
     /// Nothing to tell: Lumen only waves.
     var isEmpty: Bool {
-        done.isEmpty && failed.isEmpty && ended.isEmpty && waiting == 0 && requests == 0 && !limitReset && queued.isEmpty
+        done.isEmpty && failed.isEmpty && ended.isEmpty && waiting == 0 && requests == 0 && !limitReset && resets.isEmpty && queued.isEmpty
             && !(morning && !limits.isEmpty)
     }
 
@@ -92,6 +106,11 @@ nonisolated struct CompanionAway: Equatable, Sendable {
         return before - now >= resetDrop
     }
 
+    /// The limits, by name, that fell that much between leaving and coming back, in the names' order.
+    static func resets(before: [String: Double], now: [String: Double]) -> [String] {
+        before.keys.filter { limitReset(before: before[$0], now: now[$0]) }.sorted()
+    }
+
     // MARK: - Words
 
     struct Row: Equatable, Identifiable, Sendable {
@@ -114,7 +133,11 @@ nonisolated struct CompanionAway: Equatable, Sendable {
         add(String(localized: "Сессии закончились"), ended)
         if waiting > 0 { rows.append(Row(title: String(localized: "Ждут ответа"), count: waiting)) }
         if requests > 0 { rows.append(Row(title: String(localized: "Запросы разрешения"), count: requests)) }
-        if limitReset { rows.append(Row(title: String(localized: "Лимит обновился"))) }
+        if !resets.isEmpty {
+            rows.append(Row(title: String(localized: "Лимит обновился"), items: resets))
+        } else if limitReset {
+            rows.append(Row(title: String(localized: "Лимит обновился")))
+        }
         if morning, !limits.isEmpty { rows.append(Row(title: String(localized: "Лимиты"), items: limits)) }
         add(String(localized: "В очереди"), queued)
         return rows
