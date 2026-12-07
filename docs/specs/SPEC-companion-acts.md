@@ -197,6 +197,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
    «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
    still answered by hand at the session.
+   **A limit's question, 2026-12-07 (branch `feat/companion-leftovers-5`):** when that computer answers `limit` —
+   to «продолжи сессию …» or to a task started there — its words are said and the next action waiting for a «Да»
+   is the same one *after the limit's reset* (`when_limit: after_reset`; «Продолжу сессию … после сброса лимита: …
+   Да?», «Запущу на Air в … после сброса лимита: … Да?»). «Сейчас, несмотря на лимит» is never offered by Lumen:
+   that stays a choice made by hand. Another question (a busy folder) still opens «Новая задача» filled in.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
    **Done 2026-12-06 (branch `feat/companion-finds`):** `CompanionFinds`. *The help:* the question's words (four
    letters and more, without endings) against the help's pages — a word of a title counts for three, of the text for
@@ -242,6 +247,12 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    **The yes for another service, 2026-12-07 (branch `feat/companion-leftovers-3`):** «Давать заметки Claude Code
    и другим сервисам» in «Память» (off): only with it on do the notes go with a question to a service that is not
    Claude Code or the Anthropic API.
+   **The notes in full, 2026-12-07 (branch `feat/companion-leftovers-5`):** a note whose line in a `MEMORY.md`
+   index is named by two or more of the question's words goes with it in full — the two best, 1500 characters each,
+   without the front matter, links' addresses and keys; only a plain file of that very `memory` folder (a link out
+   of it is not followed). They go where the indexes go: to Claude, or to any service with «Давать заметки Claude
+   Code и другим сервисам» on. «Хранить разговоры» is not built: «Журнал» is read by the phone and Telegram too,
+   so where a conversation's text may go is Oleh's to say first.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
    **Done 2026-12-06 (branch `feat/companion-speaks-first`):** `CompanionAwayClock` and `CompanionAway`. Away is a
    locked or sleeping screen, or no keyboard and pointer for 5 minutes; a check that comes half an hour after the one

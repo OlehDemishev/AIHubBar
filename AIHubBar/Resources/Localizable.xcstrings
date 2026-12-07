@@ -292302,6 +292302,398 @@
           }
         }
       }
+    },
+    "Запросы и ожидание — только у компаньона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests and Waiting — Only at the Companion"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запити й очікування — лише в компаньйона"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen und Warten – nur beim Begleiter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandes et attente — uniquement chez le compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes y espera: solo en el compañero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richieste e attesa: solo dal compagno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedidos e espera — só no companheiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośby i oczekiwanie — tylko u towarzysza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエストと待機はコンパニオンだけに表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청과 대기는 컴패니언에서만"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطلبات والانتظار — عند المرافق فقط"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan dan Menunggu — Hanya di Pendamping"
+          }
+        }
+      }
+    },
+    "Запустится на %@ после сброса лимита.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will start on %@ after the limit resets."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запуститься на %@ після скидання ліміту."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startet auf %@, sobald das Limit zurückgesetzt ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrera sur %@ après la réinitialisation de la limite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se iniciará en %@ cuando se restablezca el límite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partirà su %@ dopo il ripristino del limite."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai iniciar em %@ depois que o limite for redefinido."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchomi się na %@ po zresetowaniu limitu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制限のリセット後に %@ で開始します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한도가 재설정된 뒤 %@에서 시작됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيبدأ على %@ بعد إعادة تعيين الحد."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akan dimulai di %@ setelah batas direset."
+          }
+        }
+      }
+    },
+    "Запущу на %@ в %@ после сброса лимита: %@. Да?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Запущу на %1$@ в %2$@ после сброса лимита: %3$@. Да?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll start it on %1$@ in %2$@ after the limit resets: %3$@. Yes?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запущу на %1$@ у %2$@ після скидання ліміту: %3$@. Так?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich starte auf %1$@ in %2$@, sobald das Limit zurückgesetzt ist: %3$@. Ja?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lancerai sur %1$@ dans %2$@ après la réinitialisation de la limite : %3$@. Oui ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo iniciaré en %1$@, en %2$@, cuando se restablezca el límite: %3$@. ¿Sí?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo avvierò su %1$@ in %2$@ dopo il ripristino del limite: %3$@. Sì?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vou iniciar em %1$@, em %2$@, depois que o limite for redefinido: %3$@. Sim?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchomię na %1$@ w %2$@ po zresetowaniu limitu: %3$@. Tak?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制限のリセット後に %1$@ の %2$@ で開始します: %3$@。よろしいですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한도가 재설정된 뒤 %1$@의 %2$@에서 시작할게요: %3$@. 네?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سأبدأ على %1$@ في %2$@ بعد إعادة تعيين الحد: %3$@. نعم؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya akan memulai di %1$@ pada %2$@ setelah batas direset: %3$@. Ya?"
+          }
+        }
+      }
+    },
+    "Пока %@ виден на экране и показывает запросы и ожидание, уведомление macOS о них не приходит. Спрятан, экран заблокирован или спит — уведомление придёт как обычно. Telegram — без изменений.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While %@ is on screen and shows requests and waiting, macOS sends no notification about them. Hidden, or with the screen locked or asleep, the notification comes as usual. Telegram is unchanged."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки %@ видно на екрані й він показує запити та очікування, сповіщення macOS про них не надходить. Сховано, екран заблоковано або він спить — сповіщення надійде як зазвичай. Telegram — без змін."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange %@ auf dem Bildschirm zu sehen ist und Anfragen und Warten anzeigt, kommt dazu keine macOS-Mitteilung. Ist er ausgeblendet, der Bildschirm gesperrt oder im Ruhezustand, kommt die Mitteilung wie gewohnt. Telegram bleibt unverändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que %@ est visible à l'écran et montre les demandes et l'attente, macOS n'envoie pas de notification à leur sujet. Masqué, écran verrouillé ou en veille : la notification arrive comme d'habitude. Telegram ne change pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras %@ está visible en pantalla y muestra las solicitudes y la espera, macOS no envía notificación sobre ellas. Si está oculto o la pantalla está bloqueada o en reposo, la notificación llega como siempre. Telegram no cambia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché %@ è visibile sullo schermo e mostra richieste e attesa, macOS non invia la notifica. Se è nascosto o lo schermo è bloccato o in stop, la notifica arriva come sempre. Telegram resta invariato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto %@ está visível na tela e mostra pedidos e espera, o macOS não envia notificação sobre eles. Oculto, ou com a tela bloqueada ou em repouso, a notificação chega como de costume. O Telegram não muda."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopóki %@ jest widoczny na ekranie i pokazuje prośby oraz oczekiwanie, powiadomienie macOS o nich nie przychodzi. Gdy jest ukryty albo ekran jest zablokowany lub uśpiony, powiadomienie przyjdzie jak zwykle. Telegram — bez zmian."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が画面に表示され、リクエストと待機を表示している間は、macOS の通知は届きません。隠れているとき、画面がロックまたはスリープ中のときは、通知は通常どおり届きます。Telegram は変わりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 화면에 보이고 요청과 대기를 표시하는 동안에는 macOS 알림이 오지 않습니다. 숨겨져 있거나 화면이 잠기거나 잠자는 중이면 알림이 평소처럼 옵니다. Telegram은 그대로입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما دام %@ ظاهرًا على الشاشة ويعرض الطلبات والانتظار، لا يصل إشعار macOS عنها. إذا كان مخفيًا أو كانت الشاشة مقفلة أو نائمة، يصل الإشعار كالمعتاد. Telegram بلا تغيير."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama %@ terlihat di layar dan menampilkan permintaan dan menunggu, notifikasi macOS tentang hal itu tidak dikirim. Jika disembunyikan, atau layar terkunci atau tidur, notifikasi datang seperti biasa. Telegram tidak berubah."
+          }
+        }
+      }
+    },
+    "Продолжу сессию %@ после сброса лимита: %@. Да?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Продолжу сессию %1$@ после сброса лимита: %2$@. Да?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll continue the session %1$@ after the limit resets: %2$@. Yes?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжу сесію %1$@ після скидання ліміту: %2$@. Так?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich setze die Sitzung %1$@ fort, sobald das Limit zurückgesetzt ist: %2$@. Ja?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je poursuivrai la session %1$@ après la réinitialisation de la limite : %2$@. Oui ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuaré la sesión %1$@ cuando se restablezca el límite: %2$@. ¿Sí?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuerò la sessione %1$@ dopo il ripristino del limite: %2$@. Sì?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vou continuar a sessão %1$@ depois que o limite for redefinido: %2$@. Sim?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wznowię sesję %1$@ po zresetowaniu limitu: %2$@. Tak?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制限のリセット後にセッション %1$@ を続けます: %2$@。よろしいですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한도가 재설정된 뒤 세션 %1$@을(를) 이어갈게요: %2$@. 네?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سأتابع الجلسة %1$@ بعد إعادة تعيين الحد: %2$@. نعم؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya akan melanjutkan sesi %1$@ setelah batas direset: %2$@. Ya?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

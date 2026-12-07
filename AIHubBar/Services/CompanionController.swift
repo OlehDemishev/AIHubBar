@@ -124,7 +124,7 @@ final class CompanionController {
     @ObservationIgnored var seenStore: UserDefaults = .standard
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
     @ObservationIgnored var memoryDirectory = CompanionMemory.directory
-    @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
+    @ObservationIgnored var readNotes: @Sendable (_ question: String) async -> String? = { _ in nil }
 
     /// What it remembers that goes with a question; nil — «Помнить» is off.
     private func facts(for question: String) -> [CompanionMemory.Fact]? {
@@ -132,9 +132,9 @@ final class CompanionController {
     }
 
     /// Claude Code's notes go only where they already are: to Claude Code or the Anthropic API (§4).
-    private func notes() async -> String? {
+    private func notes(for question: String) async -> String? {
         guard settings.companion.knowsClaudeNotes, canSearch(settings.companion.service) || settings.companion.notesToOthers else { return nil }
-        return await readNotes()
+        return await readNotes(question)
     }
 
     /// «Искать в интернете» for a question now.
@@ -820,7 +820,7 @@ final class CompanionController {
                                               language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                               character: companion.character, detailed: detailed, acts: known,
                                               help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
-                                              facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
+                                              facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes(for: question))
             let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
             let streamed: @MainActor @Sendable (String) -> Void = { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
@@ -1128,7 +1128,7 @@ final class CompanionController {
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                           character: companion.character, detailed: detailed,
                                           help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
-                                          facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
+                                          facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes(for: question))
         let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
         AppLog.info("Companion asked from another device (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         let result = await askModel(request) { text in
@@ -1337,13 +1337,19 @@ final class CompanionController {
         updateMouse(at: NSEvent.mouseLocation)
     }
 
-    /// A notification that got through (`Notifier.companion`): its bubble for the kind's time.
-    func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) {
-        guard panel != nil else { return }
-        if case .approval = target { return }
-        guard shows(NotchEventKind(kind)) else { return }
-        queue.push(NotchEvent(id: id, kind: NotchEventKind(kind), title: title, body: body, target: target, arrived: .now))
+    /// A notification that got through (`Notifier.companion`): its bubble for the kind's time. true — it is seen
+    /// here and the person chose «только у компаньона» for requests and waits, so no system notification.
+    @discardableResult
+    func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) -> Bool {
+        guard panel != nil else { return false }
+        // Requests come from the open request files: their bubble is there already.
+        let eventKind: NotchEventKind = if case .approval = target { .request } else { NotchEventKind(kind) }
+        let replaces = settings.companion.replaces(eventKind, islandOn: islandOn(), seen: isVisible && isActive() && !screenLocked)
+        if case .approval = target { return replaces }
+        guard shows(eventKind) else { return false }
+        queue.push(NotchEvent(id: id, kind: eventKind, title: title, body: body, target: target, arrived: .now))
         showNext()
+        return replaces
     }
 
     /// Whether this kind of event gets a bubble here (SPEC-companion §3.1).
