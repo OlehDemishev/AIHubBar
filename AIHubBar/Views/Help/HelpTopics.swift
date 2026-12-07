@@ -6,7 +6,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     case start, menuBar, panel, modules
     case limits, sessions, computers, services
     case projects, calendar, reports
-    case notch, layout, utilities
+    case notch, companion, layout, utilities
     case alerts, commandLine
 
     var id: String { rawValue }
@@ -16,7 +16,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         (String(localized: "Основы"), [.start, .menuBar, .panel, .modules]),
         ("AI", [.limits, .sessions, .computers, .services]),
         (String(localized: "Работа"), [.projects, .calendar, .reports]),
-        ("Mac", [.notch, .layout, .utilities]),
+        ("Mac", [.notch, .companion, .layout, .utilities]),
         (String(localized: "Ещё"), [.alerts, .commandLine]),
     ]
 
@@ -34,6 +34,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .calendar: String(localized: "Ближайшее и календарь")
         case .reports: ModuleKind.reports.title
         case .notch: ModuleKind.notch.title
+        case .companion: ModuleKind.companion.title
         case .layout: ModuleKind.layout.title
         case .utilities: String(localized: "Утилиты Mac")
         case .alerts: String(localized: "Уведомления и Telegram")
@@ -55,6 +56,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .calendar: "calendar"
         case .reports: ModuleKind.reports.symbol
         case .notch: ModuleKind.notch.symbol
+        case .companion: ModuleKind.companion.symbol
         case .layout: ModuleKind.layout.symbol
         case .utilities: "wrench.and.screwdriver"
         case .alerts: "bell.badge"
@@ -67,7 +69,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .start, .menuBar, .panel, .modules: .activity
         case .limits, .sessions, .computers, .services: ModuleGroup.ai.tint
         case .projects, .calendar, .reports: ModuleGroup.work.tint
-        case .notch, .layout, .utilities: ModuleGroup.mac.tint
+        case .notch, .companion, .layout, .utilities: ModuleGroup.mac.tint
         case .alerts, .commandLine: .gray
         }
     }
@@ -89,6 +91,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .calendar: String(localized: "Дедлайны и публикации из карточек проектов и контент-плана — на неделю вперёд и в окне «Календарь».")
         case .reports: ModuleKind.reports.summary
         case .notch: ModuleKind.notch.summary
+        case .companion: ModuleKind.companion.summary
         case .layout: ModuleKind.layout.summary
         case .utilities: String(localized: "Ресурсы Mac, «Не спать», быстрые переключатели, история буфера, заметки и свои команды — каждое включается отдельно.")
         case .alerts: String(localized: "Что приходит уведомлением macOS и в Telegram, и как часто.")
@@ -134,6 +137,10 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             [String(localized: "Включите календарь в профиле — или кнопкой «Включить в профиле» в строке «Ближайшее» на странице «Что показывать».")]
         case .notch:
             [String(localized: "Включите «Остров у чёлки» на его странице в Настройках.")]
+        case .companion:
+            [String(localized: "Включите «Компаньон» на странице «Что показывать»."),
+             String(localized: "Нажмите на фигурку и напишите вопрос — или позовите по имени и спросите голосом."),
+             String(localized: "Правый клик по фигурке — персонаж, поведение и настройки.")]
         case .layout:
             [String(localized: "Включите «Раскладку» на странице «Что показывать».")]
         case .reports, .utilities, .alerts, .commandLine:
@@ -144,6 +151,28 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     /// What the topic explains, in groups.
     var sections: [HelpSection] {
         switch self {
+        case .companion:
+            // SPEC-companion-acts: what it does when asked, and what it never does.
+            [HelpSection(facts: [
+                HelpFact(String(localized: "Настроение"), String(localized: "Показывает, что происходит: зовёт на запрос разрешения, ждёт вместе с сессией, работает, радуется, когда готово.")),
+                HelpFact(String(localized: "Разговор"), String(localized: "Отвечает на любой вопрос — текстом в пузыре или голосом. Отвечает Claude Code или сервис из «Сервисы AI».")),
+                HelpFact(String(localized: "Команды голосом и текстом"), String(localized: "«Открой лимиты», «запусти тесты в проекте», «останови все задачи», «включи профиль». Окна открывает сразу; перед задачей, остановкой и сменой профиля спрашивает и ждёт «да».")),
+                HelpFact(String(localized: "Поиск в интернете"), String(localized: "Погоду, новости и цены ищет поиском того сервиса, который отвечает, и называет сайты.")),
+                HelpFact(String(localized: "Память компаньона"), String(localized: "«Запомни, что релизы по вторникам» — хранит это файлом на вашем Mac. «Что ты помнишь?» перечислит, «забудь…» уберёт после «да».")),
+                HelpFact(String(localized: "Пока вас не было"), String(localized: "Вернулись через полчаса или больше — показывает, что закончилось, что ждёт и какой лимит сбросился.")),
+                HelpFact(String(localized: "Чтение вслух"), String(localized: "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Esc — остановить.")),
+            ]),
+             HelpSection(title: String(localized: "Экран и дом"), facts: [
+                HelpFact(String(localized: "Смотрит на экран, когда просят"), String(localized: "«Посмотри на экран», «что это за ошибка?» — делает один снимок переднего окна и отвечает по нему. Нужно разрешение macOS «Запись экрана». Снимок не сохраняется.")),
+                HelpFact(String(localized: "Что не снимает"), String(localized: "Окна менеджеров паролей и частные окна браузера; ничего — при заблокированном экране и во время звонка.")),
+                HelpFact(String(localized: "Быстрые команды"), String(localized: "«Запусти команду „Вечер“» — запускает вашу команду с таким названием из приложения «Команды», после «да».")),
+                HelpFact(String(localized: "Умный дом"), String(localized: "Добавьте сцену или устройство из приложения «Дом» в быструю команду — и просите по её названию. Состояние дома компаньон не читает.")),
+             ]),
+             HelpSection(title: String(localized: "Чего не делает"), facts: [
+                HelpFact(String(localized: "Запросы агентов"), String(localized: "Не разрешает и не отклоняет запросы голосом: только кнопками.")),
+                HelpFact(String(localized: "Чужой текст"), String(localized: "Действует только по вашей фразе: текст со страницы, из сессии или со снимка ничего не запускает.")),
+                HelpFact(String(localized: "Без просьбы"), String(localized: "Не смотрит на экран и не запоминает сам; при заблокированном экране ничего не делает.")),
+             ])]
         case .start:
             [HelpSection(facts: [
                 HelpFact("⌘R", String(localized: "Обновить проекты в открытой панели.")),
@@ -338,6 +367,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .calendar: .module(.upcoming)
         case .reports: .module(.reports)
         case .notch: .module(.notch)
+        case .companion: .module(.companion)
         case .layout: .module(.layout)
         case .utilities: .show
         case .alerts: .general
