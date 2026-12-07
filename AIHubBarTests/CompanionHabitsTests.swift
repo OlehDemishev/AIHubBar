@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import AIHubBar
@@ -134,5 +135,43 @@ import Testing
         #expect(action == .success(.readClipboard))
         #expect(!CompanionAction.readClipboard.needsYes)
         #expect(CompanionAction.kinds.contains("read_clipboard"))
+    }
+
+    // MARK: - Documents read aloud
+
+    @Test func aWordFileAndAPDFGiveTheirWords() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "reading-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let words = NSAttributedString(string: "Первый абзац документа.\nВторой абзац.")
+        let range = NSRange(location: 0, length: words.length)
+        for (name, type) in [("a.docx", NSAttributedString.DocumentType.officeOpenXML), ("a.rtf", .rtf)] {
+            let url = folder.appending(path: name)
+            try words.data(from: range, documentAttributes: [.documentType: type]).write(to: url)
+            #expect(CompanionReading.isDocument(url) && CompanionReading.readable(url), "\(name)")
+            #expect(CompanionReading.document(url)?.contains("Второй абзац.") == true, "\(name)")
+        }
+        // A PDF with one line of text.
+        let pdf = folder.appending(path: "a.pdf")
+        var box = CGRect(x: 0, y: 0, width: 400, height: 200)
+        let context = try #require(CGContext(pdf as CFURL, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello from a PDF", attributes: [.font: NSFont.systemFont(ofSize: 18)]))
+        context.textPosition = CGPoint(x: 40, y: 100)
+        CTLineDraw(line, context)
+        context.endPDFPage()
+        context.closePDF()
+        #expect(CompanionReading.document(pdf)?.contains("Hello from a PDF") == true)
+        // Not a document by its name; a document's name on something else gives nothing.
+        let text = folder.appending(path: "notes.md")
+        try Data("# Notes".utf8).write(to: text)
+        #expect(!CompanionReading.isDocument(text) && CompanionReading.document(text) == nil && CompanionReading.readable(text))
+        let fake = folder.appending(path: "fake.pdf")
+        try Data("not a pdf".utf8).write(to: fake)
+        #expect(CompanionReading.document(fake) == nil)
+        let page = folder.appending(path: "page.html")
+        try Data("<html><img src=\"http://example.com/x.png\"></html>".utf8).write(to: page)
+        #expect(!CompanionReading.isDocument(page))
+        #expect(!CompanionReading.isDocument(folder.appending(path: "missing.docx")))
     }
 }

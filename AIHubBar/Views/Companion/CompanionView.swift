@@ -302,7 +302,7 @@ struct CompanionDropCard: View {
                         .truncationMode(.head)
                 }
                 Spacer(minLength: 0)
-                if CompanionReading.text(of: url) != nil {
+                if CompanionReading.readable(url) {
                     Button("Прочитать вслух") { controller.readFile(url) }
                         .buttonStyle(.borderless)
                         .help("Весь текст файла голосом компаньона. Esc — остановить. В ИИ текст не отправляется.")

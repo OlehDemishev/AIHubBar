@@ -271,6 +271,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    for the kinds shown at the companion; not at night, not during a call, and not together with «Озвучивать
    события». Left: the Service's name in the menu is in Russian only and does not carry the companion's own name; a
    PDF or a Word file is not read; a paid cloud voice reads a long text at its usual price — nothing warns of that.
+   **Documents, 2026-12-07 (branch `feat/companion-reads-documents`):** «Прочитать вслух» on a dropped PDF (PDFKit,
+   page by page up to the 20 000 characters it reads) and on .docx, .doc, .rtf and .odt (the system's reader, the
+   type given by the extension — never guessed, so no HTML reader runs), up to 30 MB, taken out off the main thread.
+   A locked PDF or a scan without text: «В этом файле нет текста, который можно прочитать вслух.» Left: Pages
+   documents, a scan's text by recognition, the price warning for a cloud voice.
 6. **The screen when asked** (§7). **Done** (`feat/companion-screen`): the action `look_screen` — the model names it
    when the person's phrase asks to look or asks about what is on the screen; the app then takes one picture of the
    frontmost window of another app (the main screen on «весь экран», without the app's own windows and those never

@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen reads a PDF or a Word file aloud (branch `feat/companion-reads-documents`)
+
+Done: the last of the five leftovers. «Прочитать вслух» on the card of a dropped file is there for a PDF and for .docx, .doc, .rtf, .odt too (`CompanionDocuments.swift`): the words are taken out by PDFKit and the system's document reader, off the main thread, and go to the voice only; a file without text is said so. One string in 12 languages, a release note, the spec's stage 5. Stacked on `feat/companion-eyes-to-window`.
+Checked: `scripts/check.sh`; a new test with a .docx, an .rtf and a PDF made in the test, a fake PDF, an HTML page that is not taken.
+Left: not dropped on Lumen live (the card and the voice not seen and heard with a document); Pages files and scans are not read.
+
 ## 2026-12-07 — Lumen turns to the window it looks at (branch `feat/companion-eyes-to-window`)
 
 Done: the fourth of the five leftovers. A picture now carries where on the screens it was taken (`Picture.area`); while the question with it is on its way, a 3D figure's head turns to that window's middle (`CompanionSight.gaze`) instead of following the pointer, and goes back with the answer. The spec's stage 6. Stacked on `feat/companion-shortcut-answer`.

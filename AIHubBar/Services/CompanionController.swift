@@ -2498,10 +2498,23 @@ final class CompanionController {
         return true
     }
 
-    /// «Прочитать вслух» on a dropped text file.
+    /// «Прочитать вслух» on a dropped text file, PDF or Word file.
     func readFile(_ url: URL) {
-        guard let text = CompanionReading.text(of: url) else { return }
-        readAloud(text, from: "a dropped file")
+        guard CompanionReading.isDocument(url) else {
+            guard let text = CompanionReading.text(of: url) else { return }
+            readAloud(text, from: "a dropped file")
+            return
+        }
+        // A document's words are taken out off the main thread: a long PDF takes a moment.
+        Task { @MainActor [weak self] in
+            let text = await Task.detached(priority: .userInitiated) { CompanionReading.document(url) }.value
+            guard let self else { return }
+            if let text, readAloud(text, from: "a dropped document") { return }
+            AppLog.info("Companion: nothing to read aloud in the dropped document (\(url.pathExtension.lowercased()))")
+            talkNote = String(localized: "В этом файле нет текста, который можно прочитать вслух.")
+            dropped = nil
+            if !isOpen { toggle() }
+        }
     }
 
     // MARK: - «Пока вас не было» and the morning (SPEC-companion-acts §5)
