@@ -357,13 +357,25 @@ pub mod app_key {
     /// Whether `prompt` is ssh's or ssh-keygen's question about a key's passphrase (OpenSSH's own words; the form
     /// without a file name is the older one). A password, another key's question, a host key: not answered, so the
     /// passphrase can't be sent to another computer.
-    pub fn asks_for_passphrase(prompt: &str) -> bool {
+    pub fn asks_for_passphrase(prompt: &str, key: &Path) -> bool {
         let prompt = prompt.trim_start();
-        prompt.starts_with("Enter passphrase for key '")
-            || (prompt.starts_with("Enter passphrase for \"") && prompt.contains("(empty for no passphrase)"))
+        // ssh and `ssh-keygen -y` name the key: it must be this one, not one of the person's own that ssh tries first.
+        let named = |opening: &str, closing: char| {
+            prompt.strip_prefix(opening).and_then(|rest| rest.split(closing).next()).is_some_and(|path| same_path(path, key))
+        };
+        named("Enter passphrase for key '", '\'')
+            || (named("Enter passphrase for \"", '"') && prompt.contains("(empty for no passphrase)"))
             || prompt.starts_with("Enter passphrase (empty for no passphrase)")
             || prompt.starts_with("Enter new passphrase (empty for no passphrase)")
             || prompt.starts_with("Enter same passphrase again")
+    }
+
+    fn same_path(named: &str, key: &Path) -> bool {
+        let tidy = |text: &str| {
+            let text = text.trim();
+            if cfg!(windows) { text.replace('/', "\\").to_lowercase() } else { text.to_owned() }
+        };
+        tidy(named) == tidy(&key.to_string_lossy())
     }
 
     /// Run first by `main` of every program of the app: when ssh started this one as its askpass, it answers and the
@@ -373,7 +385,7 @@ pub mod app_key {
             return None;
         }
         let prompt = std::env::args().nth(1).unwrap_or_default();
-        if !asks_for_passphrase(&prompt) {
+        if !asks_for_passphrase(&prompt, &private_key()) {
             return Some(1);
         }
         match crate::keys::read_credential(credential()) {
@@ -653,11 +665,17 @@ mod tests {
         assert!(!app_key::is_valid_public_line("ssh-ed25519 AAAA aihubbar-key:pc x"));
         assert!(!app_key::is_valid_public_line("ssh-rsa AAAA aihubbar-key:pc"));
         // ssh's question about the key is answered; a password or a host key never.
-        assert!(app_key::asks_for_passphrase(r"Enter passphrase for key 'C:\Users\x\AppData\Local\ClaudePult\ssh\id_ed25519': "));
-        assert!(app_key::asks_for_passphrase("Enter passphrase (empty for no passphrase): "));
-        assert!(app_key::asks_for_passphrase("Enter same passphrase again: "));
-        assert!(!app_key::asks_for_passphrase("oleh@air.local's password: "));
-        assert!(!app_key::asks_for_passphrase("Are you sure you want to continue connecting (yes/no/[fingerprint])? "));
-        assert!(!app_key::asks_for_passphrase("(oleh@air) Password: "));
+        let key = Path::new(if cfg!(windows) { r"C:\Users\x\AppData\Local\ClaudePult\ssh\id_ed25519" } else { "/home/x/.local/share/claudepult/ssh/id_ed25519" });
+        let shown = key.to_string_lossy();
+        assert!(app_key::asks_for_passphrase(&format!("Enter passphrase for key '{shown}': "), key));
+        assert!(app_key::asks_for_passphrase(&format!("Enter passphrase for \"{shown}\" (empty for no passphrase): "), key));
+        // The person's own key, tried first by ssh, gets no answer from the app.
+        assert!(!app_key::asks_for_passphrase(r"Enter passphrase for key 'C:\Users\x/.ssh/id_ed25519': ", key));
+        assert!(!app_key::asks_for_passphrase("Enter passphrase for key '/home/x/.ssh/id_ed25519': ", key));
+        assert!(app_key::asks_for_passphrase("Enter passphrase (empty for no passphrase): ", key));
+        assert!(app_key::asks_for_passphrase("Enter same passphrase again: ", key));
+        assert!(!app_key::asks_for_passphrase("oleh@air.local's password: ", key));
+        assert!(!app_key::asks_for_passphrase("Are you sure you want to continue connecting (yes/no/[fingerprint])? ", key));
+        assert!(!app_key::asks_for_passphrase("(oleh@air) Password: ", key));
     }
 }
