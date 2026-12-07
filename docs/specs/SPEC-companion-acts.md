@@ -197,6 +197,15 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
    «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
    still answered by hand at the session.
+   **Reminders, «повтори», the voice's speed, 2026-12-07 (branch `feat/companion-leftovers-7`):** `remind` —
+   «напомни через 20 минут проверить деплой»: the minutes from now (the prompt gives the time, so a clock time can
+   be counted) and the person's words, a week ahead at most, 20 at most, 200 characters each, keys taken out
+   (`CompanionReminders`); set at once and said back («Напомню: 18:40 — проверить деплой.»), kept in the app's
+   settings on this Mac between launches. At the time the bubble says «Напоминание: …» (aloud with «Отвечать
+   голосом»); hidden, locked, asleep — it waits and is said when the person can see it. «Что осталось?» lists them;
+   `cancel_reminders` drops them all after a «Да». `repeat` says the last answer once more without asking the model
+   again; `voice` — «говори быстрее» / «медленнее», a step of «Скорость голоса». `open` takes the main window's
+   sections too: sessions, skills, journal.
    **The Mac's own switches, a project, a session, 2026-12-07 (branch `feat/companion-leftovers-6`):** five more
    kinds. `switch` — the dark appearance on or off, the screen locked, the display off, and (when installed)
    Telegram's notifications and the island: a fixed few of «Быстрые переключатели», the state asked for named in

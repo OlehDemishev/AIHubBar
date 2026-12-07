@@ -23,6 +23,8 @@ enum CompanionAction: Equatable, Sendable {
     /// A window the app can bring up.
     enum Place: String, CaseIterable, Sendable {
         case panel, main, limits, economics, computers, help, settings
+        /// The main window on one of its sections.
+        case sessions, skills, journal
     }
 
     case open(Place)
@@ -73,6 +75,15 @@ enum CompanionAction: Equatable, Sendable {
     /// A Claude Code session started in a project and run by the app, with the first message or without one.
     case startSession(project: String, text: String?)
 
+    /// «Напомни через 20 минут…»: the person's words said back at the time. Changes nothing outside the companion.
+    case remind(minutes: Int, text: String)
+    /// All reminders dropped.
+    case cancelReminders(count: Int)
+    /// «Повтори»: the last answer said once more.
+    case repeatLast
+    /// «Говори быстрее» / «медленнее»: its own voice's speed, a step.
+    case voice(faster: Bool)
+
     enum Switch: String, CaseIterable, Sendable {
         case darkMode = "dark_mode", lockScreen = "lock_screen", displayOff = "display_off", telegram, island
 
@@ -93,6 +104,8 @@ enum CompanionAction: Equatable, Sendable {
     var needsYes: Bool {
         switch self {
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft, .openProject: false
+        case .remind, .repeatLast, .voice: false
+        case .cancelReminders: true
         case .startTask, .stopTask, .stopAll, .switchProfile, .forget, .runShortcut, .continueSession: true
         case .setSwitch, .keepAwake, .letSleep, .startSession: true
         case .remember(_, let asked): !asked
@@ -122,6 +135,10 @@ enum CompanionAction: Equatable, Sendable {
         case .keepAwake, .letSleep: "keep_awake"
         case .openProject(_, let terminal): terminal ? "open_terminal" : "open_project"
         case .startSession: "start_session"
+        case .remind: "remind"
+        case .cancelReminders: "cancel_reminders"
+        case .repeatLast: "repeat"
+        case .voice: "voice"
         }
     }
 
@@ -176,6 +193,8 @@ enum CompanionAction: Equatable, Sendable {
         var keepsAwake = false
         /// Claude Code is here, so the app can start and run a session.
         var hostsSessions = false
+        /// How many reminders wait.
+        var reminders = 0
         var running: Int { tasks.count }
     }
 
@@ -196,6 +215,9 @@ enum CompanionAction: Equatable, Sendable {
         case sessionElsewhere(String)
         case noMessage
         case noSwitch
+        case noReminder
+        case noTime
+        case noReminders
         /// Several tasks run in the project and the phrase does not tell which.
         case manyTasks(String)
 
@@ -217,6 +239,9 @@ enum CompanionAction: Equatable, Sendable {
             case .sessionElsewhere(let name): String(localized: "В сессию «\(name)» отсюда писать нельзя: она открыта в терминале.")
             case .noMessage: String(localized: "Не понял, что написать в сессию.")
             case .noSwitch: String(localized: "Такого переключателя у меня нет.")
+            case .noReminder: String(localized: "Не понял, о чём напомнить.")
+            case .noTime: String(localized: "Не понял, когда напомнить. Скажите, через сколько минут или часов — не дальше недели.")
+            case .noReminders: String(localized: "Напоминаний нет.")
             case .manyTasks(let name): String(localized: "В «\(name)» несколько фоновых задач. Скажите, какую остановить, — по её словам.")
             }
         }
@@ -225,7 +250,8 @@ enum CompanionAction: Equatable, Sendable {
     /// The kinds the model may name, as the prompt lists them.
     static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
                         "remember", "forget", "read_clipboard", "look_screen", "run_shortcut", "what_is_left", "continue_session",
-                        "switch", "keep_awake", "open_project", "open_terminal", "start_session"]
+                        "switch", "keep_awake", "open_project", "open_terminal", "start_session",
+                        "remind", "cancel_reminders", "repeat", "voice"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -298,6 +324,19 @@ enum CompanionAction: Equatable, Sendable {
             }
             guard named.count == 1 else { return .failure(.manyTasks(project)) }
             return .success(.stopTask(id: named[0].id, project: project))
+        case "remind":
+            guard let text = CompanionReminders.clean(task ?? "") else { return .failure(.noReminder) }
+            guard let minutes = Int(target), (1...CompanionReminders.farthest).contains(minutes) else { return .failure(.noTime) }
+            return .success(.remind(minutes: minutes, text: text))
+        case "cancel_reminders":
+            return known.reminders > 0 ? .success(.cancelReminders(count: known.reminders)) : .failure(.noReminders)
+        case "repeat": return .success(.repeatLast)
+        case "voice":
+            switch target.lowercased() {
+            case "faster": return .success(.voice(faster: true))
+            case "slower": return .success(.voice(faster: false))
+            default: return .failure(.unknown)
+            }
         case "switch":
             // «dark_mode on»: the switch and the state asked for; only one of those this Mac's panel has.
             let words = target.lowercased().split(whereSeparator: { $0 == " " || $0 == ":" || $0 == "," }).map(String.init)
@@ -389,7 +428,9 @@ enum CompanionAction: Equatable, Sendable {
         case .letSleep: String(localized: "Снова разрешаю Mac засыпать. Да?")
         case .startSession(let project, let text?): String(localized: "Начинаю сессию Claude Code в \(project): \(text). Да?")
         case .startSession(let project, nil): String(localized: "Начинаю сессию Claude Code в \(project). Да?")
+        case .cancelReminders(let count): String(localized: "Убираю все напоминания (\(String(count))). Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft, .openProject: ""
+        case .remind, .repeatLast, .voice: ""
         }
     }
 
@@ -420,6 +461,11 @@ enum CompanionAction: Equatable, Sendable {
         case .letSleep: "let the Mac sleep again"
         case .openProject(let name, let terminal): "open the project \(name) in \(terminal ? "Terminal" : "Finder")"
         case .startSession(let project, _): "start a session in \(project)"
+        // The reminder's words stay out of the text log.
+        case .remind(let minutes, _): "remind in \(minutes) min"
+        case .cancelReminders(let count): "drop the reminders (\(count))"
+        case .repeatLast: "say the last answer again"
+        case .voice(let faster): "speak \(faster ? "faster" : "slower")"
         }
     }
 
@@ -443,7 +489,9 @@ enum CompanionAction: Equatable, Sendable {
         case .keepAwake: String(localized: "не давать Mac засыпать")
         case .letSleep: String(localized: "снова разрешить Mac засыпать")
         case .startSession(let project, let text): String(localized: "сессия в \(project)") + (text.map { ": \($0)" } ?? "")
+        case .cancelReminders: String(localized: "убрать все напоминания")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft, .openProject: logName
+        case .remind, .repeatLast, .voice: logName
         }
     }
 

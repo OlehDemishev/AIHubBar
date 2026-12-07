@@ -181,8 +181,10 @@ nonisolated struct CompanionLeft: Equatable, Sendable {
     var requests = 0
     /// What is planned in the queues.
     var queued: [String] = []
+    /// Its own reminders that wait: «18:40 — проверить деплой».
+    var reminders: [String] = []
 
-    var isEmpty: Bool { tasks.isEmpty && working.isEmpty && waiting.isEmpty && requests == 0 && queued.isEmpty }
+    var isEmpty: Bool { tasks.isEmpty && working.isEmpty && waiting.isEmpty && requests == 0 && queued.isEmpty && reminders.isEmpty }
 
     /// What waits for the person first, then what goes on without them.
     var rows: [CompanionAway.Row] {
@@ -196,6 +198,7 @@ nonisolated struct CompanionLeft: Equatable, Sendable {
         add(String(localized: "Сессии работают"), working)
         add(String(localized: "Задачи работают"), tasks)
         add(String(localized: "В очереди"), queued)
+        add(String(localized: "Напоминания"), reminders)
         return rows
     }
 
