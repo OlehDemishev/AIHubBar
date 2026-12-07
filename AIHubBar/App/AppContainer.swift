@@ -792,6 +792,11 @@ final class AppContainer {
                         UserDefaults.standard.set(topic.rawValue, forKey: StorageKey.helpTopic)
                         requests.openWindow(.help)
                     }
+                case .open(let place) where MainSection(rawValue: place.rawValue) != nil && WindowID(rawValue: place.rawValue) == nil:
+                    // The main window on that section.
+                    UserDefaults.standard.set(place.rawValue, forKey: MainSection.storageKey)
+                    NSApp.activate()
+                    requests.openWindow(.main)
                 case .open(let place):
                     guard let window = WindowID(rawValue: place.rawValue) else { return .failed(String(localized: "Не получилось открыть окно.")) }
                     NSApp.activate()
@@ -901,7 +906,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Продолжаю сессию \(place)…"))
-                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft:
+                case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft, .remind, .cancelReminders, .repeatLast, .voice:
                     break
                 }
                 return .done
