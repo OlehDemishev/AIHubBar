@@ -269,7 +269,14 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    gets «посмотрел на окно …». Left: its eyes do not turn to the window; with «Действия» set to «Нет» it cannot be
    asked to look; a private window is known by its title only, in the browsers' common languages; «Подробнее» on
    such an answer is answered without the picture.
-7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability.
+7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability. **Shortcuts done**
+   (`feat/companion-home`): the action `run_shortcut` — the names of the person's shortcuts (`shortcuts list`, read
+   behind and kept for 5 minutes, 150 at most) go with a question as DATA; the model names one, the app takes only a
+   name that is in the list (the same, or the only one that fits) and runs it with `shortcuts run` after a «Да».
+   «Запускать быстрые команды» in settings (on), and «Быстрые команды без вопроса» — per shortcut, by name. How it
+   ended comes as one more line («выполнена» / «не выполнилась»). The shortcut's name is in «Журнал», not in the
+   text log. **Not done:** HomeKit's state («горит ли свет?») — it says it cannot read it; whether a Developer ID
+   app may have the HomeKit capability is still to be checked.
 
 The phone (AIHubBar-mobile, SPEC-companion-phone) asks the Mac's Lumen through the hub: actions asked from the phone
 are confirmed on the phone, by a tap; that part follows on Oleh's word.

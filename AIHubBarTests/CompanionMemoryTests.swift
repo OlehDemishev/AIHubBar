@@ -95,7 +95,8 @@ import Testing
         let empty = prompt()
         #expect(empty.system.contains("\"remember\"") && empty.system.contains("\"forget\""))
         #expect(empty.system.contains("never a secret") && empty.user.contains("You remember nothing about the person yet."))
-        for kind in CompanionAction.kinds { #expect(empty.system.contains("\"\(kind)\""), "\(kind)") }
+        // A shortcut comes with the shortcuts (CompanionShortcutsTests).
+        for kind in CompanionAction.kinds where kind != "run_shortcut" { #expect(empty.system.contains("\"\(kind)\""), "\(kind)") }
         let full = prompt(facts: "1. Любит чай (6 дек. 2026 г.)", notes: "ClaudePult:\n- Отвечать по-русски")
         #expect(full.user.contains("<<N1>>\n1. Любит чай (6 дек. 2026 г.)\n<</N1>>"))
         #expect(full.user.contains("<<N1>>\nClaudePult:\n- Отвечать по-русски\n<</N1>>"))

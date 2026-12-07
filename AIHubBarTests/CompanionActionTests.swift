@@ -82,8 +82,8 @@ import Testing
         #expect(off.system.contains("can do nothing yourself") && !off.system.contains("start_task"))
         #expect(!off.user.contains("Their projects"))
         let on = CompanionTalk.prompt(question: "q", history: [], work: "w", name: "Люмен", language: "Russian", nonce: "N1", acts: Self.known)
-        // The memory's two come with the memory (CompanionMemoryTests).
-        for kind in CompanionAction.kinds where kind != "remember" && kind != "forget" { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
+        // The memory's two come with the memory (CompanionMemoryTests), a shortcut with the shortcuts (CompanionShortcutsTests).
+        for kind in CompanionAction.kinds where !["remember", "forget", "run_shortcut"].contains(kind) { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
         #expect(on.system.contains("there is no action for that"), "an agent's request stays with its buttons")
         #expect(on.user.contains("<<N1>>\nClaudePult\nCantero\nCantero-site\n<</N1>>"), "the names are data inside the markers")
         let shape = try? JSONSerialization.jsonObject(with: on.schema) as? [String: Any]

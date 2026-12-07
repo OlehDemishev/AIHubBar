@@ -50,6 +50,9 @@ enum CompanionAction: Equatable, Sendable {
     case readClipboard
     /// «Посмотри на экран» (§7): one picture of the frontmost window, or of the whole screen, goes with the question.
     case look(whole: Bool)
+    /// «Запусти команду „Вечер“» (§7): one of the person's Shortcuts, by its exact name. After a «Да», unless that
+    /// shortcut is set to run without one.
+    case runShortcut(name: String)
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -62,7 +65,7 @@ enum CompanionAction: Equatable, Sendable {
     var needsYes: Bool {
         switch self {
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: false
-        case .startTask, .stopTask, .stopAll, .switchProfile, .forget: true
+        case .startTask, .stopTask, .stopAll, .switchProfile, .forget, .runShortcut: true
         case .remember(_, let asked): !asked
         }
     }
@@ -83,6 +86,7 @@ enum CompanionAction: Equatable, Sendable {
         case .forget: "forget"
         case .readClipboard: "read_clipboard"
         case .look: "look_screen"
+        case .runShortcut: "run_shortcut"
         }
     }
 
@@ -123,6 +127,8 @@ enum CompanionAction: Equatable, Sendable {
         var computers: [Computer] = []
         /// What it remembers, as the prompt numbers them: the file and the text. Nil — the memory is off.
         var facts: [Named]?
+        /// The person's Shortcuts by name. Nil — «Запускать быстрые команды» is off.
+        var shortcuts: [String]?
         var running: Int { tasks.count }
     }
 
@@ -138,6 +144,7 @@ enum CompanionAction: Equatable, Sendable {
         case noSession(String)
         case noComputer(String)
         case noFact
+        case noShortcut(String)
 
         var note: String? {
             switch self {
@@ -152,13 +159,15 @@ enum CompanionAction: Equatable, Sendable {
             case .noSession(let name): String(localized: "Не нашёл сессию «\(name)».")
             case .noComputer(let name): String(localized: "Не нашёл компьютер «\(name)», который принимает задачи.")
             case .noFact: String(localized: "Не нашёл такого в памяти.")
+            case .noShortcut(let name): name.isEmpty ? String(localized: "Не понял, какую быструю команду запустить.")
+                : String(localized: "Не нашёл быструю команду «\(name)».")
             }
         }
     }
 
     /// The kinds the model may name, as the prompt lists them.
     static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
-                        "remember", "forget", "read_clipboard", "look_screen"]
+                        "remember", "forget", "read_clipboard", "look_screen", "run_shortcut"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -179,6 +188,11 @@ enum CompanionAction: Equatable, Sendable {
             return .success(.openTopic(topic.rawValue, settings: kind == "open_settings" && topic.settings != nil))
         case "hide": return .success(.hide)
         case "read_clipboard": return .success(.readClipboard)
+        case "run_shortcut":
+            // Only one the person has, by its own name; with the switch off there is no such action at all.
+            guard let shortcuts = known.shortcuts else { return .failure(.unknown) }
+            guard let name = match(target, in: shortcuts) else { return .failure(.noShortcut(target)) }
+            return .success(.runShortcut(name: name))
         case "look_screen": return .success(.look(whole: target.lowercased() == "screen"))
         case "calmer": return .success(.calmer)
         case "start_task":
@@ -258,6 +272,7 @@ enum CompanionAction: Equatable, Sendable {
         case .switchProfile(_, let name): String(localized: "Включаю профиль «\(name)». Да?")
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
+        case .runShortcut(let name): String(localized: "Запускаю быструю команду «\(name)». Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: ""
         }
     }
@@ -279,6 +294,8 @@ enum CompanionAction: Equatable, Sendable {
         case .forget: "forget a fact"
         case .readClipboard: "read the clipboard aloud"
         case .look(let whole): whole ? "look at the screen" : "look at the front window"
+        // The shortcut's name stays out of the text log.
+        case .runShortcut: "run a shortcut"
         }
     }
 
@@ -292,6 +309,7 @@ enum CompanionAction: Equatable, Sendable {
         case .switchProfile(_, let name): String(localized: "профиль «\(name)»")
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
+        case .runShortcut(let name): String(localized: "быстрая команда «\(name)»")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: logName
         }
     }
