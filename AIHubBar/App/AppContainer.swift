@@ -716,7 +716,14 @@ final class AppContainer {
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
             companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
             // What Lumen may do when told to (SPEC-companion-acts §2): only these, each one a command the app already has.
-            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted] in
+            // A session row of another computer → the link to it: its own, or the link of the same computer when the row
+            // came over SSH (a computer reached both ways goes through the link).
+            let linkOf: @MainActor (SessionMachine) -> String? = { [links, remoteMachines] machine in
+                if let pairing = links.pairing(forMachine: machine.id) { return pairing }
+                guard let computer = remoteMachines.computerIDs[machine.id] else { return nil }
+                return links.links.first { $0.computer.caseInsensitiveCompare(computer) == .orderedSame }?.id
+            }
+            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted, remoteMachines] in
                 var known = CompanionAction.Known()
                 known.projects = store.projects.map(\.name)
                 known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
@@ -737,23 +744,52 @@ final class AppContainer {
                     guard [.claudeCode, .codex].contains(session.agent) else { return nil }
                     if let machine = session.machine {
                         // Any session there: one its hub does not run and is open, that computer offers to continue as a copy.
-                        guard settings.companion.otherComputers, links.pairing(forMachine: machine.id) != nil else { return nil }
+                        guard settings.companion.otherComputers, linkOf(machine) != nil else { return nil }
                     } else {
                         guard hosted.isHosted(session.id) || item.state == .ended else { return nil }
                     }
                     return .init(id: item.id, name: session.placeTitle)
                 }
-                // Linked computers that take a background task for Claude Code right now.
-                known.computers = links.links.filter(\.online).compactMap { link in
-                    guard let computer = links.computer(link.id), computer.hasClaude, computer.backgroundAllowed else { return nil }
+                // Sessions of a computer reached only over SSH: no message goes into them from here (said so when asked).
+                if settings.companion.otherComputers {
+                    known.sshSessions = sessions.items.compactMap { item in
+                        guard [.claudeCode, .codex].contains(item.session.agent), let machine = item.session.machine,
+                              remoteMachines.computerIDs[machine.id] != nil || settings.remoteMachines.contains(where: { $0.id == machine.id }),
+                              linkOf(machine) == nil else { return nil }
+                        return .init(id: item.id, name: item.session.placeTitle)
+                    }
+                }
+                // Other computers that take a background task for Claude Code right now: linked, then added over SSH.
+                var notReady: [String: CompanionAction.Known.NotReady] = [:]
+                let linked: [CompanionAction.Known.Computer] = links.links.compactMap { link in
+                    guard link.online, let computer = links.computer(link.id) else { notReady[link.name] = .offline; return nil }
+                    guard computer.hasClaude else { notReady[link.name] = .noClaude; return nil }
+                    guard computer.backgroundAllowed else { notReady[link.name] = .noBackground; return nil }
                     let projects = computer.startable.compactMap { project in
                         project.key.map { CompanionAction.Known.Named(id: $0, name: project.name) }
                     }
-                    return projects.isEmpty ? nil : .init(pairing: link.id, name: link.name, projects: projects)
+                    return projects.isEmpty ? nil : .init(pairing: link.id, name: link.name, projects: projects, computer: link.computer)
                 }
+                // Over SSH: answering now, Claude Code there, background tasks allowed, a project that is not the home folder.
+                let startable = remoteMachines.startable
+                let ssh: [CompanionAction.Known.Computer] = settings.remoteMachines.filter(\.isOn).compactMap { machine in
+                    guard let place = startable.first(where: { $0.machine.id == machine.id }) else {
+                        notReady[machine.title] = remoteMachines.links[machine.id] == .connected ? .noClaude : .offline
+                        return nil
+                    }
+                    guard place.agents.claude else { notReady[machine.title] = .noClaude; return nil }
+                    guard place.agents.background else { notReady[machine.title] = .noBackground; return nil }
+                    let projects = place.projects.filter { !$0.isHome }.map { CompanionAction.Known.Named(id: $0.path, name: $0.name) }
+                    return projects.isEmpty ? nil : .init(pairing: "", name: machine.title, projects: projects,
+                                                          computer: remoteMachines.computerIDs[machine.id] ?? "", ssh: machine.id)
+                }
+                known.computers = CompanionAction.merge(linked: linked, ssh: ssh)
+                // One that takes tasks one way is not refused for the other.
+                for computer in known.computers { notReady[computer.name] = nil }
+                known.notReady = notReady
                 return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake, remoteMachines] action in
                 switch action {
                 case .setSwitch(let which, let on):
                     let tile: QuickToggle = switch which {
@@ -822,6 +858,26 @@ final class AppContainer {
                         return .failed(CompanionAction.Problem.noSession(place).note ?? "")
                     }
                     SessionActions.show(item.session)
+                case .startTask(let name, let text, let remote?) where remote.ssh != nil:
+                    // Over SSH, as «Новая задача» sends it there: the helper runs `claude -p` in that folder.
+                    let machineID = remote.ssh ?? ""
+                    guard let place = remoteMachines.startable.first(where: { $0.machine.id == machineID }), place.agents.claude else {
+                        return .failed(CompanionAction.Problem.computerNotReady(remote.name, .offline).note ?? "")
+                    }
+                    guard place.agents.background else {
+                        return .failed(CompanionAction.Problem.computerNotReady(remote.name, .noBackground).note ?? "")
+                    }
+                    guard place.projects.contains(where: { $0.path == remote.key && !$0.isHome }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    Task { @MainActor in
+                        if let failure = await remoteMachines.startRun(machineID: machineID, folder: remote.key, task: text) {
+                            companion.report(String(localized: "Не запустилась на «\(remote.name)»: \(failure)"))
+                        } else {
+                            companion.report(String(localized: "Запущено на \(remote.name)."))
+                        }
+                    }
+                    return .said(String(localized: "Отправляю на \(remote.name)…"))
                 case .startTask(let name, let text, let remote?):
                     // Through the link, as «Новая задача» sends it; the answer comes later.
                     Task { @MainActor in
@@ -878,7 +934,10 @@ final class AppContainer {
                     let session = item.session
                     if let machine = session.machine {
                         // Through the link: into a session its hub runs, or an ended one going on there.
-                        guard let pairing = links.pairing(forMachine: machine.id) else { return .failed(String(localized: "Тот компьютер не ответил.")) }
+                        guard let pairing = linkOf(machine) else {
+                            // Reached only over SSH: the helper there neither writes into a session nor continues it.
+                            return .failed(CompanionAction.Problem.sessionOverSSH(place).note ?? "")
+                        }
                         let writable = links.sessionRow(id, on: pairing)?.writable == true
                         Task { @MainActor in
                             if writable {

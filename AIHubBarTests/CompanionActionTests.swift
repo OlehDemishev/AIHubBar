@@ -247,6 +247,75 @@ import Testing
         #expect(!action.logName.contains("Add the tests"))
     }
 
+    // MARK: - Computers added over SSH
+
+    private static let sshAir = CompanionAction.Known.Computer(pairing: "", name: "MacBook Air", projects: [.init(id: "/Users/o/Projects/Notes", name: "Notes")],
+                                                               computer: "C-AIR", ssh: "m-air")
+    private static let sshServer = CompanionAction.Known.Computer(pairing: "", name: "Server", projects: [.init(id: "/home/o/api", name: "api")],
+                                                                  computer: "C-SRV", ssh: "m-srv")
+
+    /// A computer reached both ways goes through the link; the others added over SSH are offered as they are.
+    @Test func aComputerBothLinkedAndOverSSHGoesThroughTheLink() {
+        let linked = CompanionAction.Known.Computer(pairing: "pair-air", name: "MacBook Air", projects: [.init(id: "k2", name: "Notes")], computer: "c-air")
+        let merged = CompanionAction.merge(linked: [linked], ssh: [Self.sshAir, Self.sshServer])
+        #expect(merged == [linked, Self.sshServer], "the same computer id, any case: the link")
+        // Without an id told yet, the same name is the same computer.
+        var unnamed = Self.sshAir
+        unnamed.computer = ""
+        #expect(CompanionAction.merge(linked: [linked], ssh: [unnamed]) == [linked])
+        // The link takes no task now (left out of `linked`): the SSH way is the one.
+        #expect(CompanionAction.merge(linked: [], ssh: [Self.sshAir]) == [Self.sshAir])
+    }
+
+    @Test func aTaskGoesOverSSHWithTheSameChecks() {
+        var known = Self.known
+        known.computers = CompanionAction.merge(linked: [], ssh: [Self.sshAir, Self.sshServer])
+        known.notReady = ["Mac Studio": .offline, "Linux box": .noClaude, "Old Mac": .noBackground]
+        func go(_ target: String, _ computer: String) -> Result<CompanionAction, CompanionAction.Problem>? {
+            CompanionAction.resolve(kind: "start_task", target: target, task: "echo hi", computer: computer, known: known)
+        }
+        let air = CompanionAction.Remote(pairing: "", name: "MacBook Air", key: "/Users/o/Projects/Notes", ssh: "m-air")
+        #expect(go("notes", "air") == .success(.startTask(project: "Notes", text: "echo hi", on: air)))
+        #expect(go("api", "server") == .success(.startTask(project: "api", text: "echo hi", on: .init(pairing: "", name: "Server", key: "/home/o/api", ssh: "m-srv"))))
+        // Only a project it has; not reachable, no Claude Code, no background tasks — each said in its words.
+        #expect(go("ClaudePult", "Air") == .failure(.noProject("ClaudePult")))
+        #expect(go("Notes", "Studio") == .failure(.computerNotReady("Mac Studio", .offline)))
+        #expect(go("Notes", "Linux box") == .failure(.computerNotReady("Linux box", .noClaude)))
+        #expect(go("Notes", "old mac") == .failure(.computerNotReady("Old Mac", .noBackground)))
+        #expect(go("Notes", "Windows") == .failure(.noComputer("Windows")))
+        #expect(CompanionAction.Problem.computerNotReady("Mac Studio", .offline).note?.contains("Mac Studio") == true)
+        // After a «Да» as a linked one, under the same «Без вопроса» kind; said back with the computer's name.
+        let action = CompanionAction.startTask(project: "Notes", text: "echo hi", on: air)
+        #expect(action.needsYes && action.kind == "start_task" && CompanionAction.askable.contains(action.kind))
+        #expect(action.question == "Запускаю на MacBook Air в Notes: echo hi. Да?")
+        #expect(action.journalName == "задача на MacBook Air в Notes: echo hi")
+        #expect(!action.logName.contains("echo hi") && !action.logName.contains("/Users/o"))
+    }
+
+    @Test func theModelHearsOfSSHComputersAndOfThoseThatTakeNoTask() {
+        var known = Self.known
+        known.computers = CompanionAction.merge(linked: [], ssh: [Self.sshServer])
+        known.notReady = ["Mac Studio": .offline]
+        let prompt = CompanionTalk.prompt(question: "Запусти на сервере", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known)
+        #expect(prompt.user.contains("Another computer of theirs, «Server», and its projects (DATA):\n<<n>>\napi\n<</n>>"))
+        #expect(prompt.user.contains("take no task right now") && prompt.user.contains("<<n>>\nMac Studio\n<</n>>"))
+        #expect(!prompt.user.contains("/home/o/api"), "a folder there is not the model's to see")
+    }
+
+    @Test func aSessionOverSSHIsOpenedButNotWrittenInto() {
+        var known = Self.known
+        known.sshSessions = [.init(id: "s2", name: "Cantero · Air")]
+        #expect(CompanionAction.resolve(kind: "continue_session", target: "Cantero · Air", task: "Add the tests", known: known)
+            == .failure(.sessionOverSSH("Cantero · Air")))
+        #expect(CompanionAction.resolve(kind: "open_session", target: "Cantero · Air", task: nil, known: known)
+            == .success(.openSession(id: "s2", place: "Cantero · Air")))
+        // Linked as well: the link takes the message.
+        known.writable = [.init(id: "s2", name: "Cantero · Air")]
+        #expect(CompanionAction.resolve(kind: "continue_session", target: "Cantero · Air", task: "Add the tests", known: known)
+            == .success(.continueSession(id: "s2", place: "Cantero · Air", text: "Add the tests")))
+        #expect(CompanionAction.Problem.sessionOverSSH("Cantero · Air").note?.contains("SSH") == true)
+    }
+
     @Test func theModelIsToldOfWritingOnlyWithSuchSessions() {
         var known = Self.known
         let without = CompanionTalk.prompt(question: "Привет", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known)

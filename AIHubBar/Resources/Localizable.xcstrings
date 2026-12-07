@@ -295740,6 +295740,158 @@
           }
         }
       }
+    },
+    "На «%@» нет Claude Code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد Claude Code على «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „%@“ ist Claude Code nicht installiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code isn’t on “%@”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code no está en «%@»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code n’est pas installé sur « %@ »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code tidak ada di “%@”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code non è presente su «%@»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」には Claude Code がありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”에는 Claude Code가 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „%@” nie ma Claude Code."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Claude Code não está em “%@”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «%@» немає Claude Code."
+          }
+        }
+      }
+    },
+    "В сессию «%@» отсюда писать не умею: тот компьютер добавлен только по SSH. Открыть её окно — могу.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أستطيع الكتابة في الجلسة «%@» من هنا: ذلك الحاسوب مضاف عبر SSH فقط. يمكنني فتح نافذتها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In die Sitzung „%@“ kann ich von hier nicht schreiben: Dieser Computer ist nur über SSH hinzugefügt. Ihr Fenster öffnen kann ich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t write into the session “%@” from here: that computer is added over SSH only. I can open its window."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo escribir en la sesión «%@» desde aquí: ese ordenador solo está añadido por SSH. Puedo abrir su ventana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne peux pas écrire dans la session « %@ » d’ici : cet ordinateur n’est ajouté que par SSH. Je peux ouvrir sa fenêtre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya tidak bisa menulis ke sesi “%@” dari sini: komputer itu hanya ditambahkan lewat SSH. Saya bisa membuka jendelanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da qui non posso scrivere nella sessione «%@»: quel computer è aggiunto solo via SSH. Posso aprirne la finestra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここからセッション「%@」には書き込めません。そのコンピュータは SSH だけで追加されています。ウインドウを開くことはできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 세션 “%@”에 쓸 수 없습니다. 그 컴퓨터는 SSH로만 추가되어 있습니다. 창을 여는 것은 가능합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do sesji „%@” nie umiem stąd pisać: ten komputer jest dodany tylko przez SSH. Mogę otworzyć jej okno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não consigo escrever na sessão “%@” daqui: esse computador foi adicionado só por SSH. Posso abrir a janela dela."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У сесію «%@» звідси писати не вмію: той комп’ютер додано лише через SSH. Відкрити її вікно — можу."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
