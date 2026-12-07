@@ -639,7 +639,9 @@ mod tests {
         let login = TerminalLogin { folder: PathBuf::from(r"C:\Users\Олег Д\AppData\Local\ClaudePult\remote-setup") };
         let strict = login.script_text("oleh@air.local", true, Path::new(r"C:\Windows\System32\OpenSSH\ssh.exe"));
         assert!(strict.contains("-o StrictHostKeyChecking=yes -- oleh@air.local \"python3 -\""), "{strict}");
-        assert!(strict.contains(r"'C:\Users\Олег Д\AppData\Local\ClaudePult\remote-setup\bootstrap.py'"));
+        // The folder's own separator before the file: `\` on Windows, `/` on Linux, where the tests also run.
+        let bootstrap = login.folder.join("bootstrap.py").to_string_lossy().into_owned();
+        assert!(bootstrap.starts_with(r"C:\Users\Олег Д\AppData\Local\ClaudePult\remote-setup") && strict.contains(&format!("'{bootstrap}'")), "{strict}");
         assert!(!login.script_text("air", false, Path::new("ssh")).contains("StrictHostKeyChecking"));
     }
 
