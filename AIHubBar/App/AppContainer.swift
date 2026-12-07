@@ -367,7 +367,11 @@ final class AppContainer {
                 return .failure(refusal)
             }
         }
-        companion.readNotes = { await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes() }.value }
+        companion.readNotes = { [settings] in
+            // The main account's notes and those of accounts with a config folder of their own.
+            let roots = await MainActor.run { [CompanionMemory.claudeProjects] + settings.claudeAccounts.map { CompanionMemory.claudeProjects(configDir: $0.expandedDir) } }
+            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots) }.value
+        }
         AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
         companion.readLeft = { [companion, sessions, runs, remoteMachines, settings] in

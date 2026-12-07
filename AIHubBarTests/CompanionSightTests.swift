@@ -192,4 +192,29 @@ struct CompanionSightTests {
         // Lumen in the middle of the whole screen's picture: straight ahead.
         #expect(CompanionSight.gaze(from: CGPoint(x: 800, y: 500), to: CGRect(x: 0, y: 0, width: 1600, height: 1000), screenHeight: 1000) == .zero)
     }
+
+    @Test @MainActor func moreAboutThePictureTakesItAgain() async {
+        let calls = Calls()
+        calls.replies = [Self.look, #"{"answer": "Ошибка сборки.", "task": ""}"#, #"{"answer": "Ошибка сборки: в строке 12 нет файла.", "task": ""}"#]
+        let companion = companion(calls)
+        await ask(companion, "что это за ошибка?")
+        #expect(companion.talk.last?.looked == false)
+        companion.more()
+        while companion.thinking { await Task.yield() }
+        // No first question this time: straight to a new picture, still with no actions.
+        #expect(calls.taken == [false, false] && calls.prompts.count == 3)
+        #expect(calls.prompts[2].picture == Data([1, 2, 3]) && !calls.prompts[2].system.contains("look_screen"))
+        #expect(companion.talk.count == 1 && companion.talk.last?.answer == "Ошибка сборки: в строке 12 нет файла." && companion.talk.last?.looked == false)
+        // No picture now (a password manager came in front): told from the words alone, not refused.
+        calls.picture = .failure(.secret("1Password"))
+        calls.replies = [#"{"answer": "Подробнее без картинки.", "task": ""}"#]
+        companion.more()
+        while companion.thinking { await Task.yield() }
+        #expect(calls.prompts.count == 4 && calls.prompts[3].picture == nil)
+        #expect(companion.talk.last?.answer == "Подробнее без картинки." && companion.talk.last?.looked == nil)
+        // An answer without a picture is told in more detail without one.
+        companion.more()
+        while companion.thinking { await Task.yield() }
+        #expect(calls.taken.count == 3)
+    }
 }

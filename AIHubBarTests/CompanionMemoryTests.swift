@@ -124,6 +124,20 @@ import Testing
         #expect(notes.contains("Cantero:\n- Old note — старое"))
         #expect(!notes.contains("ghp_") && !notes.contains("answer.md"))
         #expect(notes.count <= CompanionMemory.longestNotes)
+        // A second account's folder: its projects too; one both have is taken from where it was touched last.
+        let other = folder()
+        defer { try? FileManager.default.removeItem(at: other) }
+        let projects = CompanionMemory.claudeProjects(configDir: other.path)
+        #expect(projects.path == other.appending(path: "projects").path)
+        for (project, text) in [("-Users-me-Projects-Notes", "- [Work account](w.md) — рабочий\n"), ("-Users-me-Projects-Cantero", "- [Newer](n.md) — новее\n")] {
+            let dir = projects.appending(path: project).appending(path: "memory")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try text.write(to: dir.appending(path: "MEMORY.md"), atomically: true, encoding: .utf8)
+        }
+        let both = try #require(CompanionMemory.claudeNotes(in: [root, projects, root]))
+        #expect(both.contains("Notes:\n- Work account — рабочий") && both.contains("ClaudePult:\n"))
+        #expect(both.contains("Cantero:\n- Newer — новее") && !both.contains("Old note"))
+        #expect(both.components(separatedBy: "ClaudePult:").count == 2, "the same folder given twice is read once")
     }
 
     // MARK: - The conversation

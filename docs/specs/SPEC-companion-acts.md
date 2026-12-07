@@ -230,6 +230,10 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    would let another service have Claude Code's notes (they simply stay out), «Хранить разговоры», the facts in the
    `.aihubbar` file, Claude Code's notes of profiles with their own config folder, the notes' full files (only the
    indexes go).
+   **Other accounts' notes, 2026-12-07 (branch `feat/companion-leftovers-2`):** the notes are read from the main
+   `~/.claude/projects` and from `<config folder>/projects` of every Claude account added in Settings; a project
+   two accounts have notes about is taken from the one touched last. The facts in the `.aihubbar` file are left
+   out on purpose: a settings file from someone else must not plant facts.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
    **Done 2026-12-06 (branch `feat/companion-speaks-first`):** `CompanionAwayClock` and `CompanionAway`. Away is a
    locked or sleeping screen, or no keyboard and pointer for 5 minutes; a check that comes half an hour after the one
@@ -276,6 +280,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    type given by the extension — never guessed, so no HTML reader runs), up to 30 MB, taken out off the main thread.
    A locked PDF or a scan without text: «В этом файле нет текста, который можно прочитать вслух.» Left: Pages
    documents, a scan's text by recognition, the price warning for a cloud voice.
+   **Scans and the price, 2026-12-07 (branch `feat/companion-leftovers-2`):** a PDF without text has its first 10
+   pages recognized by Vision on this Mac, and a picture of a text (.png, .jpg, .heic, .tiff) is read the same way;
+   a picture with nothing written is said to have no text. A text of 1000 characters and more read by a paid voice
+   (OpenAI, Gemini) says so in the bubble with the count: «Читаю вслух голосом OpenAI (знаков: 4200) — сервис берёт
+   за них плату». Left: Pages documents; the count is a word, not a question before reading.
 6. **The screen when asked** (§7). **Done** (`feat/companion-screen`): the action `look_screen` — the model names it
    when the person's phrase asks to look or asks about what is on the screen; the app then takes one picture of the
    frontmost window of another app (the main screen on «весь экран», without the app's own windows and those never
@@ -292,6 +301,10 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    **The head, 2026-12-07 (branch `feat/companion-eyes-to-window`):** while the question with the picture is on its
    way, a 3D figure's head is turned to the middle of the window taken (of the screen, for «весь экран») instead of
    following the pointer, and goes back when the answer is there. The flat «Глиф» has no head to turn.
+   **«Подробнее», 2026-12-07 (branch `feat/companion-leftovers-2`):** an exchange answered with a picture is marked
+   (`CompanionExchange.looked`); «Подробнее» on it takes a picture again — straight away, without the first
+   question, still with no actions and no search — and when no picture can be taken now it is told in more detail
+   from the words alone.
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability. **Shortcuts done**
    (`feat/companion-home`): the action `run_shortcut` — the names of the person's shortcuts (`shortcuts list`, read
    behind and kept for 5 minutes, 150 at most) go with a question as DATA; the model names one, the app takes only a

@@ -149,11 +149,23 @@ nonisolated enum CompanionMemory {
 
     /// The indexes of those notes, the projects touched last first — read, never written (§4). A line an entry, its
     /// link taken out, keys too. Nil — none.
-    static func claudeNotes(in root: URL = claudeProjects) -> String? {
+    static func claudeNotes(in root: URL = claudeProjects) -> String? { claudeNotes(in: [root]) }
+
+    /// The `projects` folder of a Claude account kept in its own config folder (`CLAUDE_CONFIG_DIR`).
+    static func claudeProjects(configDir: String) -> URL {
+        URL(fileURLWithPath: configDir, isDirectory: true).appending(path: "projects", directoryHint: .isDirectory)
+    }
+
+    /// The same over several accounts' folders: the main one and those with a config folder of their own. A project
+    /// that two accounts have notes about is taken from the one touched last.
+    static func claudeNotes(in roots: [URL]) -> String? {
         let manager = FileManager.default
-        let folders = (try? manager.contentsOfDirectory(atPath: root.path)) ?? []
         var found: [(name: String, at: Date, lines: [String])] = []
-        for folder in folders {
+        var seen = Set<String>()
+        let all = roots.filter { seen.insert($0.standardizedFileURL.path).inserted }.flatMap { root in
+            ((try? manager.contentsOfDirectory(atPath: root.path)) ?? []).map { (root, $0) }
+        }
+        for (root, folder) in all {
             let url = root.appending(path: folder).appending(path: "memory/MEMORY.md")
             guard let raw = try? String(contentsOf: url, encoding: .utf8) else { continue }
             let lines = raw.split(whereSeparator: \.isNewline).compactMap { line -> String? in
@@ -171,7 +183,8 @@ nonisolated enum CompanionMemory {
         }
         guard !found.isEmpty else { return nil }
         var text = ""
-        for project in found.sorted(by: { $0.at > $1.at }).prefix(noteProjects) {
+        var named = Set<String>()
+        for project in found.sorted(by: { $0.at > $1.at }).filter({ named.insert($0.name).inserted }).prefix(noteProjects) {
             let block = "\(CompanionTalk.scrubbed(project.name)):\n" + project.lines.joined(separator: "\n") + "\n"
             guard text.count + block.count <= longestNotes else { break }
             text += block

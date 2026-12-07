@@ -678,11 +678,19 @@
               "name" : "Memoria del compagno"
             },
             {
+              "detail" : "«Continua la sessione Cantero: aggiungi i test» — dopo un «sì» scrive in una sessione gestita da AI Hub Bar o ne continua una terminata. Non scrive in una sessione aperta in un terminale.",
+              "name" : "Un messaggio in una sessione"
+            },
+            {
+              "detail" : "«Cosa resta?» — elenca le richieste di autorizzazione, le sessioni in attesa e al lavoro, le attività in background e la coda.",
+              "name" : "Cosa resta"
+            },
+            {
               "detail" : "Di ritorno dopo mezz'ora o più — mostra cosa è finito, cosa aspetta e quale limite si è azzerato.",
               "name" : "Mentre non c'era"
             },
             {
-              "detail" : "Un testo selezionato tramite il menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Esc interrompe.",
+              "detail" : "Un testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere un testo, un PDF, un Word, una scansione o la foto di una pagina. Esc per fermare.",
               "name" : "Lettura ad alta voce"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Comandi rapidi"
             },
             {
-              "detail" : "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo per nome. Il compagno non legge lo stato della casa.",
+              "detail" : "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo con il suo nome. Se il comando termina con un testo (se una luce è accesa, la temperatura), il compagno lo mostra.",
               "name" : "Casa intelligente"
             }
           ],

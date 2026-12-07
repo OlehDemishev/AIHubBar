@@ -678,11 +678,19 @@
               "name" : "Gedächtnis des Begleiters"
             },
             {
+              "detail" : "„Setze die Sitzung Cantero fort: Füge die Tests hinzu“ – nach einem „Ja“ schreibt er in eine Sitzung, die AI Hub Bar führt, oder setzt eine beendete fort. In eine im Terminal geöffnete Sitzung schreibt er nicht.",
+              "name" : "Nachricht in eine Sitzung"
+            },
+            {
+              "detail" : "„Was ist noch offen?“ – er zählt die Berechtigungsanfragen, die wartenden und arbeitenden Sitzungen, die Hintergrundaufgaben und die Warteschlange auf.",
+              "name" : "Was noch offen ist"
+            },
+            {
               "detail" : "Nach einer halben Stunde oder mehr zurück – er zeigt, was fertig ist, was wartet und welches Limit zurückgesetzt wurde.",
               "name" : "Während Sie weg waren"
             },
             {
-              "detail" : "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei, oder „Lies vor, was in der Zwischenablage ist“. Esc stoppt.",
+              "detail" : "Markierter Text über das Menü „Dienste“, ein Text oder eine Datei, auf die Figur gezogen, oder „Lies vor, was in der Zwischenablage ist“. Eine Datei kann Text, PDF, Word, ein Scan oder ein Foto einer Seite sein. Esc stoppt.",
               "name" : "Vorlesen"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Schnellbefehle"
             },
             {
-              "detail" : "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu und bitten Sie mit dessen Namen. Den Zustand des Zuhauses liest der Begleiter nicht.",
+              "detail" : "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu – und bitten Sie mit dessen Namen darum. Endet der Kurzbefehl mit einem Text (ob ein Licht brennt, die Temperatur), zeigt der Begleiter ihn an.",
               "name" : "Smart Home"
             }
           ],

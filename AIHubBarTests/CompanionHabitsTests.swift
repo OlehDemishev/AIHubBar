@@ -174,4 +174,42 @@ import Testing
         #expect(!CompanionReading.isDocument(page))
         #expect(!CompanionReading.isDocument(folder.appending(path: "missing.docx")))
     }
+
+    @Test func aLongTextWithAPaidVoiceSaysSo() {
+        #expect(CompanionReading.note(characters: 200, paidBy: nil) == "Читаю вслух. Esc — остановить.")
+        #expect(CompanionReading.note(characters: 30_000, paidBy: nil) == "Читаю вслух начало: текст длинный. Esc — остановить.")
+        // A short text is not worth the word; a long one names the service and how much it reads.
+        #expect(CompanionReading.note(characters: 200, paidBy: "OpenAI") == "Читаю вслух. Esc — остановить.")
+        #expect(CompanionReading.note(characters: 4200, paidBy: "OpenAI") == "Читаю вслух голосом OpenAI (знаков: 4200) — сервис берёт за них плату. Esc — остановить.")
+        #expect(CompanionReading.note(characters: 30_000, paidBy: "Gemini") == "Читаю вслух начало голосом Gemini (знаков: 20000) — сервис берёт за них плату. Esc — остановить.")
+        #expect(CompanionVoiceEngine.allCases.filter(\.isPaid) == [.gemini, .openai])
+    }
+
+    @Test func aPictureOfATextIsRecognized() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "scan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // A white page with one black line, as a PNG.
+        let size = CGSize(width: 1200, height: 300)
+        let context = try #require(CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(.white)
+        context.fill(CGRect(origin: .zero, size: size))
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Release notes 2026", attributes: [
+            .font: NSFont.systemFont(ofSize: 96), .foregroundColor: NSColor.black,
+        ]))
+        context.textPosition = CGPoint(x: 60, y: 110)
+        CTLineDraw(line, context)
+        let image = try #require(context.makeImage())
+        let png = folder.appending(path: "page.png")
+        try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])).write(to: png)
+        #expect(CompanionReading.isDocument(png))
+        #expect(CompanionReading.document(png)?.lowercased().contains("release notes") == true)
+        // A picture with nothing written in it has nothing to read.
+        context.fill(CGRect(origin: .zero, size: size))
+        let blank = folder.appending(path: "blank.png")
+        let empty = try #require(context.makeImage())
+        try #require(NSBitmapImageRep(cgImage: empty).representation(using: .png, properties: [:])).write(to: blank)
+        #expect(CompanionReading.document(blank) == nil)
+    }
 }

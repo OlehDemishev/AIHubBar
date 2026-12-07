@@ -123,6 +123,22 @@ nonisolated enum CompanionReading {
         return pieces
     }
 
+    /// A text this long read by a paid voice is worth a word about its price.
+    static let pricey = 1000
+
+    /// The bubble's line while it reads: that it reads, that it is only the beginning, and — for a long text with a
+    /// service's voice — that the service bills it.
+    static func note(characters: Int, paidBy service: String?) -> String {
+        let read = min(characters, longest)
+        if let service, read >= pricey {
+            return characters > longest
+                ? String(localized: "Читаю вслух начало голосом \(service) (знаков: \(String(read))) — сервис берёт за них плату. Esc — остановить.")
+                : String(localized: "Читаю вслух голосом \(service) (знаков: \(String(read))) — сервис берёт за них плату. Esc — остановить.")
+        }
+        return characters > longest ? String(localized: "Читаю вслух начало: текст длинный. Esc — остановить.")
+            : String(localized: "Читаю вслух. Esc — остановить.")
+    }
+
     /// A text file's words; nil for anything else (a folder, a picture, a file too big or not in UTF-8 or UTF-16).
     static func text(of url: URL) -> String? {
         guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true,

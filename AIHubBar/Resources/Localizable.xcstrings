@@ -286707,82 +286707,6 @@
         }
       }
     },
-    "«Запусти команду „Вечер“», «включи свет в кабинете» — %@ запускает вашу быструю команду с таким названием из приложения «Команды», после «да». Так он управляет и домом: сцены и устройства приложения «Дом» добавляются в быстрые команды. С вопросом в сервис AI уходят названия ваших команд. Состояние дома (горит ли свет) он не читает.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Run the shortcut ‘Evening’”, “turn on the light in the study” — %@ runs your shortcut of that name from the Shortcuts app, after a “yes”. This is how it controls the home too: the Home app's scenes and accessories are added to shortcuts. The names of your shortcuts go to the AI service with a question. It does not read the home's state (whether a light is on)."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Запусти команду „Вечір“», «увімкни світло в кабінеті» — %@ запускає вашу швидку команду з такою назвою з програми «Швидкі команди», після «так». Так він керує і домом: сцени та пристрої програми «Дім» додаються у швидкі команди. Із запитанням у сервіс AI йдуть назви ваших команд. Стан дому (чи горить світло) він не читає."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Starte den Kurzbefehl ‚Abend‘“, „Schalte das Licht im Arbeitszimmer ein“ – %@ führt Ihren Kurzbefehl dieses Namens aus der App „Kurzbefehle“ aus, nach einem „Ja“. So steuert er auch das Zuhause: Szenen und Geräte der Home-App werden zu Kurzbefehlen hinzugefügt. Mit einer Frage gehen die Namen Ihrer Kurzbefehle an den KI-Dienst. Den Zustand des Zuhauses (ob ein Licht brennt) liest er nicht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Lance le raccourci “Soir” », « allume la lumière du bureau » — %@ exécute votre raccourci de ce nom dans l'app Raccourcis, après un « oui ». C'est ainsi qu'il pilote aussi la maison : les scènes et accessoires de l'app Maison s'ajoutent aux raccourcis. Les noms de vos raccourcis partent au service d'IA avec la question. Il ne lit pas l'état de la maison (si une lumière est allumée)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Ejecuta el atajo “Noche”», «enciende la luz del despacho»: %@ ejecuta su atajo con ese nombre de la app Atajos, tras un «sí». Así controla también la casa: las escenas y accesorios de la app Casa se añaden a los atajos. Los nombres de sus atajos van al servicio de IA con la pregunta. No lee el estado de la casa (si una luz está encendida)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Esegui il comando “Sera”», «accendi la luce dello studio» — %@ esegue il tuo comando rapido con quel nome dall'app Comandi Rapidi, dopo un «sì». Così controlla anche la casa: le scene e gli accessori dell'app Casa si aggiungono ai comandi rapidi. I nomi dei tuoi comandi vanno al servizio AI con la domanda. Non legge lo stato della casa (se una luce è accesa)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Execute o atalho ‘Noite’”, “acenda a luz do escritório” — %@ executa o seu atalho com esse nome do app Atalhos, depois de um “sim”. É assim que ele controla a casa também: as cenas e os acessórios do app Casa são adicionados aos atalhos. Os nomes dos seus atalhos vão para o serviço de IA com a pergunta. Ele não lê o estado da casa (se uma luz está acesa)."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Uruchom skrót ‚Wieczór’”, „włącz światło w gabinecie” — %@ uruchamia Twój skrót o tej nazwie z aplikacji Skróty, po „tak”. W ten sposób steruje też domem: sceny i akcesoria z aplikacji Dom dodaje się do skrótów. Nazwy Twoich skrótów trafiają z pytaniem do usługi AI. Stanu domu (czy światło się świeci) nie odczytuje."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「ショートカット“夜”を実行して」「書斎の照明をつけて」— %@ は「ショートカット」アプリのその名前のショートカットを、「はい」のあとで実行します。家の操作もこの方法です：「ホーム」アプリのシーンやアクセサリをショートカットに追加します。質問と一緒に、ショートカットの名前が AI サービスに送られます。家の状態（照明がついているか）は読みません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘단축어 “저녁” 실행해’, ‘서재 불 켜 줘’ — %@이(가) 단축어 앱에서 그 이름의 단축어를 ‘예’ 후에 실행합니다. 집도 이렇게 제어합니다: 홈 앱의 장면과 액세서리를 단축어에 추가하면 됩니다. 질문과 함께 단축어 이름이 AI 서비스로 전송됩니다. 집의 상태(불이 켜져 있는지)는 읽지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«شغّل الاختصار “المساء”»، «أشعل ضوء المكتب» — يشغّل %@ اختصارك بهذا الاسم من تطبيق الاختصارات، بعد «نعم». وهكذا يتحكم في المنزل أيضًا: تُضاف مشاهد وملحقات تطبيق المنزل إلى الاختصارات. تُرسل أسماء اختصاراتك مع السؤال إلى خدمة الذكاء الاصطناعي. لا يقرأ حالة المنزل (هل الضوء مضاء)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Jalankan pintasan ‘Malam’”, “nyalakan lampu ruang kerja” — %@ menjalankan pintasan Anda dengan nama itu dari app Pintasan, setelah “ya”. Begitulah ia mengendalikan rumah juga: skenario dan aksesori app Rumah ditambahkan ke pintasan. Nama pintasan Anda dikirim ke layanan AI bersama pertanyaan. Ia tidak membaca keadaan rumah (apakah lampu menyala)."
-          }
-        }
-      }
-    },
     "Быстрые команды без вопроса": {
       "localizations": {
         "en": {
@@ -288303,82 +288227,6 @@
         }
       }
     },
-    "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Esc — остановить.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's on the clipboard”. Esc stops it."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Виділений текст через меню «Служби», текст або файл, перетягнутий на фігурку, або «прочитай, що в буфері». Esc — зупинити."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei, oder „Lies vor, was in der Zwischenablage ist“. Esc stoppt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Échap arrête."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un texto seleccionado mediante el menú Servicios, un texto o archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». Esc lo detiene."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un testo selezionato tramite il menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Esc interrompe."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. Esc para."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Esc zatrzymuje."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「サービス」メニューから選択したテキスト、フィギュアにドラッグしたテキストやファイル、または「クリップボードの内容を読んで」。Esc で停止します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서비스 메뉴를 통한 선택한 텍스트, 피규어 위로 드래그한 텍스트나 파일, 또는 ‘클립보드 내용 읽어 줘’. Esc로 중지합니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نص محدد عبر قائمة الخدمات، أو نص أو ملف مسحوب إلى الشخصية، أو «اقرأ ما في الحافظة». Esc للإيقاف."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teks terpilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. Esc menghentikan."
-          }
-        }
-      }
-    },
     "Действует только по вашей фразе: текст со страницы, из сессии или со снимка ничего не запускает.": {
       "localizations": {
         "en": {
@@ -288451,82 +288299,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ia hanya bertindak atas ucapan Anda sendiri: teks dari halaman, sesi, atau gambar tidak menjalankan apa pun."
-          }
-        }
-      }
-    },
-    "Добавьте сцену или устройство из приложения «Дом» в быструю команду — и просите по её названию. Состояние дома компаньон не читает.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a scene or an accessory from the Home app to a shortcut and ask by its name. The companion does not read the home's state."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Додайте сцену або пристрій із програми «Дім» у швидку команду — і просіть за її назвою. Стан дому компаньйон не читає."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu und bitten Sie mit dessen Namen. Den Zustand des Zuhauses liest der Begleiter nicht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci et demandez-le par son nom. Le compagnon ne lit pas l'état de la maison."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. El compañero no lee el estado de la casa."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo per nome. Il compagno non legge lo stato della casa."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicione uma cena ou um acessório do app Casa a um atalho e peça pelo nome dele. O companheiro não lê o estado da casa."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu i proś, podając jego nazwę. Towarzysz nie odczytuje stanu domu."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「ホーム」アプリのシーンやアクセサリをショートカットに追加し、その名前で頼みます。コンパニオンは家の状態を読みません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "홈 앱의 장면이나 액세서리를 단축어에 추가하고 그 이름으로 요청하세요. 컴패니언은 집의 상태를 읽지 않습니다."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أضف مشهدًا أو ملحقًا من تطبيق المنزل إلى اختصار واطلبه باسمه. لا يقرأ الرفيق حالة المنزل."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tambahkan skenario atau aksesori dari app Rumah ke pintasan dan mintalah dengan namanya. Pendamping tidak membaca keadaan rumah."
           }
         }
       }
@@ -291281,6 +291053,702 @@
           "stringUnit": {
             "state": "translated",
             "value": "File ini tidak memiliki teks yang bisa dibacakan."
+          }
+        }
+      }
+    },
+    "«Запусти команду „Вечер“», «включи свет в кабинете» — %@ запускает вашу быструю команду с таким названием из приложения «Команды», после «да». Так он управляет и домом: сцены и устройства приложения «Дом» добавляются в быстрые команды. С вопросом в сервис AI уходят названия ваших команд. Состояние дома (горит ли свет) он узнаёт только от команды, которая возвращает текст.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Run the shortcut ‘Evening’”, “turn on the light in the study” — %@ runs your shortcut of that name from the Shortcuts app, after a “yes”. This is how it controls the home too: the Home app's scenes and accessories are added to shortcuts. The names of your shortcuts go to the AI service with a question. It learns the home's state (whether a light is on) only from a shortcut that gives a text back."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Запусти команду „Вечір“», «увімкни світло в кабінеті» — %@ запускає вашу швидку команду з такою назвою з програми «Швидкі команди», після «так». Так він керує і домом: сцени та пристрої програми «Дім» додаються у швидкі команди. Із запитанням у сервіс AI йдуть назви ваших команд. Стан дому (чи горить світло) він дізнається лише від команди, яка повертає текст."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Starte den Kurzbefehl ‚Abend‘“, „Schalte das Licht im Arbeitszimmer ein“ – %@ führt Ihren Kurzbefehl dieses Namens aus der App „Kurzbefehle“ aus, nach einem „Ja“. So steuert er auch das Zuhause: Szenen und Geräte der Home-App werden zu Kurzbefehlen hinzugefügt. Mit einer Frage gehen die Namen Ihrer Kurzbefehle an den KI-Dienst. Den Zustand des Zuhauses (ob ein Licht brennt) erfährt er nur von einem Kurzbefehl, der einen Text zurückgibt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Lance le raccourci “Soir” », « allume la lumière du bureau » — %@ exécute votre raccourci de ce nom dans l'app Raccourcis, après un « oui ». C'est ainsi qu'il pilote aussi la maison : les scènes et accessoires de l'app Maison s'ajoutent aux raccourcis. Les noms de vos raccourcis partent au service d'IA avec la question. Il ne connaît l'état de la maison (si une lumière est allumée) que par un raccourci qui renvoie un texte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ejecuta el atajo “Noche”», «enciende la luz del despacho»: %@ ejecuta su atajo con ese nombre de la app Atajos, tras un «sí». Así controla también la casa: las escenas y accesorios de la app Casa se añaden a los atajos. Los nombres de sus atajos van al servicio de IA con la pregunta. El estado de la casa (si una luz está encendida) solo lo conoce por un atajo que devuelve un texto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Esegui il comando “Sera”», «accendi la luce dello studio» — %@ esegue il tuo comando rapido con quel nome dall'app Comandi Rapidi, dopo un «sì». Così controlla anche la casa: le scene e gli accessori dell'app Casa si aggiungono ai comandi rapidi. I nomi dei tuoi comandi vanno al servizio AI con la domanda. Lo stato della casa (se una luce è accesa) lo conosce solo da un comando che restituisce un testo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Execute o atalho ‘Noite’”, “acenda a luz do escritório” — %@ executa o seu atalho com esse nome do app Atalhos, depois de um “sim”. É assim que ele controla a casa também: as cenas e os acessórios do app Casa são adicionados aos atalhos. Os nomes dos seus atalhos vão para o serviço de IA com a pergunta. O estado da casa (se uma luz está acesa) ele só conhece por um atalho que devolve um texto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Uruchom skrót ‚Wieczór’”, „włącz światło w gabinecie” — %@ uruchamia Twój skrót o tej nazwie z aplikacji Skróty, po „tak”. W ten sposób steruje też domem: sceny i akcesoria z aplikacji Dom dodaje się do skrótów. Nazwy Twoich skrótów trafiają z pytaniem do usługi AI. Stan domu (czy światło się świeci) poznaje tylko ze skrótu, który zwraca tekst."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ショートカット“夜”を実行して」「書斎の照明をつけて」— %@ は「ショートカット」アプリのその名前のショートカットを、「はい」のあとで実行します。家の操作もこの方法です：「ホーム」アプリのシーンやアクセサリをショートカットに追加します。質問と一緒に、ショートカットの名前が AI サービスに送られます。家の状態（照明がついているか）は、テキストを返すショートカットからのみ分かります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘단축어 “저녁” 실행해’, ‘서재 불 켜 줘’ — %@이(가) 단축어 앱에서 그 이름의 단축어를 ‘예’ 후에 실행합니다. 집도 이렇게 제어합니다: 홈 앱의 장면과 액세서리를 단축어에 추가하면 됩니다. 질문과 함께 단축어 이름이 AI 서비스로 전송됩니다. 집의 상태(불이 켜져 있는지)는 텍스트를 반환하는 단축어를 통해서만 알 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«شغّل الاختصار “المساء”»، «أشعل ضوء المكتب» — يشغّل %@ اختصارك بهذا الاسم من تطبيق الاختصارات، بعد «نعم». وهكذا يتحكم في المنزل أيضًا: تُضاف مشاهد وملحقات تطبيق المنزل إلى الاختصارات. تُرسل أسماء اختصاراتك مع السؤال إلى خدمة الذكاء الاصطناعي. يعرف حالة المنزل (هل الضوء مضاء) فقط من اختصار يعيد نصًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Jalankan pintasan ‘Malam’”, “nyalakan lampu ruang kerja” — %@ menjalankan pintasan Anda dengan nama itu dari app Pintasan, setelah “ya”. Begitulah ia mengendalikan rumah juga: skenario dan aksesori app Rumah ditambahkan ke pintasan. Nama pintasan Anda dikirim ke layanan AI bersama pertanyaan. Keadaan rumah (apakah lampu menyala) hanya diketahuinya dari pintasan yang mengembalikan teks."
+          }
+        }
+      }
+    },
+    "«Продолжи сессию Cantero: добавь тесты» — после «да» пишет в сессию, которую ведёт AI Hub Bar, или продолжает законченную. В сессию, открытую в терминале, не пишет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Continue the Cantero session: add the tests” — after a “yes” it writes into a session AI Hub Bar runs, or goes on with an ended one. It does not write into a session open in a terminal."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Продовж сесію Cantero: додай тести» — після «так» пише в сесію, яку веде AI Hub Bar, або продовжує завершену. У сесію, відкриту в терміналі, не пише."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Setze die Sitzung Cantero fort: Füge die Tests hinzu“ – nach einem „Ja“ schreibt er in eine Sitzung, die AI Hub Bar führt, oder setzt eine beendete fort. In eine im Terminal geöffnete Sitzung schreibt er nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Continue la session Cantero : ajoute les tests » — après un « oui », il écrit dans une session menée par AI Hub Bar ou reprend une session terminée. Il n'écrit pas dans une session ouverte dans un terminal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Continúa la sesión Cantero: añade las pruebas»: tras un «sí» escribe en una sesión que lleva AI Hub Bar o continúa una terminada. No escribe en una sesión abierta en un terminal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Continua la sessione Cantero: aggiungi i test» — dopo un «sì» scrive in una sessione gestita da AI Hub Bar o ne continua una terminata. Non scrive in una sessione aperta in un terminale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Continue a sessão Cantero: adicione os testes” — depois de um “sim” ele escreve em uma sessão conduzida pelo AI Hub Bar ou continua uma encerrada. Não escreve em uma sessão aberta em um terminal."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Kontynuuj sesję Cantero: dodaj testy” — po „tak” pisze do sesji prowadzonej przez AI Hub Bar albo kontynuuje zakończoną. Do sesji otwartej w terminalu nie pisze."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Cantero のセッションを続けて：テストを追加して」—「はい」のあと、AI Hub Bar が動かしているセッションに書き込むか、終了したセッションを続けます。ターミナルで開いているセッションには書き込みません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘Cantero 세션을 계속해: 테스트를 추가해’ — ‘예’ 후에 AI Hub Bar가 실행하는 세션에 쓰거나 종료된 세션을 이어 갑니다. 터미널에서 열린 세션에는 쓰지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«تابع جلسة Cantero: أضف الاختبارات» — بعد «نعم» يكتب في جلسة يديرها AI Hub Bar أو يتابع جلسة منتهية. لا يكتب في جلسة مفتوحة في الطرفية."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Lanjutkan sesi Cantero: tambahkan tes” — setelah “ya”, ia menulis ke sesi yang dijalankan AI Hub Bar atau melanjutkan sesi yang sudah selesai. Ia tidak menulis ke sesi yang terbuka di terminal."
+          }
+        }
+      }
+    },
+    "«Что осталось?» — перечислит запросы разрешения, сессии, которые ждут и работают, фоновые задачи и очередь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“What is left?” — it lists the permission requests, the sessions waiting and working, the background tasks and the queue."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Що залишилося?» — перелічить запити дозволу, сесії, які чекають і працюють, фонові задачі та чергу."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Was ist noch offen?“ – er zählt die Berechtigungsanfragen, die wartenden und arbeitenden Sitzungen, die Hintergrundaufgaben und die Warteschlange auf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Qu'est-ce qui reste ? » — il énumère les demandes d'autorisation, les sessions qui attendent et qui travaillent, les tâches en arrière-plan et la file d'attente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«¿Qué queda?»: enumera las solicitudes de permiso, las sesiones que esperan y las que trabajan, las tareas en segundo plano y la cola."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Cosa resta?» — elenca le richieste di autorizzazione, le sessioni in attesa e al lavoro, le attività in background e la coda."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“O que falta?” — ele lista os pedidos de permissão, as sessões que esperam e as que trabalham, as tarefas em segundo plano e a fila."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Co zostało?” — wymieni prośby o pozwolenie, sesje, które czekają i pracują, zadania w tle i kolejkę."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「何が残っている？」— 許可のリクエスト、待機中と作業中のセッション、バックグラウンドタスク、キューを挙げます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘뭐가 남았어?’ — 권한 요청, 기다리는 세션과 작업 중인 세션, 백그라운드 작업, 대기열을 알려 줍니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«ما الذي بقي؟» — يسرد طلبات الإذن، والجلسات التي تنتظر والتي تعمل، والمهام في الخلفية، وقائمة الانتظار."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Apa yang tersisa?” — ia menyebutkan permintaan izin, sesi yang menunggu dan yang bekerja, tugas latar belakang, dan antrean."
+          }
+        }
+      }
+    },
+    "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Файл — текст, PDF, Word, скан или фото страницы. Esc — остановить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's in the clipboard”. A file can be a text, a PDF, a Word file, a scan or a photo of a page. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділений текст через меню «Служби», текст або файл, перетягнутий на фігурку, або «прочитай, що в буфері». Файл — текст, PDF, Word, скан або фото сторінки. Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierter Text über das Menü „Dienste“, ein Text oder eine Datei, auf die Figur gezogen, oder „Lies vor, was in der Zwischenablage ist“. Eine Datei kann Text, PDF, Word, ein Scan oder ein Foto einer Seite sein. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être un texte, un PDF, un document Word, un scan ou la photo d'une page. Échap pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un texto seleccionado mediante el menú Servicios, un texto o un archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, un escaneo o la foto de una página. Esc para detener."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere un testo, un PDF, un Word, una scansione o la foto di una pagina. Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, um escaneamento ou a foto de uma página. Esc para parar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, skan lub zdjęcie strony. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「サービス」メニューから選択したテキスト、フィギュアにドラッグしたテキストやファイル、または「クリップボードの内容を読んで」。ファイルはテキスト、PDF、Word、スキャン、ページの写真に対応。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서비스 메뉴를 통한 선택한 텍스트, 피규어에 끌어다 놓은 텍스트나 파일, 또는 ‘클립보드에 있는 것을 읽어 줘’. 파일은 텍스트, PDF, Word, 스캔 또는 페이지 사진일 수 있습니다. Esc로 중지."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص محدد عبر قائمة الخدمات، أو نص أو ملف مسحوب إلى الشخصية، أو «اقرأ ما في الحافظة». الملف قد يكون نصًا أو PDF أو Word أو مسحًا ضوئيًا أو صورة صفحة. Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks yang dipilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, hasil pindai, atau foto halaman. Esc untuk berhenti."
+          }
+        }
+      }
+    },
+    "Добавьте сцену или устройство из приложения «Дом» в быструю команду — и просите по её названию. Если команда заканчивается текстом (горит ли свет, температура), компаньон его покажет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a scene or an accessory from the Home app to a shortcut — and ask by its name. If the shortcut ends with a text (whether a light is on, the temperature), the companion shows it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте сцену або пристрій із програми «Дім» у швидку команду — і просіть за її назвою. Якщо команда закінчується текстом (чи горить світло, температура), компаньйон його покаже."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu – und bitten Sie mit dessen Namen darum. Endet der Kurzbefehl mit einem Text (ob ein Licht brennt, die Temperatur), zeigt der Begleiter ihn an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci — et demandez-le par son nom. Si le raccourci se termine par un texte (lumière allumée ou non, température), le compagnon l'affiche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. Si el atajo termina con un texto (si una luz está encendida, la temperatura), el compañero lo muestra."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo con il suo nome. Se il comando termina con un testo (se una luce è accesa, la temperatura), il compagno lo mostra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione uma cena ou um acessório do app Casa a um atalho — e peça pelo nome dele. Se o atalho terminar com um texto (se uma luz está acesa, a temperatura), o companheiro mostra."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu — i proś po jego nazwie. Jeśli skrót kończy się tekstem (czy światło się świeci, temperatura), towarzysz go pokaże."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ホーム」アプリのシーンやアクセサリをショートカットに追加して、その名前で頼みます。ショートカットがテキスト（照明がついているか、温度など）で終わる場合、コンパニオンがそれを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 앱의 장면이나 액세서리를 단축어에 추가하고 그 이름으로 요청하세요. 단축어가 텍스트(불이 켜져 있는지, 온도)로 끝나면 컴패니언이 보여 줍니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مشهدًا أو ملحقًا من تطبيق المنزل إلى اختصار — واطلبه باسمه. إذا انتهى الاختصار بنص (هل الضوء مضاء، درجة الحرارة) فسيعرضه الرفيق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan skenario atau aksesori dari app Rumah ke pintasan — lalu minta dengan namanya. Jika pintasan diakhiri dengan teks (apakah lampu menyala, suhu), pendamping akan menampilkannya."
+          }
+        }
+      }
+    },
+    "Сообщение в сессию": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message into a session"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення в сесію"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht in eine Sitzung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un message dans une session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mensaje a una sesión"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un messaggio in una sessione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem para uma sessão"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość do sesji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションへのメッセージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션에 메시지 보내기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رسالة إلى جلسة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan ke sesi"
+          }
+        }
+      }
+    },
+    "Читаю вслух голосом %@ (знаков: %@) — сервис берёт за них плату. Esc — остановить.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Читаю вслух голосом %1$@ (знаков: %2$@) — сервис берёт за них плату. Esc — остановить."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading aloud with the %@ voice (characters: %@) — the service charges for them. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаю вголос голосом %@ (знаків: %@) — сервіс бере за них плату. Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich lese mit der Stimme von %@ vor (Zeichen: %@) – der Dienst berechnet sie. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lis à voix haute avec la voix %@ (caractères : %@) — le service les facture. Échap pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leo en voz alta con la voz de %@ (caracteres: %@): el servicio los cobra. Esc para detener."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggo ad alta voce con la voce di %@ (caratteri: %@): il servizio li fa pagare. Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo em voz alta com a voz %@ (caracteres: %@) — o serviço cobra por eles. Esc para parar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytam na głos głosem %@ (znaków: %@) — usługa pobiera za nie opłatę. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の音声で読み上げています（文字数：%@）— サービスの料金がかかります。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 음성으로 읽는 중(글자 수: %@) — 서비스 요금이 부과됩니다. Esc로 중지."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقرأ بصوت %@ (عدد الأحرف: %@) — الخدمة تتقاضى مقابلها. Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membacakan dengan suara %@ (karakter: %@) — layanan menagihnya. Esc untuk berhenti."
+          }
+        }
+      }
+    },
+    "Читаю вслух начало голосом %@ (знаков: %@) — сервис берёт за них плату. Esc — остановить.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Читаю вслух начало голосом %1$@ (знаков: %2$@) — сервис берёт за них плату. Esc — остановить."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the beginning aloud with the %@ voice (characters: %@) — the service charges for them. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаю вголос початок голосом %@ (знаків: %@) — сервіс бере за них плату. Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich lese den Anfang mit der Stimme von %@ vor (Zeichen: %@) – der Dienst berechnet sie. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je lis le début à voix haute avec la voix %@ (caractères : %@) — le service les facture. Échap pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leo el principio en voz alta con la voz de %@ (caracteres: %@): el servicio los cobra. Esc para detener."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggo l'inizio ad alta voce con la voce di %@ (caratteri: %@): il servizio li fa pagare. Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo o começo em voz alta com a voz %@ (caracteres: %@) — o serviço cobra por eles. Esc para parar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytam na głos początek głosem %@ (znaków: %@) — usługa pobiera za nie opłatę. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の音声で冒頭を読み上げています（文字数：%@）— サービスの料金がかかります。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 음성으로 앞부분을 읽는 중(글자 수: %@) — 서비스 요금이 부과됩니다. Esc로 중지."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقرأ البداية بصوت %@ (عدد الأحرف: %@) — الخدمة تتقاضى مقابلها. Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membacakan bagian awal dengan suara %@ (karakter: %@) — layanan menagihnya. Esc untuk berhenti."
+          }
+        }
+      }
+    },
+    "Что осталось": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is left"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що залишилося"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was noch offen ist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui reste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué queda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa resta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que falta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co zostało"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残っていること"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "남은 것"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي بقي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang tersisa"
           }
         }
       }
