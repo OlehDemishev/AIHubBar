@@ -193,7 +193,7 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    first (the session is open there, a limit), Lumen says its question and where to answer — it never picks «копией»
    or «после сброса» itself. A session open in a terminal is named as such and not written into. Left: the hub's
    question answered in the bubble; SSH computers (done 2026-12-07, below: opened, not written into).
-   **SSH computers, 2026-12-07 (branch `claude/companion-ssh-computers-d872d3`):** `computer` may name a computer added
+   **SSH computers, 2026-12-07 (branch `feat/companion-ssh-computers`):** `computer` may name a computer added
    over SSH («Компьютеры», SPEC-remote-tasks): `start_task` there goes the stage 1 way — the helper's `run`, `claude -p`
    in the project's folder with this Mac's background rules — only when it answers over SSH now, has Claude Code,
    allows background tasks, and has that project (not the home folder); after «Да» unless «Без вопроса» is ticked for
