@@ -10,15 +10,18 @@ struct AgentTaskGateTests {
         return url
     }
 
-    private func pass(_ check: AgentTaskCheck, in dir: URL, task: String = "Run the tests") async -> AgentTaskFiles.Outcome {
-        await AgentTaskFiles.pass(computer: "Air", project: "ClaudePult", task: task, check: check, in: dir,
-                                  cancelSeconds: 0.6, askSeconds: 0.6, poll: .milliseconds(20))
+    /// `answered`: somebody answers, so the window is long — on a busy Mac the answer must not lose a race with a
+    /// short window's end (this failed once that way, 2026-12-06). With nobody to answer the window stays short.
+    private func pass(_ check: AgentTaskCheck, in dir: URL, task: String = "Run the tests", answered: Bool = false) async -> AgentTaskFiles.Outcome {
+        let window: TimeInterval = answered ? 20 : 0.6
+        return await AgentTaskFiles.pass(computer: "Air", project: "ClaudePult", task: task, check: check, in: dir,
+                                         cancelSeconds: window, askSeconds: window, poll: .milliseconds(20))
     }
 
     /// Answers the first request that appears, as the app does on a button.
     private func answer(_ allow: Bool, in dir: URL) -> Task<AgentTaskRequest?, Never> {
         Task {
-            for _ in 0..<100 {
+            for _ in 0..<1500 {
                 if let request = AgentTaskFiles.requests(in: dir).first {
                     AgentTaskFiles.decide(request.id, allow: allow, in: dir)
                     return request
@@ -52,7 +55,7 @@ struct AgentTaskGateTests {
         #expect(await pass(.cancelWindow, in: dir) == .go, "nobody answered: it starts")
 
         let cancel = answer(false, in: dir)
-        #expect(await pass(.cancelWindow, in: dir, task: "line one\nline two " + String(repeating: "x", count: 400)) == .cancelled)
+        #expect(await pass(.cancelWindow, in: dir, task: "line one\nline two " + String(repeating: "x", count: 400), answered: true) == .cancelled)
         let request = try #require(await cancel.value)
         #expect(request.computer == "Air" && request.project == "ClaudePult" && !request.asks)
         #expect(request.task.hasPrefix("line one line two") && request.task.hasSuffix(" […]"), "one line, the cut marked")
@@ -69,10 +72,10 @@ struct AgentTaskGateTests {
             return
         }
         let yes = answer(true, in: dir)
-        #expect(await pass(.ask, in: dir) == .go)
+        #expect(await pass(.ask, in: dir, answered: true) == .go)
         #expect(await yes.value?.asks == true)
         let no = answer(false, in: dir)
-        #expect(await pass(.ask, in: dir) == .cancelled)
+        #expect(await pass(.ask, in: dir, answered: true) == .cancelled)
         _ = await no.value
     }
 

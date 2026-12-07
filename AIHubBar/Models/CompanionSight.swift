@@ -94,7 +94,13 @@ enum CompanionSight {
                               "proton pass", "nordpass", "roboform", "keychain access", "связка ключей", "passwords", "пароли"]
     /// What a private browser window's title carries, in the languages the browsers speak.
     static let privateMarks = ["private browsing", "(private)", "— private", "- private", "inprivate", "incognito", "частный доступ",
-                               "приватный просмотр", "приватное окно", "инкогнито", "privater modus", "navigation privée", "navegación privada"]
+                               "приватный просмотр", "приватное окно", "инкогнито", "privater modus", "navigation privée", "navegación privada",
+                               // The app's other languages, as Safari, Chrome and Firefox name such a window there.
+                               "приватний перегляд", "анонімний режим", "інкогніто", "privates surfen", "inkognito", "incógnito",
+                               "navigazione privata", "navigazione anonima", "navegação privada", "navegação privativa", "anônima",
+                               "przeglądanie prywatne", "tryb prywatny", "プライベートブラウズ", "プライベートブラウジング", "シークレット",
+                               "개인정보 보호 브라우징", "사생활 보호 모드", "시크릿", "التصفح الخاص", "التصفح المتخفي",
+                               "penelusuran pribadi", "penjelajahan pribadi", "mode samaran"]
 
     /// Why this window is never taken: a password manager's, a private one. nil — it may be.
     static func refused(_ window: Window) -> Problem? {

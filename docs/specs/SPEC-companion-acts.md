@@ -197,6 +197,10 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
    «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
    still answered by hand at the session.
+   **The reminders' list, private windows in more languages, 2026-12-07 (branch `feat/companion-leftovers-8`):**
+   Settings → «Компаньон» → «Напоминания» lists what is set, each with «Убрать» (by hand, no question). A private
+   browser window is told by its title in every language of the app, not only English, Russian, German, French and
+   Spanish (`CompanionSight.privateMarks`), so its picture is not taken there either.
    **Reminders, «повтори», the voice's speed, 2026-12-07 (branch `feat/companion-leftovers-7`):** `remind` —
    «напомни через 20 минут проверить деплой»: the minutes from now (the prompt gives the time, so a clock time can
    be counted) and the person's words, a week ahead at most, 20 at most, 200 characters each, keys taken out
