@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Trabalho",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Relatório com resumo de IA das últimas 24 h no Telegram (1–3 min).",
-              "name" : "Relatório agora"
-            },
-            {
-              "detail" : "Resumo sem IA das últimas 24 h no Telegram.",
-              "name" : "Resumo rápido"
-            },
-            {
-              "detail" : "Abrir _daily-report/reports/latest.html.",
-              "name" : "Último relatório"
-            },
-            {
-              "detail" : "Mostrar o que a limpeza de builds apagaria, sem mexer em nada.",
-              "name" : "Limpeza: verificar"
-            },
-            {
-              "detail" : "Apagar builds e caches, redefinir os simuladores (com confirmação).",
-              "name" : "Limpeza: executar"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "O que faz"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "Comandos do _daily-report: relatório, resumo rápido, limpeza de builds.",
-      "title" : "Relatórios"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

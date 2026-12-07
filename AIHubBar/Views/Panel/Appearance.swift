@@ -131,8 +131,7 @@ enum PanelBlock: String, CaseIterable, Identifiable, Sendable {
         case .sessions: .sessions
         case .calendar: .upcoming
         case .projects: .projects
-        case .commands: .reports
-        case .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .skills: nil
+        case .commands, .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .skills: nil
         }
     }
 

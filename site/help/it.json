@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Lavoro",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Report con riepilogo IA delle ultime 24 h su Telegram (1–3 min).",
-              "name" : "Report ora"
-            },
-            {
-              "detail" : "Riepilogo senza IA delle ultime 24 h su Telegram.",
-              "name" : "Riepilogo rapido"
-            },
-            {
-              "detail" : "Aprire _daily-report/reports/latest.html.",
-              "name" : "Ultimo report"
-            },
-            {
-              "detail" : "Mostrare cosa cancellerebbe la pulizia delle build, senza toccare nulla.",
-              "name" : "Pulizia: verifica"
-            },
-            {
-              "detail" : "Eliminare build e cache, reimpostare i simulatori (con conferma).",
-              "name" : "Pulizia: esegui"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Cosa fa"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "Comandi _daily-report: report, riepilogo rapido, pulizia delle build.",
-      "title" : "Report"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

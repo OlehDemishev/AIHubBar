@@ -5,7 +5,7 @@ import SwiftUI
 enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     case start, menuBar, panel, modules
     case limits, sessions, computers, services
-    case projects, calendar, reports
+    case projects, calendar
     case notch, companion, layout, utilities
     case alerts, commandLine
 
@@ -15,7 +15,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     static let groups: [(title: String, topics: [HelpTopic])] = [
         (String(localized: "Основы"), [.start, .menuBar, .panel, .modules]),
         ("AI", [.limits, .sessions, .computers, .services]),
-        (String(localized: "Работа"), [.projects, .calendar, .reports]),
+        (String(localized: "Работа"), [.projects, .calendar]),
         ("Mac", [.notch, .companion, .layout, .utilities]),
         (String(localized: "Ещё"), [.alerts, .commandLine]),
     ]
@@ -32,7 +32,6 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .services: String(localized: "Сервисы AI")
         case .projects: String(localized: "Проекты")
         case .calendar: String(localized: "Ближайшее и календарь")
-        case .reports: ModuleKind.reports.title
         case .notch: ModuleKind.notch.title
         case .companion: ModuleKind.companion.title
         case .layout: ModuleKind.layout.title
@@ -54,7 +53,6 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .services: "cpu"
         case .projects: "folder"
         case .calendar: "calendar"
-        case .reports: ModuleKind.reports.symbol
         case .notch: ModuleKind.notch.symbol
         case .companion: ModuleKind.companion.symbol
         case .layout: ModuleKind.layout.symbol
@@ -68,7 +66,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .start, .menuBar, .panel, .modules: .activity
         case .limits, .sessions, .computers, .services: ModuleGroup.ai.tint
-        case .projects, .calendar, .reports: ModuleGroup.work.tint
+        case .projects, .calendar: ModuleGroup.work.tint
         case .notch, .companion, .layout, .utilities: ModuleGroup.mac.tint
         case .alerts, .commandLine: .gray
         }
@@ -89,7 +87,6 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .services: String(localized: "Агенты и модели, которые AI Hub Bar находит и запускает: Claude Code, Codex, Gemini, Copilot, Cursor и модели по API.")
         case .projects: String(localized: "Проекты профиля: git-репозитории или папки с работой — состояние, PR, этапы и команды для AI.")
         case .calendar: String(localized: "Дедлайны и публикации из карточек проектов и контент-плана — на неделю вперёд и в окне «Календарь».")
-        case .reports: ModuleKind.reports.summary
         case .notch: ModuleKind.notch.summary
         case .companion: ModuleKind.companion.summary
         case .layout: ModuleKind.layout.summary
@@ -143,7 +140,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
              String(localized: "Правый клик по фигурке — персонаж, поведение и настройки.")]
         case .layout:
             [String(localized: "Включите «Раскладку» на странице «Что показывать».")]
-        case .reports, .utilities, .alerts, .commandLine:
+        case .utilities, .alerts, .commandLine:
             []
         }
     }
@@ -299,14 +296,6 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact(String(localized: "Напоминания"), String(localized: "На странице модуля «Ближайшее»: за сколько напоминать и дублировать ли в Telegram."), symbol: "alarm"),
                 HelpFact(String(localized: "Экспорт в .ics"), String(localized: "Кнопка в окне «Календарь» сохраняет даты файлом .ics: откройте его в «Календаре» macOS или загрузите в Google Calendar. Повторный экспорт обновляет те же события, а не создаёт вторые."), symbol: "square.and.arrow.up"),
             ])]
-        case .reports:
-            [HelpSection(facts: [
-                HelpFact(String(localized: "Отчёт сейчас"), String(localized: "Отчёт с AI-резюме за 24 ч в Telegram (1–3 мин)."), symbol: "doc.text.magnifyingglass"),
-                HelpFact(String(localized: "Быстрая сводка"), String(localized: "Сводка без AI за 24 ч в Telegram."), symbol: "bolt"),
-                HelpFact(String(localized: "Последний отчёт"), String(localized: "Открыть _daily-report/reports/latest.html."), symbol: "safari"),
-                HelpFact(String(localized: "Очистка: проверить"), String(localized: "Показать, что удалит очистка сборок, ничего не трогая."), symbol: "eye"),
-                HelpFact(String(localized: "Очистка: выполнить"), String(localized: "Удалить сборки и кэши, сбросить симуляторы (с подтверждением)."), symbol: "trash"),
-            ])]
         case .notch:
             [HelpSection(facts: [
                 HelpFact(String(localized: "Ушки"), String(localized: "Слева и справа от чёлки — лимит и сессии, когда сводка «только в острове»; что именно, выбирается на странице модуля."), symbol: "capsule.tophalf.filled"),
@@ -369,7 +358,6 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .services: .service(.claude)
         case .projects: .modes
         case .calendar: .module(.upcoming)
-        case .reports: .module(.reports)
         case .notch: .module(.notch)
         case .companion: .module(.companion)
         case .layout: .module(.layout)

@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Arbeit",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Bericht mit KI-Zusammenfassung der letzten 24 h an Telegram (1–3 min).",
-              "name" : "Bericht jetzt"
-            },
-            {
-              "detail" : "Zusammenfassung ohne KI der letzten 24 h an Telegram.",
-              "name" : "Kurzübersicht"
-            },
-            {
-              "detail" : "_daily-report/reports/latest.html öffnen.",
-              "name" : "Letzter Bericht"
-            },
-            {
-              "detail" : "Zeigen, was die Build-Bereinigung löschen würde, ohne etwas anzufassen.",
-              "name" : "Bereinigung: prüfen"
-            },
-            {
-              "detail" : "Builds und Caches löschen, Simulatoren zurücksetzen (mit Bestätigung).",
-              "name" : "Bereinigung: ausführen"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Was es kann"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report-Befehle: Bericht, Kurzübersicht, Build-Bereinigung.",
-      "title" : "Berichte"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

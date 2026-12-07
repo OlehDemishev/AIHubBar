@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Praca",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Raport z podsumowaniem AI z ostatnich 24 godz. na Telegram (1–3 min).",
-              "name" : "Raport teraz"
-            },
-            {
-              "detail" : "Podsumowanie bez AI z ostatnich 24 godz. na Telegram.",
-              "name" : "Szybkie podsumowanie"
-            },
-            {
-              "detail" : "Otwórz _daily-report/reports/latest.html.",
-              "name" : "Ostatni raport"
-            },
-            {
-              "detail" : "Pokaż, co usunęłoby czyszczenie buildów, niczego nie ruszając.",
-              "name" : "Czyszczenie: sprawdź"
-            },
-            {
-              "detail" : "Usuń buildy i pamięć podręczną, zresetuj symulatory (z potwierdzeniem).",
-              "name" : "Czyszczenie: wykonaj"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Co potrafi"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "Polecenia _daily-report: raport, szybkie podsumowanie, czyszczenie buildów.",
-      "title" : "Raporty"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

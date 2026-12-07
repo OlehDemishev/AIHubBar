@@ -264,13 +264,6 @@ private struct ProfileEditor: View {
                 }
             }
 
-            Section("Общие команды") {
-                Picker("Команды", systemImage: "terminal", selection: $mode.commonCommands) {
-                    Text("_daily-report: отчёт, сводка, очистка").tag(CommonCommandsKind.dailyReport)
-                    Text("Нет").tag(CommonCommandsKind.none)
-                }
-            }
-
             if !mode.source.isFolders {
                 Section {
                     Text("Карточка проект.md, этапы, метрики, команды, права в фоне и календарь — у профилей с источником «папки».")

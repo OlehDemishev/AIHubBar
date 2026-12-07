@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "작업",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "최근 24시간의 AI 요약 보고서를 Telegram으로 (1~3분).",
-              "name" : "지금 보고서"
-            },
-            {
-              "detail" : "최근 24시간의 AI 없는 요약을 Telegram으로.",
-              "name" : "빠른 요약"
-            },
-            {
-              "detail" : "_daily-report/reports/latest.html 열기.",
-              "name" : "최근 보고서"
-            },
-            {
-              "detail" : "아무것도 건드리지 않고 빌드 정리가 지울 항목 보기.",
-              "name" : "정리: 확인"
-            },
-            {
-              "detail" : "빌드와 캐시를 지우고 시뮬레이터 초기화 (확인 후).",
-              "name" : "정리: 실행"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "할 수 있는 일"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report 명령: 보고서, 빠른 요약, 빌드 정리.",
-      "title" : "보고서"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

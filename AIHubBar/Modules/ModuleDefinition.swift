@@ -65,8 +65,6 @@ enum NotificationSwitch: Sendable {
 enum BringIn: Sendable {
     /// Switch the profile's calendar on.
     case calendar
-    /// Switch the profile's `_daily-report` commands on (when this Mac has it).
-    case dailyReport
     /// Needs a choice in the profile (a projects folder): open it.
     case profilePage
 
@@ -74,7 +72,6 @@ enum BringIn: Sendable {
         switch self {
         case .calendar: String(localized: "Появится у профиля с проектами-папками и календарём — «Профили» → профиль.")
         case .profilePage: String(localized: "Появится, когда у профиля есть источник проектов — «Профили» → профиль.")
-        case .dailyReport: String(localized: "Появится, когда у профиля команды _daily-report — «Профили» → профиль.")
         }
     }
 }
@@ -83,7 +80,7 @@ extension ModuleDefinition {
     /// Every module, in Settings sidebar order within its section.
     static let all: [ModuleDefinition] = [
         .limits, .sessions, .skills, .quickPrompt, .telegram,
-        .upcoming, .projects, .reports, .quickCommands, .notes, .clipboard, .versions,
+        .upcoming, .projects, .quickCommands, .notes, .clipboard, .versions,
         .resources, .keepAwake, .toggles, .layout, .notch, .companion,
     ]
 
@@ -93,7 +90,6 @@ extension ModuleDefinition {
         case .sessions: .sessions
         case .upcoming: .upcoming
         case .projects: .projects
-        case .reports: .reports
         case .resources: .resources
         case .keepAwake: .keepAwake
         case .quickCommands: .quickCommands
@@ -141,8 +137,10 @@ extension NotificationKind {
     static func of(_ module: ModuleKind) -> [NotificationKind] { module.definition.notifications }
 
     /// The module these notifications belong to: switched off, it sends none (SPEC-settings §1). Nil when no module
-    /// or several list it (command results: «Отчёты» and «Быстрые команды»).
+    /// or several list it. Command results are nobody's: «Быстрые команды» sets their frequency, and the command
+    /// line and the Telegram bot send them too.
     var module: ModuleKind? {
+        if self == .commands { return nil }
         let owners = ModuleDefinition.all.filter { $0.notifications.contains(self) }
         return owners.count == 1 ? owners[0].kind : nil
     }

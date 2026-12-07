@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Work",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Report with an AI summary of the last 24 h to Telegram (1–3 min).",
-              "name" : "Report now"
-            },
-            {
-              "detail" : "Summary without AI for the last 24 h to Telegram.",
-              "name" : "Quick summary"
-            },
-            {
-              "detail" : "Open _daily-report/reports/latest.html.",
-              "name" : "Latest report"
-            },
-            {
-              "detail" : "Show what the build cleanup would delete, touching nothing.",
-              "name" : "Cleanup: check"
-            },
-            {
-              "detail" : "Delete builds and caches, reset simulators (with confirmation).",
-              "name" : "Cleanup: run"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "What it does"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report commands: report, quick summary, build cleanup.",
-      "title" : "Reports"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [
