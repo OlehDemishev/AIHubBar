@@ -37,6 +37,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- the privacy policy and the incident plan are drafts (`docs/drafts/PRIVACY-POLICY.md`, `docs/drafts/INCIDENT-PLAN.md`): read them and fill the «[TO FILL]» places — a contact e-mail, your country of residence, the minimum age, which authority; then the policy goes to `site/privacy.html` and the store listings (SECURITY-AUDIT item 37, 38 in both repositories)
 - Lumen on SSH computers (not in a build yet): after the next beta, on a Mac where another computer is added over SSH only (Settings → «Сессии на других компьютерах»), say «Lumen, запусти на <computer> в <project>: echo hi» → «Да» — expect «Отправляю на …», then «Запущено на …», and the run in the panel; a computer both linked and over SSH takes the link
 - «Настройки…» from the menu bar panel (the panel closing for Settings again, the cause found and fixed): look in the next build — the panel closes and Settings comes up in front of the other apps, with the keyboard; without the Accessibility permission the panel stays over it as before
 - Lumen searches the web with OpenAI and Gemini too (merged, not in a build; checked with recorded answers only): with an OpenAI or Gemini key, Settings → «Компаньон» → service OpenAI / Google Gemini, «Искать в интернете» on — ask «какая погода в Киеве завтра?»: the answer should name «Источники: …» (hosts) and, the first time, what went out; a model with no search (an old one) should still answer, just without sites
@@ -98,6 +99,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-08 — drafts of the privacy policy and the incident plan (branch `docs/privacy-and-incident-drafts`)
+
+Done: on Oleh's «Напиши черновики» — `docs/drafts/PRIVACY-POLICY.md` (what stays on the devices, what goes to the services the person chooses, the two Cloudflare relays with what each keeps and for how long, accounts and their deletion, Pro as a placeholder, no analytics, GDPR rights; «Open questions» for Oleh) and `docs/drafts/INCIDENT-PLAN.md` (levels, the first hour, each key and account with how to revoke it, telling people and the authority within 72 hours, a notice template, a checklist before it is needed). Written from an inventory of both repositories' code (sources listed at the end of the policy).
+Checked: the facts against the code by the inventory (relay storage and retention in AIHubBar-mobile `relay/src/core.ts`, `accounts.ts`; no analytics or crash SDK in either repository); the button names against the catalog's English. Not checked by a lawyer.
+Left: Oleh's answers («[TO FILL]»); `README.md` and `site/index.html` still say there is no account and no server of ours — to fix when the policy is published; nothing published on the site yet.
 
 ## 2026-12-08 — 0.17.0 released (branch `chore/release-0.17.0`)
 
