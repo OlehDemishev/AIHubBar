@@ -90,14 +90,28 @@ enum CompanionSpeech {
         /// 1 default, 2 enhanced, 3 premium (`AVSpeechSynthesisVoiceQuality`).
         var quality: Int
         var isNovelty = false
+        /// A Personal Voice the person recorded in System Settings.
+        var isPersonal = false
+    }
+
+    /// How loud the microphone hears, 0…1, from a buffer's root mean square: −50 dB and quieter is nothing, −10 dB and
+    /// louder is everything (speech at a desk sits between).
+    static func level(rms: Float) -> Double {
+        guard rms.isFinite, rms > 0 else { return 0 }
+        let decibels = 20 * log10(Double(rms))
+        return min(max((decibels + 50) / 40, 0), 1)
     }
 
     /// The best voice installed for the app's language (§5.2): premium, then enhanced, then the default one; the
     /// region of the person's locale wins a tie. Nil — none for this language (the system's default speaks then).
-    static func bestVoice(_ voices: [Voice], language: String, region: String?) -> Voice? {
+    /// `personal` — the person's own voice first, when there is one for this language (it speaks only the language it
+    /// was recorded in); never otherwise, whatever its quality says.
+    static func bestVoice(_ voices: [Voice], language: String, region: String?, personal: Bool = false) -> Voice? {
         let base = language.split(separator: "-").first.map(String.init)?.lowercased() ?? language
         let wanted = language.lowercased()
-        let matching = voices.filter { !$0.isNovelty && $0.language.lowercased().split(separator: "-").first.map(String.init) == base }
+        let inLanguage = voices.filter { !$0.isNovelty && $0.language.lowercased().split(separator: "-").first.map(String.init) == base }
+        let own = inLanguage.filter(\.isPersonal)
+        let matching = personal && !own.isEmpty ? own : inLanguage.filter { !$0.isPersonal }
         func rank(_ voice: Voice) -> (Int, Int, Int) {
             let code = voice.language.lowercased()
             let exact = code == wanted || (region.map { code == "\(base)-\($0.lowercased())" } ?? false) ? 1 : 0

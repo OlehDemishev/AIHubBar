@@ -278,6 +278,7 @@ final class CompanionController {
         self.settings = settings
         // OpenAI's, Gemini's, Piper's or Supertonic's voice once the person picks it (§5.2); the voice of macOS otherwise, and
         // for a local voice until it is downloaded or when it does not speak the app's language.
+        voice.usesPersonalVoice = { [weak settings] in settings?.companion.personalVoice ?? false }
         voice.source = { [weak settings, piper] in
             guard let settings else { return nil }
             switch settings.companion.voiceEngine {
