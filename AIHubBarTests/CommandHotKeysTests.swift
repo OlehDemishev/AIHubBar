@@ -92,7 +92,7 @@ struct CommandHotKeysTests {
         let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
         func window(_ identifier: String?) -> NSWindow {
             let window = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
-            window.identifier = identifier.map(NSUserInterfaceItemIdentifier.init)
+            window.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
             return window
         }
         let plain = window(nil), settings = window(AppWindow.settingsIdentifier)
