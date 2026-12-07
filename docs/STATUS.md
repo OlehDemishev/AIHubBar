@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — The help's page about the companion (branch `docs/help-lumen-acts`)
+
+Done: on Oleh's «Допиши справку». «Справка» had no page about the companion at all; now it has one, «Компаньон» in the «Mac» group (`HelpTopic.companion`): how to start (three steps), what it does (the mood, the conversation, commands by voice and text, the web search, its memory, «Пока вас не было», reading aloud), «Экран и дом» (looks at the screen when asked, what is never taken, shortcuts, the home through them), «Чего не делает» (agents' requests only by the buttons, acts only on the person's phrase, nothing by itself or with the screen locked), and a small moving picture of a question about the screen and a shortcut waiting for its «да». Lumen's own answers about the app now find this page too (`CompanionFinds.help`), and «открой настройки компаньона» opens its Settings page. 33 strings in 12 languages.
+Checked: `scripts/check.sh`; `HelpTests` (every topic listed once, has content, unique facts, the export).
+Left: the page was not looked at in the «Справка» window; the site's copy of the help is not exported again.
+
 ## 2026-12-07 — 0.17.0-beta.30 published, both Macs on it (branch `chore/status-beta30`)
 
 Done: `scripts/release.sh 0.17.0-beta.30 --publish` from main 60b6b5f7 on Oleh's «Да, выпускай» — build 2644, signed and notarized, GitHub pre-release, the beta channel's appcast replaced («latest» stays v0.16.0). With stage 7 of Lumen acts (#1086): all seven stages of SPEC-companion-acts are in a build now. Put on both Macs from the notarized disk image, the old copies in each Mac's Trash.

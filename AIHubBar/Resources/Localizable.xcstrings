@@ -287618,6 +287618,2514 @@
           }
         }
       }
+    },
+    "«Запомни, что релизы по вторникам» — хранит это файлом на вашем Mac. «Что ты помнишь?» перечислит, «забудь…» уберёт после «да».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Remember that releases are on Tuesdays” — it keeps that as a file on your Mac. “What do you remember?” lists it, “forget…” removes it after a “yes”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Запам'ятай, що релізи по вівторках» — зберігає це файлом на вашому Mac. «Що ти пам'ятаєш?» перелічить, «забудь…» прибере після «так»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Merk dir, dass Releases dienstags erscheinen“ – das wird als Datei auf Ihrem Mac gespeichert. „Was weißt du noch?“ zählt es auf, „Vergiss …“ entfernt es nach einem „Ja“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Retiens que les sorties ont lieu le mardi » — il le garde dans un fichier sur votre Mac. « Que retiens-tu ? » l'énumère, « oublie… » le retire après un « oui »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Recuerda que los lanzamientos son los martes»: lo guarda como archivo en su Mac. «¿Qué recuerdas?» lo enumera, «olvida…» lo quita tras un «sí»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ricorda che le release escono il martedì» — lo conserva in un file sul tuo Mac. «Cosa ricordi?» lo elenca, «dimentica…» lo rimuove dopo un «sì»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Lembre que os lançamentos são às terças” — ele guarda isso em um arquivo no seu Mac. “O que você lembra?” lista, “esqueça…” remove depois de um “sim”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Zapamiętaj, że wydania są we wtorki” — przechowuje to w pliku na Twoim Macu. „Co pamiętasz?” wyliczy, „zapomnij…” usunie po „tak”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「リリースは火曜日だと覚えて」— Mac 上のファイルとして保存します。「何を覚えている？」で一覧、「…を忘れて」で「はい」のあとに削除します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘릴리스는 화요일이라고 기억해’ — Mac의 파일로 보관합니다. ‘뭘 기억하고 있어?’라고 하면 나열하고, ‘…잊어’라고 하면 ‘예’ 후에 지웁니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«تذكّر أن الإصدارات يوم الثلاثاء» — يحفظ ذلك في ملف على Mac. «ماذا تتذكر؟» يسردها، و«انسَ…» يزيلها بعد «نعم»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ingat bahwa rilis setiap Selasa” — ia menyimpannya sebagai file di Mac Anda. “Apa yang kamu ingat?” menyebutkannya, “lupakan…” menghapusnya setelah “ya”."
+          }
+        }
+      }
+    },
+    "«Запусти команду „Вечер“» — запускает вашу команду с таким названием из приложения «Команды», после «да».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Run the shortcut ‘Evening’” — it runs your shortcut of that name from the Shortcuts app, after a “yes”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Запусти команду „Вечір“» — запускає вашу команду з такою назвою з програми «Швидкі команди», після «так»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Starte den Kurzbefehl ‚Abend‘“ – führt Ihren Kurzbefehl dieses Namens aus der App „Kurzbefehle“ aus, nach einem „Ja“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Lance le raccourci “Soir” » — il exécute votre raccourci de ce nom dans l'app Raccourcis, après un « oui »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ejecuta el atajo “Noche”»: ejecuta su atajo con ese nombre de la app Atajos, tras un «sí»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Esegui il comando “Sera”» — esegue il tuo comando rapido con quel nome dall'app Comandi Rapidi, dopo un «sì»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Execute o atalho ‘Noite’” — executa o seu atalho com esse nome do app Atalhos, depois de um “sim”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Uruchom skrót ‚Wieczór’” — uruchamia Twój skrót o tej nazwie z aplikacji Skróty, po „tak”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ショートカット“夜”を実行して」—「ショートカット」アプリのその名前のショートカットを、「はい」のあとで実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘단축어 “저녁” 실행해’ — 단축어 앱에서 그 이름의 단축어를 ‘예’ 후에 실행합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«شغّل الاختصار “المساء”» — يشغّل اختصارك بهذا الاسم من تطبيق الاختصارات، بعد «نعم»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Jalankan pintasan ‘Malam’” — menjalankan pintasan Anda dengan nama itu dari app Pintasan, setelah “ya”."
+          }
+        }
+      }
+    },
+    "«Открой лимиты», «запусти тесты в проекте», «останови все задачи», «включи профиль». Окна открывает сразу; перед задачей, остановкой и сменой профиля спрашивает и ждёт «да».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Open the limits”, “run the tests in the project”, “stop all tasks”, “switch to the profile”. Windows open at once; before a task, a stop or a profile change it asks and waits for a “yes”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Відкрий ліміти», «запусти тести в проєкті», «зупини всі завдання», «увімкни профіль». Вікна відкриває одразу; перед завданням, зупинкою і зміною профілю запитує й чекає «так»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Öffne die Limits“, „Starte die Tests im Projekt“, „Stoppe alle Aufgaben“, „Wechsle zum Profil“. Fenster öffnet er sofort; vor einer Aufgabe, einem Stopp oder einem Profilwechsel fragt er und wartet auf ein „Ja“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Ouvre les limites », « lance les tests dans le projet », « arrête toutes les tâches », « passe au profil ». Il ouvre les fenêtres aussitôt ; avant une tâche, un arrêt ou un changement de profil, il demande et attend un « oui »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Abre los límites», «ejecuta las pruebas en el proyecto», «detén todas las tareas», «cambia al perfil». Abre las ventanas al momento; antes de una tarea, una parada o un cambio de perfil pregunta y espera un «sí»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Apri i limiti», «esegui i test nel progetto», «ferma tutte le attività», «passa al profilo». Apre le finestre subito; prima di un'attività, di uno stop o di un cambio di profilo chiede e aspetta un «sì»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Abra os limites”, “rode os testes no projeto”, “pare todas as tarefas”, “mude para o perfil”. Abre janelas na hora; antes de uma tarefa, de uma parada ou de uma troca de perfil, pergunta e espera um “sim”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Otwórz limity”, „uruchom testy w projekcie”, „zatrzymaj wszystkie zadania”, „włącz profil”. Okna otwiera od razu; przed zadaniem, zatrzymaniem i zmianą profilu pyta i czeka na „tak”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「リミットを開いて」「プロジェクトでテストを実行して」「すべてのタスクを止めて」「プロファイルに切り替えて」。ウインドウはすぐに開きます。タスクの開始・停止やプロファイルの切り替えの前には確認し、「はい」を待ちます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘한도 열어’, ‘프로젝트에서 테스트 실행해’, ‘모든 작업 중지해’, ‘프로필로 전환해’. 윈도우는 바로 엽니다. 작업 시작, 중지, 프로필 전환 전에는 묻고 ‘예’를 기다립니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«افتح الحدود»، «شغّل الاختبارات في المشروع»، «أوقف كل المهام»، «بدّل إلى الملف الشخصي». يفتح النوافذ فورًا؛ وقبل مهمة أو إيقاف أو تبديل ملف شخصي يسأل وينتظر «نعم»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Buka batas”, “jalankan tes di proyek”, “hentikan semua tugas”, “ganti ke profil”. Jendela dibuka langsung; sebelum tugas, penghentian, atau pergantian profil ia bertanya dan menunggu “ya”."
+          }
+        }
+      }
+    },
+    "«Посмотри на экран», «что это за ошибка?» — делает один снимок переднего окна и отвечает по нему. Нужно разрешение macOS «Запись экрана». Снимок не сохраняется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Look at the screen”, “what is this error?” — it takes one picture of the frontmost window and answers from it. Needs the macOS “Screen Recording” permission. The picture is not kept."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Подивись на екран», «що це за помилка?» — робить один знімок переднього вікна й відповідає за ним. Потрібен дозвіл macOS «Запис екрана». Знімок не зберігається."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Sieh auf den Bildschirm“, „Was ist das für ein Fehler?“ – macht ein Bild des vordersten Fensters und antwortet danach. Benötigt die macOS-Berechtigung „Bildschirmaufnahme“. Das Bild wird nicht gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Regarde l'écran », « c'est quoi cette erreur ? » — il prend une image de la fenêtre au premier plan et répond d'après elle. Nécessite l'autorisation macOS « Enregistrement de l'écran ». L'image n'est pas conservée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Mira la pantalla», «¿qué error es este?»: toma una imagen de la ventana en primer plano y responde según ella. Requiere el permiso de macOS «Grabación de pantalla». La imagen no se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Guarda lo schermo», «che errore è questo?» — scatta un'immagine della finestra in primo piano e risponde in base a quella. Richiede il permesso macOS «Registrazione schermo». L'immagine non viene conservata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Olhe para a tela”, “que erro é este?” — tira uma imagem da janela da frente e responde com base nela. Requer a permissão “Gravação de Tela” do macOS. A imagem não é guardada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Spójrz na ekran”, „co to za błąd?” — robi jedno zdjęcie przedniego okna i odpowiada na jego podstawie. Wymaga uprawnienia macOS „Nagrywanie ekranu”. Zdjęcie nie jest zapisywane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「画面を見て」「このエラーは何？」— 最前面のウインドウの画像を1枚撮り、それをもとに答えます。macOS の「画面収録」の許可が必要です。画像は保存されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘화면을 봐’, ‘이 오류가 뭐야?’ — 맨 앞 윈도우의 사진을 한 장 찍고 그것을 보고 답합니다. macOS ‘화면 기록’ 권한이 필요합니다. 사진은 저장되지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«انظر إلى الشاشة»، «ما هذا الخطأ؟» — يلتقط صورة واحدة للنافذة الأمامية ويجيب بناءً عليها. يتطلب إذن macOS «تسجيل الشاشة». لا تُحفظ الصورة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Lihat layar”, “kesalahan apa ini?” — mengambil satu gambar jendela terdepan dan menjawab berdasarkan itu. Memerlukan izin macOS “Perekaman Layar”. Gambar tidak disimpan."
+          }
+        }
+      }
+    },
+    "Без просьбы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without Being Asked"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без прохання"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungefragt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans demande"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin que se lo pidan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza richiesta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem pedir"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez prośby"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頼まれずに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청 없이"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا طلب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanpa Diminta"
+          }
+        }
+      }
+    },
+    "В строке 12 не закрыта скобка.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bracket is not closed on line 12."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У рядку 12 не закрито дужку."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Zeile 12 ist eine Klammer nicht geschlossen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une parenthèse n'est pas fermée à la ligne 12."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la línea 12 hay un paréntesis sin cerrar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla riga 12 una parentesi non è chiusa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na linha 12 há um parêntese não fechado."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W wierszu 12 nie zamknięto nawiasu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12行目のかっこが閉じられていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12번째 줄에 괄호가 닫히지 않았습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في السطر 12 قوس غير مغلق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di baris 12 ada kurung yang belum ditutup."
+          }
+        }
+      }
+    },
+    "Вернулись через полчаса или больше — показывает, что закончилось, что ждёт и какой лимит сбросился.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back after half an hour or more — it shows what finished, what is waiting and which limit reset."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернулися через пів години чи більше — показує, що завершилося, що чекає і який ліміт скинувся."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einer halben Stunde oder mehr zurück – er zeigt, was fertig ist, was wartet und welches Limit zurückgesetzt wurde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De retour après une demi-heure ou plus — il montre ce qui est terminé, ce qui attend et quelle limite s'est réinitialisée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al volver tras media hora o más, muestra qué terminó, qué espera y qué límite se restableció."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di ritorno dopo mezz'ora o più — mostra cosa è finito, cosa aspetta e quale limite si è azzerato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De volta depois de meia hora ou mais — mostra o que terminou, o que está esperando e qual limite foi redefinido."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po powrocie po pół godzinie lub dłużej — pokazuje, co się skończyło, co czeka i który limit się zresetował."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30分以上たって戻ると、終わったこと、待っていること、リセットされたリミットを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30분 이상 자리를 비웠다가 돌아오면 끝난 것, 기다리는 것, 초기화된 한도를 보여 줍니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند عودتك بعد نصف ساعة أو أكثر — يعرض ما انتهى وما ينتظر وأي حد أُعيد ضبطه."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali setelah setengah jam atau lebih — ia menunjukkan apa yang selesai, apa yang menunggu, dan batas mana yang direset."
+          }
+        }
+      }
+    },
+    "Вечер": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evening"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вечір"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noite"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieczór"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저녁"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المساء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malam"
+          }
+        }
+      }
+    },
+    "Включите «Компаньон» на странице «Что показывать».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on “Companion” on the “What to Show” page."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкніть «Компаньйон» на сторінці «Що показувати»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivieren Sie „Begleiter“ auf der Seite „Was anzeigen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez « Compagnon » sur la page « Quoi afficher »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active «Compañero» en la página «Qué mostrar»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva «Compagno» nella pagina «Cosa mostrare»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative “Companheiro” na página “O que mostrar”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz „Towarzysza” na stronie „Co pokazywać”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「表示する項目」ページで「コンパニオン」をオンにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘표시할 항목’ 페이지에서 ‘컴패니언’을 켭니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل «الرفيق» في صفحة «ما يُعرض»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan “Pendamping” di halaman “Yang Ditampilkan”."
+          }
+        }
+      }
+    },
+    "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Esc — остановить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's on the clipboard”. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділений текст через меню «Служби», текст або файл, перетягнутий на фігурку, або «прочитай, що в буфері». Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei, oder „Lies vor, was in der Zwischenablage ist“. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Échap arrête."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un texto seleccionado mediante el menú Servicios, un texto o archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». Esc lo detiene."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un testo selezionato tramite il menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Esc interrompe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. Esc para."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「サービス」メニューから選択したテキスト、フィギュアにドラッグしたテキストやファイル、または「クリップボードの内容を読んで」。Esc で停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서비스 메뉴를 통한 선택한 텍스트, 피규어 위로 드래그한 텍스트나 파일, 또는 ‘클립보드 내용 읽어 줘’. Esc로 중지합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص محدد عبر قائمة الخدمات، أو نص أو ملف مسحوب إلى الشخصية، أو «اقرأ ما في الحافظة». Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks terpilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. Esc menghentikan."
+          }
+        }
+      }
+    },
+    "Действует только по вашей фразе: текст со страницы, из сессии или со снимка ничего не запускает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It acts only on your own phrase: a text from a page, a session or a picture starts nothing."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Діє лише за вашою фразою: текст зі сторінки, із сесії чи зі знімка нічого не запускає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er handelt nur auf Ihren eigenen Satz hin: Text von einer Seite, aus einer Sitzung oder aus einem Bild startet nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'agit que sur votre propre phrase : un texte venant d'une page, d'une session ou d'une image ne lance rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo actúa por su propia frase: un texto de una página, una sesión o una imagen no inicia nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agisce solo sulla tua frase: un testo da una pagina, da una sessione o da un'immagine non avvia nulla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só age pela sua própria frase: um texto de uma página, de uma sessão ou de uma imagem não inicia nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa tylko na Twoje własne słowa: tekst ze strony, z sesji lub ze zdjęcia niczego nie uruchamia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなた自身の言葉でのみ動きます。ページやセッション、画像の中のテキストでは何も実行されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자가 직접 한 말에만 따릅니다. 페이지, 세션, 사진 속 텍스트로는 아무것도 실행되지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتصرف بناءً على عبارتك أنت فقط: نص من صفحة أو جلسة أو صورة لا يشغّل شيئًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia hanya bertindak atas ucapan Anda sendiri: teks dari halaman, sesi, atau gambar tidak menjalankan apa pun."
+          }
+        }
+      }
+    },
+    "Добавьте сцену или устройство из приложения «Дом» в быструю команду — и просите по её названию. Состояние дома компаньон не читает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a scene or an accessory from the Home app to a shortcut and ask by its name. The companion does not read the home's state."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте сцену або пристрій із програми «Дім» у швидку команду — і просіть за її назвою. Стан дому компаньйон не читає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu und bitten Sie mit dessen Namen. Den Zustand des Zuhauses liest der Begleiter nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci et demandez-le par son nom. Le compagnon ne lit pas l'état de la maison."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. El compañero no lee el estado de la casa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo per nome. Il compagno non legge lo stato della casa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione uma cena ou um acessório do app Casa a um atalho e peça pelo nome dele. O companheiro não lê o estado da casa."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu i proś, podając jego nazwę. Towarzysz nie odczytuje stanu domu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ホーム」アプリのシーンやアクセサリをショートカットに追加し、その名前で頼みます。コンパニオンは家の状態を読みません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 앱의 장면이나 액세서리를 단축어에 추가하고 그 이름으로 요청하세요. 컴패니언은 집의 상태를 읽지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مشهدًا أو ملحقًا من تطبيق المنزل إلى اختصار واطلبه باسمه. لا يقرأ الرفيق حالة المنزل."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan skenario atau aksesori dari app Rumah ke pintasan dan mintalah dengan namanya. Pendamping tidak membaca keadaan rumah."
+          }
+        }
+      }
+    },
+    "Запросы агентов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agents' Requests"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запити агентів"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen der Agenten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandes des agents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes de los agentes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richieste degli agenti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedidos dos agentes"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośby agentów"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントのリクエスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트의 요청"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات الوكلاء"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan Agen"
+          }
+        }
+      }
+    },
+    "Запусти команду «Вечер»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run the shortcut “Evening”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запусти команду «Вечір»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte den Kurzbefehl „Abend“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lance le raccourci « Soir »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecuta el atajo «Noche»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegui il comando «Sera»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execute o atalho “Noite”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom skrót „Wieczór”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカット「夜」を実行して"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단축어 ‘저녁’ 실행해"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل الاختصار «المساء»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jalankan pintasan “Malam”"
+          }
+        }
+      }
+    },
+    "Команды голосом и текстом": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commands by Voice and Text"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команди голосом і текстом"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehle per Stimme und Text"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes à la voix et au clavier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Órdenes por voz y texto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandi a voce e per testo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandos por voz e texto"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polecenia głosem i tekstem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声とテキストでの指示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성과 텍스트 명령"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوامر بالصوت والنص"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah dengan Suara dan Teks"
+          }
+        }
+      }
+    },
+    "Нажмите на фигурку и напишите вопрос — или позовите по имени и спросите голосом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click the figure and type a question — or call it by name and ask aloud."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть на фігурку й напишіть запитання — або покличте на ім'я і запитайте голосом."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie auf die Figur und tippen Sie eine Frage – oder rufen Sie sie beim Namen und fragen Sie laut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur la figurine et tapez une question — ou appelez-la par son nom et demandez à voix haute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haga clic en la figura y escriba una pregunta, o llámela por su nombre y pregunte en voz alta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic sulla figura e scrivi una domanda — oppure chiamala per nome e chiedi a voce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique na figura e digite uma pergunta — ou chame pelo nome e pergunte em voz alta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij figurkę i wpisz pytanie — albo zawołaj ją po imieniu i zapytaj na głos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィギュアをクリックして質問を入力するか、名前を呼んで声で質問します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "피규어를 클릭해 질문을 입력하거나, 이름을 불러 음성으로 물어보세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر على الشخصية واكتب سؤالًا — أو نادِها باسمها واسأل بصوتك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik figur dan ketik pertanyaan — atau panggil namanya dan tanyakan dengan suara."
+          }
+        }
+      }
+    },
+    "Не разрешает и не отклоняет запросы голосом: только кнопками.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It neither allows nor denies requests by voice: only with the buttons."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не дозволяє і не відхиляє запити голосом: лише кнопками."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er erlaubt oder verweigert Anfragen nicht per Stimme: nur mit den Tasten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'autorise ni ne refuse les demandes à la voix : seulement avec les boutons."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No permite ni deniega solicitudes por voz: solo con los botones."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non consente né nega le richieste a voce: solo con i pulsanti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não permite nem nega pedidos por voz: só com os botões."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie zezwala ani nie odmawia głosem: tylko przyciskami."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声ではリクエストを許可も拒否もしません。ボタンでのみ行います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성으로는 요청을 허용하거나 거부하지 않습니다. 버튼으로만 합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح بالطلبات ولا يرفضها بالصوت: بالأزرار فقط."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia tidak mengizinkan atau menolak permintaan lewat suara: hanya dengan tombol."
+          }
+        }
+      }
+    },
+    "Не смотрит на экран и не запоминает сам; при заблокированном экране ничего не делает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It does not look at the screen or remember by itself; with the screen locked it does nothing."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не дивиться на екран і не запам'ятовує сам; при заблокованому екрані нічого не робить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er sieht nicht von selbst auf den Bildschirm und merkt sich nichts von selbst; bei gesperrtem Bildschirm tut er nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ne regarde pas l'écran et ne retient rien de lui-même ; écran verrouillé, il ne fait rien."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mira la pantalla ni recuerda por su cuenta; con la pantalla bloqueada no hace nada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non guarda lo schermo e non ricorda da solo; a schermo bloccato non fa nulla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não olha para a tela nem memoriza por conta própria; com a tela bloqueada não faz nada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sam nie patrzy na ekran i niczego nie zapamiętuje; przy zablokowanym ekranie nic nie robi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分から画面を見たり覚えたりはしません。画面がロックされているときは何もしません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스스로 화면을 보거나 기억하지 않습니다. 화면이 잠겨 있으면 아무것도 하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا ينظر إلى الشاشة ولا يحفظ شيئًا من تلقاء نفسه؛ ومع قفل الشاشة لا يفعل شيئًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia tidak melihat layar atau mengingat dengan sendirinya; saat layar terkunci ia tidak melakukan apa pun."
+          }
+        }
+      }
+    },
+    "Окна менеджеров паролей и частные окна браузера; ничего — при заблокированном экране и во время звонка.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows of password managers and private browser windows; nothing at all with the screen locked or during a call."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікна менеджерів паролів і приватні вікна браузера; нічого — при заблокованому екрані та під час дзвінка."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster von Passwortmanagern und private Browserfenster; gar nichts bei gesperrtem Bildschirm und während eines Anrufs."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fenêtres des gestionnaires de mots de passe et les fenêtres privées du navigateur ; rien du tout écran verrouillé ou pendant un appel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las ventanas de gestores de contraseñas y las ventanas privadas del navegador; nada con la pantalla bloqueada o durante una llamada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le finestre dei gestori di password e le finestre private del browser; nulla a schermo bloccato o durante una chiamata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janelas de gerenciadores de senhas e janelas privadas do navegador; nada com a tela bloqueada ou durante uma chamada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okna menedżerów haseł i prywatne okna przeglądarki; nic — przy zablokowanym ekranie i podczas rozmowy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードマネージャのウインドウとブラウザのプライベートウインドウ。画面のロック中と通話中は何も撮りません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 관리자의 윈도우와 브라우저의 개인정보 보호 윈도우. 화면이 잠겨 있거나 통화 중에는 아무것도 찍지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوافذ مديري كلمات السر ونوافذ التصفح الخاص؛ ولا شيء إطلاقًا مع قفل الشاشة أو أثناء مكالمة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela pengelola kata sandi dan jendela pribadi browser; tidak ada sama sekali saat layar terkunci atau selama panggilan."
+          }
+        }
+      }
+    },
+    "Отвечает на любой вопрос — текстом в пузыре или голосом. Отвечает Claude Code или сервис из «Сервисы AI».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It answers any question — as text in the bubble or aloud. Claude Code or a service from “AI Services” answers."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідає на будь-яке запитання — текстом у бульбашці або голосом. Відповідає Claude Code або сервіс із «Сервіси AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er beantwortet jede Frage – als Text in der Sprechblase oder laut. Es antwortet Claude Code oder ein Dienst aus „KI-Dienste“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il répond à toute question — en texte dans la bulle ou à voix haute. C'est Claude Code ou un service de « Services d'IA » qui répond."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a cualquier pregunta, como texto en el globo o en voz alta. Responde Claude Code o un servicio de «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risponde a qualsiasi domanda — come testo nel fumetto o a voce. Risponde Claude Code o un servizio di «Servizi AI»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde a qualquer pergunta — em texto no balão ou em voz alta. Quem responde é o Claude Code ou um serviço de “Serviços de IA”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiada na każde pytanie — tekstem w dymku lub głosem. Odpowiada Claude Code albo usługa z „Usług AI”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どんな質問にも、吹き出しのテキストまたは声で答えます。回答するのは Claude Code か「AI サービス」のサービスです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 질문에도 말풍선의 텍스트나 음성으로 답합니다. Claude Code 또는 ‘AI 서비스’의 서비스가 답합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجيب عن أي سؤال — نصًا في الفقاعة أو بصوته. يجيب Claude Code أو خدمة من «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia menjawab pertanyaan apa pun — sebagai teks di gelembung atau dengan suara. Yang menjawab adalah Claude Code atau layanan dari “Layanan AI”."
+          }
+        }
+      }
+    },
+    "Память компаньона": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Companion's Memory"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пам'ять компаньйона"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedächtnis des Begleiters"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoire du compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria del compañero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memoria del compagno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memória do companheiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamięć towarzysza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンの記憶"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언의 기억"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذاكرة الرفيق"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatan Pendamping"
+          }
+        }
+      }
+    },
+    "Погоду, новости и цены ищет поиском того сервиса, который отвечает, и называет сайты.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It looks up the weather, news and prices with the search of the service that answers, and names the sites."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Погоду, новини й ціни шукає пошуком того сервісу, який відповідає, і називає сайти."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wetter, Nachrichten und Preise sucht er mit der Suche des Dienstes, der antwortet, und nennt die Websites."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il cherche la météo, l'actualité et les prix avec la recherche du service qui répond, et cite les sites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca el tiempo, las noticias y los precios con la búsqueda del servicio que responde, y nombra los sitios."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca meteo, notizie e prezzi con la ricerca del servizio che risponde, e cita i siti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procura o tempo, as notícias e os preços com a busca do serviço que responde, e cita os sites."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pogody, wiadomości i cen szuka wyszukiwarką usługi, która odpowiada, i podaje strony."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天気、ニュース、価格は、回答するサービスの検索で調べ、サイト名を挙げます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "날씨, 뉴스, 가격은 답하는 서비스의 검색으로 찾아보고 사이트를 알려 줍니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبحث عن الطقس والأخبار والأسعار ببحث الخدمة التي تجيب، ويسمّي المواقع."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia mencari cuaca, berita, dan harga dengan pencarian layanan yang menjawab, dan menyebutkan situsnya."
+          }
+        }
+      }
+    },
+    "Поиск в интернете": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web Search"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук в інтернеті"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websuche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche sur le web"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Búsqueda en la web"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricerca sul web"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca na web"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyszukiwanie w internecie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web 検索"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "웹 검색"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث في الإنترنت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencarian Web"
+          }
+        }
+      }
+    },
+    "Показывает, что происходит: зовёт на запрос разрешения, ждёт вместе с сессией, работает, радуется, когда готово.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It shows what is going on: calls on a permission request, waits with a session, works, is glad when something is done."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показує, що відбувається: кличе на запит дозволу, чекає разом із сесією, працює, радіє, коли готово."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er zeigt, was los ist: ruft bei einer Berechtigungsanfrage, wartet mit einer Sitzung, arbeitet, freut sich, wenn etwas fertig ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il montre ce qui se passe : il appelle pour une demande d'autorisation, attend avec une session, travaille, se réjouit quand c'est fini."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra lo que ocurre: llama ante una solicitud de permiso, espera con una sesión, trabaja, se alegra cuando algo termina."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra cosa succede: chiama per una richiesta di permesso, aspetta con una sessione, lavora, è contento quando è fatto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra o que está acontecendo: chama em um pedido de permissão, espera com uma sessão, trabalha, fica feliz quando algo termina."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokazuje, co się dzieje: woła przy prośbie o uprawnienie, czeka razem z sesją, pracuje, cieszy się, gdy gotowe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何が起きているかを表します：許可のリクエストで呼び、セッションと一緒に待ち、作業し、完了すると喜びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무슨 일이 일어나는지 보여 줍니다: 권한 요청이 오면 부르고, 세션과 함께 기다리고, 일하고, 완료되면 기뻐합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُظهر ما يجري: ينادي عند طلب إذن، ينتظر مع الجلسة، يعمل، ويفرح عند الانتهاء."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia menunjukkan apa yang terjadi: memanggil saat ada permintaan izin, menunggu bersama sesi, bekerja, senang ketika selesai."
+          }
+        }
+      }
+    },
+    "Правый клик по фигурке — персонаж, поведение и настройки.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-click the figure for the character, behavior and settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правий клік по фігурці — персонаж, поведінка й налаштування."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtsklick auf die Figur – Charakter, Verhalten und Einstellungen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic droit sur la figurine — personnage, comportement et réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic derecho en la figura: personaje, comportamiento y ajustes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic destro sulla figura — personaggio, comportamento e impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique com o botão direito na figura — personagem, comportamento e ajustes."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknięcie prawym przyciskiem figurki — postać, zachowanie i ustawienia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィギュアを右クリック — キャラクター、動作、設定。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "피규어를 오른쪽 클릭 — 캐릭터, 동작, 설정."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر بالزر الأيمن على الشخصية — الشخصية والسلوك والإعدادات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik kanan figur — karakter, perilaku, dan pengaturan."
+          }
+        }
+      }
+    },
+    "Смотрит на экран, когда просят": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks at the Screen When Asked"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивиться на екран, коли просять"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieht auf den Bildschirm, wenn man darum bittet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarde l'écran quand on le demande"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira la pantalla cuando se le pide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda lo schermo su richiesta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olha para a tela quando pedem"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrzy na ekran, gdy się poprosi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頼まれたときに画面を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청하면 화면을 봄"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينظر إلى الشاشة عند الطلب"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat Layar Saat Diminta"
+          }
+        }
+      }
+    },
+    "Умный дом": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розумний дім"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison connectée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa intelligente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inteligentny dom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートホーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 홈"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنزل الذكي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rumah Pintar"
+          }
+        }
+      }
+    },
+    "Чего не делает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What It Never Does"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чого не робить"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was er nie tut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu'il ne fait jamais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que nunca hace"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa non fa mai"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que nunca faz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czego nie robi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しないこと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하지 않는 것"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما لا يفعله"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang Tidak Pernah Dilakukan"
+          }
+        }
+      }
+    },
+    "Чтение вслух": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading Aloud"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читання вголос"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorlesen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture à voix haute"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura en voz alta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura ad alta voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leitura em voz alta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytanie na głos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القراءة بصوت عالٍ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membaca dengan Suara"
+          }
+        }
+      }
+    },
+    "Что не снимает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What It Never Takes"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що не знімає"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was er nie aufnimmt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu'il ne prend jamais"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que nunca captura"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa non riprende mai"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que nunca captura"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czego nie fotografuje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撮らないもの"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찍지 않는 것"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما لا يلتقطه"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang Tidak Pernah Diambil"
+          }
+        }
+      }
+    },
+    "Что это за ошибка?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is this error?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що це за помилка?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist das für ein Fehler?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est quoi cette erreur ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué error es este?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che errore è questo?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que erro é este?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co to za błąd?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このエラーは何？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 오류가 뭐야?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما هذا الخطأ؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kesalahan apa ini?"
+          }
+        }
+      }
+    },
+    "Чужой текст": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone Else's Text"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чужий текст"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fremder Text"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le texte d'autrui"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto ajeno"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo altrui"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto de terceiros"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cudzy tekst"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他人のテキスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 곳의 텍스트"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص الآخرين"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks dari Luar"
+          }
+        }
+      }
+    },
+    "Экран и дом": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Screen and the Home"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екран і дім"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm und Zuhause"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écran et la maison"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pantalla y la casa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo schermo e la casa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tela e a casa"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran i dom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面と家"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면과 집"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشاشة والمنزل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layar dan Rumah"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
