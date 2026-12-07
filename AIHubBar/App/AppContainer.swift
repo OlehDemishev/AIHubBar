@@ -317,6 +317,8 @@ final class AppContainer {
             }
             let prompt = request.prompt
             let reply: Swift.Result<(text: String, spend: SpendRecord?, searched: Bool), CompanionTalk.Refusal>
+            // A picture goes only where it is taken: Claude Code and the Anthropic API.
+            if prompt.picture != nil, case .other = route { return .failure(CompanionTalk.Refusal(code: "no-pictures")) }
             switch route {
             case .claudeCode, .anthropic:
                 let who: SkillReviewer.Who
@@ -358,7 +360,7 @@ final class AppContainer {
                 case .anthropic: "Anthropic API"
                 case .other(let provider): provider.title
                 }
-                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))\(answer.searched ? " with a web search" : "")",
+                AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))\(answer.searched ? " with a web search" : "")\(prompt.picture == nil ? "" : " with a picture of the screen")",
                               says: String(localized: "\(settings.companion.displayName): ответ на вопрос (\(service))"))
                 return .success(CompanionTalk.Reply(text: answer.text, searched: answer.searched))
             case .failure(let refusal):
@@ -373,6 +375,7 @@ final class AppContainer {
                 "\(launch.projectName) · \(launch.launchAt.formatted(date: .omitted, time: .shortened))"
             }
         }
+        companion.takePicture = { whole in await CompanionEye.take(whole: whole) }
         companion.canSearch = { [services] service in
             CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
         }
@@ -733,7 +736,7 @@ final class AppContainer {
                     if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
                 case .switchProfile(let id, _):
                     modes.select(id)
-                case .hide, .calmer, .remember, .forget, .readClipboard:
+                case .hide, .calmer, .remember, .forget, .readClipboard, .look:
                     break
                 }
                 return .done
