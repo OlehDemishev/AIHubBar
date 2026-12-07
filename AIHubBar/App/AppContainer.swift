@@ -732,7 +732,7 @@ final class AppContainer {
             companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted] action in
                 switch action {
                 case .open(.panel):
-                    PanelOpener.toggle()
+                    PanelOpener.open()
                 case .open(.settings):
                     companion.openSettings()
                 case .openTopic(let id, let inSettings):

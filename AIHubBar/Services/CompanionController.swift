@@ -757,6 +757,14 @@ final class CompanionController {
             case .other: habitOffer = nil
             }
         }
+        // A long text for a paid voice waits for a yes too.
+        if readingAsk != nil, !question.isEmpty {
+            switch CompanionAction.verdict(question) {
+            case .yes: return agreeToRead()
+            case .no: return declineToRead()
+            case .other: declineToRead()
+            }
+        }
         // «Пока вас не было» waits for a yes: told on one, dropped on anything else.
         if awayOffer != nil, !question.isEmpty {
             switch CompanionAction.verdict(question) {
@@ -789,15 +797,19 @@ final class CompanionController {
         let work = settings.companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         let companion = settings.companion
         // «Подробнее» only tells more: it never repeats an action.
-        var known = companion.acts == .off || detailed ? nil : readKnown()
+        var known = detailed ? nil : companion.acts != .off ? readKnown()
+            // «Действия» «Нет» with «Смотреть на экран, когда прошу» on: a look is still asked for, nothing else.
+            : companion.seesScreen ? CompanionAction.Known(onlyLook: true) : nil
         let facts = facts(for: question)
-        known?.facts = facts?.map { .init(id: $0.id, name: $0.text) }
-        known?.shortcuts = settings.companion.runsShortcuts ? readShortcuts() : nil
+        if known?.onlyLook == false {
+            known?.facts = facts?.map { .init(id: $0.id, name: $0.text) }
+            known?.shortcuts = settings.companion.runsShortcuts ? readShortcuts() : nil
+        }
         let history = talk
         let web = web
         // The help's pages that match the question's words (§3).
         let pages = CompanionFinds.help(for: question)
-        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"), actions \(known == nil ? "off" : "on"), help pages \(pages.count), web \(web))")
+        AppLog.info("Companion asked \(byVoice ? "by voice" : "in text") (\(question.count) characters, summary \(work == nil ? "off" : "on"), actions \(known == nil ? "off" : known?.onlyLook == true ? "a look only" : "on"), help pages \(pages.count), web \(web))")
         // A spoken question is answered aloud; a typed one only with «Отвечать голосом».
         let aloud = byVoice || settings.companion.speaksAnswers
         Task { @MainActor [weak self] in
@@ -950,7 +962,7 @@ final class CompanionController {
     @ObservationIgnored private var gazing = false
 
     private func gaze(at area: CGRect?) {
-        guard figure.is3D, isVisible, let area, let height = NSScreen.screens.first?.frame.height else { return }
+        guard isVisible, let area, let height = NSScreen.screens.first?.frame.height else { return }
         gazing = true
         look = CompanionSight.gaze(from: CGPoint(x: characterFrame.midX, y: characterFrame.midY), to: area, screenHeight: height)
     }
@@ -1383,6 +1395,7 @@ final class CompanionController {
         voice.stopSpeaking()
         endConversation()
         dropPending("the bubble closed")
+        readingAsk = nil
         guard isOpen else { return }
         isOpen = false
         dropped = nil
@@ -2510,10 +2523,20 @@ final class CompanionController {
     /// «Прочитай»: the whole text with its voice, a piece at a time; Esc or «стоп» stops it. The text goes to the
     /// voice only. `after`: what is being said now is let finish first.
     @discardableResult
-    func readAloud(_ text: String, from source: String, after: Bool = false) -> Bool {
+    func readAloud(_ text: String, from source: String, after: Bool = false, agreed: Bool = false) -> Bool {
         guard panel != nil, isActive(), !screenLocked else { return false }
         let pieces = CompanionReading.pieces(text)
         guard !pieces.isEmpty else { return false }
+        // A long text and a voice that is paid for: asked first, with the count (SPEC-companion-acts §6).
+        if !agreed, CompanionReading.asksFirst(characters: text.count, paid: settings.companion.voiceEngine.isPaid) {
+            AppLog.info("Companion asks before a paid voice reads \(text.count) characters from \(source)")
+            readingAsk = ReadingAsk(text: text, source: source)
+            talkNote = CompanionReading.question(characters: text.count, paidBy: settings.companion.voiceEngine.title)
+            dropped = nil
+            if !isOpen { toggle() }
+            return true
+        }
+        readingAsk = nil
         AppLog.info("Companion reads aloud from \(source): \(pieces.reduce(0) { $0 + $1.count }) characters in \(pieces.count) pieces")
         reading = true
         for (index, piece) in pieces.enumerated() {
@@ -2527,6 +2550,28 @@ final class CompanionController {
         return true
     }
 
+    /// A long text a paid voice would read, held until «Читать» or a yes; nothing is said before that.
+    struct ReadingAsk: Equatable {
+        var text: String
+        var source: String
+    }
+    private(set) var readingAsk: ReadingAsk?
+
+    /// «Читать»: the held text is read.
+    func agreeToRead() {
+        guard let ask = readingAsk else { return }
+        readingAsk = nil
+        readAloud(ask.text, from: ask.source, agreed: true)
+    }
+
+    /// «Не надо»: the held text is dropped.
+    func declineToRead() {
+        guard readingAsk != nil else { return }
+        readingAsk = nil
+        talkNote = nil
+        AppLog.info("Companion: the long text is not read by the paid voice")
+    }
+
     /// «Прочитать вслух» on a dropped text file, PDF or Word file.
     func readFile(_ url: URL) {
         guard CompanionReading.isDocument(url) else {
@@ -2538,7 +2583,13 @@ final class CompanionController {
         Task { @MainActor [weak self] in
             let text = await Task.detached(priority: .userInitiated) { CompanionReading.document(url) }.value
             guard let self else { return }
-            if let text, readAloud(text, from: "a dropped document") { return }
+            if let text, readAloud(text, from: "a dropped document") {
+                // A Pages document gives only its preview: said, so the first page is not taken for the whole.
+                if url.pathExtension.lowercased() == "pages", let note = talkNote {
+                    talkNote = note + "\n" + String(localized: "Из документа Pages читается его предпросмотр — обычно только первая страница.")
+                }
+                return
+            }
             AppLog.info("Companion: nothing to read aloud in the dropped document (\(url.pathExtension.lowercased()))")
             talkNote = String(localized: "В этом файле нет текста, который можно прочитать вслух.")
             dropped = nil

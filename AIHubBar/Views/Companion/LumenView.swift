@@ -53,7 +53,8 @@ struct LumenView: View {
                         // one of their own on their knees.
                         let moving = carried || (walk.map { !$0.isOver(at: timeline.date) } ?? false)
                         LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure,
-                                     laptop: !moving && !figure.sitsToWork && (stance == .standing || stance == .typing))
+                                     laptop: !moving && !figure.sitsToWork && (stance == .standing || stance == .typing),
+                                     gaze: figure.is3D ? .zero : look)
                             .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
                     }
                     .padding(-room)
@@ -147,6 +148,8 @@ struct LumenDrawing {
     var figure: CompanionFigure = .glyph
     /// The flat laptop of «Работает» is out: not while it walks, and not for a figure that has its own.
     var laptop = true
+    /// Where it was asked to look (SPEC-companion-acts §7): −1…1 each way, up is positive; zero — its mood's own look.
+    var gaze: CGPoint = .zero
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -412,6 +415,8 @@ struct LumenDrawing {
         case .thinking: look = CGPoint(x: 1.8, y: -2.4)
         default: break
         }
+        // Asked to look at a window, the eyes go that way whatever the mood.
+        if gaze != .zero { look = CGPoint(x: 3 * gaze.x, y: -3 * gaze.y) }
         look = CGPoint(x: look.x * face.reach, y: look.y * face.reach)
         let y = face.eyes.y
         switch mood {

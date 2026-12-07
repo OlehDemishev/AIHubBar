@@ -610,6 +610,14 @@ struct CompanionConversation: View {
                     .foregroundStyle(Design.State.error.tint.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if controller.readingAsk != nil {
+                HStack(spacing: 6) {
+                    Button("Читать") { controller.agreeToRead() }
+                        .buttonStyle(.borderedProminent)
+                    Button("Не надо") { controller.declineToRead() }
+                }
+                .controlSize(.small)
+            }
             // Never disabled: a disabled field loses the focus, and the next question could not be typed at once.
             TextField("Спросить…", text: $question)
                 .textFieldStyle(.roundedBorder)
@@ -644,6 +652,7 @@ struct CompanionConversation: View {
         question = ""
         // Return with nothing typed answers «Да?» with a yes.
         if text.trimmingCharacters(in: .whitespaces).isEmpty, controller.pending != nil { return controller.confirm() }
+        if text.trimmingCharacters(in: .whitespaces).isEmpty, controller.readingAsk != nil { return controller.agreeToRead() }
         controller.ask(text)
         focused = true
     }

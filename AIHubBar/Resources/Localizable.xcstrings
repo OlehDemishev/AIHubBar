@@ -291285,82 +291285,6 @@
         }
       }
     },
-    "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Файл — текст, PDF, Word, скан или фото страницы. Esc — остановить.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's in the clipboard”. A file can be a text, a PDF, a Word file, a scan or a photo of a page. Esc stops it."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Виділений текст через меню «Служби», текст або файл, перетягнутий на фігурку, або «прочитай, що в буфері». Файл — текст, PDF, Word, скан або фото сторінки. Esc — зупинити."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Markierter Text über das Menü „Dienste“, ein Text oder eine Datei, auf die Figur gezogen, oder „Lies vor, was in der Zwischenablage ist“. Eine Datei kann Text, PDF, Word, ein Scan oder ein Foto einer Seite sein. Esc stoppt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être un texte, un PDF, un document Word, un scan ou la photo d'une page. Échap pour arrêter."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un texto seleccionado mediante el menú Servicios, un texto o un archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, un escaneo o la foto de una página. Esc para detener."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere un testo, un PDF, un Word, una scansione o la foto di una pagina. Esc per fermare."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, um escaneamento ou a foto de uma página. Esc para parar."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, skan lub zdjęcie strony. Esc zatrzymuje."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「サービス」メニューから選択したテキスト、フィギュアにドラッグしたテキストやファイル、または「クリップボードの内容を読んで」。ファイルはテキスト、PDF、Word、スキャン、ページの写真に対応。Esc で停止。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서비스 메뉴를 통한 선택한 텍스트, 피규어에 끌어다 놓은 텍스트나 파일, 또는 ‘클립보드에 있는 것을 읽어 줘’. 파일은 텍스트, PDF, Word, 스캔 또는 페이지 사진일 수 있습니다. Esc로 중지."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نص محدد عبر قائمة الخدمات، أو نص أو ملف مسحوب إلى الشخصية، أو «اقرأ ما في الحافظة». الملف قد يكون نصًا أو PDF أو Word أو مسحًا ضوئيًا أو صورة صفحة. Esc للإيقاف."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teks yang dipilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, hasil pindai, atau foto halaman. Esc untuk berhenti."
-          }
-        }
-      }
-    },
     "Добавьте сцену или устройство из приложения «Дом» в быструю команду — и просите по её названию. Если команда заканчивается текстом (горит ли свет, температура), компаньон его покажет.": {
       "localizations": {
         "en": {
@@ -291983,6 +291907,398 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melanjutkan salinan sesi %@: %@. Ya?"
+          }
+        }
+      }
+    },
+    "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Файл — текст, PDF, Word, Pages (то, что в его предпросмотре), скан или фото страницы. Длинный текст платным голосом — только после «Читать». Esc — остановить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected text through the Services menu, a text or a file dropped on the figure, or “read what's on the clipboard”. A file can be text, a PDF, Word, Pages (what its preview holds), a scan or a photo of a page. A long text with a paid voice is read only after “Read”. Esc stops it."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділений текст через меню «Служби», текст або файл, перетягнутий на фігурку, або «прочитай, що в буфері». Файл — текст, PDF, Word, Pages (те, що в його попередньому перегляді), скан або фото сторінки. Довгий текст платним голосом — лише після «Читати». Esc — зупинити."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei oder „lies vor, was in der Zwischenablage ist“. Die Datei kann Text, PDF, Word, Pages (was die Vorschau enthält), ein Scan oder ein Foto einer Seite sein. Ein langer Text wird mit einer kostenpflichtigen Stimme erst nach „Vorlesen“ gelesen. Esc stoppt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le texte sélectionné via le menu Services, un texte ou un fichier déposé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être du texte, un PDF, Word, Pages (ce que contient son aperçu), un scan ou la photo d'une page. Un long texte n'est lu par une voix payante qu'après « Lire ». Esc pour arrêter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El texto seleccionado mediante el menú Servicios, un texto o un archivo soltado sobre la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, Pages (lo que contiene su vista previa), un escaneo o la foto de una página. Un texto largo con una voz de pago solo se lee tras «Leer». Esc lo detiene."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere testo, PDF, Word, Pages (ciò che contiene l'anteprima), una scansione o la foto di una pagina. Un testo lungo con una voce a pagamento viene letto solo dopo «Leggi». Esc per fermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O texto selecionado pelo menu Serviços, um texto ou arquivo solto sobre a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, Pages (o que está na pré-visualização), um escaneamento ou a foto de uma página. Um texto longo com voz paga só é lido após “Ler”. Esc para parar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczony tekst przez menu Usługi, tekst lub plik upuszczony na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, Pages (to, co jest w jego podglądzie), skan lub zdjęcie strony. Długi tekst płatnym głosem — dopiero po „Czytaj”. Esc zatrzymuje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「サービス」メニューから選択したテキスト、フィギュアにドロップしたテキストやファイル、または「クリップボードを読んで」。ファイルはテキスト、PDF、Word、Pages（プレビューに含まれる部分）、スキャン、ページの写真に対応。有料の音声で長いテキストを読むのは「読み上げる」を押した後だけです。Esc で停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서비스 메뉴로 보낸 선택한 텍스트, 캐릭터에 드롭한 텍스트나 파일, 또는 “클립보드에 있는 걸 읽어 줘”. 파일은 텍스트, PDF, Word, Pages(미리보기에 담긴 부분), 스캔본, 페이지 사진을 읽습니다. 유료 음성으로 긴 텍스트를 읽는 것은 “읽기”를 누른 뒤에만 합니다. Esc로 중지."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النص المحدد عبر قائمة «الخدمات»، أو نص أو ملف يُسحب إلى الشخصية، أو «اقرأ ما في الحافظة». الملف قد يكون نصًا أو PDF أو Word أو Pages (ما تحتويه معاينته) أو مسحًا ضوئيًا أو صورة صفحة. النص الطويل بصوت مدفوع يُقرأ فقط بعد «اقرأ». Esc للإيقاف."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks yang dipilih lewat menu Layanan, teks atau file yang dijatuhkan ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, Pages (yang ada di pratinjaunya), hasil pindai, atau foto halaman. Teks panjang dengan suara berbayar hanya dibacakan setelah “Bacakan”. Esc untuk berhenti."
+          }
+        }
+      }
+    },
+    "Из документа Pages читается его предпросмотр — обычно только первая страница.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a Pages document's preview is read — usually just its first page."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Із документа Pages читається його попередній перегляд — зазвичай лише перша сторінка."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Pages-Dokument wird nur die Vorschau vorgelesen – meist nur die erste Seite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul l'aperçu d'un document Pages est lu — en général sa première page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De un documento de Pages solo se lee la vista previa: por lo general, la primera página."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di un documento Pages viene letta solo l'anteprima: di solito la prima pagina."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De um documento do Pages só é lida a pré-visualização — em geral, apenas a primeira página."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z dokumentu Pages czytany jest tylko jego podgląd — zwykle sama pierwsza strona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages 書類はプレビューだけを読み上げます（通常は最初のページのみ）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages 문서는 미리보기만 읽습니다. 보통 첫 페이지뿐입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُقرأ من مستند Pages معاينته فقط — وهي عادةً الصفحة الأولى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari dokumen Pages hanya pratinjaunya yang dibacakan — biasanya halaman pertama saja."
+          }
+        }
+      }
+    },
+    "Прочитать вслух голосом %@ (знаков: %@)? Сервис берёт за них плату.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Прочитать вслух голосом %1$@ (знаков: %2$@)? Сервис берёт за них плату."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read aloud with the %@ voice (characters: %@)? The service charges for them."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитати вголос голосом %@ (знаків: %@)? Сервіс бере за них плату."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Stimme von %@ vorlesen (Zeichen: %@)? Der Dienst berechnet sie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire à voix haute avec la voix %@ (caractères : %@) ? Le service les facture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Leer en voz alta con la voz de %@ (caracteres: %@)? El servicio cobra por ellos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggere ad alta voce con la voce di %@ (caratteri: %@)? Il servizio li fa pagare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler em voz alta com a voz do %@ (caracteres: %@)? O serviço cobra por eles."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeczytać na głos głosem %@ (znaków: %@)? Usługa pobiera za nie opłatę."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の音声で読み上げますか（文字数: %@）？ この分はサービスの料金がかかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 음성으로 읽을까요(글자 수: %@)? 서비스에서 요금을 부과합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أقرأ بصوت %@ (عدد الأحرف: %@)؟ الخدمة تتقاضى رسومًا عنها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacakan dengan suara %@ (karakter: %@)? Layanan mengenakan biaya untuk itu."
+          }
+        }
+      }
+    },
+    "Прочитать вслух начало голосом %@ (знаков: %@)? Сервис берёт за них плату.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Прочитать вслух начало голосом %1$@ (знаков: %2$@)? Сервис берёт за них плату."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the beginning aloud with the %@ voice (characters: %@)? The service charges for them."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитати вголос початок голосом %@ (знаків: %@)? Сервіс бере за них плату."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Anfang mit der Stimme von %@ vorlesen (Zeichen: %@)? Der Dienst berechnet sie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire le début à voix haute avec la voix %@ (caractères : %@) ? Le service les facture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Leer el principio en voz alta con la voz de %@ (caracteres: %@)? El servicio cobra por ellos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggere l'inizio ad alta voce con la voce di %@ (caratteri: %@)? Il servizio li fa pagare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler o começo em voz alta com a voz do %@ (caracteres: %@)? O serviço cobra por eles."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeczytać na głos początek głosem %@ (znaków: %@)? Usługa pobiera za nie opłatę."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冒頭を %@ の音声で読み上げますか（文字数: %@）？ この分はサービスの料金がかかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞부분을 %@ 음성으로 읽을까요(글자 수: %@)? 서비스에서 요금을 부과합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أقرأ البداية بصوت %@ (عدد الأحرف: %@)؟ الخدمة تتقاضى رسومًا عنها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacakan bagian awal dengan suara %@ (karakter: %@)? Layanan mengenakan biaya untuk itu."
+          }
+        }
+      }
+    },
+    "Читать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читати"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorlesen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czytaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacakan"
           }
         }
       }

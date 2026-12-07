@@ -240,4 +240,19 @@ struct CompanionSightTests {
         companion.propose(.hide, saying: "вопрос")
         #expect(companion.pending == nil && calls.done == [copy])
     }
+
+    @Test func withActionsOffOnlyALookIsAskedFor() {
+        let only = CompanionAction.Known(onlyLook: true)
+        #expect(CompanionAction.resolve(kind: "look_screen", target: "screen", task: nil, known: only) == .success(.look(whole: true)))
+        // Nothing else is taken from the answer, whatever it names.
+        for kind in CompanionAction.kinds where kind != "look_screen" {
+            #expect(CompanionAction.resolve(kind: kind, target: "panel", task: "run tests", known: only) == nil, "\(kind)")
+        }
+        let prompt = CompanionTalk.prompt(question: "Что на экране?", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: only)
+        #expect(prompt.system.contains("look_screen") && prompt.system.contains(#""action""#))
+        for other in ["start_task", "stop_all", "switch_profile", "open_session", "remember", "run_shortcut", "continue_session"] {
+            #expect(!prompt.system.contains(other), "\(other)")
+        }
+        #expect(!prompt.user.contains("Their projects"))
+    }
 }

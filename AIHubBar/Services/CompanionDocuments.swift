@@ -11,12 +11,16 @@ extension CompanionReading {
         case word(NSAttributedString.DocumentType)
         /// A picture of a text: a photo of a page, a screenshot.
         case picture
+        /// A Pages document: its own preview is read — the PDF inside when it was saved with one, else the picture of
+        /// its first page. Its own format is Apple's and has no reader in the system.
+        case pages
     }
 
     /// The documents read, by their extension; the biggest one opened; how many pages of a scan are recognized.
     nonisolated static let documentKinds: [String: DocumentKind] = [
         "pdf": .pdf, "docx": .word(.officeOpenXML), "doc": .word(.docFormat), "rtf": .word(.rtf), "odt": .word(.openDocument),
         "png": .picture, "jpg": .picture, "jpeg": .picture, "heic": .picture, "tiff": .picture, "tif": .picture,
+        "pages": .pages,
     ]
     nonisolated static let largestDocument = 30_000_000
     nonisolated static let scanPages = 10
@@ -25,10 +29,42 @@ extension CompanionReading {
 
     /// A document by its name and size, without opening it.
     nonisolated static func isDocument(_ url: URL) -> Bool {
-        guard documentKinds[url.pathExtension.lowercased()] != nil,
-              let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true,
-              let size = values.fileSize else { return false }
+        guard let kind = documentKinds[url.pathExtension.lowercased()],
+              let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isPackageKey, .fileSizeKey]) else { return false }
+        // A Pages document is one file (an archive) or, kept the old way, a folder shown as one.
+        if kind == .pages, values.isPackage == true { return true }
+        guard values.isRegularFile == true, let size = values.fileSize else { return false }
         return size > 0 && size <= largestDocument
+    }
+
+    /// The previews a Pages document carries, the fullest first.
+    nonisolated static let pagesPreviews = ["QuickLook/Preview.pdf", "preview.jpg", "QuickLook/Thumbnail.jpg"]
+
+    /// One of a Pages document's own previews as a file to read; the caller removes `folder` afterwards.
+    nonisolated static func pagesPreview(of url: URL, into folder: URL) -> URL? {
+        let isFolder = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+        for name in pagesPreviews {
+            if isFolder {
+                let inside = url.appendingPathComponent(name)
+                if FileManager.default.fileExists(atPath: inside.path) { return inside }
+                continue
+            }
+            // The archive's one named entry, by the system's own tool; nothing else is unpacked.
+            let out = folder.appendingPathComponent((name as NSString).lastPathComponent)
+            guard FileManager.default.createFile(atPath: out.path, contents: nil), let handle = try? FileHandle(forWritingTo: out) else { return nil }
+            let unzip = Process()
+            unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+            unzip.arguments = ["-p", url.path, name]
+            unzip.standardOutput = handle
+            unzip.standardError = FileHandle.nullDevice
+            guard (try? unzip.run()) != nil else { return nil }
+            unzip.waitUntilExit()
+            try? handle.close()
+            let size = (try? out.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            if unzip.terminationStatus == 0, size > 0, size <= largestDocument { return out }
+            try? FileManager.default.removeItem(at: out)
+        }
+        return nil
     }
 
     /// Whether «Прочитать вслух» is offered for the file: a document by its name, a text file by its content.
@@ -58,6 +94,12 @@ extension CompanionReading {
                     if let picture = image.cgImage(forProposedRect: nil, context: nil, hints: nil) { text += recognized(picture) + "\n" }
                 }
             }
+        case .pages:
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("aihubbar-pages-" + UUID().uuidString)
+            guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return nil }
+            defer { try? FileManager.default.removeItem(at: folder) }
+            guard let preview = pagesPreview(of: url, into: folder) else { return nil }
+            return document(preview)
         case .picture:
             let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
                            kCGImageSourceThumbnailMaxPixelSize: scanSide] as CFDictionary

@@ -175,6 +175,44 @@ import Testing
         #expect(!CompanionReading.isDocument(folder.appending(path: "missing.docx")))
     }
 
+    @Test func aLongTextIsAskedAboutBeforeAPaidVoiceReadsIt() {
+        #expect(!CompanionReading.asksFirst(characters: 4200, paid: false))
+        #expect(!CompanionReading.asksFirst(characters: 999, paid: true))
+        #expect(CompanionReading.asksFirst(characters: 1000, paid: true) && CompanionReading.asksFirst(characters: 90_000, paid: true))
+        #expect(CompanionReading.question(characters: 4200, paidBy: "OpenAI") == "Прочитать вслух голосом OpenAI (знаков: 4200)? Сервис берёт за них плату.")
+        #expect(CompanionReading.question(characters: 30_000, paidBy: "Gemini") == "Прочитать вслух начало голосом Gemini (знаков: 20000)? Сервис берёт за них плату.")
+    }
+
+    @Test func aPagesDocumentIsReadFromThePDFItCarries() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "pages-\(UUID().uuidString)")
+        let inside = folder.appending(path: "QuickLook")
+        try FileManager.default.createDirectory(at: inside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var box = CGRect(x: 0, y: 0, width: 400, height: 200)
+        let context = try #require(CGContext(inside.appending(path: "Preview.pdf") as CFURL, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello from Pages", attributes: [.font: NSFont.systemFont(ofSize: 18)]))
+        context.textPosition = CGPoint(x: 20, y: 100)
+        CTLineDraw(line, context)
+        context.endPDFPage()
+        context.closePDF()
+        // The one-file kind: an archive with the preview inside.
+        let file = folder.appending(path: "a.pages")
+        let zip = Process()
+        zip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        zip.currentDirectoryURL = folder
+        zip.arguments = ["-q", "-r", file.path, "QuickLook"]
+        try zip.run()
+        zip.waitUntilExit()
+        #expect(CompanionReading.isDocument(file) && CompanionReading.readable(file))
+        #expect(CompanionReading.document(file)?.contains("Hello from Pages") == true)
+        // An archive without a preview, and a file that is no archive: nothing to read, no crash.
+        let empty = folder.appending(path: "empty.pages")
+        try Data("not an archive".utf8).write(to: empty)
+        #expect(CompanionReading.document(empty) == nil)
+        #expect(CompanionReading.documentKinds["pages"] == .pages)
+    }
+
     @Test func aLongTextWithAPaidVoiceSaysSo() {
         #expect(CompanionReading.note(characters: 200, paidBy: nil) == "Читаю вслух. Esc — остановить.")
         #expect(CompanionReading.note(characters: 30_000, paidBy: nil) == "Читаю вслух начало: текст длинный. Esc — остановить.")
