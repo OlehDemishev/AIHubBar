@@ -285560,6 +285560,1152 @@
           }
         }
       }
+    },
+    "%@ посмотрел на весь экран": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ looked at the whole screen"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ подивився на весь екран"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat den ganzen Bildschirm angesehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a regardé tout l'écran"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ miró toda la pantalla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha guardato tutto lo schermo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ olhou para a tela inteira"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spojrzał na cały ekran"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が画面全体を見ました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 화면 전체를 봤습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظر %@ إلى الشاشة كلها"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ melihat seluruh layar"
+          }
+        }
+      }
+    },
+    "%@ посмотрел на окно «%@»": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ посмотрел на окно «%2$@»"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ looked at the “%@” window"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ подивився на вікно «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat das Fenster „%@“ angesehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a regardé la fenêtre « %@ »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ miró la ventana «%@»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha guardato la finestra «%@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ olhou para a janela “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spojrzał na okno „%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が「%@」のウインドウを見ました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) ‘%@’ 윈도우를 봤습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظر %@ إلى نافذة «%@»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ melihat jendela “%@”"
+          }
+        }
+      }
+    },
+    "Идёт звонок: на экран сейчас не смотрю.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A call is on: I don't look at the screen now."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Триває дзвінок: на екран зараз не дивлюся."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es läuft ein Anruf: Ich sehe jetzt nicht auf den Bildschirm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un appel est en cours : je ne regarde pas l'écran maintenant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una llamada en curso: ahora no miro la pantalla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'è una chiamata in corso: ora non guardo lo schermo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há uma chamada em andamento: não olho para a tela agora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trwa rozmowa: teraz nie patrzę na ekran."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話中です。今は画面を見ません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화 중입니다. 지금은 화면을 보지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك مكالمة جارية: لا أنظر إلى الشاشة الآن."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedang ada panggilan: saya tidak melihat layar sekarang."
+          }
+        }
+      }
+    },
+    "На «посмотри на экран» или «что это за ошибка?» %@ делает один снимок переднего окна (всего экрана — если так сказать) и отправляет его с вопросом в Claude Code или Anthropic API. Только по вашей просьбе, никогда сам; снимок не сохраняется. Окна менеджеров паролей и частные окна браузера не снимаются. Нужно разрешение macOS «Запись экрана».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On “look at the screen” or “what is this error?” %@ takes one picture of the frontmost window (of the whole screen if you say so) and sends it with the question to Claude Code or the Anthropic API. Only when you ask, never by itself; the picture is not kept. Windows of password managers and private browser windows are not taken. Needs the macOS “Screen Recording” permission."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На «подивись на екран» або «що це за помилка?» %@ робить один знімок переднього вікна (усього екрана — якщо так сказати) і надсилає його із запитанням у Claude Code або Anthropic API. Лише на ваше прохання, ніколи сам; знімок не зберігається. Вікна менеджерів паролів і приватні вікна браузера не знімаються. Потрібен дозвіл macOS «Запис екрана»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf „Sieh auf den Bildschirm“ oder „Was ist das für ein Fehler?“ macht %@ ein Bild des vordersten Fensters (des ganzen Bildschirms, wenn Sie es so sagen) und sendet es mit der Frage an Claude Code oder die Anthropic API. Nur auf Ihre Bitte, nie von selbst; das Bild wird nicht gespeichert. Fenster von Passwortmanagern und private Browserfenster werden nicht aufgenommen. Benötigt die macOS-Berechtigung „Bildschirmaufnahme“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur « regarde l'écran » ou « c'est quoi cette erreur ? », %@ prend une image de la fenêtre au premier plan (de tout l'écran si vous le dites) et l'envoie avec la question à Claude Code ou à l'API Anthropic. Seulement à votre demande, jamais de lui-même ; l'image n'est pas conservée. Les fenêtres des gestionnaires de mots de passe et les fenêtres privées du navigateur ne sont pas prises. Nécessite l'autorisation macOS « Enregistrement de l'écran »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con «mira la pantalla» o «¿qué error es este?», %@ toma una imagen de la ventana en primer plano (de toda la pantalla si lo dice así) y la envía con la pregunta a Claude Code o a la API de Anthropic. Solo cuando lo pide, nunca por su cuenta; la imagen no se guarda. No se toman las ventanas de gestores de contraseñas ni las ventanas privadas del navegador. Requiere el permiso de macOS «Grabación de pantalla»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su «guarda lo schermo» o «che errore è questo?» %@ scatta un'immagine della finestra in primo piano (di tutto lo schermo, se lo dici) e la invia con la domanda a Claude Code o all'API Anthropic. Solo su tua richiesta, mai da solo; l'immagine non viene conservata. Le finestre dei gestori di password e le finestre private del browser non vengono riprese. Richiede il permesso macOS «Registrazione schermo»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em “olhe para a tela” ou “que erro é este?”, %@ tira uma imagem da janela da frente (da tela inteira, se você disser) e a envia com a pergunta ao Claude Code ou à API da Anthropic. Só quando você pede, nunca sozinho; a imagem não é guardada. Janelas de gerenciadores de senhas e janelas privadas do navegador não são capturadas. Requer a permissão “Gravação de Tela” do macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na „spójrz na ekran” lub „co to za błąd?” %@ robi jedno zdjęcie przedniego okna (całego ekranu, jeśli tak powiesz) i wysyła je z pytaniem do Claude Code lub API Anthropic. Tylko na Twoją prośbę, nigdy sam; zdjęcie nie jest zapisywane. Okna menedżerów haseł i prywatne okna przeglądarki nie są fotografowane. Wymaga uprawnienia macOS „Nagrywanie ekranu”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「画面を見て」や「このエラーは何？」と言うと、%@ は最前面のウインドウ（そう言えば画面全体）の画像を1枚撮り、質問と一緒に Claude Code または Anthropic API に送ります。頼まれたときだけで、自分からは撮りません。画像は保存されません。パスワードマネージャのウインドウとブラウザのプライベートウインドウは撮りません。macOS の「画面収録」の許可が必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘화면을 봐’ 또는 ‘이 오류가 뭐야?’라고 하면 %@이(가) 맨 앞 윈도우(그렇게 말하면 화면 전체)의 사진을 한 장 찍어 질문과 함께 Claude Code 또는 Anthropic API로 보냅니다. 요청할 때만, 스스로는 절대 찍지 않으며 사진은 저장되지 않습니다. 암호 관리자의 윈도우와 브라우저의 개인정보 보호 윈도우는 찍지 않습니다. macOS ‘화면 기록’ 권한이 필요합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند «انظر إلى الشاشة» أو «ما هذا الخطأ؟» يلتقط %@ صورة واحدة للنافذة الأمامية (للشاشة كلها إن قلت ذلك) ويرسلها مع السؤال إلى Claude Code أو Anthropic API. فقط عند طلبك، وليس من تلقاء نفسه أبدًا؛ ولا تُحفظ الصورة. لا تُلتقط نوافذ مديري كلمات السر ولا نوافذ التصفح الخاص. يتطلب إذن macOS «تسجيل الشاشة»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat Anda berkata “lihat layar” atau “kesalahan apa ini?”, %@ mengambil satu gambar jendela terdepan (seluruh layar jika Anda memintanya) dan mengirimkannya bersama pertanyaan ke Claude Code atau Anthropic API. Hanya saat Anda meminta, tidak pernah dengan sendirinya; gambar tidak disimpan. Jendela pengelola kata sandi dan jendela pribadi browser tidak diambil. Memerlukan izin macOS “Perekaman Layar”."
+          }
+        }
+      }
+    },
+    "На окно «%@» я не смотрю: там пароли.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't look at the “%@” window: it holds passwords."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На вікно «%@» я не дивлюся: там паролі."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Fenster „%@“ sehe ich mir nicht an: Dort sind Passwörter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne regarde pas la fenêtre « %@ » : elle contient des mots de passe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No miro la ventana «%@»: ahí hay contraseñas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non guardo la finestra «%@»: contiene password."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não olho para a janela “%@”: ali há senhas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na okno „%@” nie patrzę: są tam hasła."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のウインドウは見ません。パスワードがあるからです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ 윈도우는 보지 않습니다. 암호가 있기 때문입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أنظر إلى نافذة «%@»: فيها كلمات سر."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya tidak melihat jendela “%@”: di sana ada kata sandi."
+          }
+        }
+      }
+    },
+    "Не нашёл окна, на которое посмотреть.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I found no window to look at."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не знайшов вікна, на яке подивитися."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe kein Fenster zum Ansehen gefunden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n'ai trouvé aucune fenêtre à regarder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontré ninguna ventana que mirar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho trovato nessuna finestra da guardare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não encontrei nenhuma janela para olhar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znalazłem okna, na które mógłbym spojrzeć."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見るウインドウが見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "볼 윈도우를 찾지 못했습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم أجد نافذة أنظر إليها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya tidak menemukan jendela untuk dilihat."
+          }
+        }
+      }
+    },
+    "Не получилось сделать снимок окна.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn't take a picture of the window."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зробити знімок вікна."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bild des Fensters konnte nicht aufgenommen werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je n'ai pas pu prendre l'image de la fenêtre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pude tomar la imagen de la ventana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sono riuscito a riprendere la finestra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não consegui capturar a janela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zrobić zdjęcia okna."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウの画像を撮れませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 사진을 찍지 못했습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التقاط صورة للنافذة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya tidak berhasil mengambil gambar jendela."
+          }
+        }
+      }
+    },
+    "Сервис AI, который отвечает, не принимает картинки. Посмотреть на экран могут Claude Code и Anthropic API.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI service that answers takes no pictures. Claude Code and the Anthropic API can look at the screen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервіс AI, який відповідає, не приймає зображень. Подивитися на екран можуть Claude Code і Anthropic API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der KI-Dienst, der antwortet, nimmt keine Bilder an. Auf den Bildschirm sehen können Claude Code und die Anthropic API."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service d'IA qui répond n'accepte pas les images. Claude Code et l'API Anthropic peuvent regarder l'écran."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de IA que responde no acepta imágenes. Claude Code y la API de Anthropic pueden mirar la pantalla."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il servizio AI che risponde non accetta immagini. Claude Code e l'API Anthropic possono guardare lo schermo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O serviço de IA que responde não aceita imagens. O Claude Code e a API da Anthropic podem olhar para a tela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usługa AI, która odpowiada, nie przyjmuje obrazów. Na ekran mogą spojrzeć Claude Code i API Anthropic."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答する AI サービスは画像を受け取れません。画面を見られるのは Claude Code と Anthropic API です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답하는 AI 서비스는 사진을 받지 않습니다. 화면을 볼 수 있는 것은 Claude Code와 Anthropic API입니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خدمة الذكاء الاصطناعي التي تجيب لا تقبل الصور. يستطيع Claude Code و Anthropic API النظر إلى الشاشة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layanan AI yang menjawab tidak menerima gambar. Claude Code dan Anthropic API dapat melihat layar."
+          }
+        }
+      }
+    },
+    "Смотреть на экран выключено: «Смотреть на экран, когда прошу» в настройках компаньона.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at the screen is off: “Look at the Screen When I Ask” in the companion's settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивитися на екран вимкнено: «Дивитися на екран, коли прошу» в налаштуваннях компаньйона."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ansehen des Bildschirms ist aus: „Auf den Bildschirm sehen, wenn ich darum bitte“ in den Einstellungen des Begleiters."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le regard sur l'écran est désactivé : « Regarder l'écran quand je le demande » dans les réglages du compagnon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirar la pantalla está desactivado: «Mirar la pantalla cuando lo pido» en los ajustes del compañero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardare lo schermo è disattivato: «Guarda lo schermo quando lo chiedo» nelle impostazioni del compagno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhar para a tela está desativado: “Olhar para a tela quando eu pedir” nos ajustes do companheiro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrzenie na ekran jest wyłączone: „Patrz na ekran, gdy poproszę” w ustawieniach towarzysza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を見る機能はオフです：コンパニオンの設定の「頼んだときに画面を見る」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 보기가 꺼져 있습니다: 컴패니언 설정의 ‘요청할 때 화면 보기’."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النظر إلى الشاشة متوقف: «النظر إلى الشاشة عند طلبي» في إعدادات الرفيق."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat layar dimatikan: “Lihat Layar Saat Saya Minta” di pengaturan pendamping."
+          }
+        }
+      }
+    },
+    "Смотреть на экран, когда прошу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at the Screen When I Ask"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивитися на екран, коли прошу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf den Bildschirm sehen, wenn ich darum bitte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarder l'écran quand je le demande"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirar la pantalla cuando lo pido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda lo schermo quando lo chiedo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhar para a tela quando eu pedir"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrz na ekran, gdy poproszę"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頼んだときに画面を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청할 때 화면 보기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النظر إلى الشاشة عند طلبي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat Layar Saat Saya Minta"
+          }
+        }
+      }
+    },
+    "Смотрю на окно «%@»…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at the “%@” window…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивлюся на вікно «%@»…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich sehe mir das Fenster „%@“ an …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je regarde la fenêtre « %@ »…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miro la ventana «%@»…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardo la finestra «%@»…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhando para a janela “%@”…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrzę na okno „%@”…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」のウインドウを見ています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ 윈도우를 보는 중…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنظر إلى نافذة «%@»…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat jendela “%@”…"
+          }
+        }
+      }
+    },
+    "Смотрю на экран…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at the screen…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивлюся на екран…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich sehe auf den Bildschirm …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je regarde l'écran…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miro la pantalla…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardo lo schermo…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhando para a tela…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrzę na ekran…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を見ています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면을 보는 중…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنظر إلى الشاشة…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melihat layar…"
+          }
+        }
+      }
+    },
+    "Чтобы посмотреть, мне нужно разрешение «Запись экрана и системного звука» для AI Hub Bar в Системных настройках → Конфиденциальность и безопасность. Дайте его и попросите ещё раз.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To look, I need the “Screen & System Audio Recording” permission for AI Hub Bar in System Settings → Privacy & Security. Give it and ask again."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб подивитися, мені потрібен дозвіл «Запис екрана й системного звуку» для AI Hub Bar у Системних параметрах → Приватність і безпека. Надайте його і попросіть ще раз."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Ansehen brauche ich die Berechtigung „Bildschirm- & Systemaudioaufnahme“ für AI Hub Bar in den Systemeinstellungen → Datenschutz & Sicherheit. Erteilen Sie sie und bitten Sie noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour regarder, il me faut l'autorisation « Enregistrement de l'écran et de l'audio système » pour AI Hub Bar dans Réglages Système → Confidentialité et sécurité. Accordez-la et redemandez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mirar necesito el permiso «Grabación de pantalla y audio del sistema» para AI Hub Bar en Ajustes del Sistema → Privacidad y seguridad. Concédalo y pídalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per guardare mi serve il permesso «Registrazione schermo e audio di sistema» per AI Hub Bar in Impostazioni di Sistema → Privacy e sicurezza. Concedilo e chiedi di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para olhar, preciso da permissão “Gravação de Tela e Áudio do Sistema” para o AI Hub Bar em Ajustes do Sistema → Privacidade e Segurança. Conceda-a e peça de novo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby spojrzeć, potrzebuję uprawnienia „Nagrywanie ekranu i dźwięku systemowego” dla AI Hub Bar w Ustawieniach systemowych → Prywatność i ochrona. Nadaj je i poproś ponownie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見るには、システム設定 → プライバシーとセキュリティで AI Hub Bar に「画面収録とシステムオーディオ録音」の許可が必要です。許可してから、もう一度頼んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보려면 시스템 설정 → 개인정보 보호 및 보안에서 AI Hub Bar에 ‘화면 및 시스템 오디오 녹음’ 권한이 필요합니다. 권한을 준 뒤 다시 요청해 주세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لكي أنظر أحتاج إلى إذن «تسجيل الشاشة وصوت النظام» لتطبيق AI Hub Bar في إعدادات النظام ← الخصوصية والأمن. امنحه ثم اطلب مرة أخرى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk melihat, saya memerlukan izin “Perekaman Layar & Audio Sistem” untuk AI Hub Bar di Pengaturan Sistem → Privasi & Keamanan. Berikan izin itu dan minta lagi."
+          }
+        }
+      }
+    },
+    "Экран заблокирован: не смотрю.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The screen is locked: I don't look."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екран заблоковано: не дивлюся."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Bildschirm ist gesperrt: Ich sehe nicht hin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écran est verrouillé : je ne regarde pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pantalla está bloqueada: no miro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo schermo è bloccato: non guardo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tela está bloqueada: não olho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran jest zablokowany: nie patrzę."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面がロックされています。見ません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면이 잠겨 있어 보지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشاشة مقفلة: لا أنظر."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layar terkunci: saya tidak melihat."
+          }
+        }
+      }
+    },
+    "Это частное окно «%@»: на такие я не смотрю.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a private “%@” window: I don't look at those."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це приватне вікно «%@»: на такі я не дивлюся."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist ein privates Fenster von „%@“: Solche sehe ich mir nicht an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est une fenêtre privée de « %@ » : je ne regarde pas celles-là."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una ventana privada de «%@»: esas no las miro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È una finestra privata di «%@»: quelle non le guardo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta é uma janela privada do “%@”: essas eu não olho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To prywatne okno „%@”: na takie nie patrzę."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは「%@」のプライベートウインドウです。そういうものは見ません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’의 개인정보 보호 윈도우입니다. 그런 윈도우는 보지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه نافذة خاصة في «%@»: لا أنظر إلى مثلها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini jendela pribadi “%@”: saya tidak melihat yang seperti itu."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

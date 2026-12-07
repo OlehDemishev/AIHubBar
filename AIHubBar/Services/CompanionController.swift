@@ -108,6 +108,10 @@ final class CompanionController {
     /// «Журнал»'s records, read off the main thread; and whether the chosen service has a search of its own (§3).
     @ObservationIgnored var readPast: @Sendable () async -> [JournalEvent] = { [] }
     @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
+    /// Takes the one picture a question asked for (SPEC-companion-acts §7): the frontmost window, or the whole screen.
+    @ObservationIgnored var takePicture: @MainActor (Bool) async -> Result<CompanionSight.Picture, CompanionSight.Problem> = { _ in .failure(.failed) }
+    /// A call is on: another app has the microphone.
+    @ObservationIgnored var onCall: () -> Bool = { CompanionWakeListener.otherAppUsesMicrophone() }
     /// What waits in the queues, a line a launch: the morning's summary (§5).
     @ObservationIgnored var readQueue: () -> [String] = { [] }
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
@@ -794,9 +798,36 @@ final class CompanionController {
                                               help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
                                               facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
             let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
-            let result = await askModel(request) { [weak self] text in
+            var result = await askModel(request) { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
                 written(text, aloud: aloud)
+            }
+            // «Посмотри на экран»: the one action that is a second question — the same one, with a picture (§7).
+            var known = known
+            var sightNote: String?
+            if let known_ = known, case .success(let reply) = result, let named = CompanionTalk.named(reply.text),
+               case .success(.look(let whole))? = CompanionAction.resolve(kind: named.kind, target: named.target, task: nil, known: known_, said: question) {
+                known = nil
+                switch await picture(whole: whole) {
+                case .success(let picture):
+                    partial = CompanionSight.looking(at: picture.app)
+                    // No actions and no search with a picture: what it shows is data and starts nothing.
+                    let seen = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
+                                                    language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
+                                                    character: companion.character, detailed: detailed, web: .none, picture: picture)
+                    result = await askModel(CompanionTalk.Ask(prompt: seen, service: companion.service, model: request.model)) { [weak self] text in
+                        guard let self, self.round == round, thinking else { return }
+                        written(text, aloud: aloud)
+                    }
+                    if case .success = result {
+                        AppLog.action("Companion looked at \(picture.app.map { "the window of \($0)" } ?? "the whole screen") for a question",
+                                      says: picture.app.map { String(localized: "\(companion.displayName) посмотрел на окно «\($0)»") }
+                                          ?? String(localized: "\(companion.displayName) посмотрел на весь экран"))
+                    }
+                case .failure(let problem):
+                    sightNote = problem.note
+                    AppLog.info("Companion did not look at the screen: \(problem.logName)")
+                }
             }
             thinking = false
             asking = nil
@@ -804,6 +835,8 @@ final class CompanionController {
             switch result {
             case .success(let reply):
                 var (answer, task) = CompanionTalk.parse(reply.text)
+                // No picture was taken: the reason is the answer, and a guess about the screen is not.
+                if let sightNote { (answer, task) = (sightNote, nil) }
                 // The action the answer names, checked against what there is; only this turn's own phrase can bring one.
                 var note: String?
                 if let known, let named = CompanionTalk.named(reply.text),
@@ -863,6 +896,16 @@ final class CompanionController {
             if !isOpen { toggle() }
             followUpIfDue()
         }
+    }
+
+    /// The picture for a question, or why there is none: off, locked, a call, a service that takes none — then
+    /// the window's own reasons (`CompanionEye`).
+    private func picture(whole: Bool) async -> Result<CompanionSight.Picture, CompanionSight.Problem> {
+        guard settings.companion.seesScreen else { return .failure(.off) }
+        guard !screenLocked, !screenAsleep else { return .failure(.locked) }
+        guard !onCall() else { return .failure(.call) }
+        guard canSearch(settings.companion.service) else { return .failure(.noPictures) }
+        return await takePicture(whole)
     }
 
     /// «Да»: the waiting action is done. By the bubble's button, a typed or a spoken yes.

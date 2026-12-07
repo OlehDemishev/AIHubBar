@@ -52,6 +52,8 @@ enum SkillReviewer {
         /// The model may search the web: Claude Code's web search tool and nothing else, the API's server-side search.
         /// Only Lumen's conversation asks for it (SPEC-companion-acts §3); a review never does.
         var web = false
+        /// A JPEG that goes with the question: Lumen's one picture of the screen (SPEC-companion-acts §7). Never written to disk.
+        var picture: Data?
     }
 
     /// How many searches one answer may make.
@@ -68,7 +70,7 @@ enum SkillReviewer {
             "model": model,
             "max_tokens": prompt.maxTokens,
             "system": prompt.system,
-            "messages": [["role": "user", "content": prompt.user]],
+            "messages": [["role": "user", "content": content(prompt)]],
             "output_config": ["effort": prompt.effort, "format": ["type": "json_schema", "schema": (try? JSONSerialization.jsonObject(with: prompt.schema)) ?? [:]]],
         ]
         if prompt.web {
@@ -79,6 +81,21 @@ enum SkillReviewer {
         }
         if prompt.fallbacks { body["fallbacks"] = "default" }
         return body
+    }
+
+    /// The question as the Messages API takes it: plain text, or the picture and the text after it.
+    static func content(_ prompt: Prompt) -> Any {
+        guard let picture = prompt.picture else { return prompt.user }
+        return [["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": picture.base64EncodedString()]],
+                ["type": "text", "text": prompt.user]] as [[String: Any]]
+    }
+
+    /// What Claude Code reads on its input: the text, or — with a picture — one user message as a line of JSON
+    /// (`--input-format stream-json`). The picture goes in the message itself: Claude Code gets no tool to read files.
+    static func claudeInput(_ prompt: Prompt) -> Data {
+        guard prompt.picture != nil else { return Data(prompt.user.utf8) }
+        let line: [String: Any] = ["type": "user", "message": ["role": "user", "content": content(prompt)]]
+        return ((try? JSONSerialization.data(withJSONObject: line)) ?? Data()) + Data("\n".utf8)
     }
 
     static func apiBody(_ request: SkillReview.Request, model: String) -> [String: Any] { apiBody(prompt(request), model: model) }
@@ -173,8 +190,9 @@ enum SkillReviewer {
     /// `claude`'s arguments. The skill itself is not among them: it goes on stdin. `streaming`: the answer as it is
     /// written, line by line (`stream-json` needs `--verbose` with `-p`).
     /// `web`: the one tool it gets is the web search — not the fetch, whose address could carry the question's data out.
-    static func claudeArguments(systemFile: String, model: String, streaming: Bool = false, web: Bool = false) -> [String] {
+    static func claudeArguments(systemFile: String, model: String, streaming: Bool = false, web: Bool = false, picture: Bool = false) -> [String] {
         ["-p", "--tools", web ? "WebSearch" : ""] + (web ? ["--allowedTools", "WebSearch"] : [])
+            + (picture ? ["--input-format", "stream-json"] : [])
             + ["--output-format", streaming ? "stream-json" : "json"] + (streaming ? ["--verbose", "--include-partial-messages"] : [])
             + ["--no-session-persistence", "--setting-sources", "", "--strict-mcp-config",
                "--disable-slash-commands", "--model", model, "--system-prompt-file", systemFile]
@@ -220,6 +238,9 @@ enum SkillReviewer {
         do {
             var box: CompanionStream.Box?
             var lines: (@Sendable (String) -> Void)?
+            // A picture is sent as a stream of messages, and Claude Code then answers as a stream too.
+            let silent: @Sendable (String) -> Void = { _ in }
+            let onText: (@Sendable (String) -> Void)? = onText ?? (prompt.picture == nil ? nil : silent)
             if let onText {
                 let tally = CompanionStream.Box(model: model)
                 box = tally
@@ -227,8 +248,8 @@ enum SkillReviewer {
                     if let text = tally.read(claude: line) { onText(text) }
                 }
             }
-            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model, streaming: onText != nil, web: prompt.web),
-                                                     currentDirectory: folder, input: Data(prompt.user.utf8), timeout: timeout, stdoutLines: lines)
+            let result = try await ProcessRunner.run(program, claudeArguments(systemFile: systemFile.path, model: model, streaming: onText != nil, web: prompt.web, picture: prompt.picture != nil),
+                                                     currentDirectory: folder, input: claudeInput(prompt), timeout: timeout, stdoutLines: lines)
             if let box {
                 guard let line = box.result else { return .failure(.init(code: "unreadable")) }
                 return claudeAnswer(line, model: model).map { answer in

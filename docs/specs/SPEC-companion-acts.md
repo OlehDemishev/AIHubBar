@@ -137,7 +137,7 @@ the memory is the app's to keep.
 - Speaks first (§5): it offers a line and waits.
 
 **Seeing the screen** (Oleh, 2026-12-06: «Сразу»; this lifts «does not look inside windows» of SPEC-companion-life §7,
-for this case only). **(proposed)**
+for this case only). **(made, stage 6 of §8)**
 - Only when asked, in the person's phrase: «посмотри на экран», «что это за ошибка?», «что здесь написано?». One
   picture of the frontmost window (the whole screen on «весь экран») is taken then and goes with the question to the
   chosen AI service. Never by itself, never on a timer, never kept: the picture is dropped after the answer.
@@ -256,7 +256,19 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    for the kinds shown at the companion; not at night, not during a call, and not together with «Озвучивать
    события». Left: the Service's name in the menu is in Russian only and does not carry the companion's own name; a
    PDF or a Word file is not read; a paid cloud voice reads a long text at its usual price — nothing warns of that.
-6. **The screen when asked** (§7).
+6. **The screen when asked** (§7). **Done** (`feat/companion-screen`): the action `look_screen` — the model names it
+   when the person's phrase asks to look or asks about what is on the screen; the app then takes one picture of the
+   frontmost window of another app (the main screen on «весь экран», without the app's own windows and those never
+   taken) with ScreenCaptureKit, fits it to 1568 px, and asks the same question again with the picture — with no
+   actions and no search in that second question, so nothing the picture says can start anything. The picture goes
+   inside the message itself (the API's image block; Claude Code by `--input-format stream-json`, still with no tools)
+   and is never written to disk. Not taken: «Смотреть на экран, когда прошу» off, the screen locked or asleep,
+   another app using the microphone (a call), a service other than Claude Code or the Anthropic API, a password
+   manager's window (by bundle id and name), a private browser window (by its title) or one its app keeps out of
+   pictures — each with its own line instead of a guess. Screen Recording is asked at the first such phrase. «Журнал»
+   gets «посмотрел на окно …». Left: its eyes do not turn to the window; with «Действия» set to «Нет» it cannot be
+   asked to look; a private window is known by its title only, in the browsers' common languages; «Подробнее» on
+   such an answer is answered without the picture.
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability.
 
 The phone (AIHubBar-mobile, SPEC-companion-phone) asks the Mac's Lumen through the hub: actions asked from the phone

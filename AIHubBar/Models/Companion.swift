@@ -319,6 +319,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var knowsClaudeNotes = true
     /// «Искать в интернете» (SPEC-companion-acts §3, §9.2): on from the start. The service that answers searches.
     var searchesWeb = true
+    /// «Смотреть на экран, когда прошу» (SPEC-companion-acts §7): one picture for one question, never by itself.
+    var seesScreen = true
     /// The first answer that searched has said what goes out.
     var saidAboutWeb = false
     /// «Больше не показывать такое» was pressed once: where to bring a kind back has been said.
@@ -398,6 +400,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         followsUp = (try? c.decodeIfPresent(Bool.self, forKey: .followsUp)) ?? defaults.followsUp
         acts = (try? c.decodeIfPresent(CompanionActs.self, forKey: .acts)) ?? defaults.acts
         searchesWeb = (try? c.decodeIfPresent(Bool.self, forKey: .searchesWeb)) ?? defaults.searchesWeb
+        seesScreen = (try? c.decodeIfPresent(Bool.self, forKey: .seesScreen)) ?? defaults.seesScreen
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
         knowsClaudeNotes = (try? c.decodeIfPresent(Bool.self, forKey: .knowsClaudeNotes)) ?? defaults.knowsClaudeNotes
         saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb
