@@ -816,6 +816,7 @@ final class CompanionController {
                 switch await picture(whole: whole) {
                 case .success(let picture):
                     partial = CompanionSight.looking(at: picture.app)
+                    gaze(at: picture.area)
                     // No actions and no search with a picture: what it shows is data and starts nothing.
                     let seen = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                                     language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
@@ -837,6 +838,10 @@ final class CompanionController {
             thinking = false
             asking = nil
             partial = ""
+            if gazing {
+                gazing = false
+                look = .zero
+            }
             switch result {
             case .success(let reply):
                 var (answer, task) = CompanionTalk.parse(reply.text)
@@ -920,6 +925,15 @@ final class CompanionController {
         guard !onCall() else { return .failure(.call) }
         guard canSearch(settings.companion.service) else { return .failure(.noPictures) }
         return await takePicture(whole)
+    }
+
+    /// The head turned to what the picture shows (SPEC-companion-acts §7), as it turns to the pointer.
+    @ObservationIgnored private var gazing = false
+
+    private func gaze(at area: CGRect?) {
+        guard figure.is3D, isVisible, let area, let height = NSScreen.screens.first?.frame.height else { return }
+        gazing = true
+        look = CompanionSight.gaze(from: CGPoint(x: characterFrame.midX, y: characterFrame.midY), to: area, screenHeight: height)
     }
 
     /// «Да»: the waiting action is done. By the bubble's button, a typed or a spoken yes.
@@ -1497,7 +1511,9 @@ final class CompanionController {
         let middle = CGPoint(x: characterFrame.midX, y: characterFrame.midY)
         let reach: CGFloat = 500
         let target = CGPoint(x: min(max((point.x - middle.x) / reach, -1), 1), y: min(max((point.y - middle.y) / reach, -1), 1))
-        if !settings.companion.followsPointer {
+        if gazing {
+            // It looks at the window it was asked about until the answer is there.
+        } else if !settings.companion.followsPointer {
             if look != .zero { look = .zero }
         } else if abs(target.x - look.x) > 0.04 || abs(target.y - look.y) > 0.04 {
             look = target

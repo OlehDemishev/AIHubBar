@@ -284,6 +284,9 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    gets «посмотрел на окно …». Left: its eyes do not turn to the window; with «Действия» set to «Нет» it cannot be
    asked to look; a private window is known by its title only, in the browsers' common languages; «Подробнее» on
    such an answer is answered without the picture.
+   **The head, 2026-12-07 (branch `feat/companion-eyes-to-window`):** while the question with the picture is on its
+   way, a 3D figure's head is turned to the middle of the window taken (of the screen, for «весь экран») instead of
+   following the pointer, and goes back when the answer is there. The flat «Глиф» has no head to turn.
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability. **Shortcuts done**
    (`feat/companion-home`): the action `run_shortcut` — the names of the person's shortcuts (`shortcuts list`, read
    behind and kept for 5 minutes, 150 at most) go with a question as DATA; the model names one, the app takes only a

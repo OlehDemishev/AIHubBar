@@ -23,6 +23,9 @@ enum CompanionSight {
         var jpeg: Data
         /// The app whose window it is; nil — the whole screen.
         var app: String?
+        /// Where on the screens what was taken is, in the window list's coordinates (the top left corner is the
+        /// origin): Lumen turns to it while the answer is on its way.
+        var area: CGRect?
     }
 
     /// Why no picture was taken.
@@ -116,6 +119,14 @@ enum CompanionSight {
         guard side > longest, side > 0 else { return CGSize(width: size.width.rounded(), height: size.height.rounded()) }
         let k = longest / side
         return CGSize(width: max(1, (size.width * k).rounded()), height: max(1, (size.height * k).rounded()))
+    }
+
+    /// Which way Lumen looks while it has the picture: from its own middle to the middle of what was taken, -1…1 each
+    /// way, as the head follows the pointer. `area` has the top left origin, `middle` and the result the bottom left.
+    static func gaze(from middle: CGPoint, to area: CGRect, screenHeight: CGFloat, reach: CGFloat = 500) -> CGPoint {
+        let target = CGPoint(x: area.midX, y: screenHeight - area.midY)
+        func part(_ value: CGFloat) -> CGFloat { min(max(value / reach, -1), 1) }
+        return CGPoint(x: part(target.x - middle.x), y: part(target.y - middle.y))
     }
 
     /// «Смотрю на окно Safari…», shown in the bubble while the picture is on its way.
