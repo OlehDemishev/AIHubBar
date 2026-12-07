@@ -179,8 +179,12 @@ microphone and speech recognition permissions, and nothing listens before that.
 - **A memory of its own** (2026-12-06): facts kept on the Mac, seen and removed by the person —
   [SPEC-companion-acts.md](SPEC-companion-acts.md) §4.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
-  of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
-  (proposed).
+  of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on (Settings → «Компаньон» →
+  «Память», off); then each question and answer go to «Журнал» (Oleh 2026-12-07: «В «Журнал», как в спеке» — the
+  phone and Telegram `/journal` read it), keys taken out, the question up to 300 characters and the answer up to 1000,
+  one conversation as one thread (`talk:` key). Kept talks of the last 7 days go with a question as DATA beside the
+  work's records (alone when «Рассказывать AI о сессиях» is off), never the conversation under way; a phone's question
+  is kept by that phone. Done 2026-12-07 (branch `feat/companion-keep-talks`).
 - **Spoken events.** Apart from questions, chosen events can be spoken on their own: «Сессия в ClaudePult закончила»,
   «Claude просит разрешение: Bash» — by the tool's name, never the whole command.
 - **Personality.** Short, friendly, a little dry, in the app's language; a system prompt with its name and manner, which
@@ -191,7 +195,8 @@ microphone and speech recognition permissions, and nothing listens before that.
 - Listening for the name is on the device; only the phrase after the name, the summary of §5.2 and the conversation so
   far go to the chosen AI service — said once, in plain words, when the voice is switched on.
 - Every answer counts in «Экономика AI» like the app's other model calls, under «Компаньон».
-- In «Журнал»: that a question was asked and which service answered (not the text, unless «Хранить разговоры»).
+- In «Журнал»: that a question was asked and which service answered (not the text, unless «Хранить разговоры»: then
+  the question and the answer, «Прочее» in its filters).
 
 ## 6. The character
 

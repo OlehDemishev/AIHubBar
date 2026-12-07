@@ -94,7 +94,7 @@ the memory is the app's to keep.
 - **Seen and removed.** Settings → «Компаньон» → «Память»: the list, each fact with its date, edit, delete, «Забыть
   всё». «Что ты обо мне помнишь?» reads it aloud. «Забудь, что …» removes after a «Да».
 - **Conversations.** «Хранить разговоры» (SPEC-companion §5.2, off) keeps them in «Журнал»; with it on, «о чём мы
-  говорили утром?» is answered from there.
+  говорили утром?» is answered from there. **Done 2026-12-07** (branch `feat/companion-keep-talks`, SPEC-companion §5.2).
 - **What Claude Code knows.** A switch «Знать то, что помнит Claude Code» (on from the start, §9.4): the memory notes
   Claude Code keeps for the person's projects (`~/.claude/projects/*/memory/`) are read — never written — so what was
   said to Claude in a session is known to Lumen too. Read on this Mac only. **(proposed)** They go only to Claude —
