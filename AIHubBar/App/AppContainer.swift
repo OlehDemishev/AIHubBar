@@ -705,6 +705,13 @@ final class AppContainer {
                 known.projects = store.projects.map(\.name)
                 known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
                 known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
+                known.taskTitles = Dictionary(runs.running.map { ($0.id, $0.commandTitle + " " + $0.task) }, uniquingKeysWith: { first, _ in first })
+                // The Mac's quick switches a voice may ask for: never the tiles that delete or unmount.
+                let tiles = QuickToggle.available(installed: modes.activeModules)
+                known.switches = [.darkMode, .lockScreen, .displayOff]
+                    + (tiles.contains(.telegram) ? [.telegram] : []) + (tiles.contains(.notchIsland) ? [.island] : [])
+                known.keepsAwake = modes.isOn(.keepAwake)
+                known.hostsSessions = AgentLocator.detect("claude") != nil
                 known.sessions = sessions.items
                     .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
                     .map { .init(id: $0.id, name: $0.session.placeTitle) }
@@ -730,8 +737,47 @@ final class AppContainer {
                 }
                 return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake] action in
                 switch action {
+                case .setSwitch(let which, let on):
+                    let tile: QuickToggle = switch which {
+                    case .darkMode: .darkMode
+                    case .lockScreen: .lockScreen
+                    case .displayOff: .displaySleep
+                    case .telegram: .telegram
+                    case .island: .notchIsland
+                    }
+                    quickTools.refreshStates()
+                    // The tile flips; asked for the state it is in already, nothing is pressed.
+                    if which.hasState, quickTools.isOn(tile) == on {
+                        return .failed(on ? String(localized: "Это уже включено.") : String(localized: "Это уже выключено."))
+                    }
+                    quickTools.perform(tile)
+                case .keepAwake(let minutes):
+                    keepAwake.holdManually(for: minutes.map { TimeInterval($0 * 60) })
+                case .letSleep:
+                    keepAwake.stopManual()
+                case .openProject(let name, let terminal):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    if terminal { ProjectActions.openInTerminal(project.path) } else { ProjectActions.openInFinder(project.path) }
+                case .startSession(let name, let text):
+                    guard let project = store.projects.first(where: { $0.name == name }) else {
+                        return .failed(CompanionAction.Problem.noProject(name).note ?? "")
+                    }
+                    Task { @MainActor in
+                        do {
+                            let id = try await hosted.start(.claudeCode, folder: project.path, project: project.name, text: text)
+                            companion.report(String(localized: "Сессия в \(name) начата."))
+                            // Its window comes forward once the list has it.
+                            try? await Task.sleep(for: .seconds(1))
+                            if let item = sessions.items.first(where: { $0.id == id }) { SessionActions.show(item.session) }
+                        } catch {
+                            companion.report(error.localizedDescription)
+                        }
+                    }
+                    return .said(String(localized: "Начинаю сессию в \(name)…"))
                 case .open(.panel):
                     PanelOpener.open()
                 case .open(.settings):

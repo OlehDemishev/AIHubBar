@@ -197,6 +197,16 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
    «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
    still answered by hand at the session.
+   **The Mac's own switches, a project, a session, 2026-12-07 (branch `feat/companion-leftovers-6`):** five more
+   kinds. `switch` — the dark appearance on or off, the screen locked, the display off, and (when installed)
+   Telegram's notifications and the island: a fixed few of «Быстрые переключатели», the state asked for named in
+   the target («dark_mode on»); the tiles that delete or unmount (the trash, the disks) are not among them and
+   have no name the model could give. `keep_awake` — «не засыпай час» / «пока не скажу» / «можно спать», with
+   «Не спать» installed. `start_session` — a new Claude Code session in a project from the list, run by the app,
+   with a first message or without one; its window comes forward. All three only after a «Да», none with «Без
+   вопроса». `open_project` and `open_terminal` — the project's folder in Finder or Terminal in it, at once, like
+   a window. `stop_task` in a project where several run: the one whose own words the phrase names («останови ту,
+   что про тесты»), and only if it is one — otherwise it asks which.
    **A limit's question, 2026-12-07 (branch `feat/companion-leftovers-5`):** when that computer answers `limit` —
    to «продолжи сессию …» or to a task started there — its words are said and the next action waiting for a «Да»
    is the same one *after the limit's reset* (`when_limit: after_reset`; «Продолжу сессию … после сброса лимита: …

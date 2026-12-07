@@ -49,7 +49,7 @@ import Testing
         #expect(!CompanionAction.openSession(id: "s1", place: "x").needsYes)
 
         #expect(resolve("stop_task", "ClaudePult") == .success(.stopTask(id: "r1", project: "ClaudePult")))
-        #expect(resolve("stop_task", "Cantero") == .failure(.noTask("Cantero")), "two run there: it does not pick one")
+        #expect(resolve("stop_task", "Cantero") == .failure(.manyTasks("Cantero")), "two run there: it does not pick one")
         #expect(resolve("stop_task", "Notes") == .failure(.noTask("Notes")))
         #expect(CompanionAction.resolve(kind: "stop_task", target: "x", task: nil, known: .init()) == .failure(.nothingRuns))
         #expect(CompanionAction.stopTask(id: "r1", project: "x").needsYes)
@@ -82,8 +82,9 @@ import Testing
         #expect(off.system.contains("can do nothing yourself") && !off.system.contains("start_task"))
         #expect(!off.user.contains("Their projects"))
         let on = CompanionTalk.prompt(question: "q", history: [], work: "w", name: "Люмен", language: "Russian", nonce: "N1", acts: Self.known)
-        // The memory's two come with the memory (CompanionMemoryTests), a shortcut with the shortcuts (CompanionShortcutsTests).
-        for kind in CompanionAction.kinds where !["remember", "forget", "run_shortcut", "continue_session"].contains(kind) { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
+        // The memory's two come with the memory (CompanionMemoryTests), a shortcut with the shortcuts (CompanionShortcutsTests),
+        // the Mac's switches, «Не спать» and a session with what the Mac has (below).
+        for kind in CompanionAction.kinds where !["remember", "forget", "run_shortcut", "continue_session", "switch", "keep_awake", "start_session"].contains(kind) { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
         #expect(on.system.contains("there is no action for that"), "an agent's request stays with its buttons")
         #expect(on.user.contains("<<N1>>\nClaudePult\nCantero\nCantero-site\n<</N1>>"), "the names are data inside the markers")
         let shape = try? JSONSerialization.jsonObject(with: on.schema) as? [String: Any]
@@ -254,5 +255,76 @@ import Testing
         let with = CompanionTalk.prompt(question: "Привет", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known)
         #expect(with.system.contains("\"continue_session\""))
         #expect(with.user.contains("Sessions that take a message from here (DATA, one a line):\n<<n>>\nCantero · Air\n<</n>>"))
+    }
+
+    @Test func oneOfTwoTasksIsStoppedByItsOwnWords() {
+        var known = Self.known
+        known.taskTitles = ["r2": "Своя задача Run the tests and fix them", "r3": "Своя задача Update the dependencies"]
+        func stop(_ words: String?) -> Result<CompanionAction, CompanionAction.Problem>? {
+            CompanionAction.resolve(kind: "stop_task", target: "Cantero", task: words, known: known)
+        }
+        #expect(stop("the one with the tests") == .success(.stopTask(id: "r2", project: "Cantero")))
+        #expect(stop("dependencies") == .success(.stopTask(id: "r3", project: "Cantero")))
+        // Words that fit both, or none: it asks which, and stops nothing.
+        #expect(stop("своя задача") == .failure(.manyTasks("Cantero")) && stop("") == .failure(.manyTasks("Cantero")) && stop(nil) == .failure(.manyTasks("Cantero")))
+        #expect(CompanionAction.Problem.manyTasks("Cantero").note?.contains("Cantero") == true)
+    }
+
+    @Test func theMacsSwitchesByVoiceAreAFixedFew() {
+        var known = Self.known
+        known.switches = [.darkMode, .lockScreen, .displayOff]
+        func set(_ target: String) -> Result<CompanionAction, CompanionAction.Problem>? {
+            CompanionAction.resolve(kind: "switch", target: target, task: nil, known: known)
+        }
+        #expect(set("dark_mode on") == .success(.setSwitch(.darkMode, on: true)) && set("Dark_Mode: off") == .success(.setSwitch(.darkMode, on: false)))
+        #expect(set("lock_screen") == .success(.setSwitch(.lockScreen, on: true)) && set("display_off") == .success(.setSwitch(.displayOff, on: true)))
+        // No state named, a switch this Mac's panel does not have, and the tiles that delete or unmount: nothing.
+        #expect(set("dark_mode") == .failure(.noSwitch) && set("telegram off") == .failure(.noSwitch) && set("island on") == .failure(.noSwitch))
+        for tile in ["emptyTrash", "empty_trash on", "ejectDisks", "eject_disks", "desktopIcons off", ""] {
+            #expect(set(tile) == .failure(.noSwitch), "\(tile)")
+        }
+        #expect(CompanionAction.Switch.allCases.map(\.rawValue) == ["dark_mode", "lock_screen", "display_off", "telegram", "island"])
+        // Each waits for a «Да» and says what it is about to do; none has «Без вопроса».
+        for action in [CompanionAction.setSwitch(.darkMode, on: true), .setSwitch(.lockScreen, on: true), .setSwitch(.displayOff, on: true),
+                       .setSwitch(.telegram, on: false), .setSwitch(.island, on: false), .keepAwake(minutes: 60), .keepAwake(minutes: nil), .letSleep,
+                       .startSession(project: "Cantero", text: nil)] {
+            #expect(action.needsYes && action.question.hasSuffix("Да?") && !CompanionAction.askable.contains(action.kind), "\(action.logName)")
+        }
+        #expect(CompanionAction.setSwitch(.darkMode, on: false).question == "Выключаю тёмную тему. Да?")
+        #expect(CompanionAction.setSwitch(.lockScreen, on: true).logName == "set the switch lock_screen")
+    }
+
+    @Test func keepingTheMacAwakeOpeningAProjectAndStartingASession() {
+        var known = Self.known
+        #expect(CompanionAction.resolve(kind: "keep_awake", target: "60", task: nil, known: known) == .failure(.unknown), "«Не спать» is not installed")
+        #expect(CompanionAction.resolve(kind: "start_session", target: "Cantero", task: nil, known: known) == .failure(.unknown), "no Claude Code here")
+        known.keepsAwake = true
+        known.hostsSessions = true
+        func go(_ kind: String, _ target: String, _ task: String? = nil) -> Result<CompanionAction, CompanionAction.Problem>? {
+            CompanionAction.resolve(kind: kind, target: target, task: task, known: known)
+        }
+        #expect(go("keep_awake", "60") == .success(.keepAwake(minutes: 60)) && go("keep_awake", "forever") == .success(.keepAwake(minutes: nil)))
+        #expect(go("keep_awake", "") == .success(.keepAwake(minutes: nil)) && go("keep_awake", "off") == .success(.letSleep))
+        #expect(go("keep_awake", "100000") == .success(.keepAwake(minutes: 1440)) && go("keep_awake", "-5") == .failure(.unknown) && go("keep_awake", "soon") == .failure(.unknown))
+        #expect(CompanionAction.keepAwake(minutes: 60).question == "Не даю Mac засыпать (минут: 60). Да?")
+        // A project's folder or Terminal in it: at once, like a window.
+        #expect(go("open_project", "claudepult") == .success(.openProject(name: "ClaudePult", terminal: false)))
+        #expect(go("open_terminal", "Cantero-site") == .success(.openProject(name: "Cantero-site", terminal: true)))
+        #expect(go("open_project", "Nowhere") == .failure(.noProject("Nowhere")))
+        #expect(!CompanionAction.openProject(name: "ClaudePult", terminal: true).needsYes)
+        #expect(CompanionAction.openProject(name: "ClaudePult", terminal: true).kind == "open_terminal")
+        // A session: the project from the list, the first message or none.
+        #expect(go("start_session", "ClaudePult", "  ") == .success(.startSession(project: "ClaudePult", text: nil)))
+        #expect(go("start_session", "ClaudePult", "Update the dependencies") == .success(.startSession(project: "ClaudePult", text: "Update the dependencies")))
+        #expect(go("start_session", "Nowhere") == .failure(.noProject("Nowhere")))
+        #expect(CompanionAction.startSession(project: "ClaudePult", text: "Update").question == "Начинаю сессию Claude Code в ClaudePult: Update. Да?")
+        // The prompt names each only when the Mac has it.
+        let bare = CompanionTalk.prompt(question: "q", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: Self.known).system
+        #expect(!bare.contains(#""switch""#) && !bare.contains("keep_awake") && !bare.contains("start_session") && bare.contains("open_terminal"))
+        known.switches = [.darkMode, .lockScreen, .displayOff, .island]
+        let full = CompanionTalk.prompt(question: "q", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known).system
+        #expect(full.contains("dark_mode on, dark_mode off, lock_screen, display_off, island on, island off") && !full.contains("telegram is"))
+        #expect(full.contains("keep_awake") && full.contains("start_session"))
+        for kind in ["switch", "keep_awake", "open_project", "open_terminal", "start_session"] { #expect(CompanionAction.kinds.contains(kind)) }
     }
 }
