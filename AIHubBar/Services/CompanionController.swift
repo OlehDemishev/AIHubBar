@@ -197,6 +197,9 @@ final class CompanionController {
     @ObservationIgnored private var dragCount = 0
     @ObservationIgnored private var fileDragging = false
     @ObservationIgnored private var talkKey: CompanionTalkKey??
+    /// The conversation under way as «Журнал» ties it (`talk:` key), with «Хранить разговоры» on; a new one after a
+    /// silence or «Забыть».
+    @ObservationIgnored private var talkThread: String?
     @ObservationIgnored private var screenAsleep = false
     /// Set from outside only by the tests.
     @ObservationIgnored var screenLocked = false
@@ -791,6 +794,7 @@ final class CompanionController {
         reading = false
         followUpDue = false
         talk = remembered
+        if talk.isEmpty { talkThread = nil }
         talkNote = nil
         thinking = true
         asking = question
@@ -821,7 +825,9 @@ final class CompanionController {
         Task { @MainActor [weak self] in
             guard let self else { return }
             // What was done in the last days goes with the summary, under the same switch.
-            let past = work == nil ? nil : CompanionFinds.past(await readPast(), now: .now, detailed: detailed)
+            let past = work == nil && !companion.keepsTalks ? nil
+                : CompanionFinds.past(await readPast(), now: .now, detailed: detailed, work: work != nil, talks: companion.keepsTalks,
+                                      except: talkThread.map(ActionJournal.talkKey))
             let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                               language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                               character: companion.character, detailed: detailed, acts: known,
@@ -924,6 +930,7 @@ final class CompanionController {
                 }
                 talk.append(CompanionExchange(question: question, answer: shown, task: task, report: told, looked: looked, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
+                keep(question, shown)
                 if aloud {
                     // What the stream has not said yet; all of it when nothing was streamed.
                     let full = CompanionSpeech.spoken(answer)
@@ -997,6 +1004,21 @@ final class CompanionController {
         guard let action = pending else { return }
         pending = nil
         AppLog.info("Companion did not act, \(why): \(action.logName)")
+    }
+
+    /// «Хранить разговоры»: the exchange goes to «Журнал», tied to the conversation under way.
+    private func keep(_ question: String, _ answer: String) {
+        guard settings.companion.keepsTalks else { return }
+        let thread = talkThread ?? UUID().uuidString.lowercased()
+        talkThread = thread
+        Self.keep(question, answer, thread: thread)
+    }
+
+    /// One kept exchange: keys taken out, the question and the answer cut to what «Журнал» holds of a talk.
+    static func keep(_ question: String, _ answer: String, thread: String?, in directory: URL? = nil) {
+        ActionJournal.record(.companionTalk, keys: thread.map { [ActionJournal.talkKey($0)] } ?? [],
+                             title: CompanionTalk.scrubbed(question), detail: CompanionTalk.scrubbed(answer),
+                             titleLimit: CompanionFinds.talkQuestion, detailLimit: CompanionFinds.talkAnswer, in: directory)
     }
 
     /// The person's yes or no and what came of it, as one more exchange of the conversation.
@@ -1210,7 +1232,8 @@ final class CompanionController {
         let work = companion.tellsAboutWork ? CompanionTalk.summary(readWork(), now: .now) : nil
         // The help, the last days and the web go with it as with the bubble's own (SPEC-companion-acts §3); actions do not.
         let pages = CompanionFinds.help(for: question)
-        let past = work == nil ? nil : CompanionFinds.past(await readPast(), now: .now, detailed: detailed)
+        let past = work == nil && !companion.keepsTalks ? nil
+            : CompanionFinds.past(await readPast(), now: .now, detailed: detailed, work: work != nil, talks: companion.keepsTalks)
         let facts = facts(for: question)
         let prompt = CompanionTalk.prompt(question: question, history: history, work: work, name: companion.displayName,
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
@@ -1228,6 +1251,8 @@ final class CompanionController {
             var (answer, task) = CompanionTalk.parse(reply.text)
             let sites = reply.searched ? reply.sources ?? CompanionFinds.sources(reply.text) : []
             if !sites.isEmpty { answer += "\n" + String(localized: "Источники: \(sites.joined(separator: ", "))") }
+            // Kept as the bubble's own are, by the device that asked (the place that took its message sets the origin).
+            if settings.companion.keepsTalks { Self.keep(question, answer, thread: nil) }
             return .answered(text: answer, task: task)
         case .failure(let refusal):
             return .refused(code: refusal.code)
@@ -1378,6 +1403,7 @@ final class CompanionController {
     func forget() {
         dropPending("forgotten")
         talk = []
+        talkThread = nil
         talkNote = nil
     }
 

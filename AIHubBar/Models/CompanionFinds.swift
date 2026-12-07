@@ -61,13 +61,23 @@ enum CompanionFinds {
     static let days = 7
     static let records = 40
     static let moreRecords = 120
+    /// How much of a kept talk «Журнал» holds and a question takes along.
+    static let talkQuestion = 300
+    static let talkAnswer = 1000
 
     /// What was done through the app in the last `days`, oldest first, a line a record: when, what, where, how it
     /// ended. Titles come from prompts and commands: cut, with keys taken out — data, like the summary. Nil — nothing.
-    static func past(_ events: [JournalEvent], now: Date, detailed: Bool = false) -> String? {
+    /// `work` — what was done (under «Рассказывать AI о сессиях»); `talks` — the conversations kept with «Хранить
+    /// разговоры», but not the one under way (`except`, its key), which goes as the conversation itself.
+    static func past(_ events: [JournalEvent], now: Date, detailed: Bool = false, work: Bool = true, talks: Bool = false,
+                     except thread: String? = nil) -> String? {
         let since = now.addingTimeInterval(-Double(days) * 86400)
         // A line of the text log kept as a plain record says nothing a question is about (the companion's own answers too).
-        let recent = events.filter { $0.at >= since && $0.at <= now && $0.kind != .other }.suffix(detailed ? moreRecords : records)
+        let recent = events.filter { event in
+            guard event.at >= since, event.at <= now, event.kind != .other else { return false }
+            if event.kind == .companionTalk { return talks && !(thread.map(event.keys.contains) ?? false) }
+            return work
+        }.suffix(detailed ? moreRecords : records)
         guard !recent.isEmpty else { return nil }
         return recent.map { event in
             var parts = [event.at.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()), words(event.kind)]
@@ -77,8 +87,10 @@ enum CompanionFinds {
                 parts.append(CompanionTalk.scrubbed(computer))
             }
             if event.origin.place != .mac { parts.append("by \(event.origin.name.map { CompanionTalk.scrubbed($0) } ?? event.origin.place.rawValue)") }
-            if let title = cut(event.title, 100) { parts.append(title) }
-            if let detail = cut(event.detail, 80) { parts.append(detail) }
+            // A kept talk: the question and the answer, longer than a task's title and detail.
+            let talk = event.kind == .companionTalk
+            if let title = cut(event.title, talk ? talkQuestion : 100) { parts.append(talk ? "asked: \(title)" : title) }
+            if let detail = cut(event.detail, talk ? talkAnswer : 80) { parts.append(talk ? "answered: \(detail)" : detail) }
             if let result = event.result { parts.append(words(result.rawValue)) }
             return parts.joined(separator: " · ")
         }.joined(separator: "\n")
