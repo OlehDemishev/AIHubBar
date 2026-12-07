@@ -88,13 +88,22 @@ struct CommandHotKeysTests {
         #expect(c.opened == 4)
     }
 
-    @Test func theSettingsWindowIsFoundByItsIdentifier() {
+    @Test func windowsAreFoundByTheirIdentifiers() {
         let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
-        let other = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
-        let settings = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
-        settings.identifier = NSUserInterfaceItemIdentifier(SettingsWindow.identifier)
-        #expect(SettingsWindow.find(in: [other, settings]) === settings)
-        #expect(SettingsWindow.find(in: [other]) == nil)
+        func window(_ identifier: String?) -> NSWindow {
+            let window = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
+            window.identifier = identifier.map(NSUserInterfaceItemIdentifier.init)
+            return window
+        }
+        let plain = window(nil), settings = window(AppWindow.settingsIdentifier)
+        let help = window("help"), runLog = window("run-log-AppWindow-1"), remote = window("remote-run-log")
+        let all = [plain, settings, remote, help, runLog]
+        #expect(AppWindow.find(.settings, in: all) === settings)
+        #expect(AppWindow.find(.help, in: all) === help)
+        // «run-log» is not taken for «remote-run-log», nor the other way round.
+        #expect(AppWindow.find(.runLog, in: all) === runLog)
+        #expect(AppWindow.find(.remoteRunLog, in: all) === remote)
+        #expect(AppWindow.find(.main, in: all) == nil)
     }
 
     @Test func theAppsOwnKeys() {

@@ -31,7 +31,12 @@ enum WindowID: String, CaseIterable, Sendable {
 }
 
 extension OpenWindowAction {
-    @MainActor func callAsFunction(_ id: WindowID) { callAsFunction(id: id.rawValue) }
+    /// Asked from the open menu bar panel, the window is also brought in front of the other apps (`AppActivation`).
+    @MainActor func callAsFunction(_ id: WindowID) {
+        let fromPanel = StatusItemTooltip.panelIsOpen
+        callAsFunction(id: id.rawValue)
+        if fromPanel { AppWindow.bringToFront(id) }
+    }
 }
 
 extension DismissWindowAction {
@@ -116,37 +121,42 @@ struct OpenSettingsPage {
         PanelOpener.closeThen {
             NSApp.activate()
             open()
-            SettingsWindow.bringToFront()
+            AppWindow.bringToFront(.settings)
         }
     }
 }
 
-/// The Settings window SwiftUI makes for the `Settings` scene.
+/// The app's windows as AppKit has them: SwiftUI names a `Window` scene's window by its id, and the Settings
+/// window by a fixed identifier.
 @MainActor
-enum SettingsWindow {
-    static let identifier = "com_apple_SwiftUI_Settings_window"
+enum AppWindow {
+    static let settingsIdentifier = "com_apple_SwiftUI_Settings_window"
 
-    static func find(in windows: [NSWindow]) -> NSWindow? {
-        windows.first { $0.identifier?.rawValue == identifier }
+    static func find(_ id: WindowID, in windows: [NSWindow]) -> NSWindow? {
+        let name = id == .settings ? settingsIdentifier : id.rawValue
+        return windows.first {
+            guard let raw = $0.identifier?.rawValue else { return false }
+            return raw == name || raw.hasPrefix(name + "-AppWindow-")
+        }
     }
 
-    /// `openSettings` puts the window up within a moment, but behind the app that was in front before the panel
-    /// (`AppActivation`); it is brought forward and given the keyboard.
-    static func bringToFront() {
-        DispatchQueue.main.async { MainActor.assumeIsolated { show() } }
+    /// `openWindow` and `openSettings` put the window up within a moment, but from the panel behind the app that was
+    /// in front before it (`AppActivation`); the window is brought forward and given the keyboard.
+    static func bringToFront(_ id: WindowID) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { show(id) } }
         for delay in [0.2, 0.6] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 MainActor.assumeIsolated {
-                    guard !NSApp.isActive, find(in: NSApp.windows)?.isVisible == true else { return }
+                    guard !NSApp.isActive, find(id, in: NSApp.windows)?.isVisible == true else { return }
                     AppActivation.force()
-                    show()
+                    show(id)
                 }
             }
         }
     }
 
-    private static func show() {
-        guard let window = find(in: NSApp.windows), window.isVisible else { return }
+    private static func show(_ id: WindowID) {
+        guard let window = find(id, in: NSApp.windows), window.isVisible else { return }
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
     }
@@ -155,12 +165,12 @@ enum SettingsWindow {
 /// Taking the front for a window the person asked for.
 ///
 /// A window opened from the menu bar panel loses the app's activation within 100 ms: `MenuBarExtra` hands it back
-/// to the app that was in front before the panel (none of our code deactivates), so Settings stayed behind that
-/// app's windows. While the panel stayed open over it nobody saw that; with the panel closed (#898) «Настройки…»
-/// seemed to close everything (seen on an isolated copy 2026-12-07: active false, key window none, the Claude app
-/// in front). `NSApp.activate()` is only a request since macOS 14 and is refused here; the older call, deprecated
-/// but still honoured on macOS 27, is what works — reached through the runtime so the deprecation does not fail the
-/// build, and skipped if a later macOS drops it.
+/// to the app that was in front before the panel (none of our code deactivates), so Settings, and every other window
+/// opened from the panel, stayed behind that app's windows. While the panel stayed open over it nobody saw that; with
+/// the panel closed (#898) «Настройки…» seemed to close everything (seen on an isolated copy 2026-12-07: active
+/// false, key window none, the Claude app in front). `NSApp.activate()` is only a request since macOS 14 and is
+/// refused here; the older call, deprecated but still honoured on macOS 27, is what works — reached through the
+/// runtime so the deprecation does not fail the build, and skipped if a later macOS drops it.
 @MainActor
 enum AppActivation {
     static func force() {
