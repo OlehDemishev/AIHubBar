@@ -327,7 +327,7 @@ final class AppContainer {
                 return .failure(CompanionTalk.Refusal(code: "nobody"))
             }
             let prompt = request.prompt
-            let reply: Swift.Result<(text: String, spend: SpendRecord?, searched: Bool), CompanionTalk.Refusal>
+            let reply: Swift.Result<(text: String, spend: SpendRecord?, searched: Bool, sources: [String]?), CompanionTalk.Refusal>
             // A picture goes only where it is taken: Claude Code and the Anthropic API.
             if prompt.picture != nil, case .other = route { return .failure(CompanionTalk.Refusal(code: "no-pictures")) }
             switch route {
@@ -348,18 +348,29 @@ final class AppContainer {
                     // The API's tokens count in «Экономика AI» like the app's other model calls, as the companion's (§5.3).
                     let spend = route == .anthropic ? SpendRecord(date: .now, provider: .anthropic, model: answer.model, inputTokens: answer.inputTokens,
                                                                   outputTokens: answer.outputTokens, source: SpendRecord.companion) : nil
-                    reply = .success((answer.text, spend, answer.searched))
+                    reply = .success((answer.text, spend, answer.searched, nil))
                 case .failure(let refusal):
                     reply = .failure(CompanionTalk.Refusal(code: refusal.code))
                 }
             case .other(let provider):
                 do {
-                    // The other services' answers are shown as they are written too (SPEC-companion §5.2).
-                    let answer = try await APIClient.stream(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
-                                                            maxTokens: prompt.maxTokens) { text in Task { @MainActor in partial(text) } }
-                    reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
-                                                               inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
-                                                               source: SpendRecord.companion), false))
+                    let model = settings.aiServices.model(provider) ?? ""
+                    func spend(_ input: Int, _ output: Int) -> SpendRecord {
+                        SpendRecord(date: .now, provider: provider, model: model,
+                                    inputTokens: input, outputTokens: output, source: SpendRecord.companion)
+                    }
+                    // OpenAI's and Gemini's own search (§8, stage 2), the answer whole; refused — asked the plain way.
+                    if prompt.web, CompanionWebSearch.supports(provider, baseURL: settings.aiServices.baseURL(provider)),
+                       case .answered(let answer) = try await CompanionWebSearch.ask(provider, config: settings.aiServices,
+                                                                                     system: prompt.system, user: prompt.user) {
+                        reply = .success((answer.text, spend(answer.inputTokens, answer.outputTokens), answer.searched,
+                                          answer.searched ? answer.sources : nil))
+                    } else {
+                        // The other services' answers are shown as they are written too (SPEC-companion §5.2).
+                        let answer = try await APIClient.stream(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
+                                                                maxTokens: prompt.maxTokens) { text in Task { @MainActor in partial(text) } }
+                        reply = .success((answer.text, spend(answer.inputTokens, answer.outputTokens), false, nil))
+                    }
                 } catch {
                     reply = .failure(CompanionTalk.Refusal(code: error.localizedDescription))
                 }
@@ -374,7 +385,7 @@ final class AppContainer {
                 }
                 AppLog.action("Companion answered a question via \(service) (\(request.model.rawValue))\(answer.searched ? " with a web search" : "")\(prompt.picture == nil ? "" : " with a picture of the screen")",
                               says: String(localized: "\(settings.companion.displayName): ответ на вопрос (\(service))"))
-                return .success(CompanionTalk.Reply(text: answer.text, searched: answer.searched))
+                return .success(CompanionTalk.Reply(text: answer.text, searched: answer.searched, sources: answer.sources))
             case .failure(let refusal):
                 return .failure(refusal)
             }
@@ -412,6 +423,11 @@ final class AppContainer {
         companion.takePicture = { whole in await CompanionEye.take(whole: whole) }
         companion.canSearch = { [services] service in
             CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
+        }
+        companion.searchesWeb = { [services, settings] service in
+            let config = settings.aiServices
+            return CompanionTalk.searchesWeb(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey),
+                                             baseURL: { config.baseURL($0) })
         }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
         hosted.codexPath = { [services] in services.agents[.codex]?.path }
