@@ -37,7 +37,6 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- the incident plan (`docs/INCIDENT-PLAN.md`) still has two «[TO FILL]»: how to reach you fast (phone / Telegram) and your German federal state (it decides the data protection authority); the privacy policy names only your name, Germany and the e-mail — German practice often adds a postal address to it and an Impressum to the site, more so once Pro is paid: say whether to add them
 - Lumen on SSH computers (not in a build yet): after the next beta, on a Mac where another computer is added over SSH only (Settings → «Сессии на других компьютерах»), say «Lumen, запусти на <computer> в <project>: echo hi» → «Да» — expect «Отправляю на …», then «Запущено на …», and the run in the panel; a computer both linked and over SSH takes the link
 - «Настройки…» from the menu bar panel (the panel closing for Settings again, the cause found and fixed): look in the next build — the panel closes and Settings comes up in front of the other apps, with the keyboard; without the Accessibility permission the panel stays over it as before
 - Lumen searches the web with OpenAI and Gemini too (merged, not in a build; checked with recorded answers only): with an OpenAI or Gemini key, Settings → «Компаньон» → service OpenAI / Google Gemini, «Искать в интернете» on — ask «какая погода в Киеве завтра?»: the answer should name «Источники: …» (hosts) and, the first time, what went out; a model with no search (an old one) should still answer, just without sites
@@ -99,6 +98,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-08 — Impressum and the address in the privacy policy (branch `docs/impressum`)
+
+Done: on Oleh's «Да, добавь» with his address, phone/WhatsApp and «нет VAT ID» — `site/impressum.html` (§ 5 DDG: name, address, e-mail, phone/WhatsApp; § 18 Abs. 2 MStV; a short English part), linked from every page's footer and from the policy; the address in the privacy policy (its source and its page) with the authority responsible, the LDI NRW (Bielefeld is in North Rhine-Westphalia); the incident plan has no «[TO FILL]» left (WhatsApp to reach Oleh, the LDI NRW for breaches).
+Checked: both pages' tags balanced; the live pages after the Pages deploy (see the PR).
+Left: the street is written as Oleh gave it («Graf-Bernadotte 23»); no VAT ID, so none is shown; not read by a lawyer.
 
 ## 2026-12-08 — the privacy policy on the site (branch `docs/privacy-page`)
 

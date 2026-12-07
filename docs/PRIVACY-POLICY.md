@@ -8,7 +8,7 @@
 
 AI Hub Bar is a menu bar app for macOS and Windows that shows your AI coding agents, their limits and costs, and lets
 you work with them from your other computers and from the AI Hub Bar app on your phone or tablet. It is made by
-**Oleh Demishev** («we», «us»), an independent developer in Germany, who is responsible for the processing described here (the «controller» under the GDPR). Contact: oleh.demishev@gmail.com. AI Hub Bar is not
+**Oleh Demishev** («we», «us»), an independent developer in Germany, who is responsible for the processing described here (the «controller» under the GDPR). Address: Graf-Bernadotte 23, 33719 Bielefeld, Germany. Contact: oleh.demishev@gmail.com. AI Hub Bar is not
 affiliated with Anthropic, OpenAI, Google or any other AI provider.
 
 The short version:
@@ -141,7 +141,9 @@ app is bought through the App Store or Google Play, and we never see your paymen
 
 We will publish changes here with a new effective date, and mention significant ones in the release notes.
 
-Contact, data requests and security reports: **oleh.demishev@gmail.com**.
+Contact, data requests and security reports: **oleh.demishev@gmail.com**, or by post to Oleh Demishev, Graf-Bernadotte 23, 33719 Bielefeld, Germany.
+The data protection authority responsible for us is the State Commissioner for Data Protection and Freedom of
+Information of North Rhine-Westphalia (LDI NRW), Düsseldorf.
 
 ## Sources (the inventory, 2026-12-08)
 
