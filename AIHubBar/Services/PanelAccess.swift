@@ -94,6 +94,11 @@ enum PanelOpener {
         if !clickItem() { QuickSearch.show() }
     }
 
+    /// «Открой панель»: an open panel stays open — a second ask must not close it.
+    @MainActor static func open() {
+        if !StatusItemTooltip.panelIsOpen { toggle() }
+    }
+
     /// Esc in the panel. `MenuBarExtra` has no call for this either: `close()` on its window leaves the item out of
     /// step, so the next click does nothing, and giving up key or active state or sending the item an event from
     /// inside the app changes nothing (tried 2026-11-07). Without the permission Esc stays without effect.

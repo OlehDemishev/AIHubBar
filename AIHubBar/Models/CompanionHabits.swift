@@ -139,6 +139,17 @@ nonisolated enum CompanionReading {
             : String(localized: "Читаю вслух. Esc — остановить.")
     }
 
+    /// Asked before a service's voice reads a long text: its count and that the service bills it.
+    static func question(characters: Int, paidBy service: String) -> String {
+        let read = min(characters, longest)
+        return characters > longest
+            ? String(localized: "Прочитать вслух начало голосом \(service) (знаков: \(String(read)))? Сервис берёт за них плату.")
+            : String(localized: "Прочитать вслух голосом \(service) (знаков: \(String(read)))? Сервис берёт за них плату.")
+    }
+
+    /// Whether a text is asked about before it is read: a long one, with a voice that is paid for.
+    static func asksFirst(characters: Int, paid: Bool) -> Bool { paid && min(characters, longest) >= pricey }
+
     /// A text file's words; nil for anything else (a folder, a picture, a file too big or not in UTF-8 or UTF-16).
     static func text(of url: URL) -> String? {
         guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true,

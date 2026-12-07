@@ -138,6 +138,8 @@ enum CompanionAction: Equatable, Sendable {
         var facts: [Named]?
         /// The person's Shortcuts by name. Nil — «Запускать быстрые команды» is off.
         var shortcuts: [String]?
+        /// «Действия» is «Нет», «Смотреть на экран, когда прошу» is on: the one thing it may be asked for is a look.
+        var onlyLook = false
         var running: Int { tasks.count }
     }
 
@@ -192,6 +194,8 @@ enum CompanionAction: Equatable, Sendable {
         let target = (target ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let computer = (computer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !kind.isEmpty, kind != "none" else { return nil }
+        // With «Действия» «Нет» nothing but a look is taken from the answer.
+        if known.onlyLook, kind != "look_screen" { return nil }
         switch kind {
         case "open":
             guard let place = Place(rawValue: target.lowercased()) else { return .failure(.unknown) }

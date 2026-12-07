@@ -299,6 +299,13 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    a picture with nothing written is said to have no text. A text of 1000 characters and more read by a paid voice
    (OpenAI, Gemini) says so in the bubble with the count: «Читаю вслух голосом OpenAI (знаков: 4200) — сервис берёт
    за них плату». Left: Pages documents; the count is a word, not a question before reading.
+   **Pages and the question, 2026-12-07 (branch `feat/companion-leftovers-4`):** a Pages document (.pages, the one
+   file or the old folder kind) is read from the preview it carries — the PDF inside when it was saved with one,
+   else the picture of its first page, recognized on this Mac; the bubble says that only the preview is read. Its
+   own format has no reader in the system, so the rest of a long document is not read. A text of 1000 characters and
+   more with a paid voice is now asked about first: «Прочитать вслух голосом OpenAI (знаков: 4200)? Сервис берёт за
+   них плату.» with «Читать» and «Не надо»; a typed or spoken yes, or Return in the empty field, reads it, anything
+   else drops it, and nothing is sent to the voice before that.
 6. **The screen when asked** (§7). **Done** (`feat/companion-screen`): the action `look_screen` — the model names it
    when the person's phrase asks to look or asks about what is on the screen; the app then takes one picture of the
    frontmost window of another app (the main screen on «весь экран», without the app's own windows and those never
@@ -319,6 +326,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    (`CompanionExchange.looked`); «Подробнее» on it takes a picture again — straight away, without the first
    question, still with no actions and no search — and when no picture can be taken now it is told in more detail
    from the words alone.
+   **«Действия» «Нет» and the flat figures, 2026-12-07 (branch `feat/companion-leftovers-4`):** with «Действия»
+   set to «Нет» and «Смотреть на экран, когда прошу» on, a look can still be asked for — the prompt then offers the
+   one action `look_screen` and the app takes nothing else from the answer (`Known.onlyLook`), no lists of projects
+   or profiles go with the question. The flat figures («Глиф», «Робот», «Капля») turn their eyes to the window
+   while the question with the picture is on its way. «Открой панель» only opens: asked twice, the panel stays.
 7. **The home** (§7): shortcuts by name; HomeKit's state after the check of the capability. **Shortcuts done**
    (`feat/companion-home`): the action `run_shortcut` — the names of the person's shortcuts (`shortcuts list`, read
    behind and kept for 5 minutes, 150 at most) go with a question as DATA; the model names one, the app takes only a
