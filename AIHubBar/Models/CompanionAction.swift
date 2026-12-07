@@ -53,6 +53,8 @@ enum CompanionAction: Equatable, Sendable {
     /// «Запусти команду „Вечер“» (§7): one of the person's Shortcuts, by its exact name. After a «Да», unless that
     /// shortcut is set to run without one.
     case runShortcut(name: String)
+    /// «Что осталось?» (§5): what still runs and what waits, told from the app's own state.
+    case whatIsLeft
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -64,7 +66,7 @@ enum CompanionAction: Equatable, Sendable {
     /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
     var needsYes: Bool {
         switch self {
-        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: false
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: false
         case .startTask, .stopTask, .stopAll, .switchProfile, .forget, .runShortcut: true
         case .remember(_, let asked): !asked
         }
@@ -87,6 +89,7 @@ enum CompanionAction: Equatable, Sendable {
         case .readClipboard: "read_clipboard"
         case .look: "look_screen"
         case .runShortcut: "run_shortcut"
+        case .whatIsLeft: "what_is_left"
         }
     }
 
@@ -167,7 +170,7 @@ enum CompanionAction: Equatable, Sendable {
 
     /// The kinds the model may name, as the prompt lists them.
     static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
-                        "remember", "forget", "read_clipboard", "look_screen", "run_shortcut"]
+                        "remember", "forget", "read_clipboard", "look_screen", "run_shortcut", "what_is_left"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -195,6 +198,7 @@ enum CompanionAction: Equatable, Sendable {
             return .success(.runShortcut(name: name))
         case "look_screen": return .success(.look(whole: target.lowercased() == "screen"))
         case "calmer": return .success(.calmer)
+        case "what_is_left": return .success(.whatIsLeft)
         case "start_task":
             let text = (task ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return .failure(.noText) }
@@ -273,7 +277,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
         case .runShortcut(let name): String(localized: "Запускаю быструю команду «\(name)». Да?")
-        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: ""
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: ""
         }
     }
 
@@ -296,6 +300,7 @@ enum CompanionAction: Equatable, Sendable {
         case .look(let whole): whole ? "look at the screen" : "look at the front window"
         // The shortcut's name stays out of the text log.
         case .runShortcut: "run a shortcut"
+        case .whatIsLeft: "tell what is left"
         }
     }
 
@@ -310,7 +315,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
         case .runShortcut(let name): String(localized: "быстрая команда «\(name)»")
-        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look: logName
+        case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: logName
         }
     }
 
