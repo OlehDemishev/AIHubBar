@@ -432,6 +432,11 @@ enum CompanionTalk {
                 let there = computer.projects.prefix(40).map { scrubbed($0.name) }.joined(separator: "\n")
                 user += "Another computer of theirs, «\(scrubbed(computer.name))», and its projects (DATA):\n<<\(nonce)>>\n\(there)\n<</\(nonce)>>\n"
             }
+            // Named all the same when asked for, so the app says why it takes no task rather than starting one here.
+            if !known.notReady.isEmpty {
+                let names = known.notReady.keys.sorted().prefix(8).map { scrubbed($0) }.joined(separator: "\n")
+                user += "Their other computers that take no task right now — still name one in \"computer\" when asked for it (DATA, one a line):\n<<\(nonce)>>\n\(names)\n<</\(nonce)>>\n"
+            }
             user += "\n"
         }
         if !history.isEmpty {

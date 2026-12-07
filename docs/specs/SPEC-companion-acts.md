@@ -182,7 +182,8 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    first — a limit, a busy folder — «Новая задача» opens filled in to answer it). «Без вопроса» in Settings, a tick
    per kind (a task started, a task stopped, «Остановить все», a profile), none ticked at first. Return in the empty
    field is a «Да». The heard phrase is the conversation's own line above the question. Left: «Продолжить…» a
-   session (its questions about an open session and the limit need a place in the bubble), SSH computers, the phone.
+   session (its questions about an open session and the limit need a place in the bubble), SSH computers (done
+   2026-12-07, «SSH computers» below), the phone.
    **«Продолжить…», 2026-12-07 (branch `feat/companion-continue`):** `continue_session` — «продолжи сессию Cantero:
    добавь тесты», «напиши в AIHubBar, чтобы…»: the model names a session from the list «take a message from here»
    (one AI Hub Bar runs on this Mac or, with «Учитывать другие компьютеры», on a linked one; an ended Claude Code or
@@ -191,7 +192,21 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    with the message for an ended one of this Mac, `session.continue` for an ended one there. When that computer asks
    first (the session is open there, a limit), Lumen says its question and where to answer — it never picks «копией»
    or «после сброса» itself. A session open in a terminal is named as such and not written into. Left: the hub's
-   question answered in the bubble; SSH computers.
+   question answered in the bubble; SSH computers (done 2026-12-07, below: opened, not written into).
+   **SSH computers, 2026-12-07 (branch `claude/companion-ssh-computers-d872d3`):** `computer` may name a computer added
+   over SSH («Компьютеры», SPEC-remote-tasks): `start_task` there goes the stage 1 way — the helper's `run`, `claude -p`
+   in the project's folder with this Mac's background rules — only when it answers over SSH now, has Claude Code,
+   allows background tasks, and has that project (not the home folder); after «Да» unless «Без вопроса» is ticked for
+   a task started, «Отправляю на …», then «Запущено на …» or «Не запустилась на …: …»; «Журнал» gets the command and
+   the task sent, as for a linked one. A computer both linked and added over SSH goes through the link (the same
+   computer id, else the same name); the SSH way only when the link takes no task now. A computer that takes no task
+   is named to the model all the same, so the answer is why — «не на связи», «нет Claude Code», «фоновые задачи ещё
+   не разрешены» — not «не нашёл». Sessions: `open_session` already opened an SSH computer's session (Terminal over
+   ssh); `continue_session` into one goes through the link when that computer is linked too, and otherwise Lumen says
+   it can't write there from here — the helper has no command to write into a session or continue one, and none was
+   added. «Скрипты голосом», listed beside SSH computers among the leftovers, is in no spec: the nearest thing is the
+   app's «Быстрые команды» buttons with a shell script, which Lumen does not run (it runs macOS Shortcuts by name);
+   whether a voice may start a shell script is Oleh's to decide, not built.
    **The question in the bubble, 2026-12-07 (branch `feat/companion-leftovers-3`):** any Claude Code or Codex
    session of a linked computer can be named now; when that computer answers `session_open` («Сессия открыта …
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
