@@ -217,4 +217,27 @@ struct CompanionSightTests {
         while companion.thinking { await Task.yield() }
         #expect(calls.taken.count == 3)
     }
+
+    // MARK: A question that comes back from an action
+
+    @Test @MainActor func anotherComputersQuestionIsTheNextYes() async {
+        let calls = Calls()
+        let companion = companion(calls)
+        let copy = CompanionAction.continueSession(id: "s2", place: "Cantero · Air", text: "Add the tests", asCopy: true)
+        #expect(copy.needsYes && copy.question == "Продолжаю копией сессию Cantero · Air: Add the tests. Да?")
+        companion.propose(copy, saying: "Air сначала спрашивает: Сессия открыта на Air. Продолжить копией?")
+        #expect(companion.pending == copy && calls.done.isEmpty, "asked, not done")
+        // A second question does not replace the one that waits.
+        companion.propose(.stopAll(count: 2), saying: "ещё вопрос")
+        #expect(companion.pending == copy)
+        companion.confirm()
+        #expect(calls.done == [copy] && companion.pending == nil)
+        // Nothing waits with the screen locked, and what needs no «Да» is never done from a report.
+        companion.screenLocked = true
+        companion.propose(copy, saying: "вопрос")
+        #expect(companion.pending == nil)
+        companion.screenLocked = false
+        companion.propose(.hide, saying: "вопрос")
+        #expect(companion.pending == nil && calls.done == [copy])
+    }
 }

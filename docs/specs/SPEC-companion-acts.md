@@ -192,6 +192,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    first (the session is open there, a limit), Lumen says its question and where to answer — it never picks «копией»
    or «после сброса» itself. A session open in a terminal is named as such and not written into. Left: the hub's
    question answered in the bubble; SSH computers.
+   **The question in the bubble, 2026-12-07 (branch `feat/companion-leftovers-3`):** any Claude Code or Codex
+   session of a linked computer can be named now; when that computer answers `session_open` («Сессия открыта …
+   Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
+   «Да» (`propose`) — «Нет» or anything else drops it, the open session is never touched. A limit's question is
+   still answered by hand at the session.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
    **Done 2026-12-06 (branch `feat/companion-finds`):** `CompanionFinds`. *The help:* the question's words (four
    letters and more, without endings) against the help's pages — a word of a title counts for three, of the text for
@@ -234,6 +239,9 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    `~/.claude/projects` and from `<config folder>/projects` of every Claude account added in Settings; a project
    two accounts have notes about is taken from the one touched last. The facts in the `.aihubbar` file are left
    out on purpose: a settings file from someone else must not plant facts.
+   **The yes for another service, 2026-12-07 (branch `feat/companion-leftovers-3`):** «Давать заметки Claude Code
+   и другим сервисам» in «Память» (off): only with it on do the notes go with a question to a service that is not
+   Claude Code or the Anthropic API.
 4. **Speaking first** (§5): «Пока вас не было» and the morning.
    **Done 2026-12-06 (branch `feat/companion-speaks-first`):** `CompanionAwayClock` and `CompanionAway`. Away is a
    locked or sleeping screen, or no keyboard and pointer for 5 minutes; a check that comes half an hour after the one
@@ -251,6 +259,11 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    One switch, «Рассказывает, что было без меня» (on), in «Поведение». Left: «on the way out»; a limit's reset is
    told only for the limit the menu bar shows; an app started in the morning has no evening to count from, so the
    first morning after a restart is a plain return.
+   **A restart and every limit, 2026-12-07 (branch `feat/companion-leftovers-3`):** the moment the person was last
+   seen at the Mac is kept once a minute; an app started 30 minutes to 3 days after it counts that time as an
+   absence, so the morning after a restart or an update is a morning. Every limit shown — Claude's and the other
+   services' rings — is remembered on leaving, and the card's telling names each that fell by 20 points:
+   «Лимит обновился: Claude · Сессия (5 ч); Codex · 5 часов».
    **«Что осталось?», 2026-12-07 (branch `feat/companion-what-is-left`):** the action `what_is_left`, done at once —
    the model names it on «что осталось?», «что ещё работает?»; the app tells from its own state (`CompanionLeft`):
    the permission requests open, the sessions waiting and working by their place, the background tasks running
@@ -273,7 +286,8 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    voice takes them); Esc, «стоп» or a click away stops it. Not with the screen locked. *Sounds:* «Звуки» (off) in
    «Голос» — a system sound for a request (Ping), «ждёт ответа» (Pop) and «готово» or a background task (Glass),
    for the kinds shown at the companion; not at night, not during a call, and not together with «Озвучивать
-   события». Left: the Service's name in the menu is in Russian only and does not carry the companion's own name; a
+   события». (The Service's name is in every language of the app since 2026-12-07, `ServicesMenu.xcstrings`.)
+   Left: the Service's name in the menu is in Russian only and does not carry the companion's own name; a
    PDF or a Word file is not read; a paid cloud voice reads a long text at its usual price — nothing warns of that.
    **Documents, 2026-12-07 (branch `feat/companion-reads-documents`):** «Прочитать вслух» on a dropped PDF (PDFKit,
    page by page up to the 20 000 characters it reads) and on .docx, .doc, .rtf and .odt (the system's reader, the

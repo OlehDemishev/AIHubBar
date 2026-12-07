@@ -118,6 +118,10 @@ final class CompanionController {
     @ObservationIgnored var readQueue: () -> [String] = { [] }
     /// What still runs and what waits now: «что осталось?» (§5).
     @ObservationIgnored var readLeft: () -> CompanionLeft = { CompanionLeft() }
+    /// Every limit shown, by name, with how full it is: a reset while the person was away is told by name (§5).
+    @ObservationIgnored var readLimits: () -> [String: Double] = { [:] }
+    /// Where the moment the person was last seen at the Mac is kept between launches.
+    @ObservationIgnored var seenStore: UserDefaults = .standard
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
     @ObservationIgnored var memoryDirectory = CompanionMemory.directory
     @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
@@ -129,7 +133,7 @@ final class CompanionController {
 
     /// Claude Code's notes go only where they already are: to Claude Code or the Anthropic API (§4).
     private func notes() async -> String? {
-        guard settings.companion.knowsClaudeNotes, canSearch(settings.companion.service) else { return nil }
+        guard settings.companion.knowsClaudeNotes, canSearch(settings.companion.service) || settings.companion.notesToOthers else { return nil }
         return await readNotes()
     }
 
@@ -259,6 +263,9 @@ final class CompanionController {
     @ObservationIgnored private var awayShown: Date?
     /// The limit when the person left: a reset is told by the fall.
     @ObservationIgnored private var limitWhenLeft: Double?
+    @ObservationIgnored private var limitsWhenLeft: [String: Double] = [:]
+    @ObservationIgnored private var awayRestored = false
+    @ObservationIgnored private var seenSaved = Date.distantPast
 
     /// Room for the bubble beside the character, before it is measured.
     static let bubbleRoom = CGSize(width: 320, height: 150)
@@ -1036,6 +1043,16 @@ final class CompanionController {
     }
 
     @ObservationIgnored private var reportsAloud = false
+
+    /// An action that took time came back with a question of its own (another computer asks whether to continue a
+    /// copy of an open session): its words, and the next action waiting for the person's «Да» — never taken for them.
+    func propose(_ action: CompanionAction, saying note: String) {
+        report(note)
+        guard pending == nil, !screenLocked, action.needsYes else { return }
+        pending = action
+        pendingByVoice = reportsAloud
+        AppLog.info("Companion asks before it acts: \(action.logName)")
+    }
 
     /// How an action that took time ended (a task on another computer): one more line under the last answer.
     /// `data`: the note carries text from outside the app (a shortcut's answer) — the exchange then goes back to the
@@ -2535,6 +2552,12 @@ final class CompanionController {
     private func updateAwayClock() {
         let on = panel != nil && settings.companion.tellsAway
         if on, awayTask == nil {
+            if !awayRestored {
+                // The first start of this launch: the time since the person was last seen is an absence, if long.
+                awayRestored = true
+                let seen = seenStore.double(forKey: StorageKey.companionLastSeen)
+                awayClock = CompanionAwayClock(lastSeen: seen > 0 ? Date(timeIntervalSince1970: seen) : nil, now: .now)
+            }
             awayTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     self?.checkAway()
@@ -2554,8 +2577,13 @@ final class CompanionController {
         let now = Date.now
         let wasHere = awayClock.left == nil
         let since = awayClock.back(now: now, idle: Self.idleSeconds(), locked: screenLocked || screenAsleep)
+        if awayClock.left == nil, now.timeIntervalSince(seenSaved) >= 60 {
+            seenSaved = now
+            seenStore.set(now.timeIntervalSince1970, forKey: StorageKey.companionLastSeen)
+        }
         if wasHere, awayClock.left != nil {
             limitWhenLeft = readInputs().limitPercent
+            limitsWhenLeft = readLimits()
             // Left without answering: the next return has its own.
             awayHeld = nil
             if awayOffer != nil { skipAway() }
@@ -2564,6 +2592,7 @@ final class CompanionController {
         if awayOffer != nil, let shown = awayShown, now.timeIntervalSince(shown) > 180 { skipAway() }
         if let since {
             let before = limitWhenLeft
+            let limitsBefore = limitsWhenLeft
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 let events = await readPast()
@@ -2575,6 +2604,7 @@ final class CompanionController {
                 away.waiting = inputs.waiting
                 away.requests = inputs.requests
                 away.limitReset = CompanionAway.limitReset(before: before, now: inputs.limitPercent)
+                away.resets = CompanionAway.resets(before: limitsBefore, now: readLimits())
                 if away.morning {
                     away.limits = readWork().limits
                     away.queued = readQueue()

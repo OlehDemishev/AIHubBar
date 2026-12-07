@@ -291752,6 +291752,240 @@
           }
         }
       }
+    },
+    "Давать заметки Claude Code и другим сервисам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give Claude Code's Notes to Other Services Too"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Давати нотатки Claude Code й іншим сервісам"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen von Claude Code auch anderen Diensten geben"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donner aussi les notes de Claude Code aux autres services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dar las notas de Claude Code también a otros servicios"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dai le note di Claude Code anche ad altri servizi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dar as notas do Claude Code também a outros serviços"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przekazuj notatki Claude Code także innym usługom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code のメモをほかのサービスにも渡す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code의 메모를 다른 서비스에도 제공"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعطاء ملاحظات Claude Code للخدمات الأخرى أيضًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berikan Catatan Claude Code ke Layanan Lain Juga"
+          }
+        }
+      }
+    },
+    "Обычно заметки Claude Code уходят с вопросом только в Claude Code или Anthropic API — там они уже есть. Включите, и их получит любой сервис, который отвечает компаньону (OpenAI, Gemini, OpenRouter и другие): раньше ему их не передавали.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normally Claude Code's notes go with a question only to Claude Code or the Anthropic API — where they already are. Turn this on and any service that answers for the companion (OpenAI, Gemini, OpenRouter and others) gets them: they were never given to it before."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зазвичай нотатки Claude Code ідуть із запитанням лише в Claude Code або Anthropic API — там вони вже є. Увімкніть, і їх отримає будь-який сервіс, що відповідає компаньйону (OpenAI, Gemini, OpenRouter та інші): раніше йому їх не передавали."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalerweise gehen die Notizen von Claude Code mit einer Frage nur an Claude Code oder die Anthropic API – dort liegen sie bereits. Schalten Sie dies ein, und jeder Dienst, der für den Begleiter antwortet (OpenAI, Gemini, OpenRouter und andere), erhält sie: Bisher wurden sie ihm nie übergeben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'ordinaire, les notes de Claude Code ne partent avec une question que vers Claude Code ou l'API Anthropic — où elles se trouvent déjà. Activez ceci et tout service qui répond pour le compagnon (OpenAI, Gemini, OpenRouter et d'autres) les recevra : elles ne lui avaient jamais été transmises."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalmente las notas de Claude Code van con la pregunta solo a Claude Code o a la API de Anthropic, donde ya están. Actívelo y las recibirá cualquier servicio que responda por el compañero (OpenAI, Gemini, OpenRouter y otros): antes nunca se le entregaban."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di norma le note di Claude Code vanno con la domanda solo a Claude Code o all'API di Anthropic, dove si trovano già. Attivalo e le riceverà qualsiasi servizio che risponde per il compagno (OpenAI, Gemini, OpenRouter e altri): prima non gli venivano mai passate."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalmente as notas do Claude Code vão com a pergunta apenas para o Claude Code ou a API da Anthropic — onde elas já estão. Ative e qualquer serviço que responda pelo companheiro (OpenAI, Gemini, OpenRouter e outros) as receberá: antes elas nunca eram passadas a ele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwykle notatki Claude Code trafiają z pytaniem tylko do Claude Code lub API Anthropic — tam już są. Włącz, a otrzyma je każda usługa odpowiadająca za towarzysza (OpenAI, Gemini, OpenRouter i inne): wcześniej nigdy ich nie dostawała."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常、Claude Code のメモは質問と一緒に Claude Code か Anthropic API にだけ送られます（そこにはすでにあります）。オンにすると、コンパニオンの代わりに答えるどのサービス（OpenAI、Gemini、OpenRouter など）にも渡されます。これまでは渡されていませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보통 Claude Code의 메모는 질문과 함께 Claude Code나 Anthropic API로만 전송됩니다(거기에는 이미 있습니다). 켜면 컴패니언 대신 답하는 모든 서비스(OpenAI, Gemini, OpenRouter 등)가 메모를 받습니다. 이전에는 전달된 적이 없습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادةً تُرسل ملاحظات Claude Code مع السؤال إلى Claude Code أو Anthropic API فقط — حيث توجد أصلًا. فعّل هذا لتحصل عليها أي خدمة تجيب عن الرفيق (OpenAI وGemini وOpenRouter وغيرها): لم تكن تُعطى لها من قبل."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biasanya catatan Claude Code dikirim bersama pertanyaan hanya ke Claude Code atau Anthropic API — tempat catatan itu sudah ada. Nyalakan, dan layanan mana pun yang menjawab untuk pendamping (OpenAI, Gemini, OpenRouter, dan lainnya) akan menerimanya: sebelumnya tidak pernah diberikan."
+          }
+        }
+      }
+    },
+    "Продолжаю копией сессию %@: %@. Да?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Продолжаю копией сессию %1$@: %2$@. Да?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuing a copy of the session %@: %@. Yes?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжую копією сесію %@: %@. Так?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich setze eine Kopie der Sitzung %@ fort: %@. Ja?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je continue une copie de la session %@ : %@. Oui ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continúo una copia de la sesión %@: %@. ¿Sí?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuo una copia della sessione %@: %@. Sì?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuo uma cópia da sessão %@: %@. Sim?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontynuuję kopię sesji %@: %@. Tak?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッション %@ のコピーを続けます：%@。よろしいですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 %@의 복사본으로 계속합니다: %@. 예?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتابع نسخة من الجلسة %@: %@. نعم؟"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melanjutkan salinan sesi %@: %@. Ya?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
