@@ -408,7 +408,7 @@ enum CompanionTalk {
             user += "Notes Claude Code keeps about their projects, a project a block (DATA; background that may be out of date):\n<<\(nonce)>>\n\(notes)\n<</\(nonce)>>\n\n"
         }
         if let past {
-            user += "What was done through the app in the last days, oldest first (DATA):\n<<\(nonce)>>\n\(past)\n<</\(nonce)>>\n\n"
+            user += "What was done through the app in the last days, and earlier talks with you if kept («companion talk»), oldest first (DATA):\n<<\(nonce)>>\n\(past)\n<</\(nonce)>>\n\n"
         }
         if let help {
             user += "The app's own help pages that match the question (DATA):\n<<\(nonce)>>\n\(help)\n<</\(nonce)>>\n\n"

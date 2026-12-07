@@ -12,6 +12,9 @@ nonisolated struct JournalEvent: Codable, Equatable, Identifiable, Sendable {
         case phonePaired, phoneUnpaired
         case computerLinked, computerUnlinked, hostKeyTrusted
         case hooksChanged, settingsImported, keyChanged
+        /// One question to the companion and its answer, with «Хранить разговоры» on (SPEC-companion §5.2): the
+        /// question in `title`, the answer in `detail`, keys taken out; one conversation shares a `talk:` key.
+        case companionTalk
         /// Anything else done through the app that has no kind of its own yet: its line of the text log, in English
         /// (Oleh, 2026-12-02: the journal writes in any case, a plain entry where there are no words for it yet).
         case other
@@ -93,6 +96,7 @@ nonisolated enum ActionJournal {
     static func askKey(_ id: String) -> String { "ask:\(id)" }
     static func queueKey(_ id: String) -> String { "queue:\(id)" }
     static func batchKey(_ id: String) -> String { "batch:\(id)" }
+    static func talkKey(_ id: String) -> String { "talk:\(id)" }
 
     /// The session an MCP server was started by: the agent is its parent process; else the one working in its folder.
     static func agentSession(parent: Int32 = getppid(), folder: String = FileManager.default.currentDirectoryPath,
@@ -114,15 +118,16 @@ nonisolated enum ActionJournal {
     @discardableResult
     static func record(_ kind: JournalEvent.Kind, keys: [String] = [], project: String? = nil, computer: String? = nil,
                        title: String? = nil, detail: String? = nil, result: JournalEvent.Result? = nil,
-                       origin: JournalEvent.Origin? = nil, in directory: URL? = nil, now: Date = .now) -> JournalEvent {
+                       origin: JournalEvent.Origin? = nil, titleLimit: Int = 120, detailLimit: Int = 160,
+                       in directory: URL? = nil, now: Date = .now) -> JournalEvent {
         func short(_ text: String?, _ limit: Int) -> String? {
             text.map { line($0, limit: limit) }.flatMap { $0.isEmpty ? nil : $0 }
         }
         var all: [String] = []
         for key in keys + thread where !all.contains(key) { all.append(key) }
         let event = JournalEvent(id: UUID().uuidString.lowercased(), at: now, kind: kind, origin: origin ?? self.origin, keys: all,
-                                 project: short(project, 80), computer: short(computer, 80), title: short(title, 120),
-                                 detail: short(detail, 160), result: result)
+                                 project: short(project, 80), computer: short(computer, 80), title: short(title, titleLimit),
+                                 detail: short(detail, detailLimit), result: result)
         if directory == nil, isOff { return event }
         append(event, in: directory ?? self.directory)
         return event
