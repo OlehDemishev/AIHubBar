@@ -39,6 +39,7 @@ enum CompanionEye {
         let filter: SCContentFilter
         let size: CGSize
         var app: String?
+        let area: CGRect
         if whole {
             let main = CGMainDisplayID()
             guard let display = content.displays.first(where: { $0.displayID == main }) ?? content.displays.first else { return .failure(.nothing) }
@@ -47,12 +48,14 @@ enum CompanionEye {
             let out = content.windows.filter { hidden.contains($0.windowID) || $0.owningApplication?.processID == own }
             filter = SCContentFilter(display: display, excludingWindows: out)
             size = CGSize(width: display.width, height: display.height)
+            area = display.frame
         } else {
             guard let front = CompanionSight.front(listed, own: own) else { return .failure(.nothing) }
             if let problem = CompanionSight.refused(front) { return .failure(problem) }
             guard let window = content.windows.first(where: { $0.windowID == front.id }) else { return .failure(.nothing) }
             filter = SCContentFilter(desktopIndependentWindow: window)
             size = window.frame.size
+            area = window.frame
             app = front.app
         }
         let scale = CGFloat(filter.pointPixelScale)
@@ -65,6 +68,6 @@ enum CompanionEye {
               let jpeg = NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.72]) else {
             return .failure(.failed)
         }
-        return .success(CompanionSight.Picture(jpeg: jpeg, app: app))
+        return .success(CompanionSight.Picture(jpeg: jpeg, app: app, area: area))
     }
 }

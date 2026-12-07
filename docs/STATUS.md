@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen turns to the window it looks at (branch `feat/companion-eyes-to-window`)
+
+Done: the fourth of the five leftovers. A picture now carries where on the screens it was taken (`Picture.area`); while the question with it is on its way, a 3D figure's head turns to that window's middle (`CompanionSight.gaze`) instead of following the pointer, and goes back with the answer. The spec's stage 6. Stacked on `feat/companion-shortcut-answer`.
+Checked: `scripts/check.sh`; a new test of the direction (left and up for a window at the top left, a small turn for one beside it, straight for the whole screen).
+Left: not seen on screen — a look needs the Screen Recording permission, which is Oleh's to give; the flat «Глиф» does not turn.
+
 ## 2026-12-07 — Lumen tells a shortcut's answer (branch `feat/companion-shortcut-answer`)
 
 Done: the third of the five leftovers — the home's state through the person's own shortcut. A shortcut that ends with a text gives it back through `shortcuts run`; the app shows «Команда «…» ответила: …» (a text only, 6 lines and 400 characters at most, keys taken out) and keeps that exchange as DATA for the next question. The prompt says a shortcut may answer. One string in 12 languages, a release note, the spec's stage 7. Stacked on `feat/companion-continue`.

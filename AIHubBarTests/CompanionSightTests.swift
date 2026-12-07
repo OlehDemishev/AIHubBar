@@ -178,4 +178,18 @@ struct CompanionSightTests {
         await ask(companion, "посмотри на экран")
         #expect(calls.taken.isEmpty && companion.talk.last?.answer == CompanionSight.Problem.noPictures.note)
     }
+
+    @Test func itLooksTowardsWhatItTook() {
+        // Lumen at the bottom right of a 1000-point-high screen; a window at the top left.
+        let middle = CGPoint(x: 1400, y: 100)
+        let window = CGRect(x: 100, y: 50, width: 800, height: 600)
+        let gaze = CompanionSight.gaze(from: middle, to: window, screenHeight: 1000)
+        // To the left (as far as the head turns) and up: the window list counts from the top, the screen from the bottom.
+        #expect(gaze.x == -1 && gaze.y == 1)
+        // A window just beside it: a small turn.
+        let near = CompanionSight.gaze(from: middle, to: CGRect(x: 1400, y: 800, width: 200, height: 100), screenHeight: 1000)
+        #expect(abs(near.x - 0.2) < 0.001 && abs(near.y - 0.1) < 0.001)
+        // Lumen in the middle of the whole screen's picture: straight ahead.
+        #expect(CompanionSight.gaze(from: CGPoint(x: 800, y: 500), to: CGRect(x: 0, y: 0, width: 1600, height: 1000), screenHeight: 1000) == .zero)
+    }
 }
