@@ -24,11 +24,21 @@ pub fn save(provider: &str, key: &str) -> io::Result<()> {
     if key.is_empty() {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "empty key"));
     }
-    imp::save(&target(provider), key)
+    imp::save(&target(provider), key)?;
+    journal_key(provider, true);
+    Ok(())
 }
 
 pub fn delete(provider: &str) -> io::Result<()> {
-    imp::delete(&target(provider))
+    imp::delete(&target(provider))?;
+    journal_key(provider, false);
+    Ok(())
+}
+
+/// «Журнал»: a key of the person's saved or removed — which one by its name, never the key.
+fn journal_key(provider: &str, on: bool) {
+    use crate::journal::{self, Entry, Kind, Outcome};
+    journal::record(Kind::KeyChanged, Entry::new().title(provider).result(if on { Outcome::On } else { Outcome::Off }));
 }
 
 /// Another secret of the app under its own credential name (the phones' hub key, `mobile::identity`).

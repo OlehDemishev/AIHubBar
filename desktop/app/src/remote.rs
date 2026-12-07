@@ -367,6 +367,23 @@ impl Remote {
         for run in runs.iter().filter(|run| new.contains(&format!("{machine_id}/{}", run.id))) {
             let (title, body, html) = remote::run_message(&texts, run, &machine.title());
             eprintln!("remote run {} on {} is over", run.id, machine.host);
+            {
+                use claudepult_core::journal::{self, Entry, Kind, Origin, Outcome};
+                let mut entry = Entry::new().by(Origin::APP).key(journal::session_key(&run.id)).project(run.project()).computer(Some(&machine.title()));
+                if let Some(task) = &run.task {
+                    entry = entry.title(task.clone());
+                }
+                let result = match run.state {
+                    remote::RunState::Running => None,
+                    remote::RunState::Succeeded => Some(Outcome::Succeeded),
+                    remote::RunState::Failed => Some(Outcome::Failed),
+                    remote::RunState::Stopped => Some(Outcome::Stopped),
+                };
+                if let Some(result) = result {
+                    entry = entry.result(result);
+                }
+                journal::record(Kind::TaskFinished, entry);
+            }
             let _ = app.notification().builder().title(title).body(body).show();
             crate::telegram::notify(app, "bg", html);
         }
@@ -415,6 +432,7 @@ impl Remote {
                 continue;
             }
             let computer = list.iter().find(|m| &m.id == machine_id).map(Machine::title).unwrap_or_default();
+            approvals::journal_asked(request, Some(&computer));
             let place = [Some(computer), request.project.clone().filter(|p| !p.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
             let _ = app.notification().builder().title(request.asks_title(&texts)).body(format!("{place} · {}", request.text())).show();
         }
@@ -696,7 +714,9 @@ pub(crate) fn send_task(app: &AppHandle, machine_id: &str, folder: &str, task: &
     let id = remote::new_run_id();
     let payload = serde_json::json!({"args": remote::run_arguments(task, &id)}).to_string();
     let (code, stdout, stderr) = helper_call(&machine, &format!("run {id} {} claude", remote::quote(&folder)), &payload, Duration::from_secs(60))?;
-    if let Some(failure) = remote::run_failure(&texts, code, &stdout, &stderr) {
+    let failure = remote::run_failure(&texts, code, &stdout, &stderr);
+    remote::journal_sent(&id, &machine.title(), &folder, task, failure.as_deref());
+    if let Some(failure) = failure {
         eprintln!("background task on {} did not start: {failure}", machine.host);
         return Err(failure);
     }
@@ -969,6 +989,10 @@ pub fn remote_stop_run(app: AppHandle, machine_id: String, run_id: String) -> Re
     let machine = machine(&app, &machine_id).ok_or("unknown computer")?;
     if !remote::is_valid_run_id(&run_id) {
         return Err("bad run".into());
+    }
+    {
+        use claudepult_core::journal::{self, Entry, Kind};
+        journal::record(Kind::TaskStopAsked, Entry::new().key(journal::session_key(&run_id)).computer(Some(&machine.title())));
     }
     let (code, _, stderr) = helper_call(&machine, &format!("stop {run_id}"), "", Duration::from_secs(20))?;
     if code != 0 {

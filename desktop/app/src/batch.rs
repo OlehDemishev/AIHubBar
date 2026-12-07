@@ -160,6 +160,11 @@ impl Batches {
         let text = text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty());
         let b = Batch { id: claudepult_core::runs::new_id(), template, profile_id: profile.id.clone(), service_id: service.into(), text, when, start_at, items, announced: false };
         eprintln!("batch «{}»: {} projects, {when:?}, starts {}", b.title(), b.items.len(), start_at.to_rfc3339());
+        {
+            use claudepult_core::journal::{self, Entry, Kind};
+            let names: Vec<&str> = b.items.iter().map(|item| item.name.as_str()).collect();
+            journal::record(Kind::BatchStarted, Entry::new().key(journal::batch_key(&b.id)).title(b.title()).detail(names.join(", ")));
+        }
         self.change(app, |list| list.push(b));
         let this = self.clone();
         let app = app.clone();
@@ -192,7 +197,11 @@ fn start_next(app: &AppHandle, b: &mut Batch, texts: &claudepult_core::i18n::Str
     }
     // Read now, not when the batch was made: at night the main file may be another one.
     let project = folders::project(&folder, &profile.result_patterns(), language(app));
-    let (job, result) = crate::commands::start_quietly(app, project, profile, template, b.text.as_deref(), &service);
+    // «Журнал»: the batch starts it, in the batch's thread.
+    let keys = [claudepult_core::journal::batch_key(&b.id)];
+    let (job, result) = claudepult_core::journal::with(claudepult_core::journal::Origin::APP, &keys, || {
+        crate::commands::start_quietly(app, project, profile, template, b.text.as_deref(), &service)
+    });
     let item = &mut b.items[index];
     item.job_id = Some(job);
     item.result_file = Some(result.to_string_lossy().into_owned());

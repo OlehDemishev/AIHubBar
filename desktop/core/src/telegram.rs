@@ -314,6 +314,21 @@ pub fn command(text: &str) -> Option<Screen> {
     matches!(name.as_str(), "start" | "menu").then_some(Screen::Home)
 }
 
+/// `/journal [N]` (also `/log`, `/журнал`): how many of «Журнал»'s last records to show — 15 unless asked, 1 to 30.
+pub fn journal_command(text: &str) -> Option<usize> {
+    let mut words = text.split_whitespace();
+    let first = words.next()?;
+    let name = first.strip_prefix('/')?.split('@').next()?.to_lowercase();
+    if !matches!(name.as_str(), "journal" | "log" | "журнал") {
+        return None;
+    }
+    let asked = words.next().and_then(|word| word.parse::<i64>().ok()).unwrap_or(JOURNAL_COUNT as i64);
+    Some(asked.clamp(1, JOURNAL_MAX as i64) as usize)
+}
+
+pub const JOURNAL_COUNT: usize = 15;
+pub const JOURNAL_MAX: usize = 30;
+
 // MARK: - What the bot says (the Mac's `BotScreens`)
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -594,8 +609,10 @@ pub fn read(token: &str, offset: Option<i64>, wait: u64) -> Result<Value, Error>
 }
 
 /// The bot's Menu button: `/menu`.
-pub fn set_commands(token: &str, menu_description: &str) -> Result<(), Error> {
-    call(token, "setMyCommands", json!({ "commands": [{ "command": "menu", "description": menu_description }] }), Duration::from_secs(20)).map(|_| ())
+/// The menu of commands: `(command, description)`.
+pub fn set_commands(token: &str, commands: &[(&str, &str)]) -> Result<(), Error> {
+    let commands: Vec<_> = commands.iter().map(|(command, description)| json!({ "command": command, "description": description })).collect();
+    call(token, "setMyCommands", json!({ "commands": commands }), Duration::from_secs(20)).map(|_| ())
 }
 
 #[cfg(test)]
@@ -698,6 +715,12 @@ mod tests {
         assert_eq!(command("menu"), None);
         assert_eq!(command("/report"), None);
         assert_eq!(command(""), None);
+        assert_eq!(journal_command("/journal"), Some(15));
+        assert_eq!(journal_command("/log@my_bot 30"), Some(30));
+        assert_eq!(journal_command("/журнал 99"), Some(30));
+        assert_eq!(journal_command("/journal 0"), Some(1));
+        assert_eq!(journal_command("/journal x"), Some(15));
+        assert_eq!(journal_command("/menu"), None);
     }
 
     #[test]

@@ -374,11 +374,18 @@ fn handle(inner: &Mutex<Inner>, app: &AppHandle, event: HubEvent) {
             }
             HubEvent::Conflict => inner.step = Step::Conflict,
             HubEvent::Paired(record) => {
+                use claudepult_core::journal::{self, Entry, Kind, Origin};
+                journal::record(Kind::PhonePaired, Entry::new().by(Origin::HERE).title(record.phone.name.clone()).detail(record.phone.platform.clone()));
                 inner.step = Step::Paired { name: record.phone.name.clone() };
                 inner.phones.push(PhoneRow::of(&record));
             }
             HubEvent::Failed(reason) => inner.step = Step::Failed { text: failure_text(&strings(app), reason) },
             HubEvent::Unpaired(pairing) => {
+                use claudepult_core::journal::{self, Entry, Kind, Origin};
+                let name = inner.phones.iter().find(|p| p.pairing == pairing).map(|p| p.name.clone()).unwrap_or_else(|| pairing.chars().take(8).collect());
+                // «Отвязать» here, or the phone that unpaired itself.
+                let origin = if UNPAIRING_HERE.with(std::cell::Cell::get) { Origin::HERE } else { Origin::phone(&name) };
+                journal::record(Kind::PhoneUnpaired, Entry::new().by(origin).title(name));
                 inner.phones.retain(|p| p.pairing != pairing);
                 inner.problems.remove(&pairing);
             }
@@ -418,6 +425,14 @@ pub fn phones_cancel(app: AppHandle) {
 
 #[tauri::command]
 pub fn phones_unpair(app: AppHandle, pairing: String) {
+    // The hub's event comes back on this thread, inside the call.
+    UNPAIRING_HERE.with(|here| here.set(true));
     app.state::<Phones>().unpair(&pairing);
+    UNPAIRING_HERE.with(|here| here.set(false));
+}
+
+thread_local! {
+    /// «Отвязать» pressed here: the unpairing under way on this thread is the person's at this computer.
+    static UNPAIRING_HERE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
