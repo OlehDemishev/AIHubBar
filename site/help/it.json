@@ -653,6 +653,94 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Mostra cosa succede: chiama per una richiesta di permesso, aspetta con una sessione, lavora, è contento quando è fatto.",
+              "name" : "Umore"
+            },
+            {
+              "detail" : "Risponde a qualsiasi domanda — come testo nel fumetto o a voce. Risponde Claude Code o un servizio di «Servizi AI».",
+              "name" : "Conversazione"
+            },
+            {
+              "detail" : "«Apri i limiti», «esegui i test nel progetto», «ferma tutte le attività», «passa al profilo». Apre le finestre subito; prima di un'attività, di uno stop o di un cambio di profilo chiede e aspetta un «sì».",
+              "name" : "Comandi a voce e per testo"
+            },
+            {
+              "detail" : "Cerca meteo, notizie e prezzi con la ricerca del servizio che risponde, e cita i siti.",
+              "name" : "Ricerca sul web"
+            },
+            {
+              "detail" : "«Ricorda che le release escono il martedì» — lo conserva in un file sul tuo Mac. «Cosa ricordi?» lo elenca, «dimentica…» lo rimuove dopo un «sì».",
+              "name" : "Memoria del compagno"
+            },
+            {
+              "detail" : "Di ritorno dopo mezz'ora o più — mostra cosa è finito, cosa aspetta e quale limite si è azzerato.",
+              "name" : "Mentre non c'era"
+            },
+            {
+              "detail" : "Un testo selezionato tramite il menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Esc interrompe.",
+              "name" : "Lettura ad alta voce"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Cosa fa"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "«Guarda lo schermo», «che errore è questo?» — scatta un'immagine della finestra in primo piano e risponde in base a quella. Richiede il permesso macOS «Registrazione schermo». L'immagine non viene conservata.",
+              "name" : "Guarda lo schermo su richiesta"
+            },
+            {
+              "detail" : "Le finestre dei gestori di password e le finestre private del browser; nulla a schermo bloccato o durante una chiamata.",
+              "name" : "Cosa non riprende mai"
+            },
+            {
+              "detail" : "«Esegui il comando “Sera”» — esegue il tuo comando rapido con quel nome dall'app Comandi Rapidi, dopo un «sì».",
+              "name" : "Comandi rapidi"
+            },
+            {
+              "detail" : "Aggiungi una scena o un accessorio dell'app Casa a un comando rapido e chiedilo per nome. Il compagno non legge lo stato della casa.",
+              "name" : "Casa intelligente"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Lo schermo e la casa"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Non consente né nega le richieste a voce: solo con i pulsanti.",
+              "name" : "Richieste degli agenti"
+            },
+            {
+              "detail" : "Agisce solo sulla tua frase: un testo da una pagina, da una sessione o da un'immagine non avvia nulla.",
+              "name" : "Testo altrui"
+            },
+            {
+              "detail" : "Non guarda lo schermo e non ricorda da solo; a schermo bloccato non fa nulla.",
+              "name" : "Senza richiesta"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Cosa non fa mai"
+        }
+      ],
+      "steps" : [
+        "Attiva «Compagno» nella pagina «Cosa mostrare».",
+        "Fai clic sulla figura e scrivi una domanda — oppure chiamala per nome e chiedi a voce.",
+        "Clic destro sulla figura — personaggio, comportamento e impostazioni."
+      ],
+      "summary" : "Lumen è un piccolo personaggio sulla scrivania: dal suo umore si vede cosa fanno gli agenti e i limiti; clic per sapere cosa è successo, doppio clic per «Richiesta rapida».",
+      "title" : "Compagno"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

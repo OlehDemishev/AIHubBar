@@ -653,6 +653,94 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Er zeigt, was los ist: ruft bei einer Berechtigungsanfrage, wartet mit einer Sitzung, arbeitet, freut sich, wenn etwas fertig ist.",
+              "name" : "Stimmung"
+            },
+            {
+              "detail" : "Er beantwortet jede Frage – als Text in der Sprechblase oder laut. Es antwortet Claude Code oder ein Dienst aus „KI-Dienste“.",
+              "name" : "Gespräch"
+            },
+            {
+              "detail" : "„Öffne die Limits“, „Starte die Tests im Projekt“, „Stoppe alle Aufgaben“, „Wechsle zum Profil“. Fenster öffnet er sofort; vor einer Aufgabe, einem Stopp oder einem Profilwechsel fragt er und wartet auf ein „Ja“.",
+              "name" : "Befehle per Stimme und Text"
+            },
+            {
+              "detail" : "Wetter, Nachrichten und Preise sucht er mit der Suche des Dienstes, der antwortet, und nennt die Websites.",
+              "name" : "Websuche"
+            },
+            {
+              "detail" : "„Merk dir, dass Releases dienstags erscheinen“ – das wird als Datei auf Ihrem Mac gespeichert. „Was weißt du noch?“ zählt es auf, „Vergiss …“ entfernt es nach einem „Ja“.",
+              "name" : "Gedächtnis des Begleiters"
+            },
+            {
+              "detail" : "Nach einer halben Stunde oder mehr zurück – er zeigt, was fertig ist, was wartet und welches Limit zurückgesetzt wurde.",
+              "name" : "Während Sie weg waren"
+            },
+            {
+              "detail" : "Markierter Text über das Menü „Dienste“, ein auf die Figur gezogener Text oder eine Datei, oder „Lies vor, was in der Zwischenablage ist“. Esc stoppt.",
+              "name" : "Vorlesen"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Was es kann"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "„Sieh auf den Bildschirm“, „Was ist das für ein Fehler?“ – macht ein Bild des vordersten Fensters und antwortet danach. Benötigt die macOS-Berechtigung „Bildschirmaufnahme“. Das Bild wird nicht gespeichert.",
+              "name" : "Sieht auf den Bildschirm, wenn man darum bittet"
+            },
+            {
+              "detail" : "Fenster von Passwortmanagern und private Browserfenster; gar nichts bei gesperrtem Bildschirm und während eines Anrufs.",
+              "name" : "Was er nie aufnimmt"
+            },
+            {
+              "detail" : "„Starte den Kurzbefehl ‚Abend‘“ – führt Ihren Kurzbefehl dieses Namens aus der App „Kurzbefehle“ aus, nach einem „Ja“.",
+              "name" : "Schnellbefehle"
+            },
+            {
+              "detail" : "Fügen Sie eine Szene oder ein Gerät aus der Home-App zu einem Kurzbefehl hinzu und bitten Sie mit dessen Namen. Den Zustand des Zuhauses liest der Begleiter nicht.",
+              "name" : "Smart Home"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Bildschirm und Zuhause"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Er erlaubt oder verweigert Anfragen nicht per Stimme: nur mit den Tasten.",
+              "name" : "Anfragen der Agenten"
+            },
+            {
+              "detail" : "Er handelt nur auf Ihren eigenen Satz hin: Text von einer Seite, aus einer Sitzung oder aus einem Bild startet nichts.",
+              "name" : "Fremder Text"
+            },
+            {
+              "detail" : "Er sieht nicht von selbst auf den Bildschirm und merkt sich nichts von selbst; bei gesperrtem Bildschirm tut er nichts.",
+              "name" : "Ungefragt"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Was er nie tut"
+        }
+      ],
+      "steps" : [
+        "Aktivieren Sie „Begleiter“ auf der Seite „Was anzeigen“.",
+        "Klicken Sie auf die Figur und tippen Sie eine Frage – oder rufen Sie sie beim Namen und fragen Sie laut.",
+        "Rechtsklick auf die Figur – Charakter, Verhalten und Einstellungen."
+      ],
+      "summary" : "Lumen ist eine kleine Figur auf dem Schreibtisch: An ihrer Stimmung sehen Sie, was die Agenten und die Limits tun; Klick – was passiert ist, Doppelklick – „Schnellauftrag“.",
+      "title" : "Begleiter"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

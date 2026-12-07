@@ -653,6 +653,94 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Ia menunjukkan apa yang terjadi: memanggil saat ada permintaan izin, menunggu bersama sesi, bekerja, senang ketika selesai.",
+              "name" : "Suasana hati"
+            },
+            {
+              "detail" : "Ia menjawab pertanyaan apa pun — sebagai teks di gelembung atau dengan suara. Yang menjawab adalah Claude Code atau layanan dari “Layanan AI”.",
+              "name" : "Percakapan"
+            },
+            {
+              "detail" : "“Buka batas”, “jalankan tes di proyek”, “hentikan semua tugas”, “ganti ke profil”. Jendela dibuka langsung; sebelum tugas, penghentian, atau pergantian profil ia bertanya dan menunggu “ya”.",
+              "name" : "Perintah dengan Suara dan Teks"
+            },
+            {
+              "detail" : "Ia mencari cuaca, berita, dan harga dengan pencarian layanan yang menjawab, dan menyebutkan situsnya.",
+              "name" : "Pencarian Web"
+            },
+            {
+              "detail" : "“Ingat bahwa rilis setiap Selasa” — ia menyimpannya sebagai file di Mac Anda. “Apa yang kamu ingat?” menyebutkannya, “lupakan…” menghapusnya setelah “ya”.",
+              "name" : "Ingatan Pendamping"
+            },
+            {
+              "detail" : "Kembali setelah setengah jam atau lebih — ia menunjukkan apa yang selesai, apa yang menunggu, dan batas mana yang direset.",
+              "name" : "Selama Anda pergi"
+            },
+            {
+              "detail" : "Teks terpilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. Esc menghentikan.",
+              "name" : "Membaca dengan Suara"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Yang bisa dilakukan"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "“Lihat layar”, “kesalahan apa ini?” — mengambil satu gambar jendela terdepan dan menjawab berdasarkan itu. Memerlukan izin macOS “Perekaman Layar”. Gambar tidak disimpan.",
+              "name" : "Melihat Layar Saat Diminta"
+            },
+            {
+              "detail" : "Jendela pengelola kata sandi dan jendela pribadi browser; tidak ada sama sekali saat layar terkunci atau selama panggilan.",
+              "name" : "Yang Tidak Pernah Diambil"
+            },
+            {
+              "detail" : "“Jalankan pintasan ‘Malam’” — menjalankan pintasan Anda dengan nama itu dari app Pintasan, setelah “ya”.",
+              "name" : "Perintah cepat"
+            },
+            {
+              "detail" : "Tambahkan skenario atau aksesori dari app Rumah ke pintasan dan mintalah dengan namanya. Pendamping tidak membaca keadaan rumah.",
+              "name" : "Rumah Pintar"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Layar dan Rumah"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Ia tidak mengizinkan atau menolak permintaan lewat suara: hanya dengan tombol.",
+              "name" : "Permintaan Agen"
+            },
+            {
+              "detail" : "Ia hanya bertindak atas ucapan Anda sendiri: teks dari halaman, sesi, atau gambar tidak menjalankan apa pun.",
+              "name" : "Teks dari Luar"
+            },
+            {
+              "detail" : "Ia tidak melihat layar atau mengingat dengan sendirinya; saat layar terkunci ia tidak melakukan apa pun.",
+              "name" : "Tanpa Diminta"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Yang Tidak Pernah Dilakukan"
+        }
+      ],
+      "steps" : [
+        "Nyalakan “Pendamping” di halaman “Yang Ditampilkan”.",
+        "Klik figur dan ketik pertanyaan — atau panggil namanya dan tanyakan dengan suara.",
+        "Klik kanan figur — karakter, perilaku, dan pengaturan."
+      ],
+      "summary" : "Lumen adalah karakter kecil di desktop: suasana hatinya menunjukkan apa yang dilakukan agen dan batas; klik untuk melihat apa yang terjadi, klik dua kali untuk “Permintaan cepat”.",
+      "title" : "Pendamping"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

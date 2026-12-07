@@ -653,6 +653,94 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Pokazuje, co się dzieje: woła przy prośbie o uprawnienie, czeka razem z sesją, pracuje, cieszy się, gdy gotowe.",
+              "name" : "Nastrój"
+            },
+            {
+              "detail" : "Odpowiada na każde pytanie — tekstem w dymku lub głosem. Odpowiada Claude Code albo usługa z „Usług AI”.",
+              "name" : "Rozmowa"
+            },
+            {
+              "detail" : "„Otwórz limity”, „uruchom testy w projekcie”, „zatrzymaj wszystkie zadania”, „włącz profil”. Okna otwiera od razu; przed zadaniem, zatrzymaniem i zmianą profilu pyta i czeka na „tak”.",
+              "name" : "Polecenia głosem i tekstem"
+            },
+            {
+              "detail" : "Pogody, wiadomości i cen szuka wyszukiwarką usługi, która odpowiada, i podaje strony.",
+              "name" : "Wyszukiwanie w internecie"
+            },
+            {
+              "detail" : "„Zapamiętaj, że wydania są we wtorki” — przechowuje to w pliku na Twoim Macu. „Co pamiętasz?” wyliczy, „zapomnij…” usunie po „tak”.",
+              "name" : "Pamięć towarzysza"
+            },
+            {
+              "detail" : "Po powrocie po pół godzinie lub dłużej — pokazuje, co się skończyło, co czeka i który limit się zresetował.",
+              "name" : "Pod Twoją nieobecność"
+            },
+            {
+              "detail" : "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Esc zatrzymuje.",
+              "name" : "Czytanie na głos"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Co potrafi"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "„Spójrz na ekran”, „co to za błąd?” — robi jedno zdjęcie przedniego okna i odpowiada na jego podstawie. Wymaga uprawnienia macOS „Nagrywanie ekranu”. Zdjęcie nie jest zapisywane.",
+              "name" : "Patrzy na ekran, gdy się poprosi"
+            },
+            {
+              "detail" : "Okna menedżerów haseł i prywatne okna przeglądarki; nic — przy zablokowanym ekranie i podczas rozmowy.",
+              "name" : "Czego nie fotografuje"
+            },
+            {
+              "detail" : "„Uruchom skrót ‚Wieczór’” — uruchamia Twój skrót o tej nazwie z aplikacji Skróty, po „tak”.",
+              "name" : "Szybkie polecenia"
+            },
+            {
+              "detail" : "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu i proś, podając jego nazwę. Towarzysz nie odczytuje stanu domu.",
+              "name" : "Inteligentny dom"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Ekran i dom"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "Nie zezwala ani nie odmawia głosem: tylko przyciskami.",
+              "name" : "Prośby agentów"
+            },
+            {
+              "detail" : "Działa tylko na Twoje własne słowa: tekst ze strony, z sesji lub ze zdjęcia niczego nie uruchamia.",
+              "name" : "Cudzy tekst"
+            },
+            {
+              "detail" : "Sam nie patrzy na ekran i niczego nie zapamiętuje; przy zablokowanym ekranie nic nie robi.",
+              "name" : "Bez prośby"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Czego nie robi"
+        }
+      ],
+      "steps" : [
+        "Włącz „Towarzysza” na stronie „Co pokazywać”.",
+        "Kliknij figurkę i wpisz pytanie — albo zawołaj ją po imieniu i zapytaj na głos.",
+        "Kliknięcie prawym przyciskiem figurki — postać, zachowanie i ustawienia."
+      ],
+      "summary" : "Lumen to mała postać na biurku: po jego nastroju widać, co robią agenci i limity; kliknięcie — co się stało, dwukrotne kliknięcie — „Szybkie zapytanie”.",
+      "title" : "Towarzysz"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {
