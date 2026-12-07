@@ -690,7 +690,7 @@
               "name" : "Mentre non c'era"
             },
             {
-              "detail" : "Un testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere un testo, un PDF, un Word, una scansione o la foto di una pagina. Esc per fermare.",
+              "detail" : "Il testo selezionato dal menu Servizi, un testo o un file trascinato sulla figura, oppure «leggi cosa c'è negli appunti». Il file può essere testo, PDF, Word, Pages (ciò che contiene l'anteprima), una scansione o la foto di una pagina. Un testo lungo con una voce a pagamento viene letto solo dopo «Leggi». Esc per fermare.",
               "name" : "Lettura ad alta voce"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "«Attiva il tema scuro», «blocca lo schermo», «spegni lo schermo», «resta sveglio un'ora», «avvia una sessione nel progetto»: dopo il tuo «sì». «Apri il progetto nel Finder» o «nel Terminale»: subito. Cestino e dischi non li tocca mai a voce.",
+              "name" : "Il Mac su richiesta"
+            },
+            {
+              "detail" : "«Ricordami tra 20 minuti di controllare il deploy»: lo dice a quell'ora oppure, se non sei al Mac, quando torni. «Cosa resta?» li elenca, «togli i promemoria» li rimuove dopo un «sì». Inoltre: «ripeti», «parla più veloce» o «più piano».",
+              "name" : "Promemoria"
+            },
             {
               "detail" : "«Guarda lo schermo», «che errore è questo?» — scatta un'immagine della finestra in primo piano e risponde in base a quella. Richiede il permesso macOS «Registrazione schermo». L'immagine non viene conservata.",
               "name" : "Guarda lo schermo su richiesta"

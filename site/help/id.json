@@ -690,7 +690,7 @@
               "name" : "Selama Anda pergi"
             },
             {
-              "detail" : "Teks yang dipilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, hasil pindai, atau foto halaman. Esc untuk berhenti.",
+              "detail" : "Teks yang dipilih lewat menu Layanan, teks atau file yang dijatuhkan ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, Pages (yang ada di pratinjaunya), hasil pindai, atau foto halaman. Teks panjang dengan suara berbayar hanya dibacakan setelah “Bacakan”. Esc untuk berhenti.",
               "name" : "Membaca dengan Suara"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "“Nyalakan mode gelap”, “kunci layar”, “matikan layar”, “jangan tidur selama satu jam”, “mulai sesi di proyek” — setelah Anda bilang “ya”. “Buka proyek di Finder” atau “di Terminal” — langsung. Tempat Sampah dan disk tidak pernah disentuh lewat suara.",
+              "name" : "Mac Saat Diminta"
+            },
+            {
+              "detail" : "“Ingatkan 20 menit lagi untuk cek deploy” — ia mengatakannya pada waktu itu, atau saat Anda kembali jika sedang tidak di depan Mac. “Apa yang tersisa?” menyebutkannya, “hapus pengingat” menghapusnya setelah “ya”. Juga: “ulangi”, “bicara lebih cepat” atau “lebih lambat”.",
+              "name" : "Pengingat"
+            },
             {
               "detail" : "“Lihat layar”, “kesalahan apa ini?” — mengambil satu gambar jendela terdepan dan menjawab berdasarkan itu. Memerlukan izin macOS “Perekaman Layar”. Gambar tidak disimpan.",
               "name" : "Melihat Layar Saat Diminta"

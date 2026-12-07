@@ -124,7 +124,7 @@ final class CompanionController {
     @ObservationIgnored var seenStore: UserDefaults = .standard
     /// Where its memory is kept (§4), and Claude Code's own notes, read off the main thread.
     @ObservationIgnored var memoryDirectory = CompanionMemory.directory
-    @ObservationIgnored var readNotes: @Sendable () async -> String? = { nil }
+    @ObservationIgnored var readNotes: @Sendable (_ question: String) async -> String? = { _ in nil }
 
     /// What it remembers that goes with a question; nil — «Помнить» is off.
     private func facts(for question: String) -> [CompanionMemory.Fact]? {
@@ -132,9 +132,9 @@ final class CompanionController {
     }
 
     /// Claude Code's notes go only where they already are: to Claude Code or the Anthropic API (§4).
-    private func notes() async -> String? {
+    private func notes(for question: String) async -> String? {
         guard settings.companion.knowsClaudeNotes, canSearch(settings.companion.service) || settings.companion.notesToOthers else { return nil }
-        return await readNotes()
+        return await readNotes(question)
     }
 
     /// «Искать в интернете» for a question now.
@@ -547,6 +547,7 @@ final class CompanionController {
         updateVisibility()
         updateBreakClock()
         updateAwayClock()
+        scheduleReminders()
         updateIdleActions()
         updateWander()
         refreshMood()
@@ -580,6 +581,7 @@ final class CompanionController {
         stopWalking()
         updateBreakClock()
         updateAwayClock()
+        scheduleReminders()
         updateIdleActions()
         updateWander()
         isOpen = false
@@ -801,6 +803,7 @@ final class CompanionController {
             // «Действия» «Нет» with «Смотреть на экран, когда прошу» on: a look is still asked for, nothing else.
             : companion.seesScreen ? CompanionAction.Known(onlyLook: true) : nil
         let facts = facts(for: question)
+        known?.reminders = reminders.count
         if known?.onlyLook == false {
             known?.facts = facts?.map { .init(id: $0.id, name: $0.text) }
             known?.shortcuts = settings.companion.runsShortcuts ? readShortcuts() : nil
@@ -820,7 +823,8 @@ final class CompanionController {
                                               language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                               character: companion.character, detailed: detailed, acts: known,
                                               help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
-                                              facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
+                                              facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes(for: question),
+                                              time: Date.now.formatted(.dateTime.weekday(.wide).hour().minute()))
             let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
             let streamed: @MainActor @Sendable (String) -> Void = { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
@@ -897,7 +901,7 @@ final class CompanionController {
                     case .success(let action):
                         note = perform(action, byVoice: byVoice)
                         // Read out of the app's state: the model's own words do not stand beside it.
-                        if action == .whatIsLeft, let note { (answer, told) = (note, true) }
+                        if action == .whatIsLeft || action == .repeatLast, let note { (answer, told) = (note, true) }
                     case .failure(let problem):
                         note = problem.note
                         AppLog.info("Companion: an action not taken (\(named.kind): \(problem))")
@@ -1031,7 +1035,34 @@ final class CompanionController {
             // The app's own state in the app's own words; no model.
             var left = readLeft()
             left.queued = readQueue()
+            left.reminders = reminders.map { CompanionReminders.line($0, now: .now) }
             outcome = .said(left.story)
+        case .remind(let minutes, let text):
+            if let added = CompanionReminders.adding(text, inMinutes: minutes, to: reminders, now: .now) {
+                reminders = added.list
+                CompanionReminders.save(reminders, to: seenStore)
+                scheduleReminders()
+                outcome = .said(CompanionReminders.set(added.added, now: .now))
+            } else {
+                outcome = .failed(String(localized: "Напоминаний уже слишком много — больше не держу."))
+            }
+        case .cancelReminders:
+            reminders = []
+            CompanionReminders.save(reminders, to: seenStore)
+            scheduleReminders()
+            outcome = .said(String(localized: "Напоминаний больше нет."))
+        case .repeatLast:
+            // The answer before this one, in its own words; nothing new is asked of the model.
+            outcome = remembered.last.map { .said($0.answer) } ?? .failed(String(localized: "Пока нечего повторять."))
+        case .voice(let faster):
+            let rate = settings.companion.voiceRate
+            let next = min(max(rate + (faster ? 0.2 : -0.2), 0.6), 1.6)
+            if abs(next - rate) < 0.01 {
+                outcome = .failed(faster ? String(localized: "Быстрее уже не могу.") : String(localized: "Медленнее уже не могу."))
+            } else {
+                settings.companion.voiceRate = (next * 10).rounded() / 10
+                outcome = .said(faster ? String(localized: "Говорю быстрее.") : String(localized: "Говорю медленнее."))
+            }
         case .remember(let text, _):
             outcome = CompanionMemory.add(text, in: memoryDirectory) == nil
                 ? .failed(String(localized: "Не получилось запомнить.")) : .said(String(localized: "Запомнил: «\(text)»."))
@@ -1064,6 +1095,60 @@ final class CompanionController {
         pending = action
         pendingByVoice = reportsAloud
         AppLog.info("Companion asks before it acts: \(action.logName)")
+    }
+
+    // MARK: - Reminders (SPEC-companion-acts §2)
+
+    /// Its reminders that wait, in the order they come due; kept between launches.
+    private(set) var reminders: [CompanionReminder] = []
+    @ObservationIgnored private var reminderTask: Task<Void, Never>?
+    @ObservationIgnored private var remindersLoaded = false
+
+    /// Sleeps until the nearest reminder; one that comes due with nobody at the Mac is tried again each minute.
+    func scheduleReminders() {
+        if !remindersLoaded {
+            remindersLoaded = true
+            reminders = CompanionReminders.load(from: seenStore)
+        }
+        reminderTask?.cancel()
+        reminderTask = nil
+        guard let next = reminders.first, panel != nil else { return }
+        let wait = max(next.at.timeIntervalSinceNow, 0) + 0.5
+        reminderTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, !Task.isCancelled else { return }
+            reminderTask = nil
+            if !remindDue() {
+                // Hidden, locked, asleep or a call: it waits and is said when the person can see it.
+                reminderTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .seconds(60))
+                    guard !Task.isCancelled else { return }
+                    self?.scheduleReminders()
+                }
+            } else {
+                scheduleReminders()
+            }
+        }
+    }
+
+    /// «Убрать» in Settings: one reminder dropped by the person's own hand.
+    func removeReminder(_ id: String) {
+        reminders.removeAll { $0.id == id }
+        CompanionReminders.save(reminders, to: seenStore)
+        scheduleReminders()
+    }
+
+    /// Says the reminders whose time has come; false when it cannot be seen now, so they stay.
+    @discardableResult
+    func remindDue(now: Date = .now) -> Bool {
+        let (due, rest) = CompanionReminders.split(reminders, now: now)
+        guard !due.isEmpty else { return true }
+        guard panel != nil, isActive(), !settings.companion.hidden, hiddenUntil == nil, !screenLocked, !screenAsleep, !thinking else { return false }
+        reminders = rest
+        CompanionReminders.save(reminders, to: seenStore)
+        AppLog.info("Companion reminds (\(due.count))")
+        report(due.map { CompanionReminders.said($0) }.joined(separator: "\n"))
+        return true
     }
 
     /// How an action that took time ended (a task on another computer): one more line under the last answer.
@@ -1128,7 +1213,7 @@ final class CompanionController {
                                           language: SkillReviewer.languageName, nonce: SkillReview.nonce(),
                                           character: companion.character, detailed: detailed,
                                           help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
-                                          facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
+                                          facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes(for: question))
         let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
         AppLog.info("Companion asked from another device (\(question.count) characters, summary \(work == nil ? "off" : "on"))")
         let result = await askModel(request) { text in
@@ -1337,13 +1422,19 @@ final class CompanionController {
         updateMouse(at: NSEvent.mouseLocation)
     }
 
-    /// A notification that got through (`Notifier.companion`): its bubble for the kind's time.
-    func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) {
-        guard panel != nil else { return }
-        if case .approval = target { return }
-        guard shows(NotchEventKind(kind)) else { return }
-        queue.push(NotchEvent(id: id, kind: NotchEventKind(kind), title: title, body: body, target: target, arrived: .now))
+    /// A notification that got through (`Notifier.companion`): its bubble for the kind's time. true — it is seen
+    /// here and the person chose «только у компаньона» for requests and waits, so no system notification.
+    @discardableResult
+    func notification(id: String, kind: NotificationKind, title: String, body: String, target: NotificationTarget) -> Bool {
+        guard panel != nil else { return false }
+        // Requests come from the open request files: their bubble is there already.
+        let eventKind: NotchEventKind = if case .approval = target { .request } else { NotchEventKind(kind) }
+        let replaces = settings.companion.replaces(eventKind, islandOn: islandOn(), seen: isVisible && isActive() && !screenLocked)
+        if case .approval = target { return replaces }
+        guard shows(eventKind) else { return false }
+        queue.push(NotchEvent(id: id, kind: eventKind, title: title, body: body, target: target, arrived: .now))
         showNext()
+        return replaces
     }
 
     /// Whether this kind of event gets a bubble here (SPEC-companion §3.1).

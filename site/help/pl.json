@@ -690,7 +690,7 @@
               "name" : "Pod Twoją nieobecność"
             },
             {
-              "detail" : "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, skan lub zdjęcie strony. Esc zatrzymuje.",
+              "detail" : "Zaznaczony tekst przez menu Usługi, tekst lub plik upuszczony na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, Pages (to, co jest w jego podglądzie), skan lub zdjęcie strony. Długi tekst płatnym głosem — dopiero po „Czytaj”. Esc zatrzymuje.",
               "name" : "Czytanie na głos"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "„Włącz tryb ciemny”, „zablokuj ekran”, „wygaś ekran”, „nie zasypiaj przez godzinę”, „zacznij sesję w projekcie” — po Twoim „tak”. „Otwórz projekt w Finderze” lub „w Terminalu” — od razu. Kosza i dysków głosem nie rusza.",
+              "name" : "Mac na prośbę"
+            },
+            {
+              "detail" : "„Przypomnij za 20 minut, żeby sprawdzić wdrożenie” — powie o tej porze, a jeśli nie ma Cię przy Macu, to gdy wrócisz. „Co zostało?” wymieni je, „usuń przypomnienia” usunie po „tak”. Także: „powtórz”, „mów szybciej” lub „wolniej”.",
+              "name" : "Przypomnienia"
+            },
             {
               "detail" : "„Spójrz na ekran”, „co to za błąd?” — robi jedno zdjęcie przedniego okna i odpowiada na jego podstawie. Wymaga uprawnienia macOS „Nagrywanie ekranu”. Zdjęcie nie jest zapisywane.",
               "name" : "Patrzy na ekran, gdy się poprosi"

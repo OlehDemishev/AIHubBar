@@ -53,6 +53,7 @@ enum StorageKey {
     static let companionHabits = "companionHabits"
     /// When the person was last seen at the Mac (seconds since 1970): the absence across a restart.
     static let companionLastSeen = "companionLastSeen"
+    static let companionReminders = "companionReminders"
     /// The Settings page that opens next (`SettingsPane.rawValue`).
     static let settingsPage = "settingsPage"
     /// Panel blocks folded by a click on their title (`PanelBlock` raw values).
