@@ -111,7 +111,65 @@ struct OpenSettingsPage {
 
     @MainActor func callAsFunction(_ pane: SettingsPane? = nil) {
         if let pane { SettingsRoute.open(pane) }
-        NSApp.activate()
-        openSettings()
+        let open = openSettings
+        // From the panel: the panel steps aside first, then Settings opens in front of everything.
+        PanelOpener.closeThen {
+            NSApp.activate()
+            open()
+            SettingsWindow.bringToFront()
+        }
     }
+}
+
+/// The Settings window SwiftUI makes for the `Settings` scene.
+@MainActor
+enum SettingsWindow {
+    static let identifier = "com_apple_SwiftUI_Settings_window"
+
+    static func find(in windows: [NSWindow]) -> NSWindow? {
+        windows.first { $0.identifier?.rawValue == identifier }
+    }
+
+    /// `openSettings` puts the window up within a moment, but behind the app that was in front before the panel
+    /// (`AppActivation`); it is brought forward and given the keyboard.
+    static func bringToFront() {
+        DispatchQueue.main.async { MainActor.assumeIsolated { show() } }
+        for delay in [0.2, 0.6] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                MainActor.assumeIsolated {
+                    guard !NSApp.isActive, find(in: NSApp.windows)?.isVisible == true else { return }
+                    AppActivation.force()
+                    show()
+                }
+            }
+        }
+    }
+
+    private static func show() {
+        guard let window = find(in: NSApp.windows), window.isVisible else { return }
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+}
+
+/// Taking the front for a window the person asked for.
+///
+/// A window opened from the menu bar panel loses the app's activation within 100 ms: `MenuBarExtra` hands it back
+/// to the app that was in front before the panel (none of our code deactivates), so Settings stayed behind that
+/// app's windows. While the panel stayed open over it nobody saw that; with the panel closed (#898) «Настройки…»
+/// seemed to close everything (seen on an isolated copy 2026-12-07: active false, key window none, the Claude app
+/// in front). `NSApp.activate()` is only a request since macOS 14 and is refused here; the older call, deprecated
+/// but still honoured on macOS 27, is what works — reached through the runtime so the deprecation does not fail the
+/// build, and skipped if a later macOS drops it.
+@MainActor
+enum AppActivation {
+    static func force() {
+        guard let app = NSApp, app.responds(to: NSSelectorFromString("activateIgnoringOtherApps:")) else { return }
+        unsafeBitCast(app as AnyObject, to: LegacyActivation.self).activateIgnoringOtherApps(true)
+    }
+}
+
+/// `-[NSApplication activateIgnoringOtherApps:]`, called through the runtime by `AppActivation.force`.
+@objc private protocol LegacyActivation {
+    func activateIgnoringOtherApps(_ flag: Bool)
 }
