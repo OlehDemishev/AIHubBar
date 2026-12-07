@@ -31,6 +31,7 @@ struct CompanionSection: View {
     /// The system said no to the microphone or speech recognition.
     @State private var refused = CompanionVoice.refused
     @State private var permitted = CompanionVoice.permitted
+    @State private var shortcuts: [String] = []
 
     var body: some View {
         @Bindable var settings = settings
@@ -214,6 +215,22 @@ struct CompanionSection: View {
             }
             .disabled(settings.companion.acts == .off)
             .help("Отмеченное \(settings.companion.displayName) делает сразу, не переспрашивая. Без отметки — ждёт «да».")
+            Toggle("Запускать быстрые команды", systemImage: "square.2.layers.3d", isOn: $settings.companion.runsShortcuts)
+                .disabled(settings.companion.acts == .off)
+                .help("«Запусти команду „Вечер“», «включи свет в кабинете» — \(settings.companion.displayName) запускает вашу быструю команду с таким названием из приложения «Команды», после «да». Так он управляет и домом: сцены и устройства приложения «Дом» добавляются в быстрые команды. С вопросом в сервис AI уходят названия ваших команд. Состояние дома (горит ли свет) он не читает.")
+            Menu("Быстрые команды без вопроса", systemImage: "checkmark.circle") {
+                if shortcuts.isEmpty { Text("Быстрых команд нет") }
+                ForEach(shortcuts, id: \.self) { name in
+                    Toggle(name, isOn: Binding(
+                        get: { settings.companion.freeShortcuts.contains(name) },
+                        set: { on in
+                            if on { settings.companion.freeShortcuts.insert(name) } else { settings.companion.freeShortcuts.remove(name) }
+                        }))
+                }
+            }
+            .disabled(settings.companion.acts == .off || !settings.companion.runsShortcuts)
+            .help("Отмеченные команды запускаются сразу, без «да».")
+            .task { shortcuts = await CompanionShortcuts.read() }
             if settings.companion.talksByKey || settings.companion.answersToName, !refused, !permitted {
                 Button("Разрешить микрофон и распознавание речи…", systemImage: "mic.badge.plus") { askPermissions(true) }
                     .help("macOS спросит доступ к микрофону и распознаванию речи: без них компаньон не слышит ни имени, ни клавиши.")

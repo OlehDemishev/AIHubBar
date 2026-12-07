@@ -375,6 +375,8 @@ final class AppContainer {
                 "\(launch.projectName) · \(launch.launchAt.formatted(date: .omitted, time: .shortened))"
             }
         }
+        let shortcuts = CompanionShortcuts.Shelf()
+        companion.readShortcuts = { shortcuts.current() }
         companion.takePicture = { whole in await CompanionEye.take(whole: whole) }
         companion.canSearch = { [services] service in
             CompanionTalk.searches(CompanionTalk.route(service, claudeCode: AgentLocator.detect("claude") != nil, keys: services.hasKey))
@@ -736,6 +738,16 @@ final class AppContainer {
                     if runs.stopAll() == 0 { return .failed(CompanionAction.Problem.nothingRuns.note ?? "") }
                 case .switchProfile(let id, _):
                     modes.select(id)
+                case .runShortcut(let name):
+                    // The system runs it; how it ended comes as one more line.
+                    Task { @MainActor in
+                        if await CompanionShortcuts.run(name) {
+                            companion.report(String(localized: "Команда «\(name)» выполнена."))
+                        } else {
+                            companion.report(String(localized: "Команда «\(name)» не выполнилась."))
+                        }
+                    }
+                    return .said(String(localized: "Запускаю команду «\(name)»."))
                 case .hide, .calmer, .remember, .forget, .readClipboard, .look:
                     break
                 }

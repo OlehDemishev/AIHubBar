@@ -321,6 +321,10 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var searchesWeb = true
     /// «Смотреть на экран, когда прошу» (SPEC-companion-acts §7): one picture for one question, never by itself.
     var seesScreen = true
+    /// «Запускать быстрые команды» (SPEC-companion-acts §7): a shortcut by its name, after a «Да».
+    var runsShortcuts = true
+    /// The shortcuts run without the «Да», by name.
+    var freeShortcuts: Set<String> = []
     /// The first answer that searched has said what goes out.
     var saidAboutWeb = false
     /// «Больше не показывать такое» was pressed once: where to bring a kind back has been said.
@@ -401,6 +405,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         acts = (try? c.decodeIfPresent(CompanionActs.self, forKey: .acts)) ?? defaults.acts
         searchesWeb = (try? c.decodeIfPresent(Bool.self, forKey: .searchesWeb)) ?? defaults.searchesWeb
         seesScreen = (try? c.decodeIfPresent(Bool.self, forKey: .seesScreen)) ?? defaults.seesScreen
+        runsShortcuts = (try? c.decodeIfPresent(Bool.self, forKey: .runsShortcuts)) ?? defaults.runsShortcuts
+        freeShortcuts = (try? c.decodeIfPresent(Set<String>.self, forKey: .freeShortcuts)) ?? []
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
         knowsClaudeNotes = (try? c.decodeIfPresent(Bool.self, forKey: .knowsClaudeNotes)) ?? defaults.knowsClaudeNotes
         saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb

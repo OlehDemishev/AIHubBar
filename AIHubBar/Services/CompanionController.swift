@@ -110,6 +110,8 @@ final class CompanionController {
     @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
     /// Takes the one picture a question asked for (SPEC-companion-acts §7): the frontmost window, or the whole screen.
     @ObservationIgnored var takePicture: @MainActor (Bool) async -> Result<CompanionSight.Picture, CompanionSight.Problem> = { _ in .failure(.failed) }
+    /// The person's Shortcuts by name (SPEC-companion-acts §7), as last read.
+    @ObservationIgnored var readShortcuts: @MainActor () -> [String] = { [] }
     /// A call is on: another app has the microphone.
     @ObservationIgnored var onCall: () -> Bool = { CompanionWakeListener.otherAppUsesMicrophone() }
     /// What waits in the queues, a line a launch: the morning's summary (§5).
@@ -781,6 +783,7 @@ final class CompanionController {
         var known = companion.acts == .off || detailed ? nil : readKnown()
         let facts = facts(for: question)
         known?.facts = facts?.map { .init(id: $0.id, name: $0.text) }
+        known?.shortcuts = settings.companion.runsShortcuts ? readShortcuts() : nil
         let history = talk
         let web = web
         // The help's pages that match the question's words (§3).
@@ -847,7 +850,7 @@ final class CompanionController {
                     switch resolved {
                     case .success(let action) where screenLocked:
                         AppLog.info("Companion: no action with the screen locked (\(action.logName))")
-                    case .success(let action) where action.needsYes && !settings.companion.freeActs.contains(action.kind):
+                    case .success(let action) where action.needsYes && !isFree(action):
                         pending = action
                         pendingByVoice = byVoice
                         note = action.question
@@ -896,6 +899,12 @@ final class CompanionController {
             if !isOpen { toggle() }
             followUpIfDue()
         }
+    }
+
+    /// «Без вопроса»: the kind is set so, or — for a shortcut — that very shortcut is.
+    private func isFree(_ action: CompanionAction) -> Bool {
+        if case .runShortcut(let name) = action { return settings.companion.freeShortcuts.contains(name) }
+        return settings.companion.freeActs.contains(action.kind)
     }
 
     /// The picture for a question, or why there is none: off, locked, a call, a service that takes none — then
