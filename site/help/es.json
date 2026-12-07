@@ -653,6 +653,94 @@
     {
       "beta" : false,
       "group" : "Mac",
+      "id" : "companion",
+      "sections" : [
+        {
+          "facts" : [
+            {
+              "detail" : "Muestra lo que ocurre: llama ante una solicitud de permiso, espera con una sesión, trabaja, se alegra cuando algo termina.",
+              "name" : "Estado de ánimo"
+            },
+            {
+              "detail" : "Responde a cualquier pregunta, como texto en el globo o en voz alta. Responde Claude Code o un servicio de «Servicios de IA».",
+              "name" : "Conversación"
+            },
+            {
+              "detail" : "«Abre los límites», «ejecuta las pruebas en el proyecto», «detén todas las tareas», «cambia al perfil». Abre las ventanas al momento; antes de una tarea, una parada o un cambio de perfil pregunta y espera un «sí».",
+              "name" : "Órdenes por voz y texto"
+            },
+            {
+              "detail" : "Busca el tiempo, las noticias y los precios con la búsqueda del servicio que responde, y nombra los sitios.",
+              "name" : "Búsqueda en la web"
+            },
+            {
+              "detail" : "«Recuerda que los lanzamientos son los martes»: lo guarda como archivo en su Mac. «¿Qué recuerdas?» lo enumera, «olvida…» lo quita tras un «sí».",
+              "name" : "Memoria del compañero"
+            },
+            {
+              "detail" : "Al volver tras media hora o más, muestra qué terminó, qué espera y qué límite se restableció.",
+              "name" : "Mientras no estaba"
+            },
+            {
+              "detail" : "Un texto seleccionado mediante el menú Servicios, un texto o archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». Esc lo detiene.",
+              "name" : "Lectura en voz alta"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Qué hace"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "«Mira la pantalla», «¿qué error es este?»: toma una imagen de la ventana en primer plano y responde según ella. Requiere el permiso de macOS «Grabación de pantalla». La imagen no se guarda.",
+              "name" : "Mira la pantalla cuando se le pide"
+            },
+            {
+              "detail" : "Las ventanas de gestores de contraseñas y las ventanas privadas del navegador; nada con la pantalla bloqueada o durante una llamada.",
+              "name" : "Lo que nunca captura"
+            },
+            {
+              "detail" : "«Ejecuta el atajo “Noche”»: ejecuta su atajo con ese nombre de la app Atajos, tras un «sí».",
+              "name" : "Comandos rápidos"
+            },
+            {
+              "detail" : "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. El compañero no lee el estado de la casa.",
+              "name" : "Casa inteligente"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "La pantalla y la casa"
+        },
+        {
+          "facts" : [
+            {
+              "detail" : "No permite ni deniega solicitudes por voz: solo con los botones.",
+              "name" : "Solicitudes de los agentes"
+            },
+            {
+              "detail" : "Solo actúa por su propia frase: un texto de una página, una sesión o una imagen no inicia nada.",
+              "name" : "Texto ajeno"
+            },
+            {
+              "detail" : "No mira la pantalla ni recuerda por su cuenta; con la pantalla bloqueada no hace nada.",
+              "name" : "Sin que se lo pidan"
+            }
+          ],
+          "monospaced" : false,
+          "title" : "Lo que nunca hace"
+        }
+      ],
+      "steps" : [
+        "Active «Compañero» en la página «Qué mostrar».",
+        "Haga clic en la figura y escriba una pregunta, o llámela por su nombre y pregunte en voz alta.",
+        "Clic derecho en la figura: personaje, comportamiento y ajustes."
+      ],
+      "summary" : "Lumen es un pequeño personaje en el escritorio: su estado de ánimo muestra lo que hacen los agentes y los límites; clic para ver qué ha pasado, doble clic para «Petición rápida».",
+      "title" : "Compañero"
+    },
+    {
+      "beta" : false,
+      "group" : "Mac",
       "id" : "layout",
       "sections" : [
         {

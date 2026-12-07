@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — The site's help exported with the companion's page (branch `docs/help-export-companion`)
+
+Done: `scripts/export-help.sh` on main 91fff882 — `site/help/<language>.json` in 13 languages now has 17 topics; the new one is «Компаньон» (#1089). Only additions, the other 16 topics are unchanged. On Oleh's «Выгрузи справку».
+Checked: the script's own Debug build; each file reports 17 topics; `ru.json` read — the topic `companion` is in the «Mac» group with its sections.
+Left: the site's page was not opened in a browser after the deploy (`pages.yml` publishes `site/` on the merge).
+
 ## 2026-12-07 — 0.17.0-beta.31 published, both Macs on it (branch `chore/status-beta31`)
 
 Done: `scripts/release.sh 0.17.0-beta.31 --publish` from main 01881059 on Oleh's «Делай релиз» — build 2648, signed and notarized, GitHub pre-release, the beta channel's appcast replaced («latest» stays v0.16.0). With the help's page about the companion (#1089). Put on both Macs from the notarized disk image, the old copies in each Mac's Trash.
