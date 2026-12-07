@@ -183,6 +183,15 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    per kind (a task started, a task stopped, «Остановить все», a profile), none ticked at first. Return in the empty
    field is a «Да». The heard phrase is the conversation's own line above the question. Left: «Продолжить…» a
    session (its questions about an open session and the limit need a place in the bubble), SSH computers, the phone.
+   **«Продолжить…», 2026-12-07 (branch `feat/companion-continue`):** `continue_session` — «продолжи сессию Cantero:
+   добавь тесты», «напиши в AIHubBar, чтобы…»: the model names a session from the list «take a message from here»
+   (one AI Hub Bar runs on this Mac or, with «Учитывать другие компьютеры», on a linked one; an ended Claude Code or
+   Codex session of this Mac or of a linked computer) and the message in `task`. Always after a «Да» with the message
+   said back whole; no «Без вопроса» for it. Then: `session.send` into a running one, the session started again here
+   with the message for an ended one of this Mac, `session.continue` for an ended one there. When that computer asks
+   first (the session is open there, a limit), Lumen says its question and where to answer — it never picks «копией»
+   or «после сброса» itself. A session open in a terminal is named as such and not written into. Left: the hub's
+   question answered in the bubble; SSH computers.
 2. **Finding out** (§3): the app's help with a question, the web behind its switch, the past from «Журнал».
    **Done 2026-12-06 (branch `feat/companion-finds`):** `CompanionFinds`. *The help:* the question's words (four
    letters and more, without endings) against the help's pages — a word of a title counts for three, of the text for

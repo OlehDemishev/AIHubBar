@@ -55,6 +55,9 @@ enum CompanionAction: Equatable, Sendable {
     case runShortcut(name: String)
     /// «Что осталось?» (§5): what still runs and what waits, told from the app's own state.
     case whatIsLeft
+    /// «Продолжи сессию Cantero: добавь тесты» (§2): a message into a session that takes one from here — one AI Hub Bar
+    /// runs, here or on a linked computer — or an ended one going on with it. Always after a «Да».
+    case continueSession(id: String, place: String, text: String)
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
@@ -67,7 +70,7 @@ enum CompanionAction: Equatable, Sendable {
     var needsYes: Bool {
         switch self {
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: false
-        case .startTask, .stopTask, .stopAll, .switchProfile, .forget, .runShortcut: true
+        case .startTask, .stopTask, .stopAll, .switchProfile, .forget, .runShortcut, .continueSession: true
         case .remember(_, let asked): !asked
         }
     }
@@ -90,6 +93,7 @@ enum CompanionAction: Equatable, Sendable {
         case .look: "look_screen"
         case .runShortcut: "run_shortcut"
         case .whatIsLeft: "what_is_left"
+        case .continueSession: "continue_session"
         }
     }
 
@@ -126,6 +130,8 @@ enum CompanionAction: Equatable, Sendable {
         var tasks: [Named] = []
         /// The open sessions: the id and «AIHubBar» or «AIHubBar · Air».
         var sessions: [Named] = []
+        /// The sessions a message can be sent into from here, or that can go on from here: the id and the same name.
+        var writable: [Named] = []
         /// Linked computers that take background tasks now.
         var computers: [Computer] = []
         /// What it remembers, as the prompt numbers them: the file and the text. Nil — the memory is off.
@@ -148,6 +154,9 @@ enum CompanionAction: Equatable, Sendable {
         case noComputer(String)
         case noFact
         case noShortcut(String)
+        /// The session is there, but open in a terminal: only that terminal writes into it.
+        case sessionElsewhere(String)
+        case noMessage
 
         var note: String? {
             switch self {
@@ -164,13 +173,15 @@ enum CompanionAction: Equatable, Sendable {
             case .noFact: String(localized: "Не нашёл такого в памяти.")
             case .noShortcut(let name): name.isEmpty ? String(localized: "Не понял, какую быструю команду запустить.")
                 : String(localized: "Не нашёл быструю команду «\(name)».")
+            case .sessionElsewhere(let name): String(localized: "В сессию «\(name)» отсюда писать нельзя: она открыта в терминале.")
+            case .noMessage: String(localized: "Не понял, что написать в сессию.")
             }
         }
     }
 
     /// The kinds the model may name, as the prompt lists them.
     static let kinds = ["open", "open_settings", "open_help", "open_session", "hide", "calmer", "start_task", "stop_task", "stop_all", "switch_profile",
-                        "remember", "forget", "read_clipboard", "look_screen", "run_shortcut", "what_is_left"]
+                        "remember", "forget", "read_clipboard", "look_screen", "run_shortcut", "what_is_left", "continue_session"]
     static let longestTask = 2000
 
     /// The action behind what the model named: nil — it named none.
@@ -218,6 +229,16 @@ enum CompanionAction: Equatable, Sendable {
             guard let place = match(target, in: known.sessions.map(\.name)),
                   let session = known.sessions.first(where: { $0.name == place }) else { return .failure(.noSession(target)) }
             return .success(.openSession(id: session.id, place: session.name))
+        case "continue_session":
+            // Only a session that takes a message from here; one open in a terminal is named so.
+            guard let place = match(target, in: known.writable.map(\.name)),
+                  let session = known.writable.first(where: { $0.name == place }) else {
+                if let open = match(target, in: known.sessions.map(\.name)) { return .failure(.sessionElsewhere(open)) }
+                return .failure(.noSession(target))
+            }
+            let text = (task ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return .failure(.noMessage) }
+            return .success(.continueSession(id: session.id, place: session.name, text: String(text.prefix(longestTask))))
         case "stop_task":
             let names = known.tasks.map(\.name)
             guard let project = match(target, in: Array(Set(names))), names.filter({ $0 == project }).count == 1,
@@ -277,6 +298,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
         case .runShortcut(let name): String(localized: "Запускаю быструю команду «\(name)». Да?")
+        case .continueSession(_, let place, let text): String(localized: "Пишу в сессию \(place): \(text). Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: ""
         }
     }
@@ -301,6 +323,7 @@ enum CompanionAction: Equatable, Sendable {
         // The shortcut's name stays out of the text log.
         case .runShortcut: "run a shortcut"
         case .whatIsLeft: "tell what is left"
+        case .continueSession(_, let place, _): "write into the session \(place)"
         }
     }
 
@@ -315,6 +338,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
         case .runShortcut(let name): String(localized: "быстрая команда «\(name)»")
+        case .continueSession(_, let place, let text): String(localized: "в сессию \(place): \(text)")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: logName
         }
     }

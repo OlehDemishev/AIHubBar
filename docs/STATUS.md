@@ -89,6 +89,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-07 — Lumen writes into a session and continues one (branch `feat/companion-continue`)
+
+Done: the second of the five leftovers. The action `continue_session`: a message into a session AI Hub Bar runs (this Mac, or a linked computer with «Учитывать другие компьютеры») or an ended Claude Code / Codex session going on with it — always after a «Да» with the message said back, never «Без вопроса». The model is told of it only when such sessions exist and gets their names as DATA. A linked computer's question (the session open there, a limit) is said with where to answer; a session open in a terminal is refused in words. Ten strings in 12 languages, a release note, the spec's stage 1. Stacked on `feat/companion-what-is-left` (#1092).
+Checked: `scripts/check.sh`; two new tests (only a session from the list, the text cut to 2000, the question's words, no «Без вопроса», the prompt with and without such sessions).
+Left: nothing was sent into a real session — the app's side (`hosted.send`, `hosted.start` with a text, `session.continue`) is the same the main window uses, but this path was not run; the hub's question is not answered in the bubble.
+
 ## 2026-12-07 — Lumen: «что осталось?» (branch `feat/companion-what-is-left`)
 
 Done: the first of five leftovers of SPEC-companion-acts taken on Oleh's «начинай следующие 5 шагов» (the five, chosen by the agent from the spec's «Left» lines: «что осталось?», «Продолжить…» a session by voice, a shortcut's answer told — the home's state, the eyes turned to the window looked at, a PDF or Word file read aloud). The action `what_is_left`, done at once: the app tells what waits and what runs now from its own state (`CompanionLeft` — requests, sessions waiting and working, background tasks, the queues), without the model; the telling stays in the conversation as DATA. Three strings in 12 languages, a release note, the spec's §5 and §8.
