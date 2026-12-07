@@ -42,6 +42,7 @@
   "card.missing": "Der Ordner fehlt oder ist nicht lesbar.",
   "card.none": "keine",
   "card.official": "offiziell",
+  "card.vouched": "Offizieller Skill des Agentenherstellers: Ohne KI-Prüfung wird er höchstens mit „Prüfen“ bewertet. Die Befunde unten zeigen, was er tut.",
   "card.pick": "Wählen Sie links einen Skill.",
   "card.removeAsk": "«%1» aus %2 entfernen? Der Ordner bleibt in den Sicherungen und lässt sich über das Protokoll zurückholen.",
   "card.rules": "%1 · Regeln v%2",

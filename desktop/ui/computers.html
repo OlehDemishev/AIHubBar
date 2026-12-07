@@ -23,6 +23,8 @@
   <section class="phones" id="phones" hidden>
     <h2 data-t="Телефоны"></h2>
     <div id="phone-rows"></div>
+    <label class="check-line"><input type="checkbox" id="keep-seen-awake"> <span data-t="Не спать, пока подключён другой компьютер или телефон или идут задачи"></span></label>
+    <p class="secondary" id="keep-seen-awake-status"></p>
   </section>
   <div class="computer-cards" id="cards"></div>
   <div class="skills-dialog" id="pairing" hidden>
@@ -279,6 +281,15 @@
     }
     await showPhones();
     window.__TAURI__.event.listen("phones-changed", showPhones);
+    // «Не спать» for a computer phones reach (#897): holds with the module off too; what holds it now, below.
+    const keepSeen = document.getElementById("keep-seen-awake");
+    function showKeepSeen(view) {
+      keepSeen.checked = view.on;
+      document.getElementById("keep-seen-awake-status").textContent = view.status;
+    }
+    keepSeen.onchange = async () => showKeepSeen(await invoke("set_keep_seen_awake", { on: keepSeen.checked }));
+    showKeepSeen(await invoke("keep_seen_awake_view"));
+    window.__TAURI__.event.listen("keep-awake-changed", async () => showKeepSeen(await invoke("keep_seen_awake_view")));
     await show();
     window.__TAURI__.event.listen("remote-changed", show);
     window.__TAURI__.event.listen("sessions-changed", show);

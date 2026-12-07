@@ -331,8 +331,10 @@
       if (row.official) head.append(el("span", "badge ci-ok", s("card.official")));
       if (row.off) head.append(el("span", "badge dirty", s("row.off")));
       nodes.push(head, el("p", "secondary", s(`verdict.${row.verdict}.hint`)));
+      // Anthropic's own synced skill: the static check alone says «review» at most (#983).
+      if (row.official && row.source === "local") nodes.push(el("p", "secondary", s("card.vouched")));
       // A language model made it stricter: the static check's own word stays visible.
-      if (row.staticVerdict !== row.verdict) nodes.push(el("p", "secondary", `${s("llm.said", s("verdict." + row.llmVerdict))} · ${s("llm.static", s("verdict." + row.staticVerdict))}`));
+      if (row.llmVerdict && row.staticVerdict !== row.verdict) nodes.push(el("p", "secondary", `${s("llm.said", s("verdict." + row.llmVerdict))} · ${s("llm.static", s("verdict." + row.staticVerdict))}`));
       if (row.description) {
         nodes.push(el("p", "skills-about", shown(row.description)));
         if (isTranslated(row.description)) nodes.push(el("p", "secondary", s("translate.mark")));

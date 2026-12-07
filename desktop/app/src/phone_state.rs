@@ -200,7 +200,7 @@ impl PhoneState {
             ("requests", requests),
             ("runs", runs),
             ("limits", limits),
-            ("hub", vec![("hub".to_owned(), state::hub(claudepult_core::resources::system_disk_free(), true))]),
+            ("hub", vec![("hub".to_owned(), state::hub(Some(self.app.state::<crate::keep_awake::KeepAwake>().holding()), claudepult_core::resources::system_disk_free(), true))]),
         ]
     }
 

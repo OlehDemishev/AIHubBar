@@ -78,6 +78,9 @@ pub struct Found {
     /// A plugin's name as its agent lists it (`name@marketplace`).
     pub listed_name: Option<String>,
     pub places: Vec<Place>,
+    /// Who made it, when the agent's own files say so: «Anthropic» for a skill the Claude account's manifest lists
+    /// with an `anthropic…` source. Such a skill is marked official (the Mac's `FoundSkill.publisher`, #983).
+    pub publisher: Option<String>,
 }
 
 fn subfolders(folder: &Path) -> Vec<PathBuf> {
@@ -120,7 +123,7 @@ struct Collector {
 impl Collector {
     fn add(&mut self, kind: &'static str, path: &Path, listed_name: Option<String>, agents: &[&'static str], scope: &'static str, project: Option<&str>, enabled: bool) {
         let Ok(real) = std::fs::canonicalize(path) else { return };
-        let found = self.by_folder.entry(real.clone()).or_insert_with(|| Found { kind, folder: real, listed_name, places: Vec::new() });
+        let found = self.by_folder.entry(real.clone()).or_insert_with(|| Found { kind, folder: real, listed_name, places: Vec::new(), publisher: None });
         for agent in agents {
             let place = Place { agent, install_path: path.to_owned(), scope, project: project.map(str::to_owned), enabled };
             if !found.places.iter().any(|p| p.agent == place.agent && p.install_path == place.install_path) {
@@ -189,6 +192,27 @@ pub fn off_dir(skills_dir: &Path) -> PathBuf {
     beside(skills_dir, OFF_SUFFIX)
 }
 
+/// The folders of an account's synced skills that its `manifest.json` lists as Anthropic's own:
+/// `{"skills": [{"skillId": "pdf", "name": "pdf", "source": "anthropic"}]}` (`anthropic` or `anthropic-example`, seen
+/// 2026-12-04). A skill the person uploaded has another source and is not among them.
+pub fn anthropic_skills(account: &Path) -> std::collections::HashSet<String> {
+    let mut names = std::collections::HashSet::new();
+    let Ok(text) = std::fs::read_to_string(account.join("manifest.json")) else { return names };
+    let Ok(root) = serde_json::from_str::<serde_json::Value>(&text) else { return names };
+    for skill in root.get("skills").and_then(|skills| skills.as_array()).into_iter().flatten() {
+        let Some(source) = skill.get("source").and_then(|source| source.as_str()) else { continue };
+        if source != "anthropic" && !source.starts_with("anthropic-") {
+            continue;
+        }
+        for key in ["skillId", "name"] {
+            if let Some(name) = skill.get(key).and_then(|name| name.as_str()).filter(|name| !name.is_empty()) {
+                names.insert(name.to_owned());
+            }
+        }
+    }
+    names
+}
+
 /// Every skill and plugin the agents on this computer would load, each real folder once.
 pub fn discover(roots: &Roots) -> Vec<Found> {
     let mut all = Collector { by_folder: BTreeMap::new() };
@@ -201,8 +225,15 @@ pub fn discover(roots: &Roots) -> Vec<Found> {
     // seen there and on this laptop). Only Claude Code loads them; the next sync brings them back, so they are
     // never switched off or removed from here.
     for account in subfolders(&roots.claude_dir.join("skills").join("synced")) {
+        let anthropic = anthropic_skills(&account);
         for skill in subfolders(&account).into_iter().filter(|skill| skill.join("SKILL.md").is_file()) {
             all.add("skill", &skill, None, &[CLAUDE], "synced", None, true);
+            let name = skill.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            if anthropic.contains(&name) {
+                if let Some(found) = std::fs::canonicalize(&skill).ok().and_then(|real| all.by_folder.get_mut(&real)) {
+                    found.publisher = Some("Anthropic".into());
+                }
+            }
         }
     }
 
