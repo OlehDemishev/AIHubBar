@@ -20,7 +20,7 @@ struct ProfileModuleTests {
         let oleh = Profile.developerWithReport(projectsDirectory: "~/Projects", dailyReportDirectory: "~/Projects/_daily-report",
                                             launchMode: nil, showProjects: true, showCommonCommands: false)
         #expect(oleh.normalizedModules(hiddenBlocks: []) == [
-            ProfileModule(.limits), ProfileModule(.sessions), ProfileModule(.projects), ProfileModule(.reports, shown: false),
+            ProfileModule(.limits), ProfileModule(.sessions), ProfileModule(.projects),
         ])
 
         var video = Profile(name: "Видео", source: .folders("~/Videos"), calendar: .dates)

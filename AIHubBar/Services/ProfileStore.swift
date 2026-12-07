@@ -572,7 +572,6 @@ final class ProfileStore {
         let modules = mode.normalizedModules(hiddenBlocks: settings.hiddenBlocks)
         mode.modules = modules
         if let projects = modules.first(where: { $0.kind == .projects }) { mode.showProjects = projects.shown }
-        if let reports = modules.first(where: { $0.kind == .reports }) { mode.showCommonCommands = reports.shown }
         if mode.menuBar == nil { mode.menuBar = settings.menuBarConfig }
         return mode
     }

@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "仕事",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "直近 24 時間の AI 要約付きレポートを Telegram へ (1〜3 分)。",
-              "name" : "今すぐレポート"
-            },
-            {
-              "detail" : "直近 24 時間の AI なしサマリーを Telegram へ。",
-              "name" : "クイックサマリー"
-            },
-            {
-              "detail" : "_daily-report/reports/latest.html を開く。",
-              "name" : "最新のレポート"
-            },
-            {
-              "detail" : "何も触らずに、ビルドのクリーンアップで削除されるものを表示。",
-              "name" : "クリーンアップ: 確認"
-            },
-            {
-              "detail" : "ビルドとキャッシュを削除し、シミュレーターをリセット (確認あり)。",
-              "name" : "クリーンアップ: 実行"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "できること"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report のコマンド: レポート、クイックサマリー、ビルドのクリーンアップ。",
-      "title" : "レポート"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

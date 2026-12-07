@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Kerja",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Laporan dengan ringkasan AI 24 jam terakhir ke Telegram (1–3 mnt).",
-              "name" : "Laporan sekarang"
-            },
-            {
-              "detail" : "Ringkasan tanpa AI 24 jam terakhir ke Telegram.",
-              "name" : "Ringkasan cepat"
-            },
-            {
-              "detail" : "Buka _daily-report/reports/latest.html.",
-              "name" : "Laporan terbaru"
-            },
-            {
-              "detail" : "Tampilkan apa yang akan dihapus pembersihan build, tanpa menyentuh apa pun.",
-              "name" : "Pembersihan: periksa"
-            },
-            {
-              "detail" : "Hapus build dan cache, atur ulang simulator (dengan konfirmasi).",
-              "name" : "Pembersihan: jalankan"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Yang bisa dilakukan"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "Perintah _daily-report: laporan, ringkasan cepat, pembersihan build.",
-      "title" : "Laporan"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [

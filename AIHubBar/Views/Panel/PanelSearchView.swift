@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// The panel's search: sessions, projects, quick commands and report commands by name, first match on ↵.
+/// The panel's search: sessions, projects, and quick commands by name, first match on ↵.
 enum PanelSearch {
     enum Result: Identifiable, Equatable {
         case session(id: String, project: String, detail: String)
         case project(id: String, name: String, detail: String)
         case quickCommand(id: String, title: String)
-        case command(CommonCommand)
         case prompt(id: String, title: String)
 
         var id: String {
@@ -14,7 +13,6 @@ enum PanelSearch {
             case let .session(id, _, _): "s-" + id
             case let .project(id, _, _): "p-" + id
             case let .quickCommand(id, _): "q-" + id
-            case let .command(command): "c-" + command.rawValue
             case let .prompt(id, _): "m-" + id
             }
         }
@@ -28,7 +26,7 @@ enum PanelSearch {
 
     static let limit = 12
 
-    static func results(_ query: String, sessions: [Item], projects: [Item], quickCommands: [Item], commands: [CommonCommand], prompts: [Item] = []) -> [Result] {
+    static func results(_ query: String, sessions: [Item], projects: [Item], quickCommands: [Item], prompts: [Item] = []) -> [Result] {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return [] }
         // Typed on the wrong keyboard layout («ыгкм» for «surv») counts too.
@@ -41,9 +39,6 @@ enum PanelSearch {
         results += prompts.filter(matches).map { .prompt(id: $0.id, title: $0.name) }
         results += projects.filter(matches).map { .project(id: $0.id, name: $0.name, detail: $0.detail) }
         results += quickCommands.filter(matches).map { .quickCommand(id: $0.id, title: $0.name) }
-        // The destructive cleanup keeps its confirmation in the commands block.
-        results += commands.filter { command in command != .cleanupRun && queries.contains { command.title.localizedStandardContains($0) } }
-            .map { .command($0) }
         return Array(results.prefix(limit))
     }
 
@@ -170,7 +165,6 @@ struct PanelSearchResults: View {
         case .session: (Design.State.running.tint, Design.State.running.tint)
         case .project: ProjectTile.indigo
         case .quickCommand: (Design.State.waiting.tint, Design.State.waiting.tint)
-        case .command: (Design.State.ended.tint, Design.State.ended.tint)
         case .prompt: (Design.State.done.tint, Design.State.done.tint)
         }
         let dark = if case .quickCommand = result { true } else if case .prompt = result { true } else { false }
@@ -183,7 +177,6 @@ struct PanelSearchResults: View {
         case .session: "bubble.left.and.text.bubble.right"
         case .project: "folder"
         case .quickCommand: "bolt"
-        case let .command(command): command.systemImage
         case .prompt: "text.bubble"
         }
     }
@@ -193,7 +186,6 @@ struct PanelSearchResults: View {
         case let .session(_, project, _): project
         case let .project(_, name, _): name
         case let .quickCommand(_, title): title
-        case let .command(command): command.title
         case let .prompt(_, title): title
         }
     }
@@ -202,7 +194,6 @@ struct PanelSearchResults: View {
         switch result {
         case let .session(_, _, detail), let .project(_, _, detail): detail
         case .quickCommand: String(localized: "быстрая команда")
-        case .command: String(localized: "команда")
         case .prompt: String(localized: "свой промпт")
         }
     }
@@ -211,7 +202,7 @@ struct PanelSearchResults: View {
         switch result {
         case .session: String(localized: "Показать сессию")
         case .project: opensInTerminal ? String(localized: "Открыть в Терминале") : String(localized: "Раскрыть проект в панели")
-        case .quickCommand, .command: String(localized: "Запустить")
+        case .quickCommand: String(localized: "Запустить")
         case .prompt: String(localized: "Выбрать проект и запустить")
         }
     }
@@ -228,7 +219,6 @@ struct QuickSearchWindow: View {
     @Environment(RunStore.self) private var runs
     @Environment(ProfileStore.self) private var modes
     @Environment(QuickToolsController.self) private var quickTools
-    @Environment(CommandStore.self) private var commands
     @Environment(LaunchController.self) private var launcher
     @Environment(\.openWindow) private var openWindow
     @State private var query = ""
@@ -257,10 +247,9 @@ struct QuickSearchWindow: View {
             : store.projects.map { PanelSearch.Item(id: $0.path, name: $0.name, detail: $0.branch ?? "") }
         let quick = modes.isOn(.quickCommands)
             ? settings.quickCommands.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: "") } : []
-        let common = modes.panelModules.contains(.reports) ? CommonCommand.allCases : []
         // Prompts run in a git project: not offered where the profile's projects are folders.
         let prompts = folders.isActive ? [] : settings.savedPrompts.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: $0.text) }
-        return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick, commands: common, prompts: prompts)
+        return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick, prompts: prompts)
     }
 
     var body: some View {
@@ -341,8 +330,6 @@ struct QuickSearchWindow: View {
             ProjectActions.openInTerminal(id)
         case let .quickCommand(id, _):
             if let command = settings.quickCommands.first(where: { $0.id == id }) { quickTools.run(command) }
-        case let .command(command):
-            commands.run(command)
         case let .prompt(id, _):
             // The next step picks the project; the window stays open.
             prompt = settings.savedPrompts.first { $0.id == id }
