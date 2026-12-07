@@ -239,12 +239,27 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    instructions only (a search's citations do not go with a fixed shape); if the organization has web search off (a
    400), the question is asked again without it. **No fetch tool**, unlike §3 says: a fetched address could carry
    the summary out, a search's query goes only to the search. Other API services have no search yet: the model is
-   told so and says it cannot look. What is written before a search is dropped from the answer. The answer names its
+   told so and says it cannot look (OpenAI and Gemini search since 2026-12-07, below). What is written before a
+   search is dropped from the answer. The answer names its
    sites («Источники: …», hosts only, three at most, only when a search was really made); the first searched answer
    says once what went out and where the switch is. Pages are data: an action still comes only from the list and
    what changes something still waits for «Да». A phone's question gets the help, the past and the web too, without
-   actions. Left: sessions' last lines for the past, a search for OpenAI/Gemini/others, the help has no page about
-   the companion itself.
+   actions. Left: sessions' last lines for the past, the help has no page about the companion itself.
+   **Done 2026-12-07 (branch `claude/companion-search-other-services-7fe054`):** `CompanionWebSearch` — OpenAI and
+   Gemini search too, each with its own server-side tool and only at its own address (a proxy or another server put
+   behind the same name in «Сервисы AI» gets the plain question). OpenAI: the Responses API (`/v1/responses`) with
+   the one tool `web_search`, `max_tool_calls` 3, `store: false`; the text is the messages' after the last
+   `web_search_call`, and the links its `url_citation`s put into the text are cut out. Gemini: the native
+   `generateContent` (the OpenAI-style endpoint has no search) with `google_search`, the key in `x-goog-api-key`; the
+   model's thoughts are not the answer; it has no cap on searches. «Searched» comes from the service's own records
+   (`web_search_call`, `groundingMetadata`), and «Источники: …» from its citations, not from the answer's `sources`:
+   OpenAI's citation addresses, Gemini's chunk titles (its addresses are Google's redirects; a title that is not a
+   site's name is skipped). The same rules as Claude's otherwise: no fetch, the shape asked in the instructions, three
+   sites at most, the first searched answer says what went out, pages are data. A 400 or 404 (an older model, search
+   off for the account) → asked again the plain way. Such an answer comes whole, not as it is written. Left: the other
+   services still cannot look — xAI's search needs its own tools API, not the chat completions the app asks it
+   through, and OpenRouter is only a «Совместимый с OpenAI» server here; checked with recorded answers only, not with
+   a live key yet.
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.
    **Done 2026-12-06 (branch `feat/companion-memory`):** `CompanionMemory`. A fact is a file

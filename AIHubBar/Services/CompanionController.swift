@@ -108,6 +108,8 @@ final class CompanionController {
     /// «Журнал»'s records, read off the main thread; and whether the chosen service has a search of its own (§3).
     @ObservationIgnored var readPast: @Sendable () async -> [JournalEvent] = { [] }
     @ObservationIgnored var canSearch: (CompanionTalk.Service) -> Bool = { _ in false }
+    /// Whether the chosen service searches the web: Claude's, OpenAI's and Gemini's (§8, stage 2); nil — as `canSearch`.
+    @ObservationIgnored var searchesWeb: ((CompanionTalk.Service) -> Bool)?
     /// Takes the one picture a question asked for (SPEC-companion-acts §7): the frontmost window, or the whole screen.
     @ObservationIgnored var takePicture: @MainActor (Bool) async -> Result<CompanionSight.Picture, CompanionSight.Problem> = { _ in .failure(.failed) }
     /// The person's Shortcuts by name (SPEC-companion-acts §7), as last read.
@@ -140,7 +142,7 @@ final class CompanionController {
     /// «Искать в интернете» for a question now.
     private var web: CompanionTalk.Web {
         guard settings.companion.searchesWeb else { return .off }
-        return canSearch(settings.companion.service) ? .on : .none
+        return (searchesWeb ?? canSearch)(settings.companion.service) ? .on : .none
     }
     /// Does one of the app's actions and says how it went. What takes time (a task on another computer) answers
     /// `.said` at once and tells the rest through `report`.
@@ -912,7 +914,7 @@ final class CompanionController {
                 // Where a searched answer comes from, and once — what a search sends out: shown, not read aloud.
                 var shown = answer
                 if reply.searched {
-                    let sites = CompanionFinds.sources(reply.text)
+                    let sites = reply.sources ?? CompanionFinds.sources(reply.text)
                     if !sites.isEmpty { shown += "\n" + String(localized: "Источники: \(sites.joined(separator: ", "))") }
                     if !settings.companion.saidAboutWeb {
                         settings.companion.saidAboutWeb = true
@@ -1224,7 +1226,7 @@ final class CompanionController {
         switch result {
         case .success(let reply):
             var (answer, task) = CompanionTalk.parse(reply.text)
-            let sites = reply.searched ? CompanionFinds.sources(reply.text) : []
+            let sites = reply.searched ? reply.sources ?? CompanionFinds.sources(reply.text) : []
             if !sites.isEmpty { answer += "\n" + String(localized: "Источники: \(sites.joined(separator: ", "))") }
             return .answered(text: answer, task: task)
         case .failure(let refusal):

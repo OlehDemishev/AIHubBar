@@ -108,15 +108,26 @@ enum CompanionFinds {
         guard let start = trimmed.firstIndex(of: "{"), let end = trimmed.lastIndex(of: "}"), start < end,
               let root = (try? JSONSerialization.jsonObject(with: Data(trimmed[start...end].utf8))) as? [String: Any],
               let list = root["sources"] as? [Any] else { return [] }
+        return hosts(list.compactMap { $0 as? String })
+    }
+
+    /// Each address's site once, three at most: what «Источники: …» shows.
+    static func hosts(_ addresses: [String]) -> [String] {
         var hosts: [String] = []
-        for case let item as String in list {
-            guard let url = URL(string: item.trimmingCharacters(in: .whitespaces)), let scheme = url.scheme?.lowercased(),
-                  scheme == "https" || scheme == "http", var host = url.host()?.lowercased(), host.contains(".") else { continue }
-            if host.hasPrefix("www.") { host.removeFirst(4) }
-            // A name with anything but letters, digits, dots and hyphens is not shown: it is the page's text, not a site.
-            guard host.count <= 60, host.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }), !hosts.contains(host) else { continue }
+        for address in addresses {
+            guard let url = URL(string: address.trimmingCharacters(in: .whitespaces)), let scheme = url.scheme?.lowercased(),
+                  scheme == "https" || scheme == "http", let found = url.host(), let host = site(found), !hosts.contains(host) else { continue }
             hosts.append(host)
         }
         return Array(hosts.prefix(3))
+    }
+
+    /// A site's name as shown, or nil: a name with anything but letters, digits, dots and hyphens is the page's text, not a site.
+    static func site(_ name: String) -> String? {
+        var host = name.trimmingCharacters(in: .whitespaces).lowercased()
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        guard host.contains("."), !host.hasPrefix("."), !host.hasSuffix("."), host.count <= 60,
+              host.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }) else { return nil }
+        return host
     }
 }
