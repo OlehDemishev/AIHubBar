@@ -245,7 +245,7 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    says once what went out and where the switch is. Pages are data: an action still comes only from the list and
    what changes something still waits for «Да». A phone's question gets the help, the past and the web too, without
    actions. Left: sessions' last lines for the past, the help has no page about the companion itself.
-   **Done 2026-12-07 (branch `claude/companion-search-other-services-7fe054`):** `CompanionWebSearch` — OpenAI and
+   **Done 2026-12-07 (branch `feat/companion-search-openai-gemini`):** `CompanionWebSearch` — OpenAI and
    Gemini search too, each with its own server-side tool and only at its own address (a proxy or another server put
    behind the same name in «Сервисы AI» gets the plain question). OpenAI: the Responses API (`/v1/responses`) with
    the one tool `web_search`, `max_tool_calls` 3, `store: false`; the text is the messages' after the last
