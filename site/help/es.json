@@ -678,11 +678,19 @@
               "name" : "Memoria del compañero"
             },
             {
+              "detail" : "«Continúa la sesión Cantero: añade las pruebas»: tras un «sí» escribe en una sesión que lleva AI Hub Bar o continúa una terminada. No escribe en una sesión abierta en un terminal.",
+              "name" : "Un mensaje a una sesión"
+            },
+            {
+              "detail" : "«¿Qué queda?»: enumera las solicitudes de permiso, las sesiones que esperan y las que trabajan, las tareas en segundo plano y la cola.",
+              "name" : "Qué queda"
+            },
+            {
               "detail" : "Al volver tras media hora o más, muestra qué terminó, qué espera y qué límite se restableció.",
               "name" : "Mientras no estaba"
             },
             {
-              "detail" : "Un texto seleccionado mediante el menú Servicios, un texto o archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». Esc lo detiene.",
+              "detail" : "Un texto seleccionado mediante el menú Servicios, un texto o un archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, un escaneo o la foto de una página. Esc para detener.",
               "name" : "Lectura en voz alta"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Comandos rápidos"
             },
             {
-              "detail" : "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. El compañero no lee el estado de la casa.",
+              "detail" : "Añada una escena o un accesorio de la app Casa a un atajo y pídalo por su nombre. Si el atajo termina con un texto (si una luz está encendida, la temperatura), el compañero lo muestra.",
               "name" : "Casa inteligente"
             }
           ],

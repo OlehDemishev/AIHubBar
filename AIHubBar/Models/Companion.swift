@@ -155,6 +155,9 @@ enum CompanionVoiceEngine: String, Codable, CaseIterable, Sendable {
     /// OpenAI's speech model with the person's OpenAI key; macOS speaks when it cannot.
     case openai
 
+    /// The service bills each spoken text to the person's own key.
+    var isPaid: Bool { self == .gemini || self == .openai }
+
     var title: String {
         switch self {
         case .system: String(localized: "macOS")

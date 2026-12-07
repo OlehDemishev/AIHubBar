@@ -678,11 +678,19 @@
               "name" : "The Companion's Memory"
             },
             {
+              "detail" : "“Continue the Cantero session: add the tests” — after a “yes” it writes into a session AI Hub Bar runs, or goes on with an ended one. It does not write into a session open in a terminal.",
+              "name" : "A message into a session"
+            },
+            {
+              "detail" : "“What is left?” — it lists the permission requests, the sessions waiting and working, the background tasks and the queue.",
+              "name" : "What is left"
+            },
+            {
               "detail" : "Back after half an hour or more — it shows what finished, what is waiting and which limit reset.",
               "name" : "While you were away"
             },
             {
-              "detail" : "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's on the clipboard”. Esc stops it.",
+              "detail" : "A selected text through the Services menu, a text or a file dragged onto the figure, or “read what's in the clipboard”. A file can be a text, a PDF, a Word file, a scan or a photo of a page. Esc stops it.",
               "name" : "Reading Aloud"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Quick Commands"
             },
             {
-              "detail" : "Add a scene or an accessory from the Home app to a shortcut and ask by its name. The companion does not read the home's state.",
+              "detail" : "Add a scene or an accessory from the Home app to a shortcut — and ask by its name. If the shortcut ends with a text (whether a light is on, the temperature), the companion shows it.",
               "name" : "Smart Home"
             }
           ],

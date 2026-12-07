@@ -678,11 +678,19 @@
               "name" : "Mémoire du compagnon"
             },
             {
+              "detail" : "« Continue la session Cantero : ajoute les tests » — après un « oui », il écrit dans une session menée par AI Hub Bar ou reprend une session terminée. Il n'écrit pas dans une session ouverte dans un terminal.",
+              "name" : "Un message dans une session"
+            },
+            {
+              "detail" : "« Qu'est-ce qui reste ? » — il énumère les demandes d'autorisation, les sessions qui attendent et qui travaillent, les tâches en arrière-plan et la file d'attente.",
+              "name" : "Ce qui reste"
+            },
+            {
               "detail" : "De retour après une demi-heure ou plus — il montre ce qui est terminé, ce qui attend et quelle limite s'est réinitialisée.",
               "name" : "Pendant votre absence"
             },
             {
-              "detail" : "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Échap arrête.",
+              "detail" : "Un texte sélectionné via le menu Services, un texte ou un fichier glissé sur la figurine, ou « lis ce qu'il y a dans le presse-papiers ». Le fichier peut être un texte, un PDF, un document Word, un scan ou la photo d'une page. Échap pour arrêter.",
               "name" : "Lecture à voix haute"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Commandes rapides"
             },
             {
-              "detail" : "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci et demandez-le par son nom. Le compagnon ne lit pas l'état de la maison.",
+              "detail" : "Ajoutez une scène ou un accessoire de l'app Maison à un raccourci — et demandez-le par son nom. Si le raccourci se termine par un texte (lumière allumée ou non, température), le compagnon l'affiche.",
               "name" : "Maison connectée"
             }
           ],

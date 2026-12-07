@@ -678,11 +678,19 @@
               "name" : "Memória do companheiro"
             },
             {
+              "detail" : "“Continue a sessão Cantero: adicione os testes” — depois de um “sim” ele escreve em uma sessão conduzida pelo AI Hub Bar ou continua uma encerrada. Não escreve em uma sessão aberta em um terminal.",
+              "name" : "Mensagem para uma sessão"
+            },
+            {
+              "detail" : "“O que falta?” — ele lista os pedidos de permissão, as sessões que esperam e as que trabalham, as tarefas em segundo plano e a fila.",
+              "name" : "O que falta"
+            },
+            {
               "detail" : "De volta depois de meia hora ou mais — mostra o que terminou, o que está esperando e qual limite foi redefinido.",
               "name" : "Enquanto você esteve fora"
             },
             {
-              "detail" : "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. Esc para.",
+              "detail" : "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, um escaneamento ou a foto de uma página. Esc para parar.",
               "name" : "Leitura em voz alta"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Comandos rápidos"
             },
             {
-              "detail" : "Adicione uma cena ou um acessório do app Casa a um atalho e peça pelo nome dele. O companheiro não lê o estado da casa.",
+              "detail" : "Adicione uma cena ou um acessório do app Casa a um atalho — e peça pelo nome dele. Se o atalho terminar com um texto (se uma luz está acesa, a temperatura), o companheiro mostra.",
               "name" : "Casa inteligente"
             }
           ],

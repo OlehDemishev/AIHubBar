@@ -13,6 +13,8 @@ struct CompanionExchange: Equatable, Sendable, Identifiable {
     var task: String?
     /// The answer was put together from the app's records, not said by the model: it goes back to the model as DATA.
     var report = false
+    /// The answer was given with a picture of the screen (true — of the whole screen): «Подробнее» takes one again.
+    var looked: Bool?
     var at: Date
 }
 

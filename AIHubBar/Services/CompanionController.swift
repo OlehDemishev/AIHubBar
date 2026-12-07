@@ -740,7 +740,7 @@ final class CompanionController {
     /// A question, typed or spoken: asked with the summary of the work and the conversation so far. A task in the
     /// answer waits for its button; an action the answer names is checked and done — at once when it changes nothing
     /// outside the companion, after a «Да» otherwise.
-    func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false) {
+    func ask(_ question: String, byVoice: Bool = false, detailed: Bool = false, look again: Bool? = nil) {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         openedByName = false
         if habitOffer != nil, !question.isEmpty {
@@ -803,18 +803,26 @@ final class CompanionController {
                                               help: pages.isEmpty ? nil : CompanionFinds.helpText(pages), past: past, web: web,
                                               facts: facts.flatMap { $0.isEmpty ? nil : CompanionMemory.text($0) }, notes: await notes())
             let request = CompanionTalk.Ask(prompt: prompt, service: companion.service, model: detailed ? companion.model.bigger : companion.model)
-            var result = await askModel(request) { [weak self] text in
+            let streamed: @MainActor @Sendable (String) -> Void = { [weak self] text in
                 guard let self, self.round == round, thinking else { return }
                 written(text, aloud: aloud)
             }
+            // «Подробнее» on an answer with a picture goes straight to the picture: the person asked to look a moment ago.
+            var wanted = again
+            var result = again == nil ? await askModel(request, streamed) : .failure(CompanionTalk.Refusal(code: "nobody"))
             // «Посмотри на экран»: the one action that is a second question — the same one, with a picture (§7).
             var known = known
             var sightNote: String?
+            var looked: Bool?
             if let known_ = known, case .success(let reply) = result, let named = CompanionTalk.named(reply.text),
                case .success(.look(let whole))? = CompanionAction.resolve(kind: named.kind, target: named.target, task: nil, known: known_, said: question) {
+                wanted = whole
+            }
+            if let whole = wanted {
                 known = nil
                 switch await picture(whole: whole) {
                 case .success(let picture):
+                    looked = whole
                     partial = CompanionSight.looking(at: picture.app)
                     gaze(at: picture.area)
                     // No actions and no search with a picture: what it shows is data and starts nothing.
@@ -830,6 +838,10 @@ final class CompanionController {
                                       says: picture.app.map { String(localized: "\(companion.displayName) посмотрел на окно «\($0)»") }
                                           ?? String(localized: "\(companion.displayName) посмотрел на весь экран"))
                     }
+                case .failure(let problem) where again != nil:
+                    // No picture this time: told in more detail from the words alone, as any other answer.
+                    AppLog.info("Companion did not look at the screen again: \(problem.logName)")
+                    result = await askModel(request, streamed)
                 case .failure(let problem):
                     sightNote = problem.note
                     AppLog.info("Companion did not look at the screen: \(problem.logName)")
@@ -884,7 +896,7 @@ final class CompanionController {
                     }
                     AppLog.info("Companion's answer used the web search (\(sites.count) sources named)")
                 }
-                talk.append(CompanionExchange(question: question, answer: shown, task: task, report: told, at: .now))
+                talk.append(CompanionExchange(question: question, answer: shown, task: task, report: told, looked: looked, at: .now))
                 talk = Array(talk.suffix(CompanionTalk.memory))
                 if aloud {
                     // What the stream has not said yet; all of it when nothing was streamed.
@@ -1241,7 +1253,8 @@ final class CompanionController {
     func more() {
         guard !thinking, let last = remembered.last else { return }
         talk = Array(remembered.dropLast())
-        ask(last.question, detailed: true)
+        // An answer about the screen is told in more detail with the screen: a picture is taken again.
+        ask(last.question, detailed: true, look: last.looked)
     }
 
     /// «Забыть»: the conversation goes.
@@ -2489,9 +2502,8 @@ final class CompanionController {
         for (index, piece) in pieces.enumerated() {
             voice.speak(piece, interrupting: index == 0 && !after, rate: settings.companion.voiceRate)
         }
-        talkNote = text.count > CompanionReading.longest
-            ? String(localized: "Читаю вслух начало: текст длинный. Esc — остановить.")
-            : String(localized: "Читаю вслух. Esc — остановить.")
+        let engine = settings.companion.voiceEngine
+        talkNote = CompanionReading.note(characters: text.count, paidBy: engine.isPaid ? engine.title : nil)
         dropped = nil
         if !isOpen { toggle() }
         refreshMood()

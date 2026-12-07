@@ -678,11 +678,19 @@
               "name" : "Pamięć towarzysza"
             },
             {
+              "detail" : "„Kontynuuj sesję Cantero: dodaj testy” — po „tak” pisze do sesji prowadzonej przez AI Hub Bar albo kontynuuje zakończoną. Do sesji otwartej w terminalu nie pisze.",
+              "name" : "Wiadomość do sesji"
+            },
+            {
+              "detail" : "„Co zostało?” — wymieni prośby o pozwolenie, sesje, które czekają i pracują, zadania w tle i kolejkę.",
+              "name" : "Co zostało"
+            },
+            {
               "detail" : "Po powrocie po pół godzinie lub dłużej — pokazuje, co się skończyło, co czeka i który limit się zresetował.",
               "name" : "Pod Twoją nieobecność"
             },
             {
-              "detail" : "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Esc zatrzymuje.",
+              "detail" : "Zaznaczony tekst przez menu Usługi, tekst lub plik przeciągnięty na figurkę albo „przeczytaj, co jest w schowku”. Plik to tekst, PDF, Word, skan lub zdjęcie strony. Esc zatrzymuje.",
               "name" : "Czytanie na głos"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Szybkie polecenia"
             },
             {
-              "detail" : "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu i proś, podając jego nazwę. Towarzysz nie odczytuje stanu domu.",
+              "detail" : "Dodaj scenę lub akcesorium z aplikacji Dom do skrótu — i proś po jego nazwie. Jeśli skrót kończy się tekstem (czy światło się świeci, temperatura), towarzysz go pokaże.",
               "name" : "Inteligentny dom"
             }
           ],

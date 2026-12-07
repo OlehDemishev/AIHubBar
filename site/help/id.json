@@ -678,11 +678,19 @@
               "name" : "Ingatan Pendamping"
             },
             {
+              "detail" : "“Lanjutkan sesi Cantero: tambahkan tes” — setelah “ya”, ia menulis ke sesi yang dijalankan AI Hub Bar atau melanjutkan sesi yang sudah selesai. Ia tidak menulis ke sesi yang terbuka di terminal.",
+              "name" : "Pesan ke sesi"
+            },
+            {
+              "detail" : "“Apa yang tersisa?” — ia menyebutkan permintaan izin, sesi yang menunggu dan yang bekerja, tugas latar belakang, dan antrean.",
+              "name" : "Apa yang tersisa"
+            },
+            {
               "detail" : "Kembali setelah setengah jam atau lebih — ia menunjukkan apa yang selesai, apa yang menunggu, dan batas mana yang direset.",
               "name" : "Selama Anda pergi"
             },
             {
-              "detail" : "Teks terpilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. Esc menghentikan.",
+              "detail" : "Teks yang dipilih lewat menu Layanan, teks atau file yang diseret ke figur, atau “bacakan isi papan klip”. File bisa berupa teks, PDF, Word, hasil pindai, atau foto halaman. Esc untuk berhenti.",
               "name" : "Membaca dengan Suara"
             }
           ],
@@ -704,7 +712,7 @@
               "name" : "Perintah cepat"
             },
             {
-              "detail" : "Tambahkan skenario atau aksesori dari app Rumah ke pintasan dan mintalah dengan namanya. Pendamping tidak membaca keadaan rumah.",
+              "detail" : "Tambahkan skenario atau aksesori dari app Rumah ke pintasan — lalu minta dengan namanya. Jika pintasan diakhiri dengan teks (apakah lampu menyala, suhu), pendamping akan menampilkannya.",
               "name" : "Rumah Pintar"
             }
           ],
