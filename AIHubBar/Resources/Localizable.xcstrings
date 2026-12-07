@@ -280393,78 +280393,78 @@
         }
       }
     },
-    "Погоду, новости, цены и другое свежее %@ ищет в интернете — поиском того сервиса, который отвечает: Claude Code или Anthropic API (там поиск оплачивается отдельно). В поиск уходит запрос по вашему вопросу, но не сводка о работе. Другие сервисы искать не умеют. Выключено — он не выдумывает, а говорит, что посмотреть негде.": {
+    "Погоду, новости, цены и другое свежее %@ ищет в интернете — поиском того сервиса, который отвечает: Claude Code, Anthropic API, OpenAI или Google Gemini (у API поиск оплачивается отдельно). В поиск уходит запрос по вашему вопросу, но не сводка о работе. Другие сервисы искать не умеют. Выключено — он не выдумывает, а говорит, что посмотреть негде.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ looks up the weather, news, prices and anything else fresh on the web — with the search of the service that answers: Claude Code or the Anthropic API (where search is billed separately). A query made from your question goes into the search, not the summary of your work. Other services cannot search. When off, it makes nothing up and says it has no way to look."
+            "value": "%@ looks up the weather, news, prices and anything else fresh on the web — with the search of the service that answers: Claude Code, the Anthropic API, OpenAI or Google Gemini (with an API, search is billed separately). A query made from your question goes into the search, not the summary of your work. Other services cannot search. When off, it makes nothing up and says it has no way to look."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Погоду, новини, ціни та інше свіже %@ шукає в інтернеті — пошуком того сервісу, який відповідає: Claude Code або Anthropic API (там пошук оплачується окремо). У пошук іде запит за вашим запитанням, але не зведення про роботу. Інші сервіси шукати не вміють. Вимкнено — він не вигадує, а каже, що подивитися ніде."
+            "value": "Погоду, новини, ціни та інше свіже %@ шукає в інтернеті — пошуком того сервісу, який відповідає: Claude Code, Anthropic API, OpenAI або Google Gemini (в API пошук оплачується окремо). У пошук іде запит за вашим запитанням, але не зведення про роботу. Інші сервіси шукати не вміють. Вимкнено — він не вигадує, а каже, що подивитися ніде."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wetter, Nachrichten, Preise und anderes Aktuelles sucht %@ im Internet — mit der Suche des Dienstes, der antwortet: Claude Code oder die Anthropic API (dort wird die Suche gesondert berechnet). In die Suche geht eine Anfrage aus Ihrer Frage, nicht die Übersicht über Ihre Arbeit. Andere Dienste können nicht suchen. Ausgeschaltet erfindet er nichts und sagt, dass er nirgends nachsehen kann."
+            "value": "Wetter, Nachrichten, Preise und anderes Aktuelles sucht %@ im Internet — mit der Suche des Dienstes, der antwortet: Claude Code, die Anthropic API, OpenAI oder Google Gemini (bei einer API wird die Suche gesondert berechnet). In die Suche geht eine Anfrage aus Ihrer Frage, nicht die Übersicht über Ihre Arbeit. Andere Dienste können nicht suchen. Ausgeschaltet erfindet er nichts und sagt, dass er nirgends nachsehen kann."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La météo, l'actualité, les prix et tout ce qui est récent, %@ les cherche sur Internet — avec la recherche du service qui répond : Claude Code ou l'API Anthropic (où la recherche est facturée à part). La recherche reçoit une requête tirée de votre question, pas le résumé de votre travail. Les autres services ne savent pas chercher. Désactivé, il n'invente rien et dit qu'il n'a aucun moyen de vérifier."
+            "value": "La météo, l'actualité, les prix et tout ce qui est récent, %@ les cherche sur Internet — avec la recherche du service qui répond : Claude Code, l'API Anthropic, OpenAI ou Google Gemini (avec une API, la recherche est facturée à part). La recherche reçoit une requête tirée de votre question, pas le résumé de votre travail. Les autres services ne savent pas chercher. Désactivé, il n'invente rien et dit qu'il n'a aucun moyen de vérifier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El tiempo, las noticias, los precios y todo lo reciente, %@ lo busca en internet — con la búsqueda del servicio que responde: Claude Code o la API de Anthropic (donde la búsqueda se cobra aparte). A la búsqueda va una consulta hecha con su pregunta, no el resumen de su trabajo. Los demás servicios no saben buscar. Desactivado, no inventa nada y dice que no tiene dónde mirar."
+            "value": "El tiempo, las noticias, los precios y todo lo reciente, %@ lo busca en internet — con la búsqueda del servicio que responde: Claude Code, la API de Anthropic, OpenAI o Google Gemini (en una API la búsqueda se cobra aparte). A la búsqueda va una consulta hecha con su pregunta, no el resumen de su trabajo. Los demás servicios no saben buscar. Desactivado, no inventa nada y dice que no tiene dónde mirar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meteo, notizie, prezzi e tutto ciò che è recente %@ li cerca su internet — con la ricerca del servizio che risponde: Claude Code o l'API di Anthropic (dove la ricerca si paga a parte). Alla ricerca va una richiesta ricavata dalla domanda, non il riepilogo del lavoro. Gli altri servizi non sanno cercare. Se disattivato, non inventa nulla e dice che non ha modo di controllare."
+            "value": "Meteo, notizie, prezzi e tutto ciò che è recente %@ li cerca su internet — con la ricerca del servizio che risponde: Claude Code, l'API di Anthropic, OpenAI o Google Gemini (con un'API la ricerca si paga a parte). Alla ricerca va una richiesta ricavata dalla domanda, non il riepilogo del lavoro. Gli altri servizi non sanno cercare. Se disattivato, non inventa nulla e dice che non ha modo di controllare."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tempo, as notícias, os preços e tudo o que é recente, %@ pesquisa na internet — com a busca do serviço que responde: Claude Code ou a API da Anthropic (onde a busca é cobrada à parte). Para a busca vai uma consulta feita a partir da sua pergunta, não o resumo do seu trabalho. Os outros serviços não sabem pesquisar. Desativado, ele não inventa nada e diz que não tem onde olhar."
+            "value": "O tempo, as notícias, os preços e tudo o que é recente, %@ pesquisa na internet — com a busca do serviço que responde: Claude Code, a API da Anthropic, a OpenAI ou o Google Gemini (numa API a busca é cobrada à parte). Para a busca vai uma consulta feita a partir da sua pergunta, não o resumo do seu trabalho. Os outros serviços não sabem pesquisar. Desativado, ele não inventa nada e diz que não tem onde olhar."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pogody, wiadomości, cen i innych świeżych rzeczy %@ szuka w internecie — wyszukiwarką tej usługi, która odpowiada: Claude Code lub Anthropic API (tam wyszukiwanie jest płatne osobno). Do wyszukiwania trafia zapytanie z Twojego pytania, a nie podsumowanie pracy. Inne usługi nie potrafią szukać. Gdy wyłączone, niczego nie zmyśla i mówi, że nie ma gdzie sprawdzić."
+            "value": "Pogody, wiadomości, cen i innych świeżych rzeczy %@ szuka w internecie — wyszukiwarką tej usługi, która odpowiada: Claude Code, Anthropic API, OpenAI lub Google Gemini (w API wyszukiwanie jest płatne osobno). Do wyszukiwania trafia zapytanie z Twojego pytania, a nie podsumowanie pracy. Inne usługi nie potrafią szukać. Gdy wyłączone, niczego nie zmyśla i mówi, że nie ma gdzie sprawdzić."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "天気、ニュース、価格などの最新情報を、%@ は回答するサービス（Claude Code または Anthropic API。API では検索に別途料金がかかります）の検索を使ってインターネットで調べます。検索に送られるのは質問から作ったクエリだけで、作業の概要は送られません。ほかのサービスは検索できません。オフのときは作り話をせず、調べる手段がないと答えます。"
+            "value": "天気、ニュース、価格などの最新情報を、%@ は回答するサービス（Claude Code、Anthropic API、OpenAI、Google Gemini。API では検索に別途料金がかかります）の検索を使ってインターネットで調べます。検索に送られるのは質問から作ったクエリだけで、作業の概要は送られません。ほかのサービスは検索できません。オフのときは作り話をせず、調べる手段がないと答えます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "날씨, 뉴스, 가격 등 최신 정보를 %@이(가) 인터넷에서 찾습니다 — 답변하는 서비스(Claude Code 또는 Anthropic API, API에서는 검색 요금이 따로 청구됨)의 검색을 사용합니다. 검색에는 질문으로 만든 검색어만 전달되고 작업 요약은 전달되지 않습니다. 다른 서비스는 검색할 수 없습니다. 끄면 지어내지 않고 찾아볼 방법이 없다고 말합니다."
+            "value": "날씨, 뉴스, 가격 등 최신 정보를 %@이(가) 인터넷에서 찾습니다 — 답변하는 서비스(Claude Code, Anthropic API, OpenAI 또는 Google Gemini, API에서는 검색 요금이 따로 청구됨)의 검색을 사용합니다. 검색에는 질문으로 만든 검색어만 전달되고 작업 요약은 전달되지 않습니다. 다른 서비스는 검색할 수 없습니다. 끄면 지어내지 않고 찾아볼 방법이 없다고 말합니다."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يبحث %@ في الإنترنت عن الطقس والأخبار والأسعار وكل ما هو جديد — ببحث الخدمة التي تجيب: Claude Code أو Anthropic API (حيث يُحتسب البحث بشكل منفصل). يذهب إلى البحث استعلام من سؤالك، لا ملخص عملك. الخدمات الأخرى لا تستطيع البحث. عند الإيقاف لا يختلق شيئا ويقول إنه لا يملك وسيلة للتحقق."
+            "value": "يبحث %@ في الإنترنت عن الطقس والأخبار والأسعار وكل ما هو جديد — ببحث الخدمة التي تجيب: Claude Code أو Anthropic API أو OpenAI أو Google Gemini (في واجهات API يُحتسب البحث بشكل منفصل). يذهب إلى البحث استعلام من سؤالك، لا ملخص عملك. الخدمات الأخرى لا تستطيع البحث. عند الإيقاف لا يختلق شيئا ويقول إنه لا يملك وسيلة للتحقق."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuaca, berita, harga, dan hal baru lainnya dicari %@ di internet — dengan pencarian milik layanan yang menjawab: Claude Code atau Anthropic API (di sana pencarian ditagih terpisah). Yang masuk ke pencarian adalah kueri dari pertanyaan Anda, bukan ringkasan pekerjaan. Layanan lain tidak bisa mencari. Jika dimatikan, ia tidak mengarang dan mengatakan tidak punya cara untuk memeriksa."
+            "value": "Cuaca, berita, harga, dan hal baru lainnya dicari %@ di internet — dengan pencarian milik layanan yang menjawab: Claude Code, Anthropic API, OpenAI, atau Google Gemini (di API pencarian ditagih terpisah). Yang masuk ke pencarian adalah kueri dari pertanyaan Anda, bukan ringkasan pekerjaan. Layanan lain tidak bisa mencari. Jika dimatikan, ia tidak mengarang dan mengatakan tidak punya cara untuk memeriksa."
           }
         }
       }
@@ -295285,6 +295285,82 @@
         }
       }
     },
+    "Каждый вопрос и ответ записываются в «Журнал» — его видят и привязанные телефоны, и Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every question and answer is written to “Log”, which linked phones and Telegram /journal can see. Then it can answer “what did we talk about this morning?” from the records: past conversations go with a question to the chosen AI service. Keys are removed."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожне запитання й відповідь записуються в «Журнал» — його бачать і прив’язані телефони, і Telegram /journal. Тоді на «про що ми говорили зранку?» він відповість за записами: минулі розмови йдуть із запитанням у вибраний сервіс AI. Ключі вирізаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Frage und Antwort wird ins „Protokoll“ geschrieben – verknüpfte Telefone und Telegram /journal sehen es. Dann beantwortet er „Worüber haben wir heute Morgen gesprochen?“ aus den Einträgen: frühere Gespräche gehen mit einer Frage an den gewählten AI-Dienst. Schlüssel werden entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque question et réponse est écrite dans « Journal », que voient les téléphones liés et Telegram /journal. Il peut alors répondre à « de quoi avons-nous parlé ce matin ? » d’après les entrées : les conversations passées partent avec une question vers le service AI choisi. Les clés sont retirées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pregunta y respuesta se escribe en «Registro», que ven los teléfonos vinculados y Telegram /journal. Así podrá responder «¿de qué hablamos esta mañana?» con los registros: las conversaciones pasadas van con una pregunta al servicio de AI elegido. Las claves se eliminan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni domanda e risposta viene scritta nel «Registro», che vedono i telefoni collegati e Telegram /journal. Così potrà rispondere a «di cosa abbiamo parlato stamattina?» dai record: le conversazioni passate vanno con una domanda al servizio AI scelto. Le chiavi vengono rimosse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pergunta e resposta é gravada no “Registro”, que os telefones vinculados e o Telegram /journal veem. Assim ele responde a “do que falamos hoje de manhã?” pelos registros: conversas anteriores vão com uma pergunta para o serviço de AI escolhido. As chaves são removidas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każde pytanie i odpowiedź trafiają do „Dziennika”, który widzą powiązane telefony i Telegram /journal. Wtedy odpowie na „o czym rozmawialiśmy rano?” na podstawie wpisów: wcześniejsze rozmowy idą z pytaniem do wybranej usługi AI. Klucze są usuwane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問と回答はすべて「ログ」に記録され、リンクした電話と Telegram /journal からも見えます。「今朝何を話した?」には記録から答えます。過去の会話は質問と一緒に選んだ AI サービスに送られます。キーは取り除かれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 질문과 답변이 “로그”에 기록되며, 연결된 휴대폰과 Telegram /journal에서도 볼 수 있습니다. 그러면 “오늘 아침에 무슨 얘기를 했지?”에 기록으로 답합니다. 지난 대화는 질문과 함께 선택한 AI 서비스로 전송됩니다. 키는 제거됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُكتب كل سؤال وجواب في «السجل»، الذي تراه الهواتف المرتبطة و Telegram /journal. عندها يجيب عن «عمّ تحدثنا هذا الصباح؟» من السجلات: تذهب المحادثات السابقة مع السؤال إلى خدمة AI المختارة. تُزال المفاتيح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap pertanyaan dan jawaban ditulis ke «Log», yang terlihat oleh ponsel tertaut dan Telegram /journal. Lalu ia bisa menjawab «tadi pagi kita bicara apa?» dari catatan: percakapan lama ikut dikirim bersama pertanyaan ke layanan AI yang dipilih. Kunci dihapus."
+          }
+        }
+      }
+    },
     "Личного голоса для этого языка нет или macOS не дала его приложению — пока говорит обычный голос macOS.": {
       "localizations": {
         "en": {
@@ -295433,6 +295509,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suara Pribadi macOS: dibuat di Pengaturan Sistem → Aksesibilitas → Suara Pribadi. Hanya berbicara dalam bahasa saat direkam."
+          }
+        }
+      }
+    },
+    "Разговор с компаньоном": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation with the companion"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова з компаньйоном"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch mit dem Begleiter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation avec le compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación con el compañero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversazione con il compagno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversa com o companheiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa z towarzyszem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンとの会話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언과의 대화"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثة مع الرفيق"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan dengan pendamping"
+          }
+        }
+      }
+    },
+    "Разговор с компаньоном: «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation with the companion: “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова з компаньйоном: «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch mit dem Begleiter: „%@“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation avec le compagnon : « %@ »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación con el compañero: «%@»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversazione con il compagno: «%@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversa com o companheiro: “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa z towarzyszem: „%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンとの会話:「%@」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언과의 대화: “%@”"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثة مع الرفيق: «%@»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan dengan pendamping: “%@”"
+          }
+        }
+      }
+    },
+    "Хранить разговоры": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep conversations"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати розмови"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräche speichern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver les conversations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar las conversaciones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva le conversazioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar as conversas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuj rozmowy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話を保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화 저장"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ المحادثات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan percakapan"
           }
         }
       }

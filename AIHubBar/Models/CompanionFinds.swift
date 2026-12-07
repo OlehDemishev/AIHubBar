@@ -61,13 +61,23 @@ enum CompanionFinds {
     static let days = 7
     static let records = 40
     static let moreRecords = 120
+    /// How much of a kept talk «Журнал» holds and a question takes along.
+    static let talkQuestion = 300
+    static let talkAnswer = 1000
 
     /// What was done through the app in the last `days`, oldest first, a line a record: when, what, where, how it
     /// ended. Titles come from prompts and commands: cut, with keys taken out — data, like the summary. Nil — nothing.
-    static func past(_ events: [JournalEvent], now: Date, detailed: Bool = false) -> String? {
+    /// `work` — what was done (under «Рассказывать AI о сессиях»); `talks` — the conversations kept with «Хранить
+    /// разговоры», but not the one under way (`except`, its key), which goes as the conversation itself.
+    static func past(_ events: [JournalEvent], now: Date, detailed: Bool = false, work: Bool = true, talks: Bool = false,
+                     except thread: String? = nil) -> String? {
         let since = now.addingTimeInterval(-Double(days) * 86400)
         // A line of the text log kept as a plain record says nothing a question is about (the companion's own answers too).
-        let recent = events.filter { $0.at >= since && $0.at <= now && $0.kind != .other }.suffix(detailed ? moreRecords : records)
+        let recent = events.filter { event in
+            guard event.at >= since, event.at <= now, event.kind != .other else { return false }
+            if event.kind == .companionTalk { return talks && !(thread.map(event.keys.contains) ?? false) }
+            return work
+        }.suffix(detailed ? moreRecords : records)
         guard !recent.isEmpty else { return nil }
         return recent.map { event in
             var parts = [event.at.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()), words(event.kind)]
@@ -77,8 +87,10 @@ enum CompanionFinds {
                 parts.append(CompanionTalk.scrubbed(computer))
             }
             if event.origin.place != .mac { parts.append("by \(event.origin.name.map { CompanionTalk.scrubbed($0) } ?? event.origin.place.rawValue)") }
-            if let title = cut(event.title, 100) { parts.append(title) }
-            if let detail = cut(event.detail, 80) { parts.append(detail) }
+            // A kept talk: the question and the answer, longer than a task's title and detail.
+            let talk = event.kind == .companionTalk
+            if let title = cut(event.title, talk ? talkQuestion : 100) { parts.append(talk ? "asked: \(title)" : title) }
+            if let detail = cut(event.detail, talk ? talkAnswer : 80) { parts.append(talk ? "answered: \(detail)" : detail) }
             if let result = event.result { parts.append(words(result.rawValue)) }
             return parts.joined(separator: " · ")
         }.joined(separator: "\n")
@@ -108,15 +120,26 @@ enum CompanionFinds {
         guard let start = trimmed.firstIndex(of: "{"), let end = trimmed.lastIndex(of: "}"), start < end,
               let root = (try? JSONSerialization.jsonObject(with: Data(trimmed[start...end].utf8))) as? [String: Any],
               let list = root["sources"] as? [Any] else { return [] }
+        return hosts(list.compactMap { $0 as? String })
+    }
+
+    /// Each address's site once, three at most: what «Источники: …» shows.
+    static func hosts(_ addresses: [String]) -> [String] {
         var hosts: [String] = []
-        for case let item as String in list {
-            guard let url = URL(string: item.trimmingCharacters(in: .whitespaces)), let scheme = url.scheme?.lowercased(),
-                  scheme == "https" || scheme == "http", var host = url.host()?.lowercased(), host.contains(".") else { continue }
-            if host.hasPrefix("www.") { host.removeFirst(4) }
-            // A name with anything but letters, digits, dots and hyphens is not shown: it is the page's text, not a site.
-            guard host.count <= 60, host.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }), !hosts.contains(host) else { continue }
+        for address in addresses {
+            guard let url = URL(string: address.trimmingCharacters(in: .whitespaces)), let scheme = url.scheme?.lowercased(),
+                  scheme == "https" || scheme == "http", let found = url.host(), let host = site(found), !hosts.contains(host) else { continue }
             hosts.append(host)
         }
         return Array(hosts.prefix(3))
+    }
+
+    /// A site's name as shown, or nil: a name with anything but letters, digits, dots and hyphens is the page's text, not a site.
+    static func site(_ name: String) -> String? {
+        var host = name.trimmingCharacters(in: .whitespaces).lowercased()
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        guard host.contains("."), !host.hasPrefix("."), !host.hasSuffix("."), host.count <= 60,
+              host.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }) else { return nil }
+        return host
     }
 }

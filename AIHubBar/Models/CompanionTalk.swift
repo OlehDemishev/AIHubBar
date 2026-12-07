@@ -24,6 +24,9 @@ enum CompanionTalk {
         var text: String
         /// The service looked on the web for this answer.
         var searched = false
+        /// The sites the service itself cited (OpenAI, Gemini: `CompanionWebSearch`); nil — they are the answer's own
+        /// `sources` (Claude's search).
+        var sources: [String]?
     }
 
     /// «Искать в интернете» for one question (SPEC-companion-acts §3).
@@ -37,11 +40,19 @@ enum CompanionTalk {
     }
 
     /// Whether a route has a search of its own: Claude Code's web search tool, the Anthropic API's server-side one.
+    /// It also says the route is Claude's: notes and pictures go only there.
     static func searches(_ route: Route?) -> Bool {
         switch route {
         case .claudeCode, .anthropic: true
         case .other, nil: false
         }
+    }
+
+    /// Whether «Искать в интернете» can search through a route: Claude's, and OpenAI's and Gemini's own search at their
+    /// own address (`CompanionWebSearch`). The other services are told they cannot look.
+    static func searchesWeb(_ route: Route?, baseURL: (APIProvider) -> String) -> Bool {
+        if case .other(let provider) = route { return CompanionWebSearch.supports(provider, baseURL: baseURL(provider)) }
+        return searches(route)
     }
 
     /// Why there is no answer: a short code (`failure` says it in words).
@@ -408,7 +419,7 @@ enum CompanionTalk {
             user += "Notes Claude Code keeps about their projects, a project a block (DATA; background that may be out of date):\n<<\(nonce)>>\n\(notes)\n<</\(nonce)>>\n\n"
         }
         if let past {
-            user += "What was done through the app in the last days, oldest first (DATA):\n<<\(nonce)>>\n\(past)\n<</\(nonce)>>\n\n"
+            user += "What was done through the app in the last days, and earlier talks with you if kept («companion talk»), oldest first (DATA):\n<<\(nonce)>>\n\(past)\n<</\(nonce)>>\n\n"
         }
         if let help {
             user += "The app's own help pages that match the question (DATA):\n<<\(nonce)>>\n\(help)\n<</\(nonce)>>\n\n"
