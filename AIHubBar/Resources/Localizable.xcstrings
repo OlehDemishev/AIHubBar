@@ -296272,6 +296272,158 @@
           }
         }
       }
+    },
+    "«Напомни через 20 минут…» — скажет в это время, а без вас у Mac — когда вернётесь. Хранятся только на этом Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Remind me in 20 minutes…” — it says so at that time, or when you are back if you are away from the Mac. Kept only on this Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Нагадай через 20 хвилин…» — скаже в цей час, а якщо вас немає біля Mac — коли повернетеся. Зберігаються лише на цьому Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Erinnere mich in 20 Minuten …“ – er sagt es zu dieser Zeit oder, wenn Sie nicht am Mac sind, sobald Sie zurück sind. Nur auf diesem Mac gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Rappelle-moi dans 20 minutes… » — il le dit à cette heure-là, ou à votre retour si vous n'êtes pas devant le Mac. Conservés uniquement sur ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Recuérdame en 20 minutos…»: lo dice a esa hora o, si no está frente al Mac, cuando vuelva. Se guardan solo en este Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Ricordami tra 20 minuti…»: lo dice a quell'ora oppure, se non sei al Mac, quando torni. Restano solo su questo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Lembre-me em 20 minutos…” — ele avisa nessa hora ou, se você não estiver no Mac, quando voltar. Ficam guardados só neste Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Przypomnij za 20 minut…” — powie o tej porze, a gdy nie ma Cię przy Macu — po powrocie. Przechowywane tylko na tym Macu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「20分後にリマインドして…」— その時刻に知らせます。Macの前にいないときは、戻ったときに知らせます。このMacにのみ保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“20분 뒤에 알려 줘…” — 그 시간에 말해 주고, Mac 앞에 없으면 돌아왔을 때 말해 줍니다. 이 Mac에만 저장됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«ذكّرني بعد 20 دقيقة…» — يقولها في ذلك الوقت، وإن لم تكن أمام Mac فعند عودتك. تُحفظ على هذا الـ Mac فقط."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Ingatkan saya 20 menit lagi…” — ia mengatakannya pada waktu itu, atau saat Anda kembali jika Anda tidak di depan Mac. Disimpan hanya di Mac ini."
+          }
+        }
+      }
+    },
+    "Убрать это напоминание": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this reminder"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати це нагадування"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Erinnerung entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce rappel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar este recordatorio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi questo promemoria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover este lembrete"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń to przypomnienie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリマインダーを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 알림 삭제"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة هذا التذكير"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus pengingat ini"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

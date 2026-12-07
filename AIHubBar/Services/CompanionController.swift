@@ -1131,6 +1131,13 @@ final class CompanionController {
         }
     }
 
+    /// «Убрать» in Settings: one reminder dropped by the person's own hand.
+    func removeReminder(_ id: String) {
+        reminders.removeAll { $0.id == id }
+        CompanionReminders.save(reminders, to: seenStore)
+        scheduleReminders()
+    }
+
     /// Says the reminders whose time has come; false when it cannot be seen now, so they stay.
     @discardableResult
     func remindDue(now: Date = .now) -> Bool {

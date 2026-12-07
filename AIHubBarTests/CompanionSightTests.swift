@@ -28,6 +28,13 @@ struct CompanionSightTests {
         #expect(CompanionSight.refused(window(1, title: "Start Page — Private Browsing")) == .privateWindow("Safari"))
         #expect(CompanionSight.refused(window(1, app: "Google Chrome", bundle: "com.google.Chrome", title: "Новая вкладка — Инкогнито")) == .privateWindow("Google Chrome"))
         #expect(CompanionSight.refused(window(1, sharing: 0)) == .privateWindow("Safari"))
+        // The same in the app's other languages.
+        for title in ["Початкова сторінка — Приватний перегляд", "Nuova scheda — Navigazione in incognito", "Página inicial — Navegação privada",
+                      "Nova guia — Navegação anônima", "Strona startowa — Przeglądanie prywatne", "スタートページ — プライベートブラウズ",
+                      "새 탭 — 시크릿 모드", "صفحة البدء — التصفح الخاص", "Tab baru — Mode Samaran", "Neuer Tab — Inkognito"] {
+            #expect(CompanionSight.refused(window(1, title: title)) == .privateWindow("Safari"), "\(title)")
+        }
+        #expect(CompanionSight.refused(window(1, title: "Nama samaran penulis — Wikipedia")) == nil)
         // An app that only has «pass» in its name is not one.
         #expect(CompanionSight.refused(window(1, app: "Passport Photo", bundle: "com.example.photo")) == nil)
     }

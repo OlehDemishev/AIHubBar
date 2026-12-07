@@ -690,7 +690,7 @@
               "name" : "Enquanto você esteve fora"
             },
             {
-              "detail" : "Um texto selecionado pelo menu Serviços, um texto ou arquivo arrastado para a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, um escaneamento ou a foto de uma página. Esc para parar.",
+              "detail" : "O texto selecionado pelo menu Serviços, um texto ou arquivo solto sobre a figura, ou “leia o que está na área de transferência”. O arquivo pode ser texto, PDF, Word, Pages (o que está na pré-visualização), um escaneamento ou a foto de uma página. Um texto longo com voz paga só é lido após “Ler”. Esc para parar.",
               "name" : "Leitura em voz alta"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "“Ative o modo escuro”, “bloqueie a tela”, “apague a tela”, “fique acordado por uma hora”, “inicie uma sessão no projeto” — depois do seu “sim”. “Abra o projeto no Finder” ou “no Terminal” — na hora. Nunca mexe no Lixo nem nos discos por voz.",
+              "name" : "O Mac a pedido"
+            },
+            {
+              "detail" : "“Me lembre em 20 minutos de verificar o deploy” — ele avisa nessa hora ou, se você não estiver no Mac, quando voltar. “O que falta?” lista os lembretes, “remova os lembretes” os apaga depois de um “sim”. Também: “repita”, “fale mais rápido” ou “mais devagar”.",
+              "name" : "Lembretes"
+            },
             {
               "detail" : "“Olhe para a tela”, “que erro é este?” — tira uma imagem da janela da frente e responde com base nela. Requer a permissão “Gravação de Tela” do macOS. A imagem não é guardada.",
               "name" : "Olha para a tela quando pedem"

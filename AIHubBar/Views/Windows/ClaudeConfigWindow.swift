@@ -295,7 +295,7 @@ private struct ExtraRow: View {
                 }
             }
             Spacer()
-            Toggle("", isOn: Binding(get: { isOn }, set: set))
+            Toggle("", isOn: Binding(get: { isOn }, set: { set($0) }))
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .help(isOn ? String(localized: "Выключить «\(title)»") : String(localized: "Включить «\(title)»"))

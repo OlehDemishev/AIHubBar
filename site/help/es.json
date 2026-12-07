@@ -690,7 +690,7 @@
               "name" : "Mientras no estaba"
             },
             {
-              "detail" : "Un texto seleccionado mediante el menú Servicios, un texto o un archivo arrastrado a la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, un escaneo o la foto de una página. Esc para detener.",
+              "detail" : "El texto seleccionado mediante el menú Servicios, un texto o un archivo soltado sobre la figura, o «lee lo que hay en el portapapeles». El archivo puede ser texto, PDF, Word, Pages (lo que contiene su vista previa), un escaneo o la foto de una página. Un texto largo con una voz de pago solo se lee tras «Leer». Esc lo detiene.",
               "name" : "Lectura en voz alta"
             }
           ],
@@ -699,6 +699,14 @@
         },
         {
           "facts" : [
+            {
+              "detail" : "«Activa el modo oscuro», «bloquea la pantalla», «apaga la pantalla», «no te duermas durante una hora», «inicia una sesión en el proyecto»: tras su «sí». «Abre el proyecto en el Finder» o «en Terminal»: al momento. Nunca toca la papelera ni los discos por voz.",
+              "name" : "El Mac a petición"
+            },
+            {
+              "detail" : "«Recuérdame en 20 minutos revisar el despliegue»: lo dice a esa hora o, si no está frente al Mac, cuando vuelva. «¿Qué queda?» los enumera, «quita los recordatorios» los elimina tras un «sí». Además: «repite», «habla más rápido» o «más despacio».",
+              "name" : "Recordatorios"
+            },
             {
               "detail" : "«Mira la pantalla», «¿qué error es este?»: toma una imagen de la ventana en primer plano y responde según ella. Requiere el permiso de macOS «Grabación de pantalla». La imagen no se guarda.",
               "name" : "Mira la pantalla cuando se le pide"
