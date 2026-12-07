@@ -7,6 +7,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod agent_tasks;
+mod remote_setup;
 mod assistant;
 mod batch;
 mod calendar;
@@ -516,6 +517,10 @@ fn quit(app: AppHandle) {
 }
 
 fn main() {
+    // Started by `ssh` as its askpass: the passphrase of AI Hub Bar's own key, and nothing else (`ssh_setup::app_key`).
+    if let Some(code) = claudepult_core::ssh_setup::app_key::askpass_main() {
+        std::process::exit(code);
+    }
     // Every program started from here — npm's `claude.cmd` and `codex.cmd` call a bare `node` — looks for programs on
     // PATH only, not first in the project's folder, where a cloned repository could have put its own `node.exe`.
     // Set before any thread starts; children inherit it.
@@ -545,6 +550,7 @@ fn main() {
         .manage(Limits::new())
         .manage(Sessions::default())
         .manage(agent_tasks::AgentTasks::default())
+        .manage(remote_setup::RemoteSetup::default())
         .manage(remote::Remote::default())
         .manage(phones::Phones::default())
         .manage(Projects::default())
@@ -622,13 +628,14 @@ fn main() {
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
             phones::phones_view, phones::phones_pair, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
-            remote::remote_view, remote::remote_add, remote::remote_discover, remote::remote_add_found, remote::remote_update, remote::remote_remove, remote::remote_install,
+            remote::remote_view, remote::remote_discover, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,
             remote::remote_bring_project, remote::project_uncommitted, remote::remote_needs, remote::remote_prepare,
             remote::remote_secret_files, remote::remote_set_secret_choice, remote::remote_send_secrets,
             computers::open_computers, computers::computers_view, computers::set_computer_color, computers::quick_prompt_on,
-            agent_tasks::agent_tasks_view, agent_tasks::decide_agent_task, agent_tasks::agent_task_check, agent_tasks::set_agent_task_check
+            agent_tasks::agent_tasks_view, agent_tasks::decide_agent_task, agent_tasks::agent_task_check, agent_tasks::set_agent_task_check,
+            remote_setup::open_remote_setup, remote_setup::remote_setup_view, remote_setup::remote_setup_check, remote_setup::remote_setup_login, remote_setup::remote_setup_back
         ])
         .setup(move |app| {
             // Only the tray icon, no Dock icon, when trying it out on a Mac.

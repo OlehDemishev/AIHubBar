@@ -45,8 +45,8 @@
     const SHOWN_RUNS = 5;
 
     const openSettings = () => invoke("open_settings", { page: "services" });
-    document.getElementById("add").onclick = openSettings;
-    document.getElementById("add-empty").onclick = openSettings;
+    document.getElementById("add").onclick = () => invoke("open_remote_setup", {});
+    document.getElementById("add-empty").onclick = () => invoke("open_remote_setup", {});
 
     function header(card) {
       const head = element("div", "computer-card-head");

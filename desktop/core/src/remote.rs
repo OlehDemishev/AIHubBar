@@ -33,8 +33,8 @@ pub struct Machine {
     pub host: String,
     #[serde(default = "yes")]
     pub is_on: bool,
-    /// Reached with the Mac's own AI Hub Bar key (its setup wizard): that key is on the Mac only, so here such a
-    /// computer is reached with the person's keys like any other.
+    /// Reached with AI Hub Bar's own key (`ssh_setup::app_key`, put there by the wizard's login). Each computer has its
+    /// own such key: one brought from a Mac's settings is refused here, and the wizard's login puts this one there.
     #[serde(default)]
     pub uses_app_key: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -48,6 +48,12 @@ fn yes() -> bool {
 impl Machine {
     pub fn new() -> Machine {
         Machine { id: crate::runs::new_id(), name: String::new(), host: String::new(), is_on: true, uses_app_key: false, color: None }
+    }
+
+    /// `ssh` there: with AI Hub Bar's key when the wizard put it there, else the person's own keys.
+    pub fn ssh_arguments(&self, remote: &str, keep_alive: bool) -> Vec<String> {
+        let key = self.uses_app_key.then(crate::ssh_setup::app_key::private_key);
+        ssh_arguments_with(&self.host, remote, keep_alive, key.as_deref())
     }
 
     pub fn title(&self) -> String {
@@ -105,10 +111,54 @@ pub fn ssh_program() -> PathBuf {
     crate::command::find("ssh").unwrap_or_else(|| PathBuf::from("ssh"))
 }
 
+/// A `.local` name (a computer found in the network announces one) is looked up by multicast, and Windows' first look
+/// after a while often comes back empty while the next finds it: ssh then says «Could not resolve hostname». Asked
+/// here first, for about a second and a half, the system keeps the answer for ssh. A name already known answers at once.
+pub fn warm_up(host: &str) {
+    wait_for_name(host, std::time::Duration::from_millis(1400));
+}
+
+/// The same for up to `patience`: Windows' multicast lookup also loses a `.local` name that answered a moment ago, for
+/// up to ten seconds at a time, in every program at once (seen live with a Mac mini). The wizard, where the person
+/// waits for the check anyway, waits that out; the background polls only warm up. False when the name never answered.
+pub fn wait_for_name(host: &str, patience: std::time::Duration) -> bool {
+    use std::net::ToSocketAddrs;
+    let name = host.rsplit('@').next().unwrap_or(host).trim_end_matches('.');
+    if !name.to_ascii_lowercase().ends_with(".local") {
+        return true;
+    }
+    let deadline = std::time::Instant::now() + patience;
+    loop {
+        if (name, 22).to_socket_addrs().is_ok_and(|mut found| found.next().is_some()) {
+            return true;
+        }
+        if std::time::Instant::now() + std::time::Duration::from_millis(700) > deadline {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(700));
+    }
+}
+
 /// `ssh <options> -- <host> <remote command>`. Never a password prompt (`BatchMode`): a computer that needs one, or
 /// whose key this computer has not seen, fails with ssh's own words and the person connects once in a terminal.
 pub fn ssh_arguments(host: &str, remote: &str, keep_alive: bool) -> Vec<String> {
-    let mut arguments: Vec<String> = ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"].map(str::to_owned).to_vec();
+    ssh_arguments_with(host, remote, keep_alive, None)
+}
+
+/// The same with AI Hub Bar's own key: `BatchMode` is spelled out instead, since it would also forbid the one question
+/// the app does answer, the key's passphrase (`ssh_setup::app_key::askpass_main`). Only the key signs in, and an unknown
+/// host key is refused.
+pub fn ssh_arguments_with(host: &str, remote: &str, keep_alive: bool, identity: Option<&std::path::Path>) -> Vec<String> {
+    let mut arguments: Vec<String> = ["-T", "-o", "ConnectTimeout=10"].map(str::to_owned).to_vec();
+    match identity {
+        Some(key) => {
+            arguments.extend(["-i".to_owned(), key.to_string_lossy().into_owned()]);
+            for option in ["IdentitiesOnly=yes", "PreferredAuthentications=publickey", "PasswordAuthentication=no", "KbdInteractiveAuthentication=no", "StrictHostKeyChecking=yes", "NumberOfPasswordPrompts=1"] {
+                arguments.extend(["-o".to_owned(), option.to_owned()]);
+            }
+        }
+        None => arguments.extend(["-o", "BatchMode=yes"].map(str::to_owned)),
+    }
     if keep_alive {
         arguments.extend(["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2"].map(str::to_owned));
     }
@@ -121,8 +171,11 @@ pub fn ssh_arguments(host: &str, remote: &str, keep_alive: bool) -> Vec<String> 
 pub fn ssh_run(arguments: &[String], input: &[u8], timeout: std::time::Duration) -> Result<(i32, Vec<u8>, String), String> {
     use std::io::{Read, Write};
     use std::process::Stdio;
+    if let Some(host) = arguments.iter().position(|a| a == "--").and_then(|i| arguments.get(i + 1)) {
+        warm_up(host);
+    }
     let mut command = std::process::Command::new(ssh_program());
-    command.args(arguments);
+    command.args(arguments).envs(crate::ssh_setup::app_key::askpass_environment());
     crate::command::hide_window(&mut command);
     let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
     let stdin = child.stdin.take();
@@ -152,7 +205,7 @@ pub fn ssh_run(arguments: &[String], input: &[u8], timeout: std::time::Duration)
 
 /// One look at a computer (the helper's `snapshot`): None when it doesn't answer.
 pub fn look(machine: &Machine) -> Option<Snapshot> {
-    let (code, stdout, _) = ssh_run(&ssh_arguments(&machine.host, &helper("snapshot"), false), b"", std::time::Duration::from_secs(20)).ok()?;
+    let (code, stdout, _) = ssh_run(&machine.ssh_arguments(&helper("snapshot"), false), b"", std::time::Duration::from_secs(20)).ok()?;
     let stdout = String::from_utf8_lossy(&stdout);
     Snapshot::parse(stdout.lines().last()?).filter(|_| code == 0)
 }
@@ -162,7 +215,7 @@ pub fn send_run(texts: &Strings, machine: &Machine, folder: &str, task: &str) ->
     let id = new_run_id();
     let payload = json!({"args": run_arguments(task, &id)}).to_string();
     let command = helper(&format!("run {id} {} claude", quote(folder)));
-    let failure = match ssh_run(&ssh_arguments(&machine.host, &command, false), payload.as_bytes(), std::time::Duration::from_secs(60)) {
+    let failure = match ssh_run(&machine.ssh_arguments(&command, false), payload.as_bytes(), std::time::Duration::from_secs(60)) {
         Ok((code, stdout, stderr)) => run_failure(texts, code, &String::from_utf8_lossy(&stdout), &stderr),
         Err(error) => Some(error),
     };
@@ -667,6 +720,11 @@ pub fn run_message(texts: &Strings, run: &RemoteRun, computer: &str) -> (String,
 /// The Python program `ssh <host> python3 -` reads: the hook and the helper as data, then the helper's `install`, which
 /// answers with one JSON line. The Mac's `RemoteScript.bootstrap`, with the same events and timeouts.
 pub fn bootstrap() -> String {
+    bootstrap_with_key(None)
+}
+
+/// With AI Hub Bar's public key (the wizard's login): the helper lets it in there for its `gate` only.
+pub fn bootstrap_with_key(key: Option<&str>) -> String {
     let events: Map<String, Value> = crate::hooks::EVENTS.iter().map(|e| ((*e).to_owned(), json!(crate::hooks::timeout_for(e)))).collect();
     let codex: Map<String, Value> = crate::agent_hooks::CODEX_EVENTS.iter().map(|e| ((*e).to_owned(), json!(crate::agent_hooks::codex_timeout(e)))).collect();
     let payload = json!({
@@ -677,6 +735,10 @@ pub fn bootstrap() -> String {
         "copilot_events": crate::agent_hooks::COPILOT_EVENTS,
         "copilot_timeout": crate::hooks::TIMEOUT_SECONDS,
     });
+    let mut payload = payload;
+    if let Some(key) = key {
+        payload["key"] = json!(key);
+    }
     let data = crate::launch::base64(payload.to_string().as_bytes());
     format!(
         "import base64, json\nP = json.loads(base64.b64decode(\"{data}\").decode(\"utf-8\"))\nns = {{\"__name__\": \"aihubbar_bootstrap\"}}\nexec(P[\"helper\"], ns)\nns[\"install\"](P)\n"
@@ -909,9 +971,16 @@ mod tests {
     fn ssh_command_lines() {
         assert_eq!(
             ssh_arguments("mini", &helper("watch --approvals"), true),
-            ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2", "--", "mini", "python3 .aihubbar/remote.py watch --approvals"]
+            ["-T", "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=2", "--", "mini", "python3 .aihubbar/remote.py watch --approvals"]
         );
         assert_eq!(ssh_arguments("mini", "python3 -", false).len(), 8);
+        let keyed = ssh_arguments_with("mini", "python3 .aihubbar/remote.py check", false, Some(std::path::Path::new(r"C:\k\id_ed25519")));
+        assert!(!keyed.contains(&"BatchMode=yes".to_owned()));
+        for option in ["IdentitiesOnly=yes", "PasswordAuthentication=no", "StrictHostKeyChecking=yes"] {
+            assert!(keyed.contains(&option.to_owned()), "{option}");
+        }
+        assert_eq!(&keyed[3..5], &["-i".to_owned(), r"C:\k\id_ed25519".to_owned()]);
+        assert!(bootstrap_with_key(Some("ssh-ed25519 AAAA aihubbar-key:pc-1")).len() > bootstrap().len());
         assert_eq!(quote("it's"), r"'it'\''s'");
         assert_eq!(terminal_remote("/home/o/My 'App'", None), r"cd '/home/o/My '\''App'\''' && exec ${SHELL:-sh} -l");
         assert_eq!(terminal_remote("/p", Some("claude")), "cd '/p' && exec ${SHELL:-sh} -lic 'claude'");
