@@ -684,7 +684,7 @@ final class AppContainer {
             companion.openQuickPrompt = { [quickPrompt] in quickPrompt.show() }
             companion.sendAsTask = { [quickPrompt] task in quickPrompt.show(text: task) }
             // What Lumen may do when told to (SPEC-companion-acts §2): only these, each one a command the app already has.
-            companion.readKnown = { [store, modes, runs, sessions, links, settings] in
+            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted] in
                 var known = CompanionAction.Known()
                 known.projects = store.projects.map(\.name)
                 known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
@@ -692,6 +692,18 @@ final class AppContainer {
                 known.sessions = sessions.items
                     .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
                     .map { .init(id: $0.id, name: $0.session.placeTitle) }
+                // Sessions AI Hub Bar runs itself — here or on a linked computer — and ended ones that can go on.
+                known.writable = sessions.items.compactMap { item in
+                    let session = item.session
+                    guard [.claudeCode, .codex].contains(session.agent) else { return nil }
+                    if let machine = session.machine {
+                        guard settings.companion.otherComputers, let pairing = links.pairing(forMachine: machine.id),
+                              links.sessionRow(session.id, on: pairing)?.writable == true || item.state == .ended else { return nil }
+                    } else {
+                        guard hosted.isHosted(session.id) || item.state == .ended else { return nil }
+                    }
+                    return .init(id: item.id, name: session.placeTitle)
+                }
                 // Linked computers that take a background task for Claude Code right now.
                 known.computers = links.links.filter(\.online).compactMap { link in
                     guard let computer = links.computer(link.id), computer.hasClaude, computer.backgroundAllowed else { return nil }
@@ -702,7 +714,7 @@ final class AppContainer {
                 }
                 return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted] action in
                 switch action {
                 case .open(.panel):
                     PanelOpener.toggle()
@@ -764,6 +776,48 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Запускаю команду «\(name)»."))
+                case .continueSession(let id, let place, let text):
+                    guard let item = sessions.items.first(where: { $0.id == id }) else {
+                        return .failed(CompanionAction.Problem.noSession(place).note ?? "")
+                    }
+                    let session = item.session
+                    if let machine = session.machine {
+                        // Through the link: into a session its hub runs, or an ended one going on there.
+                        guard let pairing = links.pairing(forMachine: machine.id) else { return .failed(String(localized: "Тот компьютер не ответил.")) }
+                        let writable = links.sessionRow(id, on: pairing)?.writable == true
+                        Task { @MainActor in
+                            if writable {
+                                companion.report(await links.intoSession(id, text: text, on: pairing) ?? String(localized: "Сообщение в сессии \(place)."))
+                                return
+                            }
+                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text)
+                            switch answer {
+                            case .started:
+                                companion.report(note ?? String(localized: "Сессия \(place) продолжается."))
+                            case .question(_, let question):
+                                // That computer asks first (an open session, a limit): answered by hand, at the session.
+                                companion.report(String(localized: "\(machine.name) сначала спрашивает: \(question)") + " "
+                                    + String(localized: "Ответить можно в «Компьютерах»: «Продолжить…» у этой сессии."))
+                            case .failed(let why):
+                                companion.report(why)
+                            }
+                        }
+                        return .said(String(localized: "Отправляю в сессию \(place)…"))
+                    }
+                    if hosted.isHosted(id) {
+                        return hosted.send(id, text) ? .said(String(localized: "Сообщение в сессии \(place)."))
+                            : .failed(String(localized: "Сессия \(place) не приняла сообщение."))
+                    }
+                    guard item.state == .ended else { return .failed(CompanionAction.Problem.sessionElsewhere(place).note ?? "") }
+                    Task { @MainActor in
+                        do {
+                            try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: text, resume: id)
+                            companion.report(String(localized: "Сессия \(place) продолжается."))
+                        } catch {
+                            companion.report(error.localizedDescription)
+                        }
+                    }
+                    return .said(String(localized: "Продолжаю сессию \(place)…"))
                 case .hide, .calmer, .remember, .forget, .readClipboard, .look, .whatIsLeft:
                     break
                 }

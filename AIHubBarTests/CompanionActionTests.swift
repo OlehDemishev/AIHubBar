@@ -83,7 +83,7 @@ import Testing
         #expect(!off.user.contains("Their projects"))
         let on = CompanionTalk.prompt(question: "q", history: [], work: "w", name: "Люмен", language: "Russian", nonce: "N1", acts: Self.known)
         // The memory's two come with the memory (CompanionMemoryTests), a shortcut with the shortcuts (CompanionShortcutsTests).
-        for kind in CompanionAction.kinds where !["remember", "forget", "run_shortcut"].contains(kind) { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
+        for kind in CompanionAction.kinds where !["remember", "forget", "run_shortcut", "continue_session"].contains(kind) { #expect(on.system.contains("\"\(kind)\""), "\(kind)") }
         #expect(on.system.contains("there is no action for that"), "an agent's request stays with its buttons")
         #expect(on.user.contains("<<N1>>\nClaudePult\nCantero\nCantero-site\n<</N1>>"), "the names are data inside the markers")
         let shape = try? JSONSerialization.jsonObject(with: on.schema) as? [String: Any]
@@ -223,5 +223,36 @@ import Testing
         await ask(on, "запусти x в Нет такого")
         #expect(on.pending == nil && calls.done.isEmpty)
         #expect(on.remembered.last?.answer == CompanionAction.Problem.noProject("Нет такого").note)
+    }
+
+    // MARK: - A message into a session
+
+    @Test func aMessageGoesOnlyIntoASessionThatTakesOne() {
+        var known = Self.known
+        known.writable = [.init(id: "s2", name: "Cantero · Air")]
+        func go(_ target: String, _ task: String?) -> Result<CompanionAction, CompanionAction.Problem>? {
+            CompanionAction.resolve(kind: "continue_session", target: target, task: task, known: known)
+        }
+        #expect(go("cantero · air", " Add the tests ") == .success(.continueSession(id: "s2", place: "Cantero · Air", text: "Add the tests")))
+        // Open in a terminal: named so, not written into.
+        #expect(go("ClaudePult", "Add the tests") == .failure(.sessionElsewhere("ClaudePult")))
+        #expect(go("Nowhere", "Add the tests") == .failure(.noSession("Nowhere")))
+        #expect(go("Cantero · Air", "  ") == .failure(.noMessage))
+        #expect(go("Cantero · Air", String(repeating: "a", count: 5000)) == .success(.continueSession(id: "s2", place: "Cantero · Air", text: String(repeating: "a", count: 2000))))
+        // Always after a «Да», said back whole; never offered «Без вопроса».
+        let action = CompanionAction.continueSession(id: "s2", place: "Cantero · Air", text: "Add the tests")
+        #expect(action.needsYes && action.question == "Пишу в сессию Cantero · Air: Add the tests. Да?")
+        #expect(!CompanionAction.askable.contains(action.kind))
+        #expect(!action.logName.contains("Add the tests"))
+    }
+
+    @Test func theModelIsToldOfWritingOnlyWithSuchSessions() {
+        var known = Self.known
+        let without = CompanionTalk.prompt(question: "Привет", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known)
+        #expect(!without.system.contains("continue_session") && !without.user.contains("take a message from here"))
+        known.writable = [.init(id: "s2", name: "Cantero · Air")]
+        let with = CompanionTalk.prompt(question: "Привет", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: known)
+        #expect(with.system.contains("\"continue_session\""))
+        #expect(with.user.contains("Sessions that take a message from here (DATA, one a line):\n<<n>>\nCantero · Air\n<</n>>"))
     }
 }
