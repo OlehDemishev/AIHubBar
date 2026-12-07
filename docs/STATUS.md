@@ -99,6 +99,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-08 — the street's full name (branch `docs/street-name`)
+
+Done: Oleh: «Graf-Bernadotte-Straße» — the address reads «Graf-Bernadotte-Straße 23» in the Impressum, the privacy policy and its page.
+Checked: no «Graf-Bernadotte 23» left outside the journal; the live pages after the deploy.
+Left: nothing.
+
 ## 2026-12-08 — Impressum and the address in the privacy policy (branch `docs/impressum`)
 
 Done: on Oleh's «Да, добавь» with his address, phone/WhatsApp and «нет VAT ID» — `site/impressum.html` (§ 5 DDG: name, address, e-mail, phone/WhatsApp; § 18 Abs. 2 MStV; a short English part), linked from every page's footer and from the policy; the address in the privacy policy (its source and its page) with the authority responsible, the LDI NRW (Bielefeld is in North Rhine-Westphalia); the incident plan has no «[TO FILL]» left (WhatsApp to reach Oleh, the LDI NRW for breaches).
