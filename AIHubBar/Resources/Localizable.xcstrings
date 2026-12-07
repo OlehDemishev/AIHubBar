@@ -295285,6 +295285,82 @@
         }
       }
     },
+    "Каждый вопрос и ответ записываются в «Журнал» — его видят и привязанные телефоны, и Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every question and answer is written to “Log”, which linked phones and Telegram /journal can see. Then it can answer “what did we talk about this morning?” from the records: past conversations go with a question to the chosen AI service. Keys are removed."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожне запитання й відповідь записуються в «Журнал» — його бачать і прив’язані телефони, і Telegram /journal. Тоді на «про що ми говорили зранку?» він відповість за записами: минулі розмови йдуть із запитанням у вибраний сервіс AI. Ключі вирізаються."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Frage und Antwort wird ins „Protokoll“ geschrieben – verknüpfte Telefone und Telegram /journal sehen es. Dann beantwortet er „Worüber haben wir heute Morgen gesprochen?“ aus den Einträgen: frühere Gespräche gehen mit einer Frage an den gewählten AI-Dienst. Schlüssel werden entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque question et réponse est écrite dans « Journal », que voient les téléphones liés et Telegram /journal. Il peut alors répondre à « de quoi avons-nous parlé ce matin ? » d’après les entrées : les conversations passées partent avec une question vers le service AI choisi. Les clés sont retirées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pregunta y respuesta se escribe en «Registro», que ven los teléfonos vinculados y Telegram /journal. Así podrá responder «¿de qué hablamos esta mañana?» con los registros: las conversaciones pasadas van con una pregunta al servicio de AI elegido. Las claves se eliminan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni domanda e risposta viene scritta nel «Registro», che vedono i telefoni collegati e Telegram /journal. Così potrà rispondere a «di cosa abbiamo parlato stamattina?» dai record: le conversazioni passate vanno con una domanda al servizio AI scelto. Le chiavi vengono rimosse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pergunta e resposta é gravada no “Registro”, que os telefones vinculados e o Telegram /journal veem. Assim ele responde a “do que falamos hoje de manhã?” pelos registros: conversas anteriores vão com uma pergunta para o serviço de AI escolhido. As chaves são removidas."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każde pytanie i odpowiedź trafiają do „Dziennika”, który widzą powiązane telefony i Telegram /journal. Wtedy odpowie na „o czym rozmawialiśmy rano?” na podstawie wpisów: wcześniejsze rozmowy idą z pytaniem do wybranej usługi AI. Klucze są usuwane."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問と回答はすべて「ログ」に記録され、リンクした電話と Telegram /journal からも見えます。「今朝何を話した?」には記録から答えます。過去の会話は質問と一緒に選んだ AI サービスに送られます。キーは取り除かれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 질문과 답변이 “로그”에 기록되며, 연결된 휴대폰과 Telegram /journal에서도 볼 수 있습니다. 그러면 “오늘 아침에 무슨 얘기를 했지?”에 기록으로 답합니다. 지난 대화는 질문과 함께 선택한 AI 서비스로 전송됩니다. 키는 제거됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُكتب كل سؤال وجواب في «السجل»، الذي تراه الهواتف المرتبطة و Telegram /journal. عندها يجيب عن «عمّ تحدثنا هذا الصباح؟» من السجلات: تذهب المحادثات السابقة مع السؤال إلى خدمة AI المختارة. تُزال المفاتيح."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap pertanyaan dan jawaban ditulis ke «Log», yang terlihat oleh ponsel tertaut dan Telegram /journal. Lalu ia bisa menjawab «tadi pagi kita bicara apa?» dari catatan: percakapan lama ikut dikirim bersama pertanyaan ke layanan AI yang dipilih. Kunci dihapus."
+          }
+        }
+      }
+    },
     "Личного голоса для этого языка нет или macOS не дала его приложению — пока говорит обычный голос macOS.": {
       "localizations": {
         "en": {
@@ -295433,6 +295509,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suara Pribadi macOS: dibuat di Pengaturan Sistem → Aksesibilitas → Suara Pribadi. Hanya berbicara dalam bahasa saat direkam."
+          }
+        }
+      }
+    },
+    "Разговор с компаньоном": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation with the companion"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова з компаньйоном"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch mit dem Begleiter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation avec le compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación con el compañero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversazione con il compagno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversa com o companheiro"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa z towarzyszem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンとの会話"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언과의 대화"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثة مع الرفيق"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan dengan pendamping"
+          }
+        }
+      }
+    },
+    "Разговор с компаньоном: «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation with the companion: “%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова з компаньйоном: «%@»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräch mit dem Begleiter: „%@“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation avec le compagnon : « %@ »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación con el compañero: «%@»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversazione con il compagno: «%@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversa com o companheiro: “%@”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa z towarzyszem: „%@”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンとの会話:「%@」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언과의 대화: “%@”"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثة مع الرفيق: «%@»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan dengan pendamping: “%@”"
+          }
+        }
+      }
+    },
+    "Хранить разговоры": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep conversations"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати розмови"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespräche speichern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver les conversations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar las conversaciones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva le conversazioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar as conversas"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuj rozmowy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話を保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화 저장"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ المحادثات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan percakapan"
           }
         }
       }
