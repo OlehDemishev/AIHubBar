@@ -248,6 +248,22 @@ struct CompanionSection: View {
                 ForEach(CompanionVoiceEngine.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .help("macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. Gemini и OpenAI — живее всех, но читаемый текст уходит в Google или OpenAI; нужен их ключ в «Сервисах AI». У Gemini есть бесплатный тариф, но на нём Google может использовать этот текст для улучшения своих продуктов; OpenAI оплачивается по их тарифу.")
+            if settings.companion.voiceEngine == .system {
+                Toggle("Говорить моим голосом", systemImage: "person.wave.2", isOn: Binding(
+                    get: { settings.companion.personalVoice },
+                    set: { on in
+                        settings.companion.personalVoice = on
+                        guard on else { return }
+                        Task {
+                            // macOS asks once; refused — the switch goes back.
+                            if await !CompanionVoice.requestPersonalVoice() { settings.companion.personalVoice = false }
+                        }
+                    }))
+                    .help("Личный голос macOS: создаётся в Системных настройках → «Универсальный доступ» → «Личный голос». Говорит только на языке, на котором записан.")
+                if settings.companion.personalVoice, !CompanionVoice.hasPersonalVoice {
+                    Footnote(text: String(localized: "Личного голоса для этого языка нет или macOS не дала его приложению — пока говорит обычный голос macOS."))
+                }
+            }
             if settings.companion.voiceEngine == .openai {
                 Picker("Голос OpenAI", systemImage: "person.wave.2", selection: $settings.companion.openAIVoice) {
                     ForEach(CompanionCloudSpeech.voices, id: \.self) { Text(verbatim: $0.capitalized).tag($0) }

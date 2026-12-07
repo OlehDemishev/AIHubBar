@@ -295208,6 +295208,234 @@
           }
         }
       }
+    },
+    "Говорить моим голосом": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speak in my voice"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорити моїм голосом"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit meiner Stimme sprechen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parler avec ma voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hablar con mi voz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parla con la mia voce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falar com a minha voz"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mów moim głosem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の声で話す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 목소리로 말하기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحدث بصوتي"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicara dengan suara saya"
+          }
+        }
+      }
+    },
+    "Личного голоса для этого языка нет или macOS не дала его приложению — пока говорит обычный голос macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no Personal Voice for this language, or macOS did not give it to the app — the usual macOS voice speaks for now."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Особистого голосу для цієї мови немає або macOS не дала його застосунку — поки говорить звичайний голос macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Sprache gibt es keine Eigene Stimme, oder macOS hat sie der App nicht freigegeben – vorerst spricht die übliche macOS-Stimme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y a pas de Voix personnelle pour cette langue, ou macOS ne l'a pas accordée à l'app — pour l'instant, la voix habituelle de macOS parle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay Voz personal para este idioma, o macOS no se la ha dado a la app; por ahora habla la voz habitual de macOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è una Voce personale per questa lingua, oppure macOS non l'ha concessa all'app: per ora parla la solita voce di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há Voz Pessoal para este idioma, ou o macOS não a liberou para o app — por enquanto fala a voz habitual do macOS."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma Głosu indywidualnego dla tego języka albo macOS nie udostępnił go aplikacji — na razie mówi zwykły głos macOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この言語のパーソナルボイスがないか、macOSがアプリに許可していません。当面はmacOSの通常の声で話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 언어의 개인 음성이 없거나 macOS가 앱에 허용하지 않았습니다. 지금은 macOS의 일반 음성으로 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد صوت شخصي لهذه اللغة، أو لم يمنحه macOS للتطبيق — يتحدث صوت macOS المعتاد حاليًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada Suara Pribadi untuk bahasa ini, atau macOS tidak memberikannya kepada app — untuk saat ini suara macOS biasa yang berbicara."
+          }
+        }
+      }
+    },
+    "Личный голос macOS: создаётся в Системных настройках → «Универсальный доступ» → «Личный голос». Говорит только на языке, на котором записан.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Personal Voice: made in System Settings → Accessibility → Personal Voice. It speaks only the language it was recorded in."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Особистий голос macOS: створюється в Системних параметрах → «Доступність» → «Особистий голос». Говорить лише мовою, якою записаний."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Stimme von macOS: wird in den Systemeinstellungen → Bedienungshilfen → Eigene Stimme erstellt. Sie spricht nur die Sprache, in der sie aufgenommen wurde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix personnelle de macOS : créée dans Réglages Système → Accessibilité → Voix personnelle. Elle ne parle que la langue dans laquelle elle a été enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz personal de macOS: se crea en Ajustes del Sistema → Accesibilidad → Voz personal. Solo habla el idioma en el que se grabó."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce personale di macOS: si crea in Impostazioni di Sistema → Accessibilità → Voce personale. Parla solo la lingua in cui è stata registrata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz Pessoal do macOS: criada em Ajustes do Sistema → Acessibilidade → Voz Pessoal. Fala apenas o idioma em que foi gravada."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos indywidualny macOS: tworzy się go w Ustawieniach systemowych → Dostępność → Głos indywidualny. Mówi tylko w języku, w którym został nagrany."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSのパーソナルボイス：「システム設定」→「アクセシビリティ」→「パーソナルボイス」で作成します。録音した言語でのみ話します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 개인 음성: 시스템 설정 → 손쉬운 사용 → 개인 음성에서 만듭니다. 녹음한 언어로만 말합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصوت الشخصي في macOS: يُنشأ في إعدادات النظام ← تسهيلات الاستخدام ← الصوت الشخصي. يتحدث فقط باللغة التي سُجّل بها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara Pribadi macOS: dibuat di Pengaturan Sistem → Aksesibilitas → Suara Pribadi. Hanya berbicara dalam bahasa saat direkam."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -330,6 +330,16 @@ PR. Stages 0–4 are part of 1.0.
    bubble stops the voice. The release's entitlements get `com.apple.security.device.audio-input`. Left: the service and
    model picker, «Характер», streaming, «Экономика» under its own name, the voice's speed and choice, a real level meter,
    Personal Voice, the usage texts in other languages (Info.plist is Russian only).
+   **The last three, 2026-12-07 (branch `feat/companion-plans-end`):** the meter of «Слушает» is real — the tap of the
+   held key gives how loud the microphone hears about ten times a second (`CompanionSpeech.level(rms:)`, −50…−10 dB),
+   and the four bars stand that tall; only the number leaves the audio thread, no sound is kept. «Говорить моим
+   голосом» under «Чей голос: macOS» — the person's Personal Voice, asked of macOS once when switched on; it speaks
+   only when there is one for the app's language, never by itself. The usage texts macOS shows when it asks for the
+   microphone, speech recognition, Focus, the local network and Terminal are in all 13 languages
+   (`InfoPlist.xcstrings`). Measured on the Mac mini (0.17.0-beta.35, «Откликаться на имя» on, «Ретро» walking
+   «Живо», 50 s of `top`): 5–18 % of one core, 12 % on average — listening and the 3D figure together, not told
+   apart. Still not done: not listening while the screen is shared (macOS gives an app no way to know), the same
+   measurement on the Air on battery.
    **Part 3, 2026-12-04 (branch `feat/companion-character`):** «Разговор» → «Кто отвечает» — «Автоматически» (Claude Code,
    else the Anthropic key), Claude Code, Anthropic API or any API service with a key in «Сервисы AI» (its model from
    there; `APIClient` takes the instructions apart now — Anthropic's `system`, the others' first message); «Модель» for
