@@ -64,6 +64,39 @@ struct CommandHotKeysTests {
         #expect(PanelOpener.panelItem(among: [layout], other: layout) == nil)
     }
 
+    /// «Настройки…» from the panel: Settings opens only once the panel has gone (#898 opened it first and the panel
+    /// took it out of sight, #902); with no panel, or no permission to close it, at once.
+    @Test func settingsWaitForThePanelToClose() async {
+        @MainActor final class Counts { var opened = 0, clicks = 0, panelOpen = true }
+        let c = Counts()
+        PanelOpener.closeThen(isOpen: { false }, close: { c.clicks += 1; return true }) { c.opened += 1 }
+        #expect(c.opened == 1 && c.clicks == 0)
+        PanelOpener.closeThen(isOpen: { true }, close: { c.clicks += 1; return false }) { c.opened += 1 }
+        #expect(c.opened == 2 && c.clicks == 1)
+
+        PanelOpener.closeThen(isOpen: { c.panelOpen }, close: { c.clicks += 1; return true }) { c.opened += 1 }
+        #expect(c.opened == 2 && c.clicks == 2)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(c.opened == 2)
+        c.panelOpen = false
+        for _ in 0..<50 where c.opened == 2 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(c.opened == 3)
+
+        // A click that missed the item: Settings still opens, a moment later.
+        PanelOpener.closeThen(isOpen: { true }, close: { true }) { c.opened += 1 }
+        for _ in 0..<100 where c.opened == 3 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(c.opened == 4)
+    }
+
+    @Test func theSettingsWindowIsFoundByItsIdentifier() {
+        let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
+        let other = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
+        let settings = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
+        settings.identifier = NSUserInterfaceItemIdentifier(SettingsWindow.identifier)
+        #expect(SettingsWindow.find(in: [other, settings]) === settings)
+        #expect(SettingsWindow.find(in: [other]) == nil)
+    }
+
     @Test func theAppsOwnKeys() {
         let settings = settings()
         settings.panelHotKey = .controlOptionC
