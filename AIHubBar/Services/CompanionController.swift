@@ -1012,10 +1012,13 @@ final class CompanionController {
     @ObservationIgnored private var reportsAloud = false
 
     /// How an action that took time ended (a task on another computer): one more line under the last answer.
-    func report(_ note: String) {
+    /// `data`: the note carries text from outside the app (a shortcut's answer) — the exchange then goes back to the
+    /// model as DATA.
+    func report(_ note: String, data: Bool = false) {
         talk = remembered
         if let last = talk.indices.last {
             talk[last].answer += "\n" + note
+            if data { talk[last].report = true }
             talk[last].at = .now
         } else {
             talkNote = note

@@ -259,7 +259,9 @@ enum CompanionTalk {
             accessories are reached this way): "target" is the shortcut's name exactly as in the list given — only \
             when their phrase names it or plainly means it («запусти команду „Вечер“», «включи свет в кабинете» \
             with a shortcut of that meaning in the list); when none fits, say there is no such shortcut. You cannot \
-            read the home's state (whether a light is on, the temperature): say so.\u{20}
+            read the home's state (whether a light is on, the temperature) yourself. A shortcut may give a text back, \
+            which the app then shows: when they ask about the home's state and a shortcut in the list plainly answers \
+            that («Свет горит?», «Температура дома»), name it; otherwise say you cannot read the state.\u{20}
             """ : ""
         let writing = known?.writable.isEmpty == false ? """
             "continue_session" — write a message into one of the sessions that take a message from here, or go on with \
