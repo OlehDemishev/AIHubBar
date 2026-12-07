@@ -255,4 +255,17 @@ struct CompanionSightTests {
         }
         #expect(!prompt.user.contains("Their projects"))
     }
+
+    @Test @MainActor func aLimitsQuestionIsAnsweredOnlyWithAfterTheReset() {
+        let calls = Calls()
+        let companion = companion(calls)
+        let later = CompanionAction.continueSession(id: "s2", place: "Cantero · Air", text: "Add the tests", afterReset: true)
+        #expect(later.needsYes && later.question == "Продолжу сессию Cantero · Air после сброса лимита: Add the tests. Да?")
+        #expect(later.logName.hasSuffix("after the limit's reset"))
+        companion.propose(later, saying: "Air сначала спрашивает: Лимит почти исчерпан.")
+        #expect(companion.pending == later && calls.done.isEmpty, "asked, not done")
+        let task = CompanionAction.startTask(project: "Cantero", text: "Run the tests",
+                                             on: .init(pairing: "p", name: "Air", key: "k", afterReset: true))
+        #expect(task.needsYes && task.question == "Запущу на Air в Cantero после сброса лимита: Run the tests. Да?")
+    }
 }

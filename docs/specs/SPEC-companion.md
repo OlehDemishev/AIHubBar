@@ -301,6 +301,10 @@ PR. Stages 0–4 are part of 1.0.
    settings); the tile «Люмен» in «Быстрые переключатели» and a sparkle in the panel's header, both «Спрятать Люмена»;
    the assistant offers «Компаньон» on every Mac and the template «Разработчик с Claude» ticks it on a Mac without a
    notch. Left: «вместо уведомлений» counting the companion.
+   **«Только у компаньона», 2026-12-07 (branch `feat/companion-leftovers-5`):** «Запросы и ожидание — только у
+   компаньона» in «Где показывать» (off): while Lumen is seen on screen and shows that kind, the system
+   notification of a request or a wait does not come; hidden, the screen locked or asleep — it comes as usual.
+   The island's own switch works as before, and either one keeps the notification back.
 3. **Conversation.** The field «Спросить…», the state summary, the AI service, answers in the bubble and spoken,
    follow-ups, buttons instead of actions, spoken events, «Экономика» and «Журнал». The key to talk (⌃⌥Space).
    Tests: the summary has no file contents or keys, an action is only ever a button.
@@ -338,6 +342,10 @@ PR. Stages 0–4 are part of 1.0.
    as they are written (taken out of the unfinished JSON — `CompanionStream.answer(soFar:)`), and an answer said aloud
    starts at the first finished sentence, the rest queued as it comes, within the same three sentences and 320
    characters. Other API services still answer whole. Left: streaming from the other services.
+   **The other services stream too, 2026-12-07 (branch `feat/companion-leftovers-5`):** an OpenAI-style service
+   (OpenAI, Gemini, xAI, DeepSeek, a compatible server…) is asked with `stream` and `stream_options.include_usage`
+   (`APIClient.stream`): the bubble shows the words as they come and the voice starts at the first sentence. A
+   server that refuses the stream's fields (400, 422) or answers whole all the same is read as before.
    **Part 5, 2026-12-05 (branch `feat/companion-openai-voice`):** «Чей голос» in «Голос» — macOS or OpenAI (§5.2),
    with the voice picker and a note when no OpenAI key is stored. Not heard live yet: this Mac has no OpenAI key.
    **Part 6, 2026-12-05 (branch `feat/companion-piper-voice`):** «Piper» as the third choice (§5.2) — the voices, the

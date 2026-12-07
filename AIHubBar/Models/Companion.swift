@@ -327,6 +327,9 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var searchesWeb = true
     /// «Смотреть на экран, когда прошу» (SPEC-companion-acts §7): one picture for one question, never by itself.
     var seesScreen = true
+    /// «Запросы и ожидание — только у компаньона» (SPEC-companion §3.1, SPEC-notch §4): while it is seen and shows
+    /// the kind, the system notification of a request or a wait does not come.
+    var replacesNotifications = false
     /// «Запускать быстрые команды» (SPEC-companion-acts §7): a shortcut by its name, after a «Да».
     var runsShortcuts = true
     /// The shortcuts run without the «Да», by name.
@@ -411,6 +414,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         acts = (try? c.decodeIfPresent(CompanionActs.self, forKey: .acts)) ?? defaults.acts
         searchesWeb = (try? c.decodeIfPresent(Bool.self, forKey: .searchesWeb)) ?? defaults.searchesWeb
         seesScreen = (try? c.decodeIfPresent(Bool.self, forKey: .seesScreen)) ?? defaults.seesScreen
+        replacesNotifications = (try? c.decodeIfPresent(Bool.self, forKey: .replacesNotifications)) ?? defaults.replacesNotifications
         runsShortcuts = (try? c.decodeIfPresent(Bool.self, forKey: .runsShortcuts)) ?? defaults.runsShortcuts
         freeShortcuts = (try? c.decodeIfPresent(Set<String>.self, forKey: .freeShortcuts)) ?? []
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
@@ -452,6 +456,12 @@ struct CompanionSettings: Codable, Equatable, Sendable {
 
     func shows(_ kind: NotchEventKind, islandOn: Bool) -> Bool {
         (events ?? Self.defaultEvents(islandOn: islandOn)).contains(kind)
+    }
+
+    /// Whether the system notification of this kind is left out: the switch is on, it is a request or a wait, the
+    /// companion shows that kind and is seen on screen now.
+    func replaces(_ kind: NotchEventKind, islandOn: Bool, seen: Bool) -> Bool {
+        replacesNotifications && seen && [.request, .waiting].contains(kind) && shows(kind, islandOn: islandOn)
     }
 
     /// The night hours, across midnight too (23 → 8).

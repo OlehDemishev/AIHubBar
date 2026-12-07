@@ -354,8 +354,9 @@ final class AppContainer {
                 }
             case .other(let provider):
                 do {
-                    let answer = try await APIClient.complete(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
-                                                              maxTokens: prompt.maxTokens)
+                    // The other services' answers are shown as they are written too (SPEC-companion §5.2).
+                    let answer = try await APIClient.stream(provider, config: settings.aiServices, prompt: prompt.user, system: prompt.system,
+                                                            maxTokens: prompt.maxTokens) { text in Task { @MainActor in partial(text) } }
                     reply = .success((answer.text, SpendRecord(date: .now, provider: provider, model: settings.aiServices.model(provider) ?? "",
                                                                inputTokens: answer.inputTokens, outputTokens: answer.outputTokens,
                                                                source: SpendRecord.companion), false))
@@ -378,10 +379,10 @@ final class AppContainer {
                 return .failure(refusal)
             }
         }
-        companion.readNotes = { [settings] in
+        companion.readNotes = { [settings] question in
             // The main account's notes and those of accounts with a config folder of their own.
             let roots = await MainActor.run { [CompanionMemory.claudeProjects] + settings.claudeAccounts.map { CompanionMemory.claudeProjects(configDir: $0.expandedDir) } }
-            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots) }.value
+            return await Task.detached(priority: .userInitiated) { CompanionMemory.claudeNotes(in: roots, for: question) }.value
         }
         AppDelegate.readAloud = { [companion] text in companion.readAloud(text, from: "the Service") }
         companion.readPast = { await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value }
@@ -757,9 +758,17 @@ final class AppContainer {
                 case .startTask(let name, let text, let remote?):
                     // Through the link, as «Новая задача» sends it; the answer comes later.
                     Task { @MainActor in
-                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text) {
-                        case .started:
-                            companion.report(String(localized: "Запущено на \(remote.name)."))
+                        switch await links.startTask(on: remote.pairing, project: remote.key, agent: "claude", text: text,
+                                                     whenLimit: remote.afterReset ? "after_reset" : nil) {
+                        case .started(let run):
+                            companion.report(run == nil && remote.afterReset ? String(localized: "Запустится на \(remote.name) после сброса лимита.")
+                                : String(localized: "Запущено на \(remote.name)."))
+                        case .question("limit", let question) where !remote.afterReset:
+                            // A limit there: the next «Да?» is to start after its reset — «сейчас» is only by hand.
+                            var later = remote
+                            later.afterReset = true
+                            companion.propose(.startTask(project: name, text: text, on: later),
+                                              saying: String(localized: "\(remote.name) сначала спрашивает: \(question)"))
                         case .question(_, let question):
                             // The other computer asks first (a limit, a busy folder): «Новая задача» answers it.
                             companion.report(String(localized: "\(remote.name) сначала спрашивает: \(question)"))
@@ -795,7 +804,7 @@ final class AppContainer {
                         }
                     }
                     return .said(String(localized: "Запускаю команду «\(name)»."))
-                case .continueSession(let id, let place, let text, let asCopy):
+                case .continueSession(let id, let place, let text, let asCopy, let afterReset):
                     guard let item = sessions.items.first(where: { $0.id == id }) else {
                         return .failed(CompanionAction.Problem.noSession(place).note ?? "")
                     }
@@ -809,13 +818,18 @@ final class AppContainer {
                                 companion.report(await links.intoSession(id, text: text, on: pairing) ?? String(localized: "Сообщение в сессии \(place)."))
                                 return
                             }
-                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, ifOpen: asCopy ? "fork" : nil)
+                            let (answer, note) = await links.continueSession(on: pairing, session: session, text: text, whenLimit: afterReset ? "after_reset" : nil,
+                                                                                  ifOpen: asCopy ? "fork" : nil)
                             switch answer {
                             case .started:
                                 companion.report(note ?? String(localized: "Сессия \(place) продолжается."))
                             case .question("session_open", let question) where !asCopy:
                                 // The session is open there: its question is the next «Да?» — a copy goes on, the open one stays.
-                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true),
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: true, afterReset: afterReset),
+                                                  saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
+                            case .question("limit", let question) where !afterReset:
+                                // A limit there: the next «Да?» is to go on after its reset — «сейчас» is only by hand.
+                                companion.propose(.continueSession(id: id, place: place, text: text, asCopy: asCopy, afterReset: true),
                                                   saying: String(localized: "\(machine.name) сначала спрашивает: \(question)"))
                             case .question(_, let question):
                                 // Another question of that computer's (a limit): answered by hand, at the session.

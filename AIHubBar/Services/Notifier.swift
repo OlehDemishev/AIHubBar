@@ -248,8 +248,9 @@ enum Notifier {
     /// «Остров у чёлки» sees every notification that gets through (SPEC-notch §3.2); true = the island showed it
     /// instead, so no system notification (only when the person chose that, SPEC-notch §4).
     static var island: ((_ id: String, _ kind: NotificationKind, _ title: String, _ body: String, _ target: NotificationTarget) -> Bool)?
-    /// «Компаньон» sees every notification that gets through too, as a bubble (SPEC-companion §4); it never replaces one.
-    static var companion: ((_ id: String, _ kind: NotificationKind, _ title: String, _ body: String, _ target: NotificationTarget) -> Void)?
+    /// «Компаньон» sees every notification that gets through too, as a bubble (SPEC-companion §4). true = it is seen
+    /// and the person chose «только у компаньона» for requests and waits.
+    static var companion: ((_ id: String, _ kind: NotificationKind, _ title: String, _ body: String, _ target: NotificationTarget) -> Bool)?
 
     static func post(id: String, title: String, body: String, target: NotificationTarget = .none) {
         if let kind = NotificationKind(id: id) {
@@ -259,9 +260,14 @@ enum Notifier {
                 return
             }
             throttle.record(id: id)
-            companion?(id, kind, title, body, target)
+            // Both are told, whichever keeps the notification back.
+            let atCompanion = companion?(id, kind, title, body, target) == true
             if island?(id, kind, title, body, target) == true {
                 AppLog.info("Notification «\(title)» shown in the notch island only")
+                return
+            }
+            if atCompanion {
+                AppLog.info("Notification «\(title)» shown at the companion only")
                 return
             }
         }

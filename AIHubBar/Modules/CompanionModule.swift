@@ -361,6 +361,11 @@ struct EventPlacesSection: View {
                     }
                 }
             }
+            Toggle("Запросы и ожидание — только у компаньона", systemImage: "bell.slash", isOn: Binding(
+                get: { settings.companion.replacesNotifications },
+                set: { settings.companion.replacesNotifications = $0 }
+            ))
+            .help("Пока \(settings.companion.displayName) виден на экране и показывает запросы и ожидание, уведомление macOS о них не приходит. Спрятан, экран заблокирован или спит — уведомление придёт как обычно. Telegram — без изменений.")
         } header: {
             Text("Где показывать")
         } footer: {

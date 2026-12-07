@@ -57,13 +57,17 @@ enum CompanionAction: Equatable, Sendable {
     case whatIsLeft
     /// «Продолжи сессию Cantero: добавь тесты» (§2): a message into a session that takes one from here — one AI Hub Bar
     /// runs, here or on a linked computer — or an ended one going on with it. Always after a «Да».
-    case continueSession(id: String, place: String, text: String, asCopy: Bool = false)
+    /// `afterReset`: that computer asked about a limit, and the person's «Да» was to go on once it resets — never
+    /// «сейчас, несмотря на лимит», which stays a choice made by hand.
+    case continueSession(id: String, place: String, text: String, asCopy: Bool = false, afterReset: Bool = false)
 
     /// A linked computer and the project's key there (`task.start`).
     struct Remote: Equatable, Sendable {
         var pairing: String
         var name: String
         var key: String
+        /// That computer asked about a limit and the person's «Да» was to start once it resets.
+        var afterReset = false
     }
 
     /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
@@ -294,6 +298,8 @@ enum CompanionAction: Equatable, Sendable {
     /// What it is about to do, said back whole before the «Да» (§2).
     var question: String {
         switch self {
+        case .startTask(let project, let text, let remote?) where remote.afterReset:
+            String(localized: "Запущу на \(remote.name) в \(project) после сброса лимита: \(text). Да?")
         case .startTask(let project, let text, let remote?): String(localized: "Запускаю на \(remote.name) в \(project): \(text). Да?")
         case .startTask(let project, let text, nil): String(localized: "Запускаю в \(project): \(text). Да?")
         case .stopTask(_, let project): String(localized: "Останавливаю задачу в \(project). Да?")
@@ -302,8 +308,9 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "Запомнить: «\(text)»? Да?")
         case .forget(_, let text): String(localized: "Забыть: «\(text)»? Да?")
         case .runShortcut(let name): String(localized: "Запускаю быструю команду «\(name)». Да?")
-        case .continueSession(_, let place, let text, false): String(localized: "Пишу в сессию \(place): \(text). Да?")
-        case .continueSession(_, let place, let text, true): String(localized: "Продолжаю копией сессию \(place): \(text). Да?")
+        case .continueSession(_, let place, let text, _, true): String(localized: "Продолжу сессию \(place) после сброса лимита: \(text). Да?")
+        case .continueSession(_, let place, let text, false, false): String(localized: "Пишу в сессию \(place): \(text). Да?")
+        case .continueSession(_, let place, let text, true, false): String(localized: "Продолжаю копией сессию \(place): \(text). Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: ""
         }
     }
@@ -328,7 +335,8 @@ enum CompanionAction: Equatable, Sendable {
         // The shortcut's name stays out of the text log.
         case .runShortcut: "run a shortcut"
         case .whatIsLeft: "tell what is left"
-        case .continueSession(_, let place, _, let asCopy): "\(asCopy ? "continue a copy of" : "write into") the session \(place)"
+        case .continueSession(_, let place, _, let asCopy, let afterReset):
+            "\(asCopy ? "continue a copy of" : "write into") the session \(place)\(afterReset ? " after the limit's reset" : "")"
         }
     }
 
@@ -343,7 +351,7 @@ enum CompanionAction: Equatable, Sendable {
         case .remember(let text, _): String(localized: "запомнить: \(text)")
         case .forget(_, let text): String(localized: "забыть: \(text)")
         case .runShortcut(let name): String(localized: "быстрая команда «\(name)»")
-        case .continueSession(_, let place, let text, _): String(localized: "в сессию \(place): \(text)")
+        case .continueSession(_, let place, let text, _, _): String(localized: "в сессию \(place): \(text)")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft: logName
         }
     }
