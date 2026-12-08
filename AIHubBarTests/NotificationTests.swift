@@ -8,8 +8,8 @@ struct NotificationTests {
         NotificationTarget.session(id: "s1"),
         .run(id: "r1", pullRequest: "https://github.com/O/A/pull/7"),
         .run(id: "r2", pullRequest: nil),
-        .file(path: "/P/_daily-report/reports/latest.html"),
-        .window(id: "cleanup-output"),
+        .file(path: "/P/reports/latest.html"),
+        .window(id: "economics"),
         .paused(ids: ["r1", "r2"]),
         .none,
     ])
@@ -45,7 +45,7 @@ struct NotificationTests {
         #expect(NotificationAction.resolve(.run(id: "r", pullRequest: nil), action: click) == .openRunLog(id: "r"))
         #expect(NotificationAction.resolve(.run(id: "r", pullRequest: "javascript:alert(1)"), action: click) == .openRunLog(id: "r"))
         #expect(NotificationAction.resolve(.file(path: "/a.html"), action: click) == .openFile(path: "/a.html"))
-        #expect(NotificationAction.resolve(.window(id: "cleanup-output"), action: click) == .openWindow(id: "cleanup-output"))
+        #expect(NotificationAction.resolve(.window(id: "economics"), action: click) == .openWindow(id: "economics"))
         #expect(NotificationAction.resolve(.none, action: click) == .nothing)
         #expect(NotificationAction.resolve(.paused(ids: ["a", "b"]), action: NotificationAction.handOver) == .handOver(ids: ["a", "b"]))
         #expect(NotificationAction.resolve(.paused(ids: ["a", "b"]), action: click) == .openRunLog(id: "a"), "a click only opens the log")

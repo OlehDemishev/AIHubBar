@@ -85,4 +85,37 @@ struct CompanionSpeechTests {
         #expect(!CompanionTalkKey.controlOptionSpace.clashes(with: .controlOptionC))
         #expect(!CompanionTalkKey.controlOptionSpace.clashes(with: .off))
     }
+
+    @Test func thePersonsOwnVoiceSpeaksOnlyWhenAskedAndInItsLanguage() {
+        let voices = [CompanionSpeech.Voice(id: "ru.premium", language: "ru-RU", quality: 3),
+                      CompanionSpeech.Voice(id: "ru.mine", language: "ru-RU", quality: 1, isPersonal: true),
+                      CompanionSpeech.Voice(id: "en.mine", language: "en-US", quality: 3, isPersonal: true)]
+        #expect(CompanionSpeech.bestVoice(voices, language: "ru", region: "RU")?.id == "ru.premium", "never by itself")
+        #expect(CompanionSpeech.bestVoice(voices, language: "ru", region: "RU", personal: true)?.id == "ru.mine")
+        // None recorded in this language: the usual voice, not the person's voice of another language.
+        #expect(CompanionSpeech.bestVoice(voices, language: "de", region: "DE", personal: true) == nil)
+        let english = voices + [CompanionSpeech.Voice(id: "en.default", language: "en-US", quality: 1)]
+        #expect(CompanionSpeech.bestVoice(english, language: "en", region: "US")?.id == "en.default")
+    }
+
+    @Test func theMeterFollowsTheVoice() {
+        #expect(CompanionSpeech.level(rms: 0) == 0)
+        #expect(CompanionSpeech.level(rms: .nan) == 0)
+        #expect(CompanionSpeech.level(rms: 0.001) == 0, "−60 dB: a quiet room")
+        #expect(CompanionSpeech.level(rms: 1) == 1)
+        let speech = CompanionSpeech.level(rms: 0.05)
+        #expect(speech > 0.5 && speech < 0.7, "−26 dB: a voice at a desk")
+        #expect(CompanionSpeech.level(rms: 0.02) < speech)
+    }
+
+    @Test func theUsageTextsAreInEveryLanguage() {
+        for language in ["ru", "en", "uk", "de", "fr", "es", "it", "pt-BR", "pl", "ja", "ko", "ar", "id"] {
+            let path = Bundle.main.path(forResource: "InfoPlist", ofType: "strings", inDirectory: nil, forLocalization: language)
+            let table = path.flatMap { NSDictionary(contentsOfFile: $0) as? [String: String] } ?? [:]
+            for key in ["NSAppleEventsUsageDescription", "NSMicrophoneUsageDescription", "NSFocusStatusUsageDescription",
+                        "NSSpeechRecognitionUsageDescription", "NSLocalNetworkUsageDescription"] {
+                #expect(!(table[key] ?? "").isEmpty, "\(key) in \(language)")
+            }
+        }
+    }
 }

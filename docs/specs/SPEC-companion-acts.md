@@ -94,7 +94,7 @@ the memory is the app's to keep.
 - **Seen and removed.** Settings → «Компаньон» → «Память»: the list, each fact with its date, edit, delete, «Забыть
   всё». «Что ты обо мне помнишь?» reads it aloud. «Забудь, что …» removes after a «Да».
 - **Conversations.** «Хранить разговоры» (SPEC-companion §5.2, off) keeps them in «Журнал»; with it on, «о чём мы
-  говорили утром?» is answered from there.
+  говорили утром?» is answered from there. **Done 2026-12-07** (branch `feat/companion-keep-talks`, SPEC-companion §5.2).
 - **What Claude Code knows.** A switch «Знать то, что помнит Claude Code» (on from the start, §9.4): the memory notes
   Claude Code keeps for the person's projects (`~/.claude/projects/*/memory/`) are read — never written — so what was
   said to Claude in a session is known to Lumen too. Read on this Mac only. **(proposed)** They go only to Claude —
@@ -182,7 +182,8 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    first — a limit, a busy folder — «Новая задача» opens filled in to answer it). «Без вопроса» in Settings, a tick
    per kind (a task started, a task stopped, «Остановить все», a profile), none ticked at first. Return in the empty
    field is a «Да». The heard phrase is the conversation's own line above the question. Left: «Продолжить…» a
-   session (its questions about an open session and the limit need a place in the bubble), SSH computers, the phone.
+   session (its questions about an open session and the limit need a place in the bubble), SSH computers (done
+   2026-12-07, «SSH computers» below), the phone.
    **«Продолжить…», 2026-12-07 (branch `feat/companion-continue`):** `continue_session` — «продолжи сессию Cantero:
    добавь тесты», «напиши в AIHubBar, чтобы…»: the model names a session from the list «take a message from here»
    (one AI Hub Bar runs on this Mac or, with «Учитывать другие компьютеры», on a linked one; an ended Claude Code or
@@ -191,7 +192,21 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    with the message for an ended one of this Mac, `session.continue` for an ended one there. When that computer asks
    first (the session is open there, a limit), Lumen says its question and where to answer — it never picks «копией»
    or «после сброса» itself. A session open in a terminal is named as such and not written into. Left: the hub's
-   question answered in the bubble; SSH computers.
+   question answered in the bubble; SSH computers (done 2026-12-07, below: opened, not written into).
+   **SSH computers, 2026-12-07 (branch `feat/companion-ssh-computers`):** `computer` may name a computer added
+   over SSH («Компьютеры», SPEC-remote-tasks): `start_task` there goes the stage 1 way — the helper's `run`, `claude -p`
+   in the project's folder with this Mac's background rules — only when it answers over SSH now, has Claude Code,
+   allows background tasks, and has that project (not the home folder); after «Да» unless «Без вопроса» is ticked for
+   a task started, «Отправляю на …», then «Запущено на …» or «Не запустилась на …: …»; «Журнал» gets the command and
+   the task sent, as for a linked one. A computer both linked and added over SSH goes through the link (the same
+   computer id, else the same name); the SSH way only when the link takes no task now. A computer that takes no task
+   is named to the model all the same, so the answer is why — «не на связи», «нет Claude Code», «фоновые задачи ещё
+   не разрешены» — not «не нашёл». Sessions: `open_session` already opened an SSH computer's session (Terminal over
+   ssh); `continue_session` into one goes through the link when that computer is linked too, and otherwise Lumen says
+   it can't write there from here — the helper has no command to write into a session or continue one, and none was
+   added. «Скрипты голосом», listed beside SSH computers among the leftovers, is in no spec: the nearest thing is the
+   app's «Быстрые команды» buttons with a shell script, which Lumen does not run (it runs macOS Shortcuts by name);
+   whether a voice may start a shell script is Oleh's to decide, not built.
    **The question in the bubble, 2026-12-07 (branch `feat/companion-leftovers-3`):** any Claude Code or Codex
    session of a linked computer can be named now; when that computer answers `session_open` («Сессия открыта …
    Продолжить копией?»), its words are said and the same message as a copy becomes the next action waiting for a
@@ -239,12 +254,27 @@ Each stage is a PR (or a few) with its tests, merged when green; a beta on Oleh'
    instructions only (a search's citations do not go with a fixed shape); if the organization has web search off (a
    400), the question is asked again without it. **No fetch tool**, unlike §3 says: a fetched address could carry
    the summary out, a search's query goes only to the search. Other API services have no search yet: the model is
-   told so and says it cannot look. What is written before a search is dropped from the answer. The answer names its
+   told so and says it cannot look (OpenAI and Gemini search since 2026-12-07, below). What is written before a
+   search is dropped from the answer. The answer names its
    sites («Источники: …», hosts only, three at most, only when a search was really made); the first searched answer
    says once what went out and where the switch is. Pages are data: an action still comes only from the list and
    what changes something still waits for «Да». A phone's question gets the help, the past and the web too, without
-   actions. Left: sessions' last lines for the past, a search for OpenAI/Gemini/others, the help has no page about
-   the companion itself.
+   actions. Left: sessions' last lines for the past, the help has no page about the companion itself.
+   **Done 2026-12-07 (branch `feat/companion-search-openai-gemini`):** `CompanionWebSearch` — OpenAI and
+   Gemini search too, each with its own server-side tool and only at its own address (a proxy or another server put
+   behind the same name in «Сервисы AI» gets the plain question). OpenAI: the Responses API (`/v1/responses`) with
+   the one tool `web_search`, `max_tool_calls` 3, `store: false`; the text is the messages' after the last
+   `web_search_call`, and the links its `url_citation`s put into the text are cut out. Gemini: the native
+   `generateContent` (the OpenAI-style endpoint has no search) with `google_search`, the key in `x-goog-api-key`; the
+   model's thoughts are not the answer; it has no cap on searches. «Searched» comes from the service's own records
+   (`web_search_call`, `groundingMetadata`), and «Источники: …» from its citations, not from the answer's `sources`:
+   OpenAI's citation addresses, Gemini's chunk titles (its addresses are Google's redirects; a title that is not a
+   site's name is skipped). The same rules as Claude's otherwise: no fetch, the shape asked in the instructions, three
+   sites at most, the first searched answer says what went out, pages are data. A 400 or 404 (an older model, search
+   off for the account) → asked again the plain way. Such an answer comes whole, not as it is written. Left: the other
+   services still cannot look — xAI's search needs its own tools API, not the chat completions the app asks it
+   through, and OpenRouter is only a «Совместимый с OpenAI» server here; checked with recorded answers only, not with
+   a live key yet.
 3. **Memory** (§4): the folder, «Запомни» and «Забудь», the facts with a question, «Память» in settings; then the
    switch for Claude Code's notes.
    **Done 2026-12-06 (branch `feat/companion-memory`):** `CompanionMemory`. A fact is a file

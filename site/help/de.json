@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Arbeit",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Bericht mit KI-Zusammenfassung der letzten 24 h an Telegram (1–3 min).",
-              "name" : "Bericht jetzt"
-            },
-            {
-              "detail" : "Zusammenfassung ohne KI der letzten 24 h an Telegram.",
-              "name" : "Kurzübersicht"
-            },
-            {
-              "detail" : "_daily-report/reports/latest.html öffnen.",
-              "name" : "Letzter Bericht"
-            },
-            {
-              "detail" : "Zeigen, was die Build-Bereinigung löschen würde, ohne etwas anzufassen.",
-              "name" : "Bereinigung: prüfen"
-            },
-            {
-              "detail" : "Builds und Caches löschen, Simulatoren zurücksetzen (mit Bestätigung).",
-              "name" : "Bereinigung: ausführen"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Was es kann"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report-Befehle: Bericht, Kurzübersicht, Build-Bereinigung.",
-      "title" : "Berichte"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [
@@ -850,11 +812,11 @@
               "name" : "Wie oft"
             },
             {
-              "detail" : "Das Modul „Telegram“. Der gemeinsame Bot wird mit einer Taste verbunden: „Telegram verbinden“, dann „Start“ im Chat – nichts muss angelegt werden. Der eigene Bot braucht ein Token von @BotFather, ohne Server von AI Hub Bar dazwischen. Das Menü ist im Bot selbst: /menu – Limits, Sitzungen, Berichte, Aufräumen. Was dupliziert wird, bestimmt der Chip „Telegram“ auf der Seite des Moduls.",
+              "detail" : "Das Modul „Telegram“. Der gemeinsame Bot wird mit einer Taste verbunden: „Telegram verbinden“, dann „Start“ im Chat – nichts muss angelegt werden. Der eigene Bot braucht ein Token von @BotFather, ohne Server von AI Hub Bar dazwischen. Das Menü ist im Bot selbst: /menu – Limits, Sitzungen, Aufgaben, Mac. Was dupliziert wird, bestimmt der Chip „Telegram“ auf der Seite des Moduls.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Die Menütaste des gemeinsamen Bots öffnet eine App direkt in Telegram: Limits, Sitzungen mit „Erlauben“ und „Ablehnen“, Aufgaben, Berichte und Mitteilungseinstellungen.",
+              "detail" : "Die Menütaste des gemeinsamen Bots öffnet eine App direkt in Telegram: Limits, Sitzungen mit „Erlauben“ und „Ablehnen“, Aufgaben und Mitteilungseinstellungen.",
               "name" : "Die App im Bot"
             },
             {
@@ -866,7 +828,7 @@
               "name" : "Antworten aus Telegram"
             },
             {
-              "detail" : "Führt zur Sitzung, zum PR, zum Protokoll oder zum Bericht.",
+              "detail" : "Führt zur Sitzung, zum PR oder zum Protokoll.",
               "name" : "Klick auf eine Mitteilung"
             }
           ],
@@ -890,10 +852,6 @@
             {
               "detail" : "Einen Claude-Befehl ausführen (--background — im Hintergrund, --print — nur anzeigen).",
               "name" : "--claude next|task|finish <Ordner>"
-            },
-            {
-              "detail" : "Gemeinsamer Befehl.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Liste der Sitzungen; einen Terminal-Tab zeigen.",

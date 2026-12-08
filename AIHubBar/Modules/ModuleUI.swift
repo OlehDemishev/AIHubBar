@@ -16,7 +16,6 @@ struct ModuleUI {
         case .sessions: .sessions
         case .upcoming: .upcoming
         case .projects: .projects
-        case .reports: .reports
         case .resources: .resources
         case .keepAwake: .keepAwake
         case .quickCommands: .quickCommands

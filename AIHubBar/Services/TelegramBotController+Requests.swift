@@ -127,23 +127,6 @@ extension TelegramBotController {
 
     var settingsScreen: BotMessage {
         BotScreens.settings(events: BotEvent.allCases.map { ($0, isOn($0)) }, quiet: settings.telegramBot.quietHours,
-                            mutedUntil: settings.telegramBot.mutedUntil, morningHour: morningHour, now: .now)
-    }
-
-    /// The hour `_daily-report`'s morning report runs at: its launchd agent's `StartCalendarInterval`, found by its
-    /// `report.py` in the profile's folder. Nil without one.
-    var morningHour: Int? {
-        let agents = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/LaunchAgents")
-        let script = (settings.dailyReportDirectory as NSString).appendingPathComponent("report.py")
-        for file in (try? FileManager.default.contentsOfDirectory(at: agents, includingPropertiesForKeys: nil)) ?? []
-        where file.pathExtension == "plist" {
-            guard let plist = NSDictionary(contentsOf: file),
-                  (plist["ProgramArguments"] as? [String])?.contains(where: { $0 == script || $0.hasSuffix("/_daily-report/report.py") && $0 == script }) == true
-            else { continue }
-            let interval = plist["StartCalendarInterval"]
-            let first = (interval as? [String: Any]) ?? (interval as? [[String: Any]])?.first
-            if let hour = first?["Hour"] as? Int { return hour }
-        }
-        return nil
+                            mutedUntil: settings.telegramBot.mutedUntil, now: .now)
     }
 }

@@ -33,7 +33,6 @@ struct ProfileTemplate: Decodable, Identifiable, Sendable {
         if let name { mode.name = name }
         let path = PathText.tilde(folder)
         switch mode.source {
-        case .gitReport(_, let dailyReport): mode.source = .gitReport(projects: path, dailyReport: dailyReport)
         case .gitBuiltin: mode.source = .gitBuiltin(projects: path)
         case .folders: mode.source = .folders(path)
         case .inbox: mode.source = .inbox(path)

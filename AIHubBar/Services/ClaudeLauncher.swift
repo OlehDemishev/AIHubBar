@@ -27,9 +27,10 @@ struct LaunchRequest: Sendable {
     var baseRef = "origin/main"
     var claudePath: String
     var allowBusyFolder = false
-    var style: PromptStyle = .workspace
-    /// The workspace style's shared rules file (`~/…/CLAUDE.md` in the projects folder).
-    var rulesFile: String?
+    /// The profile's «Общие правила» file (`~/…`); nil — the project's own rules.
+    var sharedRules: String?
+
+    var prompt: String { command.prompt(sharedRules: sharedRules) }
 }
 
 /// Picks the folder for a Claude command and starts it in a new Terminal window (docs/specs/SPEC.md §2.4).
@@ -66,7 +67,7 @@ enum ClaudeLauncher {
             return .needsConfirmation(question)
         case let .ready(folder, worktree):
             try await TerminalLauncher.run(
-                ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: request.command.prompt(request.style, rulesFile: request.rulesFile))
+                ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: request.prompt)
             )
             AppLog.action("Launched «\(request.command.title)» in Terminal: \(folder)", says: String(localized: "«\(request.command.title)» запущено в Терминале"))
             return .launched(folder: folder, worktree: worktree)

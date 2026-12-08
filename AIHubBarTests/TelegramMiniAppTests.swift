@@ -11,9 +11,8 @@ struct TelegramMiniAppTests {
     @Test func readsThePagesCalls() {
         #expect(call("state") == .state)
         #expect(call("answer", ["id": "0f3a9c", "allow": true]) == .answer(id: "0f3a9c", allow: true))
-        #expect(call("report", ["ai": false]) == .report(ai: false, hours: nil))
-        #expect(call("report", ["ai": true, "hours": 3]) == .report(ai: true, hours: 3))
-        #expect(call("cleanup", ["run": true]) == .cleanup(run: true))
+        #expect(call("report", ["ai": false]) == nil, "reports and cleanup are no longer the app's")
+        #expect(call("cleanup", ["run": true]) == nil)
         #expect(call("task", ["project": "0a1b2c3d", "text": "  Почини сборку  "]) == .task(project: "0a1b2c3d", text: "Почини сборку"))
         #expect(call("taskAfterReset", ["project": "0a1b2c3d"]) == .taskAfterReset(project: "0a1b2c3d"))
         #expect(call("stopRun", ["id": "0f3a9c2e-1111-4222-8333-444455556666"]) == .stopRun(id: "0f3a9c2e-1111-4222-8333-444455556666"))
@@ -40,13 +39,13 @@ struct TelegramMiniAppTests {
 
     @Test func replyIsJSONThePageReads() throws {
         let state = MiniAppState(
-            mac: "Mac mini", freeBytes: 182_000_000_000, keepAwake: false, job: nil,
+            mac: "Mac mini", freeBytes: 182_000_000_000, keepAwake: false,
             sessions: [.init(project: "Ambo", agent: "Claude", waiting: true, detail: "Ждёт", since: Date(timeIntervalSince1970: 1_700_000_000))],
             requests: [.init(id: "0f3a9c", project: "Ambo", tool: "Bash", summary: "rm -rf build", task: nil)], canAnswer: true,
             services: [.init(title: "Claude", windows: [.init(title: "Сессия", percent: 42, resetsAt: Date(timeIntervalSince1970: 1_700_007_800))], stale: false)],
             projects: [.init(key: "0a1b2c3d", name: "Ambo")], runs: [], tasksAllowed: false, commands: [], commandsAllowed: false,
             events: [.init(id: "bg", title: "Итоги фоновых задач", on: true)], quiet: QuietHours(from: 23, to: 8),
-            quietPresets: QuietHours.presets, mutedUntil: nil, hasDailyReport: true
+            quietPresets: QuietHours.presets, mutedUntil: nil
         )
         let reply = MiniAppReply(ok: true, note: "Разрешено", state: state, question: .init(text: "Сессия 92 %", limit: true, project: "0a1b2c3d"))
         let object = try #require(try JSONSerialization.jsonObject(with: reply.json) as? [String: Any])

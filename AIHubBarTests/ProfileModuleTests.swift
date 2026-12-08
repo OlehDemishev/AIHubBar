@@ -11,16 +11,15 @@ struct ProfileModuleTests {
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
-        settings.dailyReportDirectory = TestFolders.dailyReport()
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
+        TestFolders.seedDeveloperProfile(in: dir)
         return (settings, dir)
     }
 
     @Test func modulesFollowTheBlocks() {
-        let oleh = Profile.developerWithReport(projectsDirectory: "~/Projects", dailyReportDirectory: "~/Projects/_daily-report",
-                                            launchMode: nil, showProjects: true, showCommonCommands: false)
+        let oleh = Profile(name: "Разработчик", source: .gitBuiltin(projects: "~/Projects"), card: .statusMD, sharedRules: "~/Projects/CLAUDE.md")
         #expect(oleh.normalizedModules(hiddenBlocks: []) == [
-            ProfileModule(.limits), ProfileModule(.sessions), ProfileModule(.projects), ProfileModule(.reports, shown: false),
+            ProfileModule(.limits), ProfileModule(.sessions), ProfileModule(.projects),
         ])
 
         var video = Profile(name: "Видео", source: .folders("~/Videos"), calendar: .dates)
@@ -140,10 +139,10 @@ struct ProfileModuleTests {
         #expect(reloaded.modes.first { $0.id == quiet.id }?.modules == store.modes.first { $0.id == quiet.id }?.modules)
     }
 
-    @Test func emptyStartWithoutDailyReport() throws {
+    @Test func emptyStart() throws {
         let (settings, dir) = environment()
         defer { try? FileManager.default.removeItem(at: dir) }
-        settings.dailyReportDirectory = dir.appending(path: "no-daily-report").path
+        try FileManager.default.removeItem(at: dir)
         let store = ProfileStore(settings: settings, directory: dir)
         #expect(store.modes.isEmpty && store.current == nil)
         #expect(store.installedModules.isEmpty, "nothing works until a profile exists")

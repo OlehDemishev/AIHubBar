@@ -10,13 +10,12 @@ enum ModuleSwitch {
         return !kind.isBuiltIn || modes.installedModules.contains(kind)
     }
 
-    /// Offered in Settings at all: a module in beta testing needs beta builds, and «Отчёты» only exist on a Mac with
-    /// `_daily-report`.
+    /// Offered in Settings at all: a module in beta testing needs beta builds.
     static func isOffered(_ kind: ModuleKind, settings: AppSettings, modes: ProfileStore) -> Bool {
-        (!kind.isBeta || settings.betaUpdates) && (kind != .reports || modes.hasDailyReport)
+        !kind.isBeta || settings.betaUpdates
     }
 
-    /// What brings a built-in module into the current profile: a calendar, the `_daily-report` commands, or (for
+    /// What brings a built-in module into the current profile: a calendar, or (for
     /// projects, which need a folder) the profile's page. Nil when there is no profile.
     static func enableAction(_ kind: ModuleKind, modes: ProfileStore) -> (title: String, run: () -> Void)? {
         guard let bringIn = kind.definition.bringIn, !modes.installedModules.contains(kind), let mode = modes.current else { return nil }
@@ -30,14 +29,7 @@ enum ModuleSwitch {
                 changed.calendar = .dates
                 modes.update(changed)
             })
-        case .dailyReport where modes.hasDailyReport:
-            return (String(localized: "Включить команды _daily-report в профиле «\(mode.name)»"), {
-                var changed = mode
-                changed.commonCommands = .dailyReport
-                changed.showCommonCommands = true
-                modes.update(changed)
-            })
-        case .dailyReport, .profilePage:
+        case .profilePage:
             return (String(localized: "Открыть профиль «\(mode.name)»…"), {
                 SettingsRoute.open(.modes)
             })

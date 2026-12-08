@@ -109,7 +109,7 @@ enum WeeklySummary {
     }
 }
 
-/// Sends the summary once a week (checked every 10 minutes), only with the daily-report bot configured.
+/// Sends the summary once a week (checked every 10 minutes), only with a Telegram bot set up.
 @MainActor
 @Observable
 final class WeeklySummarySender {

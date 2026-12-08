@@ -455,8 +455,10 @@ struct QuickPromptWindow: View {
 
     @ViewBuilder private func linkedDetails(_ linked: (link: MobileLinks.Link, computer: Mobile.LinkedComputer)) -> some View {
         Text(asSession
-             ? "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера"
-             : "В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда")
+             ? Availability.phoneApp
+                 ? String(localized: "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда, с телефона и с самого компьютера")
+                 : String(localized: "Сессия на «\(linked.link.name)» через интернет: писать в неё можно отсюда и с самого компьютера")
+             : String(localized: "В фоне на «\(linked.link.name)» через интернет, в своей ветке · итог придёт уведомлением сюда"))
             .scaledFont(.caption)
             .foregroundStyle(Design.Base.secondary.color)
             .fixedSize(horizontal: false, vertical: true)

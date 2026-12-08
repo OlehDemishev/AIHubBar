@@ -123,14 +123,12 @@ const T = ru ? {
   noProjects: "Проектов нет: у профиля нет папки с git-проектами.", log: "Журнал", stop: "Остановить",
   stopAsk: "Остановить эту задачу?", running: "Сейчас", finished: "Недавно", noRuns: "Фоновых задач нет",
   anyway: "Всё равно", afterReset: "После сброса", worktree: "Да, в worktree", cancel: "Отмена",
-  reports: "Отчёты", aiMorning: "С AI с утра", quick: "Быстрая сводка", cleanup: "Очистка сборок",
-  cleanupCheck: "Что удалит", cleanupRun: "Очистить", cleanupAsk: "Удалить сборки, кэши и сбросить симуляторы?",
   keepAwake: "Не спать", keepAwakeHint: "на 1 час", commands: "Быстрые команды", commandsLocked: "Через общий бот выключены — включите на Маке.",
   runAsk: "Запустить на Маке?", notifications: "Уведомления в Telegram", quiet: "Тихие часы", none: "нет",
   mute: "Тишина на 1 ч", unmute: "Снять тишину", mutedUntil: "Тишина до", offline: "не на связи — покажу, когда проснётся.",
   noMac: "Этому чату пока не отвечает ни один Мак. В AI Hub Bar: Настройки → Модули → Telegram → «Подключить Telegram».",
   unauthorized: "Откройте это окно кнопкой «Меню» в чате бота.", failed: "Не получилось", resets: "сброс через",
-  runsOut: "кончится к", min: "мин", h: "ч", d: "д", ago: "назад", stale: "устарело", job: "Сейчас идёт", empty: "пусто"
+  runsOut: "кончится к", min: "мин", h: "ч", d: "д", ago: "назад", stale: "устарело", empty: "пусто"
 } : {
   home: "Home", sessions: "Sessions", task: "Task", limits: "Limits", more: "More",
   working: "working", waiting: "waiting", runs: "Background tasks", requests: "Requests", disk: "Free",
@@ -141,14 +139,12 @@ const T = ru ? {
   noProjects: "No projects: the profile has no folder with git projects.", log: "Log", stop: "Stop",
   stopAsk: "Stop this task?", running: "Now", finished: "Recent", noRuns: "No background tasks",
   anyway: "Anyway", afterReset: "After the reset", worktree: "Yes, in a worktree", cancel: "Cancel",
-  reports: "Reports", aiMorning: "AI since morning", quick: "Quick summary", cleanup: "Build cleanup",
-  cleanupCheck: "What it deletes", cleanupRun: "Clean up", cleanupAsk: "Delete builds and caches and reset simulators?",
   keepAwake: "Keep Awake", keepAwakeHint: "for 1 hour", commands: "Quick commands", commandsLocked: "Off over the shared bot — turn on on the Mac.",
   runAsk: "Run on the Mac?", notifications: "Telegram alerts", quiet: "Quiet hours", none: "none",
   mute: "Silence for 1 h", unmute: "End the silence", mutedUntil: "Silent until", offline: "is offline — it will show once it wakes up.",
   noMac: "No Mac answers this chat yet. In AI Hub Bar: Settings → Modules → Telegram → “Connect Telegram”.",
   unauthorized: "Open this with the Menu button in the bot's chat.", failed: "That didn't work", resets: "resets in",
-  runsOut: "runs out by", min: "min", h: "h", d: "d", ago: "ago", stale: "out of date", job: "Running", empty: "empty"
+  runsOut: "runs out by", min: "min", h: "h", d: "d", ago: "ago", stale: "out of date", empty: "empty"
 };
 
 let state = null, tab = "home", project = null, banner = null, busy = false;
@@ -250,7 +246,6 @@ function homeView() {
     <div class="tile" data-tab="sessions"><div class="label">🤖 ${T.sessions}</div><div class="big">${working}<span class="label"> ${T.working}</span></div><div class="label">${waiting} ${T.waiting}</div></div>
     <div class="tile" data-tab="task"><div class="label">🚀 ${T.runs}</div><div class="big">${running}</div></div>
     <div class="tile" data-tab="more"><div class="label">💾 ${T.disk}</div><div class="big">${state.freeBytes ? bytes(state.freeBytes) : "—"}</div></div></div>`;
-  if (state.job) html += `<div class="banner">⏳ ${T.job}: ${esc(state.job)}</div>`;
   return html;
 }
 
@@ -320,13 +315,6 @@ function toggleRow(emoji, title, on, attrs, sub) {
 
 function moreView() {
   let html = "";
-  if (state.hasDailyReport) {
-    html += `<h2>📊 ${T.reports}</h2><div class="card"><div class="btns" style="margin-top:0">
-      <button class="btn" data-act="report" data-ai="1">✨ ${T.aiMorning}</button><button class="btn secondary" data-act="report" data-ai="0">⚡ ${T.quick}</button></div>
-      <div class="btns">${[1, 3, 24].map((h) => `<button class="btn secondary" data-act="report" data-ai="1" data-hours="${h}">✨ ${h} ${T.h}</button>`).join("")}</div></div>
-      <h2>🧹 ${T.cleanup}</h2><div class="card"><div class="btns" style="margin-top:0">
-      <button class="btn secondary" data-act="cleanup" data-run="0">🔍 ${T.cleanupCheck}</button><button class="btn danger" data-act="cleanup" data-run="1">🧹 ${T.cleanupRun}</button></div></div>`;
-  }
   html += `<h2>🖥 ${esc(state.mac)}</h2><div class="list">`;
   if (state.keepAwake != null) html += toggleRow("☕", T.keepAwake, state.keepAwake, `data-toggle="keepAwake"`, T.keepAwakeHint);
   html += `<div class="row"><span class="emoji">💾</span><div class="grow"><div class="title">${T.disk}</div></div><b>${state.freeBytes ? bytes(state.freeBytes) : "—"}</b></div></div>`;
@@ -382,8 +370,6 @@ document.addEventListener("click", async (event) => {
   const d = el.dataset;
   switch (d.act) {
     case "answer": return act("answer", { id: d.id, allow: d.allow === "1" });
-    case "report": return act("report", { ai: d.ai === "1", ...(d.hours ? { hours: Number(d.hours) } : {}) });
-    case "cleanup": return act("cleanup", { run: d.run === "1" }, d.run === "1" ? { confirm: T.cleanupAsk } : {});
     case "stopRun": return act("stopRun", { id: d.id }, { confirm: T.stopAsk });
     case "mute": return act("mute", { on: d.on === "1" });
     case "command": return act("command", { id: d.id }, d.confirm === "1" ? { confirm: `${d.title}: ${T.runAsk}` } : {});
@@ -413,7 +399,7 @@ $("sheet").addEventListener("click", (event) => {
 function demoCall(action) {
   const now = Date.now() / 1000;
   if (!demoCall.state) demoCall.state = {
-    mac: "Mac mini", freeBytes: 182e9, keepAwake: false, job: null, canAnswer: true, tasksAllowed: true, commandsAllowed: true, hasDailyReport: true,
+    mac: "Mac mini", freeBytes: 182e9, keepAwake: false, canAnswer: true, tasksAllowed: true, commandsAllowed: true,
     sessions: [{ project: "Ambo", agent: "Claude", waiting: true, detail: "Ждёт ответа", since: now - 300 },
                { project: "ClaudePult", agent: "Claude", waiting: false, detail: "Правит TelegramBot.swift", since: now - 60 }],
     requests: [{ id: "0f3a9c", project: "Ambo", tool: "Bash", summary: "rm -rf build && xcodebuild test", task: "Почини сборку" }],

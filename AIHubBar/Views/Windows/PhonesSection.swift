@@ -2,16 +2,17 @@ import AppKit
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-/// The phones paired with this Mac, in «Компьютеры» (SPEC-1.0, the mobile app). Hidden while `MobileFeature` is off.
+/// The phones paired with this Mac, in «Компьютеры» (SPEC-1.0, the mobile app). Hidden while `MobileFeature` is off;
+/// the phones themselves while `Availability.phoneApp` is off.
 struct PhonesSection: View {
     @Environment(MobilePhones.self) private var phones
     @State private var unpairing: Mobile.PairingRecord?
 
     var body: some View {
-        if MobileFeature.isOn, !phones.phones.isEmpty {
+        if MobileFeature.isOn, !phones.listed.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                list(String(localized: "Телефоны"), phones.phones.filter { !$0.isComputer })
-                list(String(localized: "Видят этот Mac"), phones.phones.filter(\.isComputer))
+                list(String(localized: "Телефоны"), phones.listed.filter { !$0.isComputer })
+                list(String(localized: "Видят этот Mac"), phones.listed.filter(\.isComputer))
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)

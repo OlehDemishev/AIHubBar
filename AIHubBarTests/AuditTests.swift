@@ -41,7 +41,7 @@ struct AuditTests {
         let a = "~/no-such-\(UUID().uuidString)", b = "~/no-such-\(UUID().uuidString)"
         let bundle = SettingsBundle(
             format: SettingsBundle.modeFormat, version: 3, exportedAt: .now, general: nil, appearance: nil, services: nil,
-            modes: [Profile(name: "Видео", source: .gitReport(projects: a, dailyReport: b))], enabled: nil
+            modes: [Profile(name: "Код", source: .gitBuiltin(projects: a)), Profile(name: "Видео", source: .folders(b))], enabled: nil
         )
         let text = ImportConfirmation.summary(bundle)
         #expect(text.contains("\(a), \(b)"))
@@ -58,13 +58,6 @@ struct AuditTests {
         defer { defaults.setVolatileDomain(before, forName: UserDefaults.argumentDomain) }
         RightToLeftLayout.apply(defaults: defaults, language: "ar")
         #expect(defaults.bool(forKey: "NSForceRightToLeftWritingDirection") && defaults.bool(forKey: "AppleTextDirection"))
-    }
-
-    @Test func aGoodReportIsGoodInEveryLanguage() {
-        // The scripts answer in Russian whatever the interface language is.
-        #expect(!CommonCommand.reportNow.isFailure(exitCode: 0, summary: "Telegram: отправлено"))
-        #expect(CommonCommand.reportNow.isFailure(exitCode: 0, summary: "Telegram: ошибка 401"))
-        #expect(CommonCommand.cleanupRun.isFailure(exitCode: 0, summary: "Идёт сборка, пропускаю"))
     }
 
     /// The panel keeps the AI blocks in sight and folds the rest under «Ещё», unless there is nothing to gain.

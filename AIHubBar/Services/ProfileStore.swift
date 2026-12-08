@@ -47,7 +47,7 @@ struct SettingsBundle: Codable, Equatable, Sendable {
 }
 
 /// Profiles: storage, the active one, enabling and ordering, export and import.
-/// The active mode is *applied* to `AppSettings` (projects folder, `_daily-report`, launch mode, project and
+/// The active mode is *applied* to `AppSettings` (projects folder, shared rules, launch mode, project and
 /// command blocks), so the rest of the app keeps reading `AppSettings` as before.
 @MainActor
 @Observable
@@ -100,25 +100,20 @@ final class ProfileStore {
     private func load() {
         let decoder = Self.decoder
         var loaded: [Profile] = []
+        // Files that still name the source that ran `report.py`: written again as the git source they now read as.
+        var outdated: Set<String> = []
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         for url in files where url.pathExtension == "json" && url.lastPathComponent != "state.json" {
             if let data = try? Data(contentsOf: url), let mode = try? decoder.decode(Profile.self, from: data) {
                 loaded.append(mode)
+                if String(decoding: data, as: UTF8.self).contains("\"gitReport\"") { outdated.insert(mode.id) }
             }
         }
         let state = (try? Data(contentsOf: directory.appending(path: "state.json"))).flatMap { try? decoder.decode(State.self, from: $0) }
         installedModules = (state?.installed ?? []).compactMap(ModuleKind.init(rawValue:))
         switchedOff = (state?.off ?? []).compactMap(ModuleKind.init(rawValue:))
 
-        if loaded.isEmpty, state == nil, FileManager.default.fileExists(atPath: settings.reportScript) {
-            // The setup AI Hub Bar had before modes (report.py, `_daily-report`) becomes the first profile, unchanged.
-            let mode = Self.migrated(from: settings)
-            modes = [mode]
-            enabledIDs = [mode.id]
-            currentID = mode.id
-            saveAll()
-            AppLog.info("Profiles: created «\(mode.name)» from the existing settings")
-        } else if loaded.isEmpty {
+        if loaded.isEmpty {
             // An empty start (SPEC-profiles §2): no profile, nothing installed, the assistant opens.
             modes = []
             enabledIDs = []
@@ -143,11 +138,15 @@ final class ProfileStore {
             save(mode)
             AppLog.info("Profiles: «\(mode.name)» updated to modules and its own menu bar")
         }
+        for mode in modes where outdated.contains(mode.id) && synced(mode) == mode {
+            save(mode)
+            AppLog.info("Profiles: «\(mode.name)» reads git by itself now, its shared rules kept")
+        }
         installModules(of: modes)
         if let current { apply(current) }
     }
 
-    /// Set on a first start without `_daily-report`: the app opens the assistant.
+    /// Set on a first start: the app opens the assistant.
     private(set) var needsAssistant = false
 
     /// The assistant's mode, enabled and made current; it replaces the starter placeholder.
@@ -167,25 +166,11 @@ final class ProfileStore {
         return mode
     }
 
-    /// The pre-modes settings as a mode. With `_daily-report` present it is the report.py developer setup.
-    static func migrated(from settings: AppSettings) -> Profile {
-        return Profile.developerWithReport(
-            projectsDirectory: settings.projectsDirectory,
-            dailyReportDirectory: settings.dailyReportDirectory,
-            launchMode: settings.defaultLaunchMode,
-            showProjects: settings.shows(.projects),
-            showCommonCommands: settings.shows(.commands)
-        )
-    }
-
     // MARK: - Applying
 
     /// Pushes the mode's blocks into `AppSettings`, which the rest of the app reads.
     private func apply(_ mode: Profile) {
         switch mode.source {
-        case let .gitReport(projects, dailyReport):
-            settings.projectsDirectory = PathText.expand(projects)
-            settings.dailyReportDirectory = PathText.expand(dailyReport)
         case let .gitBuiltin(path), let .folders(path), let .inbox(path):
             settings.projectsDirectory = PathText.expand(path)
         case .none:
@@ -196,7 +181,7 @@ final class ProfileStore {
         settings.activeResultPatterns = mode.resultPatterns
         settings.activeProfileID = mode.id
         settings.activeWordGoal = mode.source.isFolders ? mode.wordGoal : 0
-        settings.promptStyle = mode.template == "developer-report" ? .workspace : .generic
+        settings.sharedRules = mode.source.isGit ? mode.sharedRules : nil
         // The built-in git scanner arrives with the templates (SPEC-modes §9, stage 6).
         // The profile's modules decide what the panel shows (SPEC-profiles §9.2); the blocks in `AppSettings` follow
         // them for the code that still reads those.
@@ -213,9 +198,6 @@ final class ProfileStore {
     func isOn(_ kind: ModuleKind) -> Bool {
         installedModules.contains(kind) && !switchedOff.contains(kind) && (!kind.isBeta || settings.betaUpdates)
     }
-
-    /// `_daily-report/report.py` is on this Mac: «Отчёты» can be switched on in a profile.
-    var hasDailyReport: Bool { FileManager.default.fileExists(atPath: settings.reportScript) }
 
     /// «Раскладка» and other beta modules work only with beta builds.
     var isBetaAllowed: Bool { settings.betaUpdates }
@@ -465,13 +447,16 @@ final class ProfileStore {
 
     enum ImportStyle { case replace, add }
 
-    /// A profile from a file may name the folder whose `report.py` the app runs by itself. Only the folder this Mac
-    /// already uses is kept; with another one the profile reads git with the app's own code.
+    /// A profile from a file may name a rules file every Claude command is told to follow. Only a Markdown file right
+    /// in the profile's own projects folder is kept, as «Общие правила» are set up; anything else is dropped.
     func trusted(_ mode: Profile) -> Profile {
-        guard case let .gitReport(projects, dailyReport) = mode.source,
-              PathText.expand(dailyReport) != settings.dailyReportDirectory else { return mode }
+        guard let rules = mode.sharedRules else { return mode }
         var mode = mode
-        mode.source = .gitBuiltin(projects: projects)
+        let file = URL(fileURLWithPath: PathText.expand(rules)).standardizedFileURL
+        let folder = mode.source.folder.map { URL(fileURLWithPath: PathText.expand($0)).standardizedFileURL.path }
+        if !mode.source.isGit || file.pathExtension.lowercased() != "md" || file.deletingLastPathComponent().path != folder {
+            mode.sharedRules = nil
+        }
         return mode
     }
 
@@ -548,7 +533,6 @@ final class ProfileStore {
     static func missingFolders(_ mode: Profile) -> [String] {
         var paths: [String] = []
         switch mode.source {
-        case let .gitReport(projects, dailyReport): paths = [projects, dailyReport]
         case let .gitBuiltin(path), let .folders(path), let .inbox(path): paths = [path]
         case .none: break
         }
@@ -572,7 +556,6 @@ final class ProfileStore {
         let modules = mode.normalizedModules(hiddenBlocks: settings.hiddenBlocks)
         mode.modules = modules
         if let projects = modules.first(where: { $0.kind == .projects }) { mode.showProjects = projects.shown }
-        if let reports = modules.first(where: { $0.kind == .reports }) { mode.showCommonCommands = reports.shown }
         if mode.menuBar == nil { mode.menuBar = settings.menuBarConfig }
         return mode
     }
@@ -615,12 +598,5 @@ final class ProfileStore {
     private func saveAll() {
         modes.forEach(save)
         saveState()
-    }
-}
-
-extension ProjectSource {
-    var isReport: Bool {
-        if case .gitReport = self { return true }
-        return false
     }
 }

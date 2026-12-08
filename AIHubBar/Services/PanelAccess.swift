@@ -102,8 +102,34 @@ enum PanelOpener {
     /// Esc in the panel. `MenuBarExtra` has no call for this either: `close()` on its window leaves the item out of
     /// step, so the next click does nothing, and giving up key or active state or sending the item an event from
     /// inside the app changes nothing (tried 2026-11-07). Without the permission Esc stays without effect.
-    static func close() {
+    @discardableResult
+    static func close() -> Bool {
         clickItem()
+    }
+
+    /// Runs `then` once the open panel has stepped aside — at once when it is not open or cannot be closed (no
+    /// Accessibility permission: it stays, as with Esc). For a window opened from the panel, Settings first: #898
+    /// closed the panel after the window had opened and was taken back (#902), because the panel was all that hid
+    /// the window behind the app in front (`AppActivation`).
+    static func closeThen(isOpen: @escaping @MainActor () -> Bool = { StatusItemTooltip.panelIsOpen },
+                          close: @MainActor () -> Bool = { PanelOpener.close() },
+                          _ then: @escaping @MainActor () -> Void) {
+        guard isOpen(), close() else { return then() }
+        waitForClose(isOpen: isOpen, since: .now, then: then)
+    }
+
+    /// The panel's `onDisappear` clears `panelIsOpen`; a click that missed the item still runs `then` after a moment.
+    private static func waitForClose(isOpen: @escaping @MainActor () -> Bool, since start: Date,
+                                     then: @escaping @MainActor () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
+            MainActor.assumeIsolated {
+                if isOpen(), Date.now.timeIntervalSince(start) < 0.6 {
+                    waitForClose(isOpen: isOpen, since: start, then: then)
+                } else {
+                    then()
+                }
+            }
+        }
     }
 
     @discardableResult

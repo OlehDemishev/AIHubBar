@@ -112,7 +112,7 @@ struct BackgroundRunsSection: View {
         } footer: {
             Footnote(text: String(localized: "«Фон» запускает claude -p без окна: разрешены чтение и правка файлов проекта, проверки и сборки, git без push в main и без force, gh pr create/view/list; остальное отклоняется. Итог — уведомлением и в Telegram."))
         }
-        .task(id: "\(settings.dailyReportDirectory)|\(settings.telegramForBackground)") {
+        .task(id: settings.telegramForBackground) {
             hasTelegram = Telegram.isSetUp(settings)
         }
     }
@@ -168,7 +168,7 @@ struct TelegramApprovalsSection: View {
         } header: {
             Text("Ответы из Telegram")
         } footer: {
-            Footnote(text: String(localized: "Нужен отдельный бот, не тот, что на странице «Telegram»: эти ответы бот получает через свои обновления, а у основного бота их может читать другая программа (например, бот _daily-report), и они забирали бы сообщения друг у друга. Создайте бота в @BotFather (/newbot), вставьте его токен, откройте бота в Telegram и нажмите «Start», затем «Проверить». Кнопки принимаются только из указанного чата."))
+            Footnote(text: String(localized: "Нужен отдельный бот, не тот, что на странице «Telegram»: эти ответы бот получает через свои обновления, а у основного бота их может читать другая программа, и они забирали бы сообщения друг у друга. Создайте бота в @BotFather (/newbot), вставьте его токен, откройте бота в Telegram и нажмите «Start», затем «Проверить». Кнопки принимаются только из указанного чата."))
         }
     }
 }

@@ -293,6 +293,8 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     var character = ""
     /// The voice's speed: 1 — the system's usual.
     var voiceRate = 1.0
+    /// «Говорить моим голосом» (§5.2): the person's Personal Voice of macOS, when they made one and allowed it.
+    var personalVoice = false
     /// Who speaks: the voice of macOS until the person picks another.
     var voiceEngine: CompanionVoiceEngine = .system
     /// OpenAI's voice when that is the one speaking.
@@ -323,6 +325,9 @@ struct CompanionSettings: Codable, Equatable, Sendable {
     /// «Давать заметки Claude Code и другим сервисам» (§4): off — the notes go only to Claude Code or the Anthropic
     /// API, where they already are. On is the person's own yes for whichever service answers.
     var notesToOthers = false
+    /// «Хранить разговоры» (SPEC-companion §5.2, Oleh 2026-12-07: «В «Журнал», как в спеке»): each question and answer
+    /// goes to «Журнал», which the phone and Telegram `/journal` read; earlier talks then go with a question. Off.
+    var keepsTalks = false
     /// «Искать в интернете» (SPEC-companion-acts §3, §9.2): on from the start. The service that answers searches.
     var searchesWeb = true
     /// «Смотреть на экран, когда прошу» (SPEC-companion-acts §7): one picture for one question, never by itself.
@@ -398,6 +403,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         speaksAnswers = (try? c.decodeIfPresent(Bool.self, forKey: .speaksAnswers)) ?? defaults.speaksAnswers
         speaksEvents = (try? c.decodeIfPresent(Bool.self, forKey: .speaksEvents)) ?? defaults.speaksEvents
         talksByKey = (try? c.decodeIfPresent(Bool.self, forKey: .talksByKey)) ?? defaults.talksByKey
+        personalVoice = (try? c.decodeIfPresent(Bool.self, forKey: .personalVoice)) ?? defaults.personalVoice
         talkKey = (try? c.decodeIfPresent(CompanionTalkKey.self, forKey: .talkKey)) ?? defaults.talkKey
         service = (try? c.decodeIfPresent(CompanionTalk.Service.self, forKey: .service)) ?? defaults.service
         model = (try? c.decodeIfPresent(CompanionTalk.Model.self, forKey: .model)) ?? defaults.model
@@ -420,6 +426,7 @@ struct CompanionSettings: Codable, Equatable, Sendable {
         remembers = (try? c.decodeIfPresent(Bool.self, forKey: .remembers)) ?? defaults.remembers
         knowsClaudeNotes = (try? c.decodeIfPresent(Bool.self, forKey: .knowsClaudeNotes)) ?? defaults.knowsClaudeNotes
         notesToOthers = (try? c.decodeIfPresent(Bool.self, forKey: .notesToOthers)) ?? defaults.notesToOthers
+        keepsTalks = (try? c.decodeIfPresent(Bool.self, forKey: .keepsTalks)) ?? defaults.keepsTalks
         saidAboutWeb = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutWeb)) ?? defaults.saidAboutWeb
         saidAboutMute = (try? c.decodeIfPresent(Bool.self, forKey: .saidAboutMute)) ?? defaults.saidAboutMute
         sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? defaults.sounds

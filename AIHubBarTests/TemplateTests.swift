@@ -111,7 +111,7 @@ struct ProfileTemplateTests {
         #expect(store.enabledIDs.contains(mode.id))
         #expect(mode.source == .folders("~/Videos"))
         #expect(settings.activeSource == .folders("~/Videos"))
-        #expect(settings.promptStyle == .generic)
+        #expect(settings.sharedRules == nil)
         #expect(store.add(template, folder: "/tmp").name == "Видео 2")
 
         let developer = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "developer" })
@@ -121,16 +121,29 @@ struct ProfileTemplateTests {
     }
 }
 
-struct PromptStyleTests {
-    @Test func genericPromptsHaveNoOlehRules() {
+struct SharedRulesPromptTests {
+    @Test func promptsWithoutRulesNameNoRulesFile() {
         for command in [ClaudeCommand.nextStep, .customTask("Сделай X"), .finishSession] {
-            #expect(!command.prompt(.generic).contains("~/Projects/CLAUDE.md"))
-            #expect(!command.prompt(.generic).contains("Олег"))
-            #expect(command.prompt == command.prompt(.workspace))
+            #expect(!command.prompt(sharedRules: nil, language: .ru).contains("~/"))
+            #expect(command.prompt(sharedRules: "", language: .ru) == command.prompt(sharedRules: nil, language: .ru))
+            #expect(command.prompt(sharedRules: "~/Code/RULES.md", language: .ru).contains("~/Code/RULES.md"))
         }
-        #expect(ClaudeCommand.customTask("Сделай X").prompt(.generic).hasPrefix("Задача: Сделай X."))
-        #expect(Session.taskTitle(ClaudeCommand.nextStep.prompt(.generic)) == "Следующий шаг")
-        #expect(Session.taskTitle(ClaudeCommand.customTask("Сделай X").prompt(.generic)) == "Сделай X")
-        #expect(Session.taskTitle(ClaudeCommand.customTask("Сделай Y").prompt(.workspace)) == "Сделай Y")
+        #expect(ClaudeCommand.customTask("Сделай X").prompt(sharedRules: nil, language: .ru).hasPrefix("Задача: Сделай X."))
+        #expect(Session.taskTitle(ClaudeCommand.nextStep.prompt(sharedRules: nil, language: .ru)) == "Следующий шаг")
+        #expect(Session.taskTitle(ClaudeCommand.customTask("Сделай X").prompt(sharedRules: nil, language: .ru)) == "Сделай X")
+        #expect(Session.taskTitle(ClaudeCommand.customTask("Сделай Y").prompt(sharedRules: "~/Code/RULES.md", language: .ru)) == "Сделай Y")
+    }
+
+    @Test func everyLanguageFillsTheRules() {
+        for language in ContentLanguage.allCases {
+            let shared = SharedRulesPrompts.of(language)
+            for text in [shared.nextStep, shared.customTask, shared.finishSession] {
+                #expect(text.contains("{rules}"), "\(language)")
+            }
+            #expect(shared.customTask.contains("{task}"), "\(language)")
+            let task = ClaudeCommand.customTask("T42").prompt(sharedRules: "~/R.md", language: language)
+            #expect(task.contains("T42") && task.contains("~/R.md") && !task.contains("{"), "\(language)")
+            #expect(Session.taskTitle(task) == "T42", "\(language)")
+        }
     }
 }

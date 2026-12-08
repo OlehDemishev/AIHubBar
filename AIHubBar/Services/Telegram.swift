@@ -48,8 +48,8 @@ enum RunMessage {
     }
 }
 
-/// Sends messages with the «Telegram» module's bot (token in the Keychain), or else the one from
-/// `_daily-report/config.json` (`telegram.bot_token`, `telegram.chat_id`). The token is never logged.
+/// Sends messages with the «Telegram» module's bot: the shared one, or the person's own (token in the Keychain).
+/// The token is never logged.
 enum Telegram {
     struct Credentials: Sendable, Equatable {
         var token: String
@@ -69,7 +69,7 @@ enum Telegram {
     }
 
     /// The shared bot (SPEC-telegram §7), set by `TelegramBotController` while this Mac is paired: it wins over the
-    /// own bot and `config.json`.
+    /// own bot.
     @MainActor static var shared: (@MainActor (String) async -> Bool)?
 
     /// Sends `html` when the module's Telegram setting is on and a bot is set up — the one way modules send their
@@ -81,38 +81,17 @@ enum Telegram {
         Task { _ = await deliver(html: html, settings: settings) }
     }
 
-    /// Through the shared bot, the own bot or `config.json`'s; false when none is set up or it failed.
+    /// Through the shared bot or the own bot; false when none is set up or it failed.
     @MainActor
     static func deliver(html: String, settings: AppSettings) async -> Bool {
         if let shared { return await shared(html) }
-        guard let credentials = credentials(dailyReportDirectory: settings.dailyReportDirectory) else { return false }
+        guard let credentials = ownBot else { return false }
         return await send(html: html, with: credentials)
     }
 
     @MainActor
     static func isSetUp(_ settings: AppSettings) -> Bool {
-        shared != nil || credentials(dailyReportDirectory: settings.dailyReportDirectory) != nil
-    }
-
-    @MainActor
-    static func credentials(dailyReportDirectory: String) -> Credentials? {
-        ownBot ?? fileCredentials(dailyReportDirectory: dailyReportDirectory)
-    }
-
-    static func fileCredentials(dailyReportDirectory: String) -> Credentials? {
-        let url = URL(fileURLWithPath: dailyReportDirectory).appending(path: "config.json")
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return credentials(fromConfig: data)
-    }
-
-    static func credentials(fromConfig data: Data) -> Credentials? {
-        guard let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let telegram = config["telegram"] as? [String: Any],
-              let token = telegram["bot_token"] as? String, !token.isEmpty
-        else { return nil }
-        let chat: String? = (telegram["chat_id"] as? String) ?? (telegram["chat_id"] as? NSNumber)?.stringValue
-        guard let chat, !chat.isEmpty else { return nil }
-        return Credentials(token: token, chatID: chat)
+        shared != nil || ownBot != nil
     }
 
     /// «Определить»: the chat of the latest message sent to the bot (the person writes to it first).

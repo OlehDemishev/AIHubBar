@@ -46,8 +46,9 @@ struct KeepAwakeSection: View {
         Section {
             Toggle("Пока работает Claude (сессия или фоновая задача)", systemImage: "sparkles", isOn: $settings.keepAwakeRules.whileClaudeWorks)
             if MobileFeature.isOn {
-                Toggle("Пока подключён другой компьютер или телефон или идут задачи", systemImage: "dot.radiowaves.left.and.right",
-                       isOn: $settings.keepAwakeRules.whileSeen)
+                Toggle(Availability.phoneApp ? String(localized: "Пока подключён другой компьютер или телефон или идут задачи")
+                                             : String(localized: "Пока подключён другой компьютер или идут задачи"),
+                       systemImage: "dot.radiowaves.left.and.right", isOn: $settings.keepAwakeRules.whileSeen)
             }
             Toggle("Пока подключено питание", systemImage: "powerplug", isOn: $settings.keepAwakeRules.whileOnPower)
             Toggle("Пока подключён внешний монитор", systemImage: "display", isOn: $settings.keepAwakeRules.whileExternalDisplay)
@@ -142,7 +143,9 @@ struct KeepSeenAwakeToggle: View {
     var body: some View {
         @Bindable var settings = settings
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Не спать, пока подключён другой компьютер или телефон или идут задачи", isOn: $settings.keepAwakeRules.whileSeen)
+            Toggle(Availability.phoneApp ? String(localized: "Не спать, пока подключён другой компьютер или телефон или идут задачи")
+                                         : String(localized: "Не спать, пока подключён другой компьютер или идут задачи"),
+                   isOn: $settings.keepAwakeRules.whileSeen)
                 .onChange(of: settings.keepAwakeRules.whileSeen) { keepAwake.evaluate() }
             Text(verbatim: KeepAwakeText.status(keepAwake.reason))
                 .scaledFont(.callout)

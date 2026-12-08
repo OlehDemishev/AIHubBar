@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 
-/// Whether the phone app's side shows. On in every build since 0.16 (Oleh, 2026-12-01: «включи ВСЕ функции которые уже
-/// есть»); kept as a switch in case it has to be hidden again.
+/// Whether the hub's side shows at all: linking other computers through the relay and the account, and the phones.
+/// On in every build since 0.16 (Oleh, 2026-12-01: «включи ВСЕ функции которые уже есть»); kept as a switch in case it
+/// has to be hidden again. The phones alone follow `Availability.phoneApp`.
 enum MobileFeature {
     static let isOn = true
 }
@@ -26,6 +27,9 @@ final class MobilePhones {
     }
 
     private(set) var phones: [Mobile.PairingRecord] = []
+    /// What the app lists: the computers that see this Mac always, the phones only while the phone app is available
+    /// (`Availability.phoneApp`).
+    var listed: [Mobile.PairingRecord] { Availability.phoneApp ? phones : phones.filter(\.isComputer) }
     private(set) var step: Step = .idle
     /// Pairings the relay won't keep (another hub has them, or this Mac has 64 there): pairing id → why. Their phone
     /// reaches this Mac on the LAN only.

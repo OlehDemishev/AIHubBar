@@ -47,7 +47,6 @@ struct HelpIllustration: View {
         case .services: ServicesScene()
         case .projects: ProjectsScene()
         case .calendar: CalendarScene()
-        case .reports: ReportsScene()
         case .notch: NotchScene()
         case .companion: CompanionScene()
         case .layout: LayoutScene()
@@ -534,33 +533,6 @@ private struct CalendarScene: View {
     }
 
     @Namespace private var namespace
-}
-
-/// A report being written, then sent to Telegram.
-private struct ReportsScene: View {
-    private let widths: [CGFloat] = [180, 140, 200, 120, 160]
-
-    var body: some View {
-        HelpLoop(count: widths.count + 2, interval: 0.6) { phase in
-            HStack(spacing: 28) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Image(systemName: "doc.text.magnifyingglass").font(.system(size: 18)).foregroundStyle(.teal)
-                    ForEach(0..<widths.count, id: \.self) { line in
-                        Capsule().fill(Color.secondary.opacity(0.35)).frame(width: phase > line ? widths[line] : 0, height: 7)
-                    }
-                }
-                .padding(14)
-                .frame(width: 230, height: 150, alignment: .topLeading)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.background.opacity(0.9)))
-                Image(systemName: "paperplane.fill")
-                    .font(.system(size: 30))
-                    .foregroundStyle(.blue)
-                    .offset(x: phase >= widths.count ? 0 : -40, y: phase >= widths.count ? 0 : 20)
-                    .opacity(phase >= widths.count ? 1 : 0)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
 }
 
 /// The notch grows ears, opens its card, shows a request.

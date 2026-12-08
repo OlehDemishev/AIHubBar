@@ -24,7 +24,7 @@ struct LanguageTableTests {
         let plan = ContentPlan.appending([.date: "2026-11-05", .topic: "T"], to: "", language: language)
         #expect(ContentPlan.parse(plan).rows.first?.value(.topic) == "T")
         // Session titles come back from the generic prompts.
-        #expect(Session.taskTitle(ClaudeCommand.customTask("Arregla").prompt(.generic, language: language)) == "Arregla")
+        #expect(Session.taskTitle(ClaudeCommand.customTask("Arregla").prompt(sharedRules: nil, language: language)) == "Arregla")
     }
 
     @Test func templatesExistForEveryLanguage() {

@@ -16,7 +16,7 @@ struct ModuleRegistryTests {
     /// The sidebar keeps the order it had before the registry.
     @Test func sidebarOrder() {
         #expect(ModuleGroup.ai.modules == [.limits, .sessions, .skills, .quickPrompt, .telegram])
-        #expect(ModuleGroup.work.modules == [.upcoming, .projects, .reports, .quickCommands, .notes, .clipboard, .versions])
+        #expect(ModuleGroup.work.modules == [.upcoming, .projects, .quickCommands, .notes, .clipboard, .versions])
         #expect(ModuleGroup.mac.modules == [.resources, .keepAwake, .toggles, .layout, .notch, .companion])
     }
 
@@ -42,13 +42,13 @@ struct ModuleRegistryTests {
         }
         #expect(MenuBarElement.Kind.icon.module == nil && MenuBarElement.Kind.disk.module == nil && MenuBarElement.Kind.mode.module == nil)
         #expect(MenuBarElement.Kind.cpu.module == .resources && MenuBarElement.Kind.forecast.module == .limits)
-        #expect(NotificationKind.commands.module == nil, "command results belong to two modules")
-        #expect(NotificationKind.of(.quickCommands) == [.commands] && NotificationKind.of(.reports) == [.commands])
+        #expect(NotificationKind.commands.module == nil, "command results belong to no module")
+        #expect(NotificationKind.of(.quickCommands) == [.commands])
         #expect(NotificationKind.context.module == .sessions && NotificationKind.calendar.module == .upcoming)
     }
 
     @Test func flagsAsBefore() {
-        #expect(ModuleKind.allCases.filter(\.isBuiltIn) == [.limits, .sessions, .upcoming, .projects, .reports])
+        #expect(ModuleKind.allCases.filter(\.isBuiltIn) == [.limits, .sessions, .upcoming, .projects])
         #expect(ModuleKind.allCases.filter(\.isBeta).isEmpty)
         #expect(ModuleKind.allCases.filter { !$0.isPanelBlock } == [.notch, .layout, .quickPrompt, .telegram, .versions, .companion])
         #expect(ModuleKind.upcoming.definition.bringIn == .calendar && ModuleKind.projects.definition.bringIn == .profilePage)

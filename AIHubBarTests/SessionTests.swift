@@ -384,10 +384,10 @@ struct SessionRulesTests {
     }
 
     @Test func taskTitleDropsClaudePultWrappers() {
-        #expect(Session.taskTitle(ClaudeCommand.customTask("Добавь экспорт").prompt) == "Добавь экспорт")
-        #expect(Session.taskTitle(String(ClaudeCommand.nextStep.prompt.prefix(200))) == "Следующий шаг")
-        #expect(Session.taskTitle(String(ClaudeCommand.finishSession.prompt.prefix(200))) == "Завершить сессию")
-        let long = String(ClaudeCommand.customTask(String(repeating: "очень длинная задача ", count: 20)).prompt.prefix(200))
+        #expect(Session.taskTitle(ClaudeCommand.customTask("Добавь экспорт").prompt(sharedRules: "~/Projects/CLAUDE.md", language: .ru)) == "Добавь экспорт")
+        #expect(Session.taskTitle(String(ClaudeCommand.nextStep.prompt(sharedRules: "~/Projects/CLAUDE.md", language: .ru).prefix(200))) == "Следующий шаг")
+        #expect(Session.taskTitle(String(ClaudeCommand.finishSession.prompt(sharedRules: "~/Projects/CLAUDE.md", language: .ru).prefix(200))) == "Завершить сессию")
+        let long = String(ClaudeCommand.customTask(String(repeating: "очень длинная задача ", count: 20)).prompt(sharedRules: "~/Projects/CLAUDE.md", language: .ru).prefix(200))
         #expect(Session.taskTitle(long).hasPrefix("очень длинная задача"))
         #expect(!Session.taskTitle(long).hasPrefix("Задача от Олега"))
         #expect(Session.taskTitle("Почини   логин\nсрочно") == "Почини логин срочно")
