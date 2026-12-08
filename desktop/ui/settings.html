@@ -238,6 +238,7 @@
         <section class="card" id="keep-awake-rules" hidden>
           <h3 data-t="Правила «Не спать»"></h3>
           <label class="check-line"><input type="checkbox" data-rule="whileClaudeWorks"> <span data-t="Пока работает Claude (сессия или фоновая задача)"></span></label>
+          <label class="check-line" id="keep-awake-seen" hidden><input type="checkbox" data-rule="whileSeen"> <span data-t="Пока подключён другой компьютер или телефон или идут задачи"></span></label>
           <label class="check-line"><input type="checkbox" data-rule="whileOnPower"> <span data-t="Пока подключено питание"></span></label>
           <label class="check-line"><input type="checkbox" data-rule="whileExternalDisplay"> <span data-t="Пока подключён внешний монитор"></span></label>
           <div class="row">
@@ -1277,6 +1278,8 @@
     document.getElementById("keep-awake-choose").onclick = async () => showModules(await invoke("choose_keep_awake_apps"));
     document.getElementById("keep-awake-clear").onclick = () => saveRules({ whileApps: [] });
     showModules(await invoke("modules_view"));
+    // Only where phones can be paired, as the Mac shows it only with the phone app on.
+    document.getElementById("keep-awake-seen").hidden = !(await invoke("phones_view")).on;
 
     // «Итог дня в Telegram»: once a day at the chosen hour, or now by hand.
     const dayOn = document.getElementById("day-summary-on");

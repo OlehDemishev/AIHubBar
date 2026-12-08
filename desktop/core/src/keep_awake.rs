@@ -24,6 +24,9 @@ pub struct App {
 pub struct Rules {
     /// While a Claude Code session or a background run works.
     pub while_claude_works: bool,
+    /// On a computer phones see (the Mac's #897): while one of them is connected or background tasks run — asleep, it
+    /// can't be reached from anywhere. Holds even with the «Не спать» module off.
+    pub while_seen: bool,
     pub while_on_power: bool,
     pub while_external_display: bool,
     pub while_apps: Vec<App>,
@@ -33,7 +36,7 @@ pub struct Rules {
 
 impl Default for Rules {
     fn default() -> Self {
-        Rules { while_claude_works: true, while_on_power: false, while_external_display: false, while_apps: Vec::new(), keep_display_on: false }
+        Rules { while_claude_works: true, while_seen: true, while_on_power: false, while_external_display: false, while_apps: Vec::new(), keep_display_on: false }
     }
 }
 
@@ -45,6 +48,7 @@ impl Rules {
         let flag = |key: &str, default: bool| value.get(key).and_then(Value::as_bool).unwrap_or(default);
         Rules {
             while_claude_works: flag("whileClaudeWorks", defaults.while_claude_works),
+            while_seen: flag("whileSeen", defaults.while_seen),
             while_on_power: flag("whileOnPower", false),
             while_external_display: flag("whileExternalDisplay", false),
             while_apps: value.get("whileApps").and_then(Value::as_array).into_iter().flatten().filter_map(|a| serde_json::from_value(a.clone()).ok()).collect(),
@@ -62,6 +66,9 @@ impl Rules {
         if self.while_claude_works && situation.claude_working {
             return Some(Reason::Claude);
         }
+        if let Some(seen) = self.seen_reason(situation) {
+            return Some(seen);
+        }
         if self.while_on_power && situation.on_power {
             return Some(Reason::Power);
         }
@@ -70,12 +77,31 @@ impl Rules {
         }
         self.while_apps.iter().find(|app| situation.running.contains(&app.exe.to_lowercase())).map(|app| Reason::App(app.name.clone()))
     }
+
+    /// The rule for a computer phones see, alone: the one that holds with the module off.
+    pub fn seen_reason(&self, situation: &Situation) -> Option<Reason> {
+        if !self.while_seen || !situation.seen {
+            return None;
+        }
+        if situation.device_connected {
+            Some(Reason::Device)
+        } else if situation.tasks_running {
+            Some(Reason::Tasks)
+        } else {
+            None
+        }
+    }
 }
 
 /// What is around right now, as the rules see it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Situation {
     pub claude_working: bool,
+    /// Phones are paired with this computer.
+    pub seen: bool,
+    /// One of them is connected right now.
+    pub device_connected: bool,
+    pub tasks_running: bool,
     pub on_power: bool,
     pub external_display: bool,
     /// Running programs' file names, lower case.
@@ -113,6 +139,10 @@ pub enum Reason {
     /// None — until switched off.
     Manual(Option<DateTime<Utc>>),
     Claude,
+    /// A phone is connected (`while_seen`).
+    Device,
+    /// Background tasks run on a computer phones see (`while_seen`).
+    Tasks,
     Power,
     Display,
     App(String),
@@ -125,6 +155,8 @@ pub fn status(reason: Option<&Reason>, now: DateTime<Utc>, s: &Strings) -> Strin
         Some(Reason::Manual(None)) => s.t("держу до выключения").to_owned(),
         Some(Reason::Manual(Some(until))) => s.format("держу ещё %lld мин", &[&((*until - now).num_minutes().max(1)).to_string()]),
         Some(Reason::Claude) => s.t("держу: работает Claude").to_owned(),
+        Some(Reason::Device) => s.t("держу: подключён телефон или другой компьютер").to_owned(),
+        Some(Reason::Tasks) => s.t("держу: идут фоновые задачи").to_owned(),
         Some(Reason::Power) => s.t("держу: подключено питание").to_owned(),
         Some(Reason::Display) => s.t("держу: подключён монитор").to_owned(),
         Some(Reason::App(name)) => s.format("держу: запущено «%@»", &[name]),
@@ -142,7 +174,7 @@ pub fn external_display(monitors: u32, has_battery: bool) -> bool {
 /// What the system says: on mains power, has a battery, how many monitors, which programs run.
 pub fn situation(claude_working: bool) -> Situation {
     let (on_power, has_battery) = system::power();
-    Situation { claude_working, on_power, external_display: external_display(system::monitors(), has_battery), running: system::running() }
+    Situation { claude_working, on_power, external_display: external_display(system::monitors(), has_battery), running: system::running(), ..Situation::default() }
 }
 
 /// The hold itself: kept while wanted, released when dropped.
@@ -348,6 +380,23 @@ mod tests {
         let saved = serde_json::to_value(&rules).unwrap();
         assert_eq!(saved["whileApps"][0]["exe"], "OBS64.exe");
         assert_eq!(Rules::from_value(Some(&saved)), rules);
+    }
+
+    #[test]
+    fn a_computer_phones_see_stays_awake_while_one_is_connected_or_tasks_run() {
+        let now = Utc::now();
+        let rules = Rules::default();
+        assert!(rules.while_seen, "on by default, as on the Mac");
+        assert!(!Rules::from_value(Some(&json!({"whileSeen": false}))).while_seen);
+        let connected = Situation { seen: true, device_connected: true, tasks_running: true, ..Situation::default() };
+        assert_eq!(rules.seen_reason(&connected), Some(Reason::Device));
+        assert_eq!(rules.seen_reason(&Situation { seen: true, tasks_running: true, ..Situation::default() }), Some(Reason::Tasks));
+        assert_eq!(rules.seen_reason(&Situation { seen: false, device_connected: true, ..Situation::default() }), None, "no phone paired");
+        assert_eq!(Rules { while_seen: false, ..Rules::default() }.seen_reason(&connected), None);
+        assert_eq!(rules.reason(None, &Situation { claude_working: true, ..connected.clone() }, now), Some(Reason::Claude), "Claude first");
+        assert_eq!(rules.reason(None, &Situation { on_power: true, ..connected }, now), Some(Reason::Device), "before power");
+        let s = Strings::from_json("{}");
+        assert_eq!(status(Some(&Reason::Device), now, &s), "держу: подключён телефон или другой компьютер");
     }
 
     #[test]

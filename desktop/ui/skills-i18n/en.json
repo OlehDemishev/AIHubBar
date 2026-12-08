@@ -42,6 +42,7 @@
   "card.missing": "The folder is gone or can't be read.",
   "card.none": "none",
   "card.official": "official",
+  "card.vouched": "An official skill from the agent’s maker: without an AI review it is rated no higher than “Check”. The findings below are what it does.",
   "card.pick": "Choose a skill on the left.",
   "card.removeAsk": "Remove «%1» from %2? Its folder is kept in the backups and can be put back from the journal.",
   "card.rules": "%1 · rules v%2",

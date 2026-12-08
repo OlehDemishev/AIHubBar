@@ -46,7 +46,11 @@ impl KeepAwake {
             // A timer ran out, or the module was switched off: the manual hold is over.
             save(app, |settings| settings.keep_awake_manual = None);
         }
-        let reason = if on { rules.reason(hold, &keep_awake::situation(claude_working(app)), now) } else { None };
+        // A computer phones reach stays reachable with the module off, through this one rule (#897).
+        let (paired, connected) = app.state::<crate::phones::Phones>().seen(app);
+        let tasks = app.state::<crate::runs::Runs>().list().iter().any(|r| r.state == RunState::Running);
+        let seen = |situation: keep_awake::Situation| keep_awake::Situation { seen: paired, device_connected: connected, tasks_running: tasks, ..situation };
+        let reason = if on { rules.reason(hold, &seen(keep_awake::situation(claude_working(app))), now) } else { rules.seen_reason(&seen(keep_awake::Situation::default())) };
         self.hold.lock().unwrap().set(reason.as_ref().map(|_| rules.keep_display_on));
         let changed = *self.reason.lock().unwrap() != reason;
         if changed {
@@ -55,6 +59,11 @@ impl KeepAwake {
             let _ = app.emit("keep-awake-changed", ());
             app.state::<crate::limits::Limits>().update_tray(app);
         }
+    }
+
+    /// Whether the computer is held awake now (`hub.keep_awake` for the phones).
+    pub fn holding(&self) -> bool {
+        self.reason.lock().unwrap().is_some()
     }
 
     /// On quit: let the computer sleep again at once.
@@ -96,6 +105,34 @@ pub fn keep_awake_view(app: AppHandle) -> KeepAwakeView {
 }
 
 /// «15 мин», «1 ч», «2 ч», or the switch (None: until switched off).
+/// «Не спать, пока подключён другой компьютер или телефон или идут задачи» beside the phones, with what holds the
+/// computer now (the Mac's `KeepSeenAwakeToggle`).
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeenAwakeView {
+    on: bool,
+    status: String,
+}
+
+fn seen_awake(app: &AppHandle) -> SeenAwakeView {
+    let on = app.state::<AppState>().settings.lock().unwrap().keep_awake.while_seen;
+    let reason = app.state::<KeepAwake>().reason.lock().unwrap().clone();
+    SeenAwakeView { on, status: keep_awake::status(reason.as_ref(), chrono::Utc::now(), &strings(app)) }
+}
+
+#[tauri::command]
+pub fn keep_seen_awake_view(app: AppHandle) -> SeenAwakeView {
+    seen_awake(&app)
+}
+
+#[tauri::command]
+pub fn set_keep_seen_awake(app: AppHandle, on: bool) -> SeenAwakeView {
+    save(&app, |settings| settings.keep_awake.while_seen = on);
+    app.state::<KeepAwake>().evaluate(&app);
+    let _ = app.emit("keep-awake-changed", ());
+    seen_awake(&app)
+}
+
 #[tauri::command]
 pub fn keep_awake_hold(app: AppHandle, minutes: Option<u32>) -> KeepAwakeView {
     let manual = match minutes {
