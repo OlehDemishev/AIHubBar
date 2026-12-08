@@ -54,7 +54,8 @@ fn tenth(value: f64) -> Out {
     Out::Number((value * 10.0).round() / 10.0)
 }
 
-pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str) -> Out {
+/// One session row; `log_rev` only for a conversation this computer can read (`session.log`).
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>) -> Out {
     let state = match state {
         State::Running | State::Unknown => "running",
         State::Waiting => "waiting",
@@ -66,7 +67,7 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
         let target = session.last_target.as_deref().map(|t| t.rsplit(['/', '\\']).next().unwrap_or(t).to_owned());
         [Some(tool.clone()), target].into_iter().flatten().collect::<Vec<_>>().join(" ")
     });
-    Out::object(vec![
+    let mut row = Out::object(vec![
         ("id", Out::str(&session.id)),
         ("computer", Out::str(computer)),
         ("agent", Out::str(agent(session.agent.as_deref()))),
@@ -78,7 +79,11 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
         ("context_percent", context.map(|part| tenth(part * 100.0)).unwrap_or(Out::Null)),
         ("started_at", session.started_at.map(seconds).unwrap_or(Out::Null)),
         ("updated_at", seconds(session.updated_at)),
-    ])
+    ]);
+    if let (Some(rev), Out::Object(fields)) = (log_rev, &mut row) {
+        fields.push(("log_rev".to_owned(), Out::Integer(rev)));
+    }
+    row
 }
 
 pub fn request(request: &Request, agent: &str, computer: &str, wait_seconds: i64) -> Out {
@@ -394,12 +399,100 @@ pub fn run_log(id: &str, entries: &[(&str, String)], after: usize) -> Out {
     ])
 }
 
+/// The most lines in a `session.log` page, and the most bytes they take, so the frame stays under 60 KB.
+pub const LOG_PAGE_LINES: usize = 500;
+pub const LOG_PAGE_BYTES: usize = 56_000;
+
+/// `session.log`'s answer, as the Mac's `Mobile.sessionLog`: with `after` the lines newer than it, oldest first; else the
+/// page that ends before `before` (or at the end). Lines are numbered by their place, so `n` is an index.
+pub fn session_log(session: &str, lines: &[crate::transcript::Line], rev: i64, before: Option<i64>, after: Option<i64>) -> Out {
+    fn line(line: &crate::transcript::Line) -> Out {
+        let mut fields = vec![("n", Out::Integer(line.n as i64)), ("kind", Out::str(line.kind.as_str()))];
+        if let Some(at) = line.at {
+            fields.push(("at", seconds(at)));
+        }
+        fields.push(("text", Out::str(&line.text)));
+        if let Some(tool) = &line.tool {
+            fields.push(("tool", Out::str(prefix(tool, 64))));
+        }
+        if line.cont {
+            fields.push(("cont", Out::Bool(true)));
+        }
+        Out::object(fields)
+    }
+    let mut page: Vec<Out> = Vec::new();
+    let mut bytes = 0;
+    let mut fits = |page: &Vec<Out>, value: &Out| {
+        let size = value.bytes().len() + 1;
+        if !page.is_empty() && (page.len() >= LOG_PAGE_LINES || bytes + size > LOG_PAGE_BYTES) {
+            return false;
+        }
+        bytes += size;
+        true
+    };
+    let count = lines.len() as i64;
+    let more = if let Some(after) = after {
+        let mut index = (after.min(count - 1) + 1).max(0) as usize;
+        while index < lines.len() {
+            let value = line(&lines[index]);
+            if !fits(&page, &value) {
+                break;
+            }
+            page.push(value);
+            index += 1;
+        }
+        index < lines.len()
+    } else {
+        let mut index = before.unwrap_or(count).clamp(0, count) as usize;
+        while index > 0 {
+            let value = line(&lines[index - 1]);
+            if !fits(&page, &value) {
+                break;
+            }
+            page.push(value);
+            index -= 1;
+        }
+        page.reverse();
+        index > 0
+    };
+    Out::object(vec![("session", Out::str(session)), ("lines", Out::Array(page)), ("more", Out::Bool(more)), ("rev", Out::Integer(rev))])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn item(id: &str, value: i64) -> (String, Out) {
         (id.to_owned(), Out::object(vec![("id", Out::str(id)), ("n", Out::Integer(value))]))
+    }
+
+    fn transcript_lines(count: usize, text: &str) -> Vec<crate::transcript::Line> {
+        (0..count)
+            .map(|n| crate::transcript::Line { n, kind: crate::transcript::Kind::User, at: None, text: text.to_owned(), tool: None, cont: false })
+            .collect()
+    }
+
+    fn numbers(out: &Out) -> (Vec<i64>, bool) {
+        let value: serde_json::Value = serde_json::from_str(&out.text()).unwrap();
+        let ns = value["lines"].as_array().unwrap().iter().map(|l| l["n"].as_i64().unwrap()).collect();
+        (ns, value["more"].as_bool().unwrap())
+    }
+
+    #[test]
+    fn a_session_log_page_ends_at_the_newest_and_goes_back_or_on() {
+        let lines = transcript_lines(1200, "x");
+        let (last, more) = numbers(&session_log("s", &lines, 9, None, None));
+        assert_eq!((last.len(), last[0], *last.last().unwrap(), more), (LOG_PAGE_LINES, 700, 1199, true));
+        let (earlier, more) = numbers(&session_log("s", &lines, 9, Some(200), None));
+        assert_eq!((earlier.len(), earlier[0], *earlier.last().unwrap(), more), (200, 0, 199, false));
+        let (newer, more) = numbers(&session_log("s", &lines, 9, None, Some(1195)));
+        assert_eq!((newer, more), (vec![1196, 1197, 1198, 1199], false));
+        assert_eq!(numbers(&session_log("s", &[], 0, None, Some(3))), (vec![], false));
+        // A page stays under the frame's size; one line alone always goes.
+        let big = transcript_lines(20, &"я".repeat(8000));
+        let (page, more) = numbers(&session_log("s", &big, 9, None, None));
+        assert!(page.len() < 20 && more && session_log("s", &big, 9, None, None).bytes().len() < 60_000);
+        assert_eq!(session_log("s", &big, 9, Some(1), None).text().matches("\"n\"").count(), 1);
     }
 
     #[test]
