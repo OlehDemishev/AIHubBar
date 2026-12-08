@@ -92,6 +92,7 @@ impl Sessions {
             this.announce_stuck(&app, &shown);
             let changed = *this.seen.lock().unwrap() != seen;
             if changed {
+                journal_sessions(&this.seen.lock().unwrap(), &shown);
                 *this.seen.lock().unwrap() = seen;
                 this.update_attention(&app);
                 this.announce(&app, &open);
@@ -162,6 +163,7 @@ impl Sessions {
         let texts = strings(app);
         for request in open.values() {
             if notified.insert(request.id.clone()) {
+                approvals::journal_asked(request, None);
                 let title = request.asks_title(&texts);
                 let body = match &request.project {
                     Some(project) if !project.is_empty() => format!("{project} · {}", request.text()),
@@ -171,6 +173,33 @@ impl Sessions {
             }
         }
         notified.retain(|id| open.values().any(|r| &r.id == id));
+    }
+}
+
+/// «Журнал»: a session seen for the first time while it is open, and one seen going from open to over (the Mac's
+/// `SessionStore.journal`). A background task's session is told as the task (`journal::load`).
+fn journal_sessions(before: &Seen, after: &[(Session, State)]) {
+    use claudepult_core::journal::{self, Entry, Kind, Origin};
+    for (session, state) in after {
+        let was = before.iter().find(|(id, ..)| id == &session.id).map(|(_, state, ..)| *state);
+        let kind = match (was, state) {
+            (None, s) if *s != State::Ended => Kind::SessionStarted,
+            (Some(w), State::Ended) if w != State::Ended => Kind::SessionEnded,
+            _ => continue,
+        };
+        let mut entry = Entry::new()
+            .by(if kind == Kind::SessionStarted { Origin::HERE } else { Origin::APP })
+            .key(journal::session_key(&session.id))
+            .project(session.display_project())
+            .detail(session.agent_name());
+        if let Some(task) = session.task.as_deref().filter(|t| !t.trim().is_empty()) {
+            entry = entry.title(task);
+        }
+        let at = match kind {
+            Kind::SessionStarted => session.started_at.unwrap_or_else(Utc::now),
+            _ => Utc::now(),
+        };
+        journal::record_at(kind, entry, at.timestamp_millis() as f64 / 1000.0);
     }
 }
 
@@ -435,12 +464,28 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
 /// leaves the request open: answer again or in the agent.
 #[tauri::command(async)]
 pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<String>) -> Result<(), String> {
-    match machine {
-        Some(machine) => app.state::<crate::remote::Remote>().decide(&app, &machine, &id, allow)?,
+    let asked = asked_request(&app, &id, machine.as_deref());
+    match &machine {
+        Some(machine) => app.state::<crate::remote::Remote>().decide(&app, machine, &id, allow)?,
         None => approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?,
+    }
+    if let Some((request, computer)) = asked {
+        approvals::journal_answered(&request, computer.as_deref(), allow);
     }
     let _ = app.emit("sessions-changed", ());
     Ok(())
+}
+
+/// The open request with this id, here or on that computer, with the computer's name: for «Журнал».
+pub(crate) fn asked_request(app: &AppHandle, id: &str, machine: Option<&str>) -> Option<(Request, Option<String>)> {
+    match machine {
+        None => open_requests(&shown()).into_values().find(|r| r.id == id).map(|r| (r, None)),
+        Some(machine) => {
+            let list = crate::remote::machines(app);
+            let computer = list.iter().find(|m| m.id == machine).map(|m| m.title());
+            app.state::<crate::remote::Remote>().open_requests(&list).into_iter().find(|(m, r)| m == machine && r.id == id).map(|(_, r)| (r, computer))
+        }
+    }
 }
 
 /// The other computers' sessions (`remote.rs`), after this computer's, each marked with its computer.
@@ -660,6 +705,9 @@ pub fn install_hooks(app: AppHandle) -> HooksView {
         (true, Some(command)) => hooks::install(&settings_path(), &command, &stamp).map(|_| ()),
         _ => Err(std::io::Error::other("not here")),
     };
+    if result.is_ok() {
+        journal_hooks(&settings_path(), true);
+    }
     let _ = app.emit("sessions-changed", ());
     hooks_view(&app, result.err().map(|e| e.to_string()))
 }
@@ -668,8 +716,17 @@ pub fn install_hooks(app: AppHandle) -> HooksView {
 pub fn uninstall_hooks(app: AppHandle) -> HooksView {
     let stamp = Local::now().format("%Y%m%d-%H%M%S").to_string();
     let result = if may_install() { hooks::uninstall(&settings_path(), &stamp).map(|_| ()) } else { Err(std::io::Error::other("not here")) };
+    if result.is_ok() {
+        journal_hooks(&settings_path(), false);
+    }
     let _ = app.emit("sessions-changed", ());
     hooks_view(&app, result.err().map(|e| e.to_string()))
+}
+
+/// «Журнал»: hooks put into an agent's settings file, or taken out of it.
+fn journal_hooks(file: &Path, on: bool) {
+    use claudepult_core::journal::{self, Entry, Kind, Outcome};
+    journal::record(Kind::HooksChanged, Entry::new().title(file.to_string_lossy()).result(if on { Outcome::On } else { Outcome::Off }));
 }
 
 // MARK: - Codex and Copilot
@@ -748,6 +805,9 @@ pub fn install_agent_hooks(app: AppHandle, agent: String) -> Result<HooksView, S
         },
         _ => Err(std::io::Error::other("not here")),
     };
+    if result.is_ok() {
+        journal_hooks(&agent.path(), true);
+    }
     let error = result.err().map(|e| e.to_string());
     let note = (agent == Agent::Codex && error.is_none())
         .then(|| strings(&app).t("Готово. Теперь в codex введите /hooks и доверьте hooks AI Hub Bar — до этого Codex их пропускает.").to_owned());
@@ -766,5 +826,8 @@ pub fn uninstall_agent_hooks(app: AppHandle, agent: String) -> Result<HooksView,
             Agent::Copilot => agent_hooks::copilot_uninstall(&agent.path()),
         }
     };
+    if result.is_ok() {
+        journal_hooks(&agent.path(), false);
+    }
     Ok(agent_view(&app, agent, result.err().map(|e| e.to_string()), None))
 }

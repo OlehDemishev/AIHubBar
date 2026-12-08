@@ -119,6 +119,30 @@ pub fn decide(dir: &Path, id: &str, allow: bool) -> io::Result<()> {
     std::fs::rename(&tmp, dir.join(format!("{id}.decision")))
 }
 
+/// «Журнал»: a request seen for the first time, at the time it was made (an agent asked; a restart that sees it again
+/// counts once, `journal::load`).
+pub fn journal_asked(request: &Request, computer: Option<&str>) {
+    use crate::journal::{self, Entry, Kind, Origin};
+    let mut entry = Entry::new().by(Origin::AGENT).key(journal::ask_key(&request.id)).key(journal::session_key(&request.session_id)).computer(computer).title(request.tool.clone());
+    if let Some(project) = request.project.as_deref().filter(|p| !p.is_empty()) {
+        entry = entry.project(project);
+    }
+    if !request.summary.is_empty() {
+        entry = entry.detail(request.summary.clone());
+    }
+    journal::record_at(Kind::PermissionAsked, entry, request.created);
+}
+
+/// «Журнал»: the answer, by whoever the work under way is done for (the panel, a phone, Telegram).
+pub fn journal_answered(request: &Request, computer: Option<&str>, allow: bool) {
+    use crate::journal::{self, Entry, Kind, Outcome};
+    let mut entry = Entry::new().key(journal::ask_key(&request.id)).key(journal::session_key(&request.session_id)).computer(computer).title(request.tool.clone()).result(if allow { Outcome::Allowed } else { Outcome::Denied });
+    if let Some(project) = request.project.as_deref().filter(|p| !p.is_empty()) {
+        entry = entry.project(project);
+    }
+    journal::record(Kind::PermissionAnswered, entry);
+}
+
 /// Tells the hooks the app is there and answers (touched every few seconds).
 pub fn touch_alive(dir: &Path) {
     let _ = std::fs::create_dir_all(dir);

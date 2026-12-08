@@ -411,7 +411,15 @@ impl HubHandler for PhoneState {
         self.pushed.lock().unwrap().changes(now)
     }
 
-    fn answer(&self, command: &HubCommand, _message: &Message, pairing: &PairingRecord) -> Option<(MessageType, Out)> {
+    fn answer(&self, command: &HubCommand, message: &Message, pairing: &PairingRecord) -> Option<(MessageType, Out)> {
+        // «Журнал»: whatever this command does is done from that phone.
+        let origin = claudepult_core::journal::Origin::phone(&pairing.phone.name);
+        claudepult_core::journal::with(origin, &[], || self.answer_here(command, message, pairing))
+    }
+}
+
+impl PhoneState {
+    fn answer_here(&self, command: &HubCommand, _message: &Message, pairing: &PairingRecord) -> Option<(MessageType, Out)> {
         let app = &self.app;
         let from = &pairing.phone.name;
         let reply = |ok: bool, error: Option<&str>| Some((MessageType::Reply, state::reply(ok, error, None, None)));
@@ -493,8 +501,11 @@ impl HubHandler for PhoneState {
             }
             // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
             HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
-            // «Журнал» (the Mac's ActionJournal) is not ported yet: a hub without a journal says so.
-            HubCommand::JournalGet { .. } => reply(false, Some("not_allowed")),
+            HubCommand::JournalGet { before, filter } => {
+                use claudepult_core::journal;
+                let filter = journal::Filter::parse(filter).unwrap_or(journal::Filter::All);
+                Some((MessageType::Journal, journal::page(&journal::load(&journal::directory()), before.as_deref(), filter, 50)))
+            }
             // Windows has no companion yet (README «The companion»).
             HubCommand::CompanionAsk { .. } | HubCommand::CompanionSpeech { .. } => reply(false, Some("not_allowed")),
             // The files of a session (the Mac's stage 4) are not ported yet.

@@ -43438,6 +43438,82 @@
         }
       }
     },
+    "Все записи будут удалены с этого компьютера. Сами задачи, сессии и настройки останутся.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُحذف كل السجلات من هذا الكمبيوتر. المهام والجلسات والإعدادات نفسها تبقى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Einträge werden von diesem Computer gelöscht. Aufgaben, Sitzungen und Einstellungen selbst bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All records will be deleted from this computer. The tasks, sessions, and settings themselves stay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán todos los registros de este ordenador. Las tareas, sesiones y ajustes en sí se conservan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les entrées seront supprimées de cet ordinateur. Les tâches, sessions et réglages eux-mêmes sont conservés."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua catatan akan dihapus dari komputer ini. Tugas, sesi, dan pengaturan itu sendiri tetap ada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le voci verranno eliminate da questo computer. Attività, sessioni e impostazioni restano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての記録がこのコンピュータから削除されます。タスク、セッション、設定そのものは残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 기록이 이 컴퓨터에서 삭제됩니다. 작업, 세션, 설정 자체는 그대로 남습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie wpisy zostaną usunięte z tego komputera. Same zadania, sesje i ustawienia pozostaną."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os registros serão apagados deste computador. As tarefas, sessões e ajustes em si permanecem."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі записи буде видалено з цього комп’ютера. Самі завдання, сесії та налаштування залишаться."
+          }
+        }
+      }
+    },
     "Все настройки и профили": {
       "localizations": {
         "ar": {
@@ -66036,6 +66112,82 @@
         }
       }
     },
+    "Журнал хранится только на этом компьютере: названия задач, кто и что разрешил. Ответов агентов в нём нет.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحفظ السجل على هذا الكمبيوتر فقط: عناوين المهام ومن سمح بماذا. لا يحتوي على ردود الوكلاء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Protokoll liegt nur auf diesem Computer: Aufgabentitel, wer was erlaubt hat. Antworten der Agenten enthält es nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The journal is kept only on this computer: task titles, who allowed what. It holds no agent replies."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro se guarda solo en este ordenador: títulos de tareas, quién permitió qué. No contiene respuestas de agentes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal est conservé uniquement sur cet ordinateur : titres des tâches, qui a autorisé quoi. Il ne contient aucune réponse d’agent."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jurnal hanya disimpan di komputer ini: judul tugas, siapa mengizinkan apa. Jawaban agen tidak ada di dalamnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il registro resta solo su questo computer: titoli delle attività, chi ha consentito cosa. Non contiene risposte degli agenti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルはこのコンピュータにのみ保存されます：タスク名、誰が何を許可したか。エージェントの回答は含まれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널은 이 컴퓨터에만 보관됩니다: 작업 제목, 누가 무엇을 허용했는지. 에이전트의 답변은 들어 있지 않습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dziennik jest przechowywany tylko na tym komputerze: tytuły zadań, kto i na co zezwolił. Odpowiedzi agentów w nim nie ma."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O registro fica só neste computador: títulos das tarefas, quem permitiu o quê. Ele não contém respostas dos agentes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал зберігається лише на цьому комп’ютері: назви завдань, хто і що дозволив. Відповідей агентів у ньому немає."
+          }
+        }
+      }
+    },
     "За неделю агенты не запускали скиллы.": {
       "localizations": {
         "en": {
@@ -86742,6 +86894,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ключ того комп’ютера не той, що цей Mac бачив раніше. Якщо його перевстановлювали або змінили адресу, приберіть старий запис командою нижче й перевірте знову. Якщо ні — не продовжуйте: хтось може підміняти комп’ютер."
+          }
+        }
+      }
+    },
+    "Ключ удалён": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُذف المفتاح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave eliminada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé supprimée"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci dihapus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiave eliminata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵を削除しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키가 삭제됨"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz usunięty"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave apagada"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ видалено"
           }
         }
       }
@@ -201219,6 +201447,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "sudah"
+          }
+        }
+      }
+    },
+    "вы, на этом компьютере": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت، على هذا الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie, an diesem Computer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you, on this computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tú, en este ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vous, sur cet ordinateur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda, di komputer ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu, su questo computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなた（このコンピュータで）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나, 이 컴퓨터에서"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ty, na tym komputerze"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "você, neste computador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ви, на цьому комп’ютері"
           }
         }
       }

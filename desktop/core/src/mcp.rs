@@ -37,6 +37,8 @@ pub struct Context {
     pub send: Box<dyn Fn(&crate::remote::Machine, &str, &str) -> (String, Option<String>)>,
     /// The person's check before a task is sent (`agent_tasks`): computer, project, task.
     pub confirm: Box<dyn Fn(&str, &str, &str) -> crate::agent_tasks::Outcome>,
+    /// Which check was chosen, for «Журнал» to say who let the task go.
+    pub check: Box<dyn Fn() -> crate::agent_tasks::Check>,
 }
 
 impl Context {
@@ -56,6 +58,7 @@ impl Context {
             look: Box::new(crate::remote::look),
             send: Box::new(move |machine, folder, task| crate::remote::send_run(&texts, machine, folder, task)),
             confirm: Box::new(crate::agent_tasks::pass_saved),
+            check: Box::new(crate::agent_tasks::saved_check),
         }
     }
 }
@@ -262,12 +265,35 @@ fn run_task(context: &Context, arguments: &Value) -> Value {
     };
     // The agent may have taken this order from what it read: the person sees the task first (Settings → «Задачи от
     // агентов (MCP)»), in the app — this server runs without it.
+    // «Журнал»: the agent's request, what the check said, and the task itself are one thread.
+    use crate::journal::{self, Entry, Kind, Origin, Outcome as Said};
+    let thread = journal::agent_key(&crate::runs::new_id());
+    let about = || Entry::new().key(thread.clone()).project(project.name.clone()).computer(Some(&name)).title(task.clone());
+    let folder = std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
+    journal::record(Kind::AgentAsked, about().by(Origin::AGENT).detail(folder));
+    let decided = |result: Said, by: Origin, detail: Option<&str>| {
+        let entry = about().by(by).result(result);
+        journal::record(Kind::AgentDecided, match detail {
+            Some(detail) => entry.detail(detail),
+            None => entry,
+        });
+    };
     match (context.confirm)(&name, &project.name, &task) {
-        crate::agent_tasks::Outcome::Go => {}
-        crate::agent_tasks::Outcome::Cancelled => return json!({"error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."}),
-        crate::agent_tasks::Outcome::Refused(reason) => return json!({"error": reason}),
+        crate::agent_tasks::Outcome::Go => match (context.check)() {
+            crate::agent_tasks::Check::Ask => decided(Said::Allowed, Origin::HERE, None),
+            crate::agent_tasks::Check::CancelWindow => decided(Said::NotCancelled, Origin::APP, None),
+            crate::agent_tasks::Check::None => {}
+        },
+        crate::agent_tasks::Outcome::Cancelled => {
+            decided(Said::Denied, Origin::HERE, None);
+            return json!({"error": "The person stopped this task in AI Hub Bar. Don't start it again unless they ask."});
+        }
+        crate::agent_tasks::Outcome::Refused(reason) => {
+            decided(Said::Denied, Origin::APP, Some(&reason));
+            return json!({"error": reason});
+        }
     }
-    let (id, failure) = (context.send)(machine, &project.path, &task);
+    let (id, failure) = journal::with(Origin::AGENT, std::slice::from_ref(&thread), || (context.send)(machine, &project.path, &task));
     if let Some(failure) = failure {
         return json!({"error": format!("The task didn't start on «{name}»: {failure}")});
     }
@@ -400,7 +426,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&data);
         std::fs::create_dir_all(data.join("sessions")).unwrap();
         std::fs::create_dir_all(data.join("runs")).unwrap();
-        (Context { data: data.clone(), now: "2026-11-30T12:00:00Z".parse().unwrap(), version: "0.1.17".into(), alive: Box::new(|_| None), machines: Box::new(Vec::new), look: Box::new(|_| None), send: Box::new(|_, _, _| (String::new(), Some("no".into()))), confirm: Box::new(|_, _, _| crate::agent_tasks::Outcome::Go) }, data)
+        (Context { data: data.clone(), now: "2026-11-30T12:00:00Z".parse().unwrap(), version: "0.1.17".into(), alive: Box::new(|_| None), machines: Box::new(Vec::new), look: Box::new(|_| None), send: Box::new(|_, _, _| (String::new(), Some("no".into()))), confirm: Box::new(|_, _, _| crate::agent_tasks::Outcome::Go), check: Box::new(|| crate::agent_tasks::Check::Ask) }, data)
     }
 
     fn answer(line: &str, context: &Context) -> Value {

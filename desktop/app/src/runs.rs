@@ -2,6 +2,7 @@
 //! every few seconds — the end of the process, the time limit, a stop from the panel — and a notification with the
 //! result, as the Mac's `RunStore`. Runs started before the app quit are picked up again from `runs/`.
 
+use claudepult_core::journal::{self, Entry, Kind, Origin, Outcome};
 use crate::strings;
 use chrono::{DateTime, Utc};
 use claudepult_core::i18n::Strings;
@@ -75,6 +76,16 @@ impl Runs {
     }
 
     pub fn add(&self, app: &AppHandle, run: Run, child: Child) {
+        // «Журнал»: who started it is the work under way (`journal::with` at the phone, the queue, a batch).
+        let mut entry = Entry::new().key(journal::session_key(&run.id)).project(run.project.clone()).title(run.task.clone());
+        for other in [run.review_of(), run.pair()].into_iter().flatten() {
+            entry = entry.key(journal::session_key(other));
+        }
+        entry = entry.detail(match run.review_of() {
+            None => run.agent_title().to_owned(),
+            Some(_) => format!("{}: {}", run.agent_title(), run.command_title),
+        });
+        journal::record(Kind::TaskStarted, entry);
         let mut state = self.state.lock().unwrap();
         state.children.insert(run.id.clone(), child);
         state.runs.insert(0, run);
@@ -138,6 +149,14 @@ impl Runs {
             return;
         }
         eprintln!("run {id}: stopping ({reason:?})");
+        let mut entry = Entry::new().key(journal::session_key(id)).project(run.project.clone()).title(run.task.clone());
+        if reason == RunState::TimedOut {
+            entry = entry.result(Outcome::TimedOut);
+        }
+        if reason != RunState::Stopped {
+            entry = entry.by(Origin::APP);
+        }
+        journal::record(Kind::TaskStopAsked, entry);
         runs::kill(pid, false);
         // A frozen process only gets the signal once it runs again.
         if cfg!(unix) && run.is_paused() {
@@ -214,6 +233,14 @@ impl Runs {
         };
         runs::finish(run, &log, reason, &finish_texts, now);
         eprintln!("run {id} finished: {:?}", run.state);
+        let mut entry = Entry::new().by(Origin::APP).key(journal::session_key(id)).project(run.project.clone()).title(run.task.clone());
+        if let Some(url) = &run.pull_request_url {
+            entry = entry.detail(url.clone());
+        }
+        if let Some(result) = outcome(run.state) {
+            entry = entry.result(result);
+        }
+        journal::record(Kind::TaskFinished, entry);
         let last_write = std::fs::metadata(run.log_path(&dir)).and_then(|m| m.modified()).ok().map(DateTime::<Utc>::from).unwrap_or(now);
         let announce = !run.notified && now - last_write < ANNOUNCE_WITHIN;
         run.notified = true;
@@ -375,4 +402,15 @@ pub fn log_entries(log: &str) -> Vec<LogEntry> {
             text,
         })
         .collect()
+}
+
+/// How a run ended, as «Журнал» writes it.
+pub(crate) fn outcome(state: RunState) -> Option<Outcome> {
+    match state {
+        RunState::Running => None,
+        RunState::Succeeded => Some(Outcome::Succeeded),
+        RunState::Failed => Some(Outcome::Failed),
+        RunState::Stopped => Some(Outcome::Stopped),
+        RunState::TimedOut => Some(Outcome::TimedOut),
+    }
 }

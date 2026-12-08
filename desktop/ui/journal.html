@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="journal-window">
+  <header class="journal-toolbar">
+    <input type="search" id="search" data-t-placeholder="Найти в журнале…" autocomplete="off" spellcheck="false">
+    <select id="filter" data-t-title="Что показывать">
+      <option value="all" data-t="Всё"></option>
+      <option value="tasks" data-t="Задачи"></option>
+      <option value="access" data-t="Доступ"></option>
+      <option value="other" data-t="Прочее"></option>
+    </select>
+    <span class="spacer"></span>
+    <span class="secondary"><span data-t="Записей"></span>: <strong id="count">0</strong></span>
+  </header>
+  <div class="journal-body">
+    <div class="journal-feed" id="feed" role="list"></div>
+    <section class="journal-thread" id="thread" aria-live="polite"></section>
+  </div>
+  <footer class="journal-footer">
+    <p class="secondary" data-t="Журнал хранится только на этом компьютере: названия задач, кто и что разрешил. Ответов агентов в нём нет."></p>
+    <span class="spacer"></span>
+    <button id="clear" class="destructive" data-t="Очистить журнал…"></button>
+  </footer>
+
+  <script type="module">
+    // «Журнал» (`app/src/journal.rs`): every text of a record is someone's — a task's title, a phone's name, a command —
+    // and is shown through `textContent` only.
+    import { loadTexts, invoke, t } from "./app.js";
+    const ui = await loadTexts();
+    const lang = ui.lang || "ru";
+    const id = (name) => document.getElementById(name);
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    };
+    document.title = t("Журнал");
+
+    // The feed shows this many of the newest records; the search looks through all of them.
+    const SHOWN = 1500;
+    // The agent's task check waits this long before a task goes by itself (`agent_tasks`).
+    const CANCEL_SECONDS = 15;
+    let events = [];
+    let stamp = null;
+    let picked = null;
+
+    const TASKS = new Set(["taskStarted", "taskFinished", "taskStopAsked", "agentAsked", "agentDecided", "taskQueued", "batchStarted", "sessionStarted", "sessionEnded"]);
+    function takes(filter, kind) {
+      switch (filter) {
+        case "tasks": return TASKS.has(kind);
+        case "other": return kind === "other";
+        case "access": return !TASKS.has(kind) && kind !== "other";
+        default: return true;
+      }
+    }
+
+    // What «Журнал» says about a record, in the person's language (the Mac's `JournalText.title`).
+    function title(event) {
+      const name = event.title ?? "";
+      const r = event.result;
+      switch (event.kind) {
+        case "taskStarted":
+          if (r === "failed") return name ? t("Задача не запустилась: «%@»", name) : t("Задача не запустилась");
+          return name ? t("Запущена задача «%@»", name) : t("Запущена задача");
+        case "taskFinished":
+          if (r === "succeeded") return t("Задача завершена");
+          if (r === "failed") return t("Задача завершилась с ошибкой");
+          if (r === "timedOut") return t("Задача остановлена по времени");
+          return t("Задача остановлена");
+        case "taskStopAsked": return r === "timedOut" ? t("Время задачи вышло") : t("Задачу попросили остановить");
+        case "taskQueued": return name ? t("Задача «%@» поставлена в очередь", name) : t("Задача поставлена в очередь");
+        case "batchStarted": return t("Запущен пакет «%@»", name);
+        case "sessionStarted": return t("Началась сессия");
+        case "sessionEnded": return t("Сессия завершена");
+        case "other": return event.detail ?? t("Действие в приложении");
+        case "agentAsked": return t("Агент попросил запустить задачу");
+        case "agentDecided":
+          if (r === "allowed") return t("Запуск подтверждён");
+          if (r === "notCancelled") return t("Никто не отменил за %lld с", CANCEL_SECONDS);
+          return t("Запуск отклонён");
+        case "permissionAsked": return name ? t("Запрошено разрешение: %@", name) : t("Запрошено разрешение");
+        case "permissionAnswered":
+          if (r === "allowed") return t("Разрешено");
+          if (r === "answered") return t("Ответ на вопрос");
+          return t("Отклонено");
+        case "phonePaired": return t("Привязан телефон «%@»", name);
+        case "phoneUnpaired": return t("Телефон «%@» отвязан", name);
+        case "computerLinked": return t("Привязан компьютер");
+        case "computerUnlinked": return t("Компьютер отвязался");
+        case "hostKeyTrusted": return t("Ключ компьютера подтверждён");
+        case "hooksChanged": return r === "off" ? t("Хуки удалены") : t("Хуки установлены");
+        case "settingsImported": return t("Настройки импортированы");
+        case "keyChanged": return r === "off" ? t("Ключ удалён") : t("Ключ сохранён");
+        default: return t("Действие в приложении");
+      }
+    }
+
+    // Who did it, in a few words.
+    function origin(o) {
+      switch (o.place) {
+        case "mac": return t("вы, на этом компьютере");
+        case "agent": return t("агент");
+        case "telegram": return t("вы, из Telegram");
+        case "app": return "AI Hub Bar";
+        case "phone": return o.name ? t("вы, с «%@»", o.name) : t("вы, с телефона");
+        default: return "";
+      }
+    }
+
+    const place = (event) => [event.project, event.computer].filter(Boolean).join(" · ") || null;
+
+    // How a step follows from the one above it in a thread.
+    function link(kind) {
+      if (kind === "taskStarted") return t("поэтому");
+      if (kind === "permissionAsked") return t("понадобилось");
+      if (kind === "taskFinished" || kind === "sessionEnded") return t("итог");
+      return t("затем");
+    }
+
+    function state(event) {
+      switch (event.result) {
+        case "failed": case "denied": return "error";
+        case "succeeded": case "allowed": case "answered": return "done";
+        case "timedOut": case "stopped": case "off": return "ended";
+        case "notCancelled": return "waiting";
+      }
+      switch (event.kind) {
+        case "permissionAsked": case "agentAsked": case "taskQueued": return "waiting";
+        case "taskStarted": case "sessionStarted": case "batchStarted": return "running";
+        default: return "ended";
+      }
+    }
+
+    function glyph(event) {
+      if (event.result === "allowed" || event.result === "answered") return "✓";
+      if (event.result === "denied") return "✕";
+      if (event.result === "notCancelled") return "⏱";
+      switch (event.kind) {
+        case "taskStarted": return "▶";
+        case "taskFinished": return "⚑";
+        case "taskStopAsked": return "■";
+        case "agentAsked": return "✦";
+        case "taskQueued": return "◷";
+        case "batchStarted": return "≣";
+        case "sessionStarted": case "sessionEnded": return ">_";
+        case "agentDecided": case "permissionAnswered": return "✋";
+        case "permissionAsked": return "?";
+        case "phonePaired": case "phoneUnpaired": return "▯";
+        case "computerLinked": case "computerUnlinked": return "▭";
+        case "hostKeyTrusted": case "keyChanged": return "⚿";
+        case "hooksChanged": return "⛓";
+        case "settingsImported": return "⇩";
+        default: return "○";
+      }
+    }
+
+    function tile(event, big) {
+      const node = el("span", `journal-tile ${state(event)}${big ? " big" : ""}`, glyph(event));
+      node.setAttribute("aria-hidden", "true");
+      return node;
+    }
+
+    const at = (event) => new Date(event.at * 1000);
+    const time = (date) => date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+    const dateTime = (date) => date.toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    function day(date) {
+      const now = new Date();
+      const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      if (same(date, now)) return t("Сегодня");
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      if (same(date, yesterday)) return t("Вчера");
+      return date.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function matches(search, event) {
+      const words = search.toLocaleLowerCase(lang).split(/\s+/).filter(Boolean);
+      if (!words.length) return true;
+      const text = [title(event), event.project, event.computer, event.title, event.detail, origin(event.origin)].filter(Boolean).join(" ").toLocaleLowerCase(lang);
+      return words.every((word) => text.includes(word));
+    }
+
+    function shown() {
+      const filter = id("filter").value;
+      const search = id("search").value;
+      const list = [];
+      for (let index = events.length - 1; index >= 0 && list.length < SHOWN; index--) {
+        const event = events[index];
+        if (takes(filter, event.kind) && matches(search, event)) list.push(event);
+      }
+      return list;
+    }
+
+    function render() {
+      id("count").textContent = String(events.length);
+      const list = shown();
+      const feed = id("feed");
+      if (!list.some((e) => e.id === picked)) picked = list[0]?.id ?? null;
+      if (!list.length) {
+        const empty = el("div", "journal-empty");
+        empty.append(el("strong", null, events.length ? t("Ничего не найдено") : t("Журнал пока пуст")));
+        if (!events.length) empty.append(el("p", "secondary", t("Здесь появится всё, что делалось через AI Hub Bar: задачи, разрешения, привязанные устройства.")));
+        feed.replaceChildren(empty);
+        id("thread").replaceChildren();
+        return;
+      }
+      const rows = [];
+      let lastDay = null;
+      for (const event of list) {
+        const date = at(event);
+        const heading = day(date);
+        if (heading !== lastDay) {
+          rows.push(el("div", "journal-day", heading));
+          lastDay = heading;
+        }
+        const row = el("button", "journal-row");
+        row.type = "button";
+        row.setAttribute("role", "listitem");
+        row.setAttribute("aria-selected", String(event.id === picked));
+        row.dataset.id = event.id;
+        const text = el("span", "journal-row-text");
+        text.append(el("span", "journal-row-title", title(event)));
+        text.append(el("span", "secondary", [origin(event.origin), place(event)].filter(Boolean).join(" · ")));
+        row.append(tile(event, false), text, el("span", "secondary journal-row-time", time(date)));
+        row.onclick = () => { picked = event.id; render(); };
+        rows.push(row);
+      }
+      feed.replaceChildren(...rows);
+      showThread(picked);
+    }
+
+    let threadAsked = 0;
+    async function showThread(chosen) {
+      const asked = ++threadAsked;
+      const steps = chosen ? await invoke("journal_thread", { id: chosen }) : [];
+      if (asked !== threadAsked) return;
+      const pane = id("thread");
+      if (!steps.length) { pane.replaceChildren(); return; }
+      const linked = steps.length > 1 || steps[0].decisions.length > 0;
+      const parts = [el("h2", "journal-caption", linked ? t("Почему это произошло") : t("Эта запись ни с чем не связана"))];
+      steps.forEach((step, index) => {
+        if (index > 0) {
+          const connector = el("div", "journal-connector");
+          connector.append(el("span", "journal-line"), el("span", "secondary", link(step.event.kind)));
+          parts.push(connector);
+        }
+        const line = el("div", "journal-step");
+        line.append(card(step.event, chosen));
+        if (step.decisions.length) {
+          const side = el("div", "journal-decisions");
+          for (const decision of step.decisions) side.append(decisionCard(decision, chosen));
+          line.append(side);
+        }
+        parts.push(line);
+      });
+      pane.replaceChildren(...parts);
+    }
+
+    function card(event, chosen) {
+      const node = el("button", "journal-card");
+      node.type = "button";
+      node.setAttribute("aria-pressed", String(event.id === chosen));
+      const body = el("span", "journal-card-text");
+      body.append(el("strong", null, title(event)));
+      const lines = [[dateTime(at(event)), origin(event.origin)].join(" · "), place(event), event.kind === "other" ? null : event.detail];
+      for (const text of lines.filter(Boolean)) body.append(el("span", "secondary selectable", text));
+      node.append(tile(event, true), body);
+      node.onclick = () => { picked = event.id; render(); };
+      return node;
+    }
+
+    function decisionCard(event, chosen) {
+      const node = el("button", `journal-decision ${event.result === "denied" ? "error" : "waiting"}`);
+      node.type = "button";
+      node.setAttribute("aria-pressed", String(event.id === chosen));
+      node.append(el("strong", null, title(event)));
+      node.append(el("span", null, [origin(event.origin), time(at(event))].join(" · ")));
+      if (event.detail) node.append(el("span", null, event.detail));
+      node.onclick = () => { picked = event.id; render(); };
+      return node;
+    }
+
+    async function load() {
+      const view = await invoke("journal_view");
+      events = view.events;
+      stamp = view.stamp;
+      render();
+    }
+
+    id("search").addEventListener("input", render);
+    id("filter").addEventListener("change", render);
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); id("search").focus(); }
+    });
+    id("clear").onclick = async () => {
+      if (!confirm(`${t("Очистить журнал?")}\n\n${t("Все записи будут удалены с этого компьютера. Сами задачи, сессии и настройки останутся.")}`)) return;
+      await invoke("journal_clear");
+      picked = null;
+      await load();
+    };
+    // New records while the window is open: the file's time is looked at every two seconds, read again only on a change.
+    setInterval(async () => {
+      if (document.hidden) return;
+      const now = await invoke("journal_stamp");
+      if (now !== stamp) await load();
+    }, 2000);
+    await load();
+  </script>
+</body>
+</html>
