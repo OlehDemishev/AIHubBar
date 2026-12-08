@@ -276,6 +276,7 @@ fn start(app: &AppHandle, request: &Request, service: &Service, suffix: Option<&
                         codex: false,
                         review_of: None,
                         pair: None,
+                        resume: None,
                     };
                     match claudepult_core::runs::start(&paths::runs_dir(), &claude, &new) {
                         Ok((mut run, child)) => {

@@ -24,6 +24,7 @@ mod phones;
 mod crash;
 mod economics;
 mod history;
+mod continue_session;
 mod hosted;
 mod journal;
 mod skills;

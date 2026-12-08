@@ -802,6 +802,7 @@ pub(crate) fn launch_now(
             codex,
             review_of: None,
             pair: None,
+            resume: None,
         };
         let (run, child) = claudepult_core::runs::start(&paths::runs_dir(), &program, &new).map_err(|e| e.to_string())?;
         eprintln!("run {} started: «{title}» in {}{}", run.id, folder.display(), if codex { " (Codex)" } else { "" });
@@ -858,6 +859,7 @@ pub async fn launch_both(app: AppHandle, path: String, task: String) -> Result<L
                 codex: by_codex,
                 review_of: None,
                 pair: Some(&pair),
+                resume: None,
             };
             let (run, child) = claudepult_core::runs::start(&paths::runs_dir(), program, &new).map_err(|e| e.to_string())?;
             eprintln!("run {} started: pair {pair} in {}{}", run.id, plan.path.display(), if by_codex { " (Codex)" } else { "" });
