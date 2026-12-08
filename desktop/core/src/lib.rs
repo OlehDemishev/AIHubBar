@@ -28,6 +28,7 @@ pub mod hub;
 pub mod hooks;
 pub mod i18n;
 pub mod ipc;
+pub mod journal;
 pub mod keep_awake;
 pub mod keys;
 pub mod launch;

@@ -7,7 +7,7 @@ use interprocess::local_socket::{prelude::*, GenericNamespaced, ListenerOptions,
 use std::io::{self, BufRead, BufReader, Write};
 
 /// What `--app-command` can ask the running app.
-pub const APP_COMMANDS: [&str; 8] = ["panel", "settings", "quit", "quick-prompt", "search", "help", "skills", "economics"];
+pub const APP_COMMANDS: [&str; 9] = ["panel", "settings", "quit", "quick-prompt", "search", "help", "skills", "economics", "journal"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {

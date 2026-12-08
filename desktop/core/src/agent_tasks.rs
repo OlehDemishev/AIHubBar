@@ -220,8 +220,12 @@ impl Default for Waits {
 
 /// With the check the person chose in Settings (the same file the app writes).
 pub fn pass_saved(computer: &str, project: &str, task: &str) -> Outcome {
-    let check = Check::parse(&crate::settings::Settings::load(&crate::paths::settings_file()).agent_task_check);
-    pass(computer, project, task, check, &crate::paths::agent_tasks_dir(), Waits::default())
+    pass(computer, project, task, saved_check(), &crate::paths::agent_tasks_dir(), Waits::default())
+}
+
+/// The check chosen in Settings.
+pub fn saved_check() -> Check {
+    Check::parse(&crate::settings::Settings::load(&crate::paths::settings_file()).agent_task_check)
 }
 
 /// The MCP server's side: shows the task to the person through the app and waits as the chosen check says. With the
