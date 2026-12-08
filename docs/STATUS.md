@@ -39,7 +39,6 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- the site and README still mention linking a phone (`site/index.html:283`, `README.md` ~93): say if they should wait for the phone app too
 - the shared bot's Mini App and its command list without reports and cleanup (`relay/telegram/src/app.html`, `texts.js`, from `feat/no-daily-report`): deploy the relay when convenient — until then the Mini App still shows «Отчёты» and «Очистка сборок» buttons that the Mac now refuses
 - your own reports and cleanup stay in `~/Projects/_daily-report` (its own bot, `/report`, `/clean`, launchd) — the app no longer runs them; after the next build check Settings → «Профили» → your profile → «Правила для Claude» is on with `~/Projects/CLAUDE.md`
 - Lumen on SSH computers (not in a build yet): after the next beta, on a Mac where another computer is added over SSH only (Settings → «Сессии на других компьютерах»), say «Lumen, запусти на <computer> в <project>: echo hi» → «Да» — expect «Отправляю на …», then «Запущено на …», and the run in the panel; a computer both linked and over SSH takes the link
@@ -103,6 +102,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-08 — the site and README without the phone (branch `docs/no-phone-yet`)
+
+Done: the account lines in README (2) and on the site's front page no longer say an account links your phone — only other computers, until the phone app is out (Oleh: «Да убери»). The Telegram bot "from your phone" stays: that is Telegram. The privacy policy keeps describing the phone app's data: it says what the relay does.
+Checked: by reading; docs only.
+Left: nothing.
 
 ## 2026-12-08 — the phone app, Pro and Windows hidden until they ship (branch `feat/unreleased-behind-beta`)
 
