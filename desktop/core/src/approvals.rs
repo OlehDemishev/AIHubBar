@@ -4,7 +4,7 @@
 
 use crate::hooks::APPROVAL_WAIT_SECONDS;
 use crate::i18n::Strings;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io;
 use std::path::Path;
@@ -28,6 +28,89 @@ pub struct Request {
     /// The hook's `--agent`: `claude` (also when missing) or `codex`.
     #[serde(default)]
     pub agent: Option<String>,
+    /// A question with options the agent asks (`AskUserQuestion` in a session AI Hub Bar runs): answered by choosing,
+    /// not by «Разрешить». Never in the hook's own requests; cut to the wire's limits on reading.
+    #[serde(default, deserialize_with = "fitted_questions")]
+    pub questions: Option<Vec<Question>>,
+}
+
+fn fitted_questions<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<Vec<Question>>, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value::<Vec<Question>>(value).ok().and_then(Question::fitted))
+}
+
+/// One option of a question.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct QuestionOption {
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// One question of `AskUserQuestion`, cut to the wire's limits (AIHubBar-mobile protocol, «A question with options»;
+/// the Mac's `ApprovalQuestion`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Question {
+    pub question: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub header: Option<String>,
+    #[serde(default)]
+    pub multi: bool,
+    pub options: Vec<QuestionOption>,
+}
+
+impl Question {
+    pub const QUESTION_LIMIT: usize = 500;
+    pub const HEADER_LIMIT: usize = 32;
+    pub const LABEL_LIMIT: usize = 80;
+    pub const DESCRIPTION_LIMIT: usize = 200;
+    pub const ANSWER_LIMIT: usize = 1000;
+    pub const MAX_QUESTIONS: usize = 4;
+    pub const MAX_OPTIONS: usize = 4;
+
+    /// The questions as they may be shown and sent: texts cut, options past the fourth dropped; None when they don't
+    /// make a question (none, more than four, or one with fewer than two options), so the agent is told to ask in text.
+    pub fn fitted(questions: Vec<Question>) -> Option<Vec<Question>> {
+        if questions.is_empty() || questions.len() > Self::MAX_QUESTIONS {
+            return None;
+        }
+        let cut = |text: &str, limit: usize| -> String { trimmed_visible(text).chars().take(limit).collect() };
+        let non_empty = |text: String| (!text.is_empty()).then_some(text);
+        let fitted: Vec<Question> = questions
+            .into_iter()
+            .map(|q| Question {
+                question: cut(&q.question, Self::QUESTION_LIMIT),
+                header: q.header.map(|h| cut(&h, Self::HEADER_LIMIT)).and_then(non_empty),
+                multi: q.multi,
+                options: q
+                    .options
+                    .into_iter()
+                    .take(Self::MAX_OPTIONS)
+                    .map(|o| QuestionOption { label: cut(&o.label, Self::LABEL_LIMIT), description: o.description.map(|d| cut(&d, Self::DESCRIPTION_LIMIT)).and_then(non_empty) })
+                    .collect(),
+            })
+            .collect();
+        fitted.iter().all(|q| !q.question.is_empty() && q.options.len() >= 2 && q.options.iter().all(|o| !o.label.is_empty())).then_some(fitted)
+    }
+
+    /// The answer to one question as Claude takes it: the chosen labels joined with ", ", or the person's own words.
+    pub fn answer(choices: &[String], own: &str) -> Option<String> {
+        let own = own.trim();
+        let answer = if own.is_empty() { choices.join(", ") } else { own.to_owned() };
+        (!answer.is_empty()).then(|| answer.chars().take(Self::ANSWER_LIMIT).collect())
+    }
+}
+
+fn trimmed_visible(text: &str) -> String {
+    text.chars().filter(|c| !is_invisible(*c) && !c.is_control()).collect::<String>().trim().to_owned()
+}
+
+/// The answer to a request: «Разрешить», «Отклонить», or the choices for its questions, one text per question.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Decision {
+    Allow,
+    Deny,
+    Answers(Vec<String>),
 }
 
 fn visible<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
@@ -56,9 +139,24 @@ pub fn shown(text: &str, limit: usize) -> String {
 }
 
 impl Request {
-    /// «Bash: npm test», or the tool alone.
+    /// «Bash: npm test», or the tool alone; a question with options — its first question.
     pub fn text(&self) -> String {
+        if self.questions.is_some() && !self.summary.is_empty() {
+            return self.summary.clone();
+        }
         if self.summary.is_empty() { self.tool.clone() } else { format!("{}: {}", self.tool, self.summary) }
+    }
+
+    /// «Claude спрашивает»: a question with options, answered by choosing; else «… просит разрешение».
+    pub fn title(&self, s: &Strings) -> String {
+        if self.questions.is_none() {
+            return self.asks_title(s);
+        }
+        if self.agent.as_deref() == Some("codex") {
+            s.t("%@ спрашивает").replacen("%@", "Codex", 1)
+        } else {
+            s.t("Claude спрашивает").to_owned()
+        }
     }
 
     /// «Claude просит разрешение» / «Codex просит разрешение».
@@ -119,6 +217,39 @@ pub fn decide(dir: &Path, id: &str, allow: bool) -> io::Result<()> {
     std::fs::rename(&tmp, dir.join(format!("{id}.decision")))
 }
 
+#[derive(Serialize, Deserialize)]
+struct Answers {
+    answers: Vec<String>,
+}
+
+/// Writes the choices for a request's questions (only a hosted session's requests have them: the hook never reads
+/// this form).
+pub fn answer(dir: &Path, id: &str, answers: &[String]) -> io::Result<()> {
+    if !is_valid_id(id) || answers.is_empty() {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a request id or no answers"));
+    }
+    std::fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!("{id}.decision.tmp"));
+    std::fs::write(&tmp, serde_json::to_string(&Answers { answers: answers.to_vec() })?)?;
+    std::fs::rename(&tmp, dir.join(format!("{id}.decision")))
+}
+
+/// The answer given to a request, its questions' answers included; None — none yet.
+pub fn decision(dir: &Path, id: &str) -> Option<Decision> {
+    if !is_valid_id(id) {
+        return None;
+    }
+    let text = std::fs::read_to_string(dir.join(format!("{id}.decision"))).ok()?;
+    if let Ok(answers) = serde_json::from_str::<Answers>(&text) {
+        return Some(Decision::Answers(answers.answers));
+    }
+    match text.trim() {
+        "allow" => Some(Decision::Allow),
+        "deny" => Some(Decision::Deny),
+        _ => None,
+    }
+}
+
 /// «Журнал»: a request seen for the first time, at the time it was made (an agent asked; a restart that sees it again
 /// counts once, `journal::load`).
 pub fn journal_asked(request: &Request, computer: Option<&str>) {
@@ -135,8 +266,17 @@ pub fn journal_asked(request: &Request, computer: Option<&str>) {
 
 /// «Журнал»: the answer, by whoever the work under way is done for (the panel, a phone, Telegram).
 pub fn journal_answered(request: &Request, computer: Option<&str>, allow: bool) {
-    use crate::journal::{self, Entry, Kind, Outcome};
-    let mut entry = Entry::new().key(journal::ask_key(&request.id)).key(journal::session_key(&request.session_id)).computer(computer).title(request.tool.clone()).result(if allow { Outcome::Allowed } else { Outcome::Denied });
+    journal_result(request, computer, if allow { crate::journal::Outcome::Allowed } else { crate::journal::Outcome::Denied });
+}
+
+/// «Журнал»: a question answered by choosing (never the answers themselves).
+pub fn journal_chosen(request: &Request) {
+    journal_result(request, None, crate::journal::Outcome::Answered);
+}
+
+fn journal_result(request: &Request, computer: Option<&str>, outcome: crate::journal::Outcome) {
+    use crate::journal::{self, Entry, Kind};
+    let mut entry = Entry::new().key(journal::ask_key(&request.id)).key(journal::session_key(&request.session_id)).computer(computer).title(request.tool.clone()).result(outcome);
     if let Some(project) = request.project.as_deref().filter(|p| !p.is_empty()) {
         entry = entry.project(project);
     }
@@ -188,6 +328,11 @@ mod tests {
         assert_eq!(std::fs::read_to_string(dir.join("a2.decision")).unwrap(), "deny");
         assert!(decide(&dir, "../escape", true).is_err());
         assert!(!dir.join("a2.decision.tmp").exists());
+        assert_eq!(decision(&dir, "a2"), Some(Decision::Deny));
+        answer(&dir, "a2", &["Rust".into()]).unwrap();
+        assert_eq!(decision(&dir, "a2"), Some(Decision::Answers(vec!["Rust".into()])));
+        assert_eq!(decision(&dir, "a1"), None);
+        assert!(answer(&dir, "a1", &[]).is_err());
 
         touch_alive(&dir);
         assert!(dir.join("alive").exists());
@@ -205,5 +350,29 @@ mod tests {
         assert_eq!(shown("np\u{200B}m\u{FEFF} test", 200), "npm test");
         let request: Request = serde_json::from_str(r#"{"id": "0123456789abcdef0123456789abcdef", "session_id": "s", "tool": "Bash", "summary": "ls\u202e -la", "created": 1}"#).unwrap();
         assert_eq!(request.summary, "ls -la", "a file from elsewhere is read without them too");
+    }
+
+    #[test]
+    fn questions_are_cut_to_the_wire() {
+        let option = |label: &str| QuestionOption { label: label.into(), description: Some(" ".into()) };
+        let question = Question { question: " Which?\u{202E} ".into(), header: Some("x".repeat(40)), multi: true, options: vec![option("A"), option("B"), option("C"), option("D"), option("E")] };
+        let fitted = Question::fitted(vec![question.clone()]).unwrap();
+        assert_eq!(fitted[0].question, "Which?");
+        assert_eq!(fitted[0].header.as_deref().map(|h| h.chars().count()), Some(32));
+        assert_eq!(fitted[0].options.len(), 4, "past the fourth dropped");
+        assert_eq!(fitted[0].options[0].description, None, "an empty description is none");
+        let lonely = Question { options: vec![option("A")], ..question.clone() };
+        assert_eq!(Question::fitted(vec![lonely]), None, "one option makes no question");
+        assert_eq!(Question::fitted(vec![]), None);
+        assert_eq!(Question::fitted(vec![question.clone(); 5]), None);
+        assert_eq!(Question::answer(&["A".into(), "B".into()], " "), Some("A, B".into()));
+        assert_eq!(Question::answer(&["A".into()], " my own "), Some("my own".into()));
+        assert_eq!(Question::answer(&[], ""), None);
+
+        let request: Request = serde_json::from_str(r#"{"id": "q1", "session_id": "s", "tool": "AskUserQuestion", "summary": "Which?", "created": 1,
+            "questions": [{"question": "Which?", "multi": false, "options": [{"label": "A"}, {"label": "B", "description": "the second"}]}]}"#).unwrap();
+        assert_eq!(request.questions.as_ref().map(Vec::len), Some(1));
+        let broken: Request = serde_json::from_str(r#"{"id": "q2", "session_id": "s", "tool": "AskUserQuestion", "summary": "", "created": 1, "questions": [{"options": 3}]}"#).unwrap();
+        assert_eq!(broken.questions, None, "questions that don't parse leave a plain request");
     }
 }

@@ -443,8 +443,8 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         MessageType::ApprovalAnswer => {
             let id = b.required("id", |id| ascii(id, 1..=64, |c| c.is_ascii_alphanumeric() || c == b'-'))?;
             let allow = b.value("allow").and_then(Value::as_bool).ok_or(Refusal::Shape)?;
-            // A question's answers (README «A question with options»): checked here; this hub asks no questions, so
-            // an answer that carries them is refused `invalid` where it is carried out.
+            // A question's answers (README «A question with options»): their shape checked here, their count against
+            // the request's questions where it is carried out.
             let answers = match b.value("answers") {
                 None => None,
                 Some(value) => {

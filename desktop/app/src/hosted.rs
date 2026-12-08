@@ -2,7 +2,8 @@
 //! `HostedSessions`: the process stays, so the Mac or the phone can type into it (`session.send`), stop the answer in
 //! progress (`session.interrupt`) and read it as it comes (`session.log`, from the transcript file the hooks name, as
 //! for any session). Its row comes from the hooks as any session's. Permission requests are written as the hook's own
-//! (`approvals/`), so «Разрешить» / «Отклонить» work from the panel, the phone and another computer as they do now.
+//! (`approvals/`), so «Разрешить» / «Отклонить» work from the panel, the phone and another computer as they do now; a
+//! question with options (`AskUserQuestion`) is a card of its own with the options as buttons.
 //!
 //! Not yet: Codex (`codex app-server`), sessions surviving the app (resumed at the next launch) and a crashed process
 //! resumed in place — they end with the app here.
@@ -15,6 +16,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use claudepult_core::hooks::APPROVAL_WAIT_SECONDS;
+use claudepult_core::approvals::{self, Question};
 use claudepult_core::hosted::{self, Event, Permission};
 use claudepult_core::journal::{self, Entry, Kind};
 use claudepult_core::{command, paths};
@@ -26,8 +28,8 @@ struct Running {
     project: String,
     /// A message went in and its answer hasn't ended yet.
     answering: bool,
-    /// Claude's `request_id` → the approval card's id and the tool's input.
-    asked: HashMap<String, (String, Value)>,
+    /// Claude's `request_id` → the approval card's id, the tool and its input.
+    asked: HashMap<String, (String, String, Value)>,
     interrupts: u32,
     /// Ended on purpose: not reported as a crash.
     ending: bool,
@@ -140,27 +142,35 @@ impl Hosted {
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return };
         match event {
-            Event::Permission(asked) if asked.tool == hosted::QUESTION_TOOL => {
-                // No cards with options here yet: the agent asks in its text.
-                write(&mut session.input, &hosted::permission(&asked.request_id, false, &asked.input, Some(hosted::QUESTION_REFUSAL)));
-            }
             Event::Permission(asked) => {
+                let questions = if asked.tool == hosted::QUESTION_TOOL {
+                    match hosted::questions(&asked.input) {
+                        Some(questions) => Some(questions),
+                        None => {
+                            // Not a question the card can show: the agent asks in its text.
+                            write(&mut session.input, &hosted::permission(&asked.request_id, false, &asked.input, Some(hosted::QUESTION_REFUSAL)));
+                            return;
+                        }
+                    }
+                } else {
+                    None
+                };
                 let pid = session.child.id();
-                match open_request(&paths::approvals_dir(), id, &session.project, &asked, pid) {
+                match open_request(&paths::approvals_dir(), id, &session.project, &asked, questions, pid) {
                     Ok(approval) => {
-                        session.asked.insert(asked.request_id.clone(), (approval.clone(), asked.input.clone()));
+                        session.asked.insert(asked.request_id.clone(), (approval.clone(), asked.tool.clone(), asked.input.clone()));
                         let this = self.clone();
                         let (session_id, request_id) = (id.to_owned(), asked.request_id);
                         std::thread::spawn(move || this.watch(&session_id, &request_id, &approval));
                     }
                     Err(error) => {
                         eprintln!("Hosted session {id}: permission request not written: {error}");
-                        write(&mut session.input, &hosted::reply(&asked.request_id, &asked.input, Some(false)));
+                        write(&mut session.input, &hosted::permission(&asked.request_id, false, &asked.input, None));
                     }
                 }
             }
             Event::Cancelled(request_id) => {
-                if let Some((approval, _)) = session.asked.remove(&request_id) {
+                if let Some((approval, _, _)) = session.asked.remove(&request_id) {
                     close_request(&paths::approvals_dir(), &approval);
                 }
             }
@@ -169,8 +179,8 @@ impl Hosted {
         }
     }
 
-    /// Waits for «Разрешить» / «Отклонить» while the request is still asked; past the card's time the agent is told no,
-    /// so it doesn't wait for good.
+    /// Waits for «Разрешить» / «Отклонить» (or a question's answers) while the request is still asked; past the card's
+    /// time the agent is told no, so it doesn't wait for good.
     fn watch(&self, id: &str, request_id: &str, approval: &str) {
         let dir = paths::approvals_dir();
         let deadline = Instant::now() + Duration::from_secs(APPROVAL_WAIT_SECONDS);
@@ -180,26 +190,22 @@ impl Hosted {
             if !asked() {
                 return;
             }
-            decision = match std::fs::read_to_string(dir.join(format!("{approval}.decision"))).map(|t| t.trim().to_owned()).as_deref() {
-                Ok("allow") => Some(true),
-                Ok("deny") => Some(false),
-                _ => None,
-            };
+            decision = approvals::decision(&dir, approval);
             if decision.is_none() {
                 std::thread::sleep(Duration::from_millis(400));
             }
         }
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return };
-        let Some((approval, input)) = session.asked.remove(request_id) else { return };
+        let Some((approval, tool, input)) = session.asked.remove(request_id) else { return };
         close_request(&dir, &approval);
-        write(&mut session.input, &hosted::reply(request_id, &input, decision));
+        write(&mut session.input, &hosted::reply(request_id, &tool, &input, decision.as_ref()));
     }
 
     fn ended(&self, id: &str) {
         let Some(mut session) = self.running.lock().unwrap().remove(id) else { return };
         let status = session.child.wait().ok().and_then(|s| s.code());
-        for (approval, _) in session.asked.values() {
+        for (approval, _, _) in session.asked.values() {
             close_request(&paths::approvals_dir(), approval);
         }
         eprintln!("Hosted session {id} ended (status {status:?}{})", if session.ending { ", on purpose" } else { "" });
@@ -217,15 +223,20 @@ fn write(input: &mut ChildStdin, bytes: &[u8]) -> bool {
 }
 
 /// The request as the hook writes it (`hook/src/approvals.rs`), so the app's cards, the phone and «Журнал» take it as
-/// any other; its pid is Claude's, alive while the session is.
-fn open_request(dir: &Path, session: &str, project: &str, asked: &Permission, pid: u32) -> std::io::Result<String> {
+/// any other; its pid is Claude's, alive while the session is. A question's card shows its first question as the
+/// summary and carries all of them (`questions`, the Mac's format; the hook never writes it).
+fn open_request(dir: &Path, session: &str, project: &str, asked: &Permission, questions: Option<Vec<Question>>, pid: u32) -> std::io::Result<String> {
     std::fs::create_dir_all(dir)?;
     let id = claudepult_core::runs::new_id().replace('-', "");
     let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
-    let request = json!({
+    let summary = questions.as_ref().and_then(|q| q.first()).map_or(asked.summary.as_str(), |q| q.question.as_str());
+    let mut request = json!({
         "id": id, "session_id": session, "project": project, "tool": asked.tool,
-        "summary": asked.summary, "created": created, "pid": pid, "agent": "claude",
+        "summary": summary, "created": created, "pid": pid, "agent": "claude",
     });
+    if let Some(questions) = questions {
+        request["questions"] = json!(questions);
+    }
     let tmp = dir.join(format!("{id}.tmp"));
     std::fs::write(&tmp, request.to_string())?;
     std::fs::rename(&tmp, dir.join(format!("{id}.request.json")))?;
@@ -245,14 +256,23 @@ mod tests {
     fn a_request_is_written_as_the_hooks_and_read_back_as_one() {
         let dir = std::env::temp_dir().join(format!("hosted-request-{}", std::process::id()));
         let asked = Permission { request_id: "r1".into(), tool: "Bash".into(), summary: "npm test".into(), input: json!({"command": "npm test"}) };
-        let id = open_request(&dir, "s-1", "AIHubBar", &asked, std::process::id()).unwrap();
+        let id = open_request(&dir, "s-1", "AIHubBar", &asked, None, std::process::id()).unwrap();
         let found = claudepult_core::approvals::requests(&dir, SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64(), |_| Some(true));
         assert_eq!(found.len(), 1);
         assert_eq!((found[0].id.as_str(), found[0].session_id.as_str(), found[0].tool.as_str(), found[0].summary.as_str()), (id.as_str(), "s-1", "Bash", "npm test"));
         assert_eq!(found[0].agent.as_deref(), Some("claude"));
+        assert_eq!(found[0].questions, None);
         claudepult_core::approvals::decide(&dir, &id, true).unwrap();
         close_request(&dir, &id);
         assert!(std::fs::read_dir(&dir).unwrap().next().is_none());
+
+        let input = json!({"questions": [{"question": "Which?", "options": [{"label": "A"}, {"label": "B"}]}]});
+        let asked = Permission { request_id: "r2".into(), tool: hosted::QUESTION_TOOL.into(), summary: String::new(), input: input.clone() };
+        let id = open_request(&dir, "s-1", "AIHubBar", &asked, hosted::questions(&input), std::process::id()).unwrap();
+        let found = claudepult_core::approvals::requests(&dir, SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64(), |_| Some(true));
+        assert_eq!(found[0].summary, "Which?");
+        assert_eq!(found[0].questions.as_ref().map(|q| q[0].options.len()), Some(2));
+        close_request(&dir, &id);
         std::fs::remove_dir_all(&dir).ok();
     }
 }

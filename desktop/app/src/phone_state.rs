@@ -228,8 +228,8 @@ impl PhoneState {
         for (computer, request) in &requests {
             let place = shown.iter().find(|(s, _)| s.id == request.session_id).map(|(s, _)| s.display_project());
             let title = match place {
-                Some(place) => format!("{} — {place}", request.asks_title(&texts)),
-                None => request.asks_title(&texts),
+                Some(place) => format!("{} — {place}", request.title(&texts)),
+                None => request.title(&texts),
             };
             let text = [request.project.clone(), Some(request.text())].into_iter().flatten().collect::<Vec<_>>().join(": ");
             list.push((format!("approval|{}", request.id), PushBody { request: Some(request.id.clone()), session: Some(request.session_id.clone()), ..body(PushKind::Approval, title, text, computer) }));
@@ -485,12 +485,28 @@ impl PhoneState {
         let reply = |ok: bool, error: Option<&str>| Some((MessageType::Reply, state::reply(ok, error, None, None)));
         match command {
             HubCommand::ApprovalAnswer { id, allow, answers } => {
-                // This hub asks no questions with options (no sessions of its own yet): answers fit no request here.
-                if answers.is_some() {
-                    return reply(false, Some("invalid"));
-                }
                 let open = crate::sessions::open_requests(&crate::sessions::shown());
-                let machine = if open.values().any(|r| &r.id == id) {
+                let here = open.values().find(|r| &r.id == id);
+                if let Some(answers) = answers {
+                    // Only to a question asked here, one text per question (another computer's requests are
+                    // answered over SSH with «Разрешить» / «Отклонить» only, as on the Mac); a plain «Разрешить» to a
+                    // question is told to the agent as one it couldn't show.
+                    let Some(request) = here else {
+                        let there = app.state::<Remote>().open_requests(&self.workers()).iter().any(|(_, r)| &r.id == id);
+                        return reply(false, Some(if there { "invalid" } else { "not_found" }));
+                    };
+                    if !*allow || request.questions.as_ref().map(Vec::len) != Some(answers.len()) {
+                        return reply(false, Some("invalid"));
+                    }
+                    return match crate::sessions::answer_request(app.clone(), id.clone(), answers.clone()) {
+                        Ok(()) => {
+                            eprintln!("Mobile: question answered from {from}");
+                            reply(true, None)
+                        }
+                        Err(text) => Some((MessageType::Reply, state::reply(false, Some("failed"), Some(&text), None))),
+                    };
+                }
+                let machine = if here.is_some() {
                     None
                 } else {
                     match app.state::<Remote>().open_requests(&self.workers()).into_iter().find(|(_, r)| &r.id == id) {

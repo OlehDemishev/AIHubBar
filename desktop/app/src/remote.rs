@@ -445,7 +445,7 @@ impl Remote {
             let computer = list.iter().find(|m| &m.id == machine_id).map(Machine::title).unwrap_or_default();
             approvals::journal_asked(request, Some(&computer));
             let place = [Some(computer), request.project.clone().filter(|p| !p.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-            let _ = app.notification().builder().title(request.asks_title(&texts)).body(format!("{place} · {}", request.text())).show();
+            let _ = app.notification().builder().title(request.title(&texts)).body(format!("{place} · {}", request.text())).show();
         }
         inner.notified.retain(|key| open.iter().any(|(m, r)| key == &format!("{m}/{}", r.id)));
     }

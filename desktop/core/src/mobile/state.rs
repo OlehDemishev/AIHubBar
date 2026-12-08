@@ -5,7 +5,7 @@ use chrono::{DateTime, Utc};
 
 use super::encoding::{hex, Out};
 use super::sodium;
-use crate::approvals::Request;
+use crate::approvals::{Question, Request};
 use crate::runs::Run;
 use crate::sessions::{Session, State};
 
@@ -92,7 +92,7 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
 
 pub fn request(request: &Request, agent: &str, computer: &str, wait_seconds: i64) -> Out {
     let created = request.created.floor() as i64;
-    Out::object(vec![
+    let mut row = Out::object(vec![
         ("id", Out::str(&request.id)),
         ("session", Out::str(&request.session_id)),
         ("computer", Out::str(computer)),
@@ -102,7 +102,41 @@ pub fn request(request: &Request, agent: &str, computer: &str, wait_seconds: i64
         ("summary", Out::str(cut(&request.summary, 200))),
         ("created_at", Out::Integer(created)),
         ("expires_at", Out::Integer(created + wait_seconds)),
-    ])
+    ]);
+    if let (Out::Object(fields), Some(asked)) = (&mut row, request.questions.as_deref()) {
+        fields.push(("questions".into(), questions(asked)));
+    }
+    row
+}
+
+/// A question with options on the wire (AIHubBar-mobile protocol, «A question with options»), already cut to its
+/// limits on reading (`Question::fitted`).
+pub fn questions(questions: &[Question]) -> Out {
+    Out::Array(
+        questions
+            .iter()
+            .map(|q| {
+                let mut fields = vec![("question", Out::str(&q.question))];
+                if let Some(header) = &q.header {
+                    fields.push(("header", Out::str(header)));
+                }
+                fields.push(("multi", Out::Bool(q.multi)));
+                let options = q
+                    .options
+                    .iter()
+                    .map(|o| {
+                        let mut fields = vec![("label", Out::str(&o.label))];
+                        if let Some(description) = &o.description {
+                            fields.push(("description", Out::str(description)));
+                        }
+                        Out::object(fields)
+                    })
+                    .collect();
+                fields.push(("options", Out::Array(options)));
+                Out::object(fields)
+            })
+            .collect(),
+    )
 }
 
 pub fn run(run: &Run, computer: &str, cost: Option<f64>) -> Out {

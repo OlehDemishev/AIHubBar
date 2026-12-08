@@ -523,7 +523,7 @@ pub fn sessions_screen(lines: &[SessionLine], requests: &[RequestLine], can_answ
 
 fn request_html(request: &crate::approvals::Request, project: &str, s: &crate::i18n::Strings) -> String {
     let summary = if request.summary.is_empty() { String::new() } else { format!("\n<code>{}</code>", escape(&request.summary)) };
-    format!("✋ <b>{}</b>: {} — {}{summary}", escape(project), escape(&request.asks_title(s)), escape(&request.tool))
+    format!("✋ <b>{}</b>: {} — {}{summary}", escape(project), escape(&request.title(s)), escape(&request.tool))
 }
 
 /// «✋ <b>Shop</b>: Claude просит разрешение — Bash» with the command under it; ✅ / ❌ only when a press can reach
