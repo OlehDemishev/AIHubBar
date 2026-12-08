@@ -65,6 +65,7 @@ impl PhoneState {
         let workers = self.workers();
         let remote_shown = remote.shown(&workers);
         let shown = crate::sessions::shown();
+        let hosted = app.state::<crate::hosted::Hosted>();
         // (computer, request), this computer's first, oldest first.
         let mut requests: Vec<(String, claudepult_core::approvals::Request)> = crate::sessions::open_requests(&shown).into_values().map(|r| (id.to_owned(), r)).collect();
         requests.extend(remote.open_requests(&workers).into_iter().map(|(machine, r)| (ids.computer(&machine), r)));
@@ -142,10 +143,10 @@ impl PhoneState {
             .iter()
             .map(|(session, s)| {
                 let context = if *s == claudepult_core::sessions::State::Ended { None } else { crate::sessions::context_of(session) };
-                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session)))
+                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session), hosted.is_hosted(&session.id)))
             })
             .collect();
-        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None))));
+        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None, false))));
         let agent_of = |session_id: &str| {
             let local = shown.iter().find(|(s, _)| s.id == session_id).map(|(s, _)| s.agent.clone());
             let there = || remote_shown.iter().find(|(_, s, _, _)| s.id == session_id).map(|(_, s, _, _)| s.agent.clone());
@@ -410,6 +411,46 @@ impl PhoneState {
     }
 }
 
+impl PhoneState {
+    /// `session.send` / `session.interrupt` / `session.end`, as the Mac's `intoSession`: only a session this computer runs
+    /// itself; a terminal session (or another computer's) is not typed into (`not_allowed`).
+    fn into_session(&self, id: &str, from: &str, interrupt: bool, act: impl FnOnce(&crate::hosted::Hosted) -> bool) -> (MessageType, Out) {
+        let hosted = self.app.state::<crate::hosted::Hosted>();
+        if !hosted.is_hosted(id) {
+            let known = crate::sessions::shown().iter().any(|(s, _)| s.id == id);
+            return (MessageType::Reply, state::reply(false, Some(if known { "not_allowed" } else { "not_found" }), None, None));
+        }
+        let project = hosted.project(id).unwrap_or_else(|| "?".into());
+        if !act(&hosted) {
+            return (MessageType::Reply, state::reply(false, Some("failed"), None, None));
+        }
+        eprintln!("Mobile: {} session in {project} from {from}", if interrupt { "stopped the answer of a" } else { "typed into a" });
+        (MessageType::Reply, state::reply(true, None, None, None))
+    }
+
+    /// `session.start`, as the Mac's `startSession`: a session in AI Hub Bar in one of this computer's projects. Another
+    /// computer's session is started there; Codex sessions are not run here yet.
+    fn start_session(&self, task: &TaskStart, from: &str) -> Out {
+        use claudepult_core::mobile::messages::Agent;
+        if task.computer != self.computer {
+            return state::reply(false, Some("not_allowed"), None, None);
+        }
+        let Some(project) = self.app.state::<crate::projects::Projects>().candidates().into_iter().find(|p| state::project_key(&p.path) == task.project) else {
+            return state::reply(false, Some("not_found"), None, None);
+        };
+        if !matches!(task.agent, Agent::Claude) {
+            return state::reply(false, Some("not_allowed"), None, None);
+        }
+        match self.app.state::<crate::hosted::Hosted>().start(Path::new(&project.path), &project.name, Some(&task.text)) {
+            Ok(id) => {
+                eprintln!("Mobile: session started in {} from {from}", project.name);
+                state::reply(true, None, None, Some(&id))
+            }
+            Err(text) => state::reply(false, Some("failed"), Some(&text), None),
+        }
+    }
+}
+
 impl HubHandler for PhoneState {
     fn state(&self, _pairing: &PairingRecord) -> Out {
         let now = self.collections();
@@ -515,12 +556,15 @@ impl PhoneState {
             // Continuing a session (the Mac's #899) is not ported yet.
             HubCommand::SessionContinue(_) => reply(false, Some("not_allowed")),
             HubCommand::SessionLog { session, before, after } => Some(self.session_log(session, *before, *after)),
-            // Working in a session (the Mac's SPEC-remote-sessions stage 2) is not ported yet.
-            HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
-                reply(false, Some("not_allowed"))
-            }
-            // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
-            HubCommand::SessionRename { .. } | HubCommand::SessionEnd { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
+            HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, |h| h.send(session, text))),
+            HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, |h| h.interrupt(session))),
+            HubCommand::SessionStart(task) => Some((MessageType::Reply, self.start_session(task, from))),
+            HubCommand::SessionEnd { session } => Some(self.into_session(session, from, false, |h| {
+                h.end(session);
+                true
+            })),
+            // Renaming and hiding a session (the Mac's stage 3) are not ported yet.
+            HubCommand::SessionRename { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
             HubCommand::JournalGet { before, filter } => {
                 use claudepult_core::journal;
                 let filter = journal::Filter::parse(filter).unwrap_or(journal::Filter::All);

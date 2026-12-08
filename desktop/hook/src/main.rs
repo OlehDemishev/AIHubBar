@@ -271,7 +271,10 @@ fn run() -> Option<()> {
     // The request goes first, so the app sees it together with the «waiting» state.
     let approvals_dir = directory.parent().map(|p| p.join("approvals")).unwrap_or_else(|| directory.join("approvals"));
     let request = (data.get("hook_event_name").and_then(Value::as_str) == Some("PermissionRequest")
-        && matches!(agent.as_str(), "claude" | "codex"))
+        && matches!(agent.as_str(), "claude" | "codex")
+        // A session AI Hub Bar runs itself asks its permissions on its own stream (`hosted.rs`): a card from here would
+        // be a second one for the same request.
+        && std::env::var_os(claudepult_core::hosted::ENVIRONMENT_KEY).is_none())
     .then(|| {
         let cwd = data.get("cwd").and_then(Value::as_str);
         let project = match project_of(cwd, projects_dir.as_deref()).0 {

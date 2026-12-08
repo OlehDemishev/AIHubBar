@@ -26,6 +26,7 @@ pub mod help;
 pub mod hot_keys;
 pub mod hub;
 pub mod hooks;
+pub mod hosted;
 pub mod i18n;
 pub mod ipc;
 pub mod journal;

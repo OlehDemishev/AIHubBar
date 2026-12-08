@@ -24,6 +24,7 @@ mod phones;
 mod crash;
 mod economics;
 mod history;
+mod hosted;
 mod journal;
 mod skills;
 mod versions;
@@ -553,6 +554,7 @@ fn main() {
         .manage(Limits::new())
         .manage(Sessions::default())
         .manage(journal::JournalCache::default())
+        .manage(hosted::Hosted::default())
         .manage(agent_tasks::AgentTasks::default())
         .manage(remote_setup::RemoteSetup::default())
         .manage(remote::Remote::default())
@@ -714,6 +716,7 @@ fn main() {
         match event {
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
             RunEvent::Exit => {
+                app.state::<hosted::Hosted>().end_all();
                 sessions::stop();
                 agent_tasks::stop();
                 app.state::<remote::Remote>().stop_all();
