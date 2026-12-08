@@ -17,7 +17,7 @@ struct FileFormatTests {
         mode.menuBar = .make(.limits)
         let keys = try keys(mode)
         // The keys every profile file has had since profiles (SPEC-profiles §7); new optional ones may be added.
-        for key in ["id", "name", "icon", "source", "calendar", "showProjects", "commonCommands", "showCommonCommands", "commands", "modules", "menuBar"] {
+        for key in ["id", "name", "icon", "source", "calendar", "showProjects", "commands", "modules", "menuBar"] {
             #expect(keys.contains(key), "profile file has \(key)")
         }
         let module = try self.keys(ProfileModule(.resources))

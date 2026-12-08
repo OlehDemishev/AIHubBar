@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Work",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Report with an AI summary of the last 24 h to Telegram (1–3 min).",
-              "name" : "Report now"
-            },
-            {
-              "detail" : "Summary without AI for the last 24 h to Telegram.",
-              "name" : "Quick summary"
-            },
-            {
-              "detail" : "Open _daily-report/reports/latest.html.",
-              "name" : "Latest report"
-            },
-            {
-              "detail" : "Show what the build cleanup would delete, touching nothing.",
-              "name" : "Cleanup: check"
-            },
-            {
-              "detail" : "Delete builds and caches, reset simulators (with confirmation).",
-              "name" : "Cleanup: run"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "What it does"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report commands: report, quick summary, build cleanup.",
-      "title" : "Reports"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [
@@ -850,11 +812,11 @@
               "name" : "How often"
             },
             {
-              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, reports, cleanup. What to duplicate is set by the “Telegram” chip on a module’s page.",
+              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, tasks, Mac. What to duplicate is set by the “Telegram” chip on a module’s page.",
               "name" : "Telegram"
             },
             {
-              "detail" : "The shared bot’s menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks, reports and notification settings.",
+              "detail" : "The shared bot’s menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks and notification settings.",
               "name" : "The app inside the bot"
             },
             {
@@ -866,7 +828,7 @@
               "name" : "Answers from Telegram"
             },
             {
-              "detail" : "Takes you to the session, PR, log or report.",
+              "detail" : "Takes you to the session, PR or log.",
               "name" : "Clicking a notification"
             }
           ],
@@ -890,10 +852,6 @@
             {
               "detail" : "Run a Claude command (--background — in the background, --print — only show it).",
               "name" : "--claude next|task|finish <folder>"
-            },
-            {
-              "detail" : "Common command.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "List of sessions; show a Terminal tab.",

@@ -16,6 +16,11 @@ final class CompanionVoice {
     private(set) var isListening = false
     /// What was heard so far while the key is held.
     private(set) var heard = ""
+    /// How loud the microphone hears right now, 0…1; nil while it is not listening.
+    private(set) var level: Double?
+    /// «Говорить моим голосом»: asked before each choice of a voice.
+    @ObservationIgnored var usesPersonalVoice: @MainActor () -> Bool = { false }
+    @ObservationIgnored private var voiceIsPersonal = false
 
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
     @ObservationIgnored private let delegate = SpeechDelegate()
@@ -270,18 +275,42 @@ final class CompanionVoice {
 
     /// The best voice installed for the app's language; chosen once.
     private func voice() -> AVSpeechSynthesisVoice? {
-        if let voiceID, let voice = AVSpeechSynthesisVoice(identifier: voiceID) { return voice }
+        let personal = usesPersonalVoice() && Self.personalVoiceAllowed
+        if personal == voiceIsPersonal, let voiceID, let voice = AVSpeechSynthesisVoice(identifier: voiceID) { return voice }
         let installed = AVSpeechSynthesisVoice.speechVoices().map {
             CompanionSpeech.Voice(id: $0.identifier, language: $0.language, quality: $0.quality.rawValue,
-                                  isNovelty: $0.voiceTraits.contains(.isNoveltyVoice))
+                                  isNovelty: $0.voiceTraits.contains(.isNoveltyVoice),
+                                  isPersonal: $0.voiceTraits.contains(.isPersonalVoice))
         }
         let language = Self.language
-        guard let best = CompanionSpeech.bestVoice(installed, language: language, region: Locale.current.region?.identifier) else {
+        voiceIsPersonal = personal
+        guard let best = CompanionSpeech.bestVoice(installed, language: language, region: Locale.current.region?.identifier,
+                                                   personal: personal) else {
+            voiceID = nil
             return AVSpeechSynthesisVoice(language: language)
         }
         voiceID = best.id
         AppLog.info("Companion voice: \(best.id) (quality \(best.quality))")
         return AVSpeechSynthesisVoice(identifier: best.id)
+    }
+
+    /// The person allowed apps their Personal Voice (System Settings → Accessibility → Personal Voice).
+    static var personalVoiceAllowed: Bool { AVSpeechSynthesizer.personalVoiceAuthorizationStatus == .authorized }
+
+    /// Asks macOS once for the person's own voice; true when it is allowed. `nonisolated` for the same reason as
+    /// `requestPermissions`.
+    nonisolated static func requestPersonalVoice() async -> Bool {
+        await withCheckedContinuation { continuation in
+            AVSpeechSynthesizer.requestPersonalVoiceAuthorization { continuation.resume(returning: $0 == .authorized) }
+        }
+    }
+
+    /// A Personal Voice for the app's language is there to speak with.
+    static var hasPersonalVoice: Bool {
+        let base = language.split(separator: "-").first.map { $0.lowercased() } ?? language
+        return AVSpeechSynthesisVoice.speechVoices().contains {
+            $0.voiceTraits.contains(.isPersonalVoice) && $0.language.lowercased().hasPrefix(base)
+        }
     }
 
     /// The interface language: Lumen speaks and listens in it.
@@ -328,7 +357,9 @@ final class CompanionVoice {
         request.shouldReportPartialResults = true
         request.taskHint = .search
         let engine = AVAudioEngine()
-        Self.tap(engine, into: request)
+        Self.tap(engine, into: request) { [weak self] level in
+            Task { @MainActor in if self?.isListening == true { self?.level = level } }
+        }
         engine.prepare()
         do {
             try engine.start()
@@ -356,6 +387,7 @@ final class CompanionVoice {
     func stopListening() async -> String {
         guard isListening else { return heard }
         isListening = false
+        level = nil
         engine?.stop()
         engine?.inputNode.removeTap(onBus: 0)
         engine = nil
@@ -395,10 +427,17 @@ final class CompanionVoice {
     }
 
     /// Off the main actor: the tap's block runs on the audio thread.
-    private nonisolated static func tap(_ engine: AVAudioEngine, into request: SFSpeechAudioBufferRecognitionRequest) {
+    /// `heard` gets how loud it is about ten times a second (every fourth buffer), for the meter by Lumen's side.
+    private nonisolated static func tap(_ engine: AVAudioEngine, into request: SFSpeechAudioBufferRecognitionRequest,
+                                        heard: @escaping @Sendable (Double) -> Void) {
         let input = engine.inputNode
+        let count = BufferCount()
         input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in
             request.append(buffer)
+            guard count.next() % 4 == 0, let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+            var sum: Float = 0
+            for index in 0..<Int(buffer.frameLength) { sum += samples[index] * samples[index] }
+            heard(CompanionSpeech.level(rms: (sum / Float(buffer.frameLength)).squareRoot()))
         }
     }
 
@@ -409,6 +448,12 @@ final class CompanionVoice {
             handler(result?.bestTranscription.formattedString, error != nil || result?.isFinal == true)
         }
     }
+}
+
+/// Counts the tap's buffers; touched on the audio thread only.
+private final class BufferCount: @unchecked Sendable {
+    private var value = 0
+    func next() -> Int { value += 1; return value }
 }
 
 /// The player's delegate: says when a piece of a cloud voice or Piper's is over.

@@ -87,12 +87,11 @@ struct AssistantDraftTests {
 
 @MainActor
 struct AssistantModeStoreTests {
-    @Test func firstStartWithoutDailyReportGetsTheAssistant() throws {
+    @Test func firstStartGetsTheAssistant() throws {
         let name = "aihubbar-starter-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)
-        settings.dailyReportDirectory = "/nonexistent/_daily-report"
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = ProfileStore(settings: settings, directory: dir)

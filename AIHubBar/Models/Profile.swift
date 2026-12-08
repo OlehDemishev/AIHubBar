@@ -26,8 +26,10 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
     /// «Цель по словам» of a folder profile: words a day in the projects' main files; 0 = no goal.
     var wordGoal: Int
     var showProjects: Bool
-    var commonCommands: CommonCommandsKind
-    var showCommonCommands: Bool
+    /// «Общие правила» of a git profile: one rules file for all its projects (`~/Projects/CLAUDE.md`, `~`-form), whose
+    /// projects keep a journal in `docs/STATUS.md`. Set, Claude's commands follow that file and the journal's Next /
+    /// Needs; nil, each project's own CLAUDE.md / AGENTS.md.
+    var sharedRules: String?
     /// Commands of a folder mode; «Своя задача» is always there besides these.
     var commands: [CommandTemplate]
     /// The profile's modules in panel order (SPEC-profiles §1); nil in files written before profiles.
@@ -39,7 +41,7 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
         id: String = UUID().uuidString.lowercased(), name: String, icon: String = "sparkle", template: String = "custom",
         source: ProjectSource = .none, card: ProjectCard = .none, stages: [String] = [], metrics: [String] = [], wordsPerMinute: Int = 150,
         launchMode: LaunchMode? = nil, service: String? = nil, permissions: PermissionProfile = .filesOnly, calendar: CalendarMode = .off,
-        showProjects: Bool = true, commonCommands: CommonCommandsKind = .none, showCommonCommands: Bool = true, commands: [CommandTemplate] = [],
+        showProjects: Bool = true, sharedRules: String? = nil, commands: [CommandTemplate] = [],
         modules: [ProfileModule]? = nil, menuBar: MenuBarConfig? = nil, wordGoal: Int = 0
     ) {
         self.id = id
@@ -56,8 +58,7 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
         self.permissions = permissions
         self.calendar = calendar
         self.showProjects = showProjects
-        self.commonCommands = commonCommands
-        self.showCommonCommands = showCommonCommands
+        self.sharedRules = sharedRules
         self.commands = commands
         self.modules = modules
         self.menuBar = menuBar
@@ -66,8 +67,11 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, name, icon, template, source, card, stages, metrics, wordsPerMinute, launchMode, service, permissions, calendar
-        case showProjects, commonCommands, showCommonCommands, commands, modules, menuBar, wordGoal
+        case showProjects, sharedRules, commands, modules, menuBar, wordGoal
     }
+
+    /// The template of profiles made from the setup that ran `report.py`; they keep their shared rules.
+    static let legacyReportTemplate = "developer-report"
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -85,8 +89,11 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
         permissions = (try? c.decodeIfPresent(PermissionProfile.self, forKey: .permissions)) ?? .filesOnly
         calendar = (try? c.decodeIfPresent(CalendarMode.self, forKey: .calendar)) ?? .off
         showProjects = (try? c.decodeIfPresent(Bool.self, forKey: .showProjects)) ?? true
-        commonCommands = (try? c.decodeIfPresent(CommonCommandsKind.self, forKey: .commonCommands)) ?? .none
-        showCommonCommands = (try? c.decodeIfPresent(Bool.self, forKey: .showCommonCommands)) ?? true
+        sharedRules = (try? c.decodeIfPresent(String.self, forKey: .sharedRules)).flatMap { $0.isEmpty ? nil : $0 }
+        // A profile written before «Общие правила» that ran `report.py` worked by the projects folder's CLAUDE.md.
+        if !c.contains(.sharedRules), template == Self.legacyReportTemplate, let folder = source.folder {
+            sharedRules = folder + "/CLAUDE.md"
+        }
         commands = (try? c.decodeIfPresent([CommandTemplate].self, forKey: .commands)) ?? []
         modules = (try? c.decodeIfPresent(ModuleList.self, forKey: .modules))?.modules
         menuBar = try? c.decodeIfPresent(MenuBarConfig.self, forKey: .menuBar)
@@ -107,32 +114,10 @@ struct Profile: Codable, Identifiable, Equatable, Sendable {
     var resultPatterns: [String] {
         commands.filter { $0.input == .mainFile }.map(\.output) + [CommandTemplate.customTask.output]
     }
-
-    /// The developer setup AI Hub Bar had before modes (report.py, `_daily-report`), as a mode.
-    static func developerWithReport(
-        projectsDirectory: String, dailyReportDirectory: String, launchMode: LaunchMode?,
-        showProjects: Bool, showCommonCommands: Bool
-    ) -> Profile {
-        Profile(
-            name: String(localized: "Разработчик (мой)"),
-            icon: "chevron.left.forwardslash.chevron.right",
-            template: "developer-report",
-            source: .gitReport(projects: PathText.tilde(projectsDirectory), dailyReport: PathText.tilde(dailyReportDirectory)),
-            card: .statusMD,
-            metrics: ["branch", "dirty", "pullRequests", "lastActivity"],
-            launchMode: launchMode,
-            permissions: .code,
-            showProjects: showProjects,
-            commonCommands: .dailyReport,
-            showCommonCommands: showCommonCommands
-        )
-    }
 }
 
 /// Where a mode's projects come from (§3).
 enum ProjectSource: Codable, Equatable, Sendable {
-    /// Git repositories as reported by `_daily-report/report.py --json` (Oleh's setup).
-    case gitReport(projects: String, dailyReport: String)
     /// Git repositories scanned by AI Hub Bar itself (stage 6).
     case gitBuiltin(projects: String)
     /// Every subfolder is a project (stage 4).
@@ -143,7 +128,6 @@ enum ProjectSource: Codable, Equatable, Sendable {
 
     var title: String {
         switch self {
-        case .gitReport: String(localized: "git-репозитории через report.py")
         case .gitBuiltin: String(localized: "git-репозитории")
         case .folders: String(localized: "папки")
         case .inbox: String(localized: "папка «входящие»")
@@ -165,7 +149,7 @@ enum ProjectSource: Codable, Equatable, Sendable {
 
     var isGit: Bool {
         switch self {
-        case .gitReport, .gitBuiltin: true
+        case .gitBuiltin: true
         default: false
         }
     }
@@ -173,9 +157,49 @@ enum ProjectSource: Codable, Equatable, Sendable {
     /// The projects folder, `~`-form.
     var folder: String? {
         switch self {
-        case let .gitReport(projects, _), let .gitBuiltin(projects): projects
+        case let .gitBuiltin(projects): projects
         case let .folders(path), let .inbox(path): path
         case .none: nil
+        }
+    }
+
+    // The shape Swift writes for an enum with values, kept so files stay readable both ways. «gitReport» — the source
+    // that ran `report.py`, dropped — reads as the same folder scanned by AI Hub Bar.
+    private enum CodingKeys: String, CodingKey { case gitBuiltin, folders, inbox, none, gitReport }
+    private enum ProjectsKey: String, CodingKey { case projects }
+    private enum ValueKey: String, CodingKey { case value = "_0" }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if let inner = try? c.nestedContainer(keyedBy: ProjectsKey.self, forKey: .gitBuiltin) {
+            self = .gitBuiltin(projects: try inner.decode(String.self, forKey: .projects))
+        } else if let inner = try? c.nestedContainer(keyedBy: ProjectsKey.self, forKey: .gitReport) {
+            self = .gitBuiltin(projects: try inner.decode(String.self, forKey: .projects))
+        } else if let inner = try? c.nestedContainer(keyedBy: ValueKey.self, forKey: .folders) {
+            self = .folders(try inner.decode(String.self, forKey: .value))
+        } else if let inner = try? c.nestedContainer(keyedBy: ValueKey.self, forKey: .inbox) {
+            self = .inbox(try inner.decode(String.self, forKey: .value))
+        } else if c.contains(.none) {
+            self = .none
+        } else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown project source"))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case let .gitBuiltin(projects):
+            var inner = c.nestedContainer(keyedBy: ProjectsKey.self, forKey: .gitBuiltin)
+            try inner.encode(projects, forKey: .projects)
+        case let .folders(path):
+            var inner = c.nestedContainer(keyedBy: ValueKey.self, forKey: .folders)
+            try inner.encode(path, forKey: .value)
+        case let .inbox(path):
+            var inner = c.nestedContainer(keyedBy: ValueKey.self, forKey: .inbox)
+            try inner.encode(path, forKey: .value)
+        case .none:
+            _ = c.nestedContainer(keyedBy: ValueKey.self, forKey: .none)
         }
     }
 }
@@ -198,13 +222,6 @@ enum PermissionProfile: String, Codable, CaseIterable, Sendable {
 
 enum CalendarMode: String, Codable, CaseIterable, Sendable {
     case off, dates, contentPlan
-}
-
-enum CommonCommandsKind: String, Codable, Sendable {
-    /// Report, summary, latest report, cleanup from `_daily-report`.
-    case dailyReport
-    case custom
-    case none
 }
 
 extension LaunchMode: Codable {}

@@ -40,11 +40,11 @@ struct EnglishContentTests {
     }
 
     @Test func englishDeveloperPrompts() {
-        let next = ClaudeCommand.nextStep.prompt(.generic, language: .en)
+        let next = ClaudeCommand.nextStep.prompt(sharedRules: nil, language: .en)
         #expect(next.hasPrefix("Read the README"))
-        #expect(ClaudeCommand.nextStep.prompt(.workspace, language: .en) == ClaudeCommand.nextStep.prompt, "Oleh's prompts stay")
+        #expect(ClaudeCommand.nextStep.prompt(sharedRules: "~/Code/CLAUDE.md", language: .en).hasPrefix("Read only the header of docs/STATUS.md"))
         #expect(Session.taskTitle(next) == "Следующий шаг" || Session.taskTitle(next) == "Next step")
-        #expect(Session.taskTitle(ClaudeCommand.customTask("Fix the build").prompt(.generic, language: .en)) == "Fix the build")
+        #expect(Session.taskTitle(ClaudeCommand.customTask("Fix the build").prompt(sharedRules: nil, language: .en)) == "Fix the build")
     }
 
     @Test func cardsKeepTheirLanguage() throws {

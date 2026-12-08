@@ -61,12 +61,12 @@ struct MainComputersView: View {
     }
 
     private var phoneList: [Mobile.PairingRecord] {
-        MobileFeature.isOn ? phones.phones.filter { !$0.isComputer && matches($0.phone.name) } : []
+        MobileFeature.isOn ? phones.listed.filter { !$0.isComputer && matches($0.phone.name) } : []
     }
 
     /// Other computers' AI Hub Bar that see this Mac through the relay.
     private var watcherList: [Mobile.PairingRecord] {
-        MobileFeature.isOn ? phones.phones.filter { $0.isComputer && matches($0.phone.name) } : []
+        MobileFeature.isOn ? phones.listed.filter { $0.isComputer && matches($0.phone.name) } : []
     }
 
     private var linkList: [MobileLinks.Link] {
@@ -79,7 +79,7 @@ struct MainComputersView: View {
         switch pick {
         case .thisMac: return pick
         case .machine(let id): return settings.remoteMachines.contains { $0.id == id } ? pick : .thisMac
-        case .phone(let pairing): return phones.phones.contains { $0.pairing == pairing } ? pick : .thisMac
+        case .phone(let pairing): return phones.listed.contains { $0.pairing == pairing } ? pick : .thisMac
         case .link(let pairing): return links.links.contains { $0.id == pairing } ? pick : .thisMac
         }
     }
@@ -102,7 +102,7 @@ struct MainComputersView: View {
         return VStack(spacing: 0) {
             SectionSearchBar(prompt: "Найти компьютер или проект…", text: $search, focus: $searchFocused) {
                 BarStat(title: "На связи", value: String(localized: "\(connected + 1) из \(settings.remoteMachines.count + 1)"))
-                if MobileFeature.isOn {
+                if MobileFeature.isOn, Availability.phoneApp {
                     BarStat(title: "Телефоны", value: "\(phones.phones.count)")
                 }
                 PrimaryBarButton(title: "Добавить устройство", keys: ["⌘", "N"]) { addsDevice = true }
@@ -261,7 +261,7 @@ struct MainComputersView: View {
                 thisMacDetail
             }
         case .phone(let pairing):
-            if let phone = phones.phones.first(where: { $0.pairing == pairing }) {
+            if let phone = phones.listed.first(where: { $0.pairing == pairing }) {
                 phoneDetail(phone)
             } else {
                 thisMacDetail
@@ -307,7 +307,7 @@ struct MainComputersView: View {
                 }
                 DetailTile(title: "В фоне") { bigNumber("\(runs.running.count)") }
                 DetailTile(title: "Проекты") { bigNumber("\(store.projects.count)") }
-                DetailTile(title: "Свободно") { bigNumber(DiskSpace.freeBytes().map(CommandStore.diskText) ?? "—") }
+                DetailTile(title: "Свободно") { bigNumber(DiskSpace.freeBytes().map(DiskSpace.text) ?? "—") }
             }
             ActiveProjects()
         }
@@ -339,7 +339,7 @@ struct MainComputersView: View {
         switch chosen {
         case .thisMac: String(localized: "Выбрано: \(thisMac)")
         case .machine(let id): String(localized: "Выбрано: \(settings.remoteMachines.first { $0.id == id }?.title ?? id)")
-        case .phone(let pairing): String(localized: "Выбрано: \(phones.phones.first { $0.pairing == pairing }?.phone.name ?? pairing)")
+        case .phone(let pairing): String(localized: "Выбрано: \(phones.listed.first { $0.pairing == pairing }?.phone.name ?? pairing)")
         case .link(let pairing): String(localized: "Выбрано: \(links.links.first { $0.id == pairing }?.name ?? pairing)")
         }
     }
@@ -349,8 +349,10 @@ struct MainComputersView: View {
         case .thisMac:
             var list: [BarAction] = []
             if MobileFeature.isOn {
-                list.append(BarAction(id: "pair", title: String(localized: "Привязать телефон"), keys: ["⌘", "P"],
-                                      shortcut: KeyboardShortcut("p", modifiers: .command)) { pairsPhone = true })
+                if Availability.phoneApp {
+                    list.append(BarAction(id: "pair", title: String(localized: "Привязать телефон"), keys: ["⌘", "P"],
+                                          shortcut: KeyboardShortcut("p", modifiers: .command)) { pairsPhone = true })
+                }
                 list.append(BarAction(id: "link", title: String(localized: "Связать через интернет"), keys: ["⌘", "L"],
                                       shortcut: KeyboardShortcut("l", modifiers: .command)) { linksComputer = true })
                 list.append(BarAction(id: "pair-computer", title: String(localized: "Привязать компьютер"), keys: ["⇧", "⌘", "P"],
@@ -383,7 +385,7 @@ struct MainComputersView: View {
                 return []
             }
         case .phone(let pairing):
-            guard let phone = phones.phones.first(where: { $0.pairing == pairing }) else { return [] }
+            guard let phone = phones.listed.first(where: { $0.pairing == pairing }) else { return [] }
             return [BarAction(id: "unpair", title: String(localized: "Отвязать…"), keys: ["⌘", "⌫"],
                               shortcut: KeyboardShortcut(.delete, modifiers: .command), isDestructive: true) { unpairing = phone }]
         case .link(let pairing):

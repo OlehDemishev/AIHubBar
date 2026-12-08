@@ -88,7 +88,7 @@ test("strangers get the welcome, groups and other senders nothing", async () => 
   await t.hub.onUpdate(message(99, "/start"));
   assert.match(t.calls.at(-1).params.text, /example\.com/);
   const before = t.calls.length;
-  await t.hub.onUpdate(message(99, "/clean"));
+  await t.hub.onUpdate(message(99, "/journal"));
   await t.hub.onUpdate({ update_id: 1, message: { text: "/start abcdefghijkm", chat: { id: -100, type: "group" }, from: { id: 42 } } });
   await t.hub.onUpdate({ update_id: 2, message: { text: "/menu", chat: { id: 42, type: "private" }, from: { id: 43 } } });
   assert.equal(t.calls.length, before);
@@ -103,16 +103,16 @@ test("updates go to the answering Mac, or wait while it sleeps", async () => {
   assert.deepEqual(t.sent.at(-1), { id: device.device_id, message: { type: "update", update } });
 
   t.online.delete(device.device_id);
-  const late = message(42, "/report");
+  const late = message(42, "/journal");
   await t.hub.onUpdate(late);
   assert.match(t.calls.at(-1).params.text, /Mac mini не на связи/);
   // One sleep notice per 10 minutes.
   const count = t.calls.length;
-  await t.hub.onUpdate(message(42, "/status"));
+  await t.hub.onUpdate(message(42, "/help"));
   assert.equal(t.calls.length, count);
   const connect = await t.hub.onConnect(device.device_id);
   assert.deepEqual(connect.map((m) => m.type), ["hello", "update", "update"]);
-  assert.equal(connect[1].update.message.text, "/report");
+  assert.equal(connect[1].update.message.text, "/journal");
   assert.deepEqual((await t.hub.onConnect(device.device_id)).map((m) => m.type), ["hello"]);
 });
 

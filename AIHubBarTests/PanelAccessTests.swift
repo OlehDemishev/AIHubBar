@@ -11,23 +11,18 @@ struct PanelAccessTests {
 
     @Test func searchOrderAndScope() {
         let results = PanelSearch.results("surv", sessions: sessions, projects: projects,
-                                          quickCommands: [.init(id: "q", name: "Загрузки", detail: "")], commands: CommonCommand.allCases)
+                                          quickCommands: [.init(id: "q", name: "Загрузки", detail: "")])
         #expect(results.map(\.id) == ["s-s1", "p-/p/Survikon", "p-/p/Ambo"])
-        #expect(PanelSearch.results("  ", sessions: sessions, projects: projects, quickCommands: [], commands: []).isEmpty)
+        #expect(PanelSearch.results("  ", sessions: sessions, projects: projects, quickCommands: []).isEmpty)
         // Case and ё/е don't matter the way Finder search doesn't care.
-        #expect(PanelSearch.results("SMERDZHI", sessions: sessions, projects: [], quickCommands: [], commands: []).isEmpty)
-        #expect(PanelSearch.results("смердж", sessions: sessions, projects: [], quickCommands: [], commands: []).map(\.id) == ["s-s2"])
+        #expect(PanelSearch.results("SMERDZHI", sessions: sessions, projects: [], quickCommands: []).isEmpty)
+        #expect(PanelSearch.results("смердж", sessions: sessions, projects: [], quickCommands: []).map(\.id) == ["s-s2"])
     }
 
     @Test func wrongKeyboardLayout() {
         #expect(PanelSearch.swappedLayout("ыгкм") == "surv")
         #expect(PanelSearch.swappedLayout("ghbdtn") == "привет")
-        #expect(PanelSearch.results("ыгкм", sessions: sessions, projects: [], quickCommands: [], commands: []).map(\.id) == ["s-s1"])
-    }
-
-    @Test func destructiveCleanupIsNotSearchable() {
-        let results = PanelSearch.results("Очистка", sessions: [], projects: [], quickCommands: [], commands: CommonCommand.allCases)
-        #expect(results == [.command(.cleanupCheck)])
+        #expect(PanelSearch.results("ыгкм", sessions: sessions, projects: [], quickCommands: []).map(\.id) == ["s-s1"])
     }
 
     @Test func hotKeysAreDistinct() {

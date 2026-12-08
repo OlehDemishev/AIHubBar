@@ -72,6 +72,41 @@ import Testing
         #expect(CompanionFinds.past(many, now: now, detailed: true)?.split(separator: "\n").count == CompanionFinds.moreRecords)
     }
 
+    /// «Хранить разговоры» (SPEC-companion §5.2): kept talks go only with the switch, apart from the work's records,
+    /// and never the conversation under way.
+    @Test func keptTalksGoOnlyWithTheirSwitch() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var morning = event(.companionTalk, daysAgo: 0.3, now: now, project: nil, title: "что с релизом?",
+                            detail: "Бета вышла утром, ключ sk-ant-abcdefghijklmnopqrstuvwxyz")
+        morning.keys = [ActionJournal.talkKey("old")]
+        var now1 = event(.companionTalk, daysAgo: 0.001, now: now, project: nil, title: "а сейчас?", detail: "…")
+        now1.keys = [ActionJournal.talkKey("current")]
+        let events = [event(.taskStarted, daysAgo: 1, now: now, title: "прогнать тесты"), morning, now1]
+
+        #expect(CompanionFinds.past(events, now: now)?.contains("релиз") == false, "off: no talks")
+        let both = CompanionFinds.past(events, now: now, talks: true, except: ActionJournal.talkKey("current")) ?? ""
+        #expect(both.contains("task started") && both.contains("asked: что с релизом?") && both.contains("answered: Бета вышла утром"))
+        #expect(!both.contains("а сейчас?"), "the conversation under way goes as itself")
+        #expect(!both.contains("sk-ant-"))
+        let onlyTalks = CompanionFinds.past(events, now: now, work: false, talks: true) ?? ""
+        #expect(!onlyTalks.contains("task started") && onlyTalks.contains("а сейчас?"), "the work's switch off: talks only")
+        #expect(CompanionFinds.past(events, now: now, work: false, talks: false) == nil)
+    }
+
+    @Test func aKeptTalkIsOneRecordOfItsConversation() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "talks-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let answer = "ghp_abcdefghijklmnopqrstuvwxyz0123 " + String(repeating: "слово ", count: 400)
+        CompanionController.keep("о чём\nмы говорили?", answer, thread: "t1", in: folder)
+        let kept = try #require(ActionJournal.load(in: folder).first)
+        #expect(kept.kind == .companionTalk && kept.keys == ["talk:t1"])
+        #expect(kept.title == "о чём мы говорили?")
+        #expect(try #require(kept.detail).count <= CompanionFinds.talkAnswer + 4, "cut with a mark")
+        #expect(kept.detail?.contains("ghp_") == false)
+        #expect(JournalText.Filter.other.takes(.companionTalk) && !JournalText.Filter.access.takes(.companionTalk))
+        #expect(JournalText.title(kept).contains("о чём мы говорили?"))
+    }
+
     // MARK: - The prompt
 
     private func prompt(help: String? = nil, past: String? = nil, web: CompanionTalk.Web = .off,

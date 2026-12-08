@@ -160,7 +160,7 @@ struct MainWindow: View {
                         }
                         .tag("link:\(link.id)")
                     }
-                    ForEach(phones.phones, id: \.pairing) { phone in
+                    ForEach(phones.listed, id: \.pairing) { phone in
                         Label {
                             HStack {
                                 Text(verbatim: phone.phone.name).scaledFont(.body)

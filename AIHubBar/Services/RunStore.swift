@@ -49,11 +49,11 @@ final class RunStore {
     // MARK: - Launch
 
     func launch(
-        command: ClaudeCommand, project: String, projectPath: String, folder: String,
+        command: ClaudeCommand, sharedRules: String?, project: String, projectPath: String, folder: String,
         worktreeBranch: String?, claudePath: String
     ) throws -> BackgroundRun {
         try launch(
-            title: command.title, prompt: command.prompt, project: project, projectPath: projectPath, folder: folder,
+            title: command.title, prompt: command.prompt(sharedRules: sharedRules), project: project, projectPath: projectPath, folder: folder,
             worktreeBranch: worktreeBranch, profile: .code, resultFile: nil, claudePath: claudePath
         )
     }

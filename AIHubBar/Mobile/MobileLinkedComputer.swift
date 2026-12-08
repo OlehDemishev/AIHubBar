@@ -209,7 +209,10 @@ extension Mobile {
             case "not_allowed": String(localized: "Тот компьютер не разрешает фоновые задачи этому агенту.")
             case "busy": String(localized: "Тот компьютер сейчас занят: попробуйте чуть позже.")
             case "rate_limited": String(localized: "Слишком много задач подряд: попробуйте через минуту.")
-            case "needs_pro": String(localized: "Для этого на том компьютере нужен AI Hub Bar Pro.")
+            // Pro can't be bought yet: until then a plain refusal, whatever its text says (`Availability.Released.pro`,
+            // read off the main actor).
+            case "needs_pro": Availability.Released.pro ? String(localized: "Для этого на том компьютере нужен AI Hub Bar Pro.")
+                                                        : String(localized: "Задача не запустилась.")
             default: text.map { String(localized: "Задача не запустилась: \($0)") } ?? String(localized: "Задача не запустилась.")
             }
             self = .failed(words)

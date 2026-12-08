@@ -3,6 +3,7 @@ import SwiftUI
 /// «Добавить устройство»: the one way in for everything that joins this Mac — a phone or a tablet (the QR code is
 /// on screen at once), or another computer (over SSH, or through the relay in either direction). Each way is the
 /// sheet it was before; this only gathers them, so nobody has to know which button is for which kind of device.
+/// Until the phone app ships (`Availability.phoneApp`) it offers the computer ways only.
 struct AddDeviceSheet: View {
     enum Kind: Hashable {
         case phone, computer
@@ -20,8 +21,11 @@ struct AddDeviceSheet: View {
     @State private var way: Way?
 
     init(kind: Kind = .phone) {
-        _kind = State(initialValue: MobileFeature.isOn ? kind : .computer)
+        _kind = State(initialValue: kind)
     }
+
+    /// The kind on screen: a computer while phones can't be added.
+    private var shownKind: Kind { MobileFeature.isOn && Availability.phoneApp ? kind : .computer }
 
     var body: some View {
         switch way {
@@ -41,7 +45,7 @@ struct AddDeviceSheet: View {
     private var chooser: some View {
         VStack(spacing: 16) {
             Text("Добавить устройство").scaledFont(.title2, weight: .semibold)
-            if MobileFeature.isOn {
+            if MobileFeature.isOn, Availability.phoneApp {
                 Picker("Что добавить", selection: $kind) {
                     Text("Телефон или планшет").tag(Kind.phone)
                     Text("Компьютер").tag(Kind.computer)
@@ -49,7 +53,7 @@ struct AddDeviceSheet: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
-            switch kind {
+            switch shownKind {
             case .phone:
                 PhonePairingSheet(embedded: true)
             case .computer:

@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "Trabajo",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "Informe con resumen de IA de las últimas 24 h a Telegram (1–3 min).",
-              "name" : "Informe ahora"
-            },
-            {
-              "detail" : "Resumen sin IA de las últimas 24 h a Telegram.",
-              "name" : "Resumen rápido"
-            },
-            {
-              "detail" : "Abrir _daily-report/reports/latest.html.",
-              "name" : "Último informe"
-            },
-            {
-              "detail" : "Mostrar qué borraría la limpieza de compilaciones, sin tocar nada.",
-              "name" : "Limpieza: revisar"
-            },
-            {
-              "detail" : "Eliminar builds y cachés, restablecer los simuladores (con confirmación).",
-              "name" : "Limpieza: ejecutar"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "Qué hace"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "Comandos de _daily-report: informe, resumen rápido, limpieza de compilaciones.",
-      "title" : "Informes"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [
@@ -850,11 +812,11 @@
               "name" : "Con qué frecuencia"
             },
             {
-              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, informes, limpieza. Qué duplicar se elige con el chip «Telegram» en la página del módulo.",
+              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, tareas, Mac. Qué duplicar se elige con el chip «Telegram» en la página del módulo.",
               "name" : "Telegram"
             },
             {
-              "detail" : "El botón de menú del bot compartido abre una app dentro de Telegram: límites, sesiones con «Permitir» y «Rechazar», tareas, informes y ajustes de notificaciones.",
+              "detail" : "El botón de menú del bot compartido abre una app dentro de Telegram: límites, sesiones con «Permitir» y «Rechazar», tareas y ajustes de notificaciones.",
               "name" : "La app dentro del bot"
             },
             {
@@ -866,7 +828,7 @@
               "name" : "Respuestas desde Telegram"
             },
             {
-              "detail" : "Lleva a la sesión, el PR, el registro o el informe.",
+              "detail" : "Lleva a la sesión, el PR o el registro.",
               "name" : "Clic en una notificación"
             }
           ],
@@ -890,10 +852,6 @@
             {
               "detail" : "Ejecutar un comando de Claude (--background — en segundo plano, --print — solo mostrarlo).",
               "name" : "--claude next|task|finish <carpeta>"
-            },
-            {
-              "detail" : "Comando común.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Lista de sesiones; mostrar una pestaña de Terminal.",

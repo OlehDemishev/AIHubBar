@@ -64,6 +64,48 @@ struct CommandHotKeysTests {
         #expect(PanelOpener.panelItem(among: [layout], other: layout) == nil)
     }
 
+    /// «Настройки…» from the panel: Settings opens only once the panel has gone (#898 opened it first and the panel
+    /// took it out of sight, #902); with no panel, or no permission to close it, at once.
+    @Test func settingsWaitForThePanelToClose() async {
+        @MainActor final class Counts { var opened = 0, clicks = 0, panelOpen = true }
+        let c = Counts()
+        PanelOpener.closeThen(isOpen: { false }, close: { c.clicks += 1; return true }) { c.opened += 1 }
+        #expect(c.opened == 1 && c.clicks == 0)
+        PanelOpener.closeThen(isOpen: { true }, close: { c.clicks += 1; return false }) { c.opened += 1 }
+        #expect(c.opened == 2 && c.clicks == 1)
+
+        PanelOpener.closeThen(isOpen: { c.panelOpen }, close: { c.clicks += 1; return true }) { c.opened += 1 }
+        #expect(c.opened == 2 && c.clicks == 2)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(c.opened == 2)
+        c.panelOpen = false
+        for _ in 0..<50 where c.opened == 2 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(c.opened == 3)
+
+        // A click that missed the item: Settings still opens, a moment later.
+        PanelOpener.closeThen(isOpen: { true }, close: { true }) { c.opened += 1 }
+        for _ in 0..<100 where c.opened == 3 { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(c.opened == 4)
+    }
+
+    @Test func windowsAreFoundByTheirIdentifiers() {
+        let rect = NSRect(x: 0, y: 0, width: 200, height: 100)
+        func window(_ identifier: String?) -> NSWindow {
+            let window = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: true)
+            window.identifier = identifier.map { NSUserInterfaceItemIdentifier($0) }
+            return window
+        }
+        let plain = window(nil), settings = window(AppWindow.settingsIdentifier)
+        let help = window("help"), runLog = window("run-log-AppWindow-1"), remote = window("remote-run-log")
+        let all = [plain, settings, remote, help, runLog]
+        #expect(AppWindow.find(.settings, in: all) === settings)
+        #expect(AppWindow.find(.help, in: all) === help)
+        // «run-log» is not taken for «remote-run-log», nor the other way round.
+        #expect(AppWindow.find(.runLog, in: all) === runLog)
+        #expect(AppWindow.find(.remoteRunLog, in: all) === remote)
+        #expect(AppWindow.find(.main, in: all) == nil)
+    }
+
     @Test func theAppsOwnKeys() {
         let settings = settings()
         settings.panelHotKey = .controlOptionC
