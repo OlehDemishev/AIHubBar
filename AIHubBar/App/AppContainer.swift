@@ -1047,12 +1047,14 @@ final class AppContainer {
         return data
     }
 
-    /// Sparkle's channel follows «Бета-версии» wherever it changes (Settings, an import), not from a `didSet` in
-    /// `AppSettings`.
+    /// Sparkle's channel and the features not released yet (`Availability`) follow «Бета-версии» wherever it changes
+    /// (Settings, an import), not from a `didSet` in `AppSettings`.
     private func followBetaUpdates() {
-        Updates.beta = withObservationTracking { settings.betaUpdates } onChange: { [weak self] in
+        let beta = withObservationTracking { settings.betaUpdates } onChange: { [weak self] in
             Task { @MainActor in self?.followBetaUpdates() }
         }
+        Updates.beta = beta
+        Availability.Beta.shared.isOn = beta
     }
 }
 

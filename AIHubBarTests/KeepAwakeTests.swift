@@ -36,7 +36,7 @@ struct KeepAwakeTests {
 
     /// A Mac phones or other computers see (SPEC-computers-relay stage 2): awake while one is connected or tasks run;
     /// nothing for a Mac nobody is paired with.
-    @Test func aMacOthersSeeStaysAwakeForThem() {
+    @Test @MainActor func aMacOthersSeeStaysAwakeForThem() {
         var rules = KeepAwakeRules()
         rules.whileClaudeWorks = false
         #expect(rules.reason(manualUntil: nil, situation: Situation(deviceConnected: true, tasksRunning: true)) == nil, "nobody is paired")
@@ -54,7 +54,7 @@ struct KeepAwakeTests {
         #expect(KeepAwakeText.status(.device) != KeepAwakeText.status(.tasks))
     }
 
-    @Test func statusText() {
+    @Test @MainActor func statusText() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         #expect(KeepAwakeText.status(.manual(until: now.addingTimeInterval(47 * 60 + 10)), now: now).contains("47"))
         #expect(KeepAwakeText.status(.app("Xcode")).contains("Xcode"))

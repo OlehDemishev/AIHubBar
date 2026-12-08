@@ -22934,6 +22934,82 @@
         }
       }
     },
+    "«Добавить устройство…» подключит другой компьютер за пару шагов.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«إضافة جهاز…» يوصل حاسوبًا آخر في خطوات قليلة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Gerät hinzufügen …“ verbindet einen anderen Computer in wenigen Schritten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Add a Device…” connects another computer in a couple of steps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Añadir dispositivo…» conecta otro ordenador en un par de pasos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Ajouter un appareil… » connecte un autre ordinateur en quelques étapes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tambah perangkat…” menghubungkan komputer lain dalam beberapa langkah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Aggiungi dispositivo…» collega un altro computer in un paio di passaggi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「デバイスを追加…」でほかのコンピュータを数ステップで接続できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“기기 추가…”로 다른 컴퓨터를 몇 단계로 연결합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Dodaj urządzenie…” połączy inny komputer w kilku krokach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Adicionar dispositivo…” conecta outro computador em poucos passos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Додати пристрій…» під’єднає інший комп’ютер за кілька кроків."
+          }
+        }
+      }
+    },
     "«Забрать ветку» в строке задачи приносит её ветку в тот же проект здесь; «Открыть журнал» — шаги задачи; «Продолжить в Терминале» — тот же разговор с Claude там.": {
       "localizations": {
         "en": {
@@ -42902,6 +42978,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masuk dengan akun yang sama di perangkat Anda dan semuanya saling menemukan tanpa kode QR. Pilih Mac ini di ponsel, cocokkan enam digit di sini, lalu klik “Pasangkan”. Server hanya menyimpan daftar perangkat: kunci dan isi sesi tetap di perangkat. Pemasangan dengan kode QR juga berfungsi tanpa akun."
+          }
+        }
+      }
+    },
+    "Войдите на своих компьютерах под одним аккаунтом — и они найдут друг друга без кода. На другом компьютере выберите этот Mac, здесь сверьте шесть цифр и нажмите «Привязать». Сервер хранит только список устройств: ключи и содержимое сессий остаются на устройствах. Привязка по коду работает и без аккаунта.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب نفسه على حواسيبك لتجد بعضها دون رمز. اختر هذا الـ Mac على الحاسوب الآخر، وطابِق الأرقام الستة هنا ثم انقر «إقران». يحتفظ الخادم بقائمة الأجهزة فقط: المفاتيح ومحتوى الجلسات تبقى على الأجهزة. الإقران بالرمز يعمل دون حساب أيضًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melden Sie sich auf Ihren Computern mit demselben Account an, und sie finden einander ohne Code. Wählen Sie diesen Mac auf dem anderen Computer, vergleichen Sie hier die sechs Ziffern und klicken Sie auf „Koppeln“. Der Server speichert nur die Geräteliste: Schlüssel und Sitzungsinhalte bleiben auf den Geräten. Das Koppeln per Code funktioniert auch ohne Account."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to the same account on your computers and they find each other with no code. Choose this Mac on the other computer, compare the six digits here and click Pair. The server keeps only the list of devices: keys and session content stay on the devices. Pairing by code works without an account too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con la misma cuenta en tus ordenadores y se encontrarán sin código. Elige este Mac en el otro ordenador, compara aquí los seis dígitos y haz clic en «Vincular». El servidor solo guarda la lista de dispositivos: las claves y el contenido de las sesiones se quedan en los dispositivos. La vinculación por código también funciona sin cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous au même compte sur vos ordinateurs et ils se trouvent sans code. Choisissez ce Mac sur l’autre ordinateur, comparez ici les six chiffres et cliquez sur « Associer ». Le serveur ne conserve que la liste des appareils : les clés et le contenu des sessions restent sur les appareils. L’association par code fonctionne aussi sans compte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk dengan akun yang sama di komputer Anda dan semuanya saling menemukan tanpa kode. Pilih Mac ini di komputer lain, cocokkan enam digit di sini, lalu klik “Pasangkan”. Server hanya menyimpan daftar perangkat: kunci dan isi sesi tetap di perangkat. Pemasangan dengan kode juga berfungsi tanpa akun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi con lo stesso account sui tuoi computer e si troveranno senza codice. Scegli questo Mac sull’altro computer, confronta qui le sei cifre e fai clic su «Abbina». Il server conserva solo l’elenco dei dispositivi: le chiavi e il contenuto delle sessioni restano sui dispositivi. L’abbinamento con codice funziona anche senza account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いのコンピュータで同じアカウントにサインインすると、コードなしで互いを見つけられます。もう一方のコンピュータでこの Mac を選び、ここで 6 桁の数字を照らし合わせて「ペアリング」をクリックしてください。サーバが保存するのはデバイスの一覧だけで、鍵やセッションの内容はデバイスに残ります。コードによるペアリングはアカウントなしでも使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 컴퓨터들에서 같은 계정으로 로그인하면 코드 없이 서로를 찾습니다. 다른 컴퓨터에서 이 Mac을 고르고, 여기에서 여섯 자리 숫자를 비교한 뒤 ‘연결’을 클릭하세요. 서버에는 기기 목록만 저장되며 키와 세션 내용은 기기에 남습니다. 코드 연결은 계정 없이도 작동합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na swoich komputerach na to samo konto, a znajdą się nawzajem bez kodu. Wybierz ten Mac na drugim komputerze, porównaj tutaj sześć cyfr i kliknij „Sparuj”. Serwer przechowuje tylko listę urządzeń: klucze i treść sesji zostają na urządzeniach. Parowanie kodem działa także bez konta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre com a mesma conta nos seus computadores e eles se encontram sem código. Escolha este Mac no outro computador, compare aqui os seis dígitos e clique em “Vincular”. O servidor guarda só a lista de dispositivos: as chaves e o conteúdo das sessões ficam nos dispositivos. A vinculação por código também funciona sem conta."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійдіть на своїх комп’ютерах під одним акаунтом — і вони знайдуть один одного без коду. На іншому комп’ютері виберіть цей Mac, тут звірте шість цифр і натисніть «Під’єднати». Сервер зберігає лише список пристроїв: ключі та вміст сесій залишаються на пристроях. Під’єднання за кодом працює і без акаунта."
           }
         }
       }
@@ -221397,6 +221549,82 @@
         }
       }
     },
+    "Устройства аккаунта привязываются без кода: выберите этот Mac на другом компьютере, сверьте шесть цифр и нажмите «Привязать» здесь.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزة الحساب تُقرن دون رمز: اختر هذا الـ Mac على كمبيوتر آخر، وطابِق الأرقام الستة ثم انقر «إقران» هنا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte des Accounts werden ohne Code gekoppelt: Wählen Sie diesen Mac auf einem anderen Computer, vergleichen Sie die sechs Ziffern und klicken Sie hier auf „Koppeln“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices of the account pair with no code: choose this Mac on another computer, compare the six digits and click Pair here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los dispositivos de la cuenta se vinculan sin código: elige este Mac en otro ordenador, compara los seis dígitos y haz clic aquí en «Vincular»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appareils du compte s’associent sans code : choisissez ce Mac sur un autre ordinateur, comparez les six chiffres et cliquez ici sur « Associer »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat dalam akun dipasangkan tanpa kode: pilih Mac ini di komputer lain, cocokkan enam digit, lalu klik “Pasangkan” di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dispositivi dell’account si abbinano senza codice: scegli questo Mac su un altro computer, confronta le sei cifre e fai clic qui su «Abbina»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントのデバイスはコードなしでペアリングできます。別のコンピュータでこの Mac を選び、6 桁の数字を照らし合わせて、ここで「ペアリング」をクリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정의 기기는 코드 없이 연결됩니다. 다른 컴퓨터에서 이 Mac을 고르고 여섯 자리 숫자를 비교한 뒤 여기에서 ‘연결’을 클릭하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urządzenia z konta parują się bez kodu: wybierz ten Mac na innym komputerze, porównaj sześć cyfr i kliknij tutaj „Sparuj”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dispositivos da conta são vinculados sem código: escolha este Mac em outro computador, compare os seis dígitos e clique aqui em “Vincular”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пристрої акаунта під’єднуються без коду: виберіть цей Mac на іншому комп’ютері, звірте шість цифр і натисніть «Під’єднати» тут."
+          }
+        }
+      }
+    },
     "Утилиты": {
       "extractionState": "stale",
       "localizations": {
@@ -227278,6 +227506,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Warna bilah: hijau sampai 50 %, oranye sampai 80 %, merah di atasnya — seperti di bar menu dan di ponsel."
+          }
+        }
+      }
+    },
+    "Цвет полосы: зелёный до 50 %, оранжевый до 80 %, красный выше — как в строке меню.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لون الشريط: أخضر حتى 50 %، برتقالي حتى 80 %، أحمر فوق ذلك — كما في شريط القوائم."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balkenfarbe: grün bis 50 %, orange bis 80 %, rot darüber – wie in der Menüleiste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar colour: green up to 50 %, orange up to 80 %, red above — as in the menu bar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color de la barra: verde hasta 50 %, naranja hasta 80 %, rojo por encima, como en la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur de la barre : vert jusqu’à 50 %, orange jusqu’à 80 %, rouge au-delà — comme dans la barre des menus."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warna bilah: hijau sampai 50 %, oranye sampai 80 %, merah di atasnya — seperti di bar menu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colore della barra: verde fino al 50 %, arancione fino all’80 %, rosso oltre, come nella barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーの色: 50 % まで緑、80 % までオレンジ、それ以上は赤。メニューバーと同じです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "막대 색: 50 %까지 초록, 80 %까지 주황, 그 이상은 빨강 — 메뉴 막대와 같습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolor paska: zielony do 50 %, pomarańczowy do 80 %, czerwony powyżej — jak na pasku menu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor da barra: verde até 50 %, laranja até 80 %, vermelho acima — como na barra de menus."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Колір смуги: зелений до 50 %, помаранчевий до 80 %, червоний вище — як у рядку меню."
           }
         }
       }
@@ -266361,6 +266665,82 @@
         }
       }
     },
+    "Не спать, пока подключён другой компьютер или идут задачи": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تنم ما دام حاسوب آخر متصلًا أو هناك مهام قيد التشغيل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wach bleiben, solange ein anderer Computer verbunden ist oder Aufgaben laufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay awake while another computer is connected or tasks run"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No dormir mientras haya otro ordenador conectado o tareas en curso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé tant qu’un autre ordinateur est connecté ou que des tâches tournent"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap terjaga selama komputer lain terhubung atau ada tugas berjalan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restare sveglio finché un altro computer è connesso o ci sono attività in corso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータが接続中、またはタスク実行中はスリープしない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터가 연결되어 있거나 작업이 실행 중이면 잠자지 않기"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie usypiaj, gdy podłączony jest inny komputer albo trwają zadania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não dormir enquanto outro computador estiver conectado ou houver tarefas rodando"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не спати, поки підключений інший комп’ютер або йдуть задачі"
+          }
+        }
+      }
+    },
     "Пока подключён другой компьютер или телефон или идут задачи": {
       "localizations": {
         "en": {
@@ -266433,6 +266813,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selama komputer lain atau ponsel terhubung atau ada tugas berjalan"
+          }
+        }
+      }
+    },
+    "Пока подключён другой компьютер или идут задачи": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما دام حاسوب آخر متصلًا أو هناك مهام قيد التشغيل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange ein anderer Computer verbunden ist oder Aufgaben laufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While another computer is connected or tasks run"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras haya otro ordenador conectado o tareas en curso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant qu’un autre ordinateur est connecté ou que des tâches tournent"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama komputer lain terhubung atau ada tugas berjalan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché un altro computer è connesso o ci sono attività in corso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のコンピュータが接続中、またはタスク実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 컴퓨터가 연결되어 있거나 작업이 실행 중일 때"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy podłączony jest inny komputer albo trwają zadania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto outro computador estiver conectado ou houver tarefas rodando"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки підключений інший комп’ютер або йдуть задачі"
           }
         }
       }
@@ -266585,6 +267041,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "menahan: ponsel atau komputer lain terhubung"
+          }
+        }
+      }
+    },
+    "держу: подключён другой компьютер": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُبقيه مستيقظًا: حاسوب آخر متصل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "halte wach: ein anderer Computer ist verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "holding: another computer is connected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantengo: hay otro ordenador conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenu : un autre ordinateur est connecté"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menahan: komputer lain terhubung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tengo sveglio: è connesso un altro computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "維持中: 別のコンピュータが接続中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지 중: 다른 컴퓨터가 연결됨"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trzymam: podłączony jest inny komputer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mantendo: outro computador está conectado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "тримаю: підключений інший комп’ютер"
           }
         }
       }
@@ -269629,6 +270161,82 @@
         }
       }
     },
+    "Сессия на «%@» через интернет: писать в неё можно отсюда и с самого компьютера": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة على «%@» عبر الإنترنت: اكتب فيها من هنا أو من ذلك الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Sitzung auf „%@“ über das Internet: Schreiben Sie von hier oder vom Computer selbst hinein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session on “%@” over the internet: write to it from here or from that computer itself"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sesión en «%@» por internet: escribe en ella desde aquí o desde ese mismo ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une session sur « %@ » via Internet : écrivez-y d’ici ou depuis cet ordinateur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi di “%@” lewat internet: tulis ke sesi dari sini atau dari komputer itu sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sessione su «%@» via internet: scrivici da qui o da quel computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インターネット経由の「%@」のセッション：ここ、またはそのコンピュータから書き込めます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인터넷을 통한 “%@”의 세션: 여기나 그 컴퓨터에서 쓸 수 있습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja na „%@” przez internet: pisz do niej stąd albo z tamtego komputera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma sessão em “%@” pela internet: escreva nela daqui ou do próprio computador"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія на «%@» через інтернет: писати в неї можна звідси й із самого комп’ютера"
+          }
+        }
+      }
+    },
     "Сессии в AI Hub Bar: %lld": {
       "localizations": {
         "en": {
@@ -270613,6 +271221,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відповісти можна в AI Hub Bar або на телефоні."
+          }
+        }
+      }
+    },
+    "Ответить можно в AI Hub Bar.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك الإجابة في AI Hub Bar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten können Sie in AI Hub Bar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can answer in AI Hub Bar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede responder en AI Hub Bar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez répondre dans AI Hub Bar."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda bisa menjawab di AI Hub Bar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi rispondere in AI Hub Bar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar で回答できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar에서 답할 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedzieć można w AI Hub Bar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode responder no AI Hub Bar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповісти можна в AI Hub Bar."
           }
         }
       }
@@ -295357,6 +296041,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setiap pertanyaan dan jawaban ditulis ke «Log», yang terlihat oleh ponsel tertaut dan Telegram /journal. Lalu ia bisa menjawab «tadi pagi kita bicara apa?» dari catatan: percakapan lama ikut dikirim bersama pertanyaan ke layanan AI yang dipilih. Kunci dihapus."
+          }
+        }
+      }
+    },
+    "Каждый вопрос и ответ записываются в «Журнал» — его видно и в Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُكتب كل سؤال وجواب في «السجل»، الذي يظهر أيضًا في Telegram /journal. عندها يجيب عن «عمّ تحدثنا هذا الصباح؟» من السجلات: تذهب المحادثات السابقة مع السؤال إلى خدمة AI المختارة. تُزال المفاتيح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Frage und Antwort wird ins „Protokoll“ geschrieben – es ist auch in Telegram /journal zu sehen. Dann beantwortet er „Worüber haben wir heute Morgen gesprochen?“ aus den Einträgen: frühere Gespräche gehen mit einer Frage an den gewählten AI-Dienst. Schlüssel werden entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every question and answer is written to “Log”, which Telegram /journal can see too. Then it can answer “what did we talk about this morning?” from the records: past conversations go with a question to the chosen AI service. Keys are removed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pregunta y respuesta se escribe en «Registro», que también se ve en Telegram /journal. Así podrá responder «¿de qué hablamos esta mañana?» con los registros: las conversaciones pasadas van con una pregunta al servicio de AI elegido. Las claves se eliminan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque question et réponse est écrite dans « Journal », visible aussi dans Telegram /journal. Il peut alors répondre à « de quoi avons-nous parlé ce matin ? » d’après les entrées : les conversations passées partent avec une question vers le service AI choisi. Les clés sont retirées."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap pertanyaan dan jawaban ditulis ke «Log», yang juga terlihat di Telegram /journal. Lalu ia bisa menjawab «tadi pagi kita bicara apa?» dari catatan: percakapan lama ikut dikirim bersama pertanyaan ke layanan AI yang dipilih. Kunci dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni domanda e risposta viene scritta nel «Registro», visibile anche in Telegram /journal. Così potrà rispondere a «di cosa abbiamo parlato stamattina?» dai record: le conversazioni passate vanno con una domanda al servizio AI scelto. Le chiavi vengono rimosse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問と回答はすべて「ログ」に記録され、Telegram /journal からも見えます。「今朝何を話した?」には記録から答えます。過去の会話は質問と一緒に選んだ AI サービスに送られます。キーは取り除かれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 질문과 답변이 “로그”에 기록되며, Telegram /journal에서도 볼 수 있습니다. 그러면 “오늘 아침에 무슨 얘기를 했지?”에 기록으로 답합니다. 지난 대화는 질문과 함께 선택한 AI 서비스로 전송됩니다. 키는 제거됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każde pytanie i odpowiedź trafiają do „Dziennika”, widocznego też w Telegram /journal. Wtedy odpowie na „o czym rozmawialiśmy rano?” na podstawie wpisów: wcześniejsze rozmowy idą z pytaniem do wybranej usługi AI. Klucze są usuwane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada pergunta e resposta é gravada no “Registro”, que também aparece no Telegram /journal. Assim ele responde a “do que falamos hoje de manhã?” pelos registros: conversas anteriores vão com uma pergunta para o serviço de AI escolhido. As chaves são removidas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожне запитання й відповідь записуються в «Журнал» — його видно і в Telegram /journal. Тоді на «про що ми говорили зранку?» він відповість за записами: минулі розмови йдуть із запитанням у вибраний сервіс AI. Ключі вирізаються."
           }
         }
       }

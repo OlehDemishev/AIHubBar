@@ -508,7 +508,9 @@ struct CompanionMemorySection: View {
                 .disabled(!settings.companion.knowsClaudeNotes)
                 .help("Обычно заметки Claude Code уходят с вопросом только в Claude Code или Anthropic API — там они уже есть. Включите, и их получит любой сервис, который отвечает компаньону (OpenAI, Gemini, OpenRouter и другие): раньше ему их не передавали.")
             Toggle("Хранить разговоры", systemImage: "bubble.left.and.bubble.right", isOn: $settings.companion.keepsTalks)
-                .help("Каждый вопрос и ответ записываются в «Журнал» — его видят и привязанные телефоны, и Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.")
+                .help(Availability.phoneApp
+                      ? String(localized: "Каждый вопрос и ответ записываются в «Журнал» — его видят и привязанные телефоны, и Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.")
+                      : String(localized: "Каждый вопрос и ответ записываются в «Журнал» — его видно и в Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются."))
             ForEach(facts) { fact in
                 HStack(alignment: .firstTextBaseline) {
                     TextField("Факт", text: Binding(get: { fact.text }, set: { edit(fact, $0) }), axis: .vertical)
