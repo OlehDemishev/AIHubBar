@@ -37,7 +37,6 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- the shared bot's Mini App and its command list without reports and cleanup (`relay/telegram/src/app.html`, `texts.js`, from `feat/no-daily-report`): deploy the relay when convenient — until then the Mini App still shows «Отчёты» and «Очистка сборок» buttons that the Mac now refuses
 - 0.17.1 (on both Macs once Sparkle offers it): your reports and cleanup stay in `~/Projects/_daily-report` (its own bot, `/report`, `/clean`, launchd) — the app no longer runs them; Settings → «Профили» → your profile → «Правила для Claude» should be on with `~/Projects/CLAUDE.md` (seen so on an isolated copy with your profile)
 - Lumen on SSH computers (not in a build yet): after the next beta, on a Mac where another computer is added over SSH only (Settings → «Сессии на других компьютерах»), say «Lumen, запусти на <computer> в <project>: echo hi» → «Да» — expect «Отправляю на …», then «Запущено на …», and the run in the panel; a computer both linked and over SSH takes the link
 - «Настройки…» from the menu bar panel (the panel closing for Settings again, the cause found and fixed): look in the next build — the panel closes and Settings comes up in front of the other apps, with the keyboard; without the Accessibility permission the panel stays over it as before
@@ -100,6 +99,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-08 — the relay deployed without reports and cleanup (branch `chore/relay-deployed`)
+
+Done: on Oleh's «Задеплой» — `npm run deploy` in `relay/telegram` from main f17cc353 (version 3797142d), then `/admin/setup` with the admin key from the Keychain (`aihubbar-relay` / `admin`): webhook, Menu button, commands and descriptions in English and Russian all 200. The bot's command list is now `/menu`, `/run`, `/journal`, `/macs`, `/help`; its description no longer promises reports and build cleanup.
+Checked: relay tests 15/15 before the deploy; `/app?demo=1` answers 200, and its «Ещё» tab shows «Не спать», free disk, quick commands, alerts and quiet hours — no «Отчёты» or «Очистка сборок».
+Left: nothing.
 
 ## 2026-12-08 — 0.17.1 released (branch `chore/release-0.17.1`)
 
