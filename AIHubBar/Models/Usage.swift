@@ -196,7 +196,7 @@ enum UsageAlerts {
     }
 }
 
-/// `usage.json` for report.py / the bot (spec §2.8): current values, readable without the app.
+/// `usage.json` (spec §2.8): current values, readable without the app by scripts and the widget.
 enum UsageFile {
     static var url: URL { SessionFiles.supportDirectory.appending(path: "usage.json") }
 

@@ -18,8 +18,7 @@ enum BotScreens {
         lines.append("🚀 " + String(localized: "Фоновые задачи: \(state.runs)"))
         return BotMessage(html: lines.joined(separator: "\n"), buttons: [
             [button("🤖", String(localized: "Сессии"), .show(.sessions)), button("🚀", String(localized: "Задача"), .show(.task))],
-            [button("⏳", String(localized: "Лимиты"), .show(.limits)), button("📊", String(localized: "Отчёты"), .show(.reports))],
-            [button("🧹", String(localized: "Мак"), .show(.mac))],
+            [button("⏳", String(localized: "Лимиты"), .show(.limits)), button("💻", String(localized: "Мак"), .show(.mac))],
             [button("🔄", String(localized: "Обновить"), .show(.home)), button("❓", String(localized: "Команды"), .show(.help))],
         ])
     }
@@ -273,31 +272,14 @@ enum BotScreens {
         return String(repeating: "▓", count: filled) + String(repeating: "░", count: 10 - filled)
     }
 
-    /// `job` — what is running now, if anything; `otherBot` — `report.py` sends through another bot.
-    static func reports(job: String?, otherBot: Bool) -> BotMessage {
-        var lines = ["📊 <b>" + RunMessage.escape(String(localized: "Отчёты")) + "</b>",
-                     RunMessage.escape(String(localized: "С AI — 1–3 минуты, с HTML-файлом; быстрая сводка — за секунды, без AI."))]
-        if otherBot { lines.append("ℹ️ " + RunMessage.escape(String(localized: "Отчёт пришлёт бот из _daily-report/config.json."))) }
-        if let job { lines.append("⏳ " + RunMessage.escape(job)) }
-        return BotMessage(html: lines.joined(separator: "\n"), buttons: [
-            [button("✨", String(localized: "С AI с утра"), .report(ai: true, hours: nil)),
-             button("⚡", String(localized: "Быстрая сводка"), .report(ai: false, hours: nil))],
-            BotRoute.reportHours.map { hours in
-                button("✨", String(localized: "\(hours) ч"), .report(ai: true, hours: hours))
-            },
-            [back],
-        ])
-    }
-
     /// `keepAwake` — «Не спать» holds the Mac now; nil when that module isn't installed.
-    static func mac(freeBytes: Int64?, job: String?, keepAwake: Bool? = nil) -> BotMessage {
-        var lines = ["🧹 <b>" + RunMessage.escape(String(localized: "Мак")) + "</b>"]
-        if let freeBytes { lines.append("💾 " + RunMessage.escape(String(localized: "Свободно \(CommandStore.diskText(freeBytes))"))) }
+    static func mac(freeBytes: Int64?, keepAwake: Bool? = nil) -> BotMessage {
+        var lines = ["💻 <b>" + RunMessage.escape(String(localized: "Мак")) + "</b>"]
+        if let freeBytes { lines.append("💾 " + RunMessage.escape(String(localized: "Свободно \(DiskSpace.text(freeBytes))"))) }
         if let keepAwake {
             lines.append("☕ " + RunMessage.escape(keepAwake ? String(localized: "«Не спать» включено") : String(localized: "«Не спать» выключено")))
         }
-        if let job { lines.append("⏳ " + RunMessage.escape(job)) }
-        var rows = [[button("🔍", String(localized: "Что удалит очистка"), .cleanupCheck), button("🧹", String(localized: "Очистить"), .cleanupAsk)]]
+        var rows: [[BotMessage.Button]] = []
         if let keepAwake {
             rows.append([keepAwake ? button("☕", String(localized: "Выключить «Не спать»"), .keepAwake(false))
                                    : button("☕", String(localized: "Не спать 1 ч"), .keepAwake(true))])
@@ -308,16 +290,14 @@ enum BotScreens {
 
     // MARK: ⚙️ Settings (stage 4)
 
-    /// ⚙️: which notifications come, the quiet hours, an hour of silence, the morning report time (read only:
-    /// it belongs to `_daily-report`), and the way to the menu set-up.
-    static func settings(events: [(BotEvent, Bool)], quiet: QuietHours?, mutedUntil: Date?, morningHour: Int?, now: Date) -> BotMessage {
+    /// ⚙️: which notifications come, the quiet hours, an hour of silence, and the way to the menu set-up.
+    static func settings(events: [(BotEvent, Bool)], quiet: QuietHours?, mutedUntil: Date?, now: Date) -> BotMessage {
         var lines = ["⚙️ <b>" + RunMessage.escape(String(localized: "Настройки")) + "</b>",
                      RunMessage.escape(String(localized: "Что приходит в Telegram — нажмите, чтобы включить или выключить."))]
         lines.append("🌙 " + RunMessage.escape(String(localized: "Тихие часы: \(quiet?.title ?? String(localized: "нет"))")))
         if let title = TelegramBotSettings(mutedUntil: mutedUntil).mutedTitle(now: now) {
             lines.append("🔕 " + RunMessage.escape(title))
         }
-        if let morningHour { lines.append("🌅 " + RunMessage.escape(String(localized: "Утренний отчёт: \(String(format: "%02d:00", morningHour)) (меняется в _daily-report)"))) }
         var rows = events.map { event, on in
             [BotMessage.Button(title: (on ? "✅ " : "☐ ") + event.title, route: .event(event))]
         }
@@ -357,18 +337,10 @@ enum BotScreens {
         return BotMessage(html: lines.joined(separator: "\n"))
     }
 
-    static var cleanupConfirm: BotMessage {
-        BotMessage(html: "⚠️ " + RunMessage.escape(String(localized: "Удалить сборки, кэши и сбросить симуляторы? Не во время сборки.")), buttons: [
-            [button("✅", String(localized: "Да, очистить"), .cleanupRun), button("✖️", String(localized: "Отмена"), .show(.mac))],
-        ])
-    }
-
-    static func help(hasAllCommands: Bool) -> BotMessage {
+    static var help: BotMessage {
         let lines = ["❓ <b>" + RunMessage.escape(String(localized: "Команды")) + "</b>"]
             + BotCommand.menuList.map { "/\($0.command) — " + RunMessage.escape($0.description) }
-        var rows = [[button("⚙️", String(localized: "Настроить меню"), .show(.menu))], [back]]
-        if hasAllCommands { rows.insert([button("📖", String(localized: "Все команды Mac"), .allCommands)], at: 0) }
-        return BotMessage(html: lines.joined(separator: "\n"), buttons: rows)
+        return BotMessage(html: lines.joined(separator: "\n"), buttons: [[button("⚙️", String(localized: "Настроить меню"), .show(.menu))], [back]])
     }
 
     /// ⚙️ «Меню»: a switch per screen and quick command (🏠 always stays), the buttons in a row. `profile` — the
@@ -398,37 +370,6 @@ enum BotScreens {
     /// A quick command's result.
     static func commandResult(_ command: QuickCommand, ok: Bool, text: String) -> String {
         (ok ? "✅" : "❌") + " <b>" + RunMessage.escape(command.title) + "</b>" + (text.isEmpty ? "" : "\n<code>" + RunMessage.escape(String(text.prefix(3000))) + "</code>")
-    }
-
-    /// The cleanup output: its first line and up to 24 more, as `bot.py` sent it.
-    static func cleanupOutput(_ output: String) -> String {
-        let lines = output.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        var body = lines.prefix(25).joined(separator: "\n")
-        if lines.count > 25 { body += "\n" + String(localized: "… ещё \(lines.count - 25) строк в logs/cleanup.jsonl") }
-        return "<pre>" + RunMessage.escape(body.isEmpty ? String(localized: "нет вывода") : body) + "</pre>"
-    }
-
-    /// A failed script: its last lines.
-    static func failure(_ title: String, output: String) -> String {
-        let tail = output.split(separator: "\n").suffix(6).joined(separator: "\n")
-        return "❌ " + RunMessage.escape(title) + (tail.isEmpty ? "" : "\n<code>" + RunMessage.escape(tail) + "</code>")
-    }
-
-    /// Hours since the morning report, as `bot.py` counted: from today's report hour, or yesterday's in the first
-    /// 5 minutes after it and before it.
-    static func hoursSinceMorning(now: Date, hour: Int = 10, calendar: Calendar = .current) -> Double {
-        var anchor = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: now) ?? now
-        if now < anchor.addingTimeInterval(5 * 60) {
-            anchor = calendar.date(byAdding: .day, value: -1, to: anchor) ?? anchor
-        }
-        return max(0.25, now.timeIntervalSince(anchor) / 3600)
-    }
-
-    /// «45 мин», «3 ч», «1,5 ч».
-    static func hoursText(_ hours: Double) -> String {
-        if hours < 1 { return String(localized: "\(Int((hours * 60).rounded())) мин") }
-        if abs(hours - hours.rounded()) < 0.05 { return String(localized: "\(Int(hours.rounded())) ч") }
-        return String(localized: "\(hours.formatted(.number.precision(.fractionLength(1)))) ч")
     }
 
     private static var back: BotMessage.Button { button("⬅️", String(localized: "Главная"), .show(.home)) }

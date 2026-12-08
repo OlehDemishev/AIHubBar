@@ -24,14 +24,6 @@ extension TelegramBotController {
             guard canAnswer else { return .failure(String(localized: "Отвечать отсюда нельзя — включите на Mac «Ответы на запросы через общий бот».")) }
             await answer(id, allow: allow, messageID: nil)
             note = allow ? String(localized: "Разрешено") : String(localized: "Отклонено")
-        case let .report(ai, hours):
-            guard job == nil else { return .failure(String(localized: "Сейчас идёт другая задача, подождите.")) }
-            startReport(ai: ai, hours: hours ?? BotScreens.hoursSinceMorning(now: .now, hour: morningHour ?? 10), messageID: nil)
-            note = String(localized: "Итог придёт в чат")
-        case let .cleanup(run):
-            guard job == nil else { return .failure(String(localized: "Сейчас идёт другая задача, подождите.")) }
-            startCleanup(dryRun: !run, messageID: nil)
-            note = String(localized: "Итог придёт в чат")
         case let .task(key, text):
             guard tasksAllowed else { return .failure(String(localized: "Задачи через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Задачи через общий бот».")) }
             guard let project = project(key) else { return .failure(String(localized: "Проект не найден")) }
@@ -91,9 +83,8 @@ extension TelegramBotController {
     var miniAppState: MiniAppState {
         let free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
             .volumeAvailableCapacityForImportantUsage
-        let report = URL(fileURLWithPath: settings.dailyReportDirectory).appending(path: "report.py")
         return MiniAppState(
-            mac: macName, freeBytes: free, keepAwake: keepAwakeState(), job: job,
+            mac: macName, freeBytes: free, keepAwake: keepAwakeState(),
             sessions: sessions.items.filter { $0.state == .waiting || $0.state == .running }.map { item in
                 MiniAppState.Session(
                     project: item.session.displayProject, agent: item.session.agentName, waiting: item.state == .waiting,
@@ -127,8 +118,7 @@ extension TelegramBotController {
             commandsAllowed: !usesSharedBot || settings.telegramBot.commandsOverShared == true,
             events: BotEvent.allCases.map { MiniAppState.Event(id: $0.rawValue, title: $0.title, on: isOn($0)) },
             quiet: settings.telegramBot.quietHours, quietPresets: QuietHours.presets,
-            mutedUntil: settings.telegramBot.mutedUntil.flatMap { $0 > .now ? $0 : nil },
-            hasDailyReport: FileManager.default.fileExists(atPath: report.path)
+            mutedUntil: settings.telegramBot.mutedUntil.flatMap { $0 > .now ? $0 : nil }
         )
     }
 }

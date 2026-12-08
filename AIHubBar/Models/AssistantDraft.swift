@@ -90,7 +90,7 @@ struct AssistantDraft: Equatable, Sendable {
     static let blank = Profile(
         name: String(localized: "Новый профиль"), icon: "sparkle", template: "custom", source: .folders(String(localized: "~/Documents/Проекты")), card: .projectMD,
         stages: [String(localized: "в работе"), String(localized: "готово")], metrics: ["words", "lastActivity"], launchMode: .background, permissions: .filesOnly,
-        calendar: .dates, commonCommands: .none, showCommonCommands: false
+        calendar: .dates
     )
 
     /// The steps that apply: the project steps only with «Проекты» (SPEC-profiles §5); cards, stages, metrics,
@@ -119,8 +119,7 @@ struct AssistantDraft: Equatable, Sendable {
 
     var hasProjects: Bool { mode.source != .none }
 
-    /// The modules the assistant offers; «Отчёты _daily-report» is Oleh's own and stays in Settings, and so do the
-    /// modules in beta testing.
+    /// The modules the assistant offers; the modules in beta testing stay in Settings.
     /// «Остров у чёлки» only on a Mac with a notch; «Компаньон» on every Mac (SPEC-companion §8).
     @MainActor static var offeredModules: [ModuleKind] {
         [.limits, .sessions, .skills, .projects, .upcoming, .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .versions]

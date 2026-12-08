@@ -70,26 +70,18 @@ struct BotUpdate: Equatable, Sendable {
 
 /// The bot's screens; each is one message, edited in place by its buttons (§2).
 enum BotScreen: String, CaseIterable, Sendable {
-    case home, reports, mac, help
+    case home, mac, help
     /// ⚙️ «Меню»: which buttons the menu at the bottom has, from the bot itself.
     case menu
     case sessions, limits, task, settings
 
     /// The screens a menu button can open, in the default menu's order.
-    static let menuScreens: [BotScreen] = [.home, .sessions, .task, .limits, .reports, .mac, .settings, .help]
+    static let menuScreens: [BotScreen] = [.home, .sessions, .task, .limits, .mac, .settings, .help]
 }
 
 /// What a button's `callback_data` means (§3): at most 64 ASCII bytes, `<verb>[:<arg>]`.
 enum BotRoute: Equatable, Sendable {
     case show(BotScreen)
-    /// `hours` nil = since the morning report.
-    case report(ai: Bool, hours: Int?)
-    case cleanupCheck
-    /// The confirmation screen; only `cleanupRun` cleans.
-    case cleanupAsk
-    case cleanupRun
-    /// `_daily-report/help.txt`.
-    case allCommands
     /// A permission request, in the approvals bot's format.
     case answer(requestID: String, allow: Bool)
     /// An option of a question with one answer (`TelegramApprovalText.choices`), by its number from 0.
@@ -124,10 +116,8 @@ enum BotRoute: Equatable, Sendable {
     case event(BotEvent)
     case quiet(QuietHours?)
     case mute(Bool)
-    /// 🧹: «Не спать» for an hour, or off.
+    /// 💻: «Не спать» for an hour, or off.
     case keepAwake(Bool)
-
-    static let reportHours = [1, 3, 24]
 
     /// A project's path as 8 hex digits (FNV-1a), short enough for a button and stable while the list changes.
     static func projectKey(_ path: String) -> String {
@@ -142,11 +132,6 @@ enum BotRoute: Equatable, Sendable {
     var data: String {
         switch self {
         case let .show(screen): "nav:\(screen.rawValue)"
-        case let .report(ai, hours): ai ? (hours.map { "rep:ai:\($0)" } ?? "rep:ai") : "rep:quick"
-        case .cleanupCheck: "cln:check"
-        case .cleanupAsk: "cln:ask"
-        case .cleanupRun: "cln:run"
-        case .allCommands: "help:all"
         case let .answer(id, allow): "\(allow ? "allow" : "deny"):\(id)"
         case let .choose(id, option): "opt:\(option):\(id)"
         case let .menuToggle(item): "mt:\(item.id)"
@@ -185,15 +170,6 @@ enum BotRoute: Equatable, Sendable {
         case ("nav", 2):
             guard let screen = BotScreen(rawValue: parts[1]) else { return nil }
             self = .show(screen)
-        case ("rep", 2) where parts[1] == "ai": self = .report(ai: true, hours: nil)
-        case ("rep", 2) where parts[1] == "quick": self = .report(ai: false, hours: nil)
-        case ("rep", 3) where parts[1] == "ai":
-            guard let hours = Int(parts[2]), (1...168).contains(hours) else { return nil }
-            self = .report(ai: true, hours: hours)
-        case ("cln", 2) where parts[1] == "check": self = .cleanupCheck
-        case ("cln", 2) where parts[1] == "ask": self = .cleanupAsk
-        case ("cln", 2) where parts[1] == "run": self = .cleanupRun
-        case ("help", 2) where parts[1] == "all": self = .allCommands
         case ("allow", 2), ("deny", 2):
             guard ApprovalFiles.isValidID(parts[1]) else { return nil }
             self = .answer(requestID: parts[1], allow: parts[0] == "allow")
@@ -246,9 +222,9 @@ enum BotRoute: Equatable, Sendable {
     /// Does something rather than only showing a screen: skipped right after the Mac slept (§4).
     var isAction: Bool {
         switch self {
-        case .show, .cleanupAsk, .allCommands, .menuToggle, .menuColumns, .menuDone, .requestDetails, .limitAlerts,
+        case .show, .menuToggle, .menuColumns, .menuDone, .requestDetails, .limitAlerts,
              .taskProject, .taskCancel, .runLog, .runStopAsk, .event, .quiet, .mute: false
-        case .report, .cleanupCheck, .cleanupRun, .answer, .choose, .runCommand, .taskGo, .taskForce, .taskAfterReset, .taskWorktree, .runStop,
+        case .answer, .choose, .runCommand, .taskGo, .taskForce, .taskAfterReset, .taskWorktree, .runStop,
              .runReview, .runHandOver, .keepAwake: true
         }
     }
@@ -260,12 +236,8 @@ enum BotCommand: Equatable, Sendable {
     /// `/start <code>` from the link on the module's page binds the chat.
     case start(code: String?)
     case help
-    /// `ai` false = `/status`, the quick one. `hours` nil = since the morning report.
-    case report(ai: Bool, hours: Double?)
-    case clean(check: Bool)
     /// Drops a 🚀 task being typed.
     case cancel
-    case badHours
     /// `/run <computer> <project> <task>` (SPEC-remote-tasks stage 3): everything after the command, read against the
     /// computers and their projects by the controller.
     case remoteRun(String)
@@ -280,9 +252,6 @@ enum BotCommand: Equatable, Sendable {
     static var menuList: [(command: String, description: String)] {
         [
             ("menu", String(localized: "Главная: лимиты, сессии, фоновые задачи")),
-            ("report", String(localized: "Отчёт с AI с утра до сейчас (или /report 3)")),
-            ("status", String(localized: "Быстрая сводка без AI")),
-            ("clean", String(localized: "Очистка сборок (/clean check — только показать)")),
             ("run", String(localized: "Задача на другом компьютере: /run Air проект что сделать")),
             ("journal", String(localized: "Что сделано через AI Hub Bar: последние записи «Журнала» (или /journal 30)")),
             ("help", String(localized: "Команды бота")),
@@ -299,17 +268,6 @@ enum BotCommand: Equatable, Sendable {
         case "start": self = .start(code: argument)
         case "menu", "home": self = .menu
         case "help", "commands", "помощь": self = .help
-        case "report", "status":
-            if let argument {
-                guard let hours = Double(argument.replacingOccurrences(of: ",", with: ".")), hours.isFinite else {
-                    self = .badHours
-                    return
-                }
-                self = .report(ai: name == "report", hours: min(168, max(0.25, hours)))
-            } else {
-                self = .report(ai: name == "report", hours: nil)
-            }
-        case "clean": self = .clean(check: argument.map { ["check", "dry", "проверка", "?"].contains($0.lowercased()) } ?? false)
         case "cancel", "отмена": self = .cancel
         case "journal", "log", "журнал":
             let asked = argument.flatMap { Int($0) } ?? Self.journalCount

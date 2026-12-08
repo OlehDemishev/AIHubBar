@@ -1,7 +1,7 @@
 import OSLog
 import SwiftUI
 
-/// Content of the menu bar panel: limits, sessions, projects, commands — each can be hidden in Settings.
+/// Content of the menu bar panel: limits, sessions, projects — each can be hidden in Settings.
 struct MenuPanelView: View {
     @Environment(\.openSettingsPage) private var openSettings
     @Environment(\.openWindow) private var openWindow
@@ -21,7 +21,6 @@ struct MenuPanelView: View {
     @Environment(FolderProjectStore.self) private var folders
     @Environment(CalendarStore.self) private var calendar
     @Environment(QuickToolsController.self) private var quickTools
-    @Environment(CommandStore.self) private var commands
     @Environment(AIServiceStore.self) private var services
     @Environment(LaunchController.self) private var launcher
     @Environment(LayoutSwitcher.self) private var layoutSwitcher

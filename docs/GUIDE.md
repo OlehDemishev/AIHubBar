@@ -6,7 +6,7 @@ It works in **profiles**. Each profile is a set of modules — limits, sessions,
 
 | Profile template | Projects are | Commands, for example |
 |---|---|---|
-| Developer (GitHub) | git repositories | Next step, Custom task, Finish — following each project's own CLAUDE.md / AGENTS.md |
+| Developer (GitHub) | git repositories | Next step, Custom task, Finish — following each project's own CLAUDE.md / AGENTS.md, or one shared rules file for all projects |
 | Video (YouTube, Shorts, Reels) | one folder per video | hooks, a Shorts version, description with timestamps, titles, fact check, translation |
 | Writing (articles, blog, newsletter) | one folder per text | edit, proofread, another tone, shorten, SEO, split into posts |
 | Research and study | one folder per topic | source summary, quotes with references, overview table, gaps, outline |
@@ -14,6 +14,8 @@ It works in **profiles**. Each profile is a set of modules — limits, sessions,
 | Custom | any folder | your own |
 
 You can enable several profiles and switch between them at the top of the panel. Each profile has its own panel (which blocks, in what order: **Settings… → Profiles → Panel**) and its own menu bar.
+
+A profile with git projects can also give Claude **shared rules** (**Settings… → Profiles → Rules for Claude**): one rules file for all your projects, such as `~/Projects/CLAUDE.md`, and a journal in each project's `docs/STATUS.md` with Next and Needs in its header. “Next step” then takes the first item of Next, and “Finish” writes the journal entry. Off by default: Claude follows each project's own CLAUDE.md or AGENTS.md.
 
 ## What you need
 

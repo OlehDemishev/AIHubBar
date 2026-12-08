@@ -177,7 +177,6 @@
     {
       "calendar" : "off",
       "card" : "statusMD",
-      "commonCommands" : "dailyReport",
       "icon" : "chevron.left.forwardslash.chevron.right",
       "id" : "aae3b197-6012-47c4-a715-506e9ba29903",
       "metrics" : [
@@ -188,18 +187,17 @@
       ],
       "name" : "Разработчик — Олег",
       "permissions" : "code",
-      "showCommonCommands" : true,
+      "sharedRules" : "~/Projects/CLAUDE.md",
       "showProjects" : true,
       "source" : {
-        "gitReport" : {
-          "dailyReport" : "~/Projects/_daily-report",
+        "gitBuiltin" : {
           "projects" : "~/Projects"
         }
       },
       "stages" : [
 
       ],
-      "template" : "developer-report"
+      "template" : "developer"
     }
   ],
   "services" : {

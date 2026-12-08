@@ -812,11 +812,11 @@
               "name" : "Seberapa sering"
             },
             {
-              "detail" : "Modul “Telegram”. Bot bersama terhubung dengan satu tombol: “Hubungkan Telegram”, lalu “Start” di obrolan — tidak perlu membuat apa pun. Bot sendiri memakai token dari @BotFather, tanpa server AI Hub Bar di antaranya. Menunya ada di bot itu sendiri: /menu — batas, sesi, laporan, pembersihan. Apa yang diduplikasi diatur dengan chip “Telegram” di halaman modul.",
+              "detail" : "Modul “Telegram”. Bot bersama terhubung dengan satu tombol: “Hubungkan Telegram”, lalu “Start” di obrolan — tidak perlu membuat apa pun. Bot sendiri memakai token dari @BotFather, tanpa server AI Hub Bar di antaranya. Menunya ada di bot itu sendiri: /menu — batas, sesi, tugas, Mac. Apa yang diduplikasi diatur dengan chip “Telegram” di halaman modul.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Tombol menu bot bersama membuka aplikasi langsung di Telegram: batas, sesi dengan “Izinkan” dan “Tolak”, tugas, laporan, dan pengaturan pemberitahuan.",
+              "detail" : "Tombol menu bot bersama membuka aplikasi langsung di Telegram: batas, sesi dengan “Izinkan” dan “Tolak”, tugas, dan pengaturan pemberitahuan.",
               "name" : "Aplikasi di dalam bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Jawaban dari Telegram"
             },
             {
-              "detail" : "Membuka sesi, PR, log, atau laporan.",
+              "detail" : "Membuka sesi, PR, atau log.",
               "name" : "Klik pemberitahuan"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Jalankan perintah Claude (--background — di latar belakang, --print — hanya tampilkan).",
               "name" : "--claude next|task|finish <folder>"
-            },
-            {
-              "detail" : "Perintah umum.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Daftar sesi; tampilkan tab Terminal.",

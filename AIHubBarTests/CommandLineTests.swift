@@ -29,16 +29,12 @@ struct CommandLineTests {
 
     @Test func unknownValuesAreUsageErrors() {
         #expect(CommandLineTool.run(["AIHubBar", "--app-command", "no-such-command"]) == 2)
-        #expect(CommandLineTool.run(["AIHubBar", "--command", "no-such-command"]) == 2)
     }
 
     @Test func appCommandNamesDontOverlap() {
         let windows = Set(AppRequests.windows.keys)
         let actions = Set(AppRequests.actions)
-        let commands = Set(CommonCommand.allCases.map(\.cliName))
         #expect(windows.isDisjoint(with: actions))
-        #expect(windows.isDisjoint(with: commands))
-        #expect(actions.isDisjoint(with: commands))
     }
 }
 

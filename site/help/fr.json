@@ -812,11 +812,11 @@
               "name" : "Fréquence"
             },
             {
-              "detail" : "Le module « Telegram ». Le bot partagé se connecte avec un seul bouton : « Connecter Telegram », puis « Start » dans la conversation — rien à créer. Votre propre bot utilise un jeton de @BotFather, sans serveur AI Hub Bar entre vous. Le menu est dans le bot : /menu — limites, sessions, rapports, nettoyage. Ce qui est dupliqué se règle avec la pastille « Telegram » sur la page du module.",
+              "detail" : "Le module « Telegram ». Le bot partagé se connecte avec un seul bouton : « Connecter Telegram », puis « Start » dans la conversation — rien à créer. Votre propre bot utilise un jeton de @BotFather, sans serveur AI Hub Bar entre vous. Le menu est dans le bot : /menu — limites, sessions, tâches, Mac. Ce qui est dupliqué se règle avec la pastille « Telegram » sur la page du module.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Le bouton de menu du bot partagé ouvre une app directement dans Telegram : limites, sessions avec « Autoriser » et « Refuser », tâches, rapports et réglages des notifications.",
+              "detail" : "Le bouton de menu du bot partagé ouvre une app directement dans Telegram : limites, sessions avec « Autoriser » et « Refuser », tâches et réglages des notifications.",
               "name" : "L’app dans le bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Réponses depuis Telegram"
             },
             {
-              "detail" : "Mène à la session, à la PR, au journal ou au rapport.",
+              "detail" : "Mène à la session, à la PR ou au journal.",
               "name" : "Clic sur une notification"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Lancer une commande Claude (--background — en arrière-plan, --print — seulement l’afficher).",
               "name" : "--claude next|task|finish <dossier>"
-            },
-            {
-              "detail" : "Commande commune.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Liste des sessions ; afficher un onglet Terminal.",

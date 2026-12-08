@@ -1,12 +1,5 @@
 import Foundation
 
-/// Whose rules the developer prompts follow: one shared CLAUDE.md in the projects folder, with a STATUS.md journal in
-/// every project (the report.py setup), or the project's own CLAUDE.md / AGENTS.md (the «Разработчик (GitHub)»
-/// template, docs/TEMPLATES.md §1).
-enum PromptStyle: String, Codable, Sendable {
-    case workspace = "oleh", generic
-}
-
 /// The three Claude commands from docs/specs/SPEC.md §2.4. Prompts are used verbatim.
 enum ClaudeCommand: Codable, Equatable, Sendable {
     case nextStep
@@ -21,11 +14,10 @@ enum ClaudeCommand: Codable, Equatable, Sendable {
         }
     }
 
-    var prompt: String { prompt(.workspace) }
-
-    /// `rulesFile`: the shared rules of the workspace style, `<projects folder>/CLAUDE.md` with `~`.
-    func prompt(_ style: PromptStyle, language: ContentLanguage = .current, rulesFile: String? = nil) -> String {
-        if style == .generic {
+    /// `sharedRules`: the profile's «Общие правила» file (`~/…`), whose journal is each project's `docs/STATUS.md`;
+    /// nil — the project's own CLAUDE.md / AGENTS.md.
+    func prompt(sharedRules: String?, language: ContentLanguage = .current) -> String {
+        guard let rules = sharedRules, !rules.isEmpty else {
             let words = language.strings
             switch self {
             case .nextStep: return words.nextStep
@@ -34,14 +26,14 @@ enum ClaudeCommand: Codable, Equatable, Sendable {
             case .finishSession: return words.finishSession
             }
         }
-        let rules = rulesFile ?? "CLAUDE.md"
+        let shared = SharedRulesPrompts.of(language)
         switch self {
-        case .nextStep:
-            return "Прочитай только шапку docs/STATUS.md и последнюю запись журнала. Возьми первый пункт из Next и выполни его по правилам \(rules): отдельная ветка от origin/main, проверки проекта, коммит, push, PR, запись в STATUS.md и обновление шапки. Если пункт требует решения человека или неясен — ничего не меняй, а запиши вопрос в поле Needs шапки STATUS.md и закончи."
+        case .nextStep: return ContentStrings.fill(shared.nextStep, ["rules": rules])
         case let .customTask(task):
-            return "Задача: \(task.trimmingCharacters(in: .whitespacesAndNewlines)). Работай по правилам \(rules): отдельная ветка от origin/main, проверки, коммит, push, PR, запись в STATUS.md."
-        case .finishSession:
-            return "Заверши текущую работу в этой папке по разделу \"Конец сессии\" из \(rules): проверки, коммит, push, PR, запись в STATUS.md и шапка. Новых изменений кода не делай. Если незакоммиченные изменения относятся к разным задачам — разнеси их по отдельным веткам и PR."
+            // The rules first: a task may well say «{rules}» itself.
+            let filled = ContentStrings.fill(shared.customTask, ["rules": rules])
+            return ContentStrings.fill(filled, ["task": task.trimmingCharacters(in: .whitespacesAndNewlines)])
+        case .finishSession: return ContentStrings.fill(shared.finishSession, ["rules": rules])
         }
     }
 

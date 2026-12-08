@@ -86,14 +86,6 @@ struct RunMessageTests {
         #expect(long.count == RunMessage.taskPrefixLength)
         #expect(long.hasSuffix("…"))
     }
-
-    @Test func telegramCredentials() {
-        #expect(Telegram.credentials(fromConfig: Data(#"{"telegram":{"bot_token":"123:abc","chat_id":"42"}}"#.utf8))?.chatID == "42")
-        #expect(Telegram.credentials(fromConfig: Data(#"{"telegram":{"bot_token":"123:abc","chat_id":42}}"#.utf8))?.chatID == "42")
-        #expect(Telegram.credentials(fromConfig: Data(#"{"telegram":{"bot_token":"","chat_id":"42"}}"#.utf8)) == nil)
-        #expect(Telegram.credentials(fromConfig: Data(#"{"other":1}"#.utf8)) == nil)
-        #expect(Telegram.credentials(fromConfig: Data("garbage".utf8)) == nil)
-    }
 }
 
 struct BackgroundPermissionsTests {
@@ -194,16 +186,18 @@ struct TelegramOwnBotTests {
         #expect(Telegram.latestChat(in: Data(#"{"ok":true,"result":[]}"#.utf8)) == nil)
     }
 
-    @MainActor @Test func ownBotComesFirst() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "dr-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        try Data(#"{"telegram":{"bot_token":"file:token","chat_id":"1"}}"#.utf8).write(to: folder.appending(path: "config.json"))
-        let saved = Telegram.ownBot
-        defer { Telegram.ownBot = saved }
+    /// Only the «Telegram» module's bots send: no other program's bot is borrowed.
+    @MainActor @Test func onlyTheModulesBotSends() throws {
+        let name = "aihubbar-tg-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = AppSettings(defaults: defaults)
+        let saved = (Telegram.ownBot, Telegram.shared)
+        defer { Telegram.ownBot = saved.0; Telegram.shared = saved.1 }
         Telegram.ownBot = nil
-        #expect(Telegram.credentials(dailyReportDirectory: folder.path)?.chatID == "1")
+        Telegram.shared = nil
+        #expect(!Telegram.isSetUp(settings))
         Telegram.ownBot = .init(token: "own:token", chatID: "2")
-        #expect(Telegram.credentials(dailyReportDirectory: folder.path)?.chatID == "2")
+        #expect(Telegram.isSetUp(settings))
     }
 }
