@@ -371,6 +371,10 @@ pub fn apply_import(app: AppHandle, replace: bool) -> ImportView {
     let mut count = 0;
     change(&app, |settings| count = if replaces { settings.import_replace(bundle) } else { settings.import_add(bundle) });
     eprintln!("imported {file}: {count} profile(s), {}", if replaces { "replace" } else { "add" });
+    {
+        use claudepult_core::journal::{self, Entry, Kind};
+        journal::record(Kind::SettingsImported, Entry::new().title(file.clone()));
+    }
     let texts = strings(&app);
     let message = if replaces {
         texts.format("Настройки импортированы: %lld профиль(ов).", &[&count.to_string()])

@@ -95,7 +95,11 @@ impl Queue {
         for item in &due {
             let (command, task) = item.command.parts();
             eprintln!("queue: starting «{command}» for {}", item.target.name);
-            let result = crate::projects::launch_now(app, Path::new(&item.target.path), command, task.map(str::to_owned), false, Some("background".to_owned()), false, item.codex_path.is_some(), true);
+            // «Журнал»: the queue starts it, in the thread of its putting there.
+            let keys = [claudepult_core::journal::queue_key(&item.id)];
+            let result = claudepult_core::journal::with(claudepult_core::journal::Origin::APP, &keys, || {
+                crate::projects::launch_now(app, Path::new(&item.target.path), command, task.map(str::to_owned), false, Some("background".to_owned()), false, item.codex_path.is_some(), true)
+            });
             // A folder that is busy with a command that can't move to a worktree, a project that is gone: said, not
             // dropped in silence.
             let problem = match result {
@@ -281,7 +285,13 @@ pub async fn queue_launch(app: AppHandle, path: String, command: String, task: O
     let name = Path::new(&path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let what = title(&texts, &command);
     eprintln!("queued «{what}» for {name} {} at {}", if night { "for the night" } else { "after the reset" }, launch_at.to_rfc3339());
-    app.state::<Queue>().add(&app, Queued { id: claudepult_core::runs::new_id(), command, target: Target { path, name, next_items, base_ref }, launch_at, night, after_reset: !night, codex_path });
+    let id = claudepult_core::runs::new_id();
+    {
+        use claudepult_core::journal::{self, Entry, Kind};
+        let when = launch_at.with_timezone(&Local).format("%Y-%m-%d %H:%M").to_string();
+        journal::record(Kind::TaskQueued, Entry::new().key(journal::queue_key(&id)).project(name.clone()).title(what.clone()).detail(when));
+    }
+    app.state::<Queue>().add(&app, Queued { id, command, target: Target { path, name, next_items, base_ref }, launch_at, night, after_reset: !night, codex_path });
     Ok(if night {
         texts.format("«%@» запустится ночью в %@. Утром придёт сводка.", &[&what, &clock(launch_at)])
     } else {
