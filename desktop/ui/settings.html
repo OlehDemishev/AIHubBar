@@ -429,7 +429,7 @@
         <section class="card" id="remote-machines" data-service="claude">
           <h2><span data-t="Сессии на других компьютерах"></span> <span class="badge" id="remote-beta"></span></h2>
           <div id="remote-rows"></div>
-          <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер"></button> <button id="remote-window" data-t="Окно «Компьютеры»…" hidden></button></p>
+          <p style="margin-top: 8px"><button id="remote-add" data-t="Добавить компьютер…"></button> <button id="remote-window" data-t="Окно «Компьютеры»…" hidden></button></p>
           <div id="agent-task-check-box" hidden>
             <div class="row">
               <label for="agent-task-check" data-t="Задачи от агентов (MCP)"></label>
@@ -437,7 +437,6 @@
             </div>
             <p class="secondary" data-t="Когда агент сам запускает задачу на другом компьютере (run_task), AI Hub Bar показывает её вам: 15 секунд на «Отменить», вопрос «Запустить?» или ничего."></p>
           </div>
-          <p class="secondary" id="remote-user-hint" data-t="Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы»." hidden></p>
           <div id="remote-nearby">
             <div class="row"><strong data-t="В этой сети"></strong> <button id="remote-nearby-again" data-t="Обновить" hidden></button></div>
             <div id="remote-nearby-rows"></div>
@@ -1407,9 +1406,16 @@
             allow.onclick = () => invoke("remote_allow_background", { machineId: machine.id }).catch((problem) => { allow.title = String(problem); });
             buttons.append(allow, " ");
           }
-          const install = Object.assign(document.createElement("button"), { textContent: t("Установить"), disabled: machine.settingUp });
-          install.onclick = async () => showRemote(await invoke("remote_install", { id: machine.id }));
-          buttons.append(install);
+          if (machine.usesAppKey) {
+            // AI Hub Bar's key there runs only the helper: setting up again goes through the wizard's login.
+            const again = Object.assign(document.createElement("button"), { textContent: t("Настроить заново…") });
+            again.onclick = () => invoke("open_remote_setup", { editing: machine.id });
+            buttons.append(again);
+          } else {
+            const install = Object.assign(document.createElement("button"), { textContent: t("Установить"), disabled: machine.settingUp });
+            install.onclick = async () => showRemote(await invoke("remote_install", { id: machine.id }));
+            buttons.append(install);
+          }
           state.append(title, buttons);
           box.append(state);
           if (machine.reason) box.append(line("secondary reason", machine.reason));
@@ -1418,10 +1424,8 @@
         return box;
       }));
     }
-    document.getElementById("remote-add").onclick = async () => {
-      showRemote(await invoke("remote_add"));
-      document.querySelector("#remote-rows .remote-machine:last-child .name")?.focus();
-    };
+    // The wizard (the Mac's «Добавить компьютер…»): each check in turn, the one login with a password in a terminal.
+    document.getElementById("remote-add").onclick = () => invoke("open_remote_setup", {});
     // «В этой сети» (the Mac wizard's list): computers announcing SSH, then ~/.ssh/config's hosts, the added ones left
     // out. One that is picked comes with the address it announces; the user there goes in front of it («user@»).
     async function lookNearby() {
@@ -1440,21 +1444,13 @@
         row.append(label, button);
         return row;
       };
-      const added = async (name, host, needsUser) => {
-        showRemote(await invoke("remote_add_found", { name, host }));
-        document.getElementById("remote-user-hint").hidden = !needsUser;
-        const field = document.querySelector("#remote-rows .remote-machine:last-child .host");
-        if (field && needsUser) {
-          field.focus();
-          field.setSelectionRange(0, 0);
-        }
-        lookNearby();
-      };
+      // Picked: the wizard opens with its address and name; the user there is typed in the wizard.
+      const added = (name, host) => invoke("open_remote_setup", { address: host, name });
       const list = [];
-      for (const found of nearby.found) list.push(line(found.name, found.host, () => added(found.name, found.host, true)));
+      for (const found of nearby.found) list.push(line(found.name, found.host, () => added(found.name, found.host ?? found.name)));
       if (nearby.configHosts.length) {
         list.push(Object.assign(document.createElement("p"), { className: "secondary", textContent: "~/.ssh/config" }));
-        for (const host of nearby.configHosts) list.push(line(host, "", () => added(host, host, false)));
+        for (const host of nearby.configHosts) list.push(line(host, "", () => added(host, host)));
       }
       if (!nearby.found.length) {
         list.unshift(Object.assign(document.createElement("p"), { className: "secondary", textContent: t("На том Mac включите «Удалённый вход»: Системные настройки → «Основные» → «Общий доступ».") }));

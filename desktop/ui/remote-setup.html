@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 16px 20px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; margin: 0; }
+    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+    h1 { font-size: 18px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    footer { display: flex; gap: 8px; align-items: center; border-top: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent); padding-top: 12px; }
+    footer .spacer { flex: 1; }
+    button.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .candidates { display: flex; flex-direction: column; gap: 2px; }
+    .candidate { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; cursor: pointer; border: none; background: none; text-align: start; font: inherit; color: inherit; }
+    .candidate:hover { background: color-mix(in srgb, var(--secondary) 12%, transparent); }
+    .candidate .dot { width: 12px; flex: none; color: var(--secondary); }
+    .candidate[aria-checked="true"] .dot { color: var(--accent); }
+    .fields { display: grid; grid-template-columns: max-content 1fr; gap: 8px 10px; align-items: center; }
+    .fields input { width: 100%; box-sizing: border-box; }
+    .box { border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .box p { margin: 0; }
+    .command { display: flex; gap: 8px; align-items: center; background: color-mix(in srgb, var(--secondary) 12%, transparent); border-radius: 6px; padding: 6px 8px; }
+    .command code { flex: 1; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; overflow-wrap: anywhere; user-select: text; }
+    .fingerprint { font-family: Consolas, "Cascadia Mono", monospace; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
+    .target { display: flex; gap: 8px; align-items: baseline; }
+    .target strong { font-size: 15px; }
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 10px; align-items: flex-start; }
+    .step .mark { width: 18px; flex: none; text-align: center; }
+    .step .body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+    .step .detail { margin: 0; user-select: text; overflow-wrap: anywhere; }
+    .step.waiting .title { color: var(--secondary); }
+    .step.waiting .mark, .step.running .mark { color: var(--secondary); }
+    .step.ok .mark { color: #248a3d; }
+    .step.notice .mark { color: #0071e3; }
+    .step.action .mark { color: #c77700; }
+    .step.failed .mark { color: #d70015; }
+    @media (prefers-color-scheme: dark) {
+      .step.ok .mark { color: #30d158; } .step.notice .mark { color: #64d2ff; } .step.action .mark { color: #ff9f0a; } .step.failed .mark { color: #ff6961; }
+    }
+    details summary { cursor: pointer; }
+    .warning { color: #c77700; }
+    @media (prefers-color-scheme: dark) { .warning { color: #ff9f0a; } }
+  </style>
+</head>
+<body>
+  <!-- «Добавить компьютер…» (`remote_setup.rs`, the Mac's `RemoteSetupSheet`). -->
+  <h1><span data-t="Добавить компьютер"></span> <span class="badge" id="beta"></span></h1>
+  <main id="choose">
+    <p style="margin: 0" data-t="Выберите компьютер, сессии которого показывать в панели: другой Mac, сервер или виртуальную машину на Linux."></p>
+    <section>
+      <strong data-t="В этой сети"></strong>
+      <div class="candidates" id="found"></div>
+    </section>
+    <section id="config-box" hidden>
+      <strong>~/.ssh/config</strong>
+      <div class="candidates" id="config"></div>
+    </section>
+    <div class="fields">
+      <label for="address" data-t="Адрес"></label>
+      <input id="address" type="text" spellcheck="false" placeholder="MacBook-Air.local">
+      <label for="user" data-t="Пользователь там"></label>
+      <input id="user" type="text" spellcheck="false" data-t-placeholder="из ~/.ssh/config">
+      <label for="name" data-t="Название в панели"></label>
+      <input id="name" type="text">
+    </div>
+    <p class="secondary" style="margin: 0" data-t="Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы»."></p>
+    <p class="warning" id="bad-address" style="margin: 0" data-t="В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host." hidden></p>
+    <details>
+      <summary data-t="Нужного компьютера нет в списке?"></summary>
+      <div class="box remote-login-help" style="margin-top: 6px"></div>
+    </details>
+  </main>
+  <main id="checks" hidden>
+    <div class="target"><strong id="target-name"></strong> <span class="secondary" id="target-host"></span></div>
+    <div class="steps" id="steps"></div>
+    <div id="help"></div>
+  </main>
+  <footer>
+    <button id="cancel" data-t="Отмена"></button>
+    <button id="back" data-t="Назад" hidden></button>
+    <span class="spacer"></span>
+    <button id="again" data-t="Проверить снова" hidden></button>
+    <button id="close" data-t="Закрыть" hidden></button>
+    <button id="check" class="go" data-t="Проверить"></button>
+    <button id="done" class="go" data-t="Готово" hidden></button>
+  </footer>
+  <script type="module">
+    import { loadTexts, invoke, t } from "./app.js";
+    await loadTexts();
+    const element = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text !== undefined ? { textContent: text } : {});
+    const $ = (id) => document.getElementById(id);
+    $("beta").textContent = t("бета").toUpperCase();
+    const close = () => window.__TAURI__.window.getCurrentWindow().close();
+
+    // A command to type on the other computer, with a button that copies it.
+    function command(text) {
+      const row = element("div", "command");
+      const copy = element("button", "small", t("Скопировать"));
+      copy.onclick = async () => {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = t("Скопировано");
+      };
+      row.append(element("code", "", text), copy);
+      return row;
+    }
+
+    function remoteLoginHelp(box) {
+      box.replaceChildren(
+        element("p", "", t("На том Mac: Системные настройки → Основные → Общий доступ → включите «Удалённый вход». Через несколько секунд он появится в списке.")),
+        element("p", "", t("На Linux: установите и включите SSH-сервер:")),
+        command("sudo apt install openssh-server && sudo systemctl enable --now ssh"),
+        element("p", "secondary", t("Компьютер должен быть включён, не спать и быть в той же сети — или доступен по адресу из интернета.")),
+      );
+      return box;
+    }
+    remoteLoginHelp(document.querySelector(".remote-login-help"));
+
+    // Which computer
+    const fields = { address: $("address"), user: $("user"), name: $("name") };
+    const target = () => {
+      const address = fields.address.value.trim();
+      const user = fields.user.value.trim();
+      return address.includes("@") || !user ? address : `${user}@${address}`;
+    };
+    const validHost = (host) => /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}(@[A-Za-z0-9][A-Za-z0-9_.:-]{0,252})?$/.test(host) || /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,252}$/.test(host);
+    function validate() {
+      const ok = validHost(target());
+      $("check").disabled = !ok;
+      $("bad-address").hidden = ok || !fields.address.value;
+      for (const row of document.querySelectorAll(".candidate")) row.setAttribute("aria-checked", String(row.dataset.address === fields.address.value && (row.dataset.config !== "1" || !fields.user.value)));
+      return ok;
+    }
+    for (const field of Object.values(fields)) field.oninput = validate;
+    let foundNames = [];
+    let configHosts = [];
+    function candidate(title, detail, pick, address, config) {
+      const row = element("button", "candidate");
+      row.setAttribute("role", "radio");
+      row.dataset.address = address;
+      if (config) row.dataset.config = "1";
+      row.append(element("span", "dot", "●"), element("span", "", title));
+      if (detail) row.append(element("span", "secondary", detail));
+      row.onclick = () => { pick(); validate(); };
+      return row;
+    }
+    async function lookAround() {
+      $("found").replaceChildren(element("p", "secondary", t("Ищу компьютеры с включённым «Удалённым входом»…")));
+      const nearby = await invoke("remote_discover");
+      foundNames = nearby.found.map((found) => found.name);
+      configHosts = nearby.configHosts;
+      const rows = nearby.found.map((found) => candidate(found.name, found.host, () => {
+        fields.address.value = found.host ?? found.name;
+        if (!fields.name.value || foundNames.includes(fields.name.value)) fields.name.value = found.name;
+      }, found.host ?? found.name, false));
+      if (!rows.length) {
+        rows.push(element("p", "secondary", t("На том Mac включите «Удалённый вход»: Системные настройки → «Основные» → «Общий доступ».")));
+        if (nearby.problem) rows.push(element("p", "secondary", nearby.problem));
+      }
+      $("found").replaceChildren(...rows);
+      $("config-box").hidden = !configHosts.length;
+      // A host from ~/.ssh/config brings its own user.
+      $("config").replaceChildren(...configHosts.map((host) => candidate(host, "", () => {
+        fields.address.value = host;
+        fields.user.value = "";
+        if (!fields.name.value || configHosts.includes(fields.name.value)) fields.name.value = host;
+      }, host, true)));
+      validate();
+    }
+
+    // The checks
+    const marks = { waiting: "◌", running: "…", ok: "✓", notice: "ℹ", action: "☞", failed: "✕" };
+    function fingerprintBox(key) {
+      const box = element("div", "box");
+      box.append(
+        element("p", "", t("Сначала убедитесь, что отвечает именно тот компьютер. Отпечаток его ключа:")),
+        element("p", "fingerprint", key.fingerprint),
+        element("p", "", t("На том компьютере выполните в Терминале команду ниже и сравните строку SHA256 — она должна совпасть целиком:")),
+        command(key.checkCommand),
+        element("p", "secondary", t("Не совпадает — не продолжайте: кто-то в сети выдаёт себя за этот компьютер.")),
+      );
+      return box;
+    }
+    function helpBox(help) {
+      switch (help.kind) {
+        case "remoteLogin": return remoteLoginHelp(element("div", "box"));
+        case "python": {
+          const box = element("div", "box");
+          box.append(
+            element("p", "", t("На том Mac выполните в Терминале команду ниже (или нажмите «Установить» в окне, которое могло там появиться), дождитесь конца установки и проверьте снова:")),
+            command("xcode-select --install"), element("p", "", t("На Linux:")), command("sudo apt install python3"));
+          return box;
+        }
+        case "hostKey": {
+          const box = element("div", "box");
+          box.append(command(help.command));
+          return box;
+        }
+        case "reinstallClaude": {
+          const box = element("div", "box");
+          box.append(
+            element("p", "", t("Выполните на том компьютере в Терминале одну из команд — установщиком Claude Code или через npm, как он был установлен, — и проверьте снова:")),
+            command("curl -fsSL https://claude.ai/install.sh | bash"), command("npm install -g @anthropic-ai/claude-code"));
+          return box;
+        }
+        default: return null;
+      }
+    }
+    // Drawn anew only when something changed: a press never lands on a row built a moment later.
+    let drawn = "";
+    async function show() {
+      const view = await invoke("remote_setup_view");
+      if (view.prefill) {
+        fields.address.value = view.prefill.address;
+        fields.user.value = view.prefill.user;
+        fields.name.value = view.prefill.name;
+        validate();
+      }
+      const shown = JSON.stringify({ ...view, prefill: null });
+      if (shown === drawn) return;
+      drawn = shown;
+      $("choose").hidden = view.checking;
+      $("checks").hidden = !view.checking;
+      $("cancel").hidden = view.checking;
+      $("check").hidden = view.checking;
+      $("back").hidden = !view.checking;
+      $("back").disabled = view.connected;
+      $("again").hidden = !view.checking || view.connected;
+      $("again").disabled = view.busy;
+      $("close").hidden = !view.checking || view.connected;
+      $("done").hidden = !view.connected;
+      if (!view.checking) return;
+      $("target-name").textContent = view.name || view.target;
+      $("target-host").textContent = view.name && view.name !== view.target ? view.target : "";
+      $("steps").replaceChildren(...view.rows.map((row) => {
+        const step = element("div", `step ${row.step.kind}`);
+        const body = element("div", "body");
+        body.append(element("span", "title", row.title));
+        if (row.step.text) body.append(element("p", row.step.kind === "action" || row.step.kind === "failed" ? "detail" : "detail secondary", row.step.text));
+        if (row.key === "login" && view.offersLogin) {
+          if (view.hostKey) body.append(fingerprintBox(view.hostKey));
+          const login = element("button", "go", view.hostKey ? t("Отпечаток совпадает — открыть Терминал и войти") : t("Открыть Терминал и войти"));
+          login.style.alignSelf = "flex-start";
+          login.onclick = () => { login.disabled = true; invoke("remote_setup_login"); };
+          body.append(login);
+        }
+        if (row.key === "login" && view.waitingForTerminal) body.append(element("p", "secondary detail", t("Когда вход в Терминале закончится, мастер продолжит сам.")));
+        step.append(element("span", "mark", marks[row.step.kind] ?? ""), body);
+        return step;
+      }));
+      const help = helpBox(view.help);
+      $("help").replaceChildren(...(help ? [help] : []));
+    }
+
+    const check = () => {
+      if (!validate()) return;
+      invoke("remote_setup_check", { address: fields.address.value, user: fields.user.value, name: fields.name.value });
+    };
+    $("check").onclick = check;
+    $("again").onclick = () => invoke("remote_setup_check", { address: fields.address.value, user: fields.user.value, name: fields.name.value });
+    $("back").onclick = () => invoke("remote_setup_back");
+    $("cancel").onclick = close;
+    $("close").onclick = close;
+    $("done").onclick = close;
+    fields.address.onkeydown = fields.user.onkeydown = fields.name.onkeydown = (event) => { if (event.key === "Enter") check(); };
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    window.__TAURI__.event.listen("remote-setup-changed", show);
+    await show();
+    lookAround();
+    validate();
+  </script>
+</body>
+</html>
