@@ -812,11 +812,11 @@
               "name" : "Jak często"
             },
             {
-              "detail" : "Moduł „Telegram”. Wspólny bot łączy się jednym przyciskiem: „Połącz Telegram”, potem „Start” w czacie — niczego nie trzeba tworzyć. Własny bot to token z @BotFather, bez serwera AI Hub Bar pomiędzy. Menu jest w samym bocie: /menu — limity, sesje, raporty, czyszczenie. Co dublować, ustawia chip „Telegram” na stronie modułu.",
+              "detail" : "Moduł „Telegram”. Wspólny bot łączy się jednym przyciskiem: „Połącz Telegram”, potem „Start” w czacie — niczego nie trzeba tworzyć. Własny bot to token z @BotFather, bez serwera AI Hub Bar pomiędzy. Menu jest w samym bocie: /menu — limity, sesje, zadania, Mac. Co dublować, ustawia chip „Telegram” na stronie modułu.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Przycisk menu wspólnego bota otwiera aplikację bezpośrednio w Telegramie: limity, sesje z „Zezwól” i „Odrzuć”, zadania, raporty i ustawienia powiadomień.",
+              "detail" : "Przycisk menu wspólnego bota otwiera aplikację bezpośrednio w Telegramie: limity, sesje z „Zezwól” i „Odrzuć”, zadania i ustawienia powiadomień.",
               "name" : "Aplikacja w bocie"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Odpowiedzi z Telegramu"
             },
             {
-              "detail" : "Prowadzi do sesji, PR, dziennika lub raportu.",
+              "detail" : "Prowadzi do sesji, PR lub dziennika.",
               "name" : "Kliknięcie powiadomienia"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Uruchom polecenie Claude (--background — w tle, --print — tylko pokaż).",
               "name" : "--claude next|task|finish <folder>"
-            },
-            {
-              "detail" : "Wspólne polecenie.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Lista sesji; pokaż kartę Terminala.",

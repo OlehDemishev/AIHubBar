@@ -96,8 +96,8 @@ struct OptionalModuleTests {
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
-        settings.dailyReportDirectory = TestFolders.dailyReport()
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
+        TestFolders.seedDeveloperProfile(in: dir)
         return (ProfileStore(settings: settings, directory: dir), settings, dir)
     }
 

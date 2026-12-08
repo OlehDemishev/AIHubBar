@@ -174,17 +174,6 @@ extension TelegramBotController {
             _ = await send(BotMessage(html: "✖️ " + RunMessage.escape(String(localized: "Отменено"))))
         case .help:
             _ = await send(helpScreen)
-        case let .report(ai, hours):
-            let id = await send(reportsScreen(job: nil))
-            startReport(ai: ai, hours: hours ?? BotScreens.hoursSinceMorning(now: .now, hour: morningHour ?? 10), messageID: id)
-        case let .clean(check):
-            if check {
-                startCleanup(dryRun: true, messageID: nil)
-            } else {
-                _ = await send(BotScreens.cleanupConfirm)
-            }
-        case .badHours:
-            _ = await send(BotMessage(html: RunMessage.escape(String(localized: "Число часов не понял. Пример: /report 3"))))
         case let .remoteRun(text):
             // A task on another computer is a task: over the shared bot only with «Задачи через общий бот», like the rest.
             guard tasksAllowed else {
@@ -201,8 +190,8 @@ extension TelegramBotController {
     }
 
     /// A screen from the bottom menu (or /menu) as a new message at the bottom of the chat. 🏠 carries the menu itself,
-    /// so it is set again whenever it is shown; the menu press and the screens before it are deleted (not while a report
-    /// or cleanup still edits one). Returns whether it was sent.
+    /// so it is set again whenever it is shown; the menu press and the screens before it are deleted. Returns whether
+    /// it was sent.
     @discardableResult
     func show(_ screen: BotScreen, tapID: Int?) async -> Bool {
         var message: BotMessage
@@ -215,7 +204,6 @@ extension TelegramBotController {
                 message.menu = currentMenu
                 sentMenu = currentMenu.entries.map(\.item)
             }
-        case .reports: message = reportsScreen(job: job)
         case .mac: message = macScreen
         case .help: message = helpScreen
         case .menu: message = menuScreen
@@ -226,11 +214,9 @@ extension TelegramBotController {
         }
         guard let id = await send(message) else { return false }
         if let tapID { await delete(tapID) }
-        if job == nil {
-            let keep = message.installsMenu ? [] : [menuCarrier].compactMap { $0 }
-            for old in menuScreens where !keep.contains(old) { await delete(old) }
-            menuScreens = keep
-        }
+        let keep = message.installsMenu ? [] : [menuCarrier].compactMap { $0 }
+        for old in menuScreens where !keep.contains(old) { await delete(old) }
+        menuScreens = keep
         if message.installsMenu { menuCarrier = id }
         menuScreens.append(id)
         return true
@@ -240,7 +226,6 @@ extension TelegramBotController {
         let screen: BotMessage
         switch route {
         case .show(.home): screen = homeScreen
-        case .show(.reports): screen = reportsScreen(job: job)
         case .show(.mac): screen = macScreen
         case .show(.help): screen = helpScreen
         case .show(.menu): screen = menuScreen
@@ -320,16 +305,6 @@ extension TelegramBotController {
         case let .runCommand(id):
             if let messageID { await delete(messageID) }
             await run(commandID: id)
-            return
-        case .cleanupAsk: screen = BotScreens.cleanupConfirm
-        case .allCommands:
-            await sendAllCommands()
-            return
-        case let .report(ai, hours):
-            startReport(ai: ai, hours: hours.map(Double.init) ?? BotScreens.hoursSinceMorning(now: .now, hour: morningHour ?? 10), messageID: messageID)
-            return
-        case .cleanupCheck, .cleanupRun:
-            startCleanup(dryRun: route == .cleanupCheck, messageID: messageID)
             return
         case let .answer(requestID, allow):
             guard handlesRequests else {

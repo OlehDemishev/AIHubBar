@@ -812,11 +812,11 @@
               "name" : "Con qué frecuencia"
             },
             {
-              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, informes, limpieza. Qué duplicar se elige con el chip «Telegram» en la página del módulo.",
+              "detail" : "El módulo «Telegram». El bot compartido se conecta con un botón: «Conectar Telegram» y luego «Start» en el chat; no hay que crear nada. El bot propio usa un token de @BotFather, sin servidor de AI Hub Bar por medio. El menú está en el propio bot: /menu — límites, sesiones, tareas, Mac. Qué duplicar se elige con el chip «Telegram» en la página del módulo.",
               "name" : "Telegram"
             },
             {
-              "detail" : "El botón de menú del bot compartido abre una app dentro de Telegram: límites, sesiones con «Permitir» y «Rechazar», tareas, informes y ajustes de notificaciones.",
+              "detail" : "El botón de menú del bot compartido abre una app dentro de Telegram: límites, sesiones con «Permitir» y «Rechazar», tareas y ajustes de notificaciones.",
               "name" : "La app dentro del bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Respuestas desde Telegram"
             },
             {
-              "detail" : "Lleva a la sesión, el PR, el registro o el informe.",
+              "detail" : "Lleva a la sesión, el PR o el registro.",
               "name" : "Clic en una notificación"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Ejecutar un comando de Claude (--background — en segundo plano, --print — solo mostrarlo).",
               "name" : "--claude next|task|finish <carpeta>"
-            },
-            {
-              "detail" : "Comando común.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Lista de sesiones; mostrar una pestaña de Terminal.",

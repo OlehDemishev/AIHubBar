@@ -130,7 +130,7 @@ struct SettingsView: View {
         }
     }
 
-    /// A module in beta testing needs beta builds, and «Отчёты» only exist on a Mac with `_daily-report`.
+    /// A module in beta testing needs beta builds.
     private func isAvailable(_ kind: ModuleKind) -> Bool {
         ModuleSwitch.isOffered(kind, settings: settings, modes: modes)
     }

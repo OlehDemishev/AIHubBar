@@ -10,34 +10,54 @@ struct ProfileStoreTests {
         defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
-        settings.dailyReportDirectory = TestFolders.dailyReport()
         settings.defaultLaunchMode = .background
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
+        TestFolders.seedDeveloperProfile(in: dir, launchMode: .background)
         return (settings, dir)
     }
 
-    @Test func firstStartMigratesExistingSettings() throws {
-        let (settings, dir) = environment()
+    /// A profile that ran `report.py` reads the same folder with AI Hub Bar's own git scanner, keeps working by the
+    /// projects folder's CLAUDE.md, and its file is written again without the old source.
+    @Test func aReportProfileBecomesGitWithSharedRules() throws {
+        let name = "aihubbar-modes-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        let settings = AppSettings(defaults: defaults)
+        let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
-        settings.setShows(.commands, false)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let old = #"""
+        {"id": "dev", "name": "Developer", "template": "developer-report", "commonCommands": "dailyReport", "showCommonCommands": true,
+         "source": {"gitReport": {"projects": "~/Projects", "dailyReport": "~/Projects/_daily-report"}}, "launchMode": "background"}
+        """#
+        try Data(old.utf8).write(to: dir.appending(path: "dev.json"))
 
         let store = ProfileStore(settings: settings, directory: dir)
-        #expect(store.modes.count == 1)
         let mode = try #require(store.current)
-        #expect(mode.source == .gitReport(projects: "~/Projects", dailyReport: PathText.tilde(settings.dailyReportDirectory)))
+        #expect(mode.source == .gitBuiltin(projects: "~/Projects"))
+        #expect(mode.sharedRules == "~/Projects/CLAUDE.md")
         #expect(mode.launchMode == .background)
-        #expect(mode.commonCommands == .dailyReport)
-        #expect(!mode.showCommonCommands)
-        #expect(mode.name.hasPrefix("Разработчик"))
-        // Applying it changes nothing for the user.
         #expect(settings.projectsDirectory == NSHomeDirectory() + "/Projects")
-        #expect(settings.defaultLaunchMode == .background)
-        #expect(!settings.shows(.commands))
-        #expect(settings.shows(.projects))
+        #expect(settings.sharedRules == "~/Projects/CLAUDE.md")
+        let written = try String(contentsOf: dir.appending(path: "dev.json"), encoding: .utf8)
+        #expect(!written.contains("gitReport") && !written.contains("_daily-report") && !written.contains("commonCommands"))
+        #expect(ProfileStore(settings: settings, directory: dir).modes == store.modes)
+    }
 
-        let reloaded = ProfileStore(settings: settings, directory: dir)
-        #expect(reloaded.modes == store.modes)
-        #expect(reloaded.currentID == store.currentID)
+    /// Switched off, the commands follow each project's own rules; a folder profile never has shared ones.
+    @Test func sharedRulesFollowTheProfile() throws {
+        let (settings, dir) = environment()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = ProfileStore(settings: settings, directory: dir)
+        var mode = try #require(store.current)
+        #expect(settings.sharedRules == "~/Projects/CLAUDE.md")
+        mode.sharedRules = nil
+        store.update(mode)
+        #expect(settings.sharedRules == nil)
+        mode.sharedRules = "~/Projects/RULES.md"
+        mode.source = .folders("~/Projects")
+        store.update(mode)
+        #expect(settings.sharedRules == nil)
     }
 
     @Test func duplicateSelectEnableDelete() throws {
@@ -48,7 +68,7 @@ struct ProfileStoreTests {
 
         var copy = try #require(store.duplicate(first.id))
         #expect(copy.name == first.name + " (копия)")
-        copy.source = .gitReport(projects: "~/Work", dailyReport: "~/Work/_daily-report")
+        copy.source = .gitBuiltin(projects: "~/Work")
         copy.launchMode = .terminal
         store.update(copy)
         store.setEnabled(copy.id, true)
@@ -97,7 +117,6 @@ struct ProfileStoreTests {
         defer { try? FileManager.default.removeItem(at: otherDir) }
         let other = ProfileStore(settings: otherSettings, directory: otherDir)
         let bundle = try #require(ProfileStore.decodeBundle(data))
-        otherSettings.dailyReportDirectory = settings.dailyReportDirectory // the same report folder on both Macs: it stays
         other.importBundle(bundle, style: .replace)
         #expect(other.modes == store.modes)
         #expect(other.currentID == store.currentID)
@@ -121,24 +140,27 @@ struct ProfileStoreTests {
         bundle.general?.claudePath = "~/Downloads/claude"
         bundle.services?.compatibleBaseURL = "https://example.org/v1"
         var mode = try #require(bundle.modes.first)
-        mode.source = .gitReport(projects: "~/Projects", dailyReport: "~/Downloads/report")
+        mode.sharedRules = "~/Downloads/rules.md"
         var own = mode
         own.id = "own"
-        own.source = .gitReport(projects: "~/Projects", dailyReport: PathText.tilde(settings.dailyReportDirectory))
-        bundle.modes = [mode, own]
+        own.sharedRules = "~/Projects/CLAUDE.md"
+        var notMarkdown = mode
+        notMarkdown.id = "script"
+        notMarkdown.sharedRules = "~/Projects/run.sh"
+        bundle.modes = [mode, own, notMarkdown]
 
         store.importBundle(bundle, style: .replace)
         #expect(settings.claudePath == "/usr/local/bin/claude")
         #expect(settings.aiServices.compatibleBaseURL == address)
-        #expect(store.modes.first?.source == .gitBuiltin(projects: "~/Projects"), "another folder's report.py is not run")
-        #expect(store.modes.last?.source == own.source, "this Mac's own report folder stays")
-        #expect(settings.dailyReportDirectory != PathText.expand("~/Downloads/report"))
+        #expect(store.modes.first?.sharedRules == nil, "rules outside the projects folder are not followed")
+        #expect(store.modes[1].sharedRules == "~/Projects/CLAUDE.md", "a Markdown file in the projects folder stays")
+        #expect(store.modes.last?.sharedRules == nil)
 
         var single = bundle
         single.format = SettingsBundle.modeFormat
         single.modes = [mode]
         store.importBundle(single, style: .add)
-        #expect(store.modes.last?.source == .gitBuiltin(projects: "~/Projects"))
+        #expect(store.modes.last?.sharedRules == nil)
     }
 
     @Test func oldExportsWithoutBuilderConfigMigrate() throws {
@@ -202,7 +224,7 @@ struct ProfileStoreTests {
     }
 
     @Test func missingFolders() {
-        let mode = Profile(name: "X", source: .gitReport(projects: "~", dailyReport: "~/no-such-folder-\(UUID().uuidString)"))
+        let mode = Profile(name: "X", source: .gitBuiltin(projects: "~/no-such-folder-\(UUID().uuidString)"))
         #expect(ProfileStore.missingFolders(mode).count == 1)
         #expect(PathText.tilde(NSHomeDirectory() + "/Projects") == "~/Projects")
         #expect(PathText.expand("~/Projects") == NSHomeDirectory() + "/Projects")

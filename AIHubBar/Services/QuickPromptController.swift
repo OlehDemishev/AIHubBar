@@ -101,7 +101,7 @@ final class QuickPromptController {
             return
         }
         // Other agents only in Terminal, as «Открыть в…»: the agent opens in the folder, the task waits on the clipboard.
-        let prompt = command.prompt(settings.promptStyle, rulesFile: PathText.tilde(settings.projectsDirectory + "/CLAUDE.md"))
+        let prompt = command.prompt(sharedRules: settings.sharedRules)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(prompt, forType: .string)
         note = LaunchController.Message(text: String(localized: "\(agent.title) открыт в Терминале — задача скопирована, вставьте ⌘V"))

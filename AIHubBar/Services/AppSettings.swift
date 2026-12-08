@@ -37,10 +37,6 @@ final class AppSettings {
         didSet { defaults.set(projectsDirectory, forKey: Keys.projectsDirectory) }
     }
 
-    var dailyReportDirectory: String {
-        didSet { defaults.set(dailyReportDirectory, forKey: Keys.dailyReportDirectory) }
-    }
-
     /// Path to the `claude` CLI; empty means auto-detect (see `ClaudeLocator`).
     var claudePath: String {
         didSet { defaults.set(claudePath, forKey: Keys.claudePath) }
@@ -79,8 +75,9 @@ final class AppSettings {
     var activeProfileID = ""
     var activeWordGoal = 0
 
-    /// Whose rules the developer prompts follow; set with the mode, not stored.
-    var promptStyle: PromptStyle = .workspace
+    /// The profile's «Общие правила» file (`~/…`) the developer prompts follow; nil — each project's own rules. Set
+    /// with the profile, not stored.
+    var sharedRules: String?
 
     /// Chosen models and the compatible server's address (SPEC-modes §11); keys live in the Keychain.
     var aiServices: AIServicesConfig {
@@ -221,7 +218,7 @@ final class AppSettings {
         didSet { defaults.set(pullRequestAlertsToTelegram, forKey: Keys.pullRequestAlertsToTelegram) }
     }
 
-    /// Also from Telegram, through AI Hub Bar's own bot (`TelegramApprovals`); chat id empty = the `_daily-report` one.
+    /// Also from Telegram, through AI Hub Bar's own bot (`TelegramApprovals`); chat id empty = the «Telegram» page's one.
     var telegramApprovals: Bool {
         didSet { defaults.set(telegramApprovals, forKey: Keys.telegramApprovals) }
     }
@@ -397,12 +394,10 @@ final class AppSettings {
     }
 
     static let defaultProjectsDirectory = NSHomeDirectory() + "/Projects"
-    static let defaultDailyReportDirectory = NSHomeDirectory() + "/Projects/_daily-report"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         projectsDirectory = defaults.string(forKey: Keys.projectsDirectory) ?? Self.defaultProjectsDirectory
-        dailyReportDirectory = defaults.string(forKey: Keys.dailyReportDirectory) ?? Self.defaultDailyReportDirectory
         claudePath = defaults.string(forKey: Keys.claudePath) ?? ""
         defaultLaunchMode = defaults.value(LaunchMode.self, forKey: Keys.defaultLaunchMode)
         layoutAccessAsked = defaults.bool(Keys.layoutAccessAsked, default: false)
@@ -483,13 +478,8 @@ final class AppSettings {
         weeklySummaryHour = defaults.int(Keys.weeklySummaryHour, default: 19)
     }
 
-    var reportScript: String {
-        (dailyReportDirectory as NSString).appendingPathComponent("report.py")
-    }
-
     private enum Keys {
         static let projectsDirectory = "projectsDirectory"
-        static let dailyReportDirectory = "dailyReportDirectory"
         static let claudePath = "claudePath"
         static let defaultLaunchMode = "defaultLaunchMode"
         static let layoutAccessAsked = "layoutAccessAsked"

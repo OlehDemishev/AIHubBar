@@ -1,6 +1,6 @@
 import Foundation
 
-// Models for `report.py --json` (version 1), see docs/specs/SPEC.md §1.
+// Models of the git projects as `GitScanner` reports them (the JSON shape of docs/specs/SPEC.md §1, version 1).
 // Decoding is tolerant: unknown fields are ignored, missing or malformed optional fields become nil/empty,
 // unknown enum values map to `.unknown`.
 
@@ -72,8 +72,8 @@ struct Project: Decodable, Identifiable, Sendable {
         status = try? c.decodeIfPresent(ProjectStatus.self, forKey: .status)
     }
 
-    /// Attention items minus those that repeat a «Needs Oleh» entry (report.py adds them as «нужно от вас: …»),
-    /// since the expanded row already lists Needs Oleh.
+    /// Attention items minus those that repeat a «Needs …» entry (the scanner adds them as «нужно от вас: …»),
+    /// since the expanded row already lists Needs.
     var attentionNotInStatus: [Attention] {
         let needs = status?.summary?.needs ?? []
         return attention.filter { item in !needs.contains { !$0.isEmpty && item.text.hasSuffix($0) } }

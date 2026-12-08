@@ -178,8 +178,8 @@ struct CalendarStoreTests {
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)
-        settings.dailyReportDirectory = TestFolders.dailyReport()
         settings.calendarReminderHours = []
+        TestFolders.seedDeveloperProfile(in: root.appending(path: ".modes"))
         let modes = ProfileStore(settings: settings, directory: root.appending(path: ".modes"))
         var mode = try #require(modes.current)
         mode.source = .folders(root.path)

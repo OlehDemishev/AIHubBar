@@ -103,7 +103,6 @@ struct UtilitiesTemplateTests {
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)
-        settings.dailyReportDirectory = "/nonexistent"
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = ProfileStore(settings: settings, directory: dir)

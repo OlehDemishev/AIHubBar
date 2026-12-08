@@ -215,17 +215,6 @@ struct AIHubBarApp: App {
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 720, height: 620)
 
-        Window("Очистка сборок", id: WindowID.cleanupOutput.rawValue) {
-            CleanupOutputView()
-                .appEnvironment(app)
-                .interfaceScale(app.settings.panelTextSize.scale)
-                .designWindow()
-                .preferredColorScheme(app.settings.panelTheme.colorScheme)
-                .debugSnapshot("cleanup")
-        }
-        .handlesExternalEvents(matching: [])
-        .defaultSize(width: 720, height: 480)
-
         Window("Остров у чёлки", id: WindowID.notchSetup.rawValue) {
             NotchSetupView()
                 .appEnvironment(app)

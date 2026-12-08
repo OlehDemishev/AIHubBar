@@ -172,8 +172,7 @@ final class LaunchController {
             baseRef: target.baseRef,
             claudePath: ClaudeLocator.resolve(configured: settings.claudePath),
             allowBusyFolder: allowBusyFolder,
-            style: settings.promptStyle,
-            rulesFile: PathText.tilde(settings.projectsDirectory + "/CLAUDE.md")
+            sharedRules: settings.sharedRules
         )
         Task {
             defer { working.remove(id) }
@@ -186,12 +185,12 @@ final class LaunchController {
                     switch mode {
                     case .terminal:
                         try await TerminalLauncher.run(
-                            ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: command.prompt(request.style, rulesFile: request.rulesFile))
+                            ShellQuote.claudeCommandLine(folder: folder, claude: request.claudePath, prompt: request.prompt)
                         )
                         AppLog.action("Launched «\(command.title)» in Terminal: \(folder)", says: String(localized: "«\(command.title)» запущено в Терминале"))
                     case .background:
                         _ = try runs.launch(
-                            title: command.title, prompt: command.prompt(request.style, rulesFile: request.rulesFile), project: target.name,
+                            title: command.title, prompt: request.prompt, project: target.name,
                             projectPath: target.path, folder: folder, worktreeBranch: worktree?.branch,
                             profile: .code, resultFile: nil, claudePath: request.claudePath, codexPath: codexPath
                         )
@@ -277,7 +276,7 @@ final class LaunchController {
         pendingLimit[id] = nil
         working.insert(id)
         let claude = ClaudeLocator.resolve(configured: settings.claudePath)
-        let prompt = command.prompt(settings.promptStyle, rulesFile: PathText.tilde(settings.projectsDirectory + "/CLAUDE.md"))
+        let prompt = command.prompt(sharedRules: settings.sharedRules)
         let source = command.nameSource(nextItems: target.nextItems)
         let pair = UUID().uuidString.lowercased()
         Task {
