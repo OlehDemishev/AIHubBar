@@ -307,7 +307,7 @@ struct MainComputersView: View {
                 }
                 DetailTile(title: "В фоне") { bigNumber("\(runs.running.count)") }
                 DetailTile(title: "Проекты") { bigNumber("\(store.projects.count)") }
-                DetailTile(title: "Свободно") { bigNumber(DiskSpace.freeBytes().map(CommandStore.diskText) ?? "—") }
+                DetailTile(title: "Свободно") { bigNumber(DiskSpace.freeBytes().map(DiskSpace.text) ?? "—") }
             }
             ActiveProjects()
         }

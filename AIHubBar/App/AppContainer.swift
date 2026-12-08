@@ -55,7 +55,6 @@ final class AppContainer {
     let runs: RunStore
     /// Claude Code sessions AI Hub Bar runs itself (SPEC-remote-sessions stage 2).
     let hosted: HostedSessions
-    let commands: CommandStore
     let requests: AppRequests
     let usage: UsageStore
     let hub: HubLimitsStore
@@ -112,9 +111,7 @@ final class AppContainer {
         self.store = store
         self.claudeConfig = ClaudeConfigStore(settings: settings, projects: store)
         let requests = AppRequests()
-        let commands = CommandStore(settings: settings, store: store, requests: requests)
         self.requests = requests
-        self.commands = commands
         let sessions = SessionStore()
         self.sessions = sessions
         let antigravityWaits = AntigravityWaitWatcher()
@@ -565,7 +562,7 @@ final class AppContainer {
             requests.openWindow(.settings)
         }
         AppLog.info("AI Hub Bar \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") started")
-        // Unit tests use the app as their host; keep it from running report.py in the background.
+        // Unit tests use the app as their host; keep it from scanning projects in the background.
         if !TestHost.isActive, !live {
             DemoMode.show(in: self)
         }
@@ -590,7 +587,7 @@ final class AppContainer {
                     Task { await hub.refresh() }
                 }
                 runs.start()
-                requests.listen(commands: commands)
+                requests.listen()
                 usage.start()
                 hub.start()
                 claudeAccounts.start()
@@ -658,7 +655,7 @@ final class AppContainer {
             }
             folders.start()
             versionKeeper.start()
-            // A first start without `_daily-report`: the assistant sets up the first mode (SPEC-modes §5).
+            // A first start: the assistant sets up the first profile (SPEC-modes §5).
             // The menu bar label, which opens windows, has to be on screen first.
             if modes.needsAssistant {
                 Task {
@@ -1082,7 +1079,6 @@ private struct AppEnvironment: ViewModifier {
             .environment(app.hooks)
             .environment(app.runs)
             .environment(app.hosted)
-            .environment(app.commands)
             .environment(app.requests)
             .environment(app.usage)
             .environment(app.hub)

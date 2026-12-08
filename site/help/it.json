@@ -812,11 +812,11 @@
               "name" : "Ogni quanto"
             },
             {
-              "detail" : "Il modulo «Telegram». Il bot condiviso si collega con un pulsante: «Collega Telegram», poi «Start» nella chat — non c’è nulla da creare. Il bot personale usa un token di @BotFather, senza server di AI Hub Bar in mezzo. Il menu è nel bot stesso: /menu — limiti, sessioni, report, pulizia. Cosa duplicare si sceglie con il chip «Telegram» nella pagina del modulo.",
+              "detail" : "Il modulo «Telegram». Il bot condiviso si collega con un pulsante: «Collega Telegram», poi «Start» nella chat — non c’è nulla da creare. Il bot personale usa un token di @BotFather, senza server di AI Hub Bar in mezzo. Il menu è nel bot stesso: /menu — limiti, sessioni, attività, Mac. Cosa duplicare si sceglie con il chip «Telegram» nella pagina del modulo.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Il pulsante del menu del bot condiviso apre un’app direttamente in Telegram: limiti, sessioni con «Consenti» e «Rifiuta», attività, report e impostazioni delle notifiche.",
+              "detail" : "Il pulsante del menu del bot condiviso apre un’app direttamente in Telegram: limiti, sessioni con «Consenti» e «Rifiuta», attività e impostazioni delle notifiche.",
               "name" : "L’app nel bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Risposte da Telegram"
             },
             {
-              "detail" : "Porta alla sessione, alla PR, al registro o al report.",
+              "detail" : "Porta alla sessione, alla PR o al registro.",
               "name" : "Clic su una notifica"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Eseguire un comando di Claude (--background — in background, --print — solo mostrarlo).",
               "name" : "--claude next|task|finish <cartella>"
-            },
-            {
-              "detail" : "Comando comune.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Elenco delle sessioni; mostrare una scheda del Terminale.",

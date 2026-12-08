@@ -812,11 +812,11 @@
               "name" : "How often"
             },
             {
-              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, reports, cleanup. What to duplicate is set by the “Telegram” chip on a module’s page.",
+              "detail" : "The Telegram module. The shared bot connects with one button: “Connect Telegram”, then “Start” in the chat — nothing to create. Your own bot takes a token from @BotFather, with no AI Hub Bar server in between. The menu is in the bot itself: /menu — limits, sessions, tasks, Mac. What to duplicate is set by the “Telegram” chip on a module’s page.",
               "name" : "Telegram"
             },
             {
-              "detail" : "The shared bot’s menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks, reports and notification settings.",
+              "detail" : "The shared bot’s menu button opens an app right in Telegram: limits, sessions with “Allow” and “Deny”, tasks and notification settings.",
               "name" : "The app inside the bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Answers from Telegram"
             },
             {
-              "detail" : "Takes you to the session, PR, log or report.",
+              "detail" : "Takes you to the session, PR or log.",
               "name" : "Clicking a notification"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Run a Claude command (--background — in the background, --print — only show it).",
               "name" : "--claude next|task|finish <folder>"
-            },
-            {
-              "detail" : "Common command.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "List of sessions; show a Terminal tab.",

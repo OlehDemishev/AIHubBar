@@ -340,7 +340,7 @@ struct DemoData {
 
     // MARK: - Projects
 
-    /// The projects as `report.py --json` and the built-in git scanner give them.
+    /// The projects as the built-in git scanner gives them.
     static func report(now: Date) -> ProjectsReport? {
         func iso(_ hoursAgo: Double) -> String {
             now.addingTimeInterval(-hoursAgo * 3600).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))

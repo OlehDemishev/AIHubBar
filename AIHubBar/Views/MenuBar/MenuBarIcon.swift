@@ -335,4 +335,9 @@ enum DiskSpace {
         cached = (bytes, now)
         return bytes
     }
+
+    /// «182 GB», as Finder says it.
+    nonisolated static func text(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
 }

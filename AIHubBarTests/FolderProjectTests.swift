@@ -168,7 +168,7 @@ struct FolderScannerTests {
         let untouched = try String(contentsOfFile: tea.path + "/черновик.txt", encoding: .utf8)
         #expect(untouched == "альфа бета")
 
-        settings.activeSource = .gitReport(projects: root.path, dailyReport: root.path)
+        settings.activeSource = .gitBuiltin(projects: root.path)
         await store.refresh()
         #expect(store.projects.isEmpty)
         #expect(!store.isActive)

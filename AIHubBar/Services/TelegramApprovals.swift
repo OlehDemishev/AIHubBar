@@ -2,8 +2,8 @@ import Foundation
 import Observation
 
 /// The Telegram side of answering permission requests: a message with «Разрешить» / «Отклонить» buttons, answered
-/// from the phone. It needs its own bot: the `_daily-report` bot already reads its updates (`getUpdates`), and two
-/// readers of one bot take each other's updates. The token lives in the Keychain (`telegram-approvals`).
+/// from the phone. It needs its own bot: another program may already read the main bot's updates (`getUpdates`), and
+/// two readers of one bot take each other's updates. The token lives in the Keychain (`telegram-approvals`).
 enum TelegramApprovalText {
     static let keychainAccount = "telegram-approvals"
 
@@ -157,7 +157,7 @@ final class TelegramApprovals {
     private var chatID: String {
         let own = settings.telegramApprovalsChatID.trimmingCharacters(in: .whitespaces)
         if !own.isEmpty { return own }
-        return Telegram.credentials(dailyReportDirectory: settings.dailyReportDirectory)?.chatID ?? ""
+        return settings.telegramChatID.trimmingCharacters(in: .whitespaces)
     }
 
     private func tick() async {

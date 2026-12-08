@@ -812,11 +812,11 @@
               "name" : "Wie oft"
             },
             {
-              "detail" : "Das Modul „Telegram“. Der gemeinsame Bot wird mit einer Taste verbunden: „Telegram verbinden“, dann „Start“ im Chat – nichts muss angelegt werden. Der eigene Bot braucht ein Token von @BotFather, ohne Server von AI Hub Bar dazwischen. Das Menü ist im Bot selbst: /menu – Limits, Sitzungen, Berichte, Aufräumen. Was dupliziert wird, bestimmt der Chip „Telegram“ auf der Seite des Moduls.",
+              "detail" : "Das Modul „Telegram“. Der gemeinsame Bot wird mit einer Taste verbunden: „Telegram verbinden“, dann „Start“ im Chat – nichts muss angelegt werden. Der eigene Bot braucht ein Token von @BotFather, ohne Server von AI Hub Bar dazwischen. Das Menü ist im Bot selbst: /menu – Limits, Sitzungen, Aufgaben, Mac. Was dupliziert wird, bestimmt der Chip „Telegram“ auf der Seite des Moduls.",
               "name" : "Telegram"
             },
             {
-              "detail" : "Die Menütaste des gemeinsamen Bots öffnet eine App direkt in Telegram: Limits, Sitzungen mit „Erlauben“ und „Ablehnen“, Aufgaben, Berichte und Mitteilungseinstellungen.",
+              "detail" : "Die Menütaste des gemeinsamen Bots öffnet eine App direkt in Telegram: Limits, Sitzungen mit „Erlauben“ und „Ablehnen“, Aufgaben und Mitteilungseinstellungen.",
               "name" : "Die App im Bot"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Antworten aus Telegram"
             },
             {
-              "detail" : "Führt zur Sitzung, zum PR, zum Protokoll oder zum Bericht.",
+              "detail" : "Führt zur Sitzung, zum PR oder zum Protokoll.",
               "name" : "Klick auf eine Mitteilung"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Einen Claude-Befehl ausführen (--background — im Hintergrund, --print — nur anzeigen).",
               "name" : "--claude next|task|finish <Ordner>"
-            },
-            {
-              "detail" : "Gemeinsamer Befehl.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "Liste der Sitzungen; einen Terminal-Tab zeigen.",

@@ -1,8 +1,7 @@
 import Foundation
 
-/// The built-in git scanner (SPEC-modes §3, source «git-репозитории»): what `report.py --json` gives Oleh, for people
-/// without `_daily-report`. Every subfolder with a `.git` is a project; the result is the same JSON shape
-/// `ProjectsReport` decodes, so the panel shows both the same way.
+/// The built-in git scanner (SPEC-modes §3, source «git-репозитории»). Every subfolder with a `.git` is a project; the
+/// result is the JSON shape `ProjectsReport` decodes.
 enum GitScanner {
     static let statusCandidates = ["docs/STATUS.md", "STATUS.md"]
 
@@ -46,7 +45,7 @@ enum GitScanner {
         text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
 
-    /// One repository as a `report.py` project: branch, changes, stashes, worktrees, PRs with CI, STATUS.md, and
+    /// One repository as a project: branch, changes, stashes, worktrees, PRs with CI, STATUS.md, and
     /// «attention» items whose worst level is the health dot.
     static func project(_ repo: URL, fetch: Bool, gh: String?) async -> [String: Any] {
         var attention: [[String: String]] = []

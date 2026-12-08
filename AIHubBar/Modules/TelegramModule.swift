@@ -10,8 +10,8 @@ extension ModuleDefinition {
         group: .ai,
         symbol: "paperplane",
         title: "Telegram",
-        summary: String(localized: "Свой бот в Telegram с меню: лимиты, сессии и фоновые задачи, отчёты, очистка сборок. Отвечает только вашему чату и только с одного Mac."),
-        tagline: String(localized: "Бот с меню: отчёты, сессии, Mac"),
+        summary: String(localized: "Свой бот в Telegram с меню: лимиты, сессии и фоновые задачи. Отвечает только вашему чату и только с одного Mac."),
+        tagline: String(localized: "Бот с меню: лимиты, сессии, Mac"),
         isPanelBlock: false,
         places: [],
         keywords: ["Telegram", String(localized: "Бот"), "@BotFather", "/report"]
@@ -95,8 +95,8 @@ struct TelegramBotSection: View {
             Text("Бот")
         } footer: {
             Footnote(text: bot.usesSharedBot
-                     ? String(localized: "Общий бот AI Hub Bar: создавать ничего не нужно — «Подключить Telegram», затем «Start» в Telegram. Сообщения идут через сервер AI Hub Bar (Cloudflare), который их не хранит; без посредника — «Свой бот». Команды: /menu, /report, /status, /clean, /macs, /help.")
-                     : String(localized: "Создайте бота в @BotFather (/newbot) и вставьте токен — он хранится только в связке ключей. «Привязать чат» откроет бота: нажмите «Start». Команды: /menu, /report, /status, /clean, /help; кнопки меняют одно сообщение. Через этого бота приходят и итоги фоновых задач, пороги лимитов, недельная сводка, напоминания — где у модуля включён Telegram. Отчёты report.py присылает бот из _daily-report/config.json."))
+                     ? String(localized: "Общий бот AI Hub Bar: создавать ничего не нужно — «Подключить Telegram», затем «Start» в Telegram. Сообщения идут через сервер AI Hub Bar (Cloudflare), который их не хранит; без посредника — «Свой бот». Команды: /menu, /journal, /macs, /help.")
+                     : String(localized: "Создайте бота в @BotFather (/newbot) и вставьте токен — он хранится только в связке ключей. «Привязать чат» откроет бота: нажмите «Start». Команды: /menu, /journal, /help; кнопки меняют одно сообщение. Через этого бота приходят и итоги фоновых задач, пороги лимитов, недельная сводка, напоминания — где у модуля включён Telegram."))
         }
     }
 
@@ -140,14 +140,6 @@ struct TelegramBotSection: View {
                     }
                     .disabled(token.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-            }
-        }
-        if bot.dailyReportBotAvailable {
-            LabeledContent {
-                Button("Взять бота из _daily-report") { Task { await bot.adoptDailyReportBot() } }
-                    .help("Скопировать токен и чат из _daily-report/config.json в связку ключей")
-            } label: {
-                Label("Бот _daily-report", systemImage: "arrow.down.doc")
             }
         }
         IconRow("Чат", systemImage: "person.crop.circle") {

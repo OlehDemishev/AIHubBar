@@ -175,9 +175,6 @@ private struct ProfileEditor: View {
                     ForEach(SourceKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 switch mode.source {
-                case let .gitReport(projects, dailyReport):
-                    TildeFolderField(title: String(localized: "Папка проектов"), path: projects) { mode.source = .gitReport(projects: $0, dailyReport: dailyReport) }
-                    TildeFolderField(title: String(localized: "Папка _daily-report"), path: dailyReport) { mode.source = .gitReport(projects: projects, dailyReport: $0) }
                 case let .gitBuiltin(path):
                     TildeFolderField(title: String(localized: "Папка проектов"), path: path) { mode.source = .gitBuiltin(projects: $0) }
                 case let .folders(path):
@@ -187,6 +184,10 @@ private struct ProfileEditor: View {
                 case .none:
                     EmptyView()
                 }
+            }
+
+            if case let .gitBuiltin(projects) = mode.source {
+                sharedRulesSection(projects: projects)
             }
 
             if mode.source.isFolders {
@@ -279,6 +280,25 @@ private struct ProfileEditor: View {
         .onChange(of: stored) { if let stored, stored != mode { mode = stored } }
     }
 
+    /// «Общие правила»: one rules file for all the profile's git projects, which keep a journal in docs/STATUS.md.
+    private func sharedRulesSection(projects: String) -> some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { mode.sharedRules != nil },
+                set: { mode.sharedRules = $0 ? projects + "/CLAUDE.md" : nil }
+            )) {
+                Label("Общие правила для всех проектов", systemImage: "list.bullet.rectangle")
+            }
+            if let rules = mode.sharedRules {
+                TildeFolderField(title: String(localized: "Файл правил"), path: rules, file: true) { mode.sharedRules = $0 }
+            }
+        } header: {
+            Text("Правила для Claude")
+        } footer: {
+            Footnote(text: String(localized: "Включено — «Следующий шаг», «Своя задача» и «Завершить сессию» просят Claude работать по одному файлу правил для всех проектов и вести в каждом проекте журнал docs/STATUS.md: шапка с Next и Needs, записи сверху. Выключено — Claude следует CLAUDE.md или AGENTS.md самого проекта."))
+        }
+    }
+
     /// The profile's blocks are edited in Settings → «Что показывать» (SPEC-settings §3); here only what it shows and a way there.
     private var panelSection: some View {
         let shown = mode.moduleList.filter { $0.shown && modes.isOn($0.kind) }
@@ -296,7 +316,7 @@ private struct ProfileEditor: View {
         } header: {
             Text("Панель")
         } footer: {
-            Footnote(text: String(localized: "Блоки панели этого профиля сверху вниз. «Ближайшее», «Проекты» и «Отчёты» появляются, когда у профиля включён календарь, есть источник проектов или команды _daily-report."))
+            Footnote(text: String(localized: "Блоки панели этого профиля сверху вниз. «Ближайшее» и «Проекты» появляются, когда у профиля включён календарь или есть источник проектов."))
         }
     }
 }
@@ -305,6 +325,8 @@ private struct ProfileEditor: View {
 private struct TildeFolderField: View {
     let title: String
     let path: String
+    /// A Markdown file instead of a folder («Общие правила»).
+    var file = false
     let onChange: (String) -> Void
 
     var body: some View {
@@ -314,18 +336,21 @@ private struct TildeFolderField: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .foregroundStyle(FileManager.default.fileExists(atPath: PathText.expand(path)) ? .primary : Color.failure)
-                    .help(FileManager.default.fileExists(atPath: PathText.expand(path)) ? PathText.expand(path) : String(localized: "Папки нет на этом Mac — выберите свою"))
+                    .help(FileManager.default.fileExists(atPath: PathText.expand(path)) ? PathText.expand(path)
+                          : file ? String(localized: "Файла нет на этом Mac — выберите свой") : String(localized: "Папки нет на этом Mac — выберите свою"))
                 Button("Выбрать…") {
                     let panel = NSOpenPanel()
-                    panel.canChooseDirectories = true
-                    panel.canChooseFiles = false
-                    panel.directoryURL = URL(fileURLWithPath: PathText.expand(path))
+                    panel.canChooseDirectories = !file
+                    panel.canChooseFiles = file
+                    if file, let markdown = UTType(filenameExtension: "md") { panel.allowedContentTypes = [markdown] }
+                    let expanded = URL(fileURLWithPath: PathText.expand(path))
+                    panel.directoryURL = file ? expanded.deletingLastPathComponent() : expanded
                     NSApp.activate()
                     if panel.runModal() == .OK, let url = panel.url { onChange(PathText.tilde(url.path)) }
                 }
             }
         } label: {
-            Label(title, systemImage: "folder")
+            Label(title, systemImage: file ? "doc.text" : "folder")
         }
     }
 }
@@ -398,12 +423,11 @@ enum SettingsFiles {
 
 /// The project sources a mode can be switched between in Settings.
 private enum SourceKind: CaseIterable, Hashable {
-    case git, report, folders, inbox, none
+    case git, folders, inbox, none
 
     init(_ source: ProjectSource) {
         switch source {
         case .gitBuiltin: self = .git
-        case .gitReport: self = .report
         case .folders: self = .folders
         case .inbox: self = .inbox
         case .none: self = .none
@@ -413,7 +437,6 @@ private enum SourceKind: CaseIterable, Hashable {
     var title: String {
         switch self {
         case .git: String(localized: "git-репозитории")
-        case .report: String(localized: "git-репозитории через report.py (_daily-report)")
         case .folders: String(localized: "папки (каждая подпапка — проект)")
         case .inbox: String(localized: "одна папка")
         case .none: String(localized: "без проектов")
@@ -425,9 +448,6 @@ private enum SourceKind: CaseIterable, Hashable {
         let folder = old.folder ?? "~/Documents"
         switch self {
         case .git: return .gitBuiltin(projects: folder)
-        case .report:
-            if case .gitReport = old { return old }
-            return .gitReport(projects: folder, dailyReport: folder + "/_daily-report")
         case .folders: return .folders(folder)
         case .inbox: return .inbox(folder)
         case .none: return .none

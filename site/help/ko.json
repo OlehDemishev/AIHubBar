@@ -812,11 +812,11 @@
               "name" : "빈도"
             },
             {
-              "detail" : "«Telegram» 모듈. 공용 봇은 버튼 하나로 연결됩니다. «Telegram 연결»을 누른 뒤 채팅에서 «Start»를 누르면 되고, 만들 것은 없습니다. 내 봇은 @BotFather의 토큰을 쓰며 AI Hub Bar 서버를 거치지 않습니다. 메뉴는 봇 안에 있습니다: /menu — 한도, 세션, 보고서, 정리. 무엇을 함께 보낼지는 모듈 페이지의 «Telegram» 칩으로 정합니다.",
+              "detail" : "«Telegram» 모듈. 공용 봇은 버튼 하나로 연결됩니다. «Telegram 연결»을 누른 뒤 채팅에서 «Start»를 누르면 되고, 만들 것은 없습니다. 내 봇은 @BotFather의 토큰을 쓰며 AI Hub Bar 서버를 거치지 않습니다. 메뉴는 봇 안에 있습니다: /menu — 한도, 세션, 작업, Mac. 무엇을 함께 보낼지는 모듈 페이지의 «Telegram» 칩으로 정합니다.",
               "name" : "Telegram"
             },
             {
-              "detail" : "공용 봇의 메뉴 버튼은 Telegram 안에서 바로 앱을 엽니다. 한도, «허용»과 «거부»가 있는 세션, 작업, 보고서, 알림 설정을 쓸 수 있습니다.",
+              "detail" : "공용 봇의 메뉴 버튼은 Telegram 안에서 바로 앱을 엽니다. 한도, «허용»과 «거부»가 있는 세션, 작업, 알림 설정을 쓸 수 있습니다.",
               "name" : "봇 안의 앱"
             },
             {
@@ -828,7 +828,7 @@
               "name" : "Telegram에서 응답"
             },
             {
-              "detail" : "세션, PR, 로그 또는 보고서로 이동합니다.",
+              "detail" : "세션, PR 또는 로그로 이동합니다.",
               "name" : "알림 클릭"
             }
           ],
@@ -852,10 +852,6 @@
             {
               "detail" : "Claude 명령 실행 (--background — 백그라운드로, --print — 보여 주기만).",
               "name" : "--claude next|task|finish <폴더>"
-            },
-            {
-              "detail" : "공통 명령.",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "세션 목록. 터미널 탭 보기.",

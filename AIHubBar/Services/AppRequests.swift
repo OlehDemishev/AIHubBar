@@ -14,7 +14,7 @@ final class AppRequests {
     nonisolated static let notificationName = Notification.Name("com.demishev.aihubbar.app-command")
     /// `--app-command` names that open a window instead of running a command.
     static let windows: [String: WindowID] = {
-        var list: [WindowID] = [.help, .cleanupOutput, .settings, .assistant, .notchSetup, .usageHistory, .pairCompare, .versions, .economics, .computers, .pairRequest]
+        var list: [WindowID] = [.help, .settings, .assistant, .notchSetup, .usageHistory, .pairCompare, .versions, .economics, .computers, .pairRequest]
         #if DEBUG
         list.append(.debugPanel)
         #endif
@@ -41,11 +41,11 @@ final class AppRequests {
     }
 
     /// Listens for `--app-command <name>` from other processes.
-    func listen(commands: CommandStore) {
+    func listen() {
         guard observer == nil else { return }
         observer = DistributedNotificationCenter.default().addObserver(
             forName: Self.notificationName, object: nil, queue: .main
-        ) { [weak self, weak commands] note in
+        ) { [weak self] note in
             let name = note.object as? String ?? ""
             MainActor.assumeIsolated {
                 AppLog.info("App command «\(name)» received")
@@ -60,8 +60,6 @@ final class AppRequests {
                     GlobalHotKey.quickPromptAction?()
                 } else if let window = Self.windows[name] {
                     self?.openWindow(window)
-                } else if let command = CommonCommand.allCases.first(where: { $0.cliName == name }) {
-                    commands?.run(command)
                 }
             }
         }

@@ -58,9 +58,8 @@ struct TelegramBotTests {
 
     @Test func routesRoundTrip() {
         let routes: [BotRoute] = BotScreen.allCases.map(BotRoute.show) + [
-            .report(ai: true, hours: nil), .report(ai: false, hours: nil), .report(ai: true, hours: 3),
-            .cleanupCheck, .cleanupAsk, .cleanupRun, .allCommands, .answer(requestID: "0f3a9c", allow: true),
-            .answer(requestID: "0f3a9c", allow: false), .menuToggle(.screen(.reports)),
+            .answer(requestID: "0f3a9c", allow: true),
+            .answer(requestID: "0f3a9c", allow: false), .menuToggle(.screen(.mac)),
             .menuToggle(.command("0f3a9c2e-1111-4222-8333-444455556666")), .menuColumns(2), .menuColumns(3), .menuDone,
             .runCommand("0f3a9c2e-1111-4222-8333-444455556666"), .requestDetails("0f3a9c"), .limitAlerts(true), .limitAlerts(false),
             .taskProject("0a1b2c3d"), .taskGo, .taskCancel, .taskForce, .taskAfterReset, .taskWorktree,
@@ -79,17 +78,16 @@ struct TelegramBotTests {
     }
 
     @Test func rejectsTamperedData() {
-        for data in ["", "nav", "nav:nowhere", "nav:home:x", "rep:ai:0", "rep:ai:169", "rep:ai:three", "cln:rm", "cln",
+        for data in ["", "nav", "nav:nowhere", "nav:home:x", "nav:reports", "rep:ai", "rep:quick", "cln:run", "cln:check", "help:all",
                      "allow:../../x", "allow:", "drop:0f3a9c", String(repeating: "a", count: 65),
                      "mt:screen:menu", "mt:screen:nowhere", "mt:cmd:../x", "mt:", "mc:4", "md:x", "run:", "run:a b", "run:../x", "req:", "req:../x", "lim:maybe", "tsk:p:xyz", "tsk:p:0a1b2c3", "tsk:maybe", "rx:", "rx:../x", "ev:x", "qh:5:6", "qh:23", "mute:2", "ka:on"] {
             #expect(BotRoute(data: data) == nil, "\(data)")
         }
     }
 
-    /// Only a confirmed cleanup cleans; screens and the confirmation itself do nothing.
+    /// Screens do nothing; answers, commands and switches do.
     @Test func whatCountsAsAnAction() {
-        #expect(!BotRoute.show(.home).isAction && !BotRoute.cleanupAsk.isAction && !BotRoute.allCommands.isAction)
-        #expect(BotRoute.cleanupRun.isAction && BotRoute.cleanupCheck.isAction && BotRoute.report(ai: false, hours: nil).isAction)
+        #expect(!BotRoute.show(.home).isAction && !BotRoute.show(.mac).isAction)
         #expect(BotRoute.answer(requestID: "a", allow: true).isAction)
         #expect(BotRoute.runCommand("a").isAction && !BotRoute.menuToggle(.screen(.mac)).isAction && !BotRoute.menuDone.isAction)
     }
@@ -104,7 +102,7 @@ struct TelegramBotTests {
         let markup = menu.replyMarkup
         #expect(markup["is_persistent"] as? Bool == true && markup["resize_keyboard"] as? Bool == true)
         let rows = try #require(markup["keyboard"] as? [[[String: String]]])
-        #expect(rows.map { $0.map { $0["text"] } } == [["🏠 Главная", "🤖 Сессии"], ["🚀 Задача", "⏳ Лимиты"], ["📊 Отчёты", "🧹 Мак"], ["⚙️ Настройки", "❓ Команды"]])
+        #expect(rows.map { $0.map { $0["text"] } } == [["🏠 Главная", "🤖 Сессии"], ["🚀 Задача", "⏳ Лимиты"], ["💻 Мак", "⚙️ Настройки"], ["❓ Команды"]])
         for screen in BotScreen.menuScreens {
             #expect(menu.item(forText: BotMenu.title(screen)) == .screen(screen))
         }
@@ -116,7 +114,7 @@ struct TelegramBotTests {
         var config = BotMenuConfig(items: ["screen:mac", "cmd:\(deploy.id)", "cmd:deleted-command", "screen:nowhere", "cmd:\(downloads.id)"], columns: 3)
         let menu = BotMenu(config, commands: [deploy, downloads])
         // 🏠 comes back first; a deleted command and an unknown screen drop out.
-        #expect(menu.entries.map(\.title) == ["🏠 Главная", "🧹 Мак", "▶️ Собрать <Cantero>", "▶️ Загрузки"])
+        #expect(menu.entries.map(\.title) == ["🏠 Главная", "💻 Мак", "▶️ Собрать <Cantero>", "▶️ Загрузки"])
         #expect(menu.rows.map(\.count) == [3, 1])
         #expect(menu.item(forText: "▶️ Загрузки") == .command(downloads.id))
         // Two commands with one title stay apart.
@@ -131,11 +129,11 @@ struct TelegramBotTests {
         var config = BotMenuConfig()
         config.toggle(.screen(.home))
         #expect(config.contains(.screen(.home)) && config.items.first == "screen:home")
-        config.toggle(.screen(.reports))
-        #expect(!config.contains(.screen(.reports)))
+        config.toggle(.screen(.mac))
+        #expect(!config.contains(.screen(.mac)))
         config.toggle(.command(deploy.id))
         config.move(.command(deploy.id), by: -1)
-        #expect(config.items == ["screen:home", "screen:sessions", "screen:task", "screen:limits", "screen:mac", "screen:settings", "cmd:\(deploy.id)", "screen:help"])
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:task", "screen:limits", "screen:settings", "cmd:\(deploy.id)", "screen:help"])
         config.move(.command(deploy.id), by: -10)
         #expect(config.items.first == "cmd:\(deploy.id)")
     }
@@ -162,7 +160,7 @@ struct TelegramBotTests {
         config.items.append("cmd:\(deploy.id)")
         let screen = BotScreens.menuSetup(config, commands: [deploy, downloads], profile: "Тексты <x>")
         let titles = screen.buttons.flatMap { $0 }.map(\.title)
-        #expect(titles.contains("✅ 📊 Отчёты") && titles.contains("✅ ▶️ Собрать <Cantero>") && titles.contains("☐ ▶️ Загрузки"))
+        #expect(titles.contains("✅ 💻 Мак") && titles.contains("✅ ▶️ Собрать <Cantero>") && titles.contains("☐ ▶️ Загрузки"))
         #expect(!titles.contains { $0.contains("Главная") })
         #expect(screen.html.contains("Тексты &lt;x&gt;"))
         #expect(screen.buttons.flatMap { $0 }.map(\.route).contains(.menuColumns(3)))
@@ -191,19 +189,13 @@ struct TelegramBotTests {
         #expect(BotCommand(text: "/menu") == .menu)
         #expect(BotCommand(text: "/start") == .start(code: nil))
         #expect(BotCommand(text: "/start 123456") == .start(code: "123456"))
-        #expect(BotCommand(text: "/report") == .report(ai: true, hours: nil))
-        #expect(BotCommand(text: "/report@my_bot 3") == .report(ai: true, hours: 3))
-        #expect(BotCommand(text: "/status 1,5") == .report(ai: false, hours: 1.5))
-        #expect(BotCommand(text: "/report 1000") == .report(ai: true, hours: 168))
-        #expect(BotCommand(text: "/report 0") == .report(ai: true, hours: 0.25))
-        #expect(BotCommand(text: "/report three") == .badHours)
-        #expect(BotCommand(text: "/report nan") == .badHours)
-        #expect(BotCommand(text: "/clean") == .clean(check: false))
-        #expect(BotCommand(text: "/clean check") == .clean(check: true))
+        #expect(BotCommand(text: "/report") == .unknown)
+        #expect(BotCommand(text: "/status 3") == .unknown)
+        #expect(BotCommand(text: "/clean") == .unknown)
         #expect(BotCommand(text: "/HELP") == .help)
         #expect(BotCommand(text: "/rm") == .unknown)
         #expect(BotCommand(text: "/cancel") == .cancel)
-        #expect(BotCommand.menuList.map(\.command) == ["menu", "report", "status", "clean", "run", "journal", "help"])
+        #expect(BotCommand.menuList.map(\.command) == ["menu", "run", "journal", "help"])
         #expect(BotCommand(text: "/run Air app go") == .remoteRun("Air app go"))
     }
 
@@ -220,7 +212,7 @@ struct TelegramBotTests {
         #expect(screen.html.contains("Mac &lt;mini&gt;"))
         #expect(screen.html.contains("42 %") && screen.html.contains("12 %") && screen.html.contains("2 ч 10 мин"))
         #expect(screen.html.contains("2 работают, 1 ждут") && screen.html.contains("Фоновые задачи: 3"))
-        #expect(screen.buttons.flatMap { $0 }.map(\.route) == [.show(.sessions), .show(.task), .show(.limits), .show(.reports), .show(.mac), .show(.home), .show(.help)])
+        #expect(screen.buttons.flatMap { $0 }.map(\.route) == [.show(.sessions), .show(.task), .show(.limits), .show(.mac), .show(.home), .show(.help)])
         let rows = try #require(screen.replyMarkup["inline_keyboard"] as? [[[String: String]]])
         #expect(rows.first?.map { $0["callback_data"] } == ["nav:sessions", "nav:task"])
     }
@@ -230,46 +222,24 @@ struct TelegramBotTests {
         #expect(screen.html.contains("лимиты ещё не загружены"))
     }
 
-    @Test func reportsScreen() {
-        let screen = BotScreens.reports(job: "Готовлю <отчёт>", otherBot: true)
-        #expect(screen.html.contains("_daily-report/config.json") && screen.html.contains("Готовлю &lt;отчёт&gt;"))
-        #expect(screen.buttons[1].map(\.route) == [.report(ai: true, hours: 1), .report(ai: true, hours: 3), .report(ai: true, hours: 24)])
-        #expect(!BotScreens.reports(job: nil, otherBot: false).html.contains("config.json"))
+    @Test func helpListsTheCommands() {
+        #expect(BotScreens.help.buttons.flatMap { $0 }.map(\.route) == [.show(.menu), .show(.home)])
+        #expect(BotScreens.help.html.contains("/journal") && !BotScreens.help.html.contains("/clean") && !BotScreens.help.html.contains("/report"))
     }
 
-    @Test func cleanupAsksFirst() {
-        #expect(BotScreens.mac(freeBytes: nil, job: nil).buttons[0].map(\.route) == [.cleanupCheck, .cleanupAsk])
-        #expect(BotScreens.cleanupConfirm.buttons[0].map(\.route) == [.cleanupRun, .show(.mac)])
+    /// The Mac screen has the free disk and «Не спать»; nothing cleans anything there.
+    @Test func theMacScreenOnlyShows() {
+        let screen = BotScreens.mac(freeBytes: 182_000_000_000)
+        #expect(screen.html.hasPrefix("💻") && screen.html.contains("182"))
+        #expect(screen.buttons.flatMap { $0 }.map(\.route) == [.show(.home)])
     }
 
-    @Test func helpOffersAllCommandsWhenThereAreSome() {
-        #expect(BotScreens.help(hasAllCommands: true).buttons.first?.first?.route == .allCommands)
-        #expect(BotScreens.help(hasAllCommands: false).buttons.flatMap { $0 }.map(\.route) == [.show(.menu), .show(.home)])
-        #expect(BotScreens.help(hasAllCommands: false).html.contains("/clean"))
-    }
-
-    @Test func cleanupOutputIsCutAndEscaped() {
-        let output = (1...30).map { "  line <\($0)>" }.joined(separator: "\n")
-        let html = BotScreens.cleanupOutput(output)
-        #expect(html.hasPrefix("<pre>line &lt;1&gt;\n") && html.contains("line &lt;25&gt;") && !html.contains("line &lt;26&gt;"))
-        #expect(html.contains("ещё 5 строк"))
-        #expect(BotScreens.cleanupOutput("").contains("нет вывода"))
-        #expect(BotScreens.failure("Отчёт не получился", output: "a\nb <c>").contains("<code>a\nb &lt;c&gt;</code>"))
-    }
-
-    @Test func hoursSinceTheMorningReport() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
-        func at(_ hour: Int, _ minute: Int) throws -> Date {
-            try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 3, hour: hour, minute: minute)))
-        }
-        #expect(BotScreens.hoursSinceMorning(now: try at(13, 0), calendar: calendar) == 3)
-        // Right after the report and before it: since yesterday's.
-        #expect(abs(BotScreens.hoursSinceMorning(now: try at(10, 3), calendar: calendar) - 24.05) < 0.001)
-        #expect(BotScreens.hoursSinceMorning(now: try at(8, 0), calendar: calendar) == 22)
-        #expect(BotScreens.hoursText(0.5) == "30 мин")
-        #expect(BotScreens.hoursText(3) == "3 ч")
-        #expect(BotScreens.hoursText(1.5).hasPrefix("1") && BotScreens.hoursText(1.5).hasSuffix("5 ч"))
+    /// A keyboard sent before still says «🧹 Мак» until 🏠 brings the new one.
+    @Test func theOldMacButtonStillWorks() {
+        let menu = BotMenu(BotMenuConfig(), commands: [])
+        #expect(menu.item(forText: "🧹 Мак") == .screen(.mac))
+        #expect(menu.item(forText: "💻 Мак") == .screen(.mac))
+        #expect(menu.item(forText: "📊 Отчёты") == nil)
     }
 }
 
@@ -473,21 +443,21 @@ struct TelegramSettingsTests {
 
     @Test func settingsScreen() {
         let screen = BotScreens.settings(events: [(.backgroundResults, true), (.calendarReminders, false)],
-                                         quiet: QuietHours(from: 23, to: 8), mutedUntil: at(15), morningHour: 10, now: at(14))
+                                         quiet: QuietHours(from: 23, to: 8), mutedUntil: at(15), now: at(14))
         let titles = screen.buttons.flatMap { $0 }.map(\.title)
         #expect(titles.contains("✅ Итоги фоновых задач") && titles.contains("☐ Напоминания календаря"))
         #expect(titles.contains("● 23–08") && titles.contains("○ Без тихих часов"))
-        #expect(screen.html.contains("23:00–08:00") && screen.html.contains("10:00"))
+        #expect(screen.html.contains("23:00–08:00") && !screen.html.contains("🌅"))
         #expect(screen.buttons.flatMap { $0 }.map(\.route).contains(.mute(false)))
-        let calm = BotScreens.settings(events: [], quiet: nil, mutedUntil: nil, morningHour: nil, now: at(14))
+        let calm = BotScreens.settings(events: [], quiet: nil, mutedUntil: nil, now: at(14))
         #expect(calm.buttons.flatMap { $0 }.map(\.route).contains(.mute(true)) && !calm.html.contains("🌅"))
         #expect(calm.buttons.flatMap { $0 }.map(\.title).contains("● Без тихих часов"))
     }
 
     @Test func keepAwakeOnTheMacScreen() {
-        #expect(!BotScreens.mac(freeBytes: nil, job: nil).buttons.flatMap { $0 }.map(\.route).contains(.keepAwake(true)))
-        #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: false).buttons[1].map(\.route) == [.keepAwake(true)])
-        #expect(BotScreens.mac(freeBytes: nil, job: nil, keepAwake: true).buttons[1].map(\.route) == [.keepAwake(false)])
+        #expect(!BotScreens.mac(freeBytes: nil).buttons.flatMap { $0 }.map(\.route).contains(.keepAwake(true)))
+        #expect(BotScreens.mac(freeBytes: nil, keepAwake: false).buttons[0].map(\.route) == [.keepAwake(true)])
+        #expect(BotScreens.mac(freeBytes: nil, keepAwake: true).buttons[0].map(\.route) == [.keepAwake(false)])
         #expect(BotRoute.keepAwake(true).isAction && !BotRoute.event(.requests).isAction && !BotRoute.mute(true).isAction)
     }
 }

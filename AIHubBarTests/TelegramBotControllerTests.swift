@@ -24,9 +24,7 @@ struct TelegramBotControllerTests {
             settings = AppSettings(defaults: UserDefaults(suiteName: name)!)
             let folder = FileManager.default.temporaryDirectory.appending(path: name)
             approvalsFolder = folder.appending(path: "approvals")
-            // An empty folder: no `_daily-report` of this Mac, whose config could bind a chat.
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            settings.dailyReportDirectory = folder.path
             settings.telegramChatID = chat
             settings.telegramApprovals = true
             settings.telegramBot.shared = false
@@ -197,9 +195,11 @@ struct TelegramBotControllerTests {
         let bot = Bot()
         bot.addRequest()
         await bot.controller.handle(press(.answer(requestID: "req1", allow: true)), afterGap: true)
-        await bot.controller.handle(press(.cleanupRun), afterGap: true)
+        var awake: Bool?
+        bot.controller.setKeepAwake = { awake = $0 }
+        await bot.controller.handle(press(.keepAwake(true)), afterGap: true)
         #expect(bot.decision("req1") == nil)
-        #expect(bot.controller.job == nil)
+        #expect(awake == nil)
         #expect(bot.methods == ["answerCallbackQuery", "answerCallbackQuery"])
         #expect(bot.calls.allSatisfy { $0.parameters["text"] != nil })
 
@@ -228,14 +228,14 @@ struct TelegramBotControllerTests {
         #expect(awake == true)
     }
 
-    /// Cleaning takes the confirmation's own button.
-    @Test func cleanupAsksFirst() async {
+    /// The commands that ran another program's reports and cleanup are gone: the bot says it doesn't know them.
+    @Test func reportsAndCleanupAreNotCommands() async {
         let bot = Bot()
-        await bot.controller.handle(message("/clean"), afterGap: false)
-        await bot.controller.handle(press(.cleanupAsk), afterGap: false)
-        #expect(bot.controller.job == nil)
-        #expect(bot.count("sendMessage") == 1)
-        #expect(bot.count("editMessageText") == 1)
+        for text in ["/report", "/status 3", "/clean"] {
+            await bot.controller.handle(message(text), afterGap: false)
+        }
+        #expect(bot.count("sendMessage") == 3)
+        #expect(bot.calls.filter { $0.method == "sendMessage" }.allSatisfy { ($0.parameters["text"] as? String)?.contains("/help") == true })
     }
 
     // MARK: Permission requests

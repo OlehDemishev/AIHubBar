@@ -63,8 +63,7 @@ struct BotMenu: Equatable, Sendable {
     static func title(_ screen: BotScreen) -> String {
         switch screen {
         case .home: "🏠 " + String(localized: "Главная")
-        case .reports: "📊 " + String(localized: "Отчёты")
-        case .mac: "🧹 " + String(localized: "Мак")
+        case .mac: "💻 " + String(localized: "Мак")
         case .help: "❓ " + String(localized: "Команды")
         case .menu: "⚙️ " + String(localized: "Меню")
         case .sessions: "🤖 " + String(localized: "Сессии")
@@ -86,6 +85,8 @@ struct BotMenu: Equatable, Sendable {
     /// The item a menu press asks for; nil for any other text.
     func item(forText text: String) -> BotMenuItem? {
         let text = text.trimmingCharacters(in: .whitespaces)
+        // A keyboard sent before the cleanup left the bot still says «🧹 Мак» until 🏠 sends the new one.
+        if text == "🧹 " + String(localized: "Мак"), entries.contains(where: { $0.item == .screen(.mac) }) { return .screen(.mac) }
         return entries.first { $0.title == text }?.item
     }
 
