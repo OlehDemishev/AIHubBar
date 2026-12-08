@@ -32,8 +32,12 @@ enum TelegramApprovalText {
         return question.options.map(\.label)
     }
 
-    /// Under a question the buttons can't answer.
-    static var answerElsewhere: String { String(localized: "Ответить можно в AI Hub Bar или на телефоне.") }
+    /// Under a question the buttons can't answer. Off the main actor: the phone only once its app is out for everyone
+    /// (`Availability.Released`).
+    static var answerElsewhere: String {
+        Availability.Released.phoneApp ? String(localized: "Ответить можно в AI Hub Bar или на телефоне.")
+                                       : String(localized: "Ответить можно в AI Hub Bar.")
+    }
 
     static func keyboard(_ request: ApprovalRequest) -> [String: Any] {
         // «Разрешить» on a question would only make the agent ask it again in text.

@@ -12,6 +12,13 @@ struct ComputersWindow: View {
     /// Inside the main window: this Mac's card first (the agreed mock-up), and no window-sized minimum.
     var embedded = false
 
+    /// What «Добавить устройство…» adds: phones only once the phone app is out (`Availability.phoneApp`).
+    private static var addHint: String {
+        Availability.phoneApp
+            ? String(localized: "«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.")
+            : String(localized: "«Добавить устройство…» подключит другой компьютер за пару шагов.")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
@@ -28,7 +35,7 @@ struct ComputersWindow: View {
             if MobileFeature.isOn, !links.links.isEmpty {
                 LinksSection().padding([.horizontal, .top], 16)
             }
-            if MobileFeature.isOn, !phones.phones.isEmpty {
+            if MobileFeature.isOn, !phones.listed.isEmpty {
                 PhonesSection().padding([.horizontal, .top], 16)
             }
             if embedded {
@@ -37,7 +44,7 @@ struct ComputersWindow: View {
                         ThisMacCard()
                         ForEach(settings.remoteMachines) { ComputerCard(machine: $0) }
                         if settings.remoteMachines.isEmpty {
-                            Text("«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.")
+                            Text(Self.addHint)
                                 .foregroundStyle(Design.Base.secondary.color)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -48,7 +55,7 @@ struct ComputersWindow: View {
                 ContentUnavailableView {
                     Label("Других компьютеров пока нет", systemImage: "desktopcomputer")
                 } description: {
-                    Text("«Добавить устройство…» подключит телефон, планшет или другой компьютер за пару шагов.")
+                    Text(Self.addHint)
                 } actions: {
                     Button("Добавить устройство…") { adding = .computer }
                 }

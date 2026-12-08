@@ -309,7 +309,8 @@ struct TelegramSessionsLimitsTests {
         #expect(TelegramApprovalText.choices(question) == nil)
         let several = BotScreens.request(question, project: "Ambo", canAnswer: true)
         #expect(several.buttons.map { $0.map(\.route) } == [[.answer(requestID: "0f3a9c", allow: false)], [.requestDetails("0f3a9c")]])
-        #expect(several.html.contains("Ответить можно в AI Hub Bar или на телефоне."))
+        #expect(several.html.contains(TelegramApprovalText.answerElsewhere))
+        #expect(Availability.Released.phoneApp || !several.html.contains("телефон"), "no phone until its app is out")
         #expect(BotScreens.request(question, project: "Ambo", canAnswer: false).buttons.map { $0.map(\.route) } == [[.requestDetails("0f3a9c")]])
 
         // In the list: ❌ and ℹ️ only.
