@@ -161,6 +161,11 @@ impl Run {
         self.other.get("pair").and_then(Value::as_str)
     }
 
+    /// The session this run goes on with (the Mac's `continues`).
+    pub fn continues(&self) -> Option<&str> {
+        self.other.get("continues").and_then(Value::as_str)
+    }
+
     /// The variant of a pair that was removed (the Mac's `discarded`).
     pub fn discarded(&self) -> bool {
         self.other.get("discarded").and_then(Value::as_bool) == Some(true)
@@ -403,6 +408,22 @@ pub fn arguments(prompt: &str, session_id: &str, settings_file: &Path) -> Vec<St
     .collect()
 }
 
+/// `claude -p` going on with a session's history (the Mac's `BackgroundPermissions.resuming`): in place (`--resume`, the
+/// session keeps its id, so no `--session-id`), or a copy of it (`--fork-session` with the run's own id) while the
+/// session is open.
+pub fn resuming(mut args: Vec<String>, session: &str, fork: bool) -> Vec<String> {
+    if !fork {
+        if let Some(at) = args.iter().position(|a| a == "--session-id").filter(|at| at + 1 < args.len()) {
+            args.drain(at..=at + 1);
+        }
+    }
+    args.extend(["--resume".to_owned(), session.to_owned()]);
+    if fork {
+        args.push("--fork-session".to_owned());
+    }
+    args
+}
+
 /// What the next agent is asked when a task is handed over at a limit. English: it is read by the agent, and both
 /// Claude and Codex take it. The other agent is told that work may already be there, so it reads the folder before
 /// it writes.
@@ -465,6 +486,9 @@ pub struct NewRun<'a> {
     pub review_of: Option<&'a str>,
     /// «Одна задача двум сервисам»: the id both runs of the pair carry (the Mac's `pair`).
     pub pair: Option<&'a str>,
+    /// «Продолжить…» (`session.continue`): the session the run goes on with, and whether as a copy (`--fork-session`,
+    /// while it is open). The run keeps it as the Mac's `continues`.
+    pub resume: Option<(&'a str, bool)>,
 }
 
 /// Starts `claude -p` (or `codex exec`) in the folder with no window, its output into the log; the run is saved before
@@ -506,9 +530,17 @@ pub fn start(dir: &Path, program: &Path, new: &NewRun) -> io::Result<(Run, Child
     if let Some(pair) = new.pair {
         run.other.insert("pair".into(), json!(pair));
     }
+    if let Some((session, _)) = new.resume {
+        run.other.insert("continues".into(), json!(session));
+    }
     let log = File::create(run.log_path(dir))?;
     let mut process = command::command(program);
-    let args = if new.codex { codex::arguments(new.prompt, codex::git_directory(new.folder).as_deref(), new.review_of.is_some()) } else { arguments(new.prompt, &id, &settings) };
+    let args = match (new.codex, new.resume) {
+        (true, Some((session, _))) => codex::resume_arguments(session, new.prompt, codex::git_directory(new.folder).as_deref()),
+        (true, None) => codex::arguments(new.prompt, codex::git_directory(new.folder).as_deref(), new.review_of.is_some()),
+        (false, Some((session, fork))) => resuming(arguments(new.prompt, &id, &settings), session, fork),
+        (false, None) => arguments(new.prompt, &id, &settings),
+    };
     process.args(command::arguments_for(program, args)).current_dir(new.folder);
     process.stdin(Stdio::null()).stdout(log.try_clone()?).stderr(log);
     let child = process.spawn()?;
@@ -557,6 +589,14 @@ pub mod codex {
             args.extend(["--add-dir".to_owned(), git.to_string_lossy().into_owned()]);
         }
         args.extend(["--json".to_owned(), "--skip-git-repo-check".to_owned(), prompt.to_owned()]);
+        args
+    }
+
+    /// `codex exec resume <session> <prompt>`: a Codex session going on in place with its history.
+    pub fn resume_arguments(session: &str, prompt: &str, git_directory: Option<&Path>) -> Vec<String> {
+        let mut args = arguments(prompt, git_directory, false);
+        args.pop();
+        args.extend(["resume".to_owned(), session.to_owned(), prompt.to_owned()]);
         args
     }
 
@@ -930,6 +970,19 @@ pub fn finish(run: &mut Run, log: &str, stopped: Option<RunState>, texts: &Finis
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_session_goes_on_in_place_or_as_a_copy() {
+        let args = arguments("Дальше", "run-id", Path::new("s.json"));
+        let in_place = resuming(args.clone(), "sess", false);
+        assert!(!in_place.contains(&"--session-id".to_owned()) && !in_place.contains(&"run-id".to_owned()));
+        assert_eq!(in_place[in_place.len() - 2..], ["--resume".to_owned(), "sess".to_owned()]);
+        let copy = resuming(args, "sess", true);
+        assert!(copy.windows(2).any(|w| w == ["--session-id".to_owned(), "run-id".to_owned()]));
+        assert_eq!(copy[copy.len() - 3..], ["--resume".to_owned(), "sess".to_owned(), "--fork-session".to_owned()]);
+        let codex_args = codex::resume_arguments("thread", "Дальше", None);
+        assert_eq!(codex_args, ["exec", "--sandbox", "workspace-write", "--json", "--skip-git-repo-check", "resume", "thread", "Дальше"]);
+    }
+
     use super::*;
 
     /// Shapes from a real `claude -p --output-format stream-json --verbose` run (the Mac's test log).
@@ -1233,6 +1286,7 @@ not json at all
             codex: false,
             review_of: None,
             pair: None,
+            resume: None,
         };
         let (mut run, mut child) = start(&runs, &fake, &new).unwrap();
         assert!(child.wait().unwrap().success());

@@ -32,6 +32,7 @@ pub mod ipc;
 pub mod journal;
 pub mod keep_awake;
 pub mod keys;
+pub mod later_continues;
 pub mod launch;
 pub mod local_servers;
 pub mod mcp;

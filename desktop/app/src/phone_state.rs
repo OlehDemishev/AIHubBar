@@ -553,8 +553,15 @@ impl PhoneState {
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
             // `push.prefs` is kept by the hub itself.
-            // Continuing a session (the Mac's #899) is not ported yet.
-            HubCommand::SessionContinue(_) => reply(false, Some("not_allowed")),
+            HubCommand::SessionContinue(request) => {
+                // Another computer's session goes on there; that is not done through this computer yet.
+                let local = crate::sessions::shown().iter().any(|(s, _)| s.id == request.session);
+                if !local && app.state::<Remote>().shown(&self.workers()).iter().any(|(_, s, _, _)| s.id == request.session) {
+                    let text = strings(app).t("Это сессия другого компьютера: продолжите её там.").to_owned();
+                    return Some((MessageType::Reply, state::reply(false, Some("not_allowed"), Some(&text), None)));
+                }
+                Some((MessageType::Reply, crate::continue_session::continue_session(app, &self.name, request, from)))
+            }
             HubCommand::SessionLog { session, before, after } => Some(self.session_log(session, *before, *after)),
             HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, |h| h.send(session, text))),
             HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, |h| h.interrupt(session))),

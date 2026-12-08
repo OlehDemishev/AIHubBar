@@ -206,6 +206,7 @@ impl Phones {
                     app: env!("CARGO_PKG_VERSION").into(),
                     platform: if cfg!(windows) { "windows".into() } else { "linux".into() },
                 };
+                crate::continue_session::resume_later(app.clone(), info.name.clone());
                 let (inner, events_app) = (self.inner.clone(), app.clone());
                 let hub = Hub::new(
                     identity.clone(),
