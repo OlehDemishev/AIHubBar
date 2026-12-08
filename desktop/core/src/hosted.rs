@@ -4,14 +4,13 @@
 //!   answers wait in Claude's own queue; the turn ends with a `result` line;
 //! - with `--permission-prompt-tool stdio` a permission is asked as `control_request` `can_use_tool` (`request_id`,
 //!   `tool_name`, `input`) and answered by `control_response` `{behavior: allow, updatedInput}` or `{behavior: deny,
-//!   message}`;
+//!   message}`; `AskUserQuestion` is asked the same way, its choice going back in `updatedInput.answers` (question text →
+//!   answer, several options joined with ", "; Claude reads them back as the tool's result);
 //! - the PermissionRequest hook runs at the same time: when it answers first, Claude withdraws the request with
 //!   `control_cancel_request` — so the hook leaves a hosted session's permissions to the host (`ENVIRONMENT_KEY`);
 //! - `control_request` `interrupt` stops the answer in progress; the process stays and takes the next message.
-//!
-//! Windows has no answers with options on its cards yet, so `AskUserQuestion` is turned down at once and the agent asks
-//! in its text (the Mac's answer to a question it can't show).
 
+use crate::approvals::{Decision, Question, QuestionOption};
 use serde_json::{json, Map, Value};
 
 /// Set in a hosted session's environment: the hook opens no permission request of its own there.
@@ -71,15 +70,61 @@ pub const QUESTION_TOOL: &str = "AskUserQuestion";
 /// Why a question with options is turned down: AI Hub Bar couldn't show it as one. The agent asks in its text, the
 /// person answers by typing.
 pub const QUESTION_REFUSAL: &str = "AI Hub Bar couldn't show this question with options. Ask it in plain text and wait for the person's reply.";
+/// The person turned the question down.
+pub const QUESTION_DECLINED: &str = "The person chose not to answer these questions. Go on without the answers, or ask in plain text.";
 /// No answer on the card in time.
 pub const NO_ANSWER: &str = "No answer in AI Hub Bar in time";
 
-/// What Claude is told about a permission: allowed, denied, or (no answer in time) denied with why.
-pub fn reply(request_id: &str, input: &Value, decision: Option<bool>) -> Vec<u8> {
+/// The questions of `AskUserQuestion`'s input (`questions[]`: `question`, `header`, `multiSelect`, `options[]`:
+/// `label`, `description`) as they may be shown; None when they don't fit (`Question::fitted`).
+pub fn questions(input: &Value) -> Option<Vec<Question>> {
+    let list = input.get("questions")?.as_array()?;
+    let mut questions = Vec::new();
+    for item in list {
+        let question = item.get("question")?.as_str()?;
+        let options = item.get("options")?.as_array()?;
+        questions.push(Question {
+            question: question.to_owned(),
+            header: item.get("header").and_then(Value::as_str).map(str::to_owned),
+            multi: item.get("multiSelect").and_then(Value::as_bool).unwrap_or(false),
+            options: options
+                .iter()
+                .filter_map(|o| Some(QuestionOption { label: o.get("label")?.as_str()?.to_owned(), description: o.get("description").and_then(Value::as_str).map(str::to_owned) }))
+                .collect(),
+        });
+    }
+    Question::fitted(questions)
+}
+
+/// The tool's input with the person's answers added: `answers` maps each question's own text (as Claude sent it, not
+/// as cut for the card) to its answer; None when the counts differ.
+pub fn answered(input: &Value, answers: &[String]) -> Option<Value> {
+    let mut object = input.as_object()?.clone();
+    let list = object.get("questions")?.as_array()?;
+    if list.len() != answers.len() {
+        return None;
+    }
+    let mut map = Map::new();
+    for (item, answer) in list.iter().zip(answers) {
+        map.insert(item.get("question")?.as_str()?.to_owned(), Value::String(answer.clone()));
+    }
+    object.insert("answers".into(), Value::Object(map));
+    Some(Value::Object(object))
+}
+
+/// What Claude is told about a permission or a question (the Mac's `HostedSessions.reply`): allowed, denied, answered,
+/// or (no answer in time) denied with why. A plain «Разрешить» to a question is told as one it couldn't show.
+pub fn reply(request_id: &str, tool: &str, input: &Value, decision: Option<&Decision>) -> Vec<u8> {
+    let question = tool == QUESTION_TOOL;
     match decision {
-        Some(true) => permission(request_id, true, input, None),
-        Some(false) => permission(request_id, false, input, None),
         None => permission(request_id, false, input, Some(NO_ANSWER)),
+        Some(Decision::Deny) => permission(request_id, false, input, question.then_some(QUESTION_DECLINED)),
+        Some(Decision::Allow) if question => permission(request_id, false, input, Some(QUESTION_REFUSAL)),
+        Some(Decision::Allow) => permission(request_id, true, input, None),
+        Some(Decision::Answers(answers)) => match answered(input, answers).filter(|_| question) {
+            Some(answered) => permission(request_id, true, &answered, None),
+            None => permission(request_id, false, input, Some(QUESTION_REFUSAL)),
+        },
     }
 }
 
@@ -177,11 +222,35 @@ mod tests {
         assert_eq!(parsed(interrupt("i-1")), json!({"type": "control_request", "request_id": "i-1", "request": {"subtype": "interrupt"}}));
         let input = json!({"command": "npm test"});
         assert_eq!(
-            parsed(reply("r1", &input, Some(true))),
+            parsed(reply("r1", "Bash", &input, Some(&Decision::Allow))),
             json!({"type": "control_response", "response": {"subtype": "success", "request_id": "r1", "response": {"behavior": "allow", "updatedInput": {"command": "npm test"}}}})
         );
-        assert_eq!(parsed(reply("r1", &input, Some(false)))["response"]["response"], json!({"behavior": "deny", "message": "Denied in AI Hub Bar"}));
-        assert_eq!(parsed(reply("r1", &input, None))["response"]["response"]["message"], json!(NO_ANSWER));
+        assert_eq!(parsed(reply("r1", "Bash", &input, Some(&Decision::Deny)))["response"]["response"], json!({"behavior": "deny", "message": "Denied in AI Hub Bar"}));
+        assert_eq!(parsed(reply("r1", "Bash", &input, None))["response"]["response"]["message"], json!(NO_ANSWER));
+    }
+
+    #[test]
+    fn a_question_with_options() {
+        let input = json!({"questions": [
+            {"question": "Which language?", "header": "Lang", "multiSelect": false, "options": [{"label": "Rust", "description": "fast"}, {"label": "Go"}]},
+            {"question": "Which tests?", "multiSelect": true, "options": [{"label": "unit"}, {"label": "live"}, {"label": "none"}]}
+        ]});
+        let asked = questions(&input).unwrap();
+        assert_eq!(asked.len(), 2);
+        assert_eq!((asked[0].header.as_deref(), asked[0].options[0].description.as_deref(), asked[1].multi), (Some("Lang"), Some("fast"), true));
+        assert_eq!(questions(&json!({"questions": [{"question": "Only one?", "options": [{"label": "yes"}]}]})), None);
+        assert_eq!(questions(&json!({"command": "ls"})), None);
+
+        let answers = Decision::Answers(vec!["Rust".into(), "unit, live".into()]);
+        let response = parsed(reply("q1", QUESTION_TOOL, &input, Some(&answers)))["response"]["response"].clone();
+        assert_eq!(response["behavior"], json!("allow"));
+        assert_eq!(response["updatedInput"]["answers"], json!({"Which language?": "Rust", "Which tests?": "unit, live"}));
+        assert_eq!(response["updatedInput"]["questions"], input["questions"], "the questions go back as they came");
+        let wrong = Decision::Answers(vec!["Rust".into()]);
+        assert_eq!(parsed(reply("q1", QUESTION_TOOL, &input, Some(&wrong)))["response"]["response"]["message"], json!(QUESTION_REFUSAL));
+        assert_eq!(parsed(reply("q1", QUESTION_TOOL, &input, Some(&Decision::Allow)))["response"]["response"]["message"], json!(QUESTION_REFUSAL));
+        assert_eq!(parsed(reply("q1", QUESTION_TOOL, &input, Some(&Decision::Deny)))["response"]["response"]["message"], json!(QUESTION_DECLINED));
+        assert_eq!(parsed(reply("r1", "Bash", &json!({}), Some(&answers)))["response"]["response"]["behavior"], json!("deny"), "answers fit only a question");
     }
 
     #[test]

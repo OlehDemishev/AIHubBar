@@ -164,7 +164,7 @@ impl Sessions {
         for request in open.values() {
             if notified.insert(request.id.clone()) {
                 approvals::journal_asked(request, None);
-                let title = request.asks_title(&texts);
+                let title = request.title(&texts);
                 let body = match &request.project {
                     Some(project) if !project.is_empty() => format!("{project} · {}", request.text()),
                     _ => request.text(),
@@ -219,6 +219,8 @@ pub struct RequestRow {
     id: String,
     title: String,
     text: String,
+    /// A question with options asked on this computer: answered by choosing (`answer_request`).
+    questions: Option<Vec<approvals::Question>>,
 }
 
 #[derive(Serialize)]
@@ -357,7 +359,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
             context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
             quiet: claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-            request: open.remove(&session.id).map(|r| RequestRow { title: r.asks_title(&texts), text: r.text(), id: r.id }),
+            request: open.remove(&session.id).map(|r| RequestRow { title: r.title(&texts), text: r.text(), questions: r.questions.clone(), id: r.id }),
             id: session.id.clone(),
             project: session.display_project(),
             worktree: session.worktree_name(),
@@ -472,6 +474,22 @@ pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<S
     if let Some((request, computer)) = asked {
         approvals::journal_answered(&request, computer.as_deref(), allow);
     }
+    let _ = app.emit("sessions-changed", ());
+    Ok(())
+}
+
+/// The choices for a question with options, one text per question (a hosted session's card, asked on this computer
+/// only). An error leaves the question open.
+#[tauri::command(async)]
+pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>) -> Result<(), String> {
+    let (request, _) = asked_request(&app, &id, None).ok_or("unknown request")?;
+    let count = request.questions.as_ref().map_or(0, Vec::len);
+    let answers: Vec<String> = answers.into_iter().map(|a| a.trim().chars().take(approvals::Question::ANSWER_LIMIT).collect()).collect();
+    if count == 0 || answers.len() != count || answers.iter().any(String::is_empty) {
+        return Err("invalid answers".into());
+    }
+    approvals::answer(&paths::approvals_dir(), &id, &answers).map_err(|e| e.to_string())?;
+    approvals::journal_chosen(&request);
     let _ = app.emit("sessions-changed", ());
     Ok(())
 }
@@ -596,7 +614,7 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
                     .then(|| claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()))
                     .flatten()
                     .map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.asks_title(texts), text: r.text(), id: r.id }),
+                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.title(texts), text: r.text(), questions: None, id: r.id }),
                 id: session.id.clone(),
                 project: session.display_project(),
                 worktree: session.worktree_name(),
