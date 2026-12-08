@@ -55,6 +55,7 @@ pub mod settings;
 pub mod ssh_setup;
 pub mod stuck;
 pub mod texts;
+pub mod transcript;
 pub mod token_usage;
 pub mod toggles;
 pub mod tray_icon;

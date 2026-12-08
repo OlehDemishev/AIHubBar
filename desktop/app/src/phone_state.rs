@@ -15,7 +15,7 @@ use claudepult_core::mobile::state::{self, Collection, Collections, ComputerIds,
 use claudepult_core::remote::{Machine, RemoteRun, RunState as RemoteRunState};
 use claudepult_core::mobile::store::PairingRecord;
 use claudepult_core::runs::{EntryKind, RunState};
-use claudepult_core::{hooks, paths, texts};
+use claudepult_core::{hooks, paths, texts, transcript};
 use tauri::{AppHandle, Manager};
 
 use crate::limits::Limits;
@@ -29,11 +29,13 @@ pub struct PhoneState {
     name: String,
     sent: Mutex<Sent>,
     pushed: Mutex<PushWatch>,
+    /// The conversations read for `session.log`, each read again only as it grows.
+    transcripts: Mutex<transcript::Cache>,
 }
 
 impl PhoneState {
     pub fn new(app: AppHandle, computer: String, name: String) -> PhoneState {
-        PhoneState { app, computer, name, sent: Mutex::default(), pushed: Mutex::default() }
+        PhoneState { app, computer, name, sent: Mutex::default(), pushed: Mutex::default(), transcripts: Mutex::default() }
     }
 
     /// The other computers the phone sees: those switched on in Settings.
@@ -140,10 +142,10 @@ impl PhoneState {
             .iter()
             .map(|(session, s)| {
                 let context = if *s == claudepult_core::sessions::State::Ended { None } else { crate::sessions::context_of(session) };
-                (session.id.clone(), state::session(session, *s, context, id))
+                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session)))
             })
             .collect();
-        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id)))));
+        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None))));
         let agent_of = |session_id: &str| {
             let local = shown.iter().find(|(s, _)| s.id == session_id).map(|(s, _)| s.agent.clone());
             let there = || remote_shown.iter().find(|(_, s, _, _)| s.id == session_id).map(|(_, s, _, _)| s.agent.clone());
@@ -391,6 +393,23 @@ impl PhoneState {
     }
 }
 
+impl PhoneState {
+    /// A page of a local session's conversation, read from the file its hooks named, as the Mac's `sessionLog`. Another
+    /// computer's session is read on that computer; an agent whose file isn't known answers `not_allowed`.
+    fn session_log(&self, id: &str, before: Option<i64>, after: Option<i64>) -> (MessageType, Out) {
+        let shown = crate::sessions::shown();
+        let Some((session, _)) = shown.iter().find(|(s, _)| s.id == id) else {
+            return (MessageType::Reply, state::reply(false, Some("not_found"), None, None));
+        };
+        let Some((path, _)) = transcript::file_of(session) else {
+            return (MessageType::Reply, state::reply(false, Some("not_allowed"), None, None));
+        };
+        let labels = transcript::Labels::of(&strings(&self.app));
+        let (lines, rev) = self.transcripts.lock().unwrap().lines(&path, &labels);
+        (MessageType::SessionLog, state::session_log(id, &lines, rev, before, after))
+    }
+}
+
 impl HubHandler for PhoneState {
     fn state(&self, _pairing: &PairingRecord) -> Out {
         let now = self.collections();
@@ -495,8 +514,9 @@ impl PhoneState {
             // `push.prefs` is kept by the hub itself.
             // Continuing a session (the Mac's #899) is not ported yet.
             HubCommand::SessionContinue(_) => reply(false, Some("not_allowed")),
-            // Reading and working in a session (the Mac's SPEC-remote-sessions) is not ported yet.
-            HubCommand::SessionLog { .. } | HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
+            HubCommand::SessionLog { session, before, after } => Some(self.session_log(session, *before, *after)),
+            // Working in a session (the Mac's SPEC-remote-sessions stage 2) is not ported yet.
+            HubCommand::SessionSend { .. } | HubCommand::SessionInterrupt { .. } | HubCommand::SessionStart(_) => {
                 reply(false, Some("not_allowed"))
             }
             // Managing a session (the Mac's stage 3: rename, end, hide) is not ported yet.
