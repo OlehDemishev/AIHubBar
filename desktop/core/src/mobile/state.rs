@@ -55,7 +55,8 @@ fn tenth(value: f64) -> Out {
 }
 
 /// One session row; `log_rev` only for a conversation this computer can read (`session.log`).
-pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>) -> Out {
+/// `writable` only on a session the hub runs itself (`session.send` goes in).
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool) -> Out {
     let state = match state {
         State::Running | State::Unknown => "running",
         State::Waiting => "waiting",
@@ -82,6 +83,9 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     ]);
     if let (Some(rev), Out::Object(fields)) = (log_rev, &mut row) {
         fields.push(("log_rev".to_owned(), Out::Integer(rev)));
+    }
+    if let (true, Out::Object(fields)) = (writable, &mut row) {
+        fields.push(("writable".to_owned(), Out::Bool(true)));
     }
     row
 }
