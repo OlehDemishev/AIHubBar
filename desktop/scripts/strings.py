@@ -40,7 +40,7 @@ PATTERNS = [
     (["ui/*.html"], r'data-t(?:-title|-placeholder)?="([^"]+)"'),
     (["ui/*.html", "ui/*.js"], r'\bt\("((?:[^"\\]|\\.)+)"'),
     # In Rust only calls on a `Strings` value: `s.t("…")`, `texts.format("…"`, `strings(app).t("…")`.
-    (["app/src/**/*.rs", "core/src/**/*.rs"], r'(?:\bs|\btexts|\bstrings\([^)]*\))\.(?:t|format)\("((?:[^"\\]|\\.)+)"'),
+    (["app/src/**/*.rs", "core/src/**/*.rs"], r'(?:\bs|\bself|\btexts|\bstrings\([^)]*\))\.(?:t|format)\("((?:[^"\\]|\\.)+)"'),
 ]
 
 
@@ -61,7 +61,7 @@ def hidden_keys():
     for glob in ["app/src/**/*.rs", "core/src/**/*.rs"]:
         for path in DESKTOP.glob(glob):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if re.search(r"(?:\bs|\btexts|\bstrings\([^)]*\))\.(?:t|format)\((?:match|if)\b", line):
+                if re.search(r"(?:\bs|\bself|\btexts|\bstrings\([^)]*\))\.(?:t|format)\((?:match|if)\b", line):
                     hidden.append(f"a text the catalog can't see, put the call inside each arm: {path.relative_to(DESKTOP)}:{number}")
     return hidden
 

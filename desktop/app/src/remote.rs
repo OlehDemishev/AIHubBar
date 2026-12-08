@@ -110,8 +110,11 @@ fn machine(app: &AppHandle, id: &str) -> Option<Machine> {
 
 /// `ssh` with no console window.
 fn ssh(arguments: &[String]) -> Command {
+    if let Some(host) = arguments.iter().position(|a| a == "--").and_then(|i| arguments.get(i + 1)) {
+        remote::warm_up(host);
+    }
     let mut command = Command::new(remote::ssh_program());
-    command.args(arguments);
+    command.args(arguments).envs(claudepult_core::ssh_setup::app_key::askpass_environment());
     claudepult_core::command::hide_window(&mut command);
     command
 }
@@ -225,7 +228,7 @@ impl Remote {
     }
 
     fn connect(&self, app: &AppHandle, machine: &Machine, generation: u64) {
-        let arguments = remote::ssh_arguments(&machine.host, &remote::helper("watch --approvals"), true);
+        let arguments = machine.ssh_arguments(&remote::helper("watch --approvals"), true);
         let spawned = ssh(&arguments).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
         let mut child = match spawned {
             Ok(child) => child,
@@ -274,6 +277,14 @@ impl Remote {
         let Some(snapshot) = Snapshot::parse(line) else { return };
         let mut inner = self.inner.lock().unwrap();
         if inner.streams.get(id).map(|s| s.generation) != Some(generation) {
+            return;
+        }
+        if snapshot.format != remote::FORMAT && machine(app, id).is_some_and(|m| m.uses_app_key) {
+            // AI Hub Bar's key cannot replace the helper (its gate runs only the helper): the wizard's login does.
+            stop(&mut inner, id);
+            inner.links.insert(id.to_owned(), Link::NeedsSetup);
+            drop(inner);
+            self.changed(app);
             return;
         }
         if snapshot.format != remote::FORMAT && !inner.upgraded.contains(id) {
@@ -486,7 +497,9 @@ impl Remote {
         let id = machine.id.clone();
         {
             let mut inner = self.inner.lock().unwrap();
-            if !remote::is_valid_host(&machine.host) || !inner.setting_up.insert(id.clone()) {
+            // A computer reached with AI Hub Bar's key is set up again through the wizard's login: the key's gate runs
+            // only the helper, not a new one.
+            if !remote::is_valid_host(&machine.host) || machine.uses_app_key || !inner.setting_up.insert(id.clone()) {
                 return;
             }
             inner.setup.remove(&id);
@@ -516,6 +529,12 @@ impl Remote {
         });
     }
 
+    /// The link's state and ssh's words for the wizard: `connected`, `offline`, `needsSetup`, `connecting`.
+    pub fn link_of(&self, id: &str) -> Option<(&'static str, Option<String>)> {
+        let inner = self.inner.lock().unwrap();
+        inner.links.get(id).map(|link| (link.key(), if let Link::Offline(reason) = link { Some(reason.clone()) } else { None }))
+    }
+
     /// Tries a computer again now: from Settings.
     pub fn reconnect(&self, app: &AppHandle, id: &str) {
         {
@@ -535,7 +554,7 @@ impl Remote {
             return Err("bad request".into());
         }
         let command = remote::helper(&format!("decide {request_id} {}", if allow { "allow" } else { "deny" }));
-        let (code, _, stderr) = run_ssh(&remote::ssh_arguments(&machine.host, &command, false), "", Duration::from_secs(20))?;
+        let (code, _, stderr) = run_ssh(&machine.ssh_arguments(&command, false), "", Duration::from_secs(20))?;
         if code != 0 {
             return Err(remote::reason(&stderr, code));
         }
@@ -668,7 +687,10 @@ pub fn remote_start(app: AppHandle, machine_id: String, folder: String, agent: S
     eprintln!("start {agent} on {}", machine.host);
     let target = remote::terminal_remote(&folder, Some(&remote::with_keychain(&texts, &agent)));
     let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
-    claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    {
+        remote::warm_up(&machine.host);
+        claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    }
         .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
@@ -676,14 +698,17 @@ pub fn remote_start(app: AppHandle, machine_id: String, folder: String, agent: S
 
 /// One of the helper's short commands over ssh: (exit code, stdout, stderr).
 fn helper_call(machine: &Machine, command: &str, input: &str, timeout: Duration) -> Result<(i32, String, String), String> {
-    run_ssh(&remote::ssh_arguments(&machine.host, &remote::helper(command), false), input, timeout)
+    run_ssh(&machine.ssh_arguments(&remote::helper(command), false), input, timeout)
 }
 
 /// A terminal here with `ssh -t` there, in `folder`, running `command` through the login shell.
 fn open_there(texts: &Strings, machine: &Machine, folder: &str, command: Option<&str>) -> Result<(), String> {
     let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
     let target = remote::terminal_remote(folder, command);
-    claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    {
+        remote::warm_up(&machine.host);
+        claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    }
         .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
@@ -747,7 +772,7 @@ pub fn remote_bring_project(app: AppHandle, machine_id: String, project: String)
         return Err(texts.format("«%@» — не репозиторий git с коммитами: перенести можно только такой.", &[&name]));
     }
     let url = git_run(&["remote", "get-url", "origin"], 10).filter(|o| o.ok()).and_then(|o| remote::cloneable_url(&o.stdout));
-    let ask = |command: &str, input: &[u8]| match run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(command), false), input, Duration::from_secs(1800)) {
+    let ask = |command: &str, input: &[u8]| match run_ssh_bytes(&machine.ssh_arguments(&remote::helper(command), false), input, Duration::from_secs(1800)) {
         Ok((code, stdout, stderr)) => remote::transfer_reply(&texts, code, &String::from_utf8_lossy(&stdout), &stderr),
         Err(error) => remote::TransferReply::Failed(error),
     };
@@ -1053,7 +1078,7 @@ pub fn remote_fetch_branch(app: AppHandle, machine_id: String, run_id: String) -
     let folder = std::path::PathBuf::from(&project.path);
     let payload = serde_json::json!({"have": remote::known_commits(&git, &folder)}).to_string();
     let outcome = (|| {
-        let (code, bundle, stderr) = run_ssh_bytes(&remote::ssh_arguments(&machine.host, &remote::helper(&format!("send-branch {}", run.id)), false), payload.as_bytes(), Duration::from_secs(900))?;
+        let (code, bundle, stderr) = run_ssh_bytes(&machine.ssh_arguments(&remote::helper(&format!("send-branch {}", run.id)), false), payload.as_bytes(), Duration::from_secs(900))?;
         if code != 0 || bundle.is_empty() {
             return Err(remote::send_branch_failure(&texts, code, &String::from_utf8_lossy(&bundle), &stderr));
         }
@@ -1133,6 +1158,8 @@ pub struct MachineRow {
     reason: Option<String>,
     setting_up: bool,
     setup: Option<SetupResult>,
+    /// Reached with AI Hub Bar's key: set up again through the wizard, not «Установить».
+    uses_app_key: bool,
     /// Claude Code can run unattended there; None while not connected.
     background: Option<bool>,
 }
@@ -1172,6 +1199,7 @@ pub fn remote_view(app: AppHandle) -> Vec<MachineRow> {
                 },
                 background: (link == Some(&Link::Connected)).then(|| inner.snapshots.get(&machine.id).map(|s| s.agents.background)).flatten(),
                 setting_up: inner.setting_up.contains(&machine.id),
+                uses_app_key: machine.uses_app_key,
                 setup: inner.setup.get(&machine.id).cloned(),
                 id: machine.id,
                 name: machine.name,
@@ -1180,12 +1208,6 @@ pub fn remote_view(app: AppHandle) -> Vec<MachineRow> {
             }
         })
         .collect()
-}
-
-#[tauri::command]
-pub fn remote_add(app: AppHandle) -> Vec<MachineRow> {
-    crate::save(&app, |settings| settings.remote_machines.push(Machine::new()));
-    remote_view(app)
 }
 
 #[tauri::command]
@@ -1227,14 +1249,6 @@ pub async fn remote_discover(app: AppHandle) -> Nearby {
     }
 }
 
-/// A computer from «В этой сети» added: its name and the address it announces; the user there is typed in front.
-#[tauri::command]
-pub fn remote_add_found(app: AppHandle, name: String, host: String) -> Vec<MachineRow> {
-    crate::save(&app, |settings| settings.remote_machines.push(Machine { name, host, ..Machine::new() }));
-    app.state::<Remote>().sync(&app);
-    remote_view(app)
-}
-
 /// «В сети есть …» (the Mac's `NewComputerHint`): ninety seconds after the start, at most once a day and only when a
 /// computer is added already, twenty seconds' look; a computer that takes SSH and is none of the added ones is named
 /// once, ever, in a notification.
@@ -1273,7 +1287,10 @@ pub fn remote_remove(app: AppHandle, id: String) -> Vec<MachineRow> {
     app.state::<Remote>().sync(&app);
     if let Some(machine) = removed.filter(|m| remote::is_valid_host(&m.host)) {
         std::thread::spawn(move || {
-            let result = run_ssh(&remote::ssh_arguments(&machine.host, &remote::helper("uninstall"), false), "", Duration::from_secs(30));
+            // With AI Hub Bar's key, its line in authorized_keys there goes too.
+            let token = machine.uses_app_key.then(claudepult_core::ssh_setup::app_key::token).flatten();
+            let command = remote::helper(&token.map_or_else(|| "uninstall".to_owned(), |token| format!("uninstall --key {token}")));
+            let result = run_ssh(&machine.ssh_arguments(&command, false), "", Duration::from_secs(30));
             eprintln!("remote uninstall on {}: {}", machine.host, result.map_or_else(|e| e, |(code, _, _)| format!("exit {code}")));
         });
     }
@@ -1302,6 +1319,9 @@ pub fn remote_terminal(app: AppHandle, machine_id: String, session_id: String) -
     let folder = app.state::<Remote>().folder(&machine_id, &session_id).unwrap_or_default();
     let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
     let target = remote::terminal_remote(&folder, None);
-    claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    {
+        remote::warm_up(&machine.host);
+        claudepult_core::launch::open_in_terminal(&home, &remote::ssh_program(), &["-t", "--", &machine.host, &target])
+    }
         .map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }

@@ -86898,6 +86898,82 @@
         }
       }
     },
+    "Ключ того компьютера не тот, что этот компьютер видел раньше. Если его переустанавливали или сменили адрес, уберите старую запись командой ниже и проверьте снова. Если нет — не продолжайте: кто-то может подменять компьютер.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح ذلك الحاسوب ليس الذي رآه هذا الحاسوب من قبل. إن أُعيد تثبيته أو تغيّر عنوانه فاحذف السجل القديم بالأمر أدناه ثم تحقّق مجددًا. وإلا فلا تتابع: قد ينتحل أحدهم صفة ذلك الحاسوب."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schlüssel dieses Computers ist nicht der, den dieser Computer zuvor gesehen hat. Wurde er neu installiert oder hat sich seine Adresse geändert, entferne den alten Eintrag mit dem Befehl unten und prüfe erneut. Wenn nicht, mach nicht weiter: Jemand könnte sich als dieser Computer ausgeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That computer’s key is not the one this computer saw before. If it was reinstalled or its address changed, remove the old entry with the command below and check again. If not, don’t go on: someone may be posing as that computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de ese ordenador no es la que este ordenador vio antes. Si se reinstaló o cambió su dirección, quita la entrada antigua con el comando de abajo y vuelve a comprobar. Si no, no sigas: alguien podría estar suplantando el ordenador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé de cet ordinateur n’est pas celle que cet ordinateur-ci a vue auparavant. S’il a été réinstallé ou si son adresse a changé, supprimez l’ancienne entrée avec la commande ci-dessous et vérifiez à nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour cet ordinateur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci komputer itu bukan yang pernah dilihat komputer ini. Jika komputernya dipasang ulang atau alamatnya berubah, hapus catatan lama dengan perintah di bawah lalu periksa lagi. Jika tidak, jangan lanjutkan: seseorang mungkin menyamar sebagai komputer itu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiave di quel computer non è quella che questo computer ha visto prima. Se è stato reinstallato o ha cambiato indirizzo, rimuovi la vecchia voce con il comando qui sotto e verifica di nuovo. Altrimenti non proseguire: qualcuno potrebbe spacciarsi per quel computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータのキーが、このコンピュータが以前見たものと違います。再インストールやアドレスの変更があった場合は、下のコマンドで古い記録を消してからもう一度確認してください。そうでなければ続けないでください:誰かがそのコンピュータになりすましている可能性があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 키가 이 컴퓨터가 전에 본 것과 다릅니다. 다시 설치했거나 주소가 바뀌었다면 아래 명령으로 예전 기록을 지우고 다시 확인하세요. 그렇지 않다면 계속하지 마세요: 누군가 그 컴퓨터로 위장하고 있을 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz tamtego komputera nie jest tym, który ten komputer widział wcześniej. Jeśli był przeinstalowany lub zmienił adres, usuń stary wpis poleceniem poniżej i sprawdź ponownie. Jeśli nie — nie kontynuuj: ktoś może podszywać się pod ten komputer."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave daquele computador não é a que este computador viu antes. Se ele foi reinstalado ou mudou de endereço, remova o registro antigo com o comando abaixo e verifique de novo. Se não, não continue: alguém pode estar se passando pelo computador."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ того комп’ютера не той, що цей комп’ютер бачив раніше. Якщо його перевстановлювали або змінили адресу, приберіть старий запис командою нижче й перевірте знову. Якщо ні — не продовжуйте: хтось може підміняти комп’ютер."
+          }
+        }
+      }
+    },
     "Ключ удалён": {
       "localizations": {
         "ar": {
@@ -91694,6 +91770,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Комп’ютер не засинає, поки працює Claude, на певний час, при підключеному живленні чи моніторі, поки відкриті вибрані застосунки."
+          }
+        }
+      }
+    },
+    "Компьютер не отвечает: проверьте, что он включён, не спит и в той же сети.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحاسوب لا يستجيب: تحقّق من أنه قيد التشغيل وغير نائم وفي الشبكة نفسها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer antwortet nicht: Prüfen Sie, dass er eingeschaltet und wach ist und im selben Netzwerk liegt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer does not answer: check that it is on, awake and in the same network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador no responde: comprueba que está encendido, sin reposo y en la misma red."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur ne répond pas : vérifiez qu’il est allumé, pas en veille et sur le même réseau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menjawab: pastikan komputer menyala, tidak tidur, dan di jaringan yang sama."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non risponde: controlla che sia acceso, non in stop e nella stessa rete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータが応答しません:電源が入っていて、スリープしておらず、同じネットワークにあるか確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터가 응답하지 않습니다: 켜져 있고 잠자기 상태가 아니며 같은 네트워크에 있는지 확인하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer nie odpowiada: sprawdź, czy jest włączony, nieuśpiony i w tej samej sieci."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador não responde: verifique se está ligado, sem repouso e na mesma rede."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не відповідає: перевірте, що він увімкнений, не спить і в тій самій мережі."
           }
         }
       }
