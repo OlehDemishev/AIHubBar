@@ -234,10 +234,12 @@ pub fn limit(limit: &Limit) -> Out {
     ])
 }
 
-/// Free space in steps of 100 MB: the exact count moves all the time.
-pub fn hub(free_bytes: Option<u64>, tasks_allowed: bool) -> Out {
+/// Free space in steps of 100 MB: the exact count moves all the time. `keep_awake`: whether «Не спать» holds this
+/// computer awake now (the Mac's `hub.keep_awake`, #897).
+pub fn hub(keep_awake: Option<bool>, free_bytes: Option<u64>, tasks_allowed: bool) -> Out {
     Out::object(vec![
         ("id", Out::str("hub")),
+        ("keep_awake", keep_awake.map(Out::Bool).unwrap_or(Out::Null)),
         ("free_bytes", free_bytes.map(|b| Out::Integer((b / 100_000_000 * 100_000_000) as i64)).unwrap_or(Out::Null)),
         ("tasks_allowed", Out::Bool(tasks_allowed)),
     ])
@@ -621,6 +623,7 @@ mod tests {
         let page = run_log("r", &entries, 10).text();
         assert!(page.starts_with(r#"{"id":"r","after":10,"lines":[{"kind":"text","text":"строка 10"}"#) && page.ends_with(r#""more":true}"#), "{page}");
         assert!(run_log("r", &entries, 900).text().ends_with(r#""after":250,"lines":[],"more":false}"#));
-        assert_eq!(hub(Some(1_234_567_890), true).text(), r#"{"id":"hub","free_bytes":1200000000,"tasks_allowed":true}"#);
+        assert_eq!(hub(Some(true), Some(1_234_567_890), true).text(), r#"{"id":"hub","keep_awake":true,"free_bytes":1200000000,"tasks_allowed":true}"#);
+        assert_eq!(hub(None, None, false).text(), r#"{"id":"hub","keep_awake":null,"free_bytes":null,"tasks_allowed":false}"#);
     }
 }

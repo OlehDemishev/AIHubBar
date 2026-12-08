@@ -221,7 +221,7 @@ impl Phones {
                 inner.phones = phones;
                 inner.hub = Some(hub.clone());
                 drop(inner);
-                self.start_patches(&hub);
+                self.start_patches(app, &hub);
                 if let Some(url) = relay_url {
                     let relay = self.made_relay(app, &url, &identity.device);
                     relay.attach(&hub);
@@ -244,13 +244,21 @@ impl Phones {
     }
 
     /// Changes go to the connected phones as patches, at most once a second.
-    fn start_patches(&self, hub: &Arc<Mutex<Hub>>) {
-        let (inner, hub) = (self.inner.clone(), Arc::downgrade(hub));
+    fn start_patches(&self, app: &AppHandle, hub: &Arc<Mutex<Hub>>) {
+        let (inner, hub, app) = (self.inner.clone(), Arc::downgrade(hub), app.clone());
+        let mut was_connected = false;
         std::thread::spawn(move || loop {
             std::thread::sleep(Duration::from_secs(1));
             let Some(hub) = hub.upgrade() else { return };
             if inner.lock().unwrap().server.is_none() {
                 continue;
+            }
+            // A phone came or went: «Не спать» looks again at once, not in its next 15 seconds.
+            let connected = hub.lock().unwrap().has_connections();
+            if connected != was_connected {
+                was_connected = connected;
+                let app = app.clone();
+                std::thread::spawn(move || app.state::<crate::keep_awake::KeepAwake>().evaluate(&app));
             }
             let mut hub = hub.lock().unwrap();
             // A phone away from the computer hears of a request, a waiting session, a finished task through a push.
@@ -266,6 +274,20 @@ impl Phones {
                 hub.broadcast(MessageType::Patch, body);
             }
         });
+    }
+
+    /// For «Не спать» (#897): phones are paired with this computer, and one is connected now. The hub is locked
+    /// only after this lock is let go.
+    pub fn seen(&self, app: &AppHandle) -> (bool, bool) {
+        if !is_on(app) {
+            return (false, false);
+        }
+        let (paired, hub) = {
+            let inner = self.inner.lock().unwrap();
+            (!inner.phones.is_empty(), inner.hub.clone())
+        };
+        let connected = paired && hub.is_some_and(|hub| hub.lock().unwrap().has_connections());
+        (paired, connected)
     }
 
     fn hub(&self) -> Option<Arc<Mutex<Hub>>> {

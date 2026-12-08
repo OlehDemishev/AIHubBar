@@ -265,16 +265,20 @@ pub fn refresh_installed(db: &mut Connection, roots: &Roots, now: &str) -> Resul
         agents.sort_unstable();
         agents.dedup();
         let agents = serde_json::to_string(&agents)?;
-        let known: Option<i64> = transaction.query_row("SELECT id FROM skills WHERE repo_url = '' AND path = ?1 AND content_hash = ?2", params![path, hash], |row| row.get(0)).optional()?;
+        // Anthropic's own synced skill is official (#983): the verdict the list shows depends on it.
+        let official = entry.publisher.is_some();
+        let known: Option<(i64, bool)> = transaction.query_row("SELECT id, official FROM skills WHERE repo_url = '' AND path = ?1 AND content_hash = ?2", params![path, hash], |row| Ok((row.get(0)?, row.get(1)?))).optional()?;
+        let mut official_changed = false;
         let id = match known {
-            Some(id) => {
-                transaction.execute("UPDATE skills SET kind = ?2, name = ?3, description = ?4, license = ?5, agents = ?6 WHERE id = ?1 AND (kind, name, description, ifnull(license, ''), agents) IS NOT (?2, ?3, ?4, ifnull(?5, ''), ?6)", params![id, entry.kind, described.name, described.description, described.license, agents])?;
+            Some((id, was_official)) => {
+                official_changed = was_official != official;
+                transaction.execute("UPDATE skills SET kind = ?2, name = ?3, description = ?4, license = ?5, agents = ?6, official = ?7 WHERE id = ?1 AND (kind, name, description, ifnull(license, ''), agents, official) IS NOT (?2, ?3, ?4, ifnull(?5, ''), ?6, ?7)", params![id, entry.kind, described.name, described.description, described.license, agents, official])?;
                 id
             }
             None => {
                 transaction.execute(
-                    "INSERT INTO skills (kind, name, description, source, repo_url, path, content_hash, license, agents, updated_at) VALUES (?1, ?2, ?3, 'local', '', ?4, ?5, ?6, ?7, ?8)",
-                    params![entry.kind, described.name, described.description, path, hash, described.license, agents, now],
+                    "INSERT INTO skills (kind, name, description, source, repo_url, path, content_hash, license, agents, updated_at, official) VALUES (?1, ?2, ?3, 'local', '', ?4, ?5, ?6, ?7, ?8, ?9)",
+                    params![entry.kind, described.name, described.description, path, hash, described.license, agents, now, official],
                 )?;
                 transaction.last_insert_rowid()
             }
@@ -285,6 +289,8 @@ pub fn refresh_installed(db: &mut Connection, roots: &Roots, now: &str) -> Resul
             let report = skill_scanner::scan(&files);
             save_report(&transaction, id, None, &report, now)?;
             stats.scanned += 1;
+        } else if official_changed {
+            review::apply(&transaction, &hash)?;
         }
         for place in &entry.places {
             let install_path = shown(&place.install_path);
