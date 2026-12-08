@@ -82,7 +82,7 @@ struct CompanionSection: View {
             Toggle("Рассказывать AI о сессиях", systemImage: "text.bubble", isOn: $settings.companion.tellsAboutWork)
                 .help("С вопросом уходит короткая сводка: проекты, состояние сессий, их задачи первой строкой, фоновые задачи, лимиты и записи «Журнала» за неделю. Без файлов, переписок и ключей.")
             Toggle("Искать в интернете", systemImage: "globe", isOn: $settings.companion.searchesWeb)
-                .help("Погоду, новости, цены и другое свежее \(settings.companion.displayName) ищет в интернете — поиском того сервиса, который отвечает: Claude Code или Anthropic API (там поиск оплачивается отдельно). В поиск уходит запрос по вашему вопросу, но не сводка о работе. Другие сервисы искать не умеют. Выключено — он не выдумывает, а говорит, что посмотреть негде.")
+                .help("Погоду, новости, цены и другое свежее \(settings.companion.displayName) ищет в интернете — поиском того сервиса, который отвечает: Claude Code, Anthropic API, OpenAI или Google Gemini (у API поиск оплачивается отдельно). В поиск уходит запрос по вашему вопросу, но не сводка о работе. Другие сервисы искать не умеют. Выключено — он не выдумывает, а говорит, что посмотреть негде.")
             Toggle("Смотреть на экран, когда прошу", systemImage: "eye", isOn: $settings.companion.seesScreen)
                 .help("На «посмотри на экран» или «что это за ошибка?» \(settings.companion.displayName) делает один снимок переднего окна (всего экрана — если так сказать) и отправляет его с вопросом в Claude Code или Anthropic API. Только по вашей просьбе, никогда сам; снимок не сохраняется. Окна менеджеров паролей и частные окна браузера не снимаются. Нужно разрешение macOS «Запись экрана».")
             VStack(alignment: .leading, spacing: 4) {
@@ -248,6 +248,22 @@ struct CompanionSection: View {
                 ForEach(CompanionVoiceEngine.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .help("macOS — голос этого Mac, без интернета. Piper — бесплатный и тоже без интернета, живее macOS: русский голос скачивается один раз. Gemini и OpenAI — живее всех, но читаемый текст уходит в Google или OpenAI; нужен их ключ в «Сервисах AI». У Gemini есть бесплатный тариф, но на нём Google может использовать этот текст для улучшения своих продуктов; OpenAI оплачивается по их тарифу.")
+            if settings.companion.voiceEngine == .system {
+                Toggle("Говорить моим голосом", systemImage: "person.wave.2", isOn: Binding(
+                    get: { settings.companion.personalVoice },
+                    set: { on in
+                        settings.companion.personalVoice = on
+                        guard on else { return }
+                        Task {
+                            // macOS asks once; refused — the switch goes back.
+                            if await !CompanionVoice.requestPersonalVoice() { settings.companion.personalVoice = false }
+                        }
+                    }))
+                    .help("Личный голос macOS: создаётся в Системных настройках → «Универсальный доступ» → «Личный голос». Говорит только на языке, на котором записан.")
+                if settings.companion.personalVoice, !CompanionVoice.hasPersonalVoice {
+                    Footnote(text: String(localized: "Личного голоса для этого языка нет или macOS не дала его приложению — пока говорит обычный голос macOS."))
+                }
+            }
             if settings.companion.voiceEngine == .openai {
                 Picker("Голос OpenAI", systemImage: "person.wave.2", selection: $settings.companion.openAIVoice) {
                     ForEach(CompanionCloudSpeech.voices, id: \.self) { Text(verbatim: $0.capitalized).tag($0) }
@@ -491,6 +507,10 @@ struct CompanionMemorySection: View {
             Toggle("Давать заметки Claude Code и другим сервисам", systemImage: "arrowshape.turn.up.right", isOn: $settings.companion.notesToOthers)
                 .disabled(!settings.companion.knowsClaudeNotes)
                 .help("Обычно заметки Claude Code уходят с вопросом только в Claude Code или Anthropic API — там они уже есть. Включите, и их получит любой сервис, который отвечает компаньону (OpenAI, Gemini, OpenRouter и другие): раньше ему их не передавали.")
+            Toggle("Хранить разговоры", systemImage: "bubble.left.and.bubble.right", isOn: $settings.companion.keepsTalks)
+                .help(Availability.phoneApp
+                      ? String(localized: "Каждый вопрос и ответ записываются в «Журнал» — его видят и привязанные телефоны, и Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются.")
+                      : String(localized: "Каждый вопрос и ответ записываются в «Журнал» — его видно и в Telegram /journal. Тогда на «о чём мы говорили утром?» он ответит по записям: прошлые разговоры уходят с вопросом в выбранный сервис AI. Ключи вырезаются."))
             ForEach(facts) { fact in
                 HStack(alignment: .firstTextBaseline) {
                     TextField("Факт", text: Binding(get: { fact.text }, set: { edit(fact, $0) }), axis: .vertical)

@@ -13,21 +13,13 @@ extension TelegramBotController {
         ), now: .now)
     }
 
-    func reportsScreen(job: String?) -> BotMessage {
-        let file = Telegram.fileCredentials(dailyReportDirectory: settings.dailyReportDirectory)
-        return BotScreens.reports(job: job, otherBot: file != nil && (usesSharedBot || file?.token != token))
-    }
-
     var macScreen: BotMessage {
         let free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
             .volumeAvailableCapacityForImportantUsage
-        return BotScreens.mac(freeBytes: free, job: job, keepAwake: keepAwakeState())
+        return BotScreens.mac(freeBytes: free, keepAwake: keepAwakeState())
     }
 
-    var helpScreen: BotMessage {
-        let file = URL(fileURLWithPath: settings.dailyReportDirectory).appending(path: "help.txt")
-        return BotScreens.help(hasAllCommands: FileManager.default.fileExists(atPath: file.path))
-    }
+    var helpScreen: BotMessage { BotScreens.help }
 
     // MARK: - Telegram
 

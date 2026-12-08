@@ -227,10 +227,13 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         func normalized(_ text: String) -> String { text.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
         let text = normalized(prompt)
         for command in [ClaudeCommand.nextStep, .finishSession] {
-            for style in [PromptStyle.workspace, .generic] {
-                for language in ContentLanguage.allCases where normalized(command.prompt(style, language: language)).hasPrefix(text.prefix(60)) {
-                    return command.title
-                }
+            for language in ContentLanguage.allCases {
+                if normalized(command.prompt(sharedRules: nil, language: language)).hasPrefix(text.prefix(60)) { return command.title }
+                // With «Общие правила» the rules file can come early: what is before it is enough.
+                let shared = SharedRulesPrompts.of(language)
+                let template = command == .nextStep ? shared.nextStep : shared.finishSession
+                let head = normalized(String(template[..<(template.range(of: "{rules}")?.lowerBound ?? template.endIndex)]))
+                if head.count >= 20, text.hasPrefix(head) { return command.title }
             }
         }
         // Sessions started by older versions keep their old wrapper.

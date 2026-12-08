@@ -4,14 +4,22 @@ import Testing
 
 struct ClaudeCommandTests {
     @Test func promptsMatchSpec() {
-        #expect(ClaudeCommand.nextStep.prompt.hasPrefix("Прочитай только шапку docs/STATUS.md и последнюю запись журнала."))
-        #expect(ClaudeCommand.nextStep.prompt.hasSuffix("запиши вопрос в поле Needs шапки STATUS.md и закончи."))
-        #expect(ClaudeCommand.customTask("  Добавь экспорт в CSV\n").prompt(.workspace, rulesFile: "~/Code/CLAUDE.md")
+        let rules = "~/Code/CLAUDE.md"
+        let next = ClaudeCommand.nextStep.prompt(sharedRules: rules, language: .ru)
+        #expect(next.hasPrefix("Прочитай только шапку docs/STATUS.md и последнюю запись журнала."))
+        #expect(next.contains("по правилам ~/Code/CLAUDE.md:"))
+        #expect(next.hasSuffix("запиши вопрос в поле Needs шапки STATUS.md и закончи."))
+        #expect(ClaudeCommand.customTask("  Добавь экспорт в CSV\n").prompt(sharedRules: rules, language: .ru)
             == "Задача: Добавь экспорт в CSV. Работай по правилам ~/Code/CLAUDE.md: отдельная ветка от origin/main, проверки, коммит, push, PR, запись в STATUS.md.")
-        #expect(ClaudeCommand.finishSession.prompt(.workspace, rulesFile: "~/Code/CLAUDE.md").contains("по разделу \"Конец сессии\" из ~/Code/CLAUDE.md"))
+        #expect(ClaudeCommand.finishSession.prompt(sharedRules: rules, language: .ru).contains("по правилам ~/Code/CLAUDE.md"))
+        // A task that names `{rules}` is not filled in as the rules file.
+        #expect(ClaudeCommand.customTask("Опиши {rules}").prompt(sharedRules: rules, language: .ru).hasPrefix("Задача: Опиши {rules}."))
         // No one's name or home folder is written into the prompts.
         for command in [ClaudeCommand.nextStep, .customTask("x"), .finishSession] {
-            #expect(!command.prompt.contains("Олег") && !command.prompt.contains("~/Projects"))
+            for rules in [nil, rules] {
+                let prompt = command.prompt(sharedRules: rules, language: .ru)
+                #expect(!prompt.contains("Олег") && !prompt.contains("~/Projects") && !prompt.contains("{"))
+            }
         }
     }
 

@@ -1,7 +1,7 @@
 import OSLog
 import SwiftUI
 
-/// Content of the menu bar panel: limits, sessions, projects, commands — each can be hidden in Settings.
+/// Content of the menu bar panel: limits, sessions, projects — each can be hidden in Settings.
 struct MenuPanelView: View {
     @Environment(\.openSettingsPage) private var openSettings
     @Environment(\.openWindow) private var openWindow
@@ -21,7 +21,6 @@ struct MenuPanelView: View {
     @Environment(FolderProjectStore.self) private var folders
     @Environment(CalendarStore.self) private var calendar
     @Environment(QuickToolsController.self) private var quickTools
-    @Environment(CommandStore.self) private var commands
     @Environment(AIServiceStore.self) private var services
     @Environment(LaunchController.self) private var launcher
     @Environment(LayoutSwitcher.self) private var layoutSwitcher
@@ -279,8 +278,7 @@ struct MenuPanelView: View {
             : store.projects.map { PanelSearch.Item(id: $0.id, name: $0.name, detail: $0.branch ?? "") }
         let quick = modes.isOn(.quickCommands)
             ? settings.quickCommands.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: "") } : []
-        let common = modes.panelModules.contains(.reports) ? CommonCommand.allCases : []
-        return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick, commands: common)
+        return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick)
     }
 
     private func moveSelection(_ step: Int) {
@@ -309,8 +307,6 @@ struct MenuPanelView: View {
                 ? PanelBlock.toggling(.projects, in: collapsedRaw) : collapsedRaw
         case let .quickCommand(id, _):
             if let command = settings.quickCommands.first(where: { $0.id == id }) { quickTools.run(command) }
-        case let .command(command):
-            commands.run(command)
         case .prompt:
             // Prompts are offered in the ⌃⌥C search window, where a project is picked next.
             break
@@ -730,10 +726,6 @@ struct MenuPanelView: View {
             ResourcesView()
                 .panelSection()
                 .revealed(isShown, step: 1, reduceMotion: calm)
-        case .reports:
-            CommandsView()
-                .panelSection()
-                .revealed(isShown, step: 2, reduceMotion: calm)
         case .skills:
             SkillsBlockView(openSection: { id in withAnimation(calm ? nil : .snappy(duration: 0.2)) { section = .skills(id) } })
                 .panelSection()

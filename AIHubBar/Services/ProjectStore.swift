@@ -91,23 +91,7 @@ final class ProjectStore {
             }
             return
         }
-        guard settings.activeSource.isReport else {
-            report = nil
-            lastError = nil
-            return
-        }
-
-        do {
-            report = try await ReportService.load(
-                script: settings.reportScript,
-                projectsDirectory: settings.projectsDirectory,
-                fetch: fetch
-            )
-            lastUpdated = .now
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
-            AppLog.error("Refresh failed: \(error.localizedDescription)")
-        }
+        report = nil
+        lastError = nil
     }
 }

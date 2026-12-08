@@ -11,8 +11,7 @@ import UserNotifications
 /// - `AIHubBar --copilot-hooks [status|install|uninstall]` (Copilot CLI session states, `CopilotHooks`)
 /// - `AIHubBar --codex-hooks [status|install|uninstall]` (Codex CLI session states, `CodexHooks`)
 /// - `AIHubBar --sessions`, `AIHubBar --show-session <id>`, `AIHubBar --background-settings [code|filesOnly|filesAndWeb]`
-/// - `AIHubBar --command report|summary|cleanup-check|cleanup` (in this process)
-/// - `AIHubBar --app-command <command>|help|cleanup-output` (asks the running app)
+/// - `AIHubBar --app-command <command>|help` (asks the running app)
 /// - `AIHubBar --usage`, `AIHubBar --usage-raw` (subscription limits; the token is never printed), `--token-usage`
 /// - `AIHubBar --notifications-status`
 /// - `AIHubBar --mcp` (a read-only MCP server over stdio: `HubMCP`)
@@ -114,9 +113,9 @@ enum CommandLineTool {
                 print("codex hooks: \(hooks.status()) (\(hooks.fileURL.path)); Codex runs them once trusted in /hooks")
                 return 0
             },
-            CLICommand(["--app-command"], needs: 1, usage: "--app-command <command>  ask the running app (help, settings, assistant, cleanup-output, notch-setup, usage-history, economics, pair-compare, quick-prompt, test-notification, test-island, report, summary…)") { arguments, index in
+            CLICommand(["--app-command"], needs: 1, usage: "--app-command <command>  ask the running app (help, settings, assistant, notch-setup, usage-history, economics, pair-compare, quick-prompt, test-notification, test-island…)") { arguments, index in
                 let name = arguments[index + 1]
-                let known = Array(AppRequests.windows.keys) + AppRequests.actions + CommonCommand.allCases.map(\.cliName)
+                let known = Array(AppRequests.windows.keys) + AppRequests.actions
                 guard known.contains(name) else {
                     printError("Usage: AIHubBar --app-command " + known.sorted().joined(separator: "|"))
                     return 2
@@ -124,19 +123,6 @@ enum CommandLineTool {
                 AppRequests.post(name)
                 print("sent \(name) to the running app")
                 return 0
-            },
-            CLICommand(["--command"], needs: 1, usage: "--command report|summary|cleanup-check|cleanup  a _daily-report command, in this process") { arguments, index in
-                guard let command = CommonCommand.allCases.first(where: { $0.cliName == arguments[index + 1] }),
-                      command.script != nil else {
-                    printError("Usage: AIHubBar --command " + CommonCommand.allCases.filter { $0.script != nil }.map(\.cliName).joined(separator: "|"))
-                    return 2
-                }
-                let directory = AppSettings().dailyReportDirectory
-                return waitFor {
-                    let (result, _) = await CommandStore.execute(command, dailyReportDirectory: directory)
-                    print("\(result.isError ? "error" : "ok"): \(result.text)")
-                    return result.isError ? 1 : 0
-                }
             },
             CLICommand(["--usage-raw", "--usage"], needs: 0, usage: "--usage | --usage-raw  subscription limits (the token is never printed)") { arguments, index in
                 let raw = arguments.contains("--usage-raw")

@@ -1,10 +1,10 @@
 import Foundation
 
 /// A part of AI Hub Bar that is installed once and shown by profiles (docs/specs/SPEC-profiles.md §1, §3).
-/// The first five are built in: a profile has them when its settings call for them. The rest are optional: installed
+/// The first four are built in: a profile has them when its settings call for them. The rest are optional: installed
 /// from Settings → «Модули» and added to a profile by hand (SPEC-profiles §3).
 enum ModuleKind: String, Codable, CaseIterable, Sendable {
-    case limits, sessions, upcoming, projects, reports
+    case limits, sessions, upcoming, projects
     case resources, keepAwake, quickCommands, toggles, clipboard, notes, notch, layout, quickPrompt, telegram, versions, skills, companion
     // What each module is — title, symbol, section, places… — lives in its file in `Modules/` (`definition`).
 }
@@ -71,7 +71,7 @@ enum ResourceMetric: String, CaseIterable, Sendable {
 
 extension Profile {
     /// The modules this profile has (SPEC-profiles §1). Which ones it can have follows its settings: limits and
-    /// sessions always, «Ближайшее» with the calendar on, «Проекты» with a source, «Отчёты» with `_daily-report`.
+    /// sessions always, «Ближайшее» with the calendar on, «Проекты» with a source.
     /// Which of them the panel shows, and in what order, is the profile's own choice; a module that becomes possible
     /// goes in its panel place, shown. Files from before profiles (no list) take visibility from the old blocks.
     func normalizedModules(hiddenBlocks: Set<PanelBlock>) -> [ProfileModule] {
@@ -84,7 +84,6 @@ extension Profile {
         // The same rule as `CalendarStore`: dates come from folder projects, so only those have the block.
         if calendar != .off, source.isFolders { possible.append(.upcoming) }
         if source != .none { possible.append(.projects) }
-        if commonCommands == .dailyReport { possible.append(.reports) }
 
         func legacyShown(_ kind: ModuleKind) -> Bool {
             switch kind {
@@ -92,7 +91,6 @@ extension Profile {
             case .sessions: !hidden.contains(.sessions)
             case .upcoming: !hidden.contains(.upcoming)
             case .projects: showProjects
-            case .reports: showCommonCommands
             case .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .notch, .layout, .quickPrompt, .telegram, .versions, .skills, .companion: true
             }
         }

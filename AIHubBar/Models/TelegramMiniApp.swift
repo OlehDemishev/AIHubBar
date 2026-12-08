@@ -67,8 +67,6 @@ struct MiniAppState: Codable, Equatable, Sendable {
     var freeBytes: Int64?
     /// Nil when «Не спать» isn't installed.
     var keepAwake: Bool?
-    /// A report or cleanup running now.
-    var job: String?
     var sessions: [Session]
     var requests: [Request]
     var canAnswer: Bool
@@ -82,7 +80,6 @@ struct MiniAppState: Codable, Equatable, Sendable {
     var quiet: QuietHours?
     var quietPresets: [QuietHours]
     var mutedUntil: Date?
-    var hasDailyReport: Bool
 }
 
 /// The page's call: an action and its parameters, as the relay passes them on.
@@ -90,8 +87,6 @@ struct MiniAppCall: Equatable, Sendable {
     enum Action: Equatable, Sendable {
         case state
         case answer(id: String, allow: Bool)
-        case report(ai: Bool, hours: Double?)
-        case cleanup(run: Bool)
         case task(project: String, text: String)
         case taskForce(project: String), taskAfterReset(project: String), taskWorktree(project: String)
         case stopRun(id: String)
@@ -116,11 +111,6 @@ struct MiniAppCall: Equatable, Sendable {
         case "answer":
             guard let request = id("id", ApprovalFiles.isValidID), let allow = p["allow"] as? Bool else { return nil }
             action = .answer(id: request, allow: allow)
-        case "report":
-            let hours = (p["hours"] as? NSNumber)?.doubleValue
-            if let hours, !(0.25...168).contains(hours) { return nil }
-            action = .report(ai: p["ai"] as? Bool ?? true, hours: hours)
-        case "cleanup": action = .cleanup(run: p["run"] as? Bool ?? false)
         case "task":
             guard let project = projectKey(),
                   let text = string("text")?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty, text.count <= 4000 else { return nil }

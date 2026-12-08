@@ -4,7 +4,7 @@ import IOKit.ps
 import Observation
 
 /// The «Telegram» module's bot (docs/specs/SPEC-telegram.md): reads its updates while this Mac answers it, answers only
-/// the bound chat, keeps each screen in one message and runs `report.py` / `cleanup.py` like the panel's commands.
+/// the bound chat and keeps each screen in one message.
 /// Two ways to the bot (§7): the shared bot through the relay (`TelegramRelay`), or the person's own bot, whose token is
 /// the send-only bot's (`Telegram.keychainAccount`) and only in request URLs, never in the log.
 @MainActor
@@ -18,7 +18,6 @@ final class TelegramBotController {
     var isReading = false
     /// «Привязать чат»: the code the `/start` link carries, while it is waited for.
     private(set) var bindingCode: String?
-    var job: String?
 
     var isActive: () -> Bool = { true }
     /// The current profile (id, name), for its own menu.
@@ -95,13 +94,10 @@ final class TelegramBotController {
         set { settings.telegramBot.shared = newValue }
     }
 
-    /// The bound chat: the shared bot's paired one; the own bot's, else the `_daily-report` one (a private chat's id is
-    /// the person's id, the same for every bot).
+    /// The bound chat: the shared bot's paired one, else the own bot's.
     var chatID: String {
         if usesSharedBot { return relay.chat ?? "" }
-        let own = settings.telegramChatID.trimmingCharacters(in: .whitespaces)
-        if !own.isEmpty { return own }
-        return Telegram.fileCredentials(dailyReportDirectory: settings.dailyReportDirectory)?.chatID ?? ""
+        return settings.telegramChatID.trimmingCharacters(in: .whitespaces)
     }
 
     /// «Этот Мак отвечает боту». Own bot: by default a desktop Mac answers and a laptop doesn't (SPEC-telegram §9).
@@ -111,11 +107,6 @@ final class TelegramBotController {
         set {
             if usesSharedBot { relay.setAnswering(newValue) } else { settings.telegramBot.answersHere = newValue }
         }
-    }
-
-    /// A bot in `_daily-report/config.json` that isn't this one yet: «Взять бота из _daily-report».
-    var dailyReportBotAvailable: Bool {
-        !hasToken && Telegram.fileCredentials(dailyReportDirectory: settings.dailyReportDirectory) != nil
     }
 
     func start() {
@@ -171,13 +162,6 @@ final class TelegramBotController {
         conflict = false
         commandsSetFor = nil
         await Telegram.loadOwnBot(chatID: settings.telegramChatID)
-    }
-
-    /// Copies the `_daily-report` bot's token and chat here (SPEC-telegram §1, migration).
-    func adoptDailyReportBot() async {
-        guard let file = Telegram.fileCredentials(dailyReportDirectory: settings.dailyReportDirectory) else { return }
-        settings.telegramChatID = file.chatID
-        await saveToken(file.token)
     }
 
     /// The `t.me` link whose «Start» sends `/start <code>`; the code lives 10 minutes.

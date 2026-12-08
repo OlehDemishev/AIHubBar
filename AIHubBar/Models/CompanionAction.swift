@@ -36,7 +36,8 @@ enum CompanionAction: Equatable, Sendable {
     case calmer
     /// Brings a session's window forward.
     case openSession(id: String, place: String)
-    /// A background task for Claude Code in one of the person's projects — on this Mac, or on a linked computer.
+    /// A background task for Claude Code in one of the person's projects — on this Mac, or on another computer: linked,
+    /// or added over SSH.
     case startTask(project: String, text: String, on: Remote? = nil)
     /// One running background task of this Mac.
     case stopTask(id: String, project: String)
@@ -91,13 +92,16 @@ enum CompanionAction: Equatable, Sendable {
         var hasState: Bool { self != .lockScreen && self != .displayOff }
     }
 
-    /// A linked computer and the project's key there (`task.start`).
+    /// Another computer and the project there: a linked one and the project's key (`task.start`), or one added over SSH
+    /// (`ssh`, its machine id; `pairing` empty) and the project's folder there.
     struct Remote: Equatable, Sendable {
         var pairing: String
         var name: String
         var key: String
         /// That computer asked about a limit and the person's «Да» was to start once it resets.
         var afterReset = false
+        /// Reached over SSH (SPEC-remote-tasks): the task goes through the helper there, `key` is the folder.
+        var ssh: String?
     }
 
     /// Changes something outside the companion: done only after a «Да», unless the person chose «Без вопроса» for it.
@@ -165,8 +169,17 @@ enum CompanionAction: Equatable, Sendable {
         struct Computer: Equatable, Sendable {
             var pairing: String
             var name: String
-            /// The projects a task may start in there: the key and the name.
+            /// The projects a task may start in there: the key (over SSH, the folder) and the name.
             var projects: [Named]
+            /// The computer's own id, as the link and the SSH helper tell it: one computer reached both ways.
+            var computer = ""
+            /// Added over SSH: its machine id (then `pairing` is empty).
+            var ssh: String?
+        }
+
+        /// Why a computer the person has takes no task now.
+        enum NotReady: String, Equatable, Sendable {
+            case offline, noClaude, noBackground
         }
 
         var projects: [String] = []
@@ -177,8 +190,12 @@ enum CompanionAction: Equatable, Sendable {
         var sessions: [Named] = []
         /// The sessions a message can be sent into from here, or that can go on from here: the id and the same name.
         var writable: [Named] = []
-        /// Linked computers that take background tasks now.
+        /// Other computers that take background tasks now: linked ones, and those added over SSH (`merge`).
         var computers: [Computer] = []
+        /// Computers the person has that take no task now, by name, and why: refused in its words, not «not found».
+        var notReady: [String: NotReady] = [:]
+        /// Sessions of computers reached only over SSH (the id and the name): no message goes into them from here.
+        var sshSessions: [Named] = []
         /// What it remembers, as the prompt numbers them: the file and the text. Nil — the memory is off.
         var facts: [Named]?
         /// The person's Shortcuts by name. Nil — «Запускать быстрые команды» is off.
@@ -209,6 +226,10 @@ enum CompanionAction: Equatable, Sendable {
         case noTask(String)
         case noSession(String)
         case noComputer(String)
+        /// The computer is there, but takes no task now.
+        case computerNotReady(String, Known.NotReady)
+        /// A session of a computer reached only over SSH: the helper there neither writes into it nor continues it.
+        case sessionOverSSH(String)
         case noFact
         case noShortcut(String)
         /// The session is there, but open in a terminal: only that terminal writes into it.
@@ -233,6 +254,10 @@ enum CompanionAction: Equatable, Sendable {
             case .noTask(let name): String(localized: "Не нашёл одну фоновую задачу в «\(name)».")
             case .noSession(let name): String(localized: "Не нашёл сессию «\(name)».")
             case .noComputer(let name): String(localized: "Не нашёл компьютер «\(name)», который принимает задачи.")
+            case .computerNotReady(let name, .offline): String(localized: "«\(name)» сейчас не на связи: задачу можно будет отправить, когда он ответит.")
+            case .computerNotReady(let name, .noClaude): String(localized: "На «\(name)» нет Claude Code.")
+            case .computerNotReady(let name, .noBackground): String(localized: "На «\(name)» фоновые задачи ещё не разрешены: «Разрешить фоновые задачи…» в Настройках.")
+            case .sessionOverSSH(let name): String(localized: "В сессию «\(name)» отсюда писать не умею: тот компьютер добавлен только по SSH. Открыть её окно — могу.")
             case .noFact: String(localized: "Не нашёл такого в памяти.")
             case .noShortcut(let name): name.isEmpty ? String(localized: "Не понял, какую быструю команду запустить.")
                 : String(localized: "Не нашёл быструю команду «\(name)».")
@@ -286,13 +311,18 @@ enum CompanionAction: Equatable, Sendable {
             let text = (task ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return .failure(.noText) }
             if !computer.isEmpty {
-                // Another computer: only one that is linked and takes tasks, and a project it has.
+                // Another computer: only one that takes tasks now — linked, or added over SSH — and a project it has.
                 guard let name = match(computer, in: known.computers.map(\.name)),
-                      let there = known.computers.first(where: { $0.name == name }) else { return .failure(.noComputer(computer)) }
+                      let there = known.computers.first(where: { $0.name == name }) else {
+                    if let name = match(computer, in: Array(known.notReady.keys)), let why = known.notReady[name] {
+                        return .failure(.computerNotReady(name, why))
+                    }
+                    return .failure(.noComputer(computer))
+                }
                 guard let project = match(target, in: there.projects.map(\.name)),
                       let found = there.projects.first(where: { $0.name == project }) else { return .failure(.noProject(target)) }
                 return .success(.startTask(project: project, text: String(text.prefix(longestTask)),
-                                           on: Remote(pairing: there.pairing, name: there.name, key: found.id)))
+                                           on: Remote(pairing: there.pairing, name: there.name, key: found.id, ssh: there.ssh)))
             }
             guard let project = match(target, in: known.projects) else { return .failure(.noProject(target)) }
             return .success(.startTask(project: project, text: String(text.prefix(longestTask))))
@@ -305,6 +335,8 @@ enum CompanionAction: Equatable, Sendable {
             // Only a session that takes a message from here; one open in a terminal is named so.
             guard let place = match(target, in: known.writable.map(\.name)),
                   let session = known.writable.first(where: { $0.name == place }) else {
+                // A computer reached only over SSH: said plainly, not «open in a terminal».
+                if let there = match(target, in: known.sshSessions.map(\.name)) { return .failure(.sessionOverSSH(there)) }
                 if let open = match(target, in: known.sessions.map(\.name)) { return .failure(.sessionElsewhere(open)) }
                 return .failure(.noSession(target))
             }
@@ -384,6 +416,14 @@ enum CompanionAction: Equatable, Sendable {
         default:
             return .failure(.unknown)
         }
+    }
+
+    /// The computers a task may go to: the linked ones, then those added over SSH that are not one of them — a computer
+    /// reached both ways goes through the link (the same computer id, or the same name).
+    static func merge(linked: [Known.Computer], ssh: [Known.Computer]) -> [Known.Computer] {
+        let ids = Set(linked.map { $0.computer.lowercased() }.filter { !$0.isEmpty })
+        let names = Set(linked.map { fold($0.name) })
+        return linked + ssh.filter { !ids.contains($0.computer.lowercased()) && !names.contains(fold($0.name)) }
     }
 
     /// The one name meant: the same without case, or the only one that begins with it or holds it. Two that fit — none.

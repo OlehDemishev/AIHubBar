@@ -568,44 +568,6 @@
     },
     {
       "beta" : false,
-      "group" : "仕事",
-      "id" : "reports",
-      "sections" : [
-        {
-          "facts" : [
-            {
-              "detail" : "直近 24 時間の AI 要約付きレポートを Telegram へ (1〜3 分)。",
-              "name" : "今すぐレポート"
-            },
-            {
-              "detail" : "直近 24 時間の AI なしサマリーを Telegram へ。",
-              "name" : "クイックサマリー"
-            },
-            {
-              "detail" : "_daily-report/reports/latest.html を開く。",
-              "name" : "最新のレポート"
-            },
-            {
-              "detail" : "何も触らずに、ビルドのクリーンアップで削除されるものを表示。",
-              "name" : "クリーンアップ: 確認"
-            },
-            {
-              "detail" : "ビルドとキャッシュを削除し、シミュレーターをリセット (確認あり)。",
-              "name" : "クリーンアップ: 実行"
-            }
-          ],
-          "monospaced" : false,
-          "title" : "できること"
-        }
-      ],
-      "steps" : [
-
-      ],
-      "summary" : "_daily-report のコマンド: レポート、クイックサマリー、ビルドのクリーンアップ。",
-      "title" : "レポート"
-    },
-    {
-      "beta" : false,
       "group" : "Mac",
       "id" : "notch",
       "sections" : [
@@ -850,11 +812,11 @@
               "name" : "頻度"
             },
             {
-              "detail" : "「Telegram」モジュール。共有ボットはボタンひとつで接続できます。「Telegram を接続」を押し、チャットで「Start」を押すだけで、何も作る必要はありません。自分のボットは @BotFather のトークンを使い、AI Hub Bar のサーバーを介しません。メニューはボットの中にあります: /menu — 上限、セッション、レポート、クリーンアップ。何を送るかは各モジュールのページの「Telegram」チップで決めます。",
+              "detail" : "「Telegram」モジュール。共有ボットはボタンひとつで接続できます。「Telegram を接続」を押し、チャットで「Start」を押すだけで、何も作る必要はありません。自分のボットは @BotFather のトークンを使い、AI Hub Bar のサーバーを介しません。メニューはボットの中にあります: /menu — 上限、セッション、タスク、Mac。何を送るかは各モジュールのページの「Telegram」チップで決めます。",
               "name" : "Telegram"
             },
             {
-              "detail" : "共有ボットのメニューボタンで、Telegram の中にアプリが開きます。上限、「許可」と「拒否」付きのセッション、タスク、レポート、通知の設定を使えます。",
+              "detail" : "共有ボットのメニューボタンで、Telegram の中にアプリが開きます。上限、「許可」と「拒否」付きのセッション、タスク、通知の設定を使えます。",
               "name" : "ボット内のアプリ"
             },
             {
@@ -866,7 +828,7 @@
               "name" : "Telegram から応答"
             },
             {
-              "detail" : "セッション、PR、ログ、レポートのいずれかを開きます。",
+              "detail" : "セッション、PR、ログのいずれかを開きます。",
               "name" : "通知をクリック"
             }
           ],
@@ -890,10 +852,6 @@
             {
               "detail" : "Claude コマンドを実行 (--background — バックグラウンドで、--print — 表示のみ)。",
               "name" : "--claude next|task|finish <フォルダー>"
-            },
-            {
-              "detail" : "共通コマンド。",
-              "name" : "--command report|summary|cleanup-check|cleanup"
             },
             {
               "detail" : "セッションのリスト。ターミナルのタブを表示。",

@@ -66,17 +66,21 @@ extension CommandLineTool {
         default: printError(usage); return 2
         }
 
-        let request = LaunchRequest(
+        // The current profile's «Общие правила», as the panel's buttons use them.
+        let profile = ProfileStore(settings: AppSettings(), readOnly: true).current
+        var draft = LaunchRequest(
             command: command,
             projectPath: (args[1] as NSString).standardizingPath,
             claudePath: ClaudeLocator.resolve(configured: configuredPath)
         )
+        draft.sharedRules = profile?.source.isGit == true ? profile?.sharedRules : nil
+        let request = draft
         if printOnly {
             if background {
-                print(([request.claudePath] + BackgroundPermissions.arguments(prompt: command.prompt, sessionID: "<id>"))
+                print(([request.claudePath] + BackgroundPermissions.arguments(prompt: request.prompt, sessionID: "<id>"))
                     .map(ShellQuote.quote).joined(separator: " "))
             } else {
-                print(ShellQuote.claudeCommandLine(folder: request.projectPath, claude: request.claudePath, prompt: command.prompt))
+                print(ShellQuote.claudeCommandLine(folder: request.projectPath, claude: request.claudePath, prompt: request.prompt))
             }
             return 0
         }
@@ -113,7 +117,7 @@ extension CommandLineTool {
             // This process exits right away; the running app picks the run up and reports its result.
             let store = RunStore(settings: AppSettings())
             let run = try store.launch(
-                command: request.command, project: (request.projectPath as NSString).lastPathComponent,
+                command: request.command, sharedRules: request.sharedRules, project: (request.projectPath as NSString).lastPathComponent,
                 projectPath: request.projectPath, folder: path, worktreeBranch: worktree?.branch,
                 claudePath: request.claudePath
             )

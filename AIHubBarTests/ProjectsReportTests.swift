@@ -40,7 +40,7 @@ struct ProjectsReportTests {
     """#
 
     @Test func decodesFullReport() throws {
-        let report = try ReportService.decode(Data(Self.fullReport.utf8))
+        let report = try JSONDecoder().decode(ProjectsReport.self, from: Data(Self.fullReport.utf8))
         #expect(report.version == 1)
         #expect(report.diskFreeBytes == 11_058_995_200)
         let generated = try #require(report.generated)
@@ -69,7 +69,7 @@ struct ProjectsReportTests {
           {"name": "broken project without path"}
         ]}
         """#
-        let report = try ReportService.decode(Data(json.utf8))
+        let report = try JSONDecoder().decode(ProjectsReport.self, from: Data(json.utf8))
         #expect(report.projects.count == 2)
 
         let bare = report.projects[0]
@@ -90,7 +90,7 @@ struct ProjectsReportTests {
 
     @Test func emptyOpenPRsDiffersFromMissingGh() throws {
         let json = #"{"projects": [{"path": "/p/A", "open_prs": []}]}"#
-        let report = try ReportService.decode(Data(json.utf8))
+        let report = try JSONDecoder().decode(ProjectsReport.self, from: Data(json.utf8))
         #expect(report.projects[0].openPRs?.isEmpty == true)
     }
 
@@ -100,14 +100,7 @@ struct ProjectsReportTests {
           "attention": [{"level": "mid", "text": "нужно от вас: Pick a branch"}, {"level": "high", "text": "1 stash"}],
           "status": {"summary": {"needs": ["Pick a branch"], "now": [], "next": []}}}]}
         """#
-        let project = try #require(try ReportService.decode(Data(json.utf8)).projects.first)
+        let project = try #require(try JSONDecoder().decode(ProjectsReport.self, from: Data(json.utf8)).projects.first)
         #expect(project.attentionNotInStatus.map(\.text) == ["1 stash"])
-    }
-
-    @Test func reportArguments() {
-        #expect(ReportService.arguments(script: "/r/report.py", projectsDirectory: "/P", fetch: false)
-            == ["python3", "/r/report.py", "--json", "--projects-dir", "/P", "--no-fetch"])
-        #expect(ReportService.arguments(script: "/r/report.py", projectsDirectory: "/P", fetch: true)
-            == ["python3", "/r/report.py", "--json", "--projects-dir", "/P"])
     }
 }

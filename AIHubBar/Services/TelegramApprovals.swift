@@ -2,8 +2,8 @@ import Foundation
 import Observation
 
 /// The Telegram side of answering permission requests: a message with «Разрешить» / «Отклонить» buttons, answered
-/// from the phone. It needs its own bot: the `_daily-report` bot already reads its updates (`getUpdates`), and two
-/// readers of one bot take each other's updates. The token lives in the Keychain (`telegram-approvals`).
+/// from the phone. It needs its own bot: another program may already read the main bot's updates (`getUpdates`), and
+/// two readers of one bot take each other's updates. The token lives in the Keychain (`telegram-approvals`).
 enum TelegramApprovalText {
     static let keychainAccount = "telegram-approvals"
 
@@ -32,8 +32,12 @@ enum TelegramApprovalText {
         return question.options.map(\.label)
     }
 
-    /// Under a question the buttons can't answer.
-    static var answerElsewhere: String { String(localized: "Ответить можно в AI Hub Bar или на телефоне.") }
+    /// Under a question the buttons can't answer. Off the main actor: the phone only once its app is out for everyone
+    /// (`Availability.Released`).
+    static var answerElsewhere: String {
+        Availability.Released.phoneApp ? String(localized: "Ответить можно в AI Hub Bar или на телефоне.")
+                                       : String(localized: "Ответить можно в AI Hub Bar.")
+    }
 
     static func keyboard(_ request: ApprovalRequest) -> [String: Any] {
         // «Разрешить» on a question would only make the agent ask it again in text.
@@ -153,7 +157,7 @@ final class TelegramApprovals {
     private var chatID: String {
         let own = settings.telegramApprovalsChatID.trimmingCharacters(in: .whitespaces)
         if !own.isEmpty { return own }
-        return Telegram.credentials(dailyReportDirectory: settings.dailyReportDirectory)?.chatID ?? ""
+        return settings.telegramChatID.trimmingCharacters(in: .whitespaces)
     }
 
     private func tick() async {

@@ -26,6 +26,8 @@ struct LumenView: View {
     var sign: FigureSignState?
     /// The Mac is on its battery (§12, stage 6): fewer frames.
     var saving = false
+    /// How loud the microphone hears, 0…1: the meter of «Слушает» shows it. Nil — the meter just moves.
+    var level: Double?
 
     /// An action, a walk, the pointer's hand or a sign needs every frame; a lasting mood by itself is drawn slowly.
     private var isBusy: Bool { action != nil || walk != nil || carried || sign != nil }
@@ -54,7 +56,7 @@ struct LumenView: View {
                         let moving = carried || (walk.map { !$0.isOver(at: timeline.date) } ?? false)
                         LumenDrawing(mood: mood, time: time, ear: ear, glow: glow, figure: figure,
                                      laptop: !moving && !figure.sitsToWork && (stance == .standing || stance == .typing),
-                                     gaze: figure.is3D ? .zero : look)
+                                     gaze: figure.is3D ? .zero : look, level: level)
                             .draw(in: &context, size: size, room: LumenDrawing.haloRoom * 120)
                     }
                     .padding(-room)
@@ -150,6 +152,8 @@ struct LumenDrawing {
     var laptop = true
     /// Where it was asked to look (SPEC-companion-acts §7): −1…1 each way, up is positive; zero — its mood's own look.
     var gaze: CGPoint = .zero
+    /// What the microphone hears, 0…1 (nil — not known: the meter moves by itself).
+    var level: Double?
 
     private var tint: Color { mood.state.tint.color }
     private static let eye = Color(red: 0.067, green: 0.067, blue: 0.078)
@@ -510,7 +514,9 @@ struct LumenDrawing {
         case .listening:
             // A small level meter by its side: it hears.
             for index in 0..<4 {
-                let level = 0.3 + 0.7 * abs(wave(0.5 + Double(index) * 0.13, phase: Double(index) * 0.27))
+                let moving = abs(wave(0.5 + Double(index) * 0.13, phase: Double(index) * 0.27))
+                // Heard: the bars stand as tall as the voice is loud, with a little life of their own; silence is low.
+                let level = self.level.map { 0.12 + 0.88 * $0 * (0.55 + 0.45 * moving) } ?? 0.3 + 0.7 * moving
                 let height = 4 + 14 * level
                 context.fill(Path(roundedRect: CGRect(x: 90 + Double(index) * 5.5, y: 40 - height / 2, width: 3, height: height),
                                   cornerRadius: 1.5), with: tint)

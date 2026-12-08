@@ -69,7 +69,7 @@ struct ClaudeConfigTests {
 
     @Test func promptsComeBeforeProjectsInSearch() {
         let results = PanelSearch.results("рев", sessions: [], projects: [.init(id: "/p/Revo", name: "Ревомат", detail: "")],
-                                          quickCommands: [], commands: [], prompts: [.init(id: "1", name: "Ревью ветки", detail: "")])
+                                          quickCommands: [], prompts: [.init(id: "1", name: "Ревью ветки", detail: "")])
         #expect(results.first == .prompt(id: "1", title: "Ревью ветки"))
         #expect(results.count == 2)
     }

@@ -22,8 +22,8 @@ enum JournalText {
             case (.tasks, .taskStarted), (.tasks, .taskFinished), (.tasks, .taskStopAsked), (.tasks, .agentAsked), (.tasks, .agentDecided),
                  (.tasks, .taskQueued), (.tasks, .batchStarted), (.tasks, .sessionStarted), (.tasks, .sessionEnded): true
             case (.tasks, _): false
-            case (.other, _): kind == .other
-            case (.access, _): !Filter.tasks.takes(kind) && kind != .other
+            case (.other, _): kind == .other || kind == .companionTalk
+            case (.access, _): !Filter.tasks.takes(kind) && !Filter.other.takes(kind)
             }
         }
     }
@@ -62,6 +62,7 @@ enum JournalText {
         case (.settingsImported, _): return String(localized: "Настройки импортированы")
         case (.keyChanged, .off): return String(localized: "Ключ удалён из Связки ключей")
         case (.keyChanged, _): return String(localized: "Ключ сохранён в Связке ключей")
+        case (.companionTalk, _): return name.isEmpty ? String(localized: "Разговор с компаньоном") : String(localized: "Разговор с компаньоном: «\(name)»")
         }
     }
 
@@ -118,6 +119,7 @@ enum JournalText {
         case .hostKeyTrusted, .keyChanged: "key.fill"
         case .hooksChanged: "link"
         case .settingsImported: "square.and.arrow.down"
+        case .companionTalk: "bubble.left.and.bubble.right"
         }
     }
 

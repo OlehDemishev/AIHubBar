@@ -20,7 +20,7 @@
 
 **AI Hub Bar** is a small, native Mac app that lives in the menu bar. One click on ✦ opens a panel with the limits of your AI services, every agent session running on the Mac, and ready-made AI commands for your projects. It doesn't replace Claude Code, Codex, Gemini, Copilot or any other AI tool — it keeps an eye on them and starts them for you.
 
-Free, open source, no account. Nothing goes through a server of ours, except the optional shared Telegram bot.
+Free, open source, no analytics. An account is optional: it only links your other computers from any network, through our relay, sealed end to end.
 
 <p align="center">
   <a href="https://olehdemishev.github.io/AIHubBar/#demo"><img src="docs/images/demo.gif" alt="The AI Hub Bar panel opens from the menu bar and shows Claude limits and two agent sessions. One session asks to run git push, Allow is clicked in the panel, and the session finishes." width="540"></a>
@@ -87,8 +87,11 @@ After that the app updates itself (Settings → General → Updates). The first 
 
 ## Privacy
 
-- No account, no analytics. AI Hub Bar talks to the AI services you use, to GitHub for updates, to models.dev for the public price list when you open AI Economics and, when the limits fail, to Anthropic's public status page.
-- The one server of ours is the relay of the optional shared Telegram bot, on Cloudflare: it logs no message text and keeps only which chat belongs to which Mac. With a bot of your own, or without Telegram, nothing goes through it.
+The full text: [Privacy Policy](https://olehdemishev.github.io/AIHubBar/privacy.html) ([source](docs/PRIVACY-POLICY.md)).
+
+- No analytics, no tracking, no crash reporting service. AI Hub Bar talks to the AI services you use, to GitHub for updates, to models.dev for the public price list when you open AI Economics and, when the limits fail, to Anthropic's public status page.
+- An account is optional (Sign in with Apple or Google): it links your other computers through our relay on Cloudflare from any network. What passes between your devices is sealed end to end; the relay keeps only which devices are linked, when they were seen, and messages waiting for an offline device for up to a day. Deleting the account in Settings removes it at once.
+- The relay of the optional shared Telegram bot, also on Cloudflare, logs no message text and keeps only which chat belongs to which Mac. With a bot of your own, or without Telegram, nothing goes through it.
 - Your files go only to the service you run a command with.
 - API keys are kept in the macOS Keychain, never in logs or exported settings. Claude Code's sign-in is read from the Keychain on each refresh and never stored.
 - The session hook only writes small status files on your Mac and never changes what the agent does; Settings → Agent sessions → Turn Off Tracking takes it out.

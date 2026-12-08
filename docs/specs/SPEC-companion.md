@@ -179,8 +179,12 @@ microphone and speech recognition permissions, and nothing listens before that.
 - **A memory of its own** (2026-12-06): facts kept on the Mac, seen and removed by the person —
   [SPEC-companion-acts.md](SPEC-companion-acts.md) §4.
 - **A short memory.** The last ~10 exchanges are kept in memory for follow-ups («а на Air?»), dropped after 10 minutes
-  of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on; then they go to «Журнал»
-  (proposed).
+  of silence or on «Забудь». Nothing is written to disk unless «Хранить разговоры» is on (Settings → «Компаньон» →
+  «Память», off); then each question and answer go to «Журнал» (Oleh 2026-12-07: «В «Журнал», как в спеке» — the
+  phone and Telegram `/journal` read it), keys taken out, the question up to 300 characters and the answer up to 1000,
+  one conversation as one thread (`talk:` key). Kept talks of the last 7 days go with a question as DATA beside the
+  work's records (alone when «Рассказывать AI о сессиях» is off), never the conversation under way; a phone's question
+  is kept by that phone. Done 2026-12-07 (branch `feat/companion-keep-talks`).
 - **Spoken events.** Apart from questions, chosen events can be spoken on their own: «Сессия в ClaudePult закончила»,
   «Claude просит разрешение: Bash» — by the tool's name, never the whole command.
 - **Personality.** Short, friendly, a little dry, in the app's language; a system prompt with its name and manner, which
@@ -191,7 +195,8 @@ microphone and speech recognition permissions, and nothing listens before that.
 - Listening for the name is on the device; only the phrase after the name, the summary of §5.2 and the conversation so
   far go to the chosen AI service — said once, in plain words, when the voice is switched on.
 - Every answer counts in «Экономика AI» like the app's other model calls, under «Компаньон».
-- In «Журнал»: that a question was asked and which service answered (not the text, unless «Хранить разговоры»).
+- In «Журнал»: that a question was asked and which service answered (not the text, unless «Хранить разговоры»: then
+  the question and the answer, «Прочее» in its filters).
 
 ## 6. The character
 
@@ -330,6 +335,16 @@ PR. Stages 0–4 are part of 1.0.
    bubble stops the voice. The release's entitlements get `com.apple.security.device.audio-input`. Left: the service and
    model picker, «Характер», streaming, «Экономика» under its own name, the voice's speed and choice, a real level meter,
    Personal Voice, the usage texts in other languages (Info.plist is Russian only).
+   **The last three, 2026-12-07 (branch `feat/companion-plans-end`):** the meter of «Слушает» is real — the tap of the
+   held key gives how loud the microphone hears about ten times a second (`CompanionSpeech.level(rms:)`, −50…−10 dB),
+   and the four bars stand that tall; only the number leaves the audio thread, no sound is kept. «Говорить моим
+   голосом» under «Чей голос: macOS» — the person's Personal Voice, asked of macOS once when switched on; it speaks
+   only when there is one for the app's language, never by itself. The usage texts macOS shows when it asks for the
+   microphone, speech recognition, Focus, the local network and Terminal are in all 13 languages
+   (`InfoPlist.xcstrings`). Measured on the Mac mini (0.17.0-beta.35, «Откликаться на имя» on, «Ретро» walking
+   «Живо», 50 s of `top`): 5–18 % of one core, 12 % on average — listening and the 3D figure together, not told
+   apart. Still not done: not listening while the screen is shared (macOS gives an app no way to know), the same
+   measurement on the Air on battery.
    **Part 3, 2026-12-04 (branch `feat/companion-character`):** «Разговор» → «Кто отвечает» — «Автоматически» (Claude Code,
    else the Anthropic key), Claude Code, Anthropic API or any API service with a key in «Сервисы AI» (its model from
    there; `APIClient` takes the instructions apart now — Anthropic's `system`, the others' first message); «Модель» for

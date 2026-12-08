@@ -1,0 +1,426 @@
+{
+  "sourceLanguage": "ru",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "comment": "Why AI Hub Bar asks to control Terminal.",
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar открывает окна Терминала и запускает в них Claude Code для ваших проектов."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar opens Terminal windows and starts Claude Code in them for your projects."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar відкриває вікна Термінала й запускає в них Claude Code для ваших проєктів."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar öffnet Terminal-Fenster und startet darin Claude Code für Ihre Projekte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar ouvre des fenêtres du Terminal et y lance Claude Code pour vos projets."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar abre ventanas de Terminal e inicia en ellas Claude Code para sus proyectos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar apre finestre del Terminale e vi avvia Claude Code per i tuoi progetti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AI Hub Bar abre janelas do Terminal e inicia nelas o Claude Code para os seus projetos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar otwiera okna Terminala i uruchamia w nich Claude Code dla Twoich projektów."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Barはターミナルのウインドウを開き、プロジェクト用にClaude Codeを起動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar가 터미널 윈도우를 열고 프로젝트용 Claude Code를 실행합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح AI Hub Bar نوافذ الطرفية ويشغّل فيها Claude Code لمشاريعك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar membuka jendela Terminal dan menjalankan Claude Code di dalamnya untuk proyek Anda."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Why AI Hub Bar asks for the microphone (the companion).",
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока вы удерживаете клавишу разговора, Люмен слушает ваш вопрос через микрофон. Звук не записывается и не покидает Mac."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you hold the talk key, Lumen listens to your question through the microphone. The sound is not recorded and does not leave the Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки ви утримуєте клавішу розмови, Люмен слухає ваше запитання через мікрофон. Звук не записується і не залишає Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange Sie die Sprechtaste halten, hört Lumen Ihre Frage über das Mikrofon. Der Ton wird nicht aufgezeichnet und verlässt den Mac nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que vous maintenez la touche de conversation, Lumen écoute votre question par le micro. Le son n'est pas enregistré et ne quitte pas le Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras mantiene pulsada la tecla de conversación, Lumen escucha su pregunta por el micrófono. El sonido no se graba ni sale del Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentre tieni premuto il tasto per parlare, Lumen ascolta la tua domanda dal microfono. L'audio non viene registrato e non lascia il Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto você segura a tecla de conversa, o Lumen ouve a sua pergunta pelo microfone. O som não é gravado e não sai do Mac."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy przytrzymujesz klawisz rozmowy, Lumen słucha Twojego pytania przez mikrofon. Dźwięk nie jest nagrywany i nie opuszcza Maca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話キーを押している間、Lumenがマイクで質問を聞き取ります。音声は録音されず、Macの外に出ることもありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화 키를 누르고 있는 동안 Lumen이 마이크로 질문을 듣습니다. 소리는 녹음되지 않으며 Mac 밖으로 나가지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أثناء ضغطك على مفتاح التحدث، يستمع Lumen إلى سؤالك عبر الميكروفون. لا يُسجَّل الصوت ولا يغادر Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama Anda menahan tombol bicara, Lumen mendengarkan pertanyaan Anda melalui mikrofon. Suara tidak direkam dan tidak meninggalkan Mac."
+          }
+        }
+      }
+    },
+    "NSFocusStatusUsageDescription": {
+      "comment": "Why AI Hub Bar asks for the Focus status (the companion).",
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен не гуляет сам, пока у вас включено фокусирование. AI Hub Bar видит только, включено оно или нет."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen does not walk around by itself while a Focus is on. AI Hub Bar sees only whether it is on or off."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен не гуляє сам, поки у вас увімкнено зосередження. AI Hub Bar бачить лише, увімкнено воно чи ні."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen läuft nicht von selbst herum, solange ein Fokus aktiv ist. AI Hub Bar sieht nur, ob er an oder aus ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen ne se promène pas tout seul tant qu'un mode de concentration est activé. AI Hub Bar voit seulement s'il est activé ou non."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen no pasea por su cuenta mientras tiene activado un modo de concentración. AI Hub Bar solo ve si está activado o no."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen non va in giro da solo mentre è attiva una full immersion. AI Hub Bar vede solo se è attiva o no."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lumen não passeia sozinho enquanto um Foco está ativado. O AI Hub Bar vê apenas se ele está ativado ou não."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen nie spaceruje sam, gdy włączony jest tryb skupienia. AI Hub Bar widzi tylko, czy jest włączony, czy nie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集中モードがオンの間、Lumenは自分から歩き回りません。AI Hub Barにわかるのはオンかオフかだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "집중 모드가 켜져 있는 동안 Lumen은 스스로 돌아다니지 않습니다. AI Hub Bar는 켜짐 여부만 확인합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتجول Lumen من تلقاء نفسه ما دام التركيز مفعّلًا. يرى AI Hub Bar فقط إن كان مفعّلًا أم لا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen tidak berjalan-jalan sendiri selama Fokus aktif. AI Hub Bar hanya melihat apakah Fokus aktif atau tidak."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "comment": "Why AI Hub Bar asks for speech recognition (the companion).",
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен распознаёт ваш вопрос на этом Mac, без интернета, и отправляет в AI только его текст."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen recognizes your question on this Mac, without the internet, and sends only its text to the AI."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Люмен розпізнає ваше запитання на цьому Mac, без інтернету, і надсилає до AI лише його текст."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen erkennt Ihre Frage auf diesem Mac, ohne Internet, und sendet nur ihren Text an die KI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen reconnaît votre question sur ce Mac, sans Internet, et n'envoie à l'IA que son texte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen reconoce su pregunta en este Mac, sin internet, y envía a la IA solo su texto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen riconosce la tua domanda su questo Mac, senza internet, e invia all'IA solo il testo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lumen reconhece a sua pergunta neste Mac, sem internet, e envia à IA apenas o texto dela."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen rozpoznaje Twoje pytanie na tym Macu, bez internetu, i wysyła do AI tylko jego tekst."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LumenはこのMac上で、インターネットを使わずに質問を認識し、そのテキストだけをAIに送ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen은 인터넷 없이 이 Mac에서 질문을 인식하고 그 텍스트만 AI로 보냅니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعرّف Lumen على سؤالك على هذا الـ Mac، دون إنترنت، ويرسل نصّه فقط إلى الذكاء الاصطناعي."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumen mengenali pertanyaan Anda di Mac ini, tanpa internet, dan hanya mengirim teksnya ke AI."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Why AI Hub Bar asks for the local network.",
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar находит в вашей сети компьютеры, сессии агентов которых вы добавляете в панель, подключается к ним по SSH и принимает подключения ваших телефонов."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar finds computers on your network whose agent sessions you add to the panel, connects to them over SSH and accepts connections from your phones."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar знаходить у вашій мережі комп'ютери, сесії агентів яких ви додаєте до панелі, підключається до них через SSH і приймає підключення ваших телефонів."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar findet in Ihrem Netzwerk Computer, deren Agenten-Sitzungen Sie zum Panel hinzufügen, verbindet sich per SSH mit ihnen und nimmt Verbindungen Ihrer Telefone an."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar trouve sur votre réseau les ordinateurs dont vous ajoutez les sessions d'agents au panneau, s'y connecte en SSH et accepte les connexions de vos téléphones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar encuentra en su red los ordenadores cuyas sesiones de agentes añade al panel, se conecta a ellos por SSH y acepta conexiones de sus teléfonos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar trova nella tua rete i computer le cui sessioni degli agenti aggiungi al pannello, si collega a loro via SSH e accetta le connessioni dei tuoi telefoni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AI Hub Bar encontra na sua rede os computadores cujas sessões de agentes você adiciona ao painel, conecta-se a eles por SSH e aceita conexões dos seus telefones."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar znajduje w Twojej sieci komputery, których sesje agentów dodajesz do panelu, łączy się z nimi przez SSH i przyjmuje połączenia Twoich telefonów."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Barは、パネルに追加するエージェントセッションのあるコンピュータをネットワーク内で探し、SSHで接続し、お使いのiPhoneなどからの接続を受け付けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar는 패널에 추가하는 에이전트 세션이 있는 컴퓨터를 네트워크에서 찾아 SSH로 연결하고, 사용자의 휴대폰 연결을 받습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعثر AI Hub Bar في شبكتك على الحواسيب التي تضيف جلسات وكلائها إلى اللوحة، ويتصل بها عبر SSH ويقبل اتصالات هواتفك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar menemukan komputer di jaringan Anda yang sesi agennya Anda tambahkan ke panel, terhubung ke sana melalui SSH, dan menerima koneksi dari ponsel Anda."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
