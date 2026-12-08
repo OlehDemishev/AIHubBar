@@ -20,7 +20,7 @@
 
 **AI Hub Bar** is a small, native Mac app that lives in the menu bar. One click on ✦ opens a panel with the limits of your AI services, every agent session running on the Mac, and ready-made AI commands for your projects. It doesn't replace Claude Code, Codex, Gemini, Copilot or any other AI tool — it keeps an eye on them and starts them for you.
 
-Free, open source, no analytics. An account is optional: it only links your phone and other computers from any network, through our relay, sealed end to end.
+Free, open source, no analytics. An account is optional: it only links your other computers from any network, through our relay, sealed end to end.
 
 <p align="center">
   <a href="https://olehdemishev.github.io/AIHubBar/#demo"><img src="docs/images/demo.gif" alt="The AI Hub Bar panel opens from the menu bar and shows Claude limits and two agent sessions. One session asks to run git push, Allow is clicked in the panel, and the session finishes." width="540"></a>
@@ -90,7 +90,7 @@ After that the app updates itself (Settings → General → Updates). The first 
 The full text: [Privacy Policy](https://olehdemishev.github.io/AIHubBar/privacy.html) ([source](docs/PRIVACY-POLICY.md)).
 
 - No analytics, no tracking, no crash reporting service. AI Hub Bar talks to the AI services you use, to GitHub for updates, to models.dev for the public price list when you open AI Economics and, when the limits fail, to Anthropic's public status page.
-- An account is optional (Sign in with Apple or Google): it links your phone and other computers through our relay on Cloudflare from any network. What passes between your devices is sealed end to end; the relay keeps only which devices are linked, when they were seen, and messages waiting for an offline device for up to a day. Deleting the account in Settings removes it at once.
+- An account is optional (Sign in with Apple or Google): it links your other computers through our relay on Cloudflare from any network. What passes between your devices is sealed end to end; the relay keeps only which devices are linked, when they were seen, and messages waiting for an offline device for up to a day. Deleting the account in Settings removes it at once.
 - The relay of the optional shared Telegram bot, also on Cloudflare, logs no message text and keeps only which chat belongs to which Mac. With a bot of your own, or without Telegram, nothing goes through it.
 - Your files go only to the service you run a command with.
 - API keys are kept in the macOS Keychain, never in logs or exported settings. Claude Code's sign-in is read from the Keychain on each refresh and never stored.
