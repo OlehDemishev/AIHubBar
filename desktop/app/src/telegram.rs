@@ -170,7 +170,11 @@ fn read_loop(app: AppHandle) {
         };
         if commands_for.as_deref() != Some(token.as_str()) {
             let texts = crate::strings(&app);
-            if telegram::set_commands(&token, texts.t("Главная: лимиты, сессии, фоновые задачи")).is_ok() {
+            let commands = [
+                ("menu", texts.t("Главная: лимиты, сессии, фоновые задачи")),
+                ("journal", texts.t("Что сделано через AI Hub Bar: последние записи «Журнала» (или /journal 30)")),
+            ];
+            if telegram::set_commands(&token, &commands).is_ok() {
                 commands_for = Some(token.clone());
             }
         }
@@ -211,6 +215,11 @@ fn handle(app: &AppHandle, token: &str, chat: &str, update: telegram::Update, af
     if !update.is_from(chat) {
         return;
     }
+    // «Журнал»: whatever this message or press does is done from Telegram.
+    claudepult_core::journal::with(claudepult_core::journal::Origin::TELEGRAM, &[], || handle_here(app, token, chat, update, after_gap));
+}
+
+fn handle_here(app: &AppHandle, token: &str, chat: &str, update: telegram::Update, after_gap: bool) {
     let texts = crate::strings(app);
     match &update.kind {
         telegram::UpdateKind::Message { text } => {
@@ -220,11 +229,15 @@ fn handle(app: &AppHandle, token: &str, chat: &str, update: telegram::Update, af
             }
             if let Some(screen) = telegram::command(text) {
                 let _ = telegram::send_message(token, chat, &screen_message(app, screen, &texts));
+            } else if let Some(count) = telegram::journal_command(text) {
+                let events = claudepult_core::journal::load(&claudepult_core::journal::directory());
+                let html = claudepult_core::journal::telegram_html(&events, count, chrono::Local::now(), 3800, &texts);
+                let _ = telegram::send_message(token, chat, &telegram::Message { html, buttons: Vec::new() });
             } else if let Some(request) = telegram::run_command(text) {
                 // A task on another computer: over ssh, so not on the bot's own thread.
                 let (app, token, chat, request) = (app.clone(), token.to_owned(), chat.to_owned(), request.to_owned());
                 std::thread::spawn(move || {
-                    let answer = crate::remote::run_from_telegram(&app, &request);
+                    let answer = claudepult_core::journal::with(claudepult_core::journal::Origin::TELEGRAM, &[], || crate::remote::run_from_telegram(&app, &request));
                     let _ = telegram::send_message(&token, &chat, &telegram::Message { html: telegram::escape(&answer), buttons: Vec::new() });
                 });
             }
@@ -249,12 +262,15 @@ fn handle(app: &AppHandle, token: &str, chat: &str, update: telegram::Update, af
                     }
                 }
                 telegram::Route::Answer { request, allow } => {
-                    let open = open_requests().iter().any(|(r, _)| r.id == request);
-                    if !open || approvals::decide(&paths::approvals_dir(), &request, allow).is_err() {
+                    let asked = crate::sessions::asked_request(app, &request, None);
+                    if asked.is_none() || approvals::decide(&paths::approvals_dir(), &request, allow).is_err() {
                         telegram::answer_press(token, callback, Some(texts.t("Ответ уже дан")));
                         return;
                     }
                     eprintln!("telegram: permission {}", if allow { "allowed" } else { "denied" });
+                    if let Some((asked, _)) = &asked {
+                        approvals::journal_answered(asked, None, allow);
+                    }
                     app.state::<Telegram>().state.lock().unwrap().answered.insert(request.clone(), allow);
                     telegram::answer_press(token, callback, Some(if allow { texts.t("Разрешено") } else { texts.t("Отклонено") }));
                     let _ = app.emit("sessions-changed", ());

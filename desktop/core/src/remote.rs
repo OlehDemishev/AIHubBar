@@ -166,7 +166,18 @@ pub fn send_run(texts: &Strings, machine: &Machine, folder: &str, task: &str) ->
         Ok((code, stdout, stderr)) => run_failure(texts, code, &String::from_utf8_lossy(&stdout), &stderr),
         Err(error) => Some(error),
     };
+    journal_sent(&id, &machine.title(), folder, task, failure.as_deref());
     (id, failure)
+}
+
+/// «Журнал»: a task sent to another computer, or why it did not start there (the Mac's `journalSent`).
+pub fn journal_sent(id: &str, computer: &str, folder: &str, task: &str, failure: Option<&str>) {
+    use crate::journal::{self, Entry, Kind, Outcome};
+    let mut entry = Entry::new().key(journal::session_key(id)).folder(folder).computer(Some(computer)).title(task);
+    if let Some(failure) = failure {
+        entry = entry.detail(failure).result(Outcome::Failed);
+    }
+    journal::record(Kind::TaskStarted, entry);
 }
 
 /// A computer by what a person or an agent calls it (the Mac's `machine(named:)`): its name, its address or its id, any

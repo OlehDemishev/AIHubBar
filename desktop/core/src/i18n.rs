@@ -93,8 +93,20 @@ impl Strings {
     where
         Tz::Offset: std::fmt::Display,
     {
+        date.format_localized("%a %H:%M", self.locale()).to_string()
+    }
+
+    /// «7 декабря 2026 г.», «December 7, 2026»: chrono's names of the months in this language.
+    pub fn long_date<Tz: chrono::TimeZone>(&self, date: &chrono::DateTime<Tz>) -> String
+    where
+        Tz::Offset: std::fmt::Display,
+    {
+        date.format_localized("%-d %B %Y", self.locale()).to_string()
+    }
+
+    fn locale(&self) -> chrono::Locale {
         use chrono::Locale;
-        let locale = match self.language.as_str() {
+        match self.language.as_str() {
             "en" => Locale::en_US,
             "es" => Locale::es_ES,
             "pt-BR" => Locale::pt_BR,
@@ -108,8 +120,7 @@ impl Strings {
             "pl" => Locale::pl_PL,
             "uk" => Locale::uk_UA,
             _ => Locale::ru_RU,
-        };
-        date.format_localized("%a %H:%M", locale).to_string()
+        }
     }
 
     pub fn t<'a>(&'a self, key: &'a str) -> &'a str {
