@@ -52,6 +52,7 @@ pub mod session_changes;
 pub mod sessions;
 pub mod telegram;
 pub mod settings;
+pub mod ssh_setup;
 pub mod stuck;
 pub mod texts;
 pub mod transcript;

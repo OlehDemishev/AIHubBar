@@ -2,6 +2,22 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-07 — `desktop/`: the «Добавить компьютер…» wizard (branch `feat/desktop-host-key-fingerprint`)
+
+**Scope.** What the Windows port of the Mac's wizard adds (#696, #846, #849): the host key read and kept, the Terminal login, AI Hub Bar's own ssh key, its passphrase and the askpass the app answers, the wizard's window and commands. Read through on Windows 11 and run live against the Mac mini up to the password prompt.
+
+**The attackers.** Someone else in the same network answering for the `.local` name; another computer of the person's that is compromised; a copy of the app's data folder taken off this computer; another program started by the person that sets `SSH_ASKPASS` variables.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 1 | Secrets | OK | The other computer's password is typed into ssh in a Terminal window and never reaches the app. AI Hub Bar's key is encrypted with a random passphrase kept in Credential Manager; the file alone opens nothing. The askpass (`app_key::askpass_main`) runs only with the app's own variable, set by the app's ssh calls, and answers only a passphrase question naming AI Hub Bar's key by its path (and `ssh-keygen`'s questions while it makes or re-encrypts that key) — never a password, a yes/no question or a passphrase of one of the person's own keys that ssh tries first; **fixed** in this branch, the first version answered any key's passphrase question. |
+| 4 | Validation of input | OK | The host goes through `remote::is_valid_host` and after `--` in every ssh, ssh-keyscan and ssh-keygen; the Terminal login is a PowerShell script passed as an encoded command, the host quoted with `ps_quote`. A host key line is taken only as `name kind base64` of the known kinds, with the name ssh will look it up by (`HostKey::pick`), so a line with anything else in it is never written to `known_hosts`. |
+| 9 | Man in the middle | OK | A computer met for the first time shows its key's fingerprint and the command that prints it there; only after «Отпечаток совпадает» is that one key kept and the login runs with `StrictHostKeyChecking=yes`, so a different key on the way to the Terminal is refused. A changed key stops the wizard with `ssh-keygen -R` to copy, nothing removed by itself. The key is read with `ssh-keyscan`, and where Windows' 9.5 can't agree on a key exchange (OpenSSH 10), with `ssh` itself into a file of its own in `~/.ssh` with `StrictHostKeyChecking=accept-new` — not the person's `known_hosts`, removed after reading. **Partly:** without a fingerprint read (the key can't be read at all) the Terminal login falls back to ssh's own question with a line on what to compare. |
+| 11 | Who may do what | OK | The key left there is let in for the helper's `gate` only (`restrict`, forced command), so a copy of it and its passphrase can show sessions and pass answers, not run a shell; uninstall removes that key's line by its token. |
+| 13 | Files | OK | The key's folder is the app's data folder; the login's result files are written through a temporary name and a rename, read once and removed. |
+| 21 | Logs | OK | The log names the host, the probe's kind and the kept key's fingerprint; no passphrase, no password, no key. |
+| 22 | Dependencies | OK | Nothing added; Windows' own OpenSSH. |
+
 ## 2026-12-05 — The hub's sessions and files for other devices (branch `fix/hub-sessions-security`)
 
 **Scope.** What SPEC-remote-sessions added to the hub after the pass over the phone's hub (#838): `session.log`,

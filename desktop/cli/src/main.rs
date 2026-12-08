@@ -58,6 +58,10 @@ fn economics(json: bool, speeds: bool) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    // Started by `ssh` (MCP's `run_task`) as its askpass: the passphrase of AI Hub Bar's own key, nothing else.
+    if let Some(code) = claudepult_core::ssh_setup::app_key::askpass_main() {
+        return ExitCode::from(code as u8);
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("--version") => {
