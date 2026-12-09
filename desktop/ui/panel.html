@@ -82,6 +82,7 @@
       <div class="start-remote" id="start-remote-box" hidden></div>
       <p class="error" id="start-remote-error" hidden></p>
       <div id="session-rows"></div>
+      <button class="link" id="show-hidden" hidden></button>
       <details id="resumable" hidden>
         <summary class="secondary" data-t="Недавно завершённые"></summary>
         <div id="resumable-rows"></div>
@@ -757,6 +758,49 @@
       }));
     }
 
+    // The session whose «⋯» is open, and its title field while it is renamed (SPEC-remote-sessions stage 3).
+    let managing = null;
+    function manageBox(row) {
+      const box = element("div", "manage-box");
+      const problem = element("p", "error");
+      problem.hidden = true;
+      const run = (command, args) => invoke(command, { id: row.id, ...args })
+        .then(() => { managing = null; showSessions(); })
+        .catch((error) => { problem.textContent = String(error); problem.hidden = false; });
+      if (managing.renaming) {
+        box.append(element("div", "secondary", t("Название сессии")));
+        const field = element("input");
+        field.type = "text";
+        field.maxLength = 120;
+        field.placeholder = t("Название");
+        field.value = managing.text;
+        field.oninput = () => { managing.text = field.value; };
+        field.onkeydown = (event) => {
+          if (event.key === "Enter") run("session_rename", { title: field.value });
+          if (event.key === "Escape") { managing = null; showSessions(); }
+        };
+        const buttons = element("div", "actions");
+        buttons.append(action(t("Сохранить"), () => run("session_rename", { title: field.value })));
+        if (row.title) buttons.append(action(t("Убрать название"), () => run("session_rename", { title: "" })));
+        buttons.append(action(t("Отмена"), () => { managing = null; showSessions(); }));
+        box.append(field, buttons, element("p", "secondary", t("Видно в AI Hub Bar на всех устройствах; сам агент его не знает. Сессия: %@", row.project)));
+        requestAnimationFrame(() => { if (!box.contains(document.activeElement)) field.focus(); });
+      } else {
+        const buttons = element("div", "actions");
+        buttons.append(action(t("Переименовать…"), () => { managing.renaming = true; showSessions(); }));
+        if (row.manage.end) buttons.append(action(t("Завершить"), () => run("session_end")));
+        buttons.append(action(t("Скрыть"), () => run("session_hide")));
+        if (row.manage.delete) {
+          const remove = action(t("Удалить переписку…"), () => run("session_delete"));
+          remove.classList.add("destructive");
+          buttons.append(remove);
+        }
+        box.append(buttons);
+      }
+      box.append(problem);
+      return box;
+    }
+
     async function showSessions() {
       const view = await invoke("sessions_view");
       showStopAll(view.runningRuns);
@@ -768,8 +812,8 @@
       const firstRemote = view.rows.find((row) => row.machineId);
       const computers = [...new Set(view.rows.filter((row) => row.machineId).map((row) => row.machineId))];
       const firstOf = new Map(computers.map((id) => [id, view.rows.find((row) => row.machineId === id)]));
-      // A question card is kept between drawings; what was being typed in it keeps the cursor.
-      const typing = document.activeElement?.closest?.(".question-card") ? document.activeElement : null;
+      // A question card and a session's title field are kept between drawings; what was being typed keeps the cursor.
+      const typing = document.activeElement?.closest?.(".question-card, .manage-box") ? document.activeElement : null;
       const caret = typing && "selectionStart" in typing ? [typing.selectionStart, typing.selectionEnd] : null;
       const asked = new Set(view.rows.filter((row) => row.request?.questions).map((row) => row.request.id));
       for (const id of [...questionCards.keys()]) if (!asked.has(id)) questionCards.delete(id);
@@ -777,8 +821,13 @@
         const item = document.createElement("div");
         item.className = `session ${row.state}`;
         item.dataset.search = row.id;
-        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="secondary machine" hidden></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
+        item.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="project"></span><span class="session-title" hidden></span><span class="secondary machine" hidden></span><span class="secondary worktree" hidden></span><span class="secondary detail"></span><span class="context" hidden></span><span class="quiet" hidden></span><span class="secondary progress"></span>`;
         item.querySelector(".project").textContent = row.project;
+        if (row.title) {
+          const title = item.querySelector(".session-title");
+          title.textContent = row.title;
+          title.hidden = false;
+        }
         if (row.context) {
           const context = item.querySelector(".context");
           context.textContent = row.context;
@@ -805,8 +854,19 @@
           open.classList.add("conversation-open");
           item.append(open);
         }
+        // «⋯»: «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…» for this computer's sessions.
+        if (row.manage) {
+          const more = action("⋯", () => {
+            managing = managing?.id === row.id ? null : { id: row.id, renaming: false, text: row.title ?? "" };
+            showSessions();
+          });
+          more.classList.add("manage-open");
+          more.setAttribute("aria-expanded", String(managing?.id === row.id));
+          more.title = t("Переименовать…") + " · " + t("Скрыть");
+          item.append(more);
+        }
         item.querySelector(".progress").textContent = row.progress ?? "";
-        item.title = `${row.project}${row.machine ? " · " + row.machine : ""}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
+        item.title = `${row.project}${row.title ? " · " + row.title : ""}${row.machine ? " · " + row.machine : ""}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
         const before = [];
         if (row.machineId) {
           const machine = item.querySelector(".machine");
@@ -832,8 +892,14 @@
         }
         const extra = row.run ? runControls(row.run) : row.remoteRun ? remoteRunControls(row.remoteRun, row.machineId, row.machine) : [];
         if (row.changes) extra.push(...changesOf(row.id, row.changes, row.machine));
-        return [...before, item, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
+        const manage = row.manage && managing?.id === row.id ? [manageBox(row)] : [];
+        return [...before, item, ...manage, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));
+      if (managing && !view.rows.some((row) => row.manage && row.id === managing.id)) managing = null;
+      const showHidden = document.getElementById("show-hidden");
+      showHidden.hidden = view.hidden === 0;
+      showHidden.textContent = t("Показать скрытые · %lld", view.hidden);
+      showHidden.onclick = () => invoke("sessions_show_hidden").then(showSessions);
       if (typing?.isConnected) {
         typing.focus();
         if (caret) typing.setSelectionRange(...caret);

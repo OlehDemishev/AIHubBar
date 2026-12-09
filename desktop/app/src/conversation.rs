@@ -22,7 +22,7 @@ pub struct Conversations {
 
 /// The session with this id: one shown in the panel, or one finished a while ago.
 fn find(id: &str) -> Option<(Session, State)> {
-    if let Some(found) = crate::sessions::shown().into_iter().find(|(s, _)| s.id == id) {
+    if let Some(found) = crate::sessions::local(id) {
         return Some(found);
     }
     sessions::load_resumable(&paths::sessions_dir(), Utc::now(), process::is_alive).into_iter().find(|s| s.id == id).map(|s| (s, State::Ended))

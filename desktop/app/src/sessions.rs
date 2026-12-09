@@ -11,6 +11,7 @@ use chrono::{Local, Utc};
 use claudepult_core::agent_hooks;
 use claudepult_core::approvals::{self, Request};
 use claudepult_core::hooks::{self, HookCommand, HookStatus};
+use claudepult_core::session_marks::{self, Marks};
 use claudepult_core::sessions::{self, Session, State};
 use claudepult_core::token_usage;
 use claudepult_core::{paths, process};
@@ -60,7 +61,172 @@ pub(crate) fn waiting_lines() -> Vec<String> {
 }
 
 pub(crate) fn shown() -> Vec<(Session, State)> {
-    sessions::load(&paths::sessions_dir(), Utc::now(), process::is_alive)
+    marked().0
+}
+
+/// One read-and-write of `session-marks.json` at a time.
+static MARKS: Mutex<()> = Mutex::new(());
+
+/// This computer's sessions with the person's titles, split into the shown and the hidden (the Mac's
+/// `SessionStore.marked`): a hidden one that works again comes back by itself.
+fn marked() -> (Vec<(Session, State)>, Vec<(Session, State)>) {
+    let all = sessions::load(&paths::sessions_dir(), Utc::now(), process::is_alive);
+    let _guard = MARKS.lock().unwrap_or_else(|e| e.into_inner());
+    let file = session_marks::file();
+    let mut marks = Marks::load(&file);
+    if marks.titles.is_empty() && marks.hidden.is_empty() {
+        return (all, Vec::new());
+    }
+    let asks = if marks.hidden.is_empty() {
+        HashMap::new()
+    } else {
+        approvals::by_session(approvals::requests(&paths::approvals_dir(), Utc::now().timestamp_millis() as f64 / 1000.0, process::is_alive))
+    };
+    let (shown, hidden, changed) = marks.apply(all, |id| asks.contains_key(id));
+    if changed {
+        let _ = marks.save(&file);
+    }
+    (shown, hidden)
+}
+
+/// This computer's session, shown or hidden, with its title.
+pub(crate) fn local(id: &str) -> Option<(Session, State)> {
+    let (shown, hidden) = marked();
+    shown.into_iter().chain(hidden).find(|(s, _)| s.id == id)
+}
+
+/// Changes the marks file; the known sessions keep it from growing for good.
+fn change_marks(change: impl FnOnce(&mut Marks)) -> Result<(), String> {
+    let known: HashSet<String> = sessions::load(&paths::sessions_dir(), Utc::now(), process::is_alive).into_iter().map(|(s, _)| s.id).collect();
+    let _guard = MARKS.lock().unwrap_or_else(|e| e.into_inner());
+    let file = session_marks::file();
+    let mut marks = Marks::load(&file);
+    change(&mut marks);
+    marks.keep_only(&known);
+    marks.save(&file)
+}
+
+/// Gives one of this computer's sessions the person's own title; an empty one takes it away. False — not this
+/// computer's (the Mac's `SessionStore.rename`).
+pub(crate) fn rename(app: &AppHandle, id: &str, text: &str) -> bool {
+    let Some((session, _)) = local(id) else { return false };
+    let title = session_marks::title(text);
+    if change_marks(|marks| match &title {
+        Some(title) => drop(marks.titles.insert(id.to_owned(), title.clone())),
+        None => drop(marks.titles.remove(id)),
+    })
+    .is_err()
+    {
+        return false;
+    }
+    let texts = strings(app);
+    let project = session.display_project();
+    let says = match &title {
+        Some(title) => texts.format("Сессия «%@» названа «%@»", &[&project, title]),
+        None => texts.format("У сессии «%@» убрано своё название", &[&project]),
+    };
+    record_other(id, &project, says);
+    let _ = app.emit("sessions-changed", ());
+    true
+}
+
+/// Takes one of this computer's sessions out of the lists, here and on every device, until it works again.
+pub(crate) fn hide(app: &AppHandle, id: &str) -> bool {
+    let Some((session, _)) = local(id) else { return false };
+    if change_marks(|marks| {
+        marks.hidden.insert(id.to_owned(), session_marks::to_reference(Utc::now()));
+    })
+    .is_err() {
+        return false;
+    }
+    let project = session.display_project();
+    record_other(id, &project, strings(app).format("Сессия «%@» скрыта", &[&project]));
+    let _ = app.emit("sessions-changed", ());
+    true
+}
+
+fn record_other(id: &str, project: &str, says: String) {
+    use claudepult_core::journal::{self, Entry, Kind};
+    eprintln!("{says}");
+    journal::record(Kind::Other, Entry::new().key(journal::session_key(id)).project(project).detail(says));
+}
+
+#[tauri::command]
+pub fn session_rename(app: AppHandle, id: String, title: String) -> Result<(), String> {
+    rename(&app, &id, &title).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
+#[tauri::command]
+pub fn session_hide(app: AppHandle, id: String) -> Result<(), String> {
+    hide(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
+/// «Завершить»: a session AI Hub Bar runs ends; its conversation stays.
+#[tauri::command]
+pub fn session_end(app: AppHandle, id: String) {
+    app.state::<crate::hosted::Hosted>().end(&id);
+}
+
+/// «Показать скрытые»: every hidden session back in the lists.
+#[tauri::command]
+pub fn sessions_show_hidden(app: AppHandle) -> Result<(), String> {
+    change_marks(|marks| marks.hidden.clear())?;
+    record_other("", "", strings(&app).t("Скрытые сессии снова в списке").to_owned());
+    let _ = app.emit("sessions-changed", ());
+    Ok(())
+}
+
+/// «Удалить переписку…»: asks first, then an ended session of this computer has its conversation file put in the
+/// Recycle Bin and its row taken away (the Mac's `deleteConversation`). Never asked from another device.
+#[tauri::command]
+pub async fn session_delete(app: AppHandle, id: String) -> Result<(), String> {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
+    let texts = strings(&app);
+    let (session, _) = deletable(&app, &id)?;
+    let delete = texts.t("Удалить в Корзину").to_owned();
+    let name = session.title.clone().or(session.task.clone()).unwrap_or_else(|| session.display_project());
+    let answer = app
+        .dialog()
+        .message(texts.format("Переписка сессии «%@» уйдёт в Корзину, а сессия — из списков. Продолжить её потом будет нельзя.", &[&name]))
+        .title(texts.t("Удалить переписку?"))
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(delete.clone(), texts.t("Отмена").to_owned()))
+        .blocking_show_with_result();
+    let chosen = match answer {
+        MessageDialogResult::Custom(label) => label == delete,
+        MessageDialogResult::Ok | MessageDialogResult::Yes => true,
+        _ => false,
+    };
+    if !chosen {
+        return Ok(());
+    }
+    delete_conversation(&app, &id)
+}
+
+/// The session may lose its conversation: this computer's, ended, not run by AI Hub Bar.
+fn deletable(app: &AppHandle, id: &str) -> Result<(Session, State), String> {
+    let texts = strings(app);
+    let found = local(id).ok_or_else(|| texts.t("Переписку удаляют на том компьютере, где идёт сессия.").to_owned())?;
+    if found.1 != State::Ended || app.state::<crate::hosted::Hosted>().is_hosted(id) {
+        return Err(texts.t("Сессия ещё идёт: сначала завершите её.").to_owned());
+    }
+    Ok(found)
+}
+
+fn delete_conversation(app: &AppHandle, id: &str) -> Result<(), String> {
+    let (session, _) = deletable(app, id)?;
+    if let Some((transcript, _)) = claudepult_core::transcript::file_of(&session) {
+        claudepult_core::notes::trash(&transcript)?;
+    }
+    let _ = std::fs::remove_file(paths::sessions_dir().join(format!("{id}.json")));
+    change_marks(|marks| {
+        marks.titles.remove(id);
+        marks.hidden.remove(id);
+    })?;
+    let project = session.display_project();
+    record_other(id, &project, strings(app).format("Переписка сессии «%@» удалена в Корзину", &[&project]));
+    let _ = app.emit("sessions-changed", ());
+    Ok(())
 }
 
 /// The newest open request of each session that still waits: answered in Claude, it is over.
@@ -252,7 +418,20 @@ pub struct SessionRow {
     machine_id: Option<String>,
     machine_color: Option<usize>,
     /// «Переписка»: this computer's session with a conversation file to read.
-conversation: bool,
+    conversation: bool,
+    /// The person's own name for this computer's session (`session_marks`).
+    title: Option<String>,
+    /// «Переименовать…», «Скрыть» and the rest: only this computer's sessions.
+    manage: Option<ManageRow>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ManageRow {
+    /// «Завершить»: a session AI Hub Bar runs, not ended.
+    end: bool,
+    /// «Удалить переписку…»: ended, not run here, with a conversation file.
+    delete: bool,
 }
 
 #[derive(Serialize)]
@@ -344,21 +523,28 @@ pub struct SessionsView {
     hooks: &'static str,
     /// Background tasks running now, paused ones included: «Остановить все» from two on.
     running_runs: usize,
+    /// «Показать скрытые · N».
+    hidden: usize,
 }
 
 #[tauri::command]
 pub fn sessions_view(app: AppHandle) -> SessionsView {
     let texts = strings(&app);
-    let shown = shown();
+    let (shown, hidden) = marked();
     let mut open = open_requests(&shown);
+    let hosted = app.state::<crate::hosted::Hosted>();
     let runs = app.state::<Runs>().list();
     let changes = app.state::<crate::changes::ChangesStore>();
     let mut rows: Vec<SessionRow> = shown
         .into_iter()
         .map(|(session, state)| {
             let context = if state == State::Ended { None } else { context_of(&session).filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
+            let conversation = claudepult_core::transcript::file_of(&session).is_some();
+            let running_here = hosted.is_hosted(&session.id);
             SessionRow {
-            conversation: claudepult_core::transcript::file_of(&session).is_some(),
+            manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation }),
+            title: session.title.clone(),
+            conversation,
             context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
             context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
             quiet: claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
@@ -415,6 +601,8 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             let state = run_state(run);
             rows.push(SessionRow {
                 conversation: false,
+                title: None,
+                manage: None,
                 id: run.id.clone(),
                 project: crate::runs::project_label(run),
                 worktree: run.worktree_branch.as_ref().and_then(|_| sessions::worktree_name(&run.folder)),
@@ -452,7 +640,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             }
         })
         .collect();
-    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count() }
+    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden: hidden.len() }
 }
 
 /// A click on a finished session: `claude --resume <id>` in a terminal window in its folder. Only sessions the list
@@ -548,6 +736,8 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
             let running = run.state == R::Running;
             let row = SessionRow {
                 conversation: false,
+                title: None,
+                manage: None,
                 id: run.id.clone(),
                 project: run.project(),
                 worktree: run.branch.clone(),
@@ -613,6 +803,8 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
             let context = if state == State::Ended { None } else { entry.context.filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
             SessionRow {
                 conversation: false,
+                title: None,
+                manage: None,
                 context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
                 context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
                 // Busy with a command of its own there: not quiet, however long.

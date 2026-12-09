@@ -340,6 +340,11 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .session .worktree { flex: 0 1 auto; min-width: 3em; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session .machine { flex: 0 1 auto; min-width: 3em; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session > button.small { flex: none; }
+.session .session-title { flex: 0 1 auto; min-width: 3em; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session > button.manage-open { padding: 0 6px; }
+.manage-box { margin: 2px 0 6px 14px; display: flex; flex-direction: column; gap: 6px; }
+.manage-box input[type="text"] { width: 100%; box-sizing: border-box; }
+.manage-box p { margin: 0; }
 .remote-title { font-size: 11px; padding-top: 6px; }
 /* A computer's colour (the Mac's MachineColor: teal, purple, pink, indigo, cyan, brown). */
 .mc-0 { --mc: #30b0c7; } .mc-1 { --mc: #af52de; } .mc-2 { --mc: #ff2d55; } .mc-3 { --mc: #5856d6; } .mc-4 { --mc: #32ade6; } .mc-5 { --mc: #a2845e; }
