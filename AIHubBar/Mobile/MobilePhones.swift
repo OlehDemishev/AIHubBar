@@ -59,6 +59,9 @@ final class MobilePhones {
     @ObservationIgnored private var forKnock = false
     /// Opens the «Привязать?» window when a knock's request arrives; set by the app.
     @ObservationIgnored var onKnockRequest: (() -> Void)?
+    /// A knock in this network («В этой сети»): its self-declared name. A notification, not the window: anyone on the
+    /// same Wi-Fi can knock, and must not be able to bring a window over the person's work.
+    @ObservationIgnored var onLANKnock: ((String) -> Void)?
     /// A computer in this network asked for the code (`LANKnock`): its name while that code is on screen in the
     /// window that opened by itself.
     private(set) var knockedOverLAN: String?
@@ -255,7 +258,7 @@ final class MobilePhones {
             return AppLog.info("Mobile: \(name) in this network asked for a code — one is already open")
         }
         knockedOverLAN = name
-        onKnockRequest?()
+        onLANKnock?(name)
     }
 
     // MARK: The hub and the server

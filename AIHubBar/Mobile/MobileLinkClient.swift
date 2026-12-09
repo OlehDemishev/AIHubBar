@@ -198,7 +198,7 @@ actor MobileLinkClient {
             socket.close()
             // A LAN socket closed before any answer: the hub refused the request (or went away), unless time ran out.
             let closed: Result<Mobile.PairAnswer, Failure> = ContinuousClock.now >= deadline ? .failure(.timeout) : .failure(.refused(""))
-            return try finish(answer ?? closed, request: request, code: code, session: session)
+            return try finish(answer ?? closed, request: request, code: code, session: session, asked: reverse == true)
         }
 
         // Through the relay: the request into the hub's mailbox, then the link's socket until `pair.accept` waits there.
@@ -212,7 +212,7 @@ actor MobileLinkClient {
                 let socket = LinkSocket(task: task, isRelay: true)
                 let answer = await Self.answer(on: socket, session: &session, hash: request.hash, until: deadline)
                 socket.close()
-                if answer != nil { return try finish(answer, request: request, code: code, session: session) }
+                if answer != nil { return try finish(answer, request: request, code: code, session: session, asked: reverse == true) }
             }
             try? await Task.sleep(for: .seconds(2))
         }
@@ -249,7 +249,7 @@ actor MobileLinkClient {
 
     private func finish(
         _ answer: Result<Mobile.PairAnswer, Failure>?, request: Mobile.OutgoingRequest, code: Mobile.PairingCode,
-        session: Mobile.LinkSession
+        session: Mobile.LinkSession, asked: Bool
     ) throws(Failure) -> Mobile.LinkRecord {
         switch answer {
         case nil: throw .timeout
@@ -268,7 +268,8 @@ actor MobileLinkClient {
             }
             guard let kept = Mobile.LinkSession(record: record, store: store) else { throw .failed }
             sessions[record.pairing] = kept
-            if accept.reverse == true { reverseAgreed.insert(record.pairing) }
+            // Seen back only when this side asked: a hub answering yes to a question nobody put is not taken.
+            if accept.reverse == true, asked { reverseAgreed.insert(record.pairing) }
             AppLog.info("Links: linked with \(accept.hubName) (\(record.pairing.prefix(8)))")
             ActionJournal.record(.computerLinked, computer: accept.hubName)
             events(.linked(record))

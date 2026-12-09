@@ -254,7 +254,7 @@ final class MobileLinks {
                 linkedComputer = record.hub.computer
                 step = .linked(record.hub.name)
                 await refresh()
-                if await client.takeReverseAgreed(record.pairing) { offerBack(record, client: client) }
+                if await client.takeReverseAgreed(record.pairing), reverse { offerBack(record, client: client) }
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 failed(error)

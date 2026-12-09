@@ -6,6 +6,15 @@ import Testing
 /// This computer as a controller of another computer's hub (SPEC-computers-relay stage 1): the request it sends, what
 /// the hub accepts from a computer, the answer it checks, and the other computer's sessions in the panel.
 struct MobileLinkTests {
+    /// Security pass 2026-12-09: a branch name from a linked computer is checked before `git fetch`.
+    @Test func fetchedBranchNamesAreChecked() {
+        for good in ["claude/fix-login-3f2a", "feat/x.y", "run-12", "a"] { #expect(Mobile.isFetchableBranch(good), "\(good)") }
+        for bad in ["", "-upload-pack=x", "/abs", "a..b", "a//b", "a/.hidden", "x.lock", "x/", "HEAD", "a b", "a:b",
+                    "a~1", "a^", "a@{1}", "*", "ветка", String(repeating: "a", count: 201)] {
+            #expect(!Mobile.isFetchableBranch(bad), "\(bad)")
+        }
+    }
+
     typealias JSON = Mobile.JSON
     typealias JSONOut = Mobile.JSONOut
 

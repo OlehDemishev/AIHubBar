@@ -54,6 +54,19 @@ struct MobileLANKnockTests {
         #expect(!(await hub.isNeeded), "a knock makes no code by itself")
     }
 
+    /// Security pass 2026-12-09: a knock through the relay or the mailbox is not one (anyone with the hub's id could
+    /// send it from anywhere); it goes on like any other unbound frame and is refused as an unknown pairing.
+    @Test func knockOnlyComesOverTheLAN() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let line = MobileRelayTests.RelayLine()
+        await hub.received(Mobile.utf8(Mobile.LANKnock.message(name: "Mac mini", computer: air)), from: line)
+        await hub.received(Mobile.utf8(Mobile.LANKnock.message(name: "Mac mini", computer: air)), from: MobileMailbox())
+        #expect(line.sent.isEmpty)
+        #expect(knocked(fixture.events).isEmpty)
+    }
+
     @Test func hubRefusesItselfAndBadKnocks() async throws {
         let fixture = MobileHubTests.Fixture()
         defer { fixture.cleanUp() }

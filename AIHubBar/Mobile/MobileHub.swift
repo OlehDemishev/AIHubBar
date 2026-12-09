@@ -236,8 +236,9 @@ actor MobileHub {
             return
         }
         code = nil
+        // Only a request that asked to be seen back can be: `reverse: false` (the other side unticked it) stays false.
         await complete(waiting.request, open: open, on: waiting.connection,
-                       reverse: waiting.request.reverse.map { _ in reverse }, approved: false)
+                       reverse: waiting.request.reverse.map { $0 && reverse }, approved: false)
     }
 
     /// The pairing made after the press, or at once on an approved code: kept, registered on the relay, `pair.accept`.
@@ -399,8 +400,7 @@ actor MobileHub {
                 connection.close(code: Mobile.CloseCode.pairingRefused.rawValue, reason: Mobile.Refusal.shape.rawValue)
                 return true
             }
-            await complete(request, open: candidate, on: connection, reverse: request.reverse.map { _ in true },
-                           approved: true)
+            await complete(request, open: candidate, on: connection, reverse: request.reverse, approved: true)
             return true
         }
         return false
@@ -479,7 +479,9 @@ actor MobileHub {
             await pairRequest(sealed, from: connection)
             return
         }
-        if bound[key] == nil, object["p"] == nil, let knock = object["knock"] {
+        // A knock comes only on the LAN: through the relay anyone who knows the hub's id could send one.
+        if bound[key] == nil, object["p"] == nil, let knock = object["knock"], !connection.isRelay,
+           !(connection is MobileMailbox) {
             lanKnock(knock, from: connection)
             return
         }
