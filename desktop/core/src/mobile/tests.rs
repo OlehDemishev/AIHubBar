@@ -461,6 +461,38 @@ fn pairing_store_keeps_the_record() {
     let _ = std::fs::remove_dir_all(folder);
 }
 
+/// On Windows the session keys are not on the disk in the clear; a plain file of an earlier version is read and sealed.
+#[cfg(windows)]
+#[test]
+fn pairing_files_are_sealed_on_windows() {
+    let v = vectors();
+    let folder = temporary_folder("mobile-sealed");
+    let store = PairingStore::new(folder.clone(), "PC-A".into());
+    let record = vector_record(&v);
+    let path = folder.join(format!("{}.json", record.pairing));
+    store.save(&record).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(bytes.starts_with(b"AIHB-DPAPI1\n"));
+    let needle = record.tx.as_bytes();
+    assert!(!bytes.windows(needle.len()).any(|w| w == needle), "the key is not in the file");
+    assert_eq!(store.load_all().records, vec![record.clone()]);
+
+    // An earlier version's plain file.
+    let plain = serde_json::json!({"machine": "PC-A", "record": record});
+    std::fs::write(&path, serde_json::to_vec(&plain).unwrap()).unwrap();
+    assert_eq!(store.load_all().records, vec![record.clone()]);
+    assert!(std::fs::read(&path).unwrap().starts_with(b"AIHB-DPAPI1\n"), "sealed on reading");
+    assert_eq!(store.load_all().records, vec![record.clone()]);
+
+    // A sealed file that doesn't open (another account's, changed) is lost.
+    let mut changed = std::fs::read(&path).unwrap();
+    let last = changed.len() - 1;
+    changed[last] ^= 1;
+    std::fs::write(&path, changed).unwrap();
+    assert_eq!(store.load_all().lost, vec![record.pairing.clone()]);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
 #[test]
 fn a_window_from_disk_is_checked() {
     assert!(serde_json::from_str::<ReplayWindow>(r#"{"highest":-1,"seen":[1,0,0,0]}"#).is_err());
