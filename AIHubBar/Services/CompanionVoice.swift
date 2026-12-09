@@ -357,8 +357,12 @@ final class CompanionVoice {
         request.shouldReportPartialResults = true
         request.taskHint = .search
         let engine = AVAudioEngine()
-        Self.tap(engine, into: request) { [weak self] level in
+        let tapped = Self.tap(engine, into: request) { [weak self] level in
             Task { @MainActor in if self?.isListening == true { self?.level = level } }
+        }
+        guard tapped else {
+            AppLog.error("Companion: no microphone to listen with")
+            return .microphone
         }
         engine.prepare()
         do {
@@ -428,17 +432,19 @@ final class CompanionVoice {
 
     /// Off the main actor: the tap's block runs on the audio thread.
     /// `heard` gets how loud it is about ten times a second (every fourth buffer), for the meter by Lumen's side.
+    /// False with no microphone: nothing is tapped.
     private nonisolated static func tap(_ engine: AVAudioEngine, into request: SFSpeechAudioBufferRecognitionRequest,
-                                        heard: @escaping @Sendable (Double) -> Void) {
-        let input = engine.inputNode
+                                        heard: @escaping @Sendable (Double) -> Void) -> Bool {
+        guard let format = MicrophoneInput.format(of: engine) else { return false }
         let count = BufferCount()
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in
+        engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             request.append(buffer)
             guard count.next() % 4 == 0, let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
             var sum: Float = 0
             for index in 0..<Int(buffer.frameLength) { sum += samples[index] * samples[index] }
             heard(CompanionSpeech.level(rms: (sum / Float(buffer.frameLength)).squareRoot()))
         }
+        return true
     }
 
     /// Off the main actor: results come on the recognizer's queue; only the text and whether it is final go on.
@@ -471,4 +477,18 @@ private final class SpeechDelegate: NSObject, AVSpeechSynthesizerDelegate, @unch
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) { changed(true) }
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { changed(false) }
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { changed(false) }
+}
+
+/// The microphone's format, or nil when there is none. With no input device (a Mac mini with nothing plugged in) the
+/// input node reports 0 channels at 0 Hz, and `installTap` with that format raises an Objective-C exception Swift can't
+/// catch: AppKit swallows it inside a main-actor task, and the next main-actor check crashes the app (#1141, #1142).
+enum MicrophoneInput {
+    nonisolated static func format(of engine: AVAudioEngine) -> AVAudioFormat? {
+        let format = engine.inputNode.outputFormat(forBus: 0)
+        return usable(channels: format.channelCount, sampleRate: format.sampleRate) ? format : nil
+    }
+
+    nonisolated static func usable(channels: AVAudioChannelCount, sampleRate: Double) -> Bool {
+        channels > 0 && sampleRate > 0
+    }
 }

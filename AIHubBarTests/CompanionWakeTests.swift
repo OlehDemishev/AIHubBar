@@ -5,6 +5,14 @@ import Testing
 
 /// «Компаньон», stage 4 (SPEC-companion §5.1): calling Lumen by its name — the phrase after it, «стоп», the name's checks.
 struct CompanionWakeTests {
+    /// With no input device the input node says 0 channels at 0 Hz; tapping that raises an exception and crashed the app.
+    @Test func noMicrophoneIsNotTapped() {
+        #expect(!MicrophoneInput.usable(channels: 0, sampleRate: 0))
+        #expect(!MicrophoneInput.usable(channels: 1, sampleRate: 0))
+        #expect(!MicrophoneInput.usable(channels: 0, sampleRate: 48_000))
+        #expect(MicrophoneInput.usable(channels: 1, sampleRate: 48_000))
+    }
+
     @Test func thePhraseAfterTheName() {
         #expect(CompanionWake.phrase(after: "Люмен", in: "Люмен, сколько осталось лимита?") == "сколько осталось лимита")
         #expect(CompanionWake.phrase(after: "Люмен", in: "ну вот люмен что нового на Air") == "что нового на Air")

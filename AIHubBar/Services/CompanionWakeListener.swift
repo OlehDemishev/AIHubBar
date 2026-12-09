@@ -128,7 +128,10 @@ final class CompanionWakeListener {
     private func open(_ recognizer: Recognizer) {
         guard wanted, !busy, engine == nil else { return }
         let engine = AVAudioEngine()
-        Self.tap(engine, into: box)
+        guard Self.tap(engine, into: box) else {
+            AppLog.info("Companion: no microphone, not listening for the name")
+            return
+        }
         engine.prepare()
         do {
             try engine.start()
@@ -350,11 +353,13 @@ final class CompanionWakeListener {
     // MARK: - Off the main actor
 
     /// The tap runs on the audio thread and feeds whichever round is current.
-    private nonisolated static func tap(_ engine: AVAudioEngine, into box: RoundBox) {
-        let input = engine.inputNode
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in
+    /// False with no microphone: nothing is tapped.
+    private nonisolated static func tap(_ engine: AVAudioEngine, into box: RoundBox) -> Bool {
+        guard let format = MicrophoneInput.format(of: engine) else { return false }
+        engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             box.append(buffer)
         }
+        return true
     }
 }
 
