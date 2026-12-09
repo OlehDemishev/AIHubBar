@@ -161,12 +161,17 @@ impl CodexSessions {
         self.runs.lock().unwrap().contains_key(id)
     }
 
+    pub fn answering(&self, id: &str) -> Option<bool> {
+        self.runs.lock().unwrap().get(id).map(|r| r.busy)
+    }
+
     pub fn project(&self, id: &str) -> Option<String> {
         self.runs.lock().unwrap().get(id).map(|r| r.project.clone())
     }
 
-    /// Starts a Codex session in `folder` with its first message: a new thread, whose id is the session's.
-    pub fn start(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
+    /// Starts a Codex session in `folder` with its first message: a new thread, whose id is the session's, or an
+    /// existing one (`resume`, a thread id) going on here.
+    pub fn start(&self, folder: &Path, project: &str, text: Option<&str>, resume: Option<&str>) -> Result<String, String> {
         let kind = claudepult_core::agents::kind("codex").ok_or("codex")?;
         let program = claudepult_core::agents::detect(kind).ok_or("codex")?;
         let dir = paths::data_dir().join("hosted");
@@ -177,7 +182,7 @@ impl CodexSessions {
         let opened = (|| {
             connection.call(|id| server::initialize(id, env!("CARGO_PKG_VERSION")), Duration::from_secs(60))?;
             connection.send(&server::notification("initialized"));
-            let result = connection.call(|id| server::thread_start(id, &folder_text), Duration::from_secs(60))?;
+            let result = connection.call(|id| resume.map_or_else(|| server::thread_start(id, &folder_text), |thread| server::thread_resume(id, thread, &folder_text)), Duration::from_secs(60))?;
             server::thread(&result).ok_or_else(|| "Codex named no thread".to_owned())
         })();
         let (id, transcript) = match opened {
@@ -204,7 +209,7 @@ impl CodexSessions {
         );
         row(&id, Change::Started { folder: folder_text.clone(), project: project.to_owned(), transcript, pid });
         eprintln!("Hosted Codex session {id} started in {folder_text}");
-        journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail("AI Hub Bar, Codex"));
+        journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, Codex, resumed" } else { "AI Hub Bar, Codex" }));
         if let Some(text) = text.filter(|t| !t.is_empty()) {
             self.send(&id, text);
         }
