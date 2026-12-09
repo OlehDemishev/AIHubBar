@@ -428,6 +428,20 @@ impl PhoneState {
         (MessageType::Reply, state::reply(true, None, None, None))
     }
 
+    /// `session.rename` / `session.hide` (stage 3, the Mac's `manage`): only this computer's sessions; another
+    /// computer's is `not_allowed`.
+    fn manage(&self, id: &str, what: &str, from: &str, act: impl FnOnce() -> bool) -> (MessageType, Out) {
+        let Some((session, _)) = crate::sessions::local(id) else {
+            let known = self.app.state::<Remote>().shown(&self.workers()).iter().any(|(_, s, _, _)| s.id == id);
+            return (MessageType::Reply, state::reply(false, Some(if known { "not_allowed" } else { "not_found" }), None, None));
+        };
+        if !act() {
+            return (MessageType::Reply, state::reply(false, Some("failed"), None, None));
+        }
+        eprintln!("Mobile: session {id} ({}) {what} from {from}", session.display_project());
+        (MessageType::Reply, state::reply(true, None, None, None))
+    }
+
     /// `session.start`, as the Mac's `startSession`: a session in AI Hub Bar in one of this computer's projects. Another
     /// computer's session is started there; Codex sessions are not run here yet.
     fn start_session(&self, task: &TaskStart, from: &str) -> Out {
@@ -589,8 +603,8 @@ impl PhoneState {
                 h.end(session);
                 true
             })),
-            // Renaming and hiding a session (the Mac's stage 3) are not ported yet.
-            HubCommand::SessionRename { .. } | HubCommand::SessionHide { .. } => reply(false, Some("not_allowed")),
+            HubCommand::SessionRename { session, title } => Some(self.manage(session, "renamed", from, || crate::sessions::rename(app, session, title))),
+            HubCommand::SessionHide { session } => Some(self.manage(session, "hidden", from, || crate::sessions::hide(app, session))),
             HubCommand::JournalGet { before, filter } => {
                 use claudepult_core::journal;
                 let filter = journal::Filter::parse(filter).unwrap_or(journal::Filter::All);

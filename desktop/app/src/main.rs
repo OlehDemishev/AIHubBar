@@ -632,7 +632,7 @@ fn main() {
             batch::batch_dismiss,
             ui_texts, set_language, dismiss_tray_hint, autostart_enabled, set_autostart, open_settings, take_settings_page, hide_panel, quit,
             limits::limits_view, limits::spend_view, limits::limit_thresholds, limits::set_limit_thresholds, limits::renew_claude_login, limits::set_renew_claude_login, limits::open_status_page, limits::refresh_limits,
-            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::hooks_state, sessions::install_hooks,
+            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::session_rename, sessions::session_hide, sessions::session_end, sessions::sessions_show_hidden, sessions::session_delete, sessions::hooks_state, sessions::install_hooks,
             sessions::uninstall_hooks, sessions::agent_hooks_state, sessions::install_agent_hooks, sessions::uninstall_agent_hooks,
             projects::projects_view, projects::refresh_projects, projects::projects_panel_opened, projects::open_project,
             projects::open_link, projects::launch_claude, projects::set_project_stage, projects::create_project_card,

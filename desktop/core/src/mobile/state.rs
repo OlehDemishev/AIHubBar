@@ -87,6 +87,9 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     if let (true, Out::Object(fields)) = (writable, &mut row) {
         fields.push(("writable".to_owned(), Out::Bool(true)));
     }
+    if let (Some(title), Out::Object(fields)) = (&session.title, &mut row) {
+        fields.push(("title".to_owned(), Out::str(prefix(title, crate::session_marks::TITLE_LIMIT))));
+    }
     row
 }
 
@@ -516,6 +519,20 @@ mod tests {
         let value: serde_json::Value = serde_json::from_str(&out.text()).unwrap();
         let ns = value["lines"].as_array().unwrap().iter().map(|l| l["n"].as_i64().unwrap()).collect();
         (ns, value["more"].as_bool().unwrap())
+    }
+
+    #[test]
+    fn a_sessions_own_title_goes_in_its_row() {
+        let mut found = Session::parse(r#"{"session_id":"s1","state":"done","first_prompt":"Почини шапку"}"#).unwrap();
+        let row = |session: &Session| serde_json::from_str::<serde_json::Value>(&session_row(session).text()).unwrap();
+        assert!(row(&found).get("title").is_none());
+        found.title = Some("Шапка".to_owned());
+        let value = row(&found);
+        assert_eq!((value["title"].as_str(), value["task"].as_str()), (Some("Шапка"), Some("Почини шапку")));
+    }
+
+    fn session_row(found: &Session) -> Out {
+        session(found, State::Done, None, "m1", None, false)
     }
 
     #[test]
