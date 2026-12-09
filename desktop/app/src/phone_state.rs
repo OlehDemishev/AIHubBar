@@ -438,10 +438,13 @@ impl PhoneState {
         let Some(project) = self.app.state::<crate::projects::Projects>().candidates().into_iter().find(|p| state::project_key(&p.path) == task.project) else {
             return state::reply(false, Some("not_found"), None, None);
         };
-        if !matches!(task.agent, Agent::Claude) {
-            return state::reply(false, Some("not_allowed"), None, None);
-        }
-        match self.app.state::<crate::hosted::Hosted>().start(Path::new(&project.path), &project.name, Some(&task.text)) {
+        let hosted = self.app.state::<crate::hosted::Hosted>();
+        let started = match task.agent {
+            Agent::Claude => hosted.start(Path::new(&project.path), &project.name, Some(&task.text)),
+            Agent::Codex => hosted.start_codex(Path::new(&project.path), &project.name, Some(&task.text)),
+            _ => return state::reply(false, Some("not_allowed"), None, None),
+        };
+        match started {
             Ok(id) => {
                 eprintln!("Mobile: session started in {} from {from}", project.name);
                 state::reply(true, None, None, Some(&id))

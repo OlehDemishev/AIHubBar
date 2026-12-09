@@ -26,6 +26,7 @@ mod economics;
 mod history;
 mod continue_session;
 mod hosted;
+mod hosted_codex;
 mod journal;
 mod skills;
 mod versions;
