@@ -13,6 +13,23 @@ export const CALLS_PER_MINUTE = 30;
 export const APP_TIMEOUT_MS = 15_000;
 /** Telegram's `initData` older than this is refused. */
 export const INIT_DATA_MAX_AGE_S = 24 * 60 * 60;
+/** Every message a Mac's socket sends, of any kind, per minute (calls have their own, smaller limit). */
+export const MESSAGES_PER_MINUTE = 120;
+/** New Macs from one address per hour. */
+export const REGISTRATIONS_PER_HOUR = 10;
+/** Updates kept for a Mac that is offline; the oldest go first. */
+export const QUEUE_MAX = 100;
+/**
+ * What a Mac may pass to each method; everything else is dropped. `chat_id` is set by the relay. Only these
+ * buttons: callback buttons inline and plain text on the menu keyboard (no links, logins or web apps).
+ */
+const ALLOWED_PARAMS = {
+  sendMessage: ["text", "parse_mode", "disable_web_page_preview", "link_preview_options", "disable_notification", "reply_markup"],
+  editMessageText: ["message_id", "text", "parse_mode", "disable_web_page_preview", "link_preview_options", "reply_markup"],
+  editMessageReplyMarkup: ["message_id", "reply_markup"],
+  deleteMessage: ["message_id"],
+  answerCallbackQuery: ["callback_query_id", "text", "show_alert", "cache_time"],
+};
 const OFFLINE_NOTICE_MS = 10 * 60 * 1000;
 const CODE_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";
 
@@ -29,9 +46,8 @@ export class HubCore {
    */
   constructor({ storage, telegram, sockets, now = Date.now, random, siteURL, botToken = "" }) {
     this.botToken = botToken;
-    /** Mini App calls waiting for their Mac: id → resolve. */
+    /** Mini App calls waiting for their Mac: random id → {resolve, device}. */
     this.appCalls = new Map();
-    this.nextAppID = 1;
     this.storage = storage;
     this.telegram = telegram;
     this.sockets = sockets;
@@ -40,12 +56,16 @@ export class HubCore {
     this.siteURL = siteURL;
     /** deviceId → call times in the last minute; lost on hibernation, which is fine. */
     this.calls = new Map();
+    /** deviceId → times of any socket message in the last minute; address → registrations in the last hour. */
+    this.messages = new Map();
+    this.registrations = new Map();
   }
 
   // MARK: Devices
 
   /** A new Mac: its id and the key it keeps in the Keychain; only the key's hash is stored. */
-  async register(name) {
+  async register(name, address = "") {
+    if (!within(this.registrations, address || "?", REGISTRATIONS_PER_HOUR, 60 * 60_000, this.now())) return null;
     const id = hex(this.random(8));
     const key = base64url(this.random(32));
     const hash = await sha256(key);
@@ -87,6 +107,7 @@ export class HubCore {
   async onMessage(deviceId, message) {
     const device = await this.storage.get(`dev:${deviceId}`);
     if (!device || typeof message !== "object" || message === null) return [];
+    if (!within(this.messages, deviceId, MESSAGES_PER_MINUTE, 60_000, this.now())) return [];
     switch (message.type) {
       case "call":
         return [await this.call(deviceId, device, message)];
@@ -98,8 +119,9 @@ export class HubCore {
         await this.unpair(deviceId, device);
         return [await this.hello(deviceId)];
       case "appReply": {
-        const resolve = this.appCalls.get(message.id);
-        if (resolve) resolve({ status: 200, body: message.body ?? null, deviceId });
+        // Only the Mac the call went to may answer it.
+        const waiting = this.appCalls.get(message.id);
+        if (waiting && waiting.device === deviceId) waiting.resolve({ status: 200, body: message.body ?? null, deviceId });
         return [];
       }
       default:
@@ -112,12 +134,18 @@ export class HubCore {
     if (!ALLOWED_METHODS.includes(method)) return reply(403, { ok: false, description: "method not allowed" });
     if (method !== "answerCallbackQuery" && !device.chat) return reply(409, { ok: false, description: "not paired" });
     if (!this.allowCall(deviceId)) return reply(429, { ok: false, description: "too many calls" });
-    const safe = { ...(params && typeof params === "object" ? params : {}) };
-    if (method === "answerCallbackQuery") {
-      delete safe.chat_id;
-      delete safe.url;
-    } else {
-      safe.chat_id = device.chat;
+    const given = params && typeof params === "object" ? params : {};
+    const safe = {};
+    for (const key of ALLOWED_PARAMS[method]) if (given[key] !== undefined) safe[key] = given[key];
+    if ("reply_markup" in safe) {
+      safe.reply_markup = safeMarkup(safe.reply_markup);
+      if (!safe.reply_markup) return reply(400, { ok: false, description: "buttons not allowed" });
+    }
+    if (method !== "answerCallbackQuery") safe.chat_id = device.chat;
+    // A Mac changes only the messages it sent itself, not another Mac's of the same chat.
+    if (method !== "sendMessage" && method !== "answerCallbackQuery"
+        && (await this.storage.get(`msg:${device.chat}:${safe.message_id}`)) !== deviceId) {
+      return reply(403, { ok: false, description: "not this Mac's message" });
     }
     const result = await this.telegram(method, safe);
     // Remember which Mac sent the message: presses on its buttons go back to that Mac (a request from the MacBook
@@ -145,7 +173,11 @@ export class HubCore {
     let code = "";
     const bytes = this.random(12);
     for (const byte of bytes) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+    // One code per Mac at a time: a new one ends the last.
+    const last = await this.storage.get(`pc:${deviceId}`);
+    if (last) await this.storage.delete(`code:${last}`);
     await this.storage.put(`code:${code}`, { device: deviceId, expires: this.now() + CODE_TTL_MS });
+    await this.storage.put(`pc:${deviceId}`, code);
     const bot = await this.storage.get("meta:bot");
     return { type: "pairCode", id, code, link: bot ? `https://t.me/${bot}?start=${code}` : null };
   }
@@ -201,6 +233,9 @@ export class HubCore {
     if (command === "/start" && words[1] && words[1].length >= 8) {
       return this.bind(chatID, words[1], language);
     }
+    if (callback?.data?.startsWith("relay:add:") || callback?.data?.startsWith("relay:no:")) {
+      return this.confirmAdd(chatID, callback, language);
+    }
     const chat = await this.storage.get(`chat:${chatID}`);
     if (!chat) {
       if (command === "/start") await this.say(chatID, text(language, "welcome", { site: this.siteURL }));
@@ -218,8 +253,10 @@ export class HubCore {
       return;
     }
     if (this.sockets.send(target, { type: "update", update })) return;
-    // Telegram's update ids grow, so the keys list in order.
+    // Telegram's update ids grow, so the keys list in order; past QUEUE_MAX the oldest go.
     await this.storage.put(`q:${target}:${String(update.update_id).padStart(12, "0")}`, { at: this.now(), update });
+    const queued = [...(await this.storage.list({ prefix: `q:${target}:` })).keys()];
+    for (const key of queued.slice(0, Math.max(0, queued.length - QUEUE_MAX))) await this.storage.delete(key);
     const device = await this.storage.get(`dev:${target}`);
     if (callback) {
       await this.telegram("answerCallbackQuery", { callback_query_id: callback.id, text: text(language, "asleep", { mac: device?.name || "Mac" }) });
@@ -235,15 +272,65 @@ export class HubCore {
     await this.storage.delete(`code:${code}`);
     const device = entry && entry.expires >= this.now() ? await this.storage.get(`dev:${entry.device}`) : null;
     if (!device) return this.say(chatID, text(language, "badCode"));
+    await this.storage.delete(`pc:${entry.device}`);
+    // A chat that has Macs takes another only when its owner says so in the chat: a link from someone else would
+    // otherwise put their Mac in this chat and make it the one that reads everything typed here.
+    const chat = await this.storage.get(`chat:${chatID}`);
+    if (chat?.devices.length && !chat.devices.includes(entry.device)) {
+      const token = hex(this.random(8));
+      await this.storage.put(`add:${token}`, { device: entry.device, chat: chatID, expires: this.now() + CODE_TTL_MS });
+      const name = device.name || "Mac";
+      return this.telegram("sendMessage", {
+        chat_id: chatID, text: text(language, "confirmAdd", { mac: name }), disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: [[
+          { text: text(language, "add"), callback_data: `relay:add:${token}` },
+          { text: text(language, "dontAdd"), callback_data: `relay:no:${token}` },
+        ]] },
+      });
+    }
+    return this.attach(chatID, entry.device, device);
+  }
+
+  /** The owner's answer to «Add this Mac?»: only in the chat that was asked, while it is fresh. */
+  async confirmAdd(chatID, callback, language) {
+    const yes = callback.data.startsWith("relay:add:");
+    const token = callback.data.slice(yes ? "relay:add:".length : "relay:no:".length);
+    const found = await this.storage.get(`add:${token}`);
+    const entry = found?.chat === chatID ? found : null;
+    if (entry) await this.storage.delete(`add:${token}`);
+    await this.telegram("answerCallbackQuery", { callback_query_id: callback.id });
+    const device = entry && entry.expires >= this.now() ? await this.storage.get(`dev:${entry.device}`) : null;
+    const name = device?.name || "Mac";
+    const result = !device ? text(language, "badCode") : yes ? text(language, "added", { mac: name }) : text(language, "notAdded", { mac: name });
+    const messageID = callback.message?.message_id;
+    if (messageID) await this.telegram("editMessageText", { chat_id: chatID, message_id: messageID, text: result });
+    else await this.say(chatID, result);
+    if (device && yes) await this.attach(chatID, entry.device, device);
+  }
+
+  async attach(chatID, deviceId, device) {
     // A Mac moves to the new chat and leaves its old one.
-    if (device.chat && device.chat !== chatID) await this.unpair(entry.device, device);
+    if (device.chat && device.chat !== chatID) await this.unpair(deviceId, device);
     const chat = (await this.storage.get(`chat:${chatID}`)) || { devices: [], active: null };
-    if (!chat.devices.includes(entry.device)) chat.devices.push(entry.device);
-    chat.active = entry.device;
+    if (!chat.devices.includes(deviceId)) chat.devices.push(deviceId);
+    chat.active = deviceId;
     device.chat = chatID;
-    await this.storage.put(`dev:${entry.device}`, device);
+    await this.storage.put(`dev:${deviceId}`, device);
     await this.storage.put(`chat:${chatID}`, chat);
     for (const other of chat.devices) this.sockets.send(other, await this.hello(other));
+  }
+
+  /** Every hour (the object's alarm): what has run out goes — codes, questions, updates nobody came for. */
+  async sweep() {
+    const now = this.now();
+    for (const prefix of ["code:", "add:"]) {
+      for (const [key, entry] of await this.storage.list({ prefix })) if (!(entry?.expires >= now)) await this.storage.delete(key);
+    }
+    for (const [key, code] of await this.storage.list({ prefix: "pc:" })) {
+      if (!(await this.storage.get(`code:${code}`))) await this.storage.delete(key);
+    }
+    for (const [key, item] of await this.storage.list({ prefix: "q:" })) if (!(now - item?.at <= QUEUE_TTL_MS)) await this.storage.delete(key);
+    for (const map of [this.messages, this.registrations, this.calls]) map.clear();
   }
 
   async listMacs(chatID, chat, language, messageID) {
@@ -286,10 +373,10 @@ export class HubCore {
     if (!chat?.active) return { status: 404, body: { error: "no Mac" } };
     const device = await this.storage.get(`dev:${chat.active}`);
     if (typeof action !== "string" || !/^[a-zA-Z]{1,20}$/.test(action)) return { status: 400, body: { error: "bad action" } };
-    const id = this.nextAppID++;
+    const id = hex(this.random(12));
     let timer;
     const reply = new Promise((resolve) => {
-      this.appCalls.set(id, resolve);
+      this.appCalls.set(id, { resolve, device: chat.active });
       timer = setTimeout(() => resolve({ status: 504, body: { error: "timeout", mac: device?.name || "Mac" } }), APP_TIMEOUT_MS);
     });
     if (!this.sockets.send(chat.active, { type: "app", id, action, params: params && typeof params === "object" ? params : {} })) {
@@ -336,7 +423,42 @@ export class HubCore {
 // MARK: Helpers
 
 function clean(name) {
-  return String(name || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 40);
+  // Control characters, and the invisible and direction marks that could make one name look like another.
+  return String(name || "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").trim().slice(0, 40);
+}
+
+/** Counts one more event for `key`; false once `limit` were seen within `windowMs`. */
+function within(map, key, limit, windowMs, now) {
+  const recent = (map.get(key) || []).filter((t) => now - t < windowMs);
+  if (recent.length >= limit) {
+    map.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  map.set(key, recent);
+  return true;
+}
+
+/** Buttons a Mac may show: callback buttons inline, plain text on the menu keyboard. Null for anything else. */
+function safeMarkup(markup) {
+  if (!markup || typeof markup !== "object") return null;
+  const rows = (value, check) => Array.isArray(value) && value.length <= 20
+    && value.every((row) => Array.isArray(row) && row.length <= 8 && row.every(check));
+  const text = (b) => b && typeof b === "object" && typeof b.text === "string";
+  if (markup.remove_keyboard === true) return { remove_keyboard: true };
+  if (markup.inline_keyboard) {
+    const ok = rows(markup.inline_keyboard, (b) => text(b) && typeof b.callback_data === "string" && Object.keys(b).length === 2);
+    return ok ? { inline_keyboard: markup.inline_keyboard } : null;
+  }
+  if (markup.keyboard) {
+    const ok = rows(markup.keyboard, (b) => text(b) && Object.keys(b).length === 1);
+    if (!ok) return null;
+    const result = { keyboard: markup.keyboard };
+    for (const key of ["is_persistent", "resize_keyboard", "one_time_keyboard"]) if (typeof markup[key] === "boolean") result[key] = markup[key];
+    if (typeof markup.input_field_placeholder === "string") result.input_field_placeholder = markup.input_field_placeholder.slice(0, 64);
+    return result;
+  }
+  return null;
 }
 
 export function hex(bytes) {
@@ -378,7 +500,7 @@ async function hmac(keyBytes, data) {
   return crypto.subtle.sign("HMAC", key, data);
 }
 
-function timingSafeEqual(a, b) {
+export function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
