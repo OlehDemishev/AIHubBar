@@ -19,6 +19,8 @@ pub mod command;
 pub mod commands;
 pub mod crash;
 pub mod discovery;
+#[cfg(windows)]
+pub mod dpapi;
 pub mod docx;
 pub mod economics;
 pub mod feedback;

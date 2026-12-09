@@ -1,7 +1,9 @@
 //! What the hub keeps of each pairing and how (the Mac's `MobileStore.swift`): one file per pairing, so the keys, the
 //! next counter to send and the replay window are always written together; written to a temporary file, flushed to
 //! the disk and renamed before anything acts on it. Each file holds this computer's id, so a copy on another computer
-//! reads as lost: a lost pairing is dropped and the phone pairs again.
+//! reads as lost: a lost pairing is dropped and the phone pairs again. On Windows the file is sealed with DPAPI under
+//! the user (`SEALED` and the blob): the session keys in it open only for this Windows account on this computer. A plain
+//! file an earlier version wrote is read once and written again sealed. Elsewhere the file is plain JSON, 0600.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -84,6 +86,26 @@ struct File {
     record: PairingRecord,
 }
 
+/// The start of a sealed pairing file; what follows is DPAPI's blob of the JSON.
+#[cfg(windows)]
+const SEALED: &[u8] = b"AIHB-DPAPI1\n";
+
+/// The file's bytes as JSON, and whether they were plain (to be sealed now).
+fn opened(bytes: Vec<u8>) -> Option<(Vec<u8>, bool)> {
+    #[cfg(windows)]
+    if let Some(blob) = bytes.strip_prefix(SEALED) {
+        return crate::dpapi::unprotect(blob).map(|json| (json, false));
+    }
+    Some((bytes, cfg!(windows)))
+}
+
+fn sealed(json: Vec<u8>) -> Result<Vec<u8>, String> {
+    #[cfg(windows)]
+    return crate::dpapi::protect(&json).map(|blob| [SEALED, &blob].concat());
+    #[cfg(not(windows))]
+    Ok(json)
+}
+
 #[derive(Debug, Clone)]
 pub struct PairingStore {
     pub folder: PathBuf,
@@ -132,9 +154,15 @@ impl PairingStore {
         for name in self.names() {
             let pairing = name.trim_end_matches(".json").to_owned();
             let path = self.folder.join(&name);
-            let saved = fs::read(&path).ok().and_then(|bytes| serde_json::from_slice::<File>(&bytes).ok());
+            let saved = fs::read(&path).ok().and_then(opened).and_then(|(json, plain)| Some((serde_json::from_slice::<File>(&json).ok()?, plain)));
             match saved {
-                Some(file) if file.machine == self.machine && file.record.pairing == pairing && file.record.keys().is_some() => {
+                Some((file, plain)) if file.machine == self.machine && file.record.pairing == pairing && file.record.keys().is_some() => {
+                    // Written by an earlier version in the clear: sealed now. Kept plain if that fails — the phone stays paired.
+                    if plain {
+                        if let Err(error) = self.save(&file.record) {
+                            eprintln!("pairing {pairing} not sealed: {error}");
+                        }
+                    }
                     loaded.records.push(file.record)
                 }
                 _ => {
@@ -149,7 +177,7 @@ impl PairingStore {
     /// Writes the record and flushes it to the disk before returning.
     pub fn save(&self, record: &PairingRecord) -> Result<(), String> {
         let path = self.file(&record.pairing).ok_or("bad pairing id")?;
-        let data = serde_json::to_vec(&File { machine: self.machine.clone(), record: record.clone() }).map_err(|e| e.to_string())?;
+        let data = sealed(serde_json::to_vec(&File { machine: self.machine.clone(), record: record.clone() }).map_err(|e| e.to_string())?)?;
         fs::create_dir_all(&self.folder).map_err(|e| e.to_string())?;
         let temporary = self.folder.join(format!(".{}.tmp", record.pairing));
         let written = (|| -> std::io::Result<()> {
