@@ -55,6 +55,7 @@ pub mod projects;
 pub mod runs;
 pub mod search;
 pub mod session_changes;
+pub mod session_files;
 pub mod session_marks;
 pub mod sessions;
 pub mod telegram;

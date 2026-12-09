@@ -140,6 +140,7 @@
  "Агент запускает задачу на «%@» через %lld с": "L’agent lance une tâche sur « %@ » dans %lld s",
  "Агент попросил запустить задачу": "L’agent a demandé à lancer une tâche",
  "Агент просит запустить задачу на «%@»": "L’agent demande à lancer une tâche sur « %@ »",
+ "Агент сейчас отвечает: файл можно изменить, когда он закончит.": "L’agent répond en ce moment : le fichier pourra être modifié quand il aura fini.",
  "Агенты": "Agents",
  "Агенты и модели, которые AI Hub Bar находит и запускает: Claude Code, Codex, Gemini, Copilot, Cursor и модели по API.": "Les agents et modèles qu’AI Hub Bar trouve et lance : Claude Code, Codex, Gemini, Copilot, Cursor et les modèles par API.",
  "Агенты ставятся отдельно; ключи API вставляются в Настройках → «Сервисы AI». Вернитесь сюда — список обновится.": "Les agents s’installent à part ; les clés d’API se collent dans Réglages → «Services d’IA». Revenez ici et la liste se mettra à jour.",

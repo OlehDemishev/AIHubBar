@@ -15,7 +15,7 @@ use claudepult_core::mobile::state::{self, Collection, Collections, ComputerIds,
 use claudepult_core::remote::{Machine, RemoteRun, RunState as RemoteRunState};
 use claudepult_core::mobile::store::PairingRecord;
 use claudepult_core::runs::{EntryKind, RunState};
-use claudepult_core::{hooks, paths, texts, transcript};
+use claudepult_core::{hooks, paths, session_files, texts, transcript};
 use tauri::{AppHandle, Manager};
 
 use crate::limits::Limits;
@@ -428,6 +428,37 @@ impl PhoneState {
         (MessageType::Reply, state::reply(true, None, None, None))
     }
 
+    /// The files of one of this computer's sessions (stage 4, the Mac's `files`): its own folder, never another
+    /// computer's session's (`not_allowed`) nor one started in the home folder or above it; a write never while its
+    /// agent answers (`busy`). A refusal is a `reply` with its code.
+    fn files(
+        &self,
+        id: &str,
+        answer: MessageType,
+        writing: bool,
+        act: impl FnOnce(&Path, &Path, &claudepult_core::sessions::Session) -> Result<Out, session_files::Refusal>,
+    ) -> (MessageType, Out) {
+        let refuse = |code: &str, text: Option<&str>| (MessageType::Reply, state::reply(false, Some(code), text, None));
+        let Some((found, now)) = crate::sessions::local(id) else {
+            let known = self.app.state::<Remote>().shown(&self.workers()).iter().any(|(_, s, _, _)| s.id == id);
+            return refuse(if known { "not_allowed" } else { "not_found" }, None);
+        };
+        let home = dirs::home_dir().unwrap_or_default();
+        let folder = Path::new(&found.cwd);
+        if found.cwd.is_empty() || !claudepult_core::paths::is_session_folder(folder, &home) {
+            return refuse("not_allowed", None);
+        }
+        let answering = self.app.state::<crate::hosted::Hosted>().answering(id) == Some(true);
+        if writing && (now == claudepult_core::sessions::State::Running || answering) {
+            let text = strings(&self.app).t("Агент сейчас отвечает: файл можно изменить, когда он закончит.").to_owned();
+            return refuse("busy", Some(&text));
+        }
+        match act(folder, &home, &found) {
+            Ok(out) => (answer, out),
+            Err(refusal) => refuse(refusal.code(), None),
+        }
+    }
+
     /// `session.rename` / `session.hide` (stage 3, the Mac's `manage`): only this computer's sessions; another
     /// computer's is `not_allowed`.
     fn manage(&self, id: &str, what: &str, from: &str, act: impl FnOnce() -> bool) -> (MessageType, Out) {
@@ -612,10 +643,22 @@ impl PhoneState {
             }
             // Windows has no companion yet (README «The companion»).
             HubCommand::CompanionAsk { .. } | HubCommand::CompanionSpeech { .. } => reply(false, Some("not_allowed")),
-            // The files of a session (the Mac's stage 4) are not ported yet.
-            HubCommand::SessionDiff { .. } | HubCommand::FilesList { .. } | HubCommand::FilesRead { .. } | HubCommand::FilesWrite { .. } => {
-                reply(false, Some("not_allowed"))
-            }
+            HubCommand::SessionDiff { session, path } => Some(self.files(session, MessageType::SessionDiff, false, |folder, home, found| match path {
+                Some(path) => session_files::diff(path, folder, home, found.started_at).map(|(diff, cut)| session_files::diff_out(session, path, &diff, cut)),
+                None => Ok(session_files::diff_list_out(session, &session_files::changes(folder, found.started_at).unwrap_or_default())),
+            })),
+            HubCommand::FilesList { session, path, after } => Some(self.files(session, MessageType::FilesList, false, |folder, home, _| {
+                session_files::list(path, folder, home, after.as_deref()).map(|(entries, more)| session_files::list_out(session, path, &entries, more))
+            })),
+            HubCommand::FilesRead { session, path, offset } => Some(self.files(session, MessageType::FilesRead, false, |folder, home, _| {
+                let offset = usize::try_from(*offset).map_err(|_| session_files::Refusal::Invalid)?;
+                session_files::read(path, folder, home, offset).map(|page| session_files::read_out(session, path, &page))
+            })),
+            HubCommand::FilesWrite { session, path, version, edits } => Some(self.files(session, MessageType::FilesWrite, true, |folder, home, found| {
+                let written = session_files::write(path, folder, home, version.as_deref(), edits)?;
+                eprintln!("Mobile: file {path} written in session {session} ({}) from {from}", found.display_project());
+                Ok(session_files::written_out(session, path, &written))
+            })),
             HubCommand::Hello(_)
             | HubCommand::Sync { .. }
             | HubCommand::Unpair
