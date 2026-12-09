@@ -100,6 +100,19 @@ pub fn inside(folder: &Path, relative: &str) -> Option<PathBuf> {
     Some(folder.join(path))
 }
 
+/// A folder a session may work in for another device (`session.continue`): not the home folder or above it — a drive's
+/// root, the users' folder — where the agent's edits reach all the person's files (the Mac's
+/// `SessionFolderFiles.isSessionFolder`). Links followed; Windows' names compared without case.
+pub fn is_session_folder(folder: &Path, home: &Path) -> bool {
+    let real = |path: &Path| {
+        let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let text = path.to_string_lossy().into_owned();
+        PathBuf::from(if cfg!(windows) { text.to_lowercase() } else { text })
+    };
+    let (root, home) = (real(folder), real(home));
+    root.parent().is_some() && !home.starts_with(&root)
+}
+
 /// A file that the system would run, not show, when it is opened: a program, a script, a shortcut. Files of a project
 /// or a session are written by agents, so «Открыть» shows such a file in its folder instead (the Mac shows an `X.app` in
 /// Finder). Windows drops trailing dots and spaces from a name (`x.bat.` runs `x.bat`), so they don't hide the kind.
@@ -131,6 +144,22 @@ pub fn runs_when_opened(path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_session_folder_is_below_home() {
+        let home = std::env::temp_dir().join(format!("home-check-{}", std::process::id()));
+        let project = home.join("Projects").join("shop");
+        std::fs::create_dir_all(&project).unwrap();
+        assert!(super::is_session_folder(&project, &home));
+        assert!(!super::is_session_folder(&home, &home), "home itself");
+        assert!(!super::is_session_folder(home.parent().unwrap(), &home), "above home");
+        let root = home.ancestors().last().unwrap();
+        assert!(!super::is_session_folder(root, &home), "the drive's root");
+        if cfg!(windows) {
+            assert!(!super::is_session_folder(std::path::Path::new(&home.to_string_lossy().to_uppercase()), &home), "home in other case");
+        }
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
     use super::*;
 
     #[test]

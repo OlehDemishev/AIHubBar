@@ -63,6 +63,10 @@ pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContin
     if !folder.is_dir() {
         return failed("not_found", None);
     }
+    // As for a session's files: not in the home folder or above it, where the agent's edits reach all the person's files.
+    if !claudepult_core::paths::is_session_folder(&folder, &dirs::home_dir().unwrap_or_default()) {
+        return failed("not_allowed", None);
+    }
     let program = if codex {
         let kind = claudepult_core::agents::kind("codex").expect("listed");
         match claudepult_core::agents::detect(kind) {
