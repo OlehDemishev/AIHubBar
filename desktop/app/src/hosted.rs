@@ -7,8 +7,8 @@
 //!
 //! Codex sessions (`codex app-server`) are in `hosted_codex`; this one answers for both.
 //!
-//! Not yet: sessions surviving the app (resumed at the next launch) and a crashed process resumed in place — they end
-//! with the app here.
+//! They survive the app as on the Mac: the list (`hosted_list`) is resumed at the next launch, unless the person chose
+//! «Завершить» when quitting; a process that dies by itself is resumed in place, at most three times in ten minutes.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -24,9 +24,12 @@ use claudepult_core::journal::{self, Entry, Kind};
 use claudepult_core::{command, paths};
 use serde_json::{json, Value};
 
+use crate::hosted_list::{HostedList, RESTART_DELAY};
+
 struct Running {
     child: Child,
     input: ChildStdin,
+    folder: PathBuf,
     project: String,
     /// A message went in and its answer hasn't ended yet.
     answering: bool,
@@ -37,13 +40,42 @@ struct Running {
     ending: bool,
 }
 
-#[derive(Default, Clone)]
+#[derive(Clone)]
 pub struct Hosted {
     running: Arc<Mutex<HashMap<String, Running>>>,
     codex: crate::hosted_codex::CodexSessions,
+    list: HostedList,
+}
+
+impl Default for Hosted {
+    fn default() -> Self {
+        let list = HostedList::default();
+        Self { running: Arc::default(), codex: crate::hosted_codex::CodexSessions::new(list.clone()), list }
+    }
 }
 
 impl Hosted {
+    /// How many sessions run here.
+    pub fn count(&self) -> usize {
+        self.running.lock().unwrap().len() + self.codex.count()
+    }
+
+    /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped.
+    pub fn restore(&self) {
+        for kept in self.list.take_kept() {
+            let this = self.clone();
+            std::thread::spawn(move || {
+                let agent = if kept.is_codex() { "codex" } else { "claude" };
+                if let Err(error) = this.resume(agent, Path::new(&kept.folder), &kept.project, &kept.id) {
+                    eprintln!("Hosted session {} not resumed: {error}", kept.id);
+                    if !this.is_hosted(&kept.id) {
+                        this.list.remove(&kept.id);
+                    }
+                }
+            });
+        }
+    }
+
     pub fn is_hosted(&self, id: &str) -> bool {
         self.running.lock().unwrap().contains_key(id) || self.codex.contains(id)
     }
@@ -101,8 +133,9 @@ impl Hosted {
         };
         self.running.lock().unwrap().insert(
             id.clone(),
-            Running { child, input, project: project.to_owned(), answering: false, asked: HashMap::new(), interrupts: 0, ending: false },
+            Running { child, input, folder: folder.to_owned(), project: project.to_owned(), answering: false, asked: HashMap::new(), interrupts: 0, ending: false },
         );
+        self.list.add(&id, folder, project, false);
         eprintln!("Hosted session {id} started in {}", folder.display());
         journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, resumed" } else { "AI Hub Bar" }));
         let this = self.clone();
@@ -152,8 +185,13 @@ impl Hosted {
         }
     }
 
-    /// The app quits: its sessions end with it.
-    pub fn end_all(&self) {
+    /// The app quits: its sessions end; `keep` leaves them in the list, to be resumed at the next launch.
+    pub fn quit(&self, keep: bool) {
+        self.list.quit(keep);
+        self.end_all();
+    }
+
+    fn end_all(&self) {
         let ids: Vec<String> = self.running.lock().unwrap().keys().cloned().collect();
         for id in ids {
             self.end(&id);
@@ -248,6 +286,23 @@ impl Hosted {
             close_request(&paths::approvals_dir(), approval);
         }
         eprintln!("Hosted session {id} ended (status {status:?}{})", if session.ending { ", on purpose" } else { "" });
+        // A process that died by itself goes on, in place (the spec's «Sessions in AI Hub Bar survive the app»).
+        if !session.ending && status != Some(0) && !self.list.quitting() && self.list.restart_allowed(id) {
+            eprintln!("Hosted session {id}: resumed after it stopped");
+            let (this, id, folder, project) = (self.clone(), id.to_owned(), session.folder, session.project);
+            std::thread::spawn(move || {
+                std::thread::sleep(RESTART_DELAY);
+                if this.list.quitting() || this.is_hosted(&id) {
+                    return;
+                }
+                if let Err(error) = this.launch(&folder, &project, None, Some(&id)) {
+                    eprintln!("Hosted session {id} not resumed: {error}");
+                    this.list.remove(&id);
+                }
+            });
+            return;
+        }
+        self.list.remove(id);
         journal::record(Kind::SessionEnded, Entry::new().key(journal::session_key(id)).project(session.project).detail("AI Hub Bar"));
     }
 }
