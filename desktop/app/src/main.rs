@@ -28,6 +28,7 @@ mod continue_session;
 mod conversation;
 mod hosted;
 mod hosted_codex;
+mod hosted_list;
 mod journal;
 mod skills;
 mod versions;
@@ -61,6 +62,7 @@ use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogResult};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use limits::Limits;
 use projects::Projects;
@@ -287,7 +289,7 @@ fn run_command(app: &AppHandle, name: &str) -> bool {
     match name {
         "panel" => show_panel(app),
         "settings" => open_settings_window(app),
-        "quit" => app.exit(0),
+        "quit" => quit_app(app, true),
         "quick-prompt" => quick_prompt::show(app),
         "search" => search::show(app),
         "help" => help::show(app),
@@ -519,8 +521,43 @@ fn hide_panel(app: AppHandle) {
 
 #[tauri::command]
 fn quit(app: AppHandle) {
-    app.state::<keep_awake::KeepAwake>().release();
-    app.exit(0);
+    quit_app(&app, true);
+}
+
+/// «Выйти»: with sessions AI Hub Bar runs, the person is asked whether they go on at the next launch or end now (the
+/// Mac's `HostedQuit`); a quit nobody clicked (`--app-command quit`, an update) keeps them without asking.
+fn quit_app(app: &AppHandle, ask: bool) {
+    let hosted = app.state::<hosted::Hosted>().inner().clone();
+    let count = hosted.count();
+    let exit = |app: &AppHandle, hosted: &hosted::Hosted, keep: bool| {
+        hosted.quit(keep);
+        app.state::<keep_awake::KeepAwake>().release();
+        app.exit(0);
+    };
+    if count == 0 || !ask {
+        return exit(app, &hosted, true);
+    }
+    let texts = strings(app);
+    let (keep, end) = (texts.t("Продолжить при запуске").to_owned(), texts.t("Завершить").to_owned());
+    let app = app.clone();
+    app.dialog()
+        .message(texts.t("Без AI Hub Bar они не идут. Продолжить их при следующем запуске или завершить? Ответ, который идёт сейчас, прервётся."))
+        .title(texts.format("Сессии в AI Hub Bar: %lld", &[&count.to_string()]))
+        .buttons(MessageDialogButtons::YesNoCancelCustom(keep.clone(), end.clone(), texts.t("Отмена").to_owned()))
+        .show_with_result({
+            let app = app.clone();
+            move |answer| {
+                let chosen = match answer {
+                    MessageDialogResult::Custom(label) => label,
+                    MessageDialogResult::Yes | MessageDialogResult::Ok => keep.clone(),
+                    MessageDialogResult::No => end.clone(),
+                    _ => String::new(),
+                };
+                if chosen == keep || chosen == end {
+                    exit(&app, &hosted, chosen == keep);
+                }
+            }
+        });
 }
 
 fn main() {
@@ -657,6 +694,7 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
+            handle.state::<hosted::Hosted>().restore();
             handle.state::<agent_tasks::AgentTasks>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());
@@ -700,7 +738,11 @@ fn main() {
                     let known = claudepult_core::ipc::APP_COMMANDS.contains(&name.as_str());
                     if known {
                         let _ = for_ipc.run_on_main_thread(move || {
-                            run_command(&app, &name);
+                            if name == "quit" {
+                                quit_app(&app, false);
+                            } else {
+                                run_command(&app, &name);
+                            }
                         });
                         Reply::Ok
                     } else {
@@ -720,7 +762,8 @@ fn main() {
         match event {
             RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
             RunEvent::Exit => {
-                app.state::<hosted::Hosted>().end_all();
+                // An update's restart or a logout: the sessions go on at the next launch, as on the Mac.
+                app.state::<hosted::Hosted>().quit(true);
                 sessions::stop();
                 agent_tasks::stop();
                 app.state::<remote::Remote>().stop_all();

@@ -7,7 +7,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
@@ -20,6 +20,8 @@ use claudepult_core::hosted_row::{self, Change};
 use claudepult_core::journal::{self, Entry, Kind};
 use claudepult_core::{command, paths};
 use serde_json::{json, Value};
+
+use crate::hosted_list::{HostedList, RESTART_DELAY};
 
 type Handler = Box<dyn Fn(Event) + Send>;
 type OnExit = Box<dyn FnOnce() + Send>;
@@ -131,6 +133,7 @@ enum Ask {
 
 pub struct CodexRun {
     connection: Arc<Connection>,
+    folder: PathBuf,
     pub project: String,
     /// An answer is in progress (a turn started and not ended).
     busy: bool,
@@ -147,9 +150,10 @@ pub struct CodexRun {
     ending: bool,
 }
 
-#[derive(Default, Clone)]
+#[derive(Clone)]
 pub struct CodexSessions {
     runs: Arc<Mutex<HashMap<String, CodexRun>>>,
+    list: HostedList,
 }
 
 fn row(id: &str, change: Change) {
@@ -157,6 +161,14 @@ fn row(id: &str, change: Change) {
 }
 
 impl CodexSessions {
+    pub fn new(list: HostedList) -> Self {
+        Self { runs: Arc::default(), list }
+    }
+
+    pub fn count(&self) -> usize {
+        self.runs.lock().unwrap().len()
+    }
+
     pub fn contains(&self, id: &str) -> bool {
         self.runs.lock().unwrap().contains_key(id)
     }
@@ -205,8 +217,9 @@ impl CodexSessions {
         let pid = connection.pid;
         self.runs.lock().unwrap().insert(
             id.clone(),
-            CodexRun { connection, project: project.to_owned(), busy: false, turn: None, stop_asked: false, queue: VecDeque::new(), asked: HashMap::new(), files: HashMap::new(), ending: false },
+            CodexRun { connection, folder: folder.to_owned(), project: project.to_owned(), busy: false, turn: None, stop_asked: false, queue: VecDeque::new(), asked: HashMap::new(), files: HashMap::new(), ending: false },
         );
+        self.list.add(&id, folder, project, true);
         row(&id, Change::Started { folder: folder_text.clone(), project: project.to_owned(), transcript, pid });
         eprintln!("Hosted Codex session {id} started in {folder_text}");
         journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, Codex, resumed" } else { "AI Hub Bar, Codex" }));
@@ -432,8 +445,25 @@ impl CodexSessions {
         for approval in run.asked.keys() {
             close_request(&paths::approvals_dir(), approval);
         }
-        row(id, Change::Ended);
         eprintln!("Hosted Codex session {id} ended{}", if run.ending { " on purpose" } else { "" });
+        if !run.ending && !self.list.quitting() && self.list.restart_allowed(id) {
+            eprintln!("Hosted Codex session {id}: resumed after it stopped");
+            let (this, id, folder, project) = (self.clone(), id.to_owned(), run.folder, run.project);
+            std::thread::spawn(move || {
+                std::thread::sleep(RESTART_DELAY);
+                if this.list.quitting() || this.contains(&id) {
+                    return;
+                }
+                if let Err(error) = this.start(&folder, &project, None, Some(&id)) {
+                    eprintln!("Hosted Codex session {id} not resumed: {error}");
+                    row(&id, Change::Ended);
+                    this.list.remove(&id);
+                }
+            });
+            return;
+        }
+        row(id, Change::Ended);
+        self.list.remove(id);
         journal::record(Kind::SessionEnded, Entry::new().key(journal::session_key(id)).project(run.project).detail("AI Hub Bar, Codex"));
     }
 }
