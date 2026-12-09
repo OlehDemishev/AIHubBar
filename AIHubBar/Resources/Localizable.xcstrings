@@ -102594,78 +102594,78 @@
         }
       }
     },
-    "На «%@» открылось окно с кодом. Нажмите там «Скопировать код» — этот Mac возьмёт его сам.": {
+    "На «%@» появилось уведомление. Кликните его и нажмите «Скопировать код» — этот Mac возьмёт код сам.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A window with the code opened on “%@”. Click Copy Code there — this Mac will pick it up by itself."
+            "value": "A notification appeared on “%@”. Click it, then click Copy Code — this Mac will pick the code up by itself."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "На «%@» відкрилося вікно з кодом. Натисніть там «Скопіювати код» — цей Mac візьме його сам."
+            "value": "На «%@» з’явилося сповіщення. Клацніть його й натисніть «Скопіювати код» — цей Mac візьме код сам."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf „%@“ hat sich ein Fenster mit dem Code geöffnet. Klicken Sie dort auf „Code kopieren“ – dieser Mac übernimmt ihn von selbst."
+            "value": "Auf „%@“ ist eine Mitteilung erschienen. Klicken Sie darauf und dann auf „Code kopieren“ – dieser Mac übernimmt den Code von selbst."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fenêtre avec le code s’est ouverte sur « %@ ». Cliquez sur Copier le code là-bas : ce Mac le récupérera tout seul."
+            "value": "Une notification est apparue sur « %@ ». Cliquez dessus, puis sur Copier le code : ce Mac récupérera le code tout seul."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En «%@» se abrió una ventana con el código. Haga clic allí en Copiar código: este Mac lo tomará por sí mismo."
+            "value": "En «%@» apareció una notificación. Haga clic en ella y luego en Copiar código: este Mac tomará el código por sí mismo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Su «%@» si è aperta una finestra con il codice. Fai clic su Copia codice lì: questo Mac lo prenderà da solo."
+            "value": "Su «%@» è comparsa una notifica. Fai clic su di essa e poi su Copia codice: questo Mac prenderà il codice da solo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma janela com o código abriu em “%@”. Clique em Copiar código lá — este Mac vai pegá-lo sozinho."
+            "value": "Uma notificação apareceu em “%@”. Clique nela e depois em Copiar código — este Mac vai pegar o código sozinho."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na „%@” otworzyło się okno z kodem. Kliknij tam Kopiuj kod — ten Mac sam go pobierze."
+            "value": "Na „%@” pojawiło się powiadomienie. Kliknij je, a potem Kopiuj kod — ten Mac sam pobierze kod."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「%@」でコードのウインドウが開きました。そこで「コードをコピー」をクリックすると、このMacが自動で受け取ります。"
+            "value": "「%@」に通知が表示されました。通知をクリックして「コードをコピー」をクリックすると、このMacが自動でコードを受け取ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "‘%@’에서 코드가 있는 창이 열렸습니다. 그곳에서 코드 복사를 클릭하면 이 Mac이 알아서 가져옵니다."
+            "value": "‘%@’에 알림이 나타났습니다. 알림을 클릭한 다음 코드 복사를 클릭하면 이 Mac이 알아서 코드를 가져옵니다."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فُتحت نافذة بالرمز على «%@». انقر «نسخ الرمز» هناك، وسيأخذه جهاز Mac هذا تلقائيًا."
+            "value": "ظهر إشعار على «%@». انقر عليه ثم انقر «نسخ الرمز»، وسيأخذ جهاز Mac هذا الرمز تلقائيًا."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jendela berisi kode terbuka di “%@”. Klik Salin Kode di sana — Mac ini akan mengambilnya sendiri."
+            "value": "Notifikasi muncul di “%@”. Klik notifikasinya, lalu klik Salin Kode — Mac ini akan mengambil kodenya sendiri."
           }
         }
       }

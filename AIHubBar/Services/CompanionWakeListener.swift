@@ -128,6 +128,10 @@ final class CompanionWakeListener {
     private func open(_ recognizer: Recognizer) {
         guard wanted, !busy, engine == nil else { return }
         let engine = AVAudioEngine()
+        guard WakeAudio.hasInput(engine) else {
+            AppLog.info("Companion: no sound from the microphone, not listening for the name")
+            return
+        }
         Self.tap(engine, into: box)
         engine.prepare()
         do {
@@ -466,6 +470,23 @@ private final class AnalyzerRound: WakeRound, @unchecked Sendable {
 
 /// The microphone's buffers in the format a recognizer wants.
 nonisolated enum WakeAudio {
+    /// Whether the microphone gives sound a tap can take. With no input device, or one that came loose, its format is
+    /// 0 Hz or no channels, and `installTap` raises an Objective-C exception Swift can't catch: on 2026-12-09 AppKit
+    /// swallowed it inside a main-actor task, the main actor's bookkeeping was left pointing at a dead frame, and the app
+    /// crashed at the next isolation check, some seconds after Lumen was shown on a Mac mini without a microphone.
+    static func hasInput(_ engine: AVAudioEngine) -> Bool {
+        let input = engine.inputNode
+        return usable(input.inputFormat(forBus: 0)) && usable(input.outputFormat(forBus: 0))
+    }
+
+    static func usable(_ format: AVAudioFormat) -> Bool {
+        usable(sampleRate: format.sampleRate, channels: format.channelCount)
+    }
+
+    static func usable(sampleRate: Double, channels: AVAudioChannelCount) -> Bool {
+        sampleRate.isFinite && sampleRate > 0 && channels > 0
+    }
+
     /// `buffer` converted by `converter` (made from its format to the wanted one); nil when nothing came out.
     static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter) -> AVAudioPCMBuffer? {
         let format = converter.outputFormat
