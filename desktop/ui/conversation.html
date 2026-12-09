@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="conversation-window">
+  <header class="conversation-header">
+    <div class="conversation-title">
+      <div class="caption" data-t="Переписка"></div>
+      <h1 id="project"></h1>
+      <div class="secondary mono" id="detail"></div>
+    </div>
+    <span class="spacer"></span>
+    <button id="done" data-t="Готово"></button>
+  </header>
+  <main class="conversation-body" id="body">
+    <div class="conversation-list" id="list" role="log" aria-live="polite"></div>
+    <p class="conversation-empty secondary" id="empty" hidden data-t="В переписке пока ничего нет"></p>
+  </main>
+  <section class="conversation-question" id="question" hidden></section>
+  <footer class="conversation-composer" id="composer" hidden>
+    <p class="error" id="problem" hidden></p>
+    <div class="composer-row">
+      <textarea id="text" rows="1" data-t-placeholder="Написать в сессию" spellcheck="true"></textarea>
+      <button id="stop" hidden data-t="Стоп" data-t-title="Остановить ответ; сессия останется"></button>
+      <button id="send" class="primary" data-t="Отправить"></button>
+    </div>
+  </footer>
+  <footer class="conversation-resume" id="resume" hidden>
+    <span class="secondary" id="resume-text" data-t="Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства."></span>
+    <span class="spacer"></span>
+    <button id="resume-button" data-t="Продолжить здесь"></button>
+  </footer>
+
+  <script type="module">
+    // «Переписка» (`app/src/conversation.rs`), as the Mac's SessionConversationView: the conversation's texts are the
+    // agent's and the person's, shown through `textContent`, or through the small Markdown reader below, which escapes
+    // first and makes no links.
+    import { loadTexts, invoke, t, buildQuestionCard } from "./app.js";
+    const ui = await loadTexts();
+    const lang = ui.lang || "ru";
+    const id = new URLSearchParams(location.search).get("session") ?? "";
+    const $ = (name) => document.getElementById(name);
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    };
+
+    $("done").onclick = () => invoke("close_conversation");
+
+    // Markdown, the agent's: fenced code, headings, lists, quotes, inline code, bold and italics.
+    const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function inline(text) {
+      const codes = [];
+      let html = escape(text).replace(/`([^`\n]+)`/g, (_, code) => { codes.push(code); return `\u0000${codes.length - 1}\u0000`; });
+      html = html
+        .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+        .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_, label, url) => `${label} <span class="secondary">(${url})</span>`);
+      return html.replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codes[Number(index)]}</code>`);
+    }
+    function markdown(text) {
+      const out = [];
+      const lines = text.split("\n");
+      let list = null;
+      const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const fence = line.match(/^\s*```/);
+        if (fence) {
+          closeList();
+          const code = [];
+          for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
+          out.push(`<pre><code>${escape(code.join("\n"))}</code></pre>`);
+          continue;
+        }
+        const heading = line.match(/^(#{1,6})\s+(.*)$/);
+        const bullet = line.match(/^\s*[-*+]\s+(.*)$/);
+        const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);
+        const quote = line.match(/^>\s?(.*)$/);
+        if (bullet || numbered) {
+          const kind = bullet ? "ul" : "ol";
+          if (list !== kind) { closeList(); out.push(`<${kind}>`); list = kind; }
+          out.push(`<li>${inline((bullet ?? numbered)[1])}</li>`);
+          continue;
+        }
+        closeList();
+        if (heading) out.push(`<p class="md-heading">${inline(heading[2])}</p>`);
+        else if (quote) out.push(`<blockquote>${inline(quote[1])}</blockquote>`);
+        else if (line.trim() === "") out.push("");
+        else out.push(`<p>${inline(line)}</p>`);
+      }
+      closeList();
+      return out.join("");
+    }
+
+    const time = (seconds) => seconds ? new Date(seconds * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "";
+
+    function row(entry) {
+      switch (entry.kind) {
+        case "user": {
+          const box = el("div", "entry user");
+          const head = el("div", "caption");
+          head.append(el("span", "", t("Вы")));
+          if (entry.at) head.append(el("span", "", time(entry.at)));
+          box.append(head, el("div", "user-text", entry.text));
+          return box;
+        }
+        case "assistant": {
+          const box = el("div", "entry assistant");
+          box.innerHTML = markdown(entry.text);
+          return box;
+        }
+        case "tool": {
+          const box = el("div", "entry tool mono");
+          box.append(el("span", "chevron", "»"), el("strong", "", entry.tool ?? ""), el("span", "tool-text", entry.text));
+          return box;
+        }
+        case "note": {
+          const box = el("div", "entry note");
+          box.append(el("span", "rule"), el("span", "secondary", entry.text), el("span", "rule"));
+          return box;
+        }
+        default: {
+          // A tool's output: folded to its first line, an error in red; a click shows all of it.
+          const failed = entry.kind === "error";
+          const box = el("div", `entry output mono${failed ? " failed" : ""}`);
+          const first = entry.text.split("\n", 1)[0];
+          const more = entry.text.includes("\n") || first.length > 140;
+          const head = el("button", "output-head");
+          const mark = el("span", "mark", more ? "▸" : failed ? "✕" : "✓");
+          head.append(mark, el("span", "first", first || t("пусто")));
+          head.disabled = !more;
+          let full = null;
+          head.onclick = () => {
+            if (full) { full.remove(); full = null; mark.textContent = "▸"; return; }
+            full = el("pre", "output-full", entry.text);
+            box.append(full);
+            mark.textContent = "▾";
+          };
+          box.append(head);
+          return box;
+        }
+      }
+    }
+
+    // What is drawn: the entries' numbers and texts, so a grown conversation only adds at its end.
+    let drawn = [];
+    let rev = null;
+    let loaded = false;
+    function atEnd() {
+      const body = $("body");
+      return body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+    }
+    function show(entries) {
+      const list = $("list");
+      // From the first text that changed (the last one grew, or the file was written anew) everything is drawn again.
+      const changed = drawn.findIndex((d, i) => entries[i]?.n !== d.n || entries[i]?.text !== d.text);
+      const from = changed < 0 ? drawn.length : changed;
+      while (list.children.length > from) list.lastChild.remove();
+      list.append(...entries.slice(from).map(row));
+      drawn = entries.map((e) => ({ n: e.n, text: e.text }));
+      $("empty").hidden = entries.length > 0;
+    }
+
+    let questionId = null;
+    function showQuestion(question) {
+      const box = $("question");
+      if (!question) {
+        box.hidden = true;
+        box.replaceChildren();
+        questionId = null;
+        return;
+      }
+      if (question.id === questionId) return;
+      questionId = question.id;
+      box.replaceChildren(buildQuestionCard(question));
+      box.hidden = false;
+    }
+
+    let sending = false;
+    const field = $("text");
+    function grow() {
+      if (!$("composer").hidden) {
+        field.style.height = "auto";
+        field.style.height = Math.min(field.scrollHeight + 2, 180) + "px";
+      }
+      $("send").disabled = sending || field.value.trim() === "";
+    }
+    field.oninput = grow;
+    async function send() {
+      const text = field.value.trim();
+      if (!text || sending) return;
+      sending = true;
+      grow();
+      try {
+        await invoke("conversation_send", { id, text });
+        field.value = "";
+        $("problem").hidden = true;
+      } catch (problem) {
+        $("problem").textContent = String(problem);
+        $("problem").hidden = false;
+      }
+      sending = false;
+      grow();
+      refresh();
+    }
+    $("send").onclick = send;
+    // Enter sends, Shift+Enter starts a new line; Ctrl+Enter sends too.
+    field.onkeydown = (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        send();
+      }
+    };
+    $("stop").onclick = () => invoke("conversation_stop", { id }).finally(refresh);
+    $("resume-button").onclick = async () => {
+      $("resume-button").disabled = true;
+      try {
+        await invoke("conversation_resume", { id });
+        $("resume-text").classList.remove("error");
+        $("resume-text").textContent = t("Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства.");
+      } catch (problem) {
+        $("resume-text").classList.add("error");
+        $("resume-text").textContent = String(problem);
+      }
+      $("resume-button").disabled = false;
+      refresh();
+    };
+
+    let busy = false;
+    async function refresh() {
+      if (busy) return;
+      busy = true;
+      try {
+        const view = await invoke("conversation_view", { id, known: rev });
+        // Opened at its end, and kept there while it is scrolled there: the latest is what one comes for.
+        const follow = atEnd() || !loaded;
+        $("project").textContent = view.project;
+        $("detail").textContent = view.detail;
+        document.title = `${t("Переписка")} — ${view.project}`;
+        if (view.entries) show(view.entries);
+        rev = view.rev;
+        loaded = true;
+        showQuestion(view.question);
+        const composerWas = $("composer").hidden;
+        $("composer").hidden = !view.writable;
+        if (composerWas && view.writable) grow();
+        $("stop").hidden = !view.answering;
+        $("resume").hidden = !view.resumable;
+        if (follow) $("body").scrollTop = $("body").scrollHeight;
+      } catch (problem) {
+        $("empty").textContent = String(problem);
+        $("empty").hidden = false;
+      }
+      busy = false;
+    }
+    grow();
+    await refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 1500);
+    window.addEventListener("focus", refresh);
+  </script>
+</body>
+</html>

@@ -251,6 +251,8 @@ pub struct SessionRow {
     machine: Option<String>,
     machine_id: Option<String>,
     machine_color: Option<usize>,
+    /// «Переписка»: this computer's session with a conversation file to read.
+conversation: bool,
 }
 
 #[derive(Serialize)]
@@ -356,6 +358,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         .map(|(session, state)| {
             let context = if state == State::Ended { None } else { context_of(&session).filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
             SessionRow {
+            conversation: claudepult_core::transcript::file_of(&session).is_some(),
             context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
             context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
             quiet: claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
@@ -411,6 +414,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         if run.is_running() || recent {
             let state = run_state(run);
             rows.push(SessionRow {
+                conversation: false,
                 id: run.id.clone(),
                 project: crate::runs::project_label(run),
                 worktree: run.worktree_branch.as_ref().and_then(|_| sessions::worktree_name(&run.folder)),
@@ -543,6 +547,7 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
             };
             let running = run.state == R::Running;
             let row = SessionRow {
+                conversation: false,
                 id: run.id.clone(),
                 project: run.project(),
                 worktree: run.branch.clone(),
@@ -607,6 +612,7 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
         .map(|(machine, session, state, entry)| {
             let context = if state == State::Ended { None } else { entry.context.filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
             SessionRow {
+                conversation: false,
                 context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
                 context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
                 // Busy with a command of its own there: not quiet, however long.

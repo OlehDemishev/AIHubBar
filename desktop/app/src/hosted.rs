@@ -55,19 +55,40 @@ impl Hosted {
 
     /// Starts a new Codex session in `folder` with its first message; returns its thread's id once Codex opened it.
     pub fn start_codex(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
-        self.codex.start(folder, project, text)
+        self.codex.start(folder, project, text, None)
+    }
+
+    /// A session that is no longer open anywhere goes on here, in place, under its own id («Продолжить здесь»).
+    pub fn resume(&self, agent: &str, folder: &Path, project: &str, id: &str) -> Result<String, String> {
+        if self.is_hosted(id) {
+            return Err("already running here".into());
+        }
+        if agent == "codex" {
+            self.codex.start(folder, project, None, Some(id))
+        } else {
+            self.launch(folder, project, None, Some(id))
+        }
+    }
+
+    /// Whether a session running here answers now: None — not running here.
+    pub fn answering(&self, id: &str) -> Option<bool> {
+        self.running.lock().unwrap().get(id).map(|r| r.answering).or_else(|| self.codex.answering(id))
     }
 
     /// Starts a new session in `folder` with its first message; returns its id.
     pub fn start(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
+        self.launch(folder, project, text, None)
+    }
+
+    fn launch(&self, folder: &Path, project: &str, text: Option<&str>, resume: Option<&str>) -> Result<String, String> {
         let program = claudepult_core::launch::find_claude().ok_or("claude")?;
-        let id = claudepult_core::runs::new_id();
+        let id = resume.map_or_else(claudepult_core::runs::new_id, str::to_owned);
         let dir = log_directory();
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let errors = std::fs::File::create(dir.join(format!("{id}.stderr.log"))).map(Stdio::from).unwrap_or_else(|_| Stdio::null());
         let mut command = command::command(&program);
         command
-            .args(hosted::arguments(&id, false))
+            .args(hosted::arguments(&id, resume.is_some()))
             .current_dir(folder)
             .env(hosted::ENVIRONMENT_KEY, "1")
             .stdin(Stdio::piped())
@@ -83,7 +104,7 @@ impl Hosted {
             Running { child, input, project: project.to_owned(), answering: false, asked: HashMap::new(), interrupts: 0, ending: false },
         );
         eprintln!("Hosted session {id} started in {}", folder.display());
-        journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail("AI Hub Bar"));
+        journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, resumed" } else { "AI Hub Bar" }));
         let this = self.clone();
         let reader_id = id.clone();
         std::thread::spawn(move || this.read(&reader_id, output));
