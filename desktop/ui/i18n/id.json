@@ -140,6 +140,7 @@
  "Агент запускает задачу на «%@» через %lld с": "Agen memulai tugas di “%@” dalam %lld dtk",
  "Агент попросил запустить задачу": "Agen meminta memulai tugas",
  "Агент просит запустить задачу на «%@»": "Agen meminta memulai tugas di “%@”",
+ "Агент сейчас отвечает: файл можно изменить, когда он закончит.": "Agen sedang menjawab: berkas bisa diubah setelah selesai.",
  "Агенты": "Agen",
  "Агенты и модели, которые AI Hub Bar находит и запускает: Claude Code, Codex, Gemini, Copilot, Cursor и модели по API.": "Agen dan model yang ditemukan dan dijalankan AI Hub Bar: Claude Code, Codex, Gemini, Copilot, Cursor, dan model lewat API.",
  "Агенты ставятся отдельно; ключи API вставляются в Настройках → «Сервисы AI». Вернитесь сюда — список обновится.": "Agen dipasang terpisah; kunci API dimasukkan di Pengaturan → “Layanan AI”. Kembali ke sini dan daftar akan diperbarui.",

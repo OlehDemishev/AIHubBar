@@ -75,7 +75,8 @@ pub fn count(lines: u32) -> String {
     if tenths % 10 == 0 { format!("{}k", tenths / 10) } else { format!("{}.{}k", tenths / 10, tenths % 10) }
 }
 
-fn git(program: &Path, folder: &Path, args: &[&str], seconds: u64) -> Option<String> {
+/// A git command in `folder`; its output when it succeeded.
+pub fn git(program: &Path, folder: &Path, args: &[&str], seconds: u64) -> Option<String> {
     let mut command = command::command(program);
     // Paths as they are, not `"\320\237..."`: names with other letters stay readable and openable.
     command.arg("-C").arg(folder).args(["-c", "core.quotepath=off"]).args(args);
