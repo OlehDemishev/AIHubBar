@@ -293073,6 +293073,234 @@
           }
         }
       }
+    },
+    "«%@» в этой сети просит код": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏«%@» على هذه الشبكة يطلب رمزًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ in diesem Netzwerk bittet um einen Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” on this network is asking for a code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» en esta red pide un código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » sur ce réseau demande un code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” di jaringan ini meminta kode"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» su questa rete chiede un codice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このネットワークの「%@」がコードを求めています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 네트워크의 “%@”이(가) 코드를 요청합니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” w tej sieci prosi o kod"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” nesta rede está pedindo um código"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» у цій мережі просить код"
+          }
+        }
+      }
+    },
+    "Кликните, чтобы показать код. Не знаете этот компьютер — закройте уведомление.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر لعرض الرمز. إذا كنت لا تعرف هذا الكمبيوتر، فأغلق الإشعار."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie, um den Code anzuzeigen. Kennen Sie diesen Computer nicht, schließen Sie die Mitteilung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click to show the code. If you don't know this computer, close the notification."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic para mostrar el código. Si no conoces este ordenador, cierra la notificación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez pour afficher le code. Si vous ne connaissez pas cet ordinateur, fermez la notification."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik untuk menampilkan kode. Jika Anda tidak mengenal komputer ini, tutup notifikasinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic per mostrare il codice. Se non conosci questo computer, chiudi la notifica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックするとコードが表示されます。知らないコンピュータなら通知を閉じてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클릭하면 코드가 표시됩니다. 모르는 컴퓨터라면 알림을 닫으세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij, aby pokazać kod. Jeśli nie znasz tego komputera, zamknij powiadomienie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique para mostrar o código. Se você não conhece este computador, feche a notificação."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клацніть, щоб показати код. Не знаєте цей комп’ютер — закрийте сповіщення."
+          }
+        }
+      }
+    },
+    "Подтвердите кнопкой «Да»: такой текст я не прочту вслух целиком.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكّد بزر «نعم»: لا أستطيع قراءة نص كهذا بصوت عالٍ كاملًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigen Sie mit der Taste „Ja“: Einen solchen Text kann ich nicht vollständig vorlesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with the “Yes” button: I can't read a text like this aloud in full."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma con el botón «Sí»: no puedo leer en voz alta un texto así completo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez avec le bouton « Oui » : je ne peux pas lire un tel texte à voix haute en entier."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfirmasi dengan tombol “Ya”: teks seperti ini tidak bisa saya bacakan seluruhnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma con il pulsante «Sì»: non posso leggere ad alta voce un testo così per intero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「はい」ボタンで確認してください。このような文章は最後まで読み上げられません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“예” 버튼으로 확인하세요. 이런 텍스트는 끝까지 소리 내어 읽을 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potwierdź przyciskiem „Tak”: takiego tekstu nie przeczytam na głos w całości."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme com o botão “Sim”: não consigo ler um texto assim em voz alta por inteiro."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтвердьте кнопкою «Так»: такий текст я не прочитаю вголос повністю."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

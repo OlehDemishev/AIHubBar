@@ -150,6 +150,8 @@ const T = ru ? {
 let state = null, tab = "home", project = null, banner = null, busy = false;
 
 const $ = (id) => document.getElementById(id);
+/** Only https links open: a Mac's link could be `javascript:` outside Telegram. */
+const isWeb = (s) => typeof s === "string" && /^https:\/\/[^\s]+$/i.test(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const haptic = (kind) => { try { tg && tg.HapticFeedback && (kind === "ok" || kind === "error" ? tg.HapticFeedback.notificationOccurred(kind === "ok" ? "success" : "error") : tg.HapticFeedback.impactOccurred("light")); } catch (_) {} };
 const minutes = (date) => Math.max(0, Math.round((date * 1000 - Date.now()) / 60000));
@@ -275,7 +277,7 @@ function runRow(r) {
     <div class="sub">${esc(r.task)} · ${meta}</div>
     <div class="btns" style="margin-top:8px"><button class="btn secondary" data-act="log" data-id="${esc(r.id)}">📜 ${T.log}</button>
     ${live && state.tasksAllowed ? `<button class="btn danger" data-act="stopRun" data-id="${esc(r.id)}">⏹ ${T.stop}</button>` : ""}
-    ${r.pr ? `<button class="btn secondary" data-link="${esc(r.pr)}">PR #${esc(r.pr.split("/").pop())}</button>` : ""}</div></div></div>`;
+    ${isWeb(r.pr) ? `<button class="btn secondary" data-link="${esc(r.pr)}">PR #${esc(r.pr.split("/").pop())}</button>` : ""}</div></div></div>`;
 }
 
 function taskView() {
@@ -327,7 +329,7 @@ function moreView() {
     state.events.map((e) => toggleRow("•", e.title, e.on, `data-event="${esc(e.id)}"`)).join("") + `</div>`;
   const q = state.quiet;
   html += `<h2>🌙 ${T.quiet}</h2><div class="chips" style="margin-bottom:10px"><button class="chip${q ? "" : " on"}" data-quiet="">${T.none}</button>` +
-    state.quietPresets.map((p) => `<button class="chip${q && q.from === p.from && q.to === p.to ? " on" : ""}" data-quiet="${p.from}:${p.to}">${String(p.from).padStart(2, "0")}–${String(p.to).padStart(2, "0")}</button>`).join("") + `</div>`;
+    state.quietPresets.map((p) => ({ from: Math.trunc(Number(p.from)) || 0, to: Math.trunc(Number(p.to)) || 0 })).map((p) => `<button class="chip${q && q.from === p.from && q.to === p.to ? " on" : ""}" data-quiet="${p.from}:${p.to}">${String(p.from).padStart(2, "0")}–${String(p.to).padStart(2, "0")}</button>`).join("") + `</div>`;
   html += `<div class="btns">` + (state.mutedUntil
     ? `<button class="btn secondary" data-act="mute" data-on="0">🔔 ${T.unmute} (${T.mutedUntil} ${clock(state.mutedUntil)})</button>`
     : `<button class="btn secondary" data-act="mute" data-on="1">🔕 ${T.mute}</button>`) + `</div>`;
@@ -354,7 +356,7 @@ document.addEventListener("click", async (event) => {
   if (el.id === "refresh") { haptic(); return refresh(); }
   if (el.dataset.tab) { tab = el.dataset.tab; haptic(); window.scrollTo(0, 0); return render(); }
   if (el.dataset.project) { project = el.dataset.project; return render(); }
-  if (el.dataset.link) { return tg && tg.openLink ? tg.openLink(el.dataset.link) : window.open(el.dataset.link); }
+  if (el.dataset.link) { if (!isWeb(el.dataset.link)) return; return tg && tg.openLink ? tg.openLink(el.dataset.link) : window.open(el.dataset.link); }
   if (el.dataset.quiet !== undefined) {
     const [from, to] = el.dataset.quiet ? el.dataset.quiet.split(":").map(Number) : [null, null];
     return act("quiet", from == null ? {} : { from, to });

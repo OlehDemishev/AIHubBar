@@ -264,9 +264,12 @@ extension Mobile {
 
     /// «Забрать ветку» through the link: the hub pushed the run's branch to the project's remote; it comes into the
     /// project of the same name here from there.
+    /// The name comes from the other computer, so it is checked as git would (`check-ref-format`, a subset) and the
+    /// fetch is not forced: a branch that is already here only moves forward, never loses its own commits.
     nonisolated static func fetchPushedBranch(_ branch: String, into folder: String) async -> String? {
+        guard isFetchableBranch(branch) else { return "branch name" }
         let fetched = try? await ProcessRunner.run(
-            "/usr/bin/git", ["-C", folder, "fetch", "-q", "origin", "+refs/heads/\(branch):refs/heads/\(branch)"],
+            "/usr/bin/git", ["-C", folder, "fetch", "-q", "origin", "refs/heads/\(branch):refs/heads/\(branch)"],
             environment: ["GIT_TERMINAL_PROMPT": "0"], timeout: .seconds(300))
         guard let fetched else { return "git fetch" }
         guard fetched.exitCode == 0 else {
@@ -274,6 +277,19 @@ extension Mobile {
         }
         AppLog.action("Branch \(branch) fetched from the project's remote into \((folder as NSString).lastPathComponent)", says: String(localized: "Ветка \(branch) забрана в \((folder as NSString).lastPathComponent)"))
         return nil
+    }
+
+    /// A branch name a linked computer may hand over: letters, digits and `._/-`, no `..`, `//`, `@{`, no leading `-`
+    /// or `/`, no trailing `/`, `.` or `.lock`, at most 200 bytes.
+    nonisolated static func isFetchableBranch(_ name: String) -> Bool {
+        guard (1...200).contains(name.utf8.count),
+              name.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._/-".unicodeScalars.contains($0) })
+        else { return false }
+        if name.hasPrefix("-") || name.hasPrefix("/") || name.hasPrefix(".") || name.hasSuffix("/") || name.hasSuffix(".")
+            || name.hasSuffix(".lock") || name.contains("..") || name.contains("//") || name.contains("/.") {
+            return false
+        }
+        return name != "HEAD"
     }
 }
 

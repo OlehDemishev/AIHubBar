@@ -8,21 +8,42 @@
 //   GET  /app             the Mini App (§10); POST /v1/app its calls ({initData, action, params})
 
 import { DurableObject } from "cloudflare:workers";
-import { HubCore } from "./hub.js";
+import { HubCore, sha256, timingSafeEqual } from "./hub.js";
 import APP_HTML from "./app.html";
+
+/** Bodies past these are refused: Telegram's updates are small, a Mac's and the Mini App's smaller. */
+const MAX_UPDATE_BYTES = 1024 * 1024;
+const MAX_BODY_BYTES = 64 * 1024;
+
+/** A secret header compared in constant time (as digests, so the length doesn't show either); a missing one fails. */
+async function sameSecret(given, secret) {
+  if (!secret || !given) return false;
+  return timingSafeEqual(await sha256(given), await sha256(secret));
+}
+
+/** The body as JSON, or null when it is too large or not JSON. */
+async function readJSON(request, limit) {
+  if (Number(request.headers.get("Content-Length") || 0) > limit) return null;
+  const body = await request.text().catch(() => "");
+  if (body.length > limit) return null;
+  try { return JSON.parse(body); } catch { return null; }
+}
+
+/** Personal data: never kept by a cache, never sniffed. */
+const PRIVATE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const hub = env.HUB.get(env.HUB.idFromName("hub"));
     if (url.pathname === "/telegram" && request.method === "POST") {
-      if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
+      if (!(await sameSecret(request.headers.get("X-Telegram-Bot-Api-Secret-Token"), env.WEBHOOK_SECRET))) {
         return new Response("forbidden", { status: 403 });
       }
       return hub.fetch(request);
     }
     if (url.pathname === "/admin/setup" && request.method === "POST") {
-      if (!env.ADMIN_SECRET || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_SECRET}`) {
+      if (!(await sameSecret(request.headers.get("Authorization"), env.ADMIN_SECRET && `Bearer ${env.ADMIN_SECRET}`))) {
         return new Response("forbidden", { status: 403 });
       }
       return hub.fetch(request);
@@ -32,7 +53,10 @@ export default {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
-          "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:",
+          // Telegram's web clients show the Mini App in a frame; its apps in a web view of their own.
+          "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors https://web.telegram.org https://*.telegram.org",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
         },
       });
     }
@@ -82,16 +106,21 @@ export class Hub extends DurableObject {
   }
 
   async fetch(request) {
+    // The hourly sweep of what ran out (HubCore.sweep): set once, and again by each alarm.
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60 * 60 * 1000);
     const url = new URL(request.url);
     switch (url.pathname) {
       case "/telegram": {
-        const update = await request.json().catch(() => null);
+        const update = await readJSON(request, MAX_UPDATE_BYTES);
         if (update) await this.core.onUpdate(update);
         return new Response("ok");
       }
       case "/v1/devices": {
-        const body = await request.json().catch(() => ({}));
-        return Response.json(await this.core.register(body?.name));
+        const body = await readJSON(request, MAX_BODY_BYTES);
+        if (!body) return new Response("bad request", { status: 400 });
+        const device = await this.core.register(body.name, request.headers.get("CF-Connecting-IP") || "");
+        if (!device) return new Response("too many", { status: 429, headers: { "Retry-After": "3600" } });
+        return Response.json(device, { headers: PRIVATE });
       }
       case "/v1/connect": {
         if (request.headers.get("Upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
@@ -105,15 +134,21 @@ export class Hub extends DurableObject {
         return new Response(null, { status: 101, webSocket: client });
       }
       case "/v1/app": {
-        const body = await request.json().catch(() => ({}));
-        const result = await this.core.app(body?.initData, body?.action, body?.params);
-        return Response.json(result.body, { status: result.status });
+        const body = await readJSON(request, MAX_BODY_BYTES);
+        if (!body) return Response.json({ error: "bad request" }, { status: 400, headers: PRIVATE });
+        const result = await this.core.app(body.initData, body.action, body.params);
+        return Response.json(result.body, { status: result.status, headers: PRIVATE });
       }
       case "/admin/setup":
         return Response.json(await this.core.setup(`${url.origin}/telegram`, this.env.WEBHOOK_SECRET, `${url.origin}/app`));
       default:
         return new Response("not found", { status: 404 });
     }
+  }
+
+  async alarm() {
+    await this.core.sweep();
+    await this.ctx.storage.setAlarm(Date.now() + 60 * 60 * 1000);
   }
 
   async webSocketMessage(socket, data) {

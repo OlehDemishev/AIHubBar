@@ -12,3 +12,7 @@
 9c9fa34f142fb3eadd954b01c434dc8d4e7274ae:desktop/core/src/mobile/relay_tests.rs:generic-api-key:304
 # A crate's checksum in Cargo.lock.
 af7ce93a6d01867f692e6aa2ebc5319ce75c84cd:desktop/Cargo.lock:generic-api-key:866
+# A made-up Gemini key in a test of Lumen's cloud voices (checks the key goes in a header, never the address).
+ce9b750ef261556ee39b3f81af67a4048f89e7f6:AIHubBarTests/CompanionCloudSpeechTests.swift:generic-api-key:51
+# The mobile protocol's shared test vectors again (fixed seeds), as they stand after a later change of the fixture.
+d835de6ff5b7ad42a2829722b0ee642d35e8690b:AIHubBarTests/Fixtures/mobile-protocol-v1.json:generic-api-key:95

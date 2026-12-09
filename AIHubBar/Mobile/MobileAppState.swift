@@ -993,6 +993,9 @@ final class MobileAppState: Mobile.HubHandler {
         }
         let folder = item.session.cwd
         guard FileManager.default.fileExists(atPath: folder) else { return Mobile.reply(ok: false, error: "not_found") }
+        // As for a session's files: not in the home folder or above it, where the agent's edits reach all the person's
+        // files (`~/.zshrc`, `~/Library/LaunchAgents`).
+        guard SessionFolderFiles.isSessionFolder(folder) else { return Mobile.reply(ok: false, error: "not_allowed") }
         let codexPath = codex ? services.agents[.codex]?.path : nil
         if codex, codexPath == nil { return Mobile.reply(ok: false, error: "not_found") }
         if request.whenLimit != "force", let limit = limitHold(codex: codex) {

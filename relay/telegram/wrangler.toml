@@ -22,3 +22,11 @@ fallthrough = false
 SITE_URL = "https://github.com/OlehDemishev/AIHubBar"
 
 # Secrets (npx wrangler secret put …): BOT_TOKEN, WEBHOOK_SECRET, ADMIN_SECRET.
+
+# Workers Logs: the relay's own lines only (a method and an HTTP status, never a text or a token). No invocation
+# logs: they would keep each request's details, which the privacy policy (§3) says the relay doesn't.
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false

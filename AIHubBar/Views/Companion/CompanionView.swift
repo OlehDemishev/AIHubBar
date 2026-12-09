@@ -652,7 +652,7 @@ struct CompanionConversation: View {
         let text = question
         question = ""
         // Return with nothing typed answers «Да?» with a yes.
-        if text.trimmingCharacters(in: .whitespaces).isEmpty, controller.pending != nil { return controller.confirm() }
+        if text.trimmingCharacters(in: .whitespaces).isEmpty, controller.pending != nil { return controller.confirmTyped() }
         if text.trimmingCharacters(in: .whitespaces).isEmpty, controller.readingAsk != nil { return controller.agreeToRead() }
         controller.ask(text)
         focused = true

@@ -616,6 +616,11 @@ final class AppContainer {
                 phones.start()
                 links.start()
                 phones.onKnockRequest = { [requests] in requests.openWindow(.pairRequest) }
+                phones.onLANKnock = { name in
+                    Notifier.post(id: "lan-knock", title: String(localized: "«\(name)» в этой сети просит код"),
+                                  body: String(localized: "Кликните, чтобы показать код. Не знаете этот компьютер — закройте уведомление."),
+                                  target: .window(id: WindowID.pairRequest.rawValue))
+                }
                 account.start()
                 weeklySummary.start()
                 keepAwake.start()

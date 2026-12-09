@@ -116,6 +116,35 @@ enum CompanionAction: Equatable, Sendable {
         }
     }
 
+    /// Its text holds what a spoken «Да?» would not say (code, a link, a path, a command) or is too long to hear in
+    /// full: then only the bubble's button says yes (security pass 2026-12-09).
+    var needsButton: Bool {
+        let text: String
+        switch self {
+        case .startTask(_, let task, _): text = task
+        case .continueSession(_, _, let task, _, _): text = task
+        default: return false
+        }
+        return text.count > 200 || ["`", "http", "/", "\\", "|", "$", ";", "&&", ">", "<", "~"].contains { text.contains($0) }
+    }
+
+    /// What the companion reads out of the person's Mac to say or send on: never after a web search named it.
+    var readsPrivate: Bool {
+        switch self {
+        case .readClipboard, .look: true
+        default: false
+        }
+    }
+
+    /// «Без вопроса» counts only for the person's own words: not after a web search (a page may have asked for the
+    /// action), and the thing acted on — a project, a shortcut, a profile — named in the phrase itself, not only in
+    /// the summary, a session's title or a note the model saw beside it.
+    static func freeFromPhrase(target: String, said: String, searched: Bool) -> Bool {
+        guard !searched else { return false }
+        let target = target.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return target.isEmpty || said.lowercased().contains(target)
+    }
+
     /// The kind as the model names it and as «Без вопроса» keeps it.
     var kind: String {
         switch self {

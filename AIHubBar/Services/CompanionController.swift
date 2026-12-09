@@ -751,6 +751,17 @@ final class CompanionController {
     /// answer is listened for.
     private(set) var pending: CompanionAction?
     @ObservationIgnored private var pendingByVoice = false
+    /// A «Да» said or typed this long after the question no longer answers it (the button still does).
+    @ObservationIgnored private var pendingAt = Date.distantPast
+    static let pendingFor: TimeInterval = 120
+    static var buttonOnly: String { String(localized: "Подтвердите кнопкой «Да»: такой текст я не прочту вслух целиком.") }
+
+    /// Return in an empty field: a yes while the question is fresh.
+    func confirmTyped() {
+        guard pending != nil else { return }
+        guard Date.now.timeIntervalSince(pendingAt) <= Self.pendingFor else { return dropPending("too old") }
+        confirm()
+    }
 
     /// A question, typed or spoken: asked with the summary of the work and the conversation so far. A task in the
     /// answer waits for its button; an action the answer names is checked and done — at once when it changes nothing
@@ -781,8 +792,14 @@ final class CompanionController {
             case .other: skipAway()
             }
         }
-        if pending != nil, !question.isEmpty {
+        if pending != nil, !question.isEmpty, Date.now.timeIntervalSince(pendingAt) > Self.pendingFor { dropPending("too old") }
+        if let waiting = pending, !question.isEmpty {
             switch CompanionAction.verdict(question) {
+            // What a spoken «Да?» couldn't say in full is not taken by voice either.
+            case .yes where byVoice && waiting.needsButton:
+                talkNote = Self.buttonOnly
+                if pendingByVoice { voice.speak(Self.buttonOnly, rate: settings.companion.voiceRate) }
+                return
             case .yes: return confirm(byVoice: byVoice, said: question)
             case .no: return decline(aloud: byVoice, said: question)
             // Spoken, anything but a yes is a no; typed, it is the next question and the action is dropped.
@@ -846,7 +863,7 @@ final class CompanionController {
             var known = known
             var sightNote: String?
             var looked: Bool?
-            if let known_ = known, case .success(let reply) = result, let named = CompanionTalk.named(reply.text),
+            if let known_ = known, case .success(let reply) = result, !reply.searched, let named = CompanionTalk.named(reply.text),
                case .success(.look(let whole))? = CompanionAction.resolve(kind: named.kind, target: named.target, task: nil, known: known_, said: question) {
                 wanted = whole
             }
@@ -902,10 +919,15 @@ final class CompanionController {
                     switch resolved {
                     case .success(let action) where screenLocked:
                         AppLog.info("Companion: no action with the screen locked (\(action.logName))")
-                    case .success(let action) where action.needsYes && !isFree(action):
+                    case .success(let action) where reply.searched && action.readsPrivate:
+                        AppLog.info("Companion: no \(action.logName) after a web search")
+                    case .success(let action) where action.needsYes
+                        && !(isFree(action) && CompanionAction.freeFromPhrase(target: named.target, said: question, searched: reply.searched)):
                         pending = action
+                        pendingAt = .now
                         pendingByVoice = byVoice
                         note = action.question
+                        if byVoice, action.needsButton { note = action.question + "\n" + Self.buttonOnly }
                         AppLog.info("Companion asks before it acts: \(action.logName)")
                     case .success(let action):
                         note = perform(action, byVoice: byVoice)
@@ -1046,7 +1068,9 @@ final class CompanionController {
             settings.companion.wander = .calm
             outcome = .done
         case .readClipboard:
-            if let text = NSPasteboard.general.string(forType: .string), !CompanionReading.pieces(text).isEmpty {
+            // Keys and tokens copied a moment ago are not read out, nor sent to a cloud voice.
+            if let copied = NSPasteboard.general.string(forType: .string), case let text = CompanionTalk.scrubbed(copied),
+               !CompanionReading.pieces(text).isEmpty {
                 // After its own few words, if they are spoken.
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(for: .seconds(0.4))

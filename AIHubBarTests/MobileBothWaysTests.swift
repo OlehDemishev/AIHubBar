@@ -144,6 +144,18 @@ struct MobileBothWaysTests {
         #expect(replyError(unticked.messages(line.sent), to: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1") == "not_allowed")
     }
 
+    /// Security pass 2026-12-09: unticked «И наоборот» on the controller is `reverse: false`, and the hub's own tick
+    /// (on by default) must not turn it into a yes.
+    @Test func requestThatSaysNoIsAnsweredNoWhateverTheTick() async throws {
+        let fixture = MobileHubTests.Fixture()
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let (madeController, socket) = try await request(hub, fixture, reverse: false)
+        var controller = madeController
+        await hub.decide(true, reverse: true)
+        #expect(accept(controller.messages(socket.sent))?["reverse"]?.bool == false)
+    }
+
     @Test func requestWithoutReverseIsAnsweredWithout() async throws {
         let fixture = MobileHubTests.Fixture()
         defer { fixture.cleanUp() }

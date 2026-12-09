@@ -50,18 +50,24 @@ extension CompanionReading {
                 continue
             }
             // The archive's one named entry, by the system's own tool; nothing else is unpacked.
+            // Read through a pipe and cut at `largestDocument`: a packed entry can unpack to far more than the disk has.
             let out = folder.appendingPathComponent((name as NSString).lastPathComponent)
-            guard FileManager.default.createFile(atPath: out.path, contents: nil), let handle = try? FileHandle(forWritingTo: out) else { return nil }
             let unzip = Process()
+            let pipe = Pipe()
             unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
             unzip.arguments = ["-p", url.path, name]
-            unzip.standardOutput = handle
+            unzip.standardOutput = pipe
             unzip.standardError = FileHandle.nullDevice
             guard (try? unzip.run()) != nil else { return nil }
+            var data = Data()
+            while true {
+                let chunk = pipe.fileHandleForReading.availableData
+                if chunk.isEmpty { break }
+                data.append(chunk)
+                if data.count > largestDocument { unzip.terminate(); break }
+            }
             unzip.waitUntilExit()
-            try? handle.close()
-            let size = (try? out.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            if unzip.terminationStatus == 0, size > 0, size <= largestDocument { return out }
+            if unzip.terminationStatus == 0, !data.isEmpty, data.count <= largestDocument, (try? data.write(to: out)) != nil { return out }
             try? FileManager.default.removeItem(at: out)
         }
         return nil

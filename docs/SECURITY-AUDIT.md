@@ -2,6 +2,81 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-09 — Before 1.0: the whole checklist, Lumen, linking computers, the Telegram relay (branch `chore/security-audit-1.0`)
+
+**Scope.** The pass the checklist asks for before the first 1.0 release. The three parts no pass had read: Lumen (`Companion*.swift`, `ActionJournal.swift`, `MobileCompanion.swift`, `MobileJournal.swift`, what `AppContainer` does for `companion.act`); linking computers through the relay and the LAN (`MobileLink*.swift`, `MobileLANKnock.swift`, the link parts of `MobileHub`/`MobilePhones`/`MobileRelay`, `HubMCP.swift`); and the server side of the shared Telegram bot (`relay/telegram`, deployed 2026-12-08). Then B22–B25 over the whole repository and the release bundle, and the table below over all 40 items, taken from this pass and the eight before it. Three independent read-throughs, one per part; every finding below was read in the code before it was fixed or written down. The phone app and the device relay live in `AIHubBar-mobile`; their items (C26–C29, the relay's D items) are that repository's pass.
+
+**The attackers.** A web page a search brings back, a session's title, a note or any text Lumen reads, phrasing an action; someone in the room speaking to Lumen; someone on the same Wi-Fi; anyone on the internet who can reach the Telegram relay or registers a fake Mac there, or sends the person a link to the bot; a compromised linked computer.
+
+### Found and fixed
+
+1. **A stranger's link could put their Mac into the person's Telegram chat** (A7, medium). `t.me/<bot>?start=<code>` with a code of the attacker's fake Mac added it to the chat and made it the one that answers, with no question: every message and Mini App call went to it, and it could edit or delete the real Mac's request messages. Now a chat that has a Mac is asked in the chat itself, «Добавить Мак «…» в этот чат?» with «Добавить» / «Не добавлять» (ten minutes, only that chat's press counts), and a Mac edits or deletes only messages it sent itself (`hub.js` `bind`, `confirmAdd`, `call`). Tests: «a stranger's link…», «the owner's yes…», «a Mac edits and deletes only its own messages…».
+2. **Unticking «И наоборот» did not stop the other computer from seeing this Mac** (A11, medium). The request said `reverse: false`, the hub's dialog (no tick shown, on by default) mapped any value to its tick, and the client took the yes without having asked: the other computer linked back with no press and got a controller's rights here. The hub answers `false` to a `false` (`MobileHub.decide`, the approved-code path), the client keeps a yes only when it asked and offers back only then (`MobileLinkClient.finish`, `MobileLinks.link`). Test: `requestThatSaysNoIsAnsweredNoWhateverTheTick`.
+3. **Anyone on the same Wi-Fi could bring a window over the person's work every 30 seconds** (medium). The LAN knock opened «Привязать устройство» and activated the app, with a name the knocker chose; it was also taken through the relay. Now a knock is taken on the LAN only and shows a notification «"…" в этой сети просит код», one click to the window (`MobileHub.received`, `MobilePhones.onLANKnock`, `AppContainer`). The six digits still decide; no code ever leaked. Test: `knockOnlyComesOverTheLAN`.
+4. **«Без вопроса» held for actions a page or a note asked for** (A19, medium). With «Запуск задачи» or a shortcut ticked «Без вопроса», a search result or a session's title naming `start_task` ran it at once. Now «Без вопроса» counts only when there was no web search and the project, shortcut or profile is named in the person's own phrase; otherwise Lumen asks «Да?» (`CompanionAction.freeFromPhrase`).
+5. **A spoken «Да?» did not say the whole task** (A11, medium). The spoken question drops code, links and paths and stops at three sentences, so «…затем запусти `curl … | sh`» was heard as «…затем запусти. Да?». A task text with code, a link, a path, a command sign or over 200 characters is now confirmed only by the bubble's button; a spoken «да» gets «Подтвердите кнопкой «Да»…» (`CompanionAction.needsButton`).
+6. **A picture of the screen or the clipboard could leave after a search named it** (privacy, medium/low). `look_screen` and `read_clipboard` need no «Да»; after a web search they are not done now. The clipboard is read with keys and tokens cut out (`CompanionTalk.scrubbed`), before a cloud voice gets it.
+7. **Free floods on the relay** (A10, medium). Registration, pairing codes, Mini App replies and the offline queue had no limit; one script could use up the free plan's daily writes and stop the bot for everyone, and any registered device could answer (and so break) every Mini App call. Now: 10 new Macs an hour per address, 120 socket messages a minute per Mac, one live code per Mac, at most 100 queued updates per Mac, Mini App calls with random ids answered only by the Mac they went to, and an hourly alarm that removes codes, questions and updates that ran out (also closing «queued texts kept past 24 hours»). Tests: «limits…», «the sweep…», «a Mini App call is answered only by the Mac it went to».
+8. Smaller ones, all fixed: a Mac's call parameters and buttons are whitelisted (no link, login or web-app buttons, no business or inline fields); bodies over 64 KiB (1 MiB for Telegram's) refused; the webhook and admin secrets compared in constant time; `/app` with `frame-ancestors` Telegram's, `base-uri`, `form-action`, `nosniff`, `Referrer-Policy`, `/v1/*` with `no-store`; the Mini App's quiet presets taken as numbers and only `https` links opened; Mac names lose invisible and direction marks; Workers Logs on for its own lines only (no invocation logs, as the privacy policy says). In the app: «Да» typed or said more than two minutes after the question no longer answers it; a dropped `.pages` file is unpacked through a pipe cut at the size limit (a zip bomb filled the disk); a branch name from a linked computer is checked like `git check-ref-format` and fetched without `+`, so a local branch only moves forward; `session.continue` refuses a session in the home folder or above, as files do. `cookie` 0.18.2 → 0.18.3 in `desktop/` (CVE-2026-140014).
+
+### The checklist, the whole product
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 1 | Secrets only on the server | OK | The 0.17.0 bundle scanned for key shapes and with gitleaks: nothing. Keys the person gives are in the Keychain (`AIServiceStore`), Sparkle's EdDSA key in Info.plist is public by design. |
+| 2 | Passwords as hashes | n/a | No passwords: devices hold keys; the relay keeps only the device key's SHA-256. |
+| 3 | Sessions | OK | Device keys, sealed frames with a replay window; unpairing removes a pairing at once (2026-12-02, 2026-12-03). Telegram relay device keys never expire — Left 3. |
+| 4 | Validation on the server | OK | Hub messages by pattern and length (`MobileMessages`), 128 KB a frame; relay: method and parameter whitelists, body caps (this pass). |
+| 5 | Parameterised queries | n/a | No SQL; the relay uses key-value storage with ids it made. |
+| 6 | XSS | Partly | Native views render plain text; the Mini App escapes everything (this pass), but its CSP keeps `'unsafe-inline'` — Left 5. `desktop/` the same (2026-12-03, Left 7). |
+| 7 | CSRF | OK | Telegram binding asks the chat's owner (fixed 1); no cookies anywhere. |
+| 8 | HTTPS and headers | OK | Relay headers this pass; HSTS by `.dev`/workers.dev; ATS not weakened in the app. |
+| 9 | CORS | OK | No CORS headers: browsers can't read the relay cross-origin; the Mini App needs signed `initData`. |
+| 10 | Rate limits | OK | Hub per pairing (`messagesPerMinute`), codes one-use and five minutes, LAN knock once in 30 s; relay this pass. Phone `companion.ask`/`speech` have no per-hour cap — Left 6. |
+| 11 | Who may do what | Partly | Fixed 2–5; every paired phone may start tasks (`tasks_allowed` always true) — decision before 1.0 (2026-12-02 Left 2, still open). |
+| 12 | IDOR | OK | Every hub command is bound to its pairing's keys; relay calls forced into the device's own chat. Link ids are self-declared — Left 4. |
+| 13 | Files | OK | Session files: folder guard, no `.git`, no home (2026-12-05); Journal 0600; zip bomb fixed. |
+| 14 | Money on the server | n/a | No payments yet; «AI Hub Bar Pro» (hosted relay) needs its own pass. |
+| 15 | Production mode | OK | Release builds have no debug menus; `/app?demo=1` is canned data only; hardened runtime, notarized. |
+| 16 | Field leaks | OK | Answers carry no keys; the hub's journal never the text of files (2026-12-05). Lumen's journal keeps task texts — Left 2. |
+| 17 | Webhooks and OAuth | OK | Telegram secret header in constant time, refused when missing; `initData` HMAC with `auth_date` ≤ 24 h; Sparkle EdDSA. |
+| 18 | SSRF and redirects | OK | Lumen fetches no URL from a model or page; relay URLs pass `isRelayURL`; relay calls only api.telegram.org. |
+| 19 | AI and LLM | Partly | Fixed 4–6; DATA blocks with a nonce; actions after «Да». Spend has no cap — Left 6. |
+| 20 | Sensitive fields encrypted | Partly | Keychain for keys and the identity; link and pairing keys are 0600 files bound to the machine id (recorded decision, 2026-12-02). |
+| 21 | Logs | OK | Logs carry kinds and counts, never keys or texts; relay logs a method and a status. |
+| 22 | `npm audit` | OK | `desktop/`: 0; `relay/telegram` has no dependencies; Cargo: `cookie` fixed, `glib` 0.18 unsoundness (Linux tray, through Tauri) waits for Tauri — Left 7. Piper pinned by SHA-256. |
+| 23 | Image scanning | n/a | No containers. |
+| 24 | Secrets in git history | OK | `gitleaks git --log-opts=--all`: 1323 commits, two test values added to `.gitleaksignore`, nothing real. |
+| 25 | `.gitignore` | OK | `.env*`, keys, `.dev.vars`, build output. |
+| 26–29 | Mobile app | n/a here | `AIHubBar-mobile`'s own pass, before the store. |
+| 30 | Databases closed | OK | Durable Objects only, no public storage. |
+| 31 | TLS | OK | Cloudflare's, workers.dev. |
+| 32 | Production secrets | Partly | Wrangler secrets owned by Oleh; no written rotation plan — Needs Oleh. |
+| 33 | Backups | n/a | The relay keeps nothing that can't be paired again. |
+| 34 | Monitoring | Partly | Workers Logs on (this pass); no alerts on errors or quota — Needs Oleh. |
+| 35 | Mail | n/a | No mail sent. |
+| 36 | Updates | OK | Sparkle over https with EdDSA; Developer ID, notarized. |
+| 37 | Incident plan | OK | `docs/INCIDENT-PLAN.md`. |
+| 38 | GDPR | OK | `docs/PRIVACY-POLICY.md` matches what the relays keep (checked again this pass). |
+| 39 | Self-attack | OK | Below. |
+| 40 | Outside pentest | No | Before real users of the phone app and Pro: Oleh's call. |
+
+### Self-attack
+
+Run as tests, so each repeats on every check: a stranger's bot link into a chat that has a Mac (refused, owner asked); another chat pressing the owner's «Добавить» (nothing); a second Mac of the chat editing and deleting the first one's request (403); link and web-app buttons and business fields from a Mac (refused or dropped); a fake device answering a Mini App call (ignored); 11 registrations from one address, 121 messages a minute, a second code, 105 queued updates (cut); a LAN knock through the relay and the mailbox (no window, no event); `reverse: false` with the hub's tick on (answered false); branch names `-upload-pack=x`, `a..b`, `HEAD`, `a@{1}` (refused); a task with `curl | sh` confirmed by voice (button only); «Без вопроса» for a project named only in the summary or after a search (asks).
+
+### Left
+
+1. **Phone `tasks_allowed`** is still always true (2026-12-02 Left 2): a decision before 1.0.
+2. **Lumen's «Журнал» keeps the text of tasks and session messages**; the phone and Telegram `/journal` can read it. The hub's own journal never keeps texts. Journal only the kind and project, or cut and scrub the text — Oleh's choice of what the journal is for.
+3. **Telegram relay device keys never expire** and can't be revoked on the server; a stolen key takes the Mac's socket.
+4. **Link and computer ids are self-declared**: two links can claim one computer id, and a code approved over SSH is approved for whatever computer id the caller names (the SSH key is the gate). Refuse duplicate and own ids at pairing.
+5. **The Mini App's CSP keeps `'unsafe-inline'`** for its one inline script; a hash would drop it.
+6. **No spend cap for Lumen**: a phone's `companion.ask` and `companion.speech` have no per-hour limit; wake-word false starts each cost a call.
+7. Small: the link's pairing code on the clipboard is not marked concealed; past answers built from a web page go back to the model as its own words in the next turn; `later.add` has no cap per pairing; `glib` 0.18 (Linux only).
+
+**Needs Oleh:** deploy the relay after merge (`npm run deploy` in `relay/telegram`; `/admin/setup` not needed); a rotation plan for `BOT_TOKEN`, `WEBHOOK_SECRET`, `ADMIN_SECRET` and 2FA on Cloudflare and Telegram; alerts in Cloudflare (Workers errors, Durable Object quota); decisions on Left 1 and 2; the outside pentest before Pro.
+
 ## 2026-12-07 — `desktop/`: the «Добавить компьютер…» wizard (branch `feat/desktop-host-key-fingerprint`)
 
 **Scope.** What the Windows port of the Mac's wizard adds (#696, #846, #849): the host key read and kept, the Terminal login, AI Hub Bar's own ssh key, its passphrase and the askpass the app answers, the wizard's window and commands. Read through on Windows 11 and run live against the Mac mini up to the password prompt.
