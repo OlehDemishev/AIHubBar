@@ -95,6 +95,16 @@ struct CompanionWakeTests {
         #expect(WakeAudio.convert(buffer, with: try #require(AVAudioConverter(from: input, to: input))) === buffer)
     }
 
+    /// A Mac with no microphone reports 0 Hz or no channels: the tap is not installed (it would raise an Objective-C
+    /// exception, and the app crashed seconds later).
+    @Test func noMicrophoneMeansNoTap() throws {
+        #expect(WakeAudio.usable(sampleRate: 48_000, channels: 1))
+        #expect(!WakeAudio.usable(sampleRate: 0, channels: 1))
+        #expect(!WakeAudio.usable(sampleRate: 48_000, channels: 0))
+        #expect(!WakeAudio.usable(sampleRate: .nan, channels: 2))
+        #expect(WakeAudio.usable(try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2))))
+    }
+
     @Test func aNameOfTwoOrThreeSyllables() {
         #expect(CompanionWake.warning(for: "Люмен") == nil)
         #expect(CompanionWake.warning(for: "Lumen") == nil)

@@ -160,7 +160,7 @@ struct LinkSheet: View {
                 answer = await Mobile.LANKnock.send(name: ThisMac.name, computer: me.computer, to: address)
             }
             knockNote = switch answer {
-            case .shown?: String(localized: "На «\(hub.name)» открылось окно с кодом. Нажмите там «Скопировать код» — этот Mac возьмёт его сам.")
+            case .shown?: String(localized: "На «\(hub.name)» появилось уведомление. Кликните его и нажмите «Скопировать код» — этот Mac возьмёт код сам.")
             case .busy?: String(localized: "На «\(hub.name)» код уже просили только что. Попробуйте через полминуты.")
             case nil: String(localized: "«\(hub.name)» не ответил. Откройте на нём «Добавить устройство» → «Компьютер» → «Из любой сети: показать этот Mac».")
             }

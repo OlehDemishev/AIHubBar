@@ -357,6 +357,10 @@ final class CompanionVoice {
         request.shouldReportPartialResults = true
         request.taskHint = .search
         let engine = AVAudioEngine()
+        guard WakeAudio.hasInput(engine) else {
+            AppLog.error("Companion: no sound from the microphone")
+            return .microphone
+        }
         Self.tap(engine, into: request) { [weak self] level in
             Task { @MainActor in if self?.isListening == true { self?.level = level } }
         }
