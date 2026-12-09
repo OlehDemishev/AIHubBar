@@ -5,8 +5,10 @@
 //! (`approvals/`), so «Разрешить» / «Отклонить» work from the panel, the phone and another computer as they do now; a
 //! question with options (`AskUserQuestion`) is a card of its own with the options as buttons.
 //!
-//! Not yet: Codex (`codex app-server`), sessions surviving the app (resumed at the next launch) and a crashed process
-//! resumed in place — they end with the app here.
+//! Codex sessions (`codex app-server`) are in `hosted_codex`; this one answers for both.
+//!
+//! Not yet: sessions surviving the app (resumed at the next launch) and a crashed process resumed in place — they end
+//! with the app here.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -38,16 +40,22 @@ struct Running {
 #[derive(Default, Clone)]
 pub struct Hosted {
     running: Arc<Mutex<HashMap<String, Running>>>,
+    codex: crate::hosted_codex::CodexSessions,
 }
 
 impl Hosted {
     pub fn is_hosted(&self, id: &str) -> bool {
-        self.running.lock().unwrap().contains_key(id)
+        self.running.lock().unwrap().contains_key(id) || self.codex.contains(id)
     }
 
     /// The project's name of a running session.
     pub fn project(&self, id: &str) -> Option<String> {
-        self.running.lock().unwrap().get(id).map(|r| r.project.clone())
+        self.running.lock().unwrap().get(id).map(|r| r.project.clone()).or_else(|| self.codex.project(id))
+    }
+
+    /// Starts a new Codex session in `folder` with its first message; returns its thread's id once Codex opened it.
+    pub fn start_codex(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
+        self.codex.start(folder, project, text)
     }
 
     /// Starts a new session in `folder` with its first message; returns its id.
@@ -87,6 +95,9 @@ impl Hosted {
 
     /// Types a message into the session; one sent while it answers waits in Claude's queue. False — not running here.
     pub fn send(&self, id: &str, text: &str) -> bool {
+        if self.codex.contains(id) {
+            return self.codex.send(id, text);
+        }
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return false };
         if write(&mut session.input, &hosted::user_message(text)) {
@@ -99,6 +110,9 @@ impl Hosted {
 
     /// Stops the answer in progress; the session stays and takes the next message.
     pub fn interrupt(&self, id: &str) -> bool {
+        if self.codex.contains(id) {
+            return self.codex.interrupt(id);
+        }
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return false };
         session.interrupts += 1;
@@ -108,6 +122,9 @@ impl Hosted {
 
     /// Ends the session's process: its conversation stays in its transcript, `claude --resume` opens it later.
     pub fn end(&self, id: &str) {
+        if self.codex.contains(id) {
+            return self.codex.end(id);
+        }
         if let Some(session) = self.running.lock().unwrap().get_mut(id) {
             session.ending = true;
             let _ = session.child.kill();
@@ -120,6 +137,7 @@ impl Hosted {
         for id in ids {
             self.end(&id);
         }
+        self.codex.end_all();
     }
 
     fn read(&self, id: &str, mut output: impl Read) {
