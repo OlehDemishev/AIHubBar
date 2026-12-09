@@ -281,6 +281,29 @@ fn handle_here(app: &AppHandle, token: &str, chat: &str, update: telegram::Updat
                     }
                     sync_requests(app);
                 }
+                telegram::Route::Choose { request, option } => {
+                    // An option pressed under a question with one answer: that option's text is the answer.
+                    let asked = crate::sessions::asked_request(app, &request, None).map(|(r, _)| r);
+                    let choice = asked.as_ref().and_then(telegram::choices).and_then(|choices| choices.into_iter().nth(option));
+                    let (Some(asked), Some(choice)) = (asked, choice) else {
+                        telegram::answer_press(token, callback, Some(texts.t("Ответ уже дан")));
+                        return;
+                    };
+                    if approvals::answer(&paths::approvals_dir(), &request, &[choice]).is_err() {
+                        telegram::answer_press(token, callback, Some(texts.t("Ответ уже дан")));
+                        return;
+                    }
+                    eprintln!("telegram: question answered");
+                    approvals::journal_chosen(&asked);
+                    app.state::<Telegram>().state.lock().unwrap().answered.insert(request.clone(), true);
+                    telegram::answer_press(token, callback, Some(texts.t("Ответ на вопрос")));
+                    let _ = app.emit("sessions-changed", ());
+                    let own = app.state::<Telegram>().state.lock().unwrap().sent.get(&request).map(|entry| entry.0);
+                    if let Some(message) = message.filter(|m| Some(*m) != own) {
+                        let _ = telegram::edit_message(token, chat, message, &screen_message(app, telegram::Screen::Sessions, &texts));
+                    }
+                    sync_requests(app);
+                }
                 telegram::Route::LimitAlerts(on) => {
                     telegram::answer_press(token, callback, None);
                     crate::save(app, |settings| {
@@ -369,7 +392,10 @@ fn screen_message(app: &AppHandle, screen: telegram::Screen, texts: &Strings) ->
             let requests: Vec<telegram::RequestLine> = open_requests()
                 .into_iter()
                 .filter(|(request, _)| !answered.contains_key(&request.id))
-                .map(|(request, project)| telegram::RequestLine { id: request.id, project, tool: request.tool, summary: request.summary })
+                .map(|(request, project)| {
+                    let question = request.questions.is_some();
+                    telegram::RequestLine { tool: if question { request.title(texts) } else { request.tool.clone() }, id: request.id, project, summary: request.summary, question }
+                })
                 .collect();
             telegram::sessions_screen(&lines, &requests, true, texts)
         }
