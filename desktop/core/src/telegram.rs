@@ -259,6 +259,8 @@ pub enum Screen {
 pub enum Route {
     Show(Screen),
     Answer { request: String, allow: bool },
+    /// An option of a question with one answer (`choices`), by its number from 0.
+    Choose { request: String, option: usize },
     Details(String),
     /// ⏳: limit alerts to Telegram on or off.
     LimitAlerts(bool),
@@ -267,6 +269,11 @@ pub enum Route {
 impl Route {
     pub fn parse(data: &str) -> Option<Route> {
         let (verb, argument) = data.split_once(':')?;
+        if verb == "opt" {
+            let (option, id) = argument.split_once(':')?;
+            let option: usize = option.parse().ok().filter(|o| *o < crate::approvals::Question::MAX_OPTIONS && option.bytes().all(|b| b.is_ascii_digit()))?;
+            return crate::approvals::is_valid_id(id).then(|| Route::Choose { request: id.to_owned(), option });
+        }
         match (verb, argument) {
             ("nav", "home") => Some(Route::Show(Screen::Home)),
             ("nav", "sessions") => Some(Route::Show(Screen::Sessions)),
@@ -289,13 +296,14 @@ impl Route {
             Route::LimitAlerts(false) => "lim:off".to_owned(),
             Route::Answer { request, allow: true } => format!("allow:{request}"),
             Route::Answer { request, allow: false } => format!("deny:{request}"),
+            Route::Choose { request, option } => format!("opt:{option}:{request}"),
             Route::Details(request) => format!("req:{request}"),
         }
     }
 
     /// An action, not a look: refused right after a gap in reading (a press carries no time).
     pub fn is_action(&self) -> bool {
-        matches!(self, Route::Answer { .. })
+        matches!(self, Route::Answer { .. } | Route::Choose { .. })
     }
 }
 
@@ -470,6 +478,8 @@ pub struct RequestLine {
     pub project: String,
     pub tool: String,
     pub summary: String,
+    /// A question with options: no ✅, its options are in «Подробнее».
+    pub question: bool,
 }
 
 /// The first `limit` characters, ending in « […]» when there was more: «Разрешить» answers all of it.
@@ -509,8 +519,10 @@ pub fn sessions_screen(lines: &[SessionLine], requests: &[RequestLine], can_answ
             let summary = if request.summary.is_empty() { String::new() } else { format!(" — <code>{}</code>", escape(&head(&request.summary, 80))) };
             text.push(format!("{number}. <b>{}</b>: {}{summary}", escape(&request.project), escape(&request.tool)));
             let mut row = Vec::new();
-            if can_answer {
+            if can_answer && !request.question {
                 row.push((format!("✅ {number}"), Route::Answer { request: request.id.clone(), allow: true }));
+            }
+            if can_answer {
                 row.push((format!("❌ {number}"), Route::Answer { request: request.id.clone(), allow: false }));
             }
             row.push((format!("ℹ️ {number}"), Route::Details(request.id.clone())));
@@ -522,13 +534,59 @@ pub fn sessions_screen(lines: &[SessionLine], requests: &[RequestLine], can_answ
 }
 
 fn request_html(request: &crate::approvals::Request, project: &str, s: &crate::i18n::Strings) -> String {
+    if let Some(questions) = &request.questions {
+        // A question with options (`AskUserQuestion`): the question and its numbered options.
+        let mut lines = vec![format!("❓ <b>{}</b>: {}", escape(project), escape(&request.title(s)))];
+        for question in questions {
+            lines.push(format!("<b>{}</b>", escape(&question.question)));
+            for (index, option) in question.options.iter().enumerate() {
+                let about = option.description.as_deref().map(|d| format!(" — {}", escape(d))).unwrap_or_default();
+                lines.push(format!("{}. {}{about}", index + 1, escape(&option.label)));
+            }
+        }
+        return lines.join("\n");
+    }
     let summary = if request.summary.is_empty() { String::new() } else { format!("\n<code>{}</code>", escape(&request.summary)) };
     format!("✋ <b>{}</b>: {} — {}{summary}", escape(project), escape(&request.title(s)), escape(&request.tool))
 }
 
+/// The one choice Telegram can answer by a button: a single question with a single answer. Several questions or
+/// several answers are answered in AI Hub Bar or on the phone.
+pub fn choices(request: &crate::approvals::Request) -> Option<Vec<String>> {
+    match request.questions.as_deref() {
+        Some([question]) if !question.multi => Some(question.options.iter().map(|o| o.label.clone()).collect()),
+        _ => None,
+    }
+}
+
+/// A question's buttons: an option each when one tap answers it, and «Отклонить»; else a note where to answer.
+fn question_buttons(request: &crate::approvals::Request, html: &mut String, s: &crate::i18n::Strings) -> Vec<Vec<(String, Route)>> {
+    let deny = vec![button("❌", s.t("Отклонить"), Route::Answer { request: request.id.clone(), allow: false })];
+    let Some(choices) = choices(request) else {
+        *html += &format!("\n💬 {}", escape(s.t("Ответить можно в AI Hub Bar или на телефоне.")));
+        return vec![deny];
+    };
+    let mut rows: Vec<Vec<(String, Route)>> = choices
+        .iter()
+        .enumerate()
+        .map(|(index, label)| vec![(format!("{}. {}", index + 1, label.chars().take(40).collect::<String>()), Route::Choose { request: request.id.clone(), option: index })])
+        .collect();
+    rows.push(deny);
+    rows
+}
+
 /// «✋ <b>Shop</b>: Claude просит разрешение — Bash» with the command under it; ✅ / ❌ only when a press can reach
-/// this computer (it reads the bot).
+/// this computer (it reads the bot). A question: its options as buttons, never «Разрешить».
 pub fn request_message(request: &crate::approvals::Request, project: &str, can_answer: bool, s: &crate::i18n::Strings) -> Message {
+    if request.questions.is_some() {
+        let mut html = request_html(request, project, s);
+        if !can_answer {
+            return Message { html, buttons: Vec::new() };
+        }
+        let mut rows = question_buttons(request, &mut html, s);
+        rows.push(vec![button("ℹ️", s.t("Подробнее"), Route::Details(request.id.clone()))]);
+        return Message { html, buttons: rows };
+    }
     let mut row = Vec::new();
     if can_answer {
         row.push(button("✅", s.t("Разрешить"), Route::Answer { request: request.id.clone(), allow: true }));
@@ -542,6 +600,7 @@ pub fn request_message(request: &crate::approvals::Request, project: &str, can_a
 /// agent itself (`None`): no more buttons.
 pub fn request_closed(request: &crate::approvals::Request, project: &str, outcome: Option<bool>, s: &crate::i18n::Strings) -> Message {
     let note = match outcome {
+        Some(true) if request.questions.is_some() => format!("✅ {}", escape(s.t("Ответ на вопрос"))),
         Some(true) => format!("✅ {}", escape(s.t("Разрешено"))),
         Some(false) => format!("❌ {}", escape(s.t("Отклонено"))),
         None => format!("☑️ {}", escape(s.t("Ответ уже дан"))),
@@ -551,6 +610,19 @@ pub fn request_closed(request: &crate::approvals::Request, project: &str, outcom
 
 /// «Подробнее»: the whole request and what the session was asked to do.
 pub fn request_details(request: &crate::approvals::Request, project: &str, task: Option<&str>, folder: Option<&str>, can_answer: bool, s: &crate::i18n::Strings) -> Message {
+    if request.questions.is_some() {
+        // The question and its options as the request's own message shows them.
+        let mut html = request_html(request, project, s);
+        if let Some(task) = task.filter(|t| !t.is_empty()) {
+            html += &format!("\n{} {}", escape(s.t("Задача сессии:")), escape(&head(task, 300)));
+        }
+        if let Some(folder) = folder {
+            html += &format!("\n📁 <code>{}</code>", escape(folder));
+        }
+        let mut rows = if can_answer { question_buttons(request, &mut html, s) } else { Vec::new() };
+        rows.push(vec![button("🤖", s.t("Сессии"), Route::Show(Screen::Sessions))]);
+        return Message { html, buttons: rows };
+    }
     let mut lines = vec![format!("✋ <b>{}</b> — {}", escape(project), escape(&request.tool))];
     if !request.summary.is_empty() {
         lines.push(format!("<pre>{}</pre>", escape(&head(&request.summary, 3000))));
@@ -702,12 +774,12 @@ mod tests {
     #[test]
     fn routes_and_commands() {
         let id = "0123456789abcdef0123456789abcdef";
-        for route in [Route::Show(Screen::Home), Route::Show(Screen::Sessions), Route::Show(Screen::Limits), Route::LimitAlerts(true), Route::LimitAlerts(false), Route::Answer { request: id.into(), allow: true }, Route::Answer { request: id.into(), allow: false }, Route::Details(id.into())] {
+        for route in [Route::Show(Screen::Home), Route::Show(Screen::Sessions), Route::Show(Screen::Limits), Route::LimitAlerts(true), Route::LimitAlerts(false), Route::Answer { request: id.into(), allow: true }, Route::Answer { request: id.into(), allow: false }, Route::Choose { request: id.into(), option: 3 }, Route::Details(id.into())] {
             assert!(route.data().len() <= 64);
             assert_eq!(Route::parse(&route.data()), Some(route.clone()));
-            assert_eq!(route.is_action(), matches!(route, Route::Answer { .. }));
+            assert_eq!(route.is_action(), matches!(route, Route::Answer { .. } | Route::Choose { .. }));
         }
-        for wrong in ["", "nav", "nav:mac", "lim:maybe", "allow:", "allow:../x", "run:1", "allow:0123456789abcdef0123456789abcdef:x"] {
+        for wrong in ["", "nav", "nav:mac", "lim:maybe", "allow:", "allow:../x", "run:1", "allow:0123456789abcdef0123456789abcdef:x", "opt:4:0f3a9c", "opt:-1:0f3a9c", "opt:+1:0f3a9c", "opt:1:../x", "opt:1", "opt::0f3a9c"] {
             assert_eq!(Route::parse(wrong), None, "{wrong}");
         }
         assert_eq!(command("/start"), Some(Screen::Home));
@@ -737,7 +809,7 @@ mod tests {
             SessionLine { project: "shop".into(), agent: "Claude".into(), waiting: false, detail: Some("правит a.rs".into()), ago: Some("5 мин назад".into()) },
             SessionLine { project: "blog".into(), agent: "Codex".into(), waiting: true, detail: None, ago: None },
         ];
-        let requests = [RequestLine { id: "0123456789abcdef0123456789abcdef".into(), project: "blog".into(), tool: "Bash".into(), summary: "npm <i>".into() }];
+        let requests = [RequestLine { id: "0123456789abcdef0123456789abcdef".into(), project: "blog".into(), tool: "Bash".into(), summary: "npm <i>".into(), question: false }];
         let screen = sessions_screen(&lines, &requests, true, &s);
         assert_eq!(
             screen.html,
@@ -806,5 +878,39 @@ mod tests {
         assert_eq!(without_tokens(token, token), "<token>", "the token alone, without «bot»");
         assert_eq!(head("abc", 3), "abc");
         assert_eq!(head("abcd", 3), "abc […]", "a cut text says so");
+    }
+
+    /// A question with options (`AskUserQuestion`): never «Разрешить»; one question with one answer gets its options as
+    /// buttons, anything else is answered in AI Hub Bar or on the phone (the Mac's #944).
+    #[test]
+    fn a_question_shows_its_options_not_allow() {
+        let s = crate::i18n::Strings::default();
+        let mut question: crate::approvals::Request = serde_json::from_str(r#"{"id": "0f3a9c", "session_id": "s1", "project": "Ambo", "tool": "AskUserQuestion", "summary": "Где хранить кэш?", "created": 0, "agent": "claude",
+            "questions": [{"question": "Где хранить кэш?", "header": "Кэш", "multi": false, "options": [{"label": "В памяти", "description": "Быстро"}, {"label": "На <диске>"}]}]}"#).unwrap();
+        let open = request_message(&question, "Ambo", true, &s);
+        assert!(open.html.starts_with("❓ <b>Ambo</b>: Claude спрашивает\n<b>Где хранить кэш?</b>\n1. В памяти — Быстро\n2. На &lt;диске&gt;"), "{}", open.html);
+        let routes: Vec<Vec<Route>> = open.buttons.iter().map(|row| row.iter().map(|b| b.1.clone()).collect()).collect();
+        let id = || "0f3a9c".to_owned();
+        assert_eq!(routes, [vec![Route::Choose { request: id(), option: 0 }], vec![Route::Choose { request: id(), option: 1 }], vec![Route::Answer { request: id(), allow: false }], vec![Route::Details(id())]]);
+        assert_eq!(open.buttons[0][0].0, "1. В памяти");
+        assert_eq!(choices(&question), Some(vec!["В памяти".to_owned(), "На <диске>".to_owned()]));
+        assert!(request_closed(&question, "Ambo", Some(true), &s).html.ends_with("\n✅ Ответ на вопрос"));
+        let details = request_details(&question, "Ambo", Some("кэш"), Some(r"C:\Ambo"), true, &s);
+        assert!(details.html.contains("2. На &lt;диске&gt;") && details.html.contains("Задача сессии: кэш"));
+        assert_eq!(details.buttons[0][0].1, Route::Choose { request: id(), option: 0 });
+        assert!(request_message(&question, "Ambo", false, &s).buttons.is_empty());
+
+        // Several answers: no option buttons, «Отклонить» and where to answer.
+        question.questions.as_mut().unwrap()[0].multi = true;
+        assert_eq!(choices(&question), None);
+        let several = request_message(&question, "Ambo", true, &s);
+        let routes: Vec<Vec<Route>> = several.buttons.iter().map(|row| row.iter().map(|b| b.1.clone()).collect()).collect();
+        assert_eq!(routes, [vec![Route::Answer { request: id(), allow: false }], vec![Route::Details(id())]]);
+        assert!(several.html.ends_with("\n💬 Ответить можно в AI Hub Bar или на телефоне."));
+
+        // In the list: ❌ and ℹ️ only.
+        let line = RequestLine { id: id(), project: "Ambo".into(), tool: "Claude спрашивает".into(), summary: "Где?".into(), question: true };
+        let screen = sessions_screen(&[], &[line], true, &s);
+        assert_eq!(screen.buttons[0].iter().map(|b| b.0.as_str()).collect::<Vec<_>>(), ["❌ 1", "ℹ️ 1"]);
     }
 }
