@@ -248,17 +248,26 @@ final class HubLimitsStore {
             limit.projects = extras.projects
             return limit
         case .gemini:
-            if geminiQuota, let token = HubFetch.geminiAccessToken() {
-                let base = "https://cloudcode-pa.googleapis.com/v1internal"
-                let headers = ["Authorization": "Bearer \(token)"]
-                if case let .success(load) = await HubFetch.post(URL(string: base + ":loadCodeAssist")!, body: ["metadata": ["pluginType": "GEMINI"]], headers: headers),
-                   let project = HubParse.object(load)?["cloudaicompanionProject"] as? String,
-                   case let .success(quota) = await HubFetch.post(URL(string: base + ":retrieveUserQuota")!, body: ["project": project], headers: headers),
-                   let windows = HubParse.geminiQuota(quota) {
-                    return done(windows)
+            var miss: HubParse.GeminiQuotaMiss?
+            if geminiQuota {
+                switch HubFetch.geminiSignIn() {
+                case let .valid(token):
+                    let base = "https://cloudcode-pa.googleapis.com/v1internal"
+                    let headers = ["Authorization": "Bearer \(token)"]
+                    if case let .success(load) = await HubFetch.post(URL(string: base + ":loadCodeAssist")!, body: ["metadata": ["pluginType": "GEMINI"]], headers: headers),
+                       let project = HubParse.object(load)?["cloudaicompanionProject"] as? String,
+                       case let .success(quota) = await HubFetch.post(URL(string: base + ":retrieveUserQuota")!, body: ["project": project], headers: headers),
+                       let windows = HubParse.geminiQuota(quota) {
+                        return done(windows)
+                    }
+                    miss = .refused
+                case .expired: miss = .expired
+                case .missing: miss = .signedOut
                 }
             }
-            return done([HubParse.geminiRequests(today: HubFetch.geminiTodayRequests(), dailyLimit: geminiDailyLimit)])
+            var limit = done([HubParse.geminiRequests(today: HubFetch.geminiTodayRequests(), dailyLimit: geminiDailyLimit)])
+            limit.notes = miss.map { [HubParse.geminiNote($0)] } ?? []
+            return limit
         case .antigravity:
             return AntigravityStatusLine.live.limit()
         case .openAICosts:

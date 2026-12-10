@@ -78,6 +78,9 @@ struct HubSourceRow: View {
             if source == .gemini {
                 Toggle("Точная квота через вход Gemini CLI", systemImage: "checkmark.seal", isOn: $settings.hubGeminiQuota)
                     .help("Иначе запросы считаются по журналам ~/.gemini за сегодня и делятся на дневной лимит тарифа")
+                if settings.hubGeminiQuota, let note = hub.limits.first(where: { $0.source == .gemini })?.notes.first {
+                    Label(note.text, systemImage: note.symbol).scaledFont(.caption).foregroundStyle(.attention)
+                }
                 Picker("Запросов в день по тарифу", systemImage: "number", selection: $settings.hubGeminiDailyLimit) {
                     Text("250 — бесплатный ключ API").tag(250)
                     Text("1 000 — аккаунт Google").tag(1000)

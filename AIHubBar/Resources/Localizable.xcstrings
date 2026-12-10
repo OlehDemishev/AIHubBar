@@ -281608,6 +281608,158 @@
         }
       }
     },
+    "Gemini CLI без входа через Google: запустите gemini в Терминале и войдите. Пока запросы считаются по журналам за сегодня": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI غير مسجّل الدخول عبر Google: شغّل gemini في الطرفية وسجّل الدخول. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI ist nicht mit Google angemeldet: Führen Sie gemini im Terminal aus und melden Sie sich an. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI isn't signed in with Google: run gemini in Terminal and sign in. Until then, requests are counted from today's logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI no tiene sesión iniciada con Google: ejecuta gemini en Terminal e inicia sesión. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI n'est pas connecté avec Google : lancez gemini dans le Terminal et connectez-vous. En attendant, les requêtes sont comptées d'après les journaux du jour"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI belum masuk dengan Google: jalankan gemini di Terminal lalu masuk. Sementara itu, permintaan dihitung dari log hari ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI non ha effettuato l'accesso con Google: esegui gemini nel Terminale e accedi. Nel frattempo le richieste vengono contate dai registri di oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI が Google でサインインしていません。ターミナルで gemini を実行してサインインしてください。それまでは今日のログからリクエスト数を数えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI가 Google로 로그인되어 있지 않습니다. 터미널에서 gemini를 실행하고 로그인하세요. 그동안 요청 수는 오늘 로그로 계산합니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI nie jest zalogowany przez Google: uruchom gemini w Terminalu i zaloguj się. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Gemini CLI não está conectado com o Google: execute gemini no Terminal e entre. Até lá, as solicitações são contadas pelos registros de hoje"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI без входу через Google: запустіть gemini у Терміналі й увійдіть. Поки що запити рахуються за журналами за сьогодні"
+          }
+        }
+      }
+    },
+    "Google не отдал точную квоту. Пока запросы считаются по журналам за сегодня": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرجع Google الحصة الدقيقة. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google hat das genaue Kontingent nicht geliefert. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google didn't return the exact quota. Until then, requests are counted from today's logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google no devolvió la cuota exacta. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google n'a pas renvoyé le quota exact. En attendant, les requêtes sont comptées d'après les journaux du jour"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google tidak mengembalikan kuota yang tepat. Sementara itu, permintaan dihitung dari log hari ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google non ha restituito la quota esatta. Nel frattempo le richieste vengono contate dai registri di oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google から正確なクォータを取得できませんでした。それまでは今日のログからリクエスト数を数えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google에서 정확한 할당량을 받지 못했습니다. 그동안 요청 수는 오늘 로그로 계산합니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google nie zwrócił dokładnego limitu. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google não retornou a cota exata. Até lá, as solicitações são contadas pelos registros de hoje"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google не віддав точну квоту. Поки що запити рахуються за журналами за сьогодні"
+          }
+        }
+      }
+    },
     "Идёт звонок: на экран сейчас не смотрю.": {
       "localizations": {
         "en": {
@@ -293146,6 +293298,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» у цій мережі просить код"
+          }
+        }
+      }
+    },
+    "Вход Gemini CLI истёк: запустите gemini в Терминале и войдите заново. Пока запросы считаются по журналам за сегодня": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية تسجيل الدخول إلى Gemini CLI: شغّل gemini في الطرفية وسجّل الدخول من جديد. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung bei Gemini CLI ist abgelaufen: Führen Sie gemini im Terminal aus und melden Sie sich erneut an. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI sign-in has expired: run gemini in Terminal and sign in again. Until then, requests are counted from today's logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El inicio de sesión de Gemini CLI ha caducado: ejecuta gemini en Terminal y vuelve a iniciar sesión. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion à Gemini CLI a expiré : lancez gemini dans le Terminal et reconnectez-vous. En attendant, les requêtes sont comptées d'après les journaux du jour"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk Gemini CLI telah kedaluwarsa: jalankan gemini di Terminal dan masuk lagi. Sementara itu, permintaan dihitung dari log hari ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'accesso a Gemini CLI è scaduto: esegui gemini nel Terminale e accedi di nuovo. Nel frattempo le richieste vengono contate dai registri di oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI のサインインが期限切れです。ターミナルで gemini を実行して再度サインインしてください。それまでは今日のログからリクエスト数を数えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini CLI 로그인이 만료되었습니다. 터미널에서 gemini를 실행하고 다시 로그인하세요. 그동안 요청 수는 오늘 로그로 계산합니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie do Gemini CLI wygasło: uruchom gemini w Terminalu i zaloguj się ponownie. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O login do Gemini CLI expirou: execute gemini no Terminal e entre novamente. Até lá, as solicitações são contadas pelos registros de hoje"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід Gemini CLI закінчився: запустіть gemini у Терміналі й увійдіть знову. Поки що запити рахуються за журналами за сьогодні"
           }
         }
       }
