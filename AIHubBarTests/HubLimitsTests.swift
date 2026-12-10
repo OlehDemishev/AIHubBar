@@ -110,7 +110,7 @@ struct HubLimitsTests {
         try data(#"{"access_token":"abc","expiry_date":\#(Int(ms) + 60_000)}"#).write(to: creds)
         #expect(HubFetch.geminiSignIn(home: home, now: now) == .valid("abc"))
 
-        #expect(HubParse.geminiNote(.expired).text.contains("gemini"))
+        #expect(HubParse.geminiNote(.expired).text.contains("agy"))
         #expect(HubParse.geminiNote(.expired) != HubParse.geminiNote(.signedOut))
     }
 

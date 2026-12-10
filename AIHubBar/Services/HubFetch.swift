@@ -113,11 +113,13 @@ enum HubParse {
         case expired, signedOut, refused
     }
 
+    /// Since late 2026 Google refuses Gemini CLI's sign-in for personal accounts and sends them to Antigravity
+    /// (checked live 2026-12-10, Gemini CLI 0.73.0), so the note points there instead of to signing in again.
     static func geminiNote(_ miss: GeminiQuotaMiss) -> ServiceNote {
         let text = switch miss {
-        case .expired: String(localized: "Вход Gemini CLI истёк: запустите gemini в Терминале и войдите заново. Пока запросы считаются по журналам за сегодня")
-        case .signedOut: String(localized: "Gemini CLI без входа через Google: запустите gemini в Терминале и войдите. Пока запросы считаются по журналам за сегодня")
-        case .refused: String(localized: "Google не отдал точную квоту. Пока запросы считаются по журналам за сегодня")
+        case .expired: String(localized: "Вход Gemini CLI истёк, а для личного аккаунта Google он больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
+        case .signedOut: String(localized: "Gemini CLI без входа, а для личного аккаунта Google вход больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
+        case .refused: String(localized: "Google не отдал точную квоту: для личного аккаунта он теперь отдаёт её только Antigravity. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
         }
         return ServiceNote(text: text, symbol: "exclamationmark.triangle")
     }
