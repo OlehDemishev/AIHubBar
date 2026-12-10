@@ -96,6 +96,24 @@ struct HubLimitsTests {
         #expect(window.resetsAt == ISODate.parse("2026-10-31T07:00:00Z"))
     }
 
+    @Test func geminiSignInStates() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: "gemini-sign-in-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let now = try #require(ISODate.parse("2026-12-10T12:00:00Z"))
+        #expect(HubFetch.geminiSignIn(home: home, now: now) == .missing)
+
+        try FileManager.default.createDirectory(at: home.appending(path: ".gemini"), withIntermediateDirectories: true)
+        let creds = home.appending(path: ".gemini/oauth_creds.json")
+        let ms = now.timeIntervalSince1970 * 1000
+        try data(#"{"access_token":"abc","expiry_date":\#(Int(ms) - 60_000)}"#).write(to: creds)
+        #expect(HubFetch.geminiSignIn(home: home, now: now) == .expired)
+        try data(#"{"access_token":"abc","expiry_date":\#(Int(ms) + 60_000)}"#).write(to: creds)
+        #expect(HubFetch.geminiSignIn(home: home, now: now) == .valid("abc"))
+
+        #expect(HubParse.geminiNote(.expired).text.contains("gemini"))
+        #expect(HubParse.geminiNote(.expired) != HubParse.geminiNote(.signedOut))
+    }
+
     @Test func apiCosts() throws {
         let openAI = """
         {"object":"page","data":[{"results":[{"amount":{"value":1.25,"currency":"usd"}}]},\

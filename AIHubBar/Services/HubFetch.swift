@@ -108,6 +108,20 @@ enum HubParse {
     }
 
     /// Without the quota call: today's requests from the CLI's session files against the plan's daily limit.
+    /// Why the exact quota was not read although the person asked for it; the requests are counted from the logs then.
+    enum GeminiQuotaMiss: Equatable {
+        case expired, signedOut, refused
+    }
+
+    static func geminiNote(_ miss: GeminiQuotaMiss) -> ServiceNote {
+        let text = switch miss {
+        case .expired: String(localized: "Вход Gemini CLI истёк: запустите gemini в Терминале и войдите заново. Пока запросы считаются по журналам за сегодня")
+        case .signedOut: String(localized: "Gemini CLI без входа через Google: запустите gemini в Терминале и войдите. Пока запросы считаются по журналам за сегодня")
+        case .refused: String(localized: "Google не отдал точную квоту. Пока запросы считаются по журналам за сегодня")
+        }
+        return ServiceNote(text: text, symbol: "exclamationmark.triangle")
+    }
+
     static func geminiRequests(today count: Int, dailyLimit: Int, now: Date = .now) -> HubLimit.Window {
         var pacific = Calendar(identifier: .gregorian)
         pacific.timeZone = TimeZone(identifier: "America/Los_Angeles")!
@@ -291,12 +305,17 @@ enum HubFetch {
         return nil
     }
 
-    /// Gemini CLI's own OAuth token, only while it is still valid (no refreshing someone else's sign-in).
-    static func geminiAccessToken(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> String? {
+    enum GeminiSignIn: Equatable {
+        case valid(String), expired, missing
+    }
+
+    /// Gemini CLI's own OAuth token, used only while it is still valid (no refreshing someone else's sign-in): an
+    /// expired one is told apart, so the panel can say to run `gemini` again instead of quietly counting the logs.
+    static func geminiSignIn(home: URL = FileManager.default.homeDirectoryForCurrentUser, now: Date = .now) -> GeminiSignIn {
         guard let data = try? Data(contentsOf: home.appending(path: ".gemini/oauth_creds.json")),
-              let object = HubParse.object(data), let token = object["access_token"] as? String else { return nil }
-        if let expiry = HubParse.number(object["expiry_date"]), Date(timeIntervalSince1970: expiry / 1000) < .now { return nil }
-        return token
+              let object = HubParse.object(data), let token = object["access_token"] as? String, !token.isEmpty else { return .missing }
+        if let expiry = HubParse.number(object["expiry_date"]), Date(timeIntervalSince1970: expiry / 1000) < now { return .expired }
+        return .valid(token)
     }
 }
 
