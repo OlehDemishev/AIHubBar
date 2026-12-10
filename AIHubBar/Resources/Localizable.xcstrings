@@ -281608,154 +281608,154 @@
         }
       }
     },
-    "Gemini CLI без входа через Google: запустите gemini в Терминале и войдите. Пока запросы считаются по журналам за сегодня": {
+    "Gemini CLI без входа, а для личного аккаунта Google вход больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI غير مسجّل الدخول عبر Google: شغّل gemini في الطرفية وسجّل الدخول. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+            "value": "Gemini CLI غير مسجّل الدخول، ولم يعد تسجيل الدخول يعمل مع حساب Google الشخصي. شغّل حصة Antigravity في الإعدادات → Gemini وافتح agy. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI ist nicht mit Google angemeldet: Führen Sie gemini im Terminal aus und melden Sie sich an. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+            "value": "Gemini CLI ist nicht angemeldet, und die Anmeldung funktioniert für ein privates Google-Konto nicht mehr. Aktivieren Sie das Antigravity-Kontingent unter Einstellungen → Gemini und öffnen Sie agy. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI isn't signed in with Google: run gemini in Terminal and sign in. Until then, requests are counted from today's logs"
+            "value": "Gemini CLI isn't signed in, and signing in no longer works for a personal Google account. Turn on Antigravity's quota in Settings → Gemini and open agy. Until then, requests are counted from today's logs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI no tiene sesión iniciada con Google: ejecuta gemini en Terminal e inicia sesión. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+            "value": "Gemini CLI no tiene sesión iniciada y el inicio de sesión ya no funciona con una cuenta personal de Google. Activa la cuota de Antigravity en Ajustes → Gemini y abre agy. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI n'est pas connecté avec Google : lancez gemini dans le Terminal et connectez-vous. En attendant, les requêtes sont comptées d'après les journaux du jour"
+            "value": "Gemini CLI n'est pas connecté, et la connexion ne fonctionne plus avec un compte Google personnel. Activez le quota Antigravity dans Réglages → Gemini et ouvrez agy. En attendant, les requêtes sont comptées d'après les journaux du jour"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI belum masuk dengan Google: jalankan gemini di Terminal lalu masuk. Sementara itu, permintaan dihitung dari log hari ini"
+            "value": "Gemini CLI belum masuk, dan masuk tidak lagi berfungsi untuk akun Google pribadi. Aktifkan kuota Antigravity di Pengaturan → Gemini dan buka agy. Sementara itu, permintaan dihitung dari log hari ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI non ha effettuato l'accesso con Google: esegui gemini nel Terminale e accedi. Nel frattempo le richieste vengono contate dai registri di oggi"
+            "value": "Gemini CLI non ha effettuato l'accesso, e l'accesso non funziona più con un account Google personale. Attiva la quota di Antigravity in Impostazioni → Gemini e apri agy. Nel frattempo le richieste vengono contate dai registri di oggi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI が Google でサインインしていません。ターミナルで gemini を実行してサインインしてください。それまでは今日のログからリクエスト数を数えます"
+            "value": "Gemini CLI はサインインしていません。個人の Google アカウントではサインインがもう使えません。 設定 → Gemini で Antigravity のクォータをオンにして agy を開いてください。それまでは今日のログからリクエスト数を数えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI가 Google로 로그인되어 있지 않습니다. 터미널에서 gemini를 실행하고 로그인하세요. 그동안 요청 수는 오늘 로그로 계산합니다"
+            "value": "Gemini CLI에 로그인되어 있지 않으며, 개인 Google 계정에서는 로그인이 더 이상 작동하지 않습니다. 설정 → Gemini에서 Antigravity 할당량을 켜고 agy를 여세요. 그동안 요청 수는 오늘 로그로 계산합니다"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI nie jest zalogowany przez Google: uruchom gemini w Terminalu i zaloguj się. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+            "value": "Gemini CLI nie jest zalogowany, a logowanie nie działa już dla prywatnego konta Google. Włącz limit Antigravity w Ustawienia → Gemini i otwórz agy. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Gemini CLI não está conectado com o Google: execute gemini no Terminal e entre. Até lá, as solicitações são contadas pelos registros de hoje"
+            "value": "O Gemini CLI não está conectado, e o login não funciona mais com uma conta pessoal do Google. Ative a cota do Antigravity em Ajustes → Gemini e abra o agy. Até lá, as solicitações são contadas pelos registros de hoje"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI без входу через Google: запустіть gemini у Терміналі й увійдіть. Поки що запити рахуються за журналами за сьогодні"
+            "value": "Gemini CLI без входу, а для особистого акаунта Google вхід більше не працює. Увімкніть квоту Antigravity у Налаштування → Gemini і відкрийте agy. Поки що запити рахуються за журналами за сьогодні"
           }
         }
       }
     },
-    "Google не отдал точную квоту. Пока запросы считаются по журналам за сегодня": {
+    "Google не отдал точную квоту: для личного аккаунта он теперь отдаёт её только Antigravity. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تُرجع Google الحصة الدقيقة. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+            "value": "لم تُرجع Google الحصة الدقيقة: فهي تمنحها الآن لـ Antigravity فقط في الحسابات الشخصية. شغّل حصة Antigravity في الإعدادات → Gemini وافتح agy. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google hat das genaue Kontingent nicht geliefert. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+            "value": "Google hat das genaue Kontingent nicht geliefert: Für ein privates Konto gibt es dieses jetzt nur noch an Antigravity. Aktivieren Sie das Antigravity-Kontingent unter Einstellungen → Gemini und öffnen Sie agy. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google didn't return the exact quota. Until then, requests are counted from today's logs"
+            "value": "Google didn't return the exact quota: for a personal account it now gives it only to Antigravity. Turn on Antigravity's quota in Settings → Gemini and open agy. Until then, requests are counted from today's logs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google no devolvió la cuota exacta. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+            "value": "Google no devolvió la cuota exacta: para una cuenta personal ahora solo se la da a Antigravity. Activa la cuota de Antigravity en Ajustes → Gemini y abre agy. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google n'a pas renvoyé le quota exact. En attendant, les requêtes sont comptées d'après les journaux du jour"
+            "value": "Google n'a pas renvoyé le quota exact : pour un compte personnel, il ne le donne plus qu'à Antigravity. Activez le quota Antigravity dans Réglages → Gemini et ouvrez agy. En attendant, les requêtes sont comptées d'après les journaux du jour"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google tidak mengembalikan kuota yang tepat. Sementara itu, permintaan dihitung dari log hari ini"
+            "value": "Google tidak mengembalikan kuota yang tepat: untuk akun pribadi, kini hanya diberikan ke Antigravity. Aktifkan kuota Antigravity di Pengaturan → Gemini dan buka agy. Sementara itu, permintaan dihitung dari log hari ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google non ha restituito la quota esatta. Nel frattempo le richieste vengono contate dai registri di oggi"
+            "value": "Google non ha restituito la quota esatta: per un account personale ora la fornisce solo ad Antigravity. Attiva la quota di Antigravity in Impostazioni → Gemini e apri agy. Nel frattempo le richieste vengono contate dai registri di oggi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google から正確なクォータを取得できませんでした。それまでは今日のログからリクエスト数を数えます"
+            "value": "Google から正確なクォータを取得できませんでした。個人アカウントでは現在 Antigravity にのみ提供されます。 設定 → Gemini で Antigravity のクォータをオンにして agy を開いてください。それまでは今日のログからリクエスト数を数えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google에서 정확한 할당량을 받지 못했습니다. 그동안 요청 수는 오늘 로그로 계산합니다"
+            "value": "Google에서 정확한 할당량을 받지 못했습니다. 개인 계정의 경우 이제 Antigravity에만 제공됩니다. 설정 → Gemini에서 Antigravity 할당량을 켜고 agy를 여세요. 그동안 요청 수는 오늘 로그로 계산합니다"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google nie zwrócił dokładnego limitu. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+            "value": "Google nie zwrócił dokładnego limitu: dla prywatnego konta podaje go teraz tylko Antigravity. Włącz limit Antigravity w Ustawienia → Gemini i otwórz agy. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Google não retornou a cota exata. Até lá, as solicitações são contadas pelos registros de hoje"
+            "value": "O Google não retornou a cota exata: para uma conta pessoal, agora ele a entrega só ao Antigravity. Ative a cota do Antigravity em Ajustes → Gemini e abra o agy. Até lá, as solicitações são contadas pelos registros de hoje"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google не віддав точну квоту. Поки що запити рахуються за журналами за сьогодні"
+            "value": "Google не віддав точну квоту: для особистого акаунта він тепер віддає її лише Antigravity. Увімкніть квоту Antigravity у Налаштування → Gemini і відкрийте agy. Поки що запити рахуються за журналами за сьогодні"
           }
         }
       }
@@ -293302,78 +293302,78 @@
         }
       }
     },
-    "Вход Gemini CLI истёк: запустите gemini в Терминале и войдите заново. Пока запросы считаются по журналам за сегодня": {
+    "Вход Gemini CLI истёк, а для личного аккаунта Google он больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انتهت صلاحية تسجيل الدخول إلى Gemini CLI: شغّل gemini في الطرفية وسجّل الدخول من جديد. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
+            "value": "انتهت صلاحية تسجيل الدخول إلى Gemini CLI، ولم يعد يعمل مع حساب Google الشخصي. شغّل حصة Antigravity في الإعدادات → Gemini وافتح agy. حتى ذلك الحين تُحسب الطلبات من سجلات اليوم"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Anmeldung bei Gemini CLI ist abgelaufen: Führen Sie gemini im Terminal aus und melden Sie sich erneut an. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
+            "value": "Die Anmeldung bei Gemini CLI ist abgelaufen und funktioniert für ein privates Google-Konto nicht mehr. Aktivieren Sie das Antigravity-Kontingent unter Einstellungen → Gemini und öffnen Sie agy. Bis dahin werden Anfragen aus den heutigen Protokollen gezählt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI sign-in has expired: run gemini in Terminal and sign in again. Until then, requests are counted from today's logs"
+            "value": "Gemini CLI sign-in has expired, and it no longer works for a personal Google account. Turn on Antigravity's quota in Settings → Gemini and open agy. Until then, requests are counted from today's logs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El inicio de sesión de Gemini CLI ha caducado: ejecuta gemini en Terminal y vuelve a iniciar sesión. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
+            "value": "El inicio de sesión de Gemini CLI ha caducado y ya no funciona con una cuenta personal de Google. Activa la cuota de Antigravity en Ajustes → Gemini y abre agy. Mientras tanto, las solicitudes se cuentan a partir de los registros de hoy"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion à Gemini CLI a expiré : lancez gemini dans le Terminal et reconnectez-vous. En attendant, les requêtes sont comptées d'après les journaux du jour"
+            "value": "La connexion à Gemini CLI a expiré et ne fonctionne plus avec un compte Google personnel. Activez le quota Antigravity dans Réglages → Gemini et ouvrez agy. En attendant, les requêtes sont comptées d'après les journaux du jour"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masuk Gemini CLI telah kedaluwarsa: jalankan gemini di Terminal dan masuk lagi. Sementara itu, permintaan dihitung dari log hari ini"
+            "value": "Masuk Gemini CLI telah kedaluwarsa dan tidak lagi berfungsi untuk akun Google pribadi. Aktifkan kuota Antigravity di Pengaturan → Gemini dan buka agy. Sementara itu, permintaan dihitung dari log hari ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accesso a Gemini CLI è scaduto: esegui gemini nel Terminale e accedi di nuovo. Nel frattempo le richieste vengono contate dai registri di oggi"
+            "value": "L'accesso a Gemini CLI è scaduto e non funziona più con un account Google personale. Attiva la quota di Antigravity in Impostazioni → Gemini e apri agy. Nel frattempo le richieste vengono contate dai registri di oggi"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI のサインインが期限切れです。ターミナルで gemini を実行して再度サインインしてください。それまでは今日のログからリクエスト数を数えます"
+            "value": "Gemini CLI のサインインが期限切れです。個人の Google アカウントではもう使えません。 設定 → Gemini で Antigravity のクォータをオンにして agy を開いてください。それまでは今日のログからリクエスト数を数えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini CLI 로그인이 만료되었습니다. 터미널에서 gemini를 실행하고 다시 로그인하세요. 그동안 요청 수는 오늘 로그로 계산합니다"
+            "value": "Gemini CLI 로그인이 만료되었으며 개인 Google 계정에서는 더 이상 작동하지 않습니다. 설정 → Gemini에서 Antigravity 할당량을 켜고 agy를 여세요. 그동안 요청 수는 오늘 로그로 계산합니다"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logowanie do Gemini CLI wygasło: uruchom gemini w Terminalu i zaloguj się ponownie. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
+            "value": "Logowanie do Gemini CLI wygasło i nie działa już dla prywatnego konta Google. Włącz limit Antigravity w Ustawienia → Gemini i otwórz agy. Do tego czasu zapytania są liczone z dzisiejszych dzienników"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O login do Gemini CLI expirou: execute gemini no Terminal e entre novamente. Até lá, as solicitações são contadas pelos registros de hoje"
+            "value": "O login do Gemini CLI expirou e não funciona mais com uma conta pessoal do Google. Ative a cota do Antigravity em Ajustes → Gemini e abra o agy. Até lá, as solicitações são contadas pelos registros de hoje"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вхід Gemini CLI закінчився: запустіть gemini у Терміналі й увійдіть знову. Поки що запити рахуються за журналами за сьогодні"
+            "value": "Вхід Gemini CLI закінчився, а для особистого акаунта Google він більше не працює. Увімкніть квоту Antigravity у Налаштування → Gemini і відкрийте agy. Поки що запити рахуються за журналами за сьогодні"
           }
         }
       }
