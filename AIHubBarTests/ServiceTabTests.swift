@@ -43,7 +43,8 @@ struct ServiceTabTests {
 }
 
 struct SettingsPaneTests {
-    private var modulePanes: [SettingsPane] { ModuleKind.allCases.map(SettingsPane.module) }
+    /// A hidden module's page (`Availability.macTools`) is not opened from a saved key: `MacToolsTests`.
+    private var modulePanes: [SettingsPane] { ModuleKind.allCases.filter { !$0.isWithdrawn }.map(SettingsPane.module) }
 
     /// SPEC-refactor §5: one key holds the whole page.
     @Test func paneRawValueRoundTrip() {

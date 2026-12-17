@@ -90,7 +90,7 @@ struct UtilitiesTemplateTests {
     @Test func theAssistantTakesItsModules() throws {
         let template = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "utilities" })
         var draft = AssistantDraft(firstLaunch: false, menuBar: .make(.limits), reminderHours: [24])
-        draft.choose(template)
+        draft.choose(template, macTools: true)
         #expect(draft.extraModules == [.resources, .keepAwake, .quickCommands, .toggles])
         #expect(draft.hiddenModules == [.limits, .sessions])
         #expect(draft.steps == [.template, .modules, .menuBar, .name], "no project questions")
@@ -106,6 +106,7 @@ struct UtilitiesTemplateTests {
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = ProfileStore(settings: settings, directory: dir)
+        store.showsMacTools = true
         let template = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "utilities" })
         let profile = store.add(template, folder: "")
         #expect(profile.source == .none)

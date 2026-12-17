@@ -15,7 +15,9 @@ struct ModuleSwitchTests {
         try Data(#"{"id": "m1", "name": "Видео", "source": {"folders": {"_0": "~/Videos"}}, "calendar": "dates"}"#.utf8)
             .write(to: dir.appending(path: "m1.json"))
         try Data(#"{"order": ["m1"], "enabled": ["m1"], "current": "m1"}"#.utf8).write(to: dir.appending(path: "state.json"))
-        return (ProfileStore(settings: settings, directory: dir), settings, dir)
+        let modes = ProfileStore(settings: settings, directory: dir)
+        modes.showsMacTools = true // the switch's own logic, the Mac's utilities among the modules
+        return (modes, settings, dir)
     }
 
     @Test func builtInModuleSwitchesOffAndBack() throws {

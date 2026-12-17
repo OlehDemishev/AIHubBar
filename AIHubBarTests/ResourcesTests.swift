@@ -98,7 +98,9 @@ struct OptionalModuleTests {
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         TestFolders.seedDeveloperProfile(in: dir)
-        return (ProfileStore(settings: settings, directory: dir), settings, dir)
+        let store = ProfileStore(settings: settings, directory: dir)
+        store.showsMacTools = true // installing «Ресурсы Mac» as it works with the Mac's utilities shown
+        return (store, settings, dir)
     }
 
     @Test func installAddsToTheCurrentProfileAndRemoveTakesItEverywhere() throws {

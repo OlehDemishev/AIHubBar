@@ -7,8 +7,10 @@ import Testing
 struct HelpTests {
     @Test func everyTopicIsListedOnce() {
         let listed = HelpTopic.groups.flatMap(\.topics)
-        #expect(listed.count == HelpTopic.allCases.count)
-        #expect(Set(listed) == Set(HelpTopic.allCases))
+        #expect(listed.count == HelpTopic.shown.count)
+        #expect(Set(listed) == Set(HelpTopic.shown))
+        // «Раскладка» and «Утилиты Mac» are left out while the Mac's utilities are hidden (`Availability.macTools`).
+        #expect(Set(HelpTopic.allCases).subtracting(listed) == (Availability.macTools ? [] : [.layout, .utilities]))
     }
 
     @Test func everyTopicHasContent() {
