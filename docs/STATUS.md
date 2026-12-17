@@ -5,7 +5,7 @@
 **Updated:** 2026-12-17
 
 **Now:**
-- the Mac's general utilities (resources, keep awake, toggles, layout, clipboard, notes) switched off for everyone behind `Availability.Released.macTools`; «Не спать» keeps «Пока работает Claude» (a switch in «Сессии») and the rule for a Mac others see (branch `feat/disable-mac-tools`, cross-checked by Gemini, findings fixed; PR open, not merged)
+- the Mac's general utilities (resources, keep awake, toggles, layout, clipboard, notes) switched off for everyone behind `Availability.Released.macTools`; «Не спать» keeps «Пока работает Claude» (a switch in «Сессии») and the rule for a Mac others see (branch `feat/disable-mac-tools`, cross-checked by Gemini, findings fixed; merged #1159, 2026-12-17; not released yet)
 - Gemini limits: the panel says when Gemini CLI's exact quota can't be read (#1155) and now points to Antigravity's quota, since Google refuses Gemini CLI's sign-in for personal accounts (merged #1157, 2026-12-10); not released yet. Oleh's AI Pro now shows through Antigravity's quota (turned on 2026-12-10; numbers refresh while `agy` is open)
 - Lumen crashed the app on a Mac without a working microphone (0.17.0–0.17.1, «Откликаться на имя» on): fixed (#1145), out in 0.17.2 (2026-12-09), seen live on the Mac mini
 - security pass before 1.0 merged (#1137, 2026-12-09, in 0.17.2; the relay deployed; docs/SECURITY-AUDIT.md): Lumen, linking computers and the Telegram relay read for the first time, the whole checklist in one table, seven medium findings fixed with tests; the relay's part deployed 2026-12-09 (version 3874f53b); `desktop/`: of its fixes only `session.continue`'s home-folder rule applies there (no knock, no link client; its hub never takes a reverse link) — branch `fix/desktop-continue-home`
