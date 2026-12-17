@@ -4,7 +4,7 @@ import Testing
 
 /// The Mac's general utilities are hidden for everyone (`Availability.macTools`, Oleh 2026-12-17): «Ресурсы Mac»,
 /// «Не спать», «Быстрые переключатели», «Раскладка», «История буфера», «Заметки». Their data stays; one line brings
-/// them back; only «Не спать» `whileClaudeWorks` lives on, as a switch in «Сессии».
+/// them back; of «Не спать» only `whileClaudeWorks` (a switch in «Сессии») and `whileSeen` live on.
 @MainActor
 struct MacToolsTests {
     static let tools: [ModuleKind] = [.resources, .keepAwake, .toggles, .layout, .clipboard, .notes]

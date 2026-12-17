@@ -415,7 +415,9 @@ struct AssistantView: View {
                 get: { draft.wrappedValue.menuBar.preset },
                 set: { preset in
                     var config = draft.wrappedValue.menuBar
-                    if preset != .custom { config.elements = MenuBarConfig.make(preset).elements }
+                    // A hidden module's elements (`Availability.macTools`) stay as they were, as in «Строка меню».
+                    let hidden = Set(MenuBarElement.Kind.allCases.filter { $0.module?.isWithdrawn == true })
+                    if preset != .custom { config.takeElements(of: preset, keeping: hidden) }
                     config.preset = preset
                     draft.wrappedValue.menuBar = config
                 }

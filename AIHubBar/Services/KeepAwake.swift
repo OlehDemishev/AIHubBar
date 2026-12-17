@@ -135,9 +135,9 @@ final class KeepAwakeController {
     }
     /// Set by the app: whether «Не спать» is installed, and whether Claude is working right now.
     var isActive: () -> Bool = { false }
-    /// Set by the app: «Не спать» is hidden for everyone (`Availability.macTools`). Then only «пока работает Claude»
-    /// holds the Mac, switched in «Сессии агентов» (`AppSettings.awakeWhileClaudeWorks`); the manual hold and the other
-    /// rules keep their stored values and do nothing.
+    /// Set by the app: «Не спать» is hidden for everyone (`Availability.macTools`). Then only two rules hold the Mac:
+    /// «пока работает Claude», switched in «Сессии агентов» (`AppSettings.awakeWhileClaudeWorks`), and `whileSeen`; the
+    /// manual hold and the other rules keep their stored values and do nothing.
     var isWithdrawn: () -> Bool = { false }
     var claudeWorking: () -> Bool = { false }
     /// Set by the app: whether phones or other computers are paired, one is connected now, background tasks run.

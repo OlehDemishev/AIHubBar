@@ -156,7 +156,8 @@ struct KeepSeenAwakeToggle: View {
 }
 
 /// «Сессии агентов» → «Не спать» while that module is hidden (`Availability.macTools`): «пока работает Claude», one
-/// of its two rules that stay (the other, `KeepSeenAwakeToggle`, is in «Компьютеры»). A lid permission installed before keeps its «Убрать…» here, shown only while it exists.
+/// of its two rules that stay (the other, `KeepSeenAwakeToggle`, is in «Компьютеры»). A lid permission installed
+/// before keeps its «Убрать…» here, shown only while it exists.
 struct SessionsKeepAwakeSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(KeepAwakeController.self) private var keepAwake

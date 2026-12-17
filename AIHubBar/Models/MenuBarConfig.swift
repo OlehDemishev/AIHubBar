@@ -14,12 +14,12 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         return config
     }
 
-    /// Modules switched off with their main switch (SPEC-settings §1) draw nothing: their elements, from the module
-    /// registry, are off.
     /// For drawing only (previews, Help, the welcome window): without a hidden module's elements
     /// (`Availability.macTools`). What is saved keeps them.
     var drawn: MenuBarConfig { without(ModuleKind.allCases.filter(\.isWithdrawn)) }
 
+    /// Modules switched off with their main switch (SPEC-settings §1) draw nothing: their elements, from the module
+    /// registry, are off.
     func without(_ off: [ModuleKind]) -> MenuBarConfig {
         var config = self
         for index in config.elements.indices where config.elements[index].kind.module.map(off.contains) == true {
