@@ -13,16 +13,18 @@ brings them back (`ModuleDefinition.isMacTool` marks the six).
   list, «Не спать»'s rules, the notes files and the clipboard history stay as they are, and saving, exporting or
   importing a profile keeps them. A hidden module is never on (`ProfileStore.isOn`), so its service does no work, and
   it is always silenced: no notifications, no menu bar data.
-- **«Не спать» keeps one rule**: «Пока работает Claude» becomes a switch in «Сессии» (`awakeWhileClaudeWorks`). It is
-  on after the update only for those it worked for (module installed, not switched off, rule on), and it holds the
-  system only, never the display or the closed lid. Manual holds, timers, power, display, apps, «Пока на связи» and
-  the lid do not act; sleep that AI Hub Bar turned off goes back on. A lid permission (sudoers) can be removed from
-  the same place while it exists.
+- **«Не спать» keeps two rules**: «Пока работает Claude» becomes a switch in «Сессии» (`awakeWhileClaudeWorks`). It
+  is on after the update only for those it worked for (module installed, not switched off, rule on). «Не спать, пока
+  подключён другой компьютер или идут задачи» (`whileSeen`, in «Компьютеры») stays as it was, as with the module off
+  (Oleh, 2026-12-17: «Оставить»), and phones and linked computers are told whether the Mac is held, as before. Both
+  hold the system only, never the display or the closed lid. Manual holds, timers, power, display, apps and the lid
+  do not act; sleep that AI Hub Bar turned off goes back on, and nothing about the lid is read otherwise. A lid
+  permission (sudoers) can be removed in «Сессии» while it exists.
 - **Traces are gone, links answer.** Settings pages, search, presets and the «Утилиты Mac» template, Help topics,
   the welcome map, the menu bar elements, the widget's and Control Center's «Не спать», `KeepAwakeIntent` in
   Shortcuts, `--resources`, Lumen's dark mode, lock, display off and keep awake. An old Telegram button opens the
-  Mac's screen without it; the mini app and a shortcut made before answer that «Не спать» is off; phones get
-  `keep_awake: null`, as from a hub without it.
+  Mac's screen without it; the mini app and a shortcut made before answer that «Не спать» is off. Menu bar
+  previews draw without the hidden elements; what is saved keeps them, and reordering the chips leaves them in place.
 - **A profile made from «Утилиты Mac»** shows limits and sessions on top, so its panel is not empty.
 - **Control Center's control** has to be put back into `AIHubBarWidgetBundle` by hand with the flag: a widget bundle
   takes no `if` other than `#available`.
