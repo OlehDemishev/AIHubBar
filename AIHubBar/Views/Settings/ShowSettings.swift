@@ -154,7 +154,10 @@ struct ShowSettings: View {
         return listed.filter { !blocks.contains($0) }
     }
 
-    private var presets: [ModuleCatalog.Preset] { ModuleCatalog.Preset.allCases.filter { $0 != .layout || settings.betaUpdates } }
+    /// «Только раскладка» and «Утилиты Mac» go with the Mac's utilities (`Availability.macTools`).
+    private var presets: [ModuleCatalog.Preset] {
+        ModuleCatalog.Preset.allCases.filter { ($0 != .layout || settings.betaUpdates) && (Availability.macTools || ($0 != .layout && $0 != .mac)) }
+    }
 
     private func apply(_ preset: ModuleCatalog.Preset) {
         for kind in listed where ModuleSwitch.canSwitch(kind, modes: modes) || !kind.isBuiltIn {

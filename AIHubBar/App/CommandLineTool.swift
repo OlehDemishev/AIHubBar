@@ -52,7 +52,9 @@ enum CommandLineTool {
     /// Returns an exit code if the arguments contain a command, `nil` to start the app normally.
     static func run(_ arguments: [String]) -> Int32? {
         if arguments.contains("--help") {
-            print("AIHubBar <command>\n" + commands.map { "  " + $0.usage }.joined(separator: "\n"))
+            // `--resources` goes with «Ресурсы Mac» (`Availability.macTools`).
+            let listed = commands.filter { $0.flags != ["--resources"] || !ModuleKind.resources.isWithdrawn }
+            print("AIHubBar <command>\n" + listed.map { "  " + $0.usage }.joined(separator: "\n"))
             return 0
         }
         // In order: the first command whose flag is there and has its values runs (as the old `if` chain did).
@@ -286,6 +288,11 @@ enum CommandLineTool {
                 return menuBarPreview(path: arguments[index + 1], preset: arguments.dropFirst(index + 2).first)
             },
             CLICommand(["--resources"], needs: 0, usage: "--resources  one reading of «Ресурсы Mac»") { arguments, index in
+                // «Ресурсы Mac» is hidden in this version (`Availability.macTools`).
+                guard !ModuleKind.resources.isWithdrawn else {
+                    printError("--resources: «Ресурсы Mac» is off in this version")
+                    return 2
+                }
                 var sampler = SystemSampler()
                 _ = sampler.sample()
                 Thread.sleep(forTimeInterval: 1)

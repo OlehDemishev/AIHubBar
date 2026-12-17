@@ -283,13 +283,20 @@ enum CompanionTalk {
             person's own words, as one clear line — only when their phrase names the session and says what to tell it \
             or to go on with («продолжи сессию Cantero: добавь тесты», «напиши в AIHubBar, чтобы запустил проверки»).\u{20}
             """ : ""
-        let switches = (known?.switches ?? []).map { $0.hasState ? "\($0.rawValue) on, \($0.rawValue) off" : $0.rawValue }.joined(separator: ", ")
+        let offered = known?.switches ?? []
+        let switches = offered.map { $0.hasState ? "\($0.rawValue) on, \($0.rawValue) off" : $0.rawValue }.joined(separator: ", ")
+        // Each switch explained only when offered: dark mode, locking and the display go with the Mac's utilities
+        // (`Availability.macTools`).
+        let meanings: [(CompanionAction.Switch, String)] = [
+            (.darkMode, "dark_mode is the dark appearance"), (.lockScreen, "lock_screen locks the Mac"),
+            (.displayOff, "display_off turns the display off"), (.telegram, "telegram is the app's notifications to Telegram"),
+            (.island, "island is the app's island at the notch"),
+        ]
+        let meaning = meanings.filter { offered.contains($0.0) }.map(\.1).joined(separator: ", ")
         let mac = (switches.isEmpty ? "" : """
             "switch" — one of the Mac's quick switches: "target" is the switch with the state asked for, exactly one of: \
-            \(switches) (dark_mode is the dark appearance, lock_screen locks the Mac, display_off turns the display off\
-            \(switches.contains("telegram") ? ", telegram is the app's notifications to Telegram" : "")\
-            \(switches.contains("island") ? ", island is the app's island at the notch" : "")) — only when their phrase \
-            asks for exactly that («включи тёмную тему», «заблокируй экран», «погаси экран»);\u{20}
+            \(switches) (\(meaning)) — only when their phrase asks for exactly that\
+            \(offered.contains(.darkMode) ? " («включи тёмную тему», «заблокируй экран», «погаси экран»)" : "");\u{20}
             """) + (known?.keepsAwake == true ? """
             "keep_awake" — keep the Mac from sleeping: "target" is the number of minutes they named, "forever" when \
             they named no time, or "off" to let it sleep again («не засыпай час» → "60", «можно спать» → "off");\u{20}

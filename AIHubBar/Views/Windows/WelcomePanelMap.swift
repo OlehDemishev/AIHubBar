@@ -212,9 +212,14 @@ struct WelcomePanelMap: View {
         .minimumScaleFactor(0.8)
     }
 
+    /// Modules beyond limits and sessions; the Mac's utilities only while they are offered (`Availability.macTools`).
+    private static let moduleSymbols = Availability.macTools
+        ? ["doc.on.clipboard", "note.text", "cup.and.saucer", "gauge.with.dots.needle.33percent", "keyboard", "paperplane"]
+        : [ModuleKind.projects, .upcoming, .quickCommands, .skills, .companion, .telegram].map(\.symbol)
+
     private var modules: some View {
         HStack(spacing: 0) {
-            ForEach(["doc.on.clipboard", "note.text", "cup.and.saucer", "gauge.with.dots.needle.33percent", "keyboard", "paperplane"], id: \.self) { symbol in
+            ForEach(Self.moduleSymbols, id: \.self) { symbol in
                 Image(systemName: symbol)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)

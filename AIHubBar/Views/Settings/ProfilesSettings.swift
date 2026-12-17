@@ -106,7 +106,7 @@ struct ProfilesSettings: View {
         }
     }
 
-    private static let templates = ProfileTemplate.loadAll()
+    private static let templates = ProfileTemplate.loadAll().filter { $0.isOffered() }
 
     /// Asks for the folder the template's projects are in (it may be created in the panel), then adds the mode.
     private func add(_ template: ProfileTemplate) {

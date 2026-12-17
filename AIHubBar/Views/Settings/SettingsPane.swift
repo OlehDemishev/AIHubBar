@@ -29,7 +29,8 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
     init?(rawValue: String) {
         let parts = rawValue.split(separator: ".", maxSplits: 1).map(String.init)
         switch (parts.first, parts.count) {
-        case ("module", 2): guard let kind = ModuleKind(rawValue: parts[1]) else { return nil }; self = .module(kind)
+        // A hidden module's page (`Availability.macTools`) is not opened from a link or the last page saved.
+        case ("module", 2): guard let kind = ModuleKind(rawValue: parts[1]), !kind.isWithdrawn else { return nil }; self = .module(kind)
         case ("service", 2): guard let service = ServiceTab(rawValue: parts[1]) else { return nil }; self = .service(service)
         // «Модули» and «Панель» became one page on 2026-11-10: links saved before open it.
         case ("modules", 1), ("panel", 1): self = .show
@@ -122,15 +123,16 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
         case .modes:
             [String(localized: "Проекты"), String(localized: "Общие команды")]
         case .show:
-            [String(localized: "Только AI"), String(localized: "Только раскладка"), String(localized: "Утилиты Mac"),
-             String(localized: "Порядок"), String(localized: "Блоки"), String(localized: "Модули"), String(localized: "Панель")]
+            (Availability.macTools ? [String(localized: "Только AI"), String(localized: "Только раскладка"), String(localized: "Утилиты Mac")]
+                                   : [String(localized: "Только AI")])
+                + [String(localized: "Порядок"), String(localized: "Блоки"), String(localized: "Модули"), String(localized: "Панель")]
         case let .module(kind):
             kind.keywords + NotificationKind.of(kind).map(\.title)
         case .appearance:
             [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Масштаб интерфейса"),
              String(localized: "Ширина"), String(localized: "Плотность строк")]
         case .menuBar:
-            MenuBarElement.Kind.allCases.map(\.title)
+            MenuBarElement.Kind.allCases.filter { $0.module?.isWithdrawn != true }.map(\.title)
         case .account:
             ["Apple", "Google", String(localized: "Войти"), String(localized: "Ваши устройства")]
         case .shortcuts:

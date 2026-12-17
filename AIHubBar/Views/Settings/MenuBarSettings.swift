@@ -151,7 +151,8 @@ struct MenuBarSettings: View {
         let config = modes.menuBar
         var result = config.dividers.filter { $0.after == nil }.map(OrderToken.divider)
         for element in config.elements {
-            if element.enabled { result.append(.element(element.kind)) }
+            // A hidden module's element keeps its place in the profile, out of sight (`Availability.macTools`).
+            if element.enabled, element.kind.module.map(modes.isWithdrawn) != true { result.append(.element(element.kind)) }
             result += config.dividers.filter { $0.after == element.kind }.map(OrderToken.divider)
         }
         return result

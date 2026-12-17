@@ -64,6 +64,8 @@ extension TelegramBotController {
         case let .mute(on):
             settings.telegramBot.mutedUntil = on ? .now.addingTimeInterval(3600) : nil
         case let .keepAwake(on):
+            // A button of an app opened before «Не спать» went off or was hidden.
+            guard keepAwakeState() != nil else { return MiniAppReply(ok: false, error: String(localized: "Модуль «Не спать» выключен"), state: miniAppState) }
             setKeepAwake(on)
         }
         return MiniAppReply(ok: true, note: note, state: miniAppState)

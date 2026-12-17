@@ -12,7 +12,7 @@ struct AssistantView: View {
     @State private var draft: AssistantDraft?
     @State private var folderError: String?
 
-    private static let templates = ProfileTemplate.loadAll()
+    private static let templates = ProfileTemplate.loadAll().filter { $0.isOffered() }
     static let icons = [
         "sparkle", "video", "doc.text", "books.vertical", "megaphone", "chevron.left.forwardslash.chevron.right",
         "pencil.and.outline", "graduationcap", "briefcase", "paintbrush", "camera", "music.note", "globe", "heart",

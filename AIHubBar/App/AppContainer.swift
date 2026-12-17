@@ -140,6 +140,8 @@ final class AppContainer {
         let monitor = SystemMonitor(settings: settings)
         self.monitor = monitor
         let keepAwake = KeepAwakeController(settings: settings, defaults: TestHost.isActive ? TestHost.defaults : .standard)
+        keepAwake.isWithdrawn = { [modes] in modes.isWithdrawn(.keepAwake) }
+        KeepAwakeController.settleSurvivingRule(settings: settings, modes: modes)
         let clipboard = ClipboardHistory(settings: settings)
         self.clipboard = clipboard
         let notesStore = NotesStore(settings: settings)
@@ -457,7 +459,7 @@ final class AppContainer {
                 problems: store.projects.filter { $0.health == .red }.map(\.name),
                 // The switch, as in the panel and the bot (#251): its «off» only ends the manual hold, so a rule keeping
                 // the Mac awake must not show it on, or the tap would do nothing.
-                keepAwake: keepAwake.manualUntil != nil,
+                keepAwake: modes.isOn(.keepAwake) && keepAwake.manualUntil != nil,
                 keepAwakeInstalled: modes.isOn(.keepAwake)
             )
         }
@@ -505,7 +507,9 @@ final class AppContainer {
         telegramBot.launcher = launcher
         // The panel's switch (#251): the manual hold, not any rule that keeps the Mac awake.
         telegramBot.keepAwakeState = { [modes, keepAwake] in modes.isOn(.keepAwake) ? keepAwake.manualUntil != nil : nil }
-        telegramBot.setKeepAwake = { [keepAwake] on in
+        telegramBot.setKeepAwake = { [modes, keepAwake] on in
+            // An old button after the module went off or was hidden: nothing to switch.
+            guard modes.isOn(.keepAwake) else { return }
             if on { keepAwake.holdManually(for: 3600) } else { keepAwake.stopManual() }
         }
         telegramBot.projectList = { [store] in store.projects }
@@ -577,7 +581,12 @@ final class AppContainer {
                 agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
-                widgetStatus.start { [keepAwake, widgetStatus] on in
+                widgetStatus.start { [keepAwake, widgetStatus, modes] on in
+                    // A control or a shortcut left from before the module went off or was hidden: nothing to switch.
+                    guard modes.isOn(.keepAwake) else {
+                        widgetStatus.update()
+                        return
+                    }
                     AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center", says: (on ? String(localized: "«Не спать» включено") : String(localized: "«Не спать» выключено")))
                     if on { keepAwake.holdManually(for: nil) } else { keepAwake.stopManual() }
                     widgetStatus.update()
@@ -595,7 +604,7 @@ final class AppContainer {
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
-                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
+                phones.appState?.keepsAwake = { [keepAwake, modes] in KeepAwakeRules.told(withdrawn: modes.isWithdrawn(.keepAwake), reason: keepAwake.reason) }
                 // Lumen on the phone (README «The companion»): its look, a question as the bubble's, its OpenAI voice.
                 phones.appState?.companion = Mobile.CompanionSide(
                     row: { [settings, companion] in
@@ -630,7 +639,8 @@ final class AppContainer {
                 if MainWindowFeature.isOn { GlobalHotKey.registerMainWindow(settings.mainWindowHotKey) }
                 GlobalHotKey.registerIsland(settings.notch.hotKeys)
             }
-            monitor.start()
+            // The Mac's utilities hidden (`Availability.macTools`): their loops don't even start.
+            if !modes.isWithdrawn(.resources) { monitor.start() }
             PanelOpener.otherItemWindow = { [layoutSwitcher] in layoutSwitcher.statusWindow }
             Task {
                 try? await Task.sleep(for: .seconds(5))
@@ -641,8 +651,8 @@ final class AppContainer {
                 quickPrompt.start()
                 commandHotKeys.start { [quickTools] command in quickTools.runFromHotKey(command) }
                 // Not in the demo copy: the clipboard and the keyboard are the person's own.
-                clipboard.start()
-                layoutSwitcher.start()
+                if !modes.isWithdrawn(.clipboard) { clipboard.start() }
+                if !modes.isWithdrawn(.layout) { layoutSwitcher.start() }
             }
             // Windows can only be made once the app has finished launching.
             DispatchQueue.main.async { [unowned self] in
@@ -732,9 +742,8 @@ final class AppContainer {
                 known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
                 known.taskTitles = Dictionary(runs.running.map { ($0.id, $0.commandTitle + " " + $0.task) }, uniquingKeysWith: { first, _ in first })
                 // The Mac's quick switches a voice may ask for: never the tiles that delete or unmount.
-                let tiles = QuickToggle.available(installed: modes.activeModules)
-                known.switches = [.darkMode, .lockScreen, .displayOff]
-                    + (tiles.contains(.telegram) ? [.telegram] : []) + (tiles.contains(.notchIsland) ? [.island] : [])
+                known.switches = CompanionAction.Switch.offered(tiles: QuickToggle.available(installed: modes.activeModules),
+                                                                 macTools: !modes.isWithdrawn(.toggles))
                 known.keepsAwake = modes.isOn(.keepAwake)
                 known.hostsSessions = AgentLocator.detect("claude") != nil
                 known.sessions = sessions.items

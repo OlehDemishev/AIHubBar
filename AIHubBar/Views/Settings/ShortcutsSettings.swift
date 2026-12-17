@@ -35,7 +35,9 @@ struct ShortcutsSettings: View {
                 }
             } footer: {
                 Footnote(text: String(localized: "Работают из любой программы. В панели: ⌘R — обновить, ⌘, — настройки, ↑ ↓ и ↵ — результаты поиска."))
-                Footnote(text: String(localized: "Панель с клавиатуры открывается через разрешение «Универсальный доступ» (то же, что у «Раскладки»). Без него откроется окно поиска."))
+                Footnote(text: Availability.macTools
+                         ? String(localized: "Панель с клавиатуры открывается через разрешение «Универсальный доступ» (то же, что у «Раскладки»). Без него откроется окно поиска.")
+                         : String(localized: "Панель с клавиатуры открывается через разрешение «Универсальный доступ». Без него откроется окно поиска."))
             }
 
             if modes.isOn(.quickCommands), !settings.quickCommands.isEmpty {

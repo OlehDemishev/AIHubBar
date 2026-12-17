@@ -119,12 +119,14 @@ struct AssistantDraft: Equatable, Sendable {
 
     var hasProjects: Bool { mode.source != .none }
 
-    /// The modules the assistant offers; the modules in beta testing stay in Settings.
+    /// The modules the assistant offers; the modules in beta testing stay in Settings, the Mac's utilities while
+    /// hidden go nowhere (`Availability.macTools`).
     /// «Остров у чёлки» only on a Mac with a notch; «Компаньон» on every Mac (SPEC-companion §8).
     @MainActor static var offeredModules: [ModuleKind] {
-        [.limits, .sessions, .skills, .projects, .upcoming, .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .versions]
+        ([.limits, .sessions, .skills, .projects, .upcoming, .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .versions]
             + (NotchGeometry.macHasNotch ? [.notch] : []) + [.companion]
-            + [ModuleKind.layout, .quickPrompt, .telegram].filter { !$0.isBeta }
+            + [ModuleKind.layout, .quickPrompt, .telegram].filter { !$0.isBeta })
+            .filter { !$0.isWithdrawn }
     }
 
     func hasModule(_ kind: ModuleKind) -> Bool {
@@ -182,8 +184,9 @@ struct AssistantDraft: Equatable, Sendable {
     }
 
     /// A template replaces the mode but keeps a folder already chosen.
-    /// `hasNotch`: this Mac has a screen with a notch (`NotchGeometry.macHasNotch`).
-    mutating func choose(_ template: ProfileTemplate?, hasNotch: Bool = false) {
+    /// `hasNotch`: this Mac has a screen with a notch (`NotchGeometry.macHasNotch`); `macTools`: the Mac's utilities
+    /// are offered (`Availability.macTools`), else none of them comes ticked.
+    mutating func choose(_ template: ProfileTemplate?, hasNotch: Bool = false, macTools: Bool = Availability.macTools) {
         let folder = mode.source.folder
         templateID = template?.id
         mode = template?.mode ?? Self.blank
@@ -193,8 +196,8 @@ struct AssistantDraft: Equatable, Sendable {
         // A template's own optional modules come ticked, its hidden built-in blocks unticked; a developer's Mac
         // shouldn't fall asleep in the middle of Claude's work (SPEC-profiles §4.2).
         let templateModules = template?.mode.modules ?? []
-        extraModules = templateModules.map(\.kind).filter { !$0.isBuiltIn }
-        if template?.id == "developer", !extraModules.contains(.keepAwake) { extraModules.append(.keepAwake) }
+        extraModules = templateModules.map(\.kind).filter { !$0.isBuiltIn && !$0.isWithdrawn(macTools: macTools) }
+        if template?.id == "developer", macTools, !extraModules.contains(.keepAwake) { extraModules.append(.keepAwake) }
         // …and on a MacBook with a notch the island shows what Claude is doing (SPEC-notch §6).
         if template?.id == "developer", hasNotch, !extraModules.contains(.notch) { extraModules.append(.notch) }
         // …and on a Mac without one, Lumen does it on the desktop (SPEC-companion §8).

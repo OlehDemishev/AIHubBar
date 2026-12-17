@@ -7,12 +7,14 @@ enum ModuleSwitch {
     /// profile has it there is nothing to switch; «Раскладка» needs beta builds.
     static func canSwitch(_ kind: ModuleKind, modes: ProfileStore) -> Bool {
         if kind.isBeta, !modes.isBetaAllowed { return false }
+        if modes.isWithdrawn(kind) { return false }
         return !kind.isBuiltIn || modes.installedModules.contains(kind)
     }
 
-    /// Offered in Settings at all: a module in beta testing needs beta builds.
+    /// Offered in Settings at all: a module in beta testing needs beta builds; the Mac's utilities, while hidden, are
+    /// offered to nobody (`Availability.macTools`).
     static func isOffered(_ kind: ModuleKind, settings: AppSettings, modes: ProfileStore) -> Bool {
-        !kind.isBeta || settings.betaUpdates
+        (!kind.isBeta || settings.betaUpdates) && !modes.isWithdrawn(kind)
     }
 
     /// What brings a built-in module into the current profile: a calendar, or (for

@@ -293529,6 +293529,538 @@
           }
         }
       }
+    },
+    "«Начни сессию в проекте» — после вашего «да». «Открой проект в Finder» или «в терминале» — сразу.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Start a session in the project” — after your “yes”. “Open the project in Finder” or “in Terminal” — at once."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Почни сесію в проєкті» — після вашого «так». «Відкрий проєкт у Finder» або «в терміналі» — одразу."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Starte eine Sitzung im Projekt“ – nach Ihrem „Ja“. „Öffne das Projekt im Finder“ oder „im Terminal“ – sofort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Démarre une session dans le projet » — après votre « oui ». « Ouvre le projet dans le Finder » ou « dans le Terminal » — tout de suite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Inicia una sesión en el proyecto»: tras su «sí». «Abre el proyecto en el Finder» o «en Terminal»: al momento."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Avvia una sessione nel progetto»: dopo il tuo «sì». «Apri il progetto nel Finder» o «nel Terminale»: subito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Inicie uma sessão no projeto” — depois do seu “sim”. “Abra o projeto no Finder” ou “no Terminal” — na hora."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Zacznij sesję w projekcie” — po Twoim „tak”. „Otwórz projekt w Finderze” lub „w Terminalu” — od razu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「プロジェクトでセッションを始めて」は「はい」の後に実行します。「プロジェクトを Finder で開いて」「ターミナルで開いて」はすぐに実行。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“프로젝트에서 세션 시작해 줘”는 “네”라고 답한 뒤에 합니다. “프로젝트를 Finder에서 열어 줘” 또는 “터미널에서”는 바로 합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«ابدأ جلسة في المشروع» — بعد قولك «نعم». «افتح المشروع في Finder» أو «في الطرفية» — فورًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Mulai sesi di proyek” — setelah Anda bilang “ya”. “Buka proyek di Finder” atau “di Terminal” — langsung."
+          }
+        }
+      }
+    },
+    "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shortcuts app has AI Hub Bar’s actions: Claude limits, a quick command, search, “Who is waiting” and “Claude task in the background”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У застосунку «Швидкі команди» є дії AI Hub Bar: ліміти Claude, швидка команда, пошук, «Хто чекає відповіді» та «Завдання Claude у фоні»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der App „Kurzbefehle“ gibt es Aktionen von AI Hub Bar: Claude-Limits, ein Schnellbefehl, Suche, „Wer wartet auf Antwort“ und „Claude-Aufgabe im Hintergrund“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Raccourcis propose les actions d’AI Hub Bar : limites de Claude, commande rapide, recherche, « Qui attend une réponse » et « Tâche Claude en arrière-plan »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app Atajos tiene acciones de AI Hub Bar: límites de Claude, comando rápido, búsqueda, «Quién espera respuesta» y «Tarea de Claude en segundo plano»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Comandi Rapidi ha le azioni di AI Hub Bar: limiti di Claude, comando rapido, ricerca, «Chi attende una risposta» e «Attività di Claude in background»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app Atalhos tem ações do AI Hub Bar: limites do Claude, comando rápido, busca, “Quem espera resposta” e “Tarefa do Claude em segundo plano”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji Skróty są czynności AI Hub Bar: limity Claude, szybkie polecenie, wyszukiwanie, „Kto czeka na odpowiedź” i „Zadanie Claude w tle”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ショートカット」アプリに AI Hub Bar のアクションがあります：Claude の上限、クイックコマンド、検索、「応答待ちのセッション」、「Claude のバックグラウンドタスク」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단축어 앱에 AI Hub Bar 동작이 있습니다: Claude 한도, 빠른 명령, 검색, «응답을 기다리는 세션», «Claude 백그라운드 작업»."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تطبيق «الاختصارات» إجراءات AI Hub Bar: حدود Claude، أمر سريع، البحث، «من ينتظر الرد» و«مهمة Claude في الخلفية»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi Pintasan memiliki tindakan AI Hub Bar: batas Claude, perintah cepat, pencarian, “Siapa yang menunggu jawaban”, dan “Tugas Claude di latar belakang”."
+          }
+        }
+      }
+    },
+    "Колокольчик вверху панели выключает уведомления в Telegram одним кликом и держит их выключенными, пока не нажмёте снова. Запросы разрешений и ответы бота приходят.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bell at the top of the panel turns Telegram notifications off with one click and keeps them off until you press it again. Permission requests and the bot’s replies still come."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дзвіночок угорі панелі вимикає сповіщення в Telegram одним кліком і тримає їх вимкненими, доки не натиснете знову. Запити дозволів і відповіді бота надходять."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Glocke oben im Panel schaltet Mitteilungen in Telegram mit einem Klick aus und lässt sie aus, bis Sie erneut klicken. Berechtigungsanfragen und die Antworten des Bots kommen weiterhin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cloche en haut du panneau désactive les notifications Telegram d’un clic et les garde désactivées jusqu’au clic suivant. Les demandes d’autorisation et les réponses du bot arrivent toujours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La campana de la parte superior del panel desactiva las notificaciones en Telegram con un clic y las mantiene así hasta que la pulses de nuevo. Las solicitudes de permiso y las respuestas del bot siguen llegando."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La campanella in alto nel pannello disattiva le notifiche in Telegram con un clic e le tiene disattivate finché non la premi di nuovo. Le richieste di permesso e le risposte del bot continuano ad arrivare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sino no topo do painel desativa as notificações no Telegram com um clique e as mantém assim até você clicar de novo. Pedidos de permissão e respostas do bot continuam chegando."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzwonek u góry panelu wyłącza powiadomienia w Telegramie jednym kliknięciem i trzyma je wyłączone do ponownego kliknięcia. Prośby o zgodę i odpowiedzi bota nadal przychodzą."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パネル上部のベルは、1回のクリックでTelegramへの通知をオフにし、もう一度押すまでオフのままにします。許可のリクエストとボットの返信は届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패널 위쪽의 종 아이콘은 클릭 한 번으로 Telegram 알림을 끄고, 다시 누를 때까지 꺼 둡니다. 권한 요청과 봇의 답변은 계속 옵니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجرس أعلى اللوحة يوقف إشعارات Telegram بنقرة واحدة ويبقيها متوقفة حتى تضغط عليه مرة أخرى. طلبات الأذونات وردود البوت تصل كالمعتاد."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lonceng di bagian atas panel mematikan pemberitahuan Telegram dengan satu klik dan membiarkannya mati sampai Anda menekannya lagi. Permintaan izin dan balasan bot tetap masuk."
+          }
+        }
+      }
+    },
+    "Настройки → «Профили» → «+»: «Разработчик (GitHub)», «Видео», «Тексты», «Ресёрч», «Соцсети», «Свой». Выберите папку — профиль готов, дальше всё правится в его настройках.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings → “Profiles” → “+”: “Developer (GitHub)”, “Video”, “Writing”, “Research”, “Social media”, “Custom”. Pick a folder — the profile is ready; everything else is changed in its settings."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування → «Профілі» → «+»: «Розробник (GitHub)», «Відео», «Тексти», «Ресерч», «Соцмережі», «Свій». Виберіть папку — профіль готовий, далі все правиться в його налаштуваннях."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen → „Profile“ → „+“: „Entwickler (GitHub)“, „Video“, „Texte“, „Recherche“, „Social Media“, „Eigener“. Ordner wählen — das Profil ist fertig; alles Weitere in seinen Einstellungen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages → «Profils» → «+» : «Développeur (GitHub)», «Vidéo», «Textes», «Recherche», «Réseaux sociaux», «Personnalisé». Choisissez un dossier et le profil est prêt ; le reste se règle dans ses réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes → «Perfiles» → «+»: «Desarrollador (GitHub)», «Vídeo», «Textos», «Investigación», «Redes sociales», «Propio». Elige una carpeta y el perfil está listo; lo demás se cambia en sus ajustes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni → «Profili» → «+»: «Sviluppatore (GitHub)», «Video», «Testi», «Ricerca», «Social», «Personale». Scegli una cartella e il profilo è pronto; il resto si cambia nelle sue impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes → “Perfis” → “+”: “Desenvolvedor (GitHub)”, “Vídeo”, “Textos”, “Pesquisa”, “Redes sociais”, “Personalizado”. Escolha uma pasta e o perfil fica pronto; o resto se ajusta nas configurações dele."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ustawienia → „Profile” → „+”: „Programista (GitHub)”, „Wideo”, „Teksty”, „Research”, „Media społecznościowe”, „Własny”. Wybierz folder — profil jest gotowy; resztę zmienisz w jego ustawieniach."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 → 「プロファイル」 → 「+」: 「開発者 (GitHub)」、「動画」、「文章」、「リサーチ」、「SNS」、「カスタム」。フォルダーを選べばプロファイルの完成。あとはその設定で変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 → «프로필» → «+»: «개발자 (GitHub)», «동영상», «글쓰기», «리서치», «소셜 미디어», «사용자 지정». 폴더를 고르면 프로필이 완성되고, 나머지는 그 설정에서 바꿉니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعدادات ← «ملفات التعريف» ← «+»: «مطوّر (GitHub)»، «فيديو»، «نصوص»، «بحث»، «وسائل التواصل»، «مخصّص». اختر مجلدًا — وملف التعريف جاهز؛ وما تبقى يُعدَّل من إعداداته."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan → “Profil” → “+”: “Developer (GitHub)”, “Video”, “Tulisan”, “Riset”, “Media sosial”, “Kustom”. Pilih folder — profil siap; sisanya diubah di pengaturannya."
+          }
+        }
+      }
+    },
+    "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It hops over the icons in the Dock and sits on them, knocks on the icon of the app where a session waits for a permission, and sits on a project's folder on the desktop while an agent works in it. This needs the Accessibility permission: macOS asks for it when you switch this on. Only the icons' positions and whose they are get read. Move the pointer to the icons and it steps aside."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Він стрибає по значках у Dock і сідає на них, стукає по значку програми, де сесія чекає дозволу, сидить на теці проєкту на робочому столі, поки в ній працює агент. Для цього потрібен дозвіл «Універсальний доступ»: під час увімкнення macOS запитає його. Читаються лише положення значків і чиї вони. Підведете курсор до значків — він відійде."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er hüpft über die Symbole im Dock und setzt sich darauf, klopft an das Symbol der App, in der eine Sitzung auf eine Erlaubnis wartet, und sitzt auf dem Projektordner auf dem Schreibtisch, solange ein Agent darin arbeitet. Dafür ist die Berechtigung „Bedienungshilfen“ nötig: macOS fragt beim Einschalten danach. Gelesen werden nur die Position der Symbole und wem sie gehören. Bewegen Sie den Zeiger zu den Symbolen, geht er zur Seite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il saute d’icône en icône dans le Dock et s’y assoit, frappe sur l’icône de l’app où une session attend une autorisation, et s’assoit sur le dossier du projet sur le bureau tant qu’un agent y travaille. Il faut pour cela l’autorisation « Accessibilité » : macOS la demande à l’activation. Seules la position des icônes et leur appartenance sont lues. Approchez le pointeur des icônes et il s’écarte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta por los iconos del Dock y se sienta en ellos, llama al icono de la app donde una sesión espera permiso y se sienta en la carpeta del proyecto en el escritorio mientras un agente trabaja en ella. Hace falta el permiso «Accesibilidad»: macOS lo pide al activarlo. Solo se leen la posición de los iconos y de quién son. Acerque el puntero a los iconos y se apartará."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta sulle icone del Dock e ci si siede, bussa sull’icona dell’app in cui una sessione aspetta un permesso e si siede sulla cartella del progetto sulla scrivania finché un agente ci lavora. Serve il permesso «Accessibilità»: macOS lo chiede all’attivazione. Vengono letti solo la posizione delle icone e di chi sono. Avvicini il puntatore alle icone e si sposta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele pula pelos ícones do Dock e senta neles, bate no ícone do app em que uma sessão espera permissão e senta na pasta do projeto na mesa enquanto um agente trabalha nela. Isso precisa da permissão “Acessibilidade”: o macOS pede ao ativar. Só a posição dos ícones e de quem são é lida. Leve o cursor até os ícones e ele sai do caminho."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skacze po ikonach w Docku i siada na nich, puka w ikonę aplikacji, w której sesja czeka na pozwolenie, i siedzi na folderze projektu na biurku, dopóki pracuje w nim agent. Potrzebne jest do tego uprawnienie „Dostępność”: macOS zapyta o nie przy włączeniu. Odczytywane są tylko położenie ikon i to, czyje są. Gdy zbliżysz kursor do ikon, odsunie się."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dockのアイコンの上を跳ねて座ったり、セッションが許可を待っているアプリのアイコンをノックしたり、エージェントが作業している間はデスクトップのプロジェクトフォルダに座ったりします。これには「アクセシビリティ」の許可が必要です（オンにするとmacOSが確認します）。読み取るのはアイコンの位置とどのアプリやフォルダのものかだけです。ポインタをアイコンに近づけると、よけます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock의 아이콘 위를 뛰어다니다 앉고, 세션이 권한을 기다리는 앱의 아이콘을 두드리고, 에이전트가 일하는 동안 데스크탑의 프로젝트 폴더에 앉아요. 이를 위해 '손쉬운 사용' 권한이 필요해요(켤 때 macOS가 물어봐요). 아이콘의 위치와 누구의 것인지만 읽어요. 포인터를 아이콘으로 가져가면 비켜나요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقفز على الأيقونات في Dock ويجلس عليها، ويطرق أيقونة التطبيق الذي تنتظر فيه جلسة إذنًا، ويجلس على مجلد المشروع على سطح المكتب ما دام وكيل يعمل فيه. يلزم لذلك إذن «تسهيلات الاستخدام»: سيطلبه macOS عند التشغيل. لا يُقرأ إلا موضع الأيقونات ولمن هي. قرِّب المؤشر من الأيقونات فيتنحّى."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia melompati ikon di Dock dan duduk di atasnya, mengetuk ikon aplikasi tempat sesi menunggu izin, dan duduk di folder proyek di desktop selama agen bekerja di dalamnya. Ini memerlukan izin “Aksesibilitas”: macOS akan memintanya saat dinyalakan. Yang dibaca hanya posisi ikon dan milik siapa. Dekatkan penunjuk ke ikon dan ia akan menyingkir."
+          }
+        }
+      }
+    },
+    "Панель с клавиатуры открывается через разрешение «Универсальный доступ». Без него откроется окно поиска.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening the panel from the keyboard needs the Accessibility permission. Without it the search window opens."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Панель із клавіатури відкривається через дозвіл «Універсальний доступ». Без нього відкриється вікно пошуку."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Öffnen des Panels per Tastatur braucht die Berechtigung „Bedienungshilfen“. Ohne sie öffnet sich das Suchfenster."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le panneau au clavier nécessite l’autorisation Accessibilité. Sans elle, la fenêtre de recherche s’ouvre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el panel con el teclado requiere el permiso de Accesibilidad. Sin él se abre la ventana de búsqueda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprire il pannello da tastiera richiede il permesso Accessibilità. Senza di esso si apre la finestra di ricerca."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o painel pelo teclado precisa da permissão de Acessibilidade. Sem ela abre a janela de busca."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieranie panelu z klawiatury wymaga uprawnienia Dostępność. Bez niego otworzy się okno wyszukiwania."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードからパネルを開くにはアクセシビリティの許可が必要です。許可がない場合は検索ウインドウが開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드로 패널을 열려면 «손쉬운 사용» 권한이 필요합니다. 권한이 없으면 검색 창이 열립니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب فتح اللوحة من لوحة المفاتيح إذن تسهيلات الاستخدام. من دونه تُفتح نافذة البحث."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka panel dari keyboard memerlukan izin Aksesibilitas. Tanpanya jendela pencarian terbuka."
+          }
+        }
+      }
+    },
+    "Проект — тот, что впереди (если «Универсальный доступ» уже выдан), иначе прошлый. Claude Code — в фоне или в Терминале, как «Своя задача…» у проекта; другие агенты открываются в Терминале, задача — в буфере обмена. Из скрипта: AIHubBar --app-command quick-prompt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project is the one in front (if Accessibility is already granted), otherwise the last one. Claude Code runs in the background or in Terminal, like “Custom task…” of a project; other agents open in Terminal with the task on the clipboard. From a script: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт — той, що попереду (якщо «Універсальний доступ» уже надано), інакше попередній. Claude Code — у фоні або в Терміналі, як «Своє завдання…» у проєкту; інші агенти відкриваються в Терміналі, завдання — в буфері обміну. Зі скрипта: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt ist das im Vordergrund (wenn „Bedienungshilfen“ schon erlaubt sind), sonst das letzte. Claude Code läuft im Hintergrund oder im Terminal wie „Eigene Aufgabe…“ eines Projekts; andere Agenten öffnen sich im Terminal, die Aufgabe liegt in der Zwischenablage. Aus einem Skript: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le projet est celui au premier plan (si « Accessibilité » est déjà accordée), sinon le dernier. Claude Code tourne en arrière-plan ou dans Terminal, comme « Tâche libre… » d’un projet ; les autres agents s’ouvrent dans Terminal, la tâche dans le presse-papiers. Depuis un script : AIHubBar --app-command quick-prompt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proyecto es el que está delante (si «Accesibilidad» ya está concedida); si no, el último. Claude Code va en segundo plano o en Terminal, como «Tarea propia…» de un proyecto; los demás agentes se abren en Terminal, con la tarea en el portapapeles. Desde un script: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il progetto è quello in primo piano (se «Accessibilità» è già concessa), altrimenti l’ultimo. Claude Code va in background o in Terminale, come «Attività personale…» di un progetto; gli altri agenti si aprono in Terminale, con l’attività negli appunti. Da uno script: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O projeto é o que está à frente (se a “Acessibilidade” já foi concedida), senão o último. O Claude Code roda em segundo plano ou no Terminal, como “Tarefa própria…” de um projeto; os outros agentes abrem no Terminal, com a tarefa na área de transferência. De um script: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt to ten na wierzchu (jeśli „Dostępność” jest już przyznana), w przeciwnym razie ostatni. Claude Code działa w tle lub w Terminalu, jak „Własne zadanie…” projektu; inni agenci otwierają się w Terminalu, a zadanie trafia do schowka. Ze skryptu: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトは前面にあるもの(「アクセシビリティ」がすでに許可されている場合)、なければ前回のものです。Claude Code はプロジェクトの「自分のタスク…」と同じくバックグラウンドかターミナルで実行され、ほかのエージェントはターミナルで開き、タスクはクリップボードに入ります。スクリプトから: AIHubBar --app-command quick-prompt。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트는 앞에 있는 것(«손쉬운 사용»이 이미 허용된 경우), 아니면 지난번 것입니다. Claude Code는 프로젝트의 «내 작업…»처럼 백그라운드나 터미널에서 실행되고, 다른 에이전트는 터미널에서 열리며 작업은 클립보드에 들어갑니다. 스크립트에서: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع هو الموجود في المقدمة (إذا كان إذن «تسهيلات الاستخدام» ممنوحًا مسبقًا)، وإلا فالأخير. يعمل Claude Code في الخلفية أو في الطرفية مثل «مهمة خاصة…» للمشروع؛ ويُفتح الوكلاء الآخرون في الطرفية والمهمة في الحافظة. من سكربت: AIHubBar --app-command quick-prompt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyeknya adalah yang di depan (jika “Aksesibilitas” sudah diizinkan), jika tidak yang terakhir. Claude Code berjalan di latar belakang atau di Terminal seperti “Tugas sendiri…” pada proyek; agen lain terbuka di Terminal dengan tugas di papan klip. Dari skrip: AIHubBar --app-command quick-prompt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

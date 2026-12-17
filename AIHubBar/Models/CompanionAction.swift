@@ -90,6 +90,14 @@ enum CompanionAction: Equatable, Sendable {
 
         /// Locking and the display have no «off» to ask for.
         var hasState: Bool { self != .lockScreen && self != .displayOff }
+
+        /// The switches a voice may ask for, from the panel's tiles that work now (`QuickToggle.available`). Dark mode,
+        /// locking and the display are the Mac's utilities: gone while they are hidden (`Availability.macTools`);
+        /// Telegram and the island work without «Быстрые переключатели».
+        static func offered(tiles: [QuickToggle], macTools: Bool) -> [Switch] {
+            (macTools ? [.darkMode, .lockScreen, .displayOff] : [])
+                + (tiles.contains(.telegram) ? [.telegram] : []) + (tiles.contains(.notchIsland) ? [.island] : [])
+        }
     }
 
     /// Another computer and the project there: a linked one and the project's key (`task.start`), or one added over SSH
@@ -324,7 +332,7 @@ enum CompanionAction: Equatable, Sendable {
             return .success(.open(place))
         case "open_settings", "open_help":
             // Only a page the help has; a page without settings of its own opens in the help.
-            guard let topic = HelpTopic.allCases.first(where: { $0.rawValue.lowercased() == target.lowercased() }) else { return .failure(.unknown) }
+            guard let topic = HelpTopic.shown.first(where: { $0.rawValue.lowercased() == target.lowercased() }) else { return .failure(.unknown) }
             return .success(.openTopic(topic.rawValue, settings: kind == "open_settings" && topic.settings != nil))
         case "hide": return .success(.hide)
         case "read_clipboard": return .success(.readClipboard)

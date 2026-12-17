@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Раскладка"),
         summary: String(localized: "Слово, набранное не в той раскладке («ghbdtn»), исправляется само («привет»), и раскладка переключается."),
         tagline: String(localized: "Исправляет текст не в той раскладке"),
+        isMacTool: true,
         isPanelBlock: false,
         places: [.menuBar],
         ownMenuBarItem: true,

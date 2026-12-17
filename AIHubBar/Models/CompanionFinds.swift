@@ -23,7 +23,7 @@ enum CompanionFinds {
 
     /// The help's pages a question is about, the best first: a word of the page's title counts for three, a word of
     /// its text for one, and a page needs three. None for a question that is not about the app.
-    static func help(for question: String, topics: [HelpTopic] = HelpTopic.allCases) -> [HelpTopic] {
+    static func help(for question: String, topics: [HelpTopic] = HelpTopic.shown) -> [HelpTopic] {
         let wanted = stems(question)
         guard !wanted.isEmpty else { return [] }
         func fold(_ text: String) -> String { text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }

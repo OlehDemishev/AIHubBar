@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "История буфера"),
         summary: String(localized: "Последние копирования: поиск, закрепление, снова в буфер одним кликом. Пароли из менеджеров паролей не запоминаются."),
         tagline: String(localized: "Последние копирования, поиск"),
+        isMacTool: true,
         keywords: [String(localized: "Хранить последних")]
     )
 }

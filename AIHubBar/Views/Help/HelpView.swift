@@ -7,9 +7,12 @@ struct HelpView: View {
     @AppStorage(StorageKey.helpTopic) private var topic: HelpTopic = .start
     @State private var query = ""
 
+    /// A topic saved before it was hidden (`HelpTopic.isShown`) opens as «Начало».
+    private var current: HelpTopic { topic.isShown ? topic : .start }
+
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { topic }, set: { if let new = $0 { topic = new } })) {
+            List(selection: Binding(get: { current }, set: { if let new = $0 { topic = new } })) {
                 ForEach(HelpTopic.groups, id: \.title) { group in
                     let found = group.topics.filter { $0.matches(query) }
                     if !found.isEmpty {
@@ -26,12 +29,12 @@ struct HelpView: View {
             .safeAreaInset(edge: .bottom) { FeedbackFooter() }
             .onChange(of: query) {
                 // The first match opens as you type, so search reads like «go to».
-                if !topic.matches(query), let first = HelpTopic.allCases.first(where: { $0.matches(query) }) { topic = first }
+                if !current.matches(query), let first = HelpTopic.shown.first(where: { $0.matches(query) }) { topic = first }
             }
         } detail: {
-            HelpPage(topic: topic, query: query)
-                .id(topic)
-                .navigationTitle(topic.title)
+            HelpPage(topic: current, query: query)
+                .id(current)
+                .navigationTitle(current.title)
         }
         .frame(minWidth: 820, idealWidth: 960, minHeight: 600, idealHeight: 720)
     }

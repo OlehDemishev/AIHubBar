@@ -131,7 +131,9 @@ struct CompanionSection: View {
                     if on, !CompanionIconReader.isTrusted { CompanionIconReader.ask() }
                 }))
                 .disabled(settings.companion.wander == .off)
-                .help("Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.")
+                .help(Availability.macTools
+                      ? String(localized: "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.")
+                      : String(localized: "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт."))
             if companion.hasIsland {
                 Toggle("В остров у чёлки", systemImage: "capsule.tophalf.filled", isOn: $settings.companion.divesIntoIsland)
                     .disabled(settings.companion.wander == .off)
@@ -362,7 +364,7 @@ struct EventPlacesSection: View {
     var body: some View {
         let islandOn = modes.isOn(.notch)
         Section {
-            ForEach(NotchEventKind.allCases, id: \.self) { kind in
+            ForEach(NotchEventKind.offered, id: \.self) { kind in
                 if islandOn {
                     Picker(selection: place(of: kind, islandOn: true)) {
                         ForEach(CompanionEventPlace.allCases, id: \.self) { Text($0.title).tag($0) }

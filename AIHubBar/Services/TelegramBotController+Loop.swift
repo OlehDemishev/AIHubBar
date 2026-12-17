@@ -245,8 +245,11 @@ extension TelegramBotController {
             settings.telegramBot.mutedUntil = on ? .now.addingTimeInterval(3600) : nil
             screen = settingsScreen
         case let .keepAwake(on):
-            setKeepAwake(on)
-            AppLog.action("Telegram: keep awake \(on ? "on for an hour" : "off")", says: (on ? String(localized: "Telegram: «Не спать» на час") : String(localized: "Telegram: «Не спать» выключено")))
+            // An old button after «Не спать» went off or was hidden: the Mac's screen as it is now, without it.
+            if keepAwakeState() != nil {
+                setKeepAwake(on)
+                AppLog.action("Telegram: keep awake \(on ? "on for an hour" : "off")", says: (on ? String(localized: "Telegram: «Не спать» на час") : String(localized: "Telegram: «Не спать» выключено")))
+            }
             screen = macScreen
         case let .taskProject(key):
             guard tasksAllowed, let project = projectList().first(where: { BotRoute.projectKey($0.path) == key }) else {

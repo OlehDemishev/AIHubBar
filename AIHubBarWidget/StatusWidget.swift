@@ -204,6 +204,8 @@ struct KeepAwakeValue: ControlValueProvider {
 /// (`com.demishev.aihubbar.keepawake.on` / `.off`) that AI Hub Bar listens for. Also the status widget's ☕ button.
 struct SetKeepAwakeIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Не спать"
+    /// Not offered in Shortcuts while «Не спать» is hidden (`Availability.macTools`); the app ignores it then.
+    static var isDiscoverable: Bool { Availability.macTools }
 
     @Parameter(title: "Включено")
     var value: Bool

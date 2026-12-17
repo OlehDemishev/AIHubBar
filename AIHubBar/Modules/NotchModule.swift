@@ -80,7 +80,7 @@ struct NotchSection: View {
         }
         Section {
             if !modes.isOn(.companion) {
-                ForEach(NotchEventKind.allCases, id: \.self) { kind in
+                ForEach(NotchEventKind.offered, id: \.self) { kind in
                     Toggle(isOn: Binding(
                         get: { settings.notch.events.contains(kind) },
                         set: { on in

@@ -137,6 +137,8 @@ targets:
     platform: macOS
     sources:
       - path: AIHubBarWidget
+      # The one switch for the Mac's utilities (`Availability.macTools`): the «Не спать» control goes with them.
+      - path: AIHubBar/Services/Availability.swift
     info:
       path: AIHubBarWidget/Info.plist
       properties:

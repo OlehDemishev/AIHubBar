@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Быстрые переключатели"),
         summary: String(localized: "Тёмная тема, значки на рабочем столе, блокировка и выключение экрана, извлечение дисков, корзина — в один клик."),
         tagline: String(localized: "Тема, экран, диски, корзина"),
+        isMacTool: true,
         keywords: [String(localized: "Какие переключатели показывать")]
     )
 }
