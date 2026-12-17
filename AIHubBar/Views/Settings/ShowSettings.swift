@@ -43,7 +43,7 @@ struct ShowSettings: View {
                 }
                 // On a narrow window the rows need the room; the sketch only repeats them.
                 if roomy, let mode = chosen {
-                    PanelSketch(modules: mode.moduleList.filter { $0.shown && $0.kind.isPanelBlock && modes.isOn($0.kind) }.map(\.kind))
+                    PanelSketch(modules: modes.panelModules(shown: mode.moduleList.filter(\.shown).map(\.kind)).filter(\.isPanelBlock))
                         .frame(width: 220)
                 }
             }

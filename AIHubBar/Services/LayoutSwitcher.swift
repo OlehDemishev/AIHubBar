@@ -10,6 +10,10 @@ import Observation
 @Observable
 final class LayoutSwitcher {
     @ObservationIgnored var isActive: () -> Bool = { false }
+    /// «Раскладка» hidden (`Availability.macTools`): `start()` does nothing, whoever calls it.
+    @ObservationIgnored var isWithdrawn: () -> Bool = { false }
+    /// Its loop runs (for the tests).
+    var isRunning: Bool { loop != nil }
     @ObservationIgnored var openSettings: (() -> Void)?
 
     private(set) var trusted = AXIsProcessTrusted()
@@ -68,7 +72,7 @@ final class LayoutSwitcher {
     var current: KeyLayout? { layouts.first { $0.id == currentID } }
 
     func start() {
-        guard loop == nil else { return }
+        guard loop == nil, !isWithdrawn() else { return }
         let center = DistributedNotificationCenter.default()
         observers.append(center.addObserver(forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.layoutChanged() }

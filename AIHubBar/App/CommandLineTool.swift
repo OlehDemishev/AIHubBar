@@ -190,7 +190,8 @@ enum CommandLineTool {
                 let id = arguments.dropFirst(index + 2).first
                 let dark = arguments.contains("--dark")
                 var draft = AssistantDraft(firstLaunch: id == "welcome", menuBar: .make(.limits), reminderHours: [24])
-                if id != "welcome" { draft.choose(ProfileTemplate.loadAll().first { $0.id == id }) }
+                // A template not offered (`isOffered`, «Утилиты Mac» while hidden) draws as none, as in the app.
+                if id != "welcome" { draft.choose(ProfileTemplate.loadAll().first { $0.id == id && $0.isOffered() }) }
                 let renderer = ImageRenderer(content: AssistantSidePane(draft: draft, animated: false).frame(width: 430, height: 620)
                     .background(Color(white: dark ? 0.15 : 0.95))
                     .environment(\.colorScheme, dark ? .dark : .light)

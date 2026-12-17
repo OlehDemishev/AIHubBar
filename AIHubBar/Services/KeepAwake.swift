@@ -15,7 +15,7 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     var whileClaudeWorks = true
     /// On a Mac that phones or other computers see (SPEC-computers-relay stage 2): while one of them is connected or
     /// background tasks run — asleep, it can't be reached from anywhere (Wake on LAN doesn't cross the relay). Holds
-    /// even with the «Не спать» module off, but not while the module is hidden (`Availability.macTools`).
+    /// even with the «Не спать» module off, and while the module is hidden (`Availability.macTools`; Oleh, 2026-12-17).
     var whileSeen = true
     var whileOnPower = false
     var whileExternalDisplay = false
@@ -89,13 +89,10 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
         installed && !switchedOff && rules.whileClaudeWorks
     }
 
-    /// What phones and linked computers are told (`hub.keep_awake`): whether the Mac is held awake; nothing while the
-    /// module is hidden, as from a hub that has no such thing.
-    static func told(withdrawn: Bool, reason: Reason?) -> Bool? { withdrawn ? nil : reason != nil }
-
-    /// The one reason that holds while the module is hidden.
-    static func withdrawnReason(ruleOn: Bool, claudeWorking: Bool) -> Reason? {
-        ruleOn && claudeWorking ? .claude : nil
+    /// The two rules that hold while the module is hidden: «пока работает Claude» (`ruleOn`, its switch in
+    /// «Сессии агентов») and the one for a Mac others see (`seen`, `seenReason`), as with the module off.
+    static func withdrawnReason(ruleOn: Bool, claudeWorking: Bool, seen: Reason?) -> Reason? {
+        ruleOn && claudeWorking ? .claude : seen
     }
 }
 
@@ -196,14 +193,15 @@ final class KeepAwakeController {
     var holdsDisplay: Bool { displayAssertion != nil }
 
     func evaluate() {
+        let seen = seen()
         if isWithdrawn() {
-            apply(KeepAwakeRules.withdrawnReason(ruleOn: settings.awakeWhileClaudeWorks ?? false, claudeWorking: claudeWorking()),
+            let seenReason = settings.keepAwakeRules.seenReason(.init(seen: seen.paired, deviceConnected: seen.connected, tasksRunning: seen.tasks))
+            apply(KeepAwakeRules.withdrawnReason(ruleOn: settings.awakeWhileClaudeWorks ?? false, claudeWorking: claudeWorking(),
+                                                 seen: seenReason),
                   keepDisplayOn: false)
-            // Never held with the lid closed; sleep that AI Hub Bar turned off goes back on.
-            updateLid(holding: false, onPower: true)
+            releaseLid()
             return
         }
-        let seen = seen()
         guard isActive() else {
             manualUntil = nil
             // A Mac others reach stays reachable with the module off, through this one rule.
@@ -223,6 +221,19 @@ final class KeepAwakeController {
         )
         apply(settings.keepAwakeRules.reason(manualUntil: manualUntil, situation: situation))
         updateLid(holding: reason != nil, onPower: situation.onPower)
+    }
+
+    /// While «Не спать» is hidden the lid is never held. Sleep that AI Hub Bar turned off goes back on (at the first
+    /// launch too); otherwise nothing is read — no battery, no permission file — every 15 s.
+    private func releaseLid() {
+        lidHeld = false
+        guard LidSleep.ours else { return }
+        updateLid(holding: false, onPower: true)
+    }
+
+    /// Whether the lid permission is there, read again: for «Сессии агентов», where it can be removed.
+    func refreshLidInstalled() {
+        lidInstalled = LidSleep.isInstalled
     }
 
     /// Runs `pmset` only while the lid hold is wanted or was set by AI Hub Bar; otherwise nothing to do.

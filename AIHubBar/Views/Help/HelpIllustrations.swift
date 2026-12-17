@@ -199,7 +199,7 @@ private struct MenuBarScene: View {
             let frame = frames[phase]
             VStack(spacing: 22) {
                 FakeMenuBar {
-                    MenuBarItemImage(config: frame.0, data: .sample)
+                    MenuBarItemImage(config: frame.0.drawn, data: .sample)
                         .scaleEffect(1.6, anchor: .trailing)
                         .id(phase)
                         .transition(.opacity)
@@ -214,12 +214,16 @@ private struct MenuBarScene: View {
 
 /// Blocks of the panel changing places.
 private struct PanelScene: View {
-    private let orders: [[ModuleKind]] = [
-        [.limits, .sessions, .projects, .resources],
-        [.sessions, .limits, .projects, .resources],
-        [.sessions, .limits, .resources, .projects],
-        [.limits, .sessions, .projects, .resources],
-    ]
+    /// The fourth block is one that is always there: «Ресурсы Mac» goes with the Mac's utilities (`Availability.macTools`).
+    private let orders: [[ModuleKind]] = {
+        let fourth: ModuleKind = Availability.macTools ? .resources : .upcoming
+        return [
+            [.limits, .sessions, .projects, fourth],
+            [.sessions, .limits, .projects, fourth],
+            [.sessions, .limits, fourth, .projects],
+            [.limits, .sessions, .projects, fourth],
+        ]
+    }()
 
     var body: some View {
         HelpLoop(count: 4, interval: 1.4) { phase in

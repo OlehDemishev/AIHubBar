@@ -496,7 +496,7 @@ struct AssistantPreview: View {
         data.modeName = mode.name
         return HStack {
             Spacer()
-            MenuBarItemImage(config: draft.menuBar, data: data)
+            MenuBarItemImage(config: draft.menuBar.drawn, data: data)
             .padding(.horizontal, 10)
             .frame(height: 24)
             .background(RoundedRectangle(cornerRadius: 5).fill(.quaternary))

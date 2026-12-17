@@ -294061,6 +294061,82 @@
           }
         }
       }
+    },
+    "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте. Без работы и без вас 10 минут — засыпает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mood comes from what is going on: it calls on a request, waits along with a session, works, is glad when something is done, goes hungry near the end of a limit and eats after the reset, sweats when the context is full. With no work and no you for 10 minutes, it falls asleep."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настрій береться з того, що відбувається: кличе на запит, чекає разом із сесією, працює, радіє готовому, голодує біля краю ліміту й їсть після скидання, пітніє, коли контекст повний. Без роботи й без вас 10 хвилин — засинає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Stimmung ergibt sich aus dem, was passiert: Lumen ruft bei einer Anfrage, wartet mit einer Sitzung, arbeitet, freut sich über Fertiges, hungert am Rand eines Limits und isst nach dem Zurücksetzen, schwitzt bei vollem Kontext. Ohne Arbeit und ohne Sie 10 Minuten lang schläft er ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’humeur vient de ce qui se passe : il appelle pour une demande, attend avec une session, travaille, se réjouit de ce qui est fini, a faim au bord d’une limite et mange après sa réinitialisation, transpire quand le contexte est plein. Sans travail et sans vous pendant 10 minutes, il s’endort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estado de ánimo sale de lo que pasa: llama ante una solicitud, espera junto con una sesión, trabaja, se alegra de lo terminado, pasa hambre al borde de un límite y come tras el reinicio, suda con el contexto lleno. Sin trabajo y sin ti durante 10 minutos, se duerme."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’umore viene da ciò che succede: chiama per una richiesta, aspetta insieme a una sessione, lavora, si rallegra di ciò che è finito, ha fame al limite e mangia dopo il ripristino, suda con il contesto pieno. Senza lavoro e senza di te per 10 minuti, si addormenta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O humor vem do que está acontecendo: chama numa solicitação, espera junto com uma sessão, trabalha, fica feliz com o que terminou, passa fome perto do fim de um limite e come depois da redefinição, sua com o contexto cheio. Sem trabalho e sem você por 10 minutos, ele dorme."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastrój bierze się z tego, co się dzieje: woła przy prośbie, czeka razem z sesją, pracuje, cieszy się z gotowego, głoduje przy końcu limitu i je po jego resecie, poci się przy pełnym kontekście. Bez pracy i bez Ciebie przez 10 minut zasypia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "気分は起きていることから決まります。リクエストで呼び、セッションと一緒に待ち、作業し、完了を喜び、上限の手前で腹ぺこになってリセット後に食べ、コンテキストがいっぱいだと汗をかきます。作業もあなたの操作も10分ないと眠ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기분은 지금 일어나는 일에서 정해집니다. 요청이 오면 부르고, 세션과 함께 기다리고, 작업하고, 끝난 일을 기뻐하고, 한도 끝에서 배고파하다 초기화 후 먹고, 컨텍스트가 가득하면 땀을 흘립니다. 작업도 사용자도 10분 동안 없으면 잠듭니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يأتي المزاج مما يحدث: ينادي عند طلب، وينتظر مع الجلسة، ويعمل، ويفرح بما انتهى، ويجوع عند حافة الحد ويأكل بعد إعادة التعيين، ويتعرّق عند امتلاء السياق. وإذا لم يكن هناك عمل ولم تستخدم الجهاز 10 دقائق، ينام."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suasana hati berasal dari apa yang terjadi: memanggil saat ada permintaan, menunggu bersama sesi, bekerja, senang saat sesuatu selesai, lapar di ujung batas dan makan setelah diatur ulang, berkeringat saat konteks penuh. Tanpa pekerjaan dan tanpa Anda selama 10 menit, ia tertidur."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

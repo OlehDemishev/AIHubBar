@@ -140,6 +140,8 @@ final class AppContainer {
         let monitor = SystemMonitor(settings: settings)
         self.monitor = monitor
         let keepAwake = KeepAwakeController(settings: settings, defaults: TestHost.isActive ? TestHost.defaults : .standard)
+        // «Не спать» hidden (`Availability.macTools`): «пока работает Claude» (its switch in «Сессии агентов») and
+        // `whileSeen` (in «Компьютеры») still hold; nothing else does.
         keepAwake.isWithdrawn = { [modes] in modes.isWithdrawn(.keepAwake) }
         KeepAwakeController.settleSurvivingRule(settings: settings, modes: modes)
         let clipboard = ClipboardHistory(settings: settings)
@@ -201,6 +203,11 @@ final class AppContainer {
         for (kind, service) in moduleServices {
             service.isActive = { [modes] in modes.isOn(kind) }
         }
+        // The Mac's utilities hidden (`Availability.macTools`): their loops never start, whoever asks — opening the
+        // panel starts the monitor's, for one.
+        monitor.isWithdrawn = { [modes] in modes.isWithdrawn(.resources) }
+        clipboard.isWithdrawn = { [modes] in modes.isWithdrawn(.clipboard) }
+        layoutSwitcher.isWithdrawn = { [modes] in modes.isWithdrawn(.layout) }
         if !live {
             // Shown, but never refreshed: a refresh would ask the services for this Mac's real limits.
             usage.isActive = { false }
@@ -604,7 +611,7 @@ final class AppContainer {
                 phones.appState = MobileAppState(
                     settings: settings, sessions: sessions, runs: runs, usage: usage, limits: hub, projects: store,
                     launcher: launcher, services: services, remote: remoteMachines, prices: modelPrices, hosted: hosted)
-                phones.appState?.keepsAwake = { [keepAwake, modes] in KeepAwakeRules.told(withdrawn: modes.isWithdrawn(.keepAwake), reason: keepAwake.reason) }
+                phones.appState?.keepsAwake = { [keepAwake] in keepAwake.reason != nil }
                 // Lumen on the phone (README «The companion»): its look, a question as the bubble's, its OpenAI voice.
                 phones.appState?.companion = Mobile.CompanionSide(
                     row: { [settings, companion] in
@@ -639,8 +646,7 @@ final class AppContainer {
                 if MainWindowFeature.isOn { GlobalHotKey.registerMainWindow(settings.mainWindowHotKey) }
                 GlobalHotKey.registerIsland(settings.notch.hotKeys)
             }
-            // The Mac's utilities hidden (`Availability.macTools`): their loops don't even start.
-            if !modes.isWithdrawn(.resources) { monitor.start() }
+            monitor.start()
             PanelOpener.otherItemWindow = { [layoutSwitcher] in layoutSwitcher.statusWindow }
             Task {
                 try? await Task.sleep(for: .seconds(5))
@@ -651,8 +657,8 @@ final class AppContainer {
                 quickPrompt.start()
                 commandHotKeys.start { [quickTools] command in quickTools.runFromHotKey(command) }
                 // Not in the demo copy: the clipboard and the keyboard are the person's own.
-                if !modes.isWithdrawn(.clipboard) { clipboard.start() }
-                if !modes.isWithdrawn(.layout) { layoutSwitcher.start() }
+                clipboard.start()
+                layoutSwitcher.start()
             }
             // Windows can only be made once the app has finished launching.
             DispatchQueue.main.async { [unowned self] in

@@ -255,7 +255,7 @@ extension CommandLineTool {
 
     /// Draws the item as the menu bar would (dark and light) from the saved config, or from a preset.
     static func menuBarPreview(path: String, preset: String?) -> Int32 {
-        let config = preset.flatMap(MenuBarConfig.Preset.init(rawValue:)).map(MenuBarConfig.make) ?? AppSettings().menuBarConfig
+        let config = (preset.flatMap(MenuBarConfig.Preset.init(rawValue:)).map(MenuBarConfig.make) ?? AppSettings().menuBarConfig).drawn
         let item = MenuBarRenderer.image(MenuBarComposer.strip(config, .sample), config: config)
         let scale: CGFloat = 2, pad: CGFloat = 8
         let size = NSSize(width: (item.size.width + pad * 2) * scale, height: (item.size.height + pad * 2) * scale * 2)

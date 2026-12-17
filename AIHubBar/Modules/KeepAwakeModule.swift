@@ -140,18 +140,10 @@ struct KeepAwakeSection: View {
 struct KeepSeenAwakeToggle: View {
     @Environment(AppSettings.self) private var settings
     @Environment(KeepAwakeController.self) private var keepAwake
-    @Environment(ProfileStore.self) private var modes
 
     var body: some View {
-        // The rule doesn't act while «Не спать» is hidden (`Availability.macTools`).
-        if !modes.isWithdrawn(.keepAwake) {
-            toggle
-        }
-    }
-
-    private var toggle: some View {
         @Bindable var settings = settings
-        return VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             Toggle(Availability.phoneApp ? String(localized: "Не спать, пока подключён другой компьютер или телефон или идут задачи")
                                          : String(localized: "Не спать, пока подключён другой компьютер или идут задачи"),
                    isOn: $settings.keepAwakeRules.whileSeen)
@@ -163,8 +155,8 @@ struct KeepSeenAwakeToggle: View {
     }
 }
 
-/// «Сессии агентов» → «Не спать» while that module is hidden (`Availability.macTools`): its one rule that stays,
-/// «пока работает Claude». A lid permission installed before keeps its «Убрать…» here, shown only while it exists.
+/// «Сессии агентов» → «Не спать» while that module is hidden (`Availability.macTools`): «пока работает Claude», one
+/// of its two rules that stay (the other, `KeepSeenAwakeToggle`, is in «Компьютеры»). A lid permission installed before keeps its «Убрать…» here, shown only while it exists.
 struct SessionsKeepAwakeSection: View {
     @Environment(AppSettings.self) private var settings
     @Environment(KeepAwakeController.self) private var keepAwake
@@ -197,6 +189,7 @@ struct SessionsKeepAwakeSection: View {
             } header: {
                 Text("Не спать")
             }
+            .onAppear { keepAwake.refreshLidInstalled() }
         }
     }
 

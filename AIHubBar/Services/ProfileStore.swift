@@ -194,8 +194,10 @@ final class ProfileStore {
     /// The current profile's shown, working modules in panel order. A profile that showed the Mac's utilities, now
     /// hidden (`isWithdrawn`), and is left with neither limits nor sessions gets those two on top: a panel of
     /// «Утилиты Mac» would otherwise be next to empty. Only shown so; the profile itself is not changed.
-    var panelModules: [ModuleKind] {
-        let shown = current?.panelModules ?? []
+    var panelModules: [ModuleKind] { panelModules(shown: current?.panelModules ?? []) }
+
+    /// The same rule for any profile's shown modules: what its panel shows (Settings says it too).
+    func panelModules(shown: [ModuleKind]) -> [ModuleKind] {
         let working = shown.filter(isOn)
         guard shown.contains(where: isWithdrawn), !working.contains(.limits), !working.contains(.sessions) else { return working }
         return [ModuleKind.limits, .sessions].filter(isOn) + working

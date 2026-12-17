@@ -121,7 +121,7 @@ struct WelcomePanelMap: View {
     // MARK: - The panel on sample data
 
     private var menuBarItem: some View {
-        MenuBarItemImage(config: menuBar, data: .sample)
+        MenuBarItemImage(config: menuBar.drawn, data: .sample)
             .padding(.horizontal, 8)
             .frame(height: 24)
             .background(RoundedRectangle(cornerRadius: 5).fill(.quaternary))
