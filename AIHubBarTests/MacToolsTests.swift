@@ -174,31 +174,46 @@ struct MacToolsTests {
         #expect(freshSettings.awakeWhileClaudeWorks == false, "not installed: off")
     }
 
-    @Test func onlyClaudeHoldsTheMacWhileHidden() {
+    @Test func claudeAndTheSeenRuleHoldTheMacWhileHidden() {
         let name = "aihubbar-mactools-awake-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = AppSettings(defaults: defaults)
         settings.keepAwakeRules.keepDisplayOn = true
-        settings.keepAwakeRules.whileSeen = true
+        settings.keepAwakeRules.whileOnPower = true
+        settings.keepAwakeRules.whileExternalDisplay = true
         let controller = KeepAwakeController(settings: settings, defaults: defaults)
         controller.isWithdrawn = { true }
         controller.isActive = { true }
         var working = false
+        var seen = (paired: false, connected: false, tasks: false)
         controller.claudeWorking = { working }
-        controller.seen = { (paired: true, connected: true, tasks: true) }
+        controller.seen = { seen }
 
         controller.holdManually(for: nil)
-        #expect(controller.reason == nil && controller.manualUntil != nil, "a manual hold is kept but does not act")
+        #expect(controller.reason == nil && controller.manualUntil != nil, "a manual hold is kept but does not act; power and display neither")
         working = true
         controller.evaluate()
-        #expect(controller.reason == nil, "the rule is off")
+        #expect(controller.reason == nil, "«пока работает Claude» is off")
         settings.awakeWhileClaudeWorks = true
         controller.evaluate()
         #expect(controller.reason == .claude && !controller.holdsDisplay, "the system only, never the display")
         working = false
+
+        // `whileSeen` («Компьютеры») holds as with the module off: a paired computer connected, or tasks running.
+        seen = (paired: true, connected: true, tasks: false)
         controller.evaluate()
-        #expect(controller.reason == nil)
+        #expect(controller.reason == .device && !controller.holdsDisplay)
+        seen = (paired: true, connected: false, tasks: true)
+        controller.evaluate()
+        #expect(controller.reason == .tasks)
+        seen = (paired: false, connected: true, tasks: true)
+        controller.evaluate()
+        #expect(controller.reason == nil, "nothing paired: nobody needs to reach it")
+        seen = (paired: true, connected: true, tasks: true)
+        settings.keepAwakeRules.whileSeen = false
+        controller.evaluate()
+        #expect(controller.reason == nil, "its switch off")
         controller.stopManual()
 
         // The line flipped: the module's own rules again.
@@ -206,6 +221,12 @@ struct MacToolsTests {
         controller.holdManually(for: nil)
         #expect(controller.reason == .manual(until: nil) && controller.holdsDisplay)
         controller.stopManual()
+    }
+
+    @Test func theHiddenReasonsInOrder() {
+        #expect(KeepAwakeRules.withdrawnReason(ruleOn: true, claudeWorking: true, seen: .device) == .claude)
+        #expect(KeepAwakeRules.withdrawnReason(ruleOn: false, claudeWorking: true, seen: .tasks) == .tasks)
+        #expect(KeepAwakeRules.withdrawnReason(ruleOn: true, claudeWorking: false, seen: nil) == nil)
     }
 
     @Test func sleepTurnedOffByUsGoesBackOn() {
@@ -218,10 +239,86 @@ struct MacToolsTests {
         #expect(LidSleep.step(want: want, sleepDisabled: false, ours: true) == .none)
     }
 
-    @Test func phonesAreToldNothingWhileHidden() {
-        #expect(KeepAwakeRules.told(withdrawn: true, reason: .claude) == nil)
-        #expect(KeepAwakeRules.told(withdrawn: false, reason: .claude) == true)
-        #expect(KeepAwakeRules.told(withdrawn: false, reason: nil) == false)
+    // MARK: The services
+
+    @Test func hiddenServicesNeverStart() async throws {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "aihubbar-mactools-monitor-\(UUID().uuidString)")!)
+        let monitor = SystemMonitor(settings: settings)
+        monitor.isWithdrawn = { true }
+        monitor.isActive = { true }
+        monitor.start()
+        monitor.isPanelOpen = true // the panel opening is a second way in
+        #expect(!monitor.isRunning)
+        try await Task.sleep(for: .milliseconds(1500))
+        #expect(monitor.snapshot == nil, "nothing sampled")
+        monitor.isPanelOpen = false
+
+        let clipboard = ClipboardHistory(settings: settings)
+        clipboard.isWithdrawn = { true }
+        clipboard.isActive = { true }
+        clipboard.start()
+        let layout = LayoutSwitcher(settings: settings)
+        layout.isWithdrawn = { true }
+        layout.isActive = { true }
+        layout.start()
+        #expect(!clipboard.isRunning && !layout.isRunning, "no polling, no event tap")
+        monitor.isWithdrawn = { false }
+        monitor.isActive = { false }
+        monitor.start()
+        #expect(monitor.isRunning, "shown again: it starts")
+    }
+
+    // MARK: The menu bar
+
+    @Test func reorderingKeepsHiddenElements() {
+        var config = MenuBarConfig.make(.limits)
+        config.set(.cpu) { $0.enabled = true }
+        config.set(.keepAwake) { $0.enabled = true }
+        config.addDivider(.bar, after: .cpu)
+        config.addDivider(.bar, after: .session)
+        let before = config
+        let hidden: Set<MenuBarElement.Kind> = [.cpu, .memory, .keepAwake]
+        let chips = config.arranged(hiding: hidden)
+        #expect(!chips.contains(.element(.cpu)) && !chips.contains(.element(.keepAwake)))
+        #expect(!chips.contains { if case let .divider(d) = $0 { d.after == .cpu } else { false } }, "its divider hides with it")
+
+        // Swap the first two chips, as «Правее» does.
+        var order = chips
+        order.swapAt(0, 1)
+        config.arrange(order)
+        let enabled = config.elements.filter(\.enabled).map(\.kind)
+        #expect(Set(enabled) == Set(before.elements.filter(\.enabled).map(\.kind)), "nothing lost")
+        #expect(enabled.count == Set(enabled).count, "nothing twice")
+        #expect(config.elements.count == MenuBarElement.Kind.allCases.count)
+        for kind in hidden {
+            #expect(config.elements.firstIndex { $0.kind == kind } == before.elements.firstIndex { $0.kind == kind }, "\(kind) in place")
+        }
+        #expect(config.dividers.contains { $0.after == .cpu } && config.dividers.count == 2)
+        #expect(config.arranged(hiding: hidden) == order, "the chips as arranged")
+        #expect(config.arranged().contains(.element(.cpu)) && config.arranged().contains(.element(.keepAwake)), "the flag flipped: back")
+
+        // A ready-made set leaves them as they were.
+        config.takeElements(of: .minimum, keeping: hidden)
+        #expect(config.element(.cpu).enabled && config.element(.keepAwake).enabled && !config.element(.memory).enabled)
+        config.takeElements(of: .minimum)
+        #expect(!config.element(.cpu).enabled)
+    }
+
+    @Test func previewsDrawNoHiddenElements() {
+        var config = MenuBarConfig.make(.everything)
+        config.set(.cpu) { $0.enabled = true }
+        #expect(config.drawn.element(.cpu).enabled == Availability.macTools)
+        #expect(config.drawn.element(.keepAwake).enabled == (Availability.macTools && config.element(.keepAwake).enabled))
+        #expect(config.element(.cpu).enabled, "only drawn so")
+    }
+
+    @Test func settingsSayWhatThePanelShows() throws {
+        let (modes, _, dir) = try store()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        modes.showsMacTools = false
+        let shown = try #require(modes.current).moduleList.filter(\.shown).map(\.kind)
+        #expect(modes.panelModules(shown: shown) == modes.panelModules)
+        #expect(modes.panelModules(shown: shown) == [.limits, .sessions, .quickCommands], "not «Панель пуста»")
     }
 
     // MARK: Lumen
