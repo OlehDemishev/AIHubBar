@@ -146,18 +146,25 @@ struct MenuBarSettings: View {
 
     // MARK: Order
 
-    /// The switched-on elements and the dividers after each, in menu bar order.
-    private var tokens: [OrderToken] {
-        let config = modes.menuBar
-        var result = config.dividers.filter { $0.after == nil }.map(OrderToken.divider)
-        for element in config.elements {
-            if element.enabled { result.append(.element(element.kind)) }
-            result += config.dividers.filter { $0.after == element.kind }.map(OrderToken.divider)
-        }
-        return result
+    /// A hidden module's elements (`Availability.macTools`): they keep their places and options, out of sight.
+    private var hidden: Set<MenuBarElement.Kind> {
+        Set(MenuBarElement.Kind.allCases.filter { $0.module.map(modes.isWithdrawn) == true })
     }
 
-    private var lastShown: MenuBarElement.Kind? { modes.menuBar.elements.last(where: \.enabled)?.kind }
+    /// The switched-on elements and the dividers after each, in menu bar order.
+    private var tokens: [OrderToken] {
+        modes.menuBar.arranged(hiding: hidden).map { item in
+            switch item {
+            case let .element(kind): .element(kind)
+            case let .divider(divider): .divider(divider)
+            }
+        }
+    }
+
+    private var lastShown: MenuBarElement.Kind? {
+        let hidden = hidden
+        return modes.menuBar.elements.last { $0.enabled && !hidden.contains($0.kind) }?.kind
+    }
 
     private var order: some View {
         FlowLayout(spacing: 6) {
@@ -288,10 +295,7 @@ struct MenuBarSettings: View {
 
     private func choose(_ preset: MenuBarConfig.Preset) {
         var config = modes.menuBar
-        if preset != .custom {
-            let made = MenuBarConfig.make(preset)
-            config.elements = made.elements
-        }
+        if preset != .custom { config.takeElements(of: preset, keeping: hidden) }
         config.preset = preset
         modes.setMenuBar(config)
     }

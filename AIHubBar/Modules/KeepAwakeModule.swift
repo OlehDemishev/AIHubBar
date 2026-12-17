@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Не спать"),
         summary: String(localized: "Mac не засыпает, пока работает Claude, на время, при подключённом питании или мониторе, пока открыты выбранные приложения."),
         tagline: String(localized: "Mac не засыпает по правилам"),
+        isMacTool: true,
         places: [.panel, .menuBar],
         menuBarKinds: [.keepAwake],
         primaryMenuBarKinds: [.keepAwake],
@@ -150,6 +151,57 @@ struct KeepSeenAwakeToggle: View {
             Text(verbatim: KeepAwakeText.status(keepAwake.reason))
                 .scaledFont(.callout)
                 .foregroundStyle(Design.Base.secondary.color)
+        }
+    }
+}
+
+/// «Сессии агентов» → «Не спать» while that module is hidden (`Availability.macTools`): «пока работает Claude», one
+/// of its two rules that stay (the other, `KeepSeenAwakeToggle`, is in «Компьютеры»). A lid permission installed
+/// before keeps its «Убрать…» here, shown only while it exists.
+struct SessionsKeepAwakeSection: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(KeepAwakeController.self) private var keepAwake
+    @Environment(ProfileStore.self) private var modes
+    @State private var lidBusy = false
+    @State private var lidError: String?
+
+    var body: some View {
+        if modes.isWithdrawn(.keepAwake) {
+            Section {
+                Toggle("Пока работает Claude (сессия или фоновая задача)", systemImage: "sparkles", isOn: Binding(
+                    get: { settings.awakeWhileClaudeWorks ?? false },
+                    set: { on in
+                        settings.awakeWhileClaudeWorks = on
+                        keepAwake.evaluate()
+                    }
+                ))
+                Text(verbatim: KeepAwakeText.status(keepAwake.reason))
+                    .scaledFont(.callout)
+                    .foregroundStyle(Design.Base.secondary.color)
+                if keepAwake.lidInstalled {
+                    IconRow("Разрешение администратора", systemImage: "lock.shield") {
+                        Button("Убрать…") { removeLid() }
+                            .disabled(lidBusy)
+                    }
+                    if let lidError {
+                        Text(lidError).foregroundStyle(.failure).scaledFont(.caption)
+                    }
+                }
+            } header: {
+                Text("Не спать")
+            }
+            .onAppear { keepAwake.refreshLidInstalled() }
+        }
+    }
+
+    private func removeLid() {
+        lidBusy = true
+        lidError = nil
+        Task {
+            if case let .failed(message) = await keepAwake.removeLidPermission() {
+                lidError = message.isEmpty ? String(localized: "Не получилось") : message
+            }
+            lidBusy = false
         }
     }
 }

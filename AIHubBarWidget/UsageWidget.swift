@@ -314,8 +314,8 @@ struct AIHubBarWidgetBundle: WidgetBundle {
     var body: some Widget {
         UsageWidget()
         StatusWidget()
-        if #available(macOS 26.0, *) {
-            KeepAwakeControl()
-        }
+        // «Не спать» in Control Center (`KeepAwakeControl`) is gone while that module is hidden (`Availability.macTools`),
+        // and a control placed before goes with it. A widget bundle takes no `if` but `#available`, so it comes back
+        // here by hand: `if #available(macOS 26.0, *) { KeepAwakeControl() }`.
     }
 }

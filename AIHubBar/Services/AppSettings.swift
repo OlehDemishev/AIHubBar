@@ -123,6 +123,13 @@ final class AppSettings {
         didSet { defaults.setEncoded(keepAwakeRules, forKey: Keys.keepAwakeRules) }
     }
 
+    /// «Не спать, пока работает Claude» in «Сессии агентов» while «Не спать» is hidden (`Availability.macTools`); the
+    /// module's own rules stay as they were. Nil until the first launch with it hidden decides it
+    /// (`KeepAwakeController.settleSurvivingRule`).
+    var awakeWhileClaudeWorks: Bool? {
+        didSet { defaults.set(awakeWhileClaudeWorks, forKey: Keys.awakeWhileClaudeWorks) }
+    }
+
     /// «Остров у чёлки» (SPEC-notch §6).
     var notch: NotchSettings {
         didSet { defaults.setEncoded(notch, forKey: Keys.notch) }
@@ -444,6 +451,7 @@ final class AppSettings {
         }
         quickToggles = toggles
         keepAwakeRules = defaults.decoded(KeepAwakeRules.self, forKey: Keys.keepAwakeRules) ?? KeepAwakeRules()
+        awakeWhileClaudeWorks = defaults.object(forKey: Keys.awakeWhileClaudeWorks) as? Bool
         notch = defaults.decoded(NotchSettings.self, forKey: Keys.notch) ?? NotchSettings()
         companion = defaults.decoded(CompanionSettings.self, forKey: Keys.companion) ?? CompanionSettings()
         betaUpdates = defaults.bool(forKey: Keys.betaUpdates)
@@ -516,6 +524,7 @@ final class AppSettings {
         static let quickToggles = "quickToggles"
         static let telegramToggleAdded = "quickTogglesTelegramAdded"
         static let keepAwakeRules = "keepAwakeRules"
+        static let awakeWhileClaudeWorks = "awakeWhileClaudeWorks"
         static let notch = "notch"
         static let companion = "companion"
         static let layout = "layout"

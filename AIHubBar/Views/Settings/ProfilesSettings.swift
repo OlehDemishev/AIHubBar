@@ -106,7 +106,7 @@ struct ProfilesSettings: View {
         }
     }
 
-    private static let templates = ProfileTemplate.loadAll()
+    private static let templates = ProfileTemplate.loadAll().filter { $0.isOffered() }
 
     /// Asks for the folder the template's projects are in (it may be created in the panel), then adds the mode.
     private func add(_ template: ProfileTemplate) {
@@ -301,7 +301,7 @@ private struct ProfileEditor: View {
 
     /// The profile's blocks are edited in Settings → «Что показывать» (SPEC-settings §3); here only what it shows and a way there.
     private var panelSection: some View {
-        let shown = mode.moduleList.filter { $0.shown && modes.isOn($0.kind) }
+        let shown = modes.panelModules(shown: mode.moduleList.filter(\.shown).map(\.kind))
         return Section {
             LabeledContent {
                 Button("Изменить в «Что показывать»…") {
@@ -309,7 +309,7 @@ private struct ProfileEditor: View {
                     SettingsRoute.open(.show)
                 }
             } label: {
-                Label(shown.isEmpty ? String(localized: "Панель пуста") : shown.map(\.kind.title).joined(separator: " · "),
+                Label(shown.isEmpty ? String(localized: "Панель пуста") : shown.map(\.title).joined(separator: " · "),
                       systemImage: "rectangle.stack")
                     .lineLimit(3)
             }

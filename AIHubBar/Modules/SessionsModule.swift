@@ -29,6 +29,7 @@ extension ModuleUI {
                 SessionSection()
                 RemoteMachinesSection()
                 BackgroundRunsSection()
+                SessionsKeepAwakeSection()
                 TelegramApprovalsSection()
             })
         },

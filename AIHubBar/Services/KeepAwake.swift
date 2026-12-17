@@ -15,7 +15,7 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
     var whileClaudeWorks = true
     /// On a Mac that phones or other computers see (SPEC-computers-relay stage 2): while one of them is connected or
     /// background tasks run — asleep, it can't be reached from anywhere (Wake on LAN doesn't cross the relay). Holds
-    /// even with the «Не спать» module off.
+    /// even with the «Не спать» module off, and while the module is hidden (`Availability.macTools`; Oleh, 2026-12-17).
     var whileSeen = true
     var whileOnPower = false
     var whileExternalDisplay = false
@@ -81,6 +81,19 @@ struct KeepAwakeRules: Codable, Equatable, Sendable {
         if situation.tasksRunning { return .tasks }
         return nil
     }
+
+    /// «Не спать» hidden (`Availability.macTools`): «пока работает Claude» lives on as a switch in «Сессии агентов».
+    /// At the first launch with it hidden it is on only for whoever it held awake before: the module installed, not
+    /// switched off, the rule on. Nobody's Mac starts staying awake by surprise.
+    static func survivingRule(installed: Bool, switchedOff: Bool, rules: KeepAwakeRules) -> Bool {
+        installed && !switchedOff && rules.whileClaudeWorks
+    }
+
+    /// The two rules that hold while the module is hidden: «пока работает Claude» (`ruleOn`, its switch in
+    /// «Сессии агентов») and the one for a Mac others see (`seen`, `seenReason`), as with the module off.
+    static func withdrawnReason(ruleOn: Bool, claudeWorking: Bool, seen: Reason?) -> Reason? {
+        ruleOn && claudeWorking ? .claude : seen
+    }
 }
 
 /// The manual hold as it is kept in the defaults: −1 — until switched off, a time — until then.
@@ -122,6 +135,10 @@ final class KeepAwakeController {
     }
     /// Set by the app: whether «Не спать» is installed, and whether Claude is working right now.
     var isActive: () -> Bool = { false }
+    /// Set by the app: «Не спать» is hidden for everyone (`Availability.macTools`). Then only two rules hold the Mac:
+    /// «пока работает Claude», switched in «Сессии агентов» (`AppSettings.awakeWhileClaudeWorks`), and `whileSeen`; the
+    /// manual hold and the other rules keep their stored values and do nothing.
+    var isWithdrawn: () -> Bool = { false }
     var claudeWorking: () -> Bool = { false }
     /// Set by the app: whether phones or other computers are paired, one is connected now, background tasks run.
     var seen: () -> (paired: Bool, connected: Bool, tasks: Bool) = { (false, false, false) }
@@ -177,6 +194,14 @@ final class KeepAwakeController {
 
     func evaluate() {
         let seen = seen()
+        if isWithdrawn() {
+            let seenReason = settings.keepAwakeRules.seenReason(.init(seen: seen.paired, deviceConnected: seen.connected, tasksRunning: seen.tasks))
+            apply(KeepAwakeRules.withdrawnReason(ruleOn: settings.awakeWhileClaudeWorks ?? false, claudeWorking: claudeWorking(),
+                                                 seen: seenReason),
+                  keepDisplayOn: false)
+            releaseLid()
+            return
+        }
         guard isActive() else {
             manualUntil = nil
             // A Mac others reach stays reachable with the module off, through this one rule.
@@ -196,6 +221,19 @@ final class KeepAwakeController {
         )
         apply(settings.keepAwakeRules.reason(manualUntil: manualUntil, situation: situation))
         updateLid(holding: reason != nil, onPower: situation.onPower)
+    }
+
+    /// While «Не спать» is hidden the lid is never held. Sleep that AI Hub Bar turned off goes back on (at the first
+    /// launch too); otherwise nothing is read — no battery, no permission file — every 15 s.
+    private func releaseLid() {
+        lidHeld = false
+        guard LidSleep.ours else { return }
+        updateLid(holding: false, onPower: true)
+    }
+
+    /// Whether the lid permission is there, read again: for «Сессии агентов», where it can be removed.
+    func refreshLidInstalled() {
+        lidInstalled = LidSleep.isInstalled
     }
 
     /// Runs `pmset` only while the lid hold is wanted or was set by AI Hub Bar; otherwise nothing to do.
@@ -249,12 +287,24 @@ final class KeepAwakeController {
         return result
     }
 
+    /// «Не спать» hidden: «пока работает Claude» is decided once, at the first launch with it hidden.
+    static func settleSurvivingRule(settings: AppSettings, modes: ProfileStore) {
+        guard modes.isWithdrawn(.keepAwake), settings.awakeWhileClaudeWorks == nil else { return }
+        settings.awakeWhileClaudeWorks = KeepAwakeRules.survivingRule(installed: modes.installedModules.contains(.keepAwake),
+                                                                      switchedOff: modes.switchedOff.contains(.keepAwake),
+                                                                      rules: settings.keepAwakeRules)
+    }
+
     /// On quit: sleep back on if AI Hub Bar turned it off.
     func releaseOnQuit() {
         if LidSleep.ours { LidSleep.enableSleepNow() }
     }
 
     private func apply(_ newReason: KeepAwakeRules.Reason?) {
+        apply(newReason, keepDisplayOn: settings.keepAwakeRules.keepDisplayOn)
+    }
+
+    private func apply(_ newReason: KeepAwakeRules.Reason?, keepDisplayOn: Bool) {
         if newReason != reason {
             AppLog.action("Keep awake: " + (newReason.map { "\($0)" } ?? "off"), says: (newReason == nil ? String(localized: "«Не спать» выключено") : String(localized: "«Не спать» включено")), by: .app)
         }
@@ -268,12 +318,12 @@ final class KeepAwakeController {
                     systemAssertion = id
                 }
             }
-            if settings.keepAwakeRules.keepDisplayOn, displayAssertion == nil {
+            if keepDisplayOn, displayAssertion == nil {
                 var id = IOPMAssertionID(0)
                 if IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), name, &id) == kIOReturnSuccess {
                     displayAssertion = id
                 }
-            } else if !settings.keepAwakeRules.keepDisplayOn, let id = displayAssertion {
+            } else if !keepDisplayOn, let id = displayAssertion {
                 IOPMAssertionRelease(id)
                 displayAssertion = nil
             }

@@ -77,7 +77,7 @@ struct KeepAwakeTests {
     @Test func developersGetItByDefault() throws {
         var draft = AssistantDraft(firstLaunch: false, menuBar: .make(.limits), reminderHours: [24])
         let developer = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "developer" })
-        draft.choose(developer)
+        draft.choose(developer, macTools: true)
         #expect(draft.hasModule(.keepAwake))
         draft.choose(nil)
         #expect(!draft.hasModule(.keepAwake), "other templates leave it to the person")

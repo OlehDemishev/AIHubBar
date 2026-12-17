@@ -14,6 +14,10 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         return config
     }
 
+    /// For drawing only (previews, Help, the welcome window): without a hidden module's elements
+    /// (`Availability.macTools`). What is saved keeps them.
+    var drawn: MenuBarConfig { without(ModuleKind.allCases.filter(\.isWithdrawn)) }
+
     /// Modules switched off with their main switch (SPEC-settings §1) draw nothing: their elements, from the module
     /// registry, are off.
     func without(_ off: [ModuleKind]) -> MenuBarConfig {
@@ -200,12 +204,26 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         case divider(Divider)
     }
 
-    /// Takes the order of the chips: switched-on elements fill their slots in that order (switched-off ones keep
-    /// theirs), each divider follows the element before it.
+    /// The order chips: the switched-on elements and the dividers after each, in menu bar order. `hidden` elements
+    /// (a hidden module's, `Availability.macTools`) and the dividers behind them are left out, not changed.
+    func arranged(hiding hidden: Set<MenuBarElement.Kind> = []) -> [Arranged] {
+        var result = dividers.filter { $0.after == nil }.map(Arranged.divider)
+        for element in elements where !hidden.contains(element.kind) {
+            if element.enabled { result.append(.element(element.kind)) }
+            result += dividers.filter { $0.after == element.kind }.map(Arranged.divider)
+        }
+        return result
+    }
+
+    /// Takes the order of the chips: the switched-on elements it lists fill their slots in that order (switched-off
+    /// ones and ones it leaves out keep theirs), each divider follows the element before it, and a divider it leaves
+    /// out stays where it was.
     mutating func arrange(_ order: [Arranged]) {
-        var shown = order.compactMap { if case let .element(kind) = $0 { kind } else { nil } }.makeIterator()
+        let kinds = order.compactMap { if case let .element(kind) = $0 { kind } else { nil } }
+        let listed = Set(kinds)
+        var shown = kinds.makeIterator()
         elements = elements.map { element in
-            guard element.enabled, let kind = shown.next() else { return element }
+            guard element.enabled, listed.contains(element.kind), let kind = shown.next() else { return element }
             return self.element(kind)
         }
         var after: MenuBarElement.Kind?
@@ -218,7 +236,16 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
                 placed.append(divider)
             }
         }
-        dividers = placed
+        let moved = Set(placed.map(\.id))
+        dividers = dividers.filter { !moved.contains($0.id) } + placed
+    }
+
+    /// A ready-made set's elements; `hidden` ones (a hidden module's) keep what they were, to come back as they were.
+    mutating func takeElements(of preset: Preset, keeping hidden: Set<MenuBarElement.Kind> = []) {
+        let kept = elements
+        elements = Self.make(preset).elements.map { made in
+            hidden.contains(made.kind) ? kept.first { $0.kind == made.kind } ?? made : made
+        }
     }
 
     enum CodingKeys: String, CodingKey { case elements, separator, smallText, colored, preset, dividers, look }

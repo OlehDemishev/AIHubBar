@@ -66,7 +66,10 @@ struct CompanionSection: View {
         } header: {
             Text("Настроение")
         } footer: {
-            Footnote(text: String(localized: "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте или нехватке памяти. Без работы и без вас 10 минут — засыпает."))
+            // Memory is «Ресурсы Mac»'s reading, hidden with the Mac's utilities (`Availability.macTools`).
+            Footnote(text: Availability.macTools
+                ? String(localized: "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте или нехватке памяти. Без работы и без вас 10 минут — засыпает.")
+                : String(localized: "Настроение берётся из того, что происходит: зовёт на запрос, ждёт вместе с сессией, работает, радуется готовому, голодает у края лимита и ест после сброса, потеет при полном контексте. Без работы и без вас 10 минут — засыпает."))
         }
         Section {
             Picker("Кто отвечает", systemImage: "sparkles", selection: $settings.companion.service) {
@@ -131,7 +134,9 @@ struct CompanionSection: View {
                     if on, !CompanionIconReader.isTrusted { CompanionIconReader.ask() }
                 }))
                 .disabled(settings.companion.wander == .off)
-                .help("Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.")
+                .help(Availability.macTools
+                      ? String(localized: "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ» — то же, что для «Раскладки»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт.")
+                      : String(localized: "Он прыгает по значкам в Dock и садится на них, стучит по значку программы, где сессия ждёт разрешения, сидит на папке проекта на рабочем столе, пока в ней работает агент. Для этого нужно разрешение «Универсальный доступ»: при включении macOS спросит его. Читаются только положение значков и чьи они. Курсор подведёте к значкам — он отойдёт."))
             if companion.hasIsland {
                 Toggle("В остров у чёлки", systemImage: "capsule.tophalf.filled", isOn: $settings.companion.divesIntoIsland)
                     .disabled(settings.companion.wander == .off)
@@ -362,7 +367,7 @@ struct EventPlacesSection: View {
     var body: some View {
         let islandOn = modes.isOn(.notch)
         Section {
-            ForEach(NotchEventKind.allCases, id: \.self) { kind in
+            ForEach(NotchEventKind.offered, id: \.self) { kind in
                 if islandOn {
                     Picker(selection: place(of: kind, islandOn: true)) {
                         ForEach(CompanionEventPlace.allCases, id: \.self) { Text($0.title).tag($0) }

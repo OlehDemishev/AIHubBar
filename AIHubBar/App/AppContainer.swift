@@ -140,6 +140,10 @@ final class AppContainer {
         let monitor = SystemMonitor(settings: settings)
         self.monitor = monitor
         let keepAwake = KeepAwakeController(settings: settings, defaults: TestHost.isActive ? TestHost.defaults : .standard)
+        // «Не спать» hidden (`Availability.macTools`): «пока работает Claude» (its switch in «Сессии агентов») and
+        // `whileSeen` (in «Компьютеры») still hold; nothing else does.
+        keepAwake.isWithdrawn = { [modes] in modes.isWithdrawn(.keepAwake) }
+        KeepAwakeController.settleSurvivingRule(settings: settings, modes: modes)
         let clipboard = ClipboardHistory(settings: settings)
         self.clipboard = clipboard
         let notesStore = NotesStore(settings: settings)
@@ -199,6 +203,11 @@ final class AppContainer {
         for (kind, service) in moduleServices {
             service.isActive = { [modes] in modes.isOn(kind) }
         }
+        // The Mac's utilities hidden (`Availability.macTools`): their loops never start, whoever asks — opening the
+        // panel starts the monitor's, for one.
+        monitor.isWithdrawn = { [modes] in modes.isWithdrawn(.resources) }
+        clipboard.isWithdrawn = { [modes] in modes.isWithdrawn(.clipboard) }
+        layoutSwitcher.isWithdrawn = { [modes] in modes.isWithdrawn(.layout) }
         if !live {
             // Shown, but never refreshed: a refresh would ask the services for this Mac's real limits.
             usage.isActive = { false }
@@ -457,7 +466,7 @@ final class AppContainer {
                 problems: store.projects.filter { $0.health == .red }.map(\.name),
                 // The switch, as in the panel and the bot (#251): its «off» only ends the manual hold, so a rule keeping
                 // the Mac awake must not show it on, or the tap would do nothing.
-                keepAwake: keepAwake.manualUntil != nil,
+                keepAwake: modes.isOn(.keepAwake) && keepAwake.manualUntil != nil,
                 keepAwakeInstalled: modes.isOn(.keepAwake)
             )
         }
@@ -505,7 +514,9 @@ final class AppContainer {
         telegramBot.launcher = launcher
         // The panel's switch (#251): the manual hold, not any rule that keeps the Mac awake.
         telegramBot.keepAwakeState = { [modes, keepAwake] in modes.isOn(.keepAwake) ? keepAwake.manualUntil != nil : nil }
-        telegramBot.setKeepAwake = { [keepAwake] on in
+        telegramBot.setKeepAwake = { [modes, keepAwake] on in
+            // An old button after the module went off or was hidden: nothing to switch.
+            guard modes.isOn(.keepAwake) else { return }
             if on { keepAwake.holdManually(for: 3600) } else { keepAwake.stopManual() }
         }
         telegramBot.projectList = { [store] in store.projects }
@@ -577,7 +588,12 @@ final class AppContainer {
                 agentTasks.start()
                 antigravityWaits.start()
                 telegramApprovals.start()
-                widgetStatus.start { [keepAwake, widgetStatus] on in
+                widgetStatus.start { [keepAwake, widgetStatus, modes] on in
+                    // A control or a shortcut left from before the module went off or was hidden: nothing to switch.
+                    guard modes.isOn(.keepAwake) else {
+                        widgetStatus.update()
+                        return
+                    }
                     AppLog.action("Keep awake \(on ? "on" : "off") from the widget or Control Center", says: (on ? String(localized: "«Не спать» включено") : String(localized: "«Не спать» выключено")))
                     if on { keepAwake.holdManually(for: nil) } else { keepAwake.stopManual() }
                     widgetStatus.update()
@@ -732,9 +748,8 @@ final class AppContainer {
                 known.tasks = runs.running.map { .init(id: $0.id, name: $0.project) }
                 known.taskTitles = Dictionary(runs.running.map { ($0.id, $0.commandTitle + " " + $0.task) }, uniquingKeysWith: { first, _ in first })
                 // The Mac's quick switches a voice may ask for: never the tiles that delete or unmount.
-                let tiles = QuickToggle.available(installed: modes.activeModules)
-                known.switches = [.darkMode, .lockScreen, .displayOff]
-                    + (tiles.contains(.telegram) ? [.telegram] : []) + (tiles.contains(.notchIsland) ? [.island] : [])
+                known.switches = CompanionAction.Switch.offered(tiles: QuickToggle.available(installed: modes.activeModules),
+                                                                 macTools: !modes.isWithdrawn(.toggles))
                 known.keepsAwake = modes.isOn(.keepAwake)
                 known.hostsSessions = AgentLocator.detect("claude") != nil
                 known.sessions = sessions.items

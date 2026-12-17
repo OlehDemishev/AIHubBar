@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Ресурсы Mac"),
         summary: String(localized: "Процессор, память, диск, сеть, батарея и самые прожорливые приложения; уведомления о нагрузке, памяти, месте и заряде."),
         tagline: String(localized: "Процессор, память, диск, батарея"),
+        isMacTool: true,
         places: [.panel, .menuBar, .notifications],
         menuBarKinds: [.cpu, .memory],
         primaryMenuBarKinds: [.cpu, .memory],

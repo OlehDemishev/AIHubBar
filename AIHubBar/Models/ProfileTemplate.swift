@@ -26,6 +26,10 @@ struct ProfileTemplate: Decodable, Identifiable, Sendable {
         .sorted { $0.order < $1.order }
     }
 
+    /// Offered in «Профили» and the assistant: «Утилиты Mac» is made of the Mac's utilities and goes with them
+    /// (`Availability.macTools`).
+    func isOffered(macTools: Bool = Availability.macTools) -> Bool { id != "utilities" || macTools }
+
     /// The template's mode for this person: a fresh id and the folder they chose.
     func makeMode(folder: String, name: String? = nil) -> Profile {
         var mode = self.mode

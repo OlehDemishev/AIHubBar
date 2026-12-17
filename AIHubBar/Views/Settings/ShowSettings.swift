@@ -43,7 +43,7 @@ struct ShowSettings: View {
                 }
                 // On a narrow window the rows need the room; the sketch only repeats them.
                 if roomy, let mode = chosen {
-                    PanelSketch(modules: mode.moduleList.filter { $0.shown && $0.kind.isPanelBlock && modes.isOn($0.kind) }.map(\.kind))
+                    PanelSketch(modules: modes.panelModules(shown: mode.moduleList.filter(\.shown).map(\.kind)).filter(\.isPanelBlock))
                         .frame(width: 220)
                 }
             }
@@ -154,7 +154,10 @@ struct ShowSettings: View {
         return listed.filter { !blocks.contains($0) }
     }
 
-    private var presets: [ModuleCatalog.Preset] { ModuleCatalog.Preset.allCases.filter { $0 != .layout || settings.betaUpdates } }
+    /// «Только раскладка» and «Утилиты Mac» go with the Mac's utilities (`Availability.macTools`).
+    private var presets: [ModuleCatalog.Preset] {
+        ModuleCatalog.Preset.allCases.filter { ($0 != .layout || settings.betaUpdates) && (Availability.macTools || ($0 != .layout && $0 != .mac)) }
+    }
 
     private func apply(_ preset: ModuleCatalog.Preset) {
         for kind in listed where ModuleSwitch.canSwitch(kind, modes: modes) || !kind.isBuiltIn {

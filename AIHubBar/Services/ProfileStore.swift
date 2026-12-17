@@ -191,12 +191,27 @@ final class ProfileStore {
         didApply?()
     }
 
-    /// The current profile's shown, working modules in panel order.
-    var panelModules: [ModuleKind] { (current?.panelModules ?? []).filter(isOn) }
+    /// The current profile's shown, working modules in panel order. A profile that showed the Mac's utilities, now
+    /// hidden (`isWithdrawn`), and is left with neither limits nor sessions gets those two on top: a panel of
+    /// «Утилиты Mac» would otherwise be next to empty. Only shown so; the profile itself is not changed.
+    var panelModules: [ModuleKind] { panelModules(shown: current?.panelModules ?? []) }
 
-    /// Installed and not switched off: the module works (SPEC-settings §1).
+    /// The same rule for any profile's shown modules: what its panel shows (Settings says it too).
+    func panelModules(shown: [ModuleKind]) -> [ModuleKind] {
+        let working = shown.filter(isOn)
+        guard shown.contains(where: isWithdrawn), !working.contains(.limits), !working.contains(.sessions) else { return working }
+        return [ModuleKind.limits, .sessions].filter(isOn) + working
+    }
+
+    /// Whether the Mac's general utilities show (`Availability.macTools`). Tests of those modules' logic set it.
+    var showsMacTools = Availability.macTools
+
+    /// Hidden for everyone: one of the Mac's utilities while they are off. It stays installed and in the profiles.
+    func isWithdrawn(_ kind: ModuleKind) -> Bool { kind.isWithdrawn(macTools: showsMacTools) }
+
+    /// Installed and not switched off: the module works (SPEC-settings §1). A hidden one never does.
     func isOn(_ kind: ModuleKind) -> Bool {
-        installedModules.contains(kind) && !switchedOff.contains(kind) && (!kind.isBeta || settings.betaUpdates)
+        installedModules.contains(kind) && !switchedOff.contains(kind) && (!kind.isBeta || settings.betaUpdates) && !isWithdrawn(kind)
     }
 
     /// «Раскладка» and other beta modules work only with beta builds.
@@ -204,8 +219,8 @@ final class ProfileStore {
 
     /// Installed but not working — switched off, or a beta module without beta builds: its notifications and its
     /// menu bar data are dropped. The one rule for both (SPEC-refactor §2.2); a module no profile uses yet still
-    /// speaks (Oleh, 2026-11-03: limit alerts come without a profile).
-    func isSilenced(_ kind: ModuleKind) -> Bool { installedModules.contains(kind) && !isOn(kind) }
+    /// speaks (Oleh, 2026-11-03: limit alerts come without a profile). A hidden one is silent installed or not.
+    func isSilenced(_ kind: ModuleKind) -> Bool { (installedModules.contains(kind) || isWithdrawn(kind)) && !isOn(kind) }
 
     var silencedModules: [ModuleKind] { ModuleKind.allCases.filter(isSilenced) }
 

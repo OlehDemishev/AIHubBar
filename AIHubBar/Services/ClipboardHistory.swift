@@ -65,6 +65,10 @@ enum ClipboardPolicy {
 final class ClipboardHistory {
     private(set) var items: [ClipItem] = []
     var isActive: () -> Bool = { false }
+    /// «История буфера» hidden (`Availability.macTools`): `start()` does nothing, whoever calls it.
+    var isWithdrawn: () -> Bool = { false }
+    /// Its loop runs (for the tests).
+    var isRunning: Bool { loop != nil }
 
     private let settings: AppSettings
     private let file = SessionFiles.supportDirectory.appending(path: "clipboard.json")
@@ -77,7 +81,7 @@ final class ClipboardHistory {
     }
 
     func start() {
-        guard loop == nil else { return }
+        guard loop == nil, !isWithdrawn() else { return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }

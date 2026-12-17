@@ -19,6 +19,8 @@ struct ModuleDefinition: Sendable {
     /// Carries the «бета» badge and nothing more: it works for everyone, but was checked less than the rest. Unlike
     /// `isBeta` it hides and switches off nothing.
     var hasBetaMark = false
+    /// One of the Mac's general utilities: hidden for everyone while `Availability.macTools` is off.
+    var isMacTool = false
     /// Shown as a block of the panel; «Остров у чёлки» and «Раскладка» live elsewhere (SPEC-notch §6, SPEC-layout §4).
     var isPanelBlock = true
     /// «Где показывать» on its page (SPEC-settings §1).
@@ -118,6 +120,11 @@ extension ModuleKind {
     var isBuiltIn: Bool { definition.isBuiltIn }
     var isBeta: Bool { definition.isBeta }
     var hasBetaMark: Bool { definition.hasBetaMark }
+    /// Hidden for everyone (`Availability.macTools`): not offered, not working, its notifications and menu bar data
+    /// dropped. What the person set up for it stays. Code that has a `ProfileStore` asks `ProfileStore.isWithdrawn`.
+    var isWithdrawn: Bool { isWithdrawn(macTools: Availability.macTools) }
+
+    func isWithdrawn(macTools: Bool) -> Bool { definition.isMacTool && !macTools }
     var isPanelBlock: Bool { definition.isPanelBlock }
     var keywords: [String] { definition.keywords }
 }

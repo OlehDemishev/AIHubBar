@@ -107,6 +107,9 @@ enum KeepAwakeChoice: String, AppEnum {
 struct KeepAwakeIntent: AppIntent {
     static let title: LocalizedStringResource = "Не спать"
     static let description = IntentDescription("Держит Mac включённым час или до выключения, либо отпускает его.")
+    /// Not offered in Shortcuts while «Не спать» is hidden (`Availability.macTools`); a shortcut made before still
+    /// runs and says the module is off.
+    static var isDiscoverable: Bool { Availability.macTools }
 
     @Parameter(title: "Режим")
     var mode: KeepAwakeChoice

@@ -12,7 +12,7 @@ struct AssistantView: View {
     @State private var draft: AssistantDraft?
     @State private var folderError: String?
 
-    private static let templates = ProfileTemplate.loadAll()
+    private static let templates = ProfileTemplate.loadAll().filter { $0.isOffered() }
     static let icons = [
         "sparkle", "video", "doc.text", "books.vertical", "megaphone", "chevron.left.forwardslash.chevron.right",
         "pencil.and.outline", "graduationcap", "briefcase", "paintbrush", "camera", "music.note", "globe", "heart",
@@ -415,7 +415,9 @@ struct AssistantView: View {
                 get: { draft.wrappedValue.menuBar.preset },
                 set: { preset in
                     var config = draft.wrappedValue.menuBar
-                    if preset != .custom { config.elements = MenuBarConfig.make(preset).elements }
+                    // A hidden module's elements (`Availability.macTools`) stay as they were, as in «Строка меню».
+                    let hidden = Set(MenuBarElement.Kind.allCases.filter { $0.module?.isWithdrawn == true })
+                    if preset != .custom { config.takeElements(of: preset, keeping: hidden) }
                     config.preset = preset
                     draft.wrappedValue.menuBar = config
                 }
@@ -496,7 +498,7 @@ struct AssistantPreview: View {
         data.modeName = mode.name
         return HStack {
             Spacer()
-            MenuBarItemImage(config: draft.menuBar, data: data)
+            MenuBarItemImage(config: draft.menuBar.drawn, data: data)
             .padding(.horizontal, 10)
             .frame(height: 24)
             .background(RoundedRectangle(cornerRadius: 5).fill(.quaternary))

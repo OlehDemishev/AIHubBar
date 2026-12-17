@@ -224,8 +224,24 @@ struct TelegramBotControllerTests {
         #expect(bot.settings.telegramBot.mutedUntil != nil)
         var awake: Bool?
         bot.controller.setKeepAwake = { awake = $0 }
+        bot.controller.keepAwakeState = { false }
         await bot.controller.handle(press(.keepAwake(true)), afterGap: false)
         #expect(awake == true)
+    }
+
+    /// «Не спать» off or hidden (`Availability.macTools`): an old button shows the Mac's screen and holds nothing.
+    @Test func anOldKeepAwakeButtonDoesNothing() async {
+        let bot = Bot()
+        var awake: [Bool] = []
+        bot.controller.setKeepAwake = { awake.append($0) }
+        bot.controller.keepAwakeState = { nil }
+        await bot.controller.handle(press(.keepAwake(true)), afterGap: false)
+        #expect(awake.isEmpty)
+        let reply = await bot.controller.reply(to: .keepAwake(true))
+        #expect(!reply.ok && reply.error == "Модуль «Не спать» выключен" && awake.isEmpty)
+        bot.controller.keepAwakeState = { false }
+        let shown = await bot.controller.reply(to: .keepAwake(true))
+        #expect(shown.ok && awake == [true])
     }
 
     /// The commands that ran another program's reports and cleanup are gone: the bot says it doesn't know them.

@@ -25,7 +25,7 @@ struct WidgetStatusData: Decodable {
     }
 
     static let sample = WidgetStatusData(waiting: ["my-app"], waitingSessions: [Session(id: "sample", project: "my-app")], running: 2,
-                                         problems: ["site", "api"], keepAwake: true, keepAwakeInstalled: true)
+                                         problems: ["site", "api"], keepAwake: true, keepAwakeInstalled: Availability.macTools)
 
     /// A click on the small widget: the one waiting session, otherwise the search with every session and project.
     var mainLink: URL {
@@ -87,7 +87,8 @@ struct StatusWidgetView: View {
                     Spacer(minLength: 0)
                 }
                 .overlay(alignment: .topTrailing) {
-                    if status.keepAwakeInstalled { KeepAwakeButton(isOn: status.keepAwake) }
+                    // Not while «Не спать» is hidden (`Availability.macTools`), whatever an old widget-status.json says.
+                    if status.keepAwakeInstalled, Availability.macTools { KeepAwakeButton(isOn: status.keepAwake) }
                 }
                 .widgetURL(status.mainLink)
             } else {
@@ -204,6 +205,8 @@ struct KeepAwakeValue: ControlValueProvider {
 /// (`com.demishev.aihubbar.keepawake.on` / `.off`) that AI Hub Bar listens for. Also the status widget's ☕ button.
 struct SetKeepAwakeIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Не спать"
+    /// Not offered in Shortcuts while «Не спать» is hidden (`Availability.macTools`); the app ignores it then.
+    static var isDiscoverable: Bool { Availability.macTools }
 
     @Parameter(title: "Включено")
     var value: Bool

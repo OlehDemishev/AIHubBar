@@ -11,14 +11,20 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// The sidebar sections, in order.
+    /// The sidebar sections, in order; only the topics shown.
     static let groups: [(title: String, topics: [HelpTopic])] = [
         (String(localized: "Основы"), [.start, .menuBar, .panel, .modules]),
         ("AI", [.limits, .sessions, .computers, .services]),
         (String(localized: "Работа"), [.projects, .calendar]),
         ("Mac", [.notch, .companion, .layout, .utilities]),
         (String(localized: "Ещё"), [.alerts, .commandLine]),
-    ]
+    ].map { ($0.0, $0.1.filter(\.isShown)) }
+
+    /// «Раскладка» and «Утилиты Mac» go with the Mac's utilities (`Availability.macTools`); quick commands, the one
+    /// module of «Утилиты Mac» that stays, are then told about in «Панель».
+    var isShown: Bool { (self != .layout && self != .utilities) || Availability.macTools }
+
+    static var shown: [HelpTopic] { allCases.filter(\.isShown) }
 
     var title: String {
         switch self {
@@ -162,7 +168,9 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact(String(localized: "Чтение вслух"), String(localized: "Выделенный текст через меню «Службы», текст или файл, перетащенный на фигурку, или «прочитай, что в буфере». Файл — текст, PDF, Word, Pages (то, что в его предпросмотре), скан или фото страницы. Длинный текст платным голосом — только после «Читать». Esc — остановить.")),
             ]),
              HelpSection(title: String(localized: "Экран и дом"), facts: [
-                HelpFact(String(localized: "Mac по просьбе"), String(localized: "«Включи тёмную тему», «заблокируй экран», «погаси экран», «не засыпай час», «начни сессию в проекте» — после вашего «да». «Открой проект в Finder» или «в терминале» — сразу. Корзину и диски голосом не трогает.")),
+                HelpFact(String(localized: "Mac по просьбе"), Availability.macTools
+                         ? String(localized: "«Включи тёмную тему», «заблокируй экран», «погаси экран», «не засыпай час», «начни сессию в проекте» — после вашего «да». «Открой проект в Finder» или «в терминале» — сразу. Корзину и диски голосом не трогает.")
+                         : String(localized: "«Начни сессию в проекте» — после вашего «да». «Открой проект в Finder» или «в терминале» — сразу.")),
                 HelpFact(String(localized: "Напоминания"), String(localized: "«Напомни через 20 минут проверить деплой» — скажет в это время, а если вас нет у Mac, то когда вернётесь. «Что осталось?» перечислит их, «убери напоминания» уберёт после «да». Ещё: «повтори», «говори быстрее» или «медленнее».")),
                 HelpFact(String(localized: "Смотрит на экран, когда просят"), String(localized: "«Посмотри на экран», «что это за ошибка?» — делает один снимок переднего окна и отвечает по нему. Нужно разрешение macOS «Запись экрана». Снимок не сохраняется.")),
                 HelpFact(String(localized: "Что не снимает"), String(localized: "Окна менеджеров паролей и частные окна браузера; ничего — при заблокированном экране и во время звонка.")),
@@ -195,11 +203,13 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .panel:
             [HelpSection(facts: [
                 HelpFact(String(localized: "Поиск"), String(localized: "Поле сверху панели ищет проекты, сессии, команды и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах»."), symbol: "magnifyingglass"),
-                HelpFact(String(localized: "Команды и Siri"), String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Не спать», «Кто ждёт ответа» и «Задача Claude в фоне».")),
+                HelpFact(String(localized: "Команды и Siri"), Availability.macTools
+                         ? String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Не спать», «Кто ждёт ответа» и «Задача Claude в фоне».")
+                         : String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».")),
                 HelpFact(String(localized: "Свернуть блок"), String(localized: "Клик по заголовку блока сворачивает его; панель это запоминает."), symbol: "chevron.down"),
                 HelpFact(String(localized: "Ещё"), String(localized: "Строка «Свернуть» внизу панели оставляет лимиты, сессии и проекты; «Ещё» возвращает остальные блоки.")),
                 HelpFact(String(localized: "Внешний вид"), String(localized: "Тема, стеклянный фон, размер текста, ширина и плотность — Настройки → «Внешний вид»."), symbol: "paintbrush"),
-            ])]
+            ] + (HelpTopic.utilities.isShown ? [] : [ModuleKind.quickCommands].map { HelpFact($0.title, $0.summary, symbol: $0.symbol) }))]
         case .modules:
             [HelpSection(facts: [
                 HelpFact(String(localized: "Выключатель"), String(localized: "Выключенный модуль не работает в фоне, не виден в панели и строке меню и не присылает уведомлений. Его настройки и место в профилях сохраняются."), symbol: "switch.2"),
@@ -207,7 +217,10 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
              ]),
              HelpSection(title: String(localized: "Профили"), facts: [
                 HelpFact(String(localized: "Помощник"), String(localized: "Настройки → «Профили» → «+» → «Помощник…»: профиль по шагам — шаблон, папка, этапы, метрики, календарь, сервис AI, команды, права, блоки панели, строка меню, название. Справа — как это будет выглядеть."), symbol: "wand.and.stars"),
-                HelpFact(String(localized: "Добавить профиль"), String(localized: "Настройки → «Профили» → «+»: «Разработчик (GitHub)», «Видео», «Тексты», «Ресёрч», «Соцсети», «Утилиты Mac», «Свой». Выберите папку — профиль готов, дальше всё правится в его настройках."), symbol: "plus.circle"),
+                HelpFact(String(localized: "Добавить профиль"), Availability.macTools
+                         ? String(localized: "Настройки → «Профили» → «+»: «Разработчик (GitHub)», «Видео», «Тексты», «Ресёрч», «Соцсети», «Утилиты Mac», «Свой». Выберите папку — профиль готов, дальше всё правится в его настройках.")
+                         : String(localized: "Настройки → «Профили» → «+»: «Разработчик (GitHub)», «Видео», «Тексты», «Ресёрч», «Соцсети», «Свой». Выберите папку — профиль готов, дальше всё правится в его настройках."),
+                         symbol: "plus.circle"),
              ])]
         case .limits:
             [HelpSection(facts: [
@@ -324,7 +337,10 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
                 HelpFact(String(localized: "Как часто"), String(localized: "У каждого модуля на странице — «Как часто уведомлять»: каждый раз, не чаще раза в 15 мин, в час, в день или не присылать."), symbol: "clock"),
                 HelpFact("Telegram", String(localized: "Модуль «Telegram». «Общий бот» подключается одной кнопкой: «Подключить Telegram», затем «Start» в чате — создавать ничего не нужно. «Свой бот» — токен из @BotFather, без сервера AI Hub Bar между вами. Меню в самом боте: /menu — лимиты, сессии, задачи, Mac. Что дублировать — чипом «Telegram» на странице модуля."), symbol: "paperplane"),
                 HelpFact(String(localized: "Приложение в боте"), String(localized: "У общего бота кнопка меню открывает приложение прямо в Telegram: лимиты, сессии с «Разрешить» и «Отклонить», задачи и настройки уведомлений."), symbol: "apps.iphone"),
-                HelpFact(String(localized: "Выключить Telegram на время"), String(localized: "Плитка «Telegram» в «Быстрых переключателях» выключает уведомления в Telegram одним кликом и держит их выключенными, пока не нажмёте снова. Запросы разрешений и ответы бота приходят."), symbol: "bell.slash"),
+                HelpFact(String(localized: "Выключить Telegram на время"), Availability.macTools
+                         ? String(localized: "Плитка «Telegram» в «Быстрых переключателях» выключает уведомления в Telegram одним кликом и держит их выключенными, пока не нажмёте снова. Запросы разрешений и ответы бота приходят.")
+                         : String(localized: "Колокольчик вверху панели выключает уведомления в Telegram одним кликом и держит их выключенными, пока не нажмёте снова. Запросы разрешений и ответы бота приходят."),
+                         symbol: "bell.slash"),
                 HelpFact(String(localized: "Ответы из Telegram"), String(localized: "Запросы разрешений приходят в тот же бот с кнопками ✅ и ❌: включите «Запросы разрешений в этот бот» на странице модуля «Telegram». Через общий бот отвечать можно после «Ответы на запросы через общий бот» там же."), symbol: "hand.tap"),
                 HelpFact(String(localized: "Клик по уведомлению"), String(localized: "Ведёт к сессии, PR или журналу."), symbol: "cursorarrow.click"),
             ])]

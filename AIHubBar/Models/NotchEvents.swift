@@ -44,6 +44,10 @@ enum NotchEventKind: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// The ones Settings lists: «Ресурсы Mac» goes with the Mac's utilities (`Availability.macTools`). Its choice
+    /// stays stored.
+    static var offered: [NotchEventKind] { allCases.filter { $0 != .resources || !ModuleKind.resources.isWithdrawn } }
+
     /// The ones in the spec's table are on by default; calendar, resources and commands are there to switch on.
     static let defaultOn: [NotchEventKind] = [.request, .waiting, .done, .background, .limits, .context, .pullRequests]
 

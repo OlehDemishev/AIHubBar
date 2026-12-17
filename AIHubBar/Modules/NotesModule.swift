@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Заметки"),
         summary: String(localized: "Заметки в Markdown прямо в панели: вкладки, обычные файлы .md в папке, которую откроет любой редактор."),
         tagline: String(localized: "Markdown прямо в панели"),
+        isMacTool: true,
         keywords: [String(localized: "Папка")]
     )
 }
