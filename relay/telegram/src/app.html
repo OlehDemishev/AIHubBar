@@ -48,6 +48,7 @@
   .emoji { font-size: 20px; width: 26px; text-align: center; flex: none; }
   .chev { color: var(--hint); }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; } /* an odd last tile takes the whole row, no hole */
   .tile { background: var(--section); border-radius: var(--radius); padding: 14px; cursor: pointer; }
   .tile .big { font-size: 26px; font-weight: 600; margin-top: 4px; }
   .tile .label { color: var(--hint); font-size: 13px; }
@@ -246,8 +247,9 @@ function homeView() {
   html += `</div><div class="tiles">
     <div class="tile${state.requests.length ? " alert" : ""}" data-tab="sessions"><div class="label">✋ ${T.requests}</div><div class="big">${state.requests.length}</div></div>
     <div class="tile" data-tab="sessions"><div class="label">🤖 ${T.sessions}</div><div class="big">${working}<span class="label"> ${T.working}</span></div><div class="label">${waiting} ${T.waiting}</div></div>
-    <div class="tile" data-tab="task"><div class="label">🚀 ${T.runs}</div><div class="big">${running}</div></div>
-    <div class="tile" data-tab="more"><div class="label">💾 ${T.disk}</div><div class="big">${state.freeBytes ? bytes(state.freeBytes) : "—"}</div></div></div>`;
+    <div class="tile" data-tab="task"><div class="label">🚀 ${T.runs}</div><div class="big">${running}</div></div>` +
+    // Only a Mac that sends its free space gets the tile (one with «Диск» hidden sends none, docs/DECISIONS.md).
+    (state.freeBytes != null ? `<div class="tile" data-tab="more"><div class="label">💾 ${T.disk}</div><div class="big">${bytes(state.freeBytes)}</div></div>` : "") + `</div>`;
   return html;
 }
 
@@ -317,9 +319,11 @@ function toggleRow(emoji, title, on, attrs, sub) {
 
 function moreView() {
   let html = "";
-  html += `<h2>🖥 ${esc(state.mac)}</h2><div class="list">`;
-  if (state.keepAwake != null) html += toggleRow("☕", T.keepAwake, state.keepAwake, `data-toggle="keepAwake"`, T.keepAwakeHint);
-  html += `<div class="row"><span class="emoji">💾</span><div class="grow"><div class="title">${T.disk}</div></div><b>${state.freeBytes ? bytes(state.freeBytes) : "—"}</b></div></div>`;
+  // The Mac's block only with what the Mac sends: none of it once «Не спать» and «Диск» are hidden there.
+  let mac = "";
+  if (state.keepAwake != null) mac += toggleRow("☕", T.keepAwake, state.keepAwake, `data-toggle="keepAwake"`, T.keepAwakeHint);
+  if (state.freeBytes != null) mac += `<div class="row"><span class="emoji">💾</span><div class="grow"><div class="title">${T.disk}</div></div><b>${bytes(state.freeBytes)}</b></div>`;
+  if (mac) html += `<h2>🖥 ${esc(state.mac)}</h2><div class="list">${mac}</div>`;
   if (state.commands.length) {
     html += `<h2>▶️ ${T.commands}</h2>` + (state.commandsAllowed ? "" : `<div class="banner">🔒 ${T.commandsLocked}</div>`) + `<div class="list">` +
       state.commands.map((c) => `<div class="row${state.commandsAllowed ? " tap" : ""}" ${state.commandsAllowed ? `data-act="command" data-id="${esc(c.id)}" data-confirm="${c.confirm ? 1 : 0}" data-title="${esc(c.title)}"` : ""}>
