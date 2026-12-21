@@ -5,7 +5,7 @@
 **Updated:** 2026-12-21
 
 **Now:**
-- «Быстрые команды» and the menu bar's «Диск» switched off for everyone under the same `Availability.Released.macTools` («оставляем только AI», Oleh 2026-12-21; branch `feat/ai-only-quick-commands-disk`, waiting for a cross-check, not pushed)
+- «Быстрые команды» and the menu bar's «Диск» switched off for everyone under the same `Availability.Released.macTools` («оставляем только AI», Oleh 2026-12-21; merged #1161, 2026-12-21, with the Telegram bot's «Мак» screen hidden too; not in a build; left: the mini app still draws an empty «Диск» tile — a relay web client change)
 - the Mac's general utilities (resources, keep awake, toggles, layout, clipboard, notes) switched off for everyone behind `Availability.Released.macTools`; «Не спать» keeps «Пока работает Claude» (a switch in «Сессии») and the rule for a Mac others see (branch `feat/disable-mac-tools`, cross-checked by Gemini, findings fixed; merged #1159, 2026-12-17; not released yet)
 - Gemini limits: the panel says when Gemini CLI's exact quota can't be read (#1155) and now points to Antigravity's quota, since Google refuses Gemini CLI's sign-in for personal accounts (merged #1157, 2026-12-10); not released yet. Oleh's AI Pro now shows through Antigravity's quota (turned on 2026-12-10; numbers refresh while `agy` is open)
 - Lumen crashed the app on a Mac without a working microphone (0.17.0–0.17.1, «Откликаться на имя» on): fixed (#1145), out in 0.17.2 (2026-12-09), seen live on the Mac mini
