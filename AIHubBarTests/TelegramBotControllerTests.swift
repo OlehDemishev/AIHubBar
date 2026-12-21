@@ -272,13 +272,30 @@ struct TelegramBotControllerTests {
         #expect(bot.controller.currentMenu.entries.contains { $0.item == .command(command.id) }, "the line flipped: back")
     }
 
-    /// «Диск» hidden (`Availability.macTools`): the Mac's screen says no free space.
+    /// A ▶️ button of another profile's menu, sent before: refused too, and never a task's text.
+    @Test func aHiddenCommandFromAnotherMenuIsNoTask() async throws {
+        let bot = Bot()
+        let command = bot.addCommand()
+        let project = try bot.project()
+        bot.controller.projectList = { [project] }
+        bot.controller.commandsWithdrawn = { true }
+        #expect(!bot.settings.telegramBot.menu(for: nil).contains(.command(command.id)), "not in this menu")
+        await bot.controller.handle(press(.taskProject(BotRoute.projectKey(project.path))), afterGap: false)
+        await bot.controller.handle(message("▶️ \(command.title)"), afterGap: false)
+        await settle()
+        #expect(bot.controller.taskDraft?.text == nil && bot.ranCommands.isEmpty)
+        #expect(bot.sent.contains { $0.contains("Модуль «Быстрые команды» выключен") })
+    }
+
+    /// «Диск» hidden (`Availability.macTools`): the Mac's screen and the mini app say no free space.
     @Test func theMacScreenWithoutFreeSpace() {
         let bot = Bot()
         bot.controller.freeSpaceWithdrawn = { false }
         #expect(bot.controller.macScreen.html.contains("💾"))
+        #expect(bot.controller.miniAppState.freeBytes != nil)
         bot.controller.freeSpaceWithdrawn = { true }
         #expect(!bot.controller.macScreen.html.contains("💾"))
+        #expect(bot.controller.miniAppState.freeBytes == nil)
         #expect(bot.controller.macScreen.buttons.count == 1, "with «Не спать» off too: the way back alone")
     }
 

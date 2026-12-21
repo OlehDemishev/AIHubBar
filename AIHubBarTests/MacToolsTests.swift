@@ -341,6 +341,22 @@ struct MacToolsTests {
         #expect(!MenuBarComposer.accessibilityText(menuBarItem, data).contains("свободно"), "nor in the tooltip")
     }
 
+    @Test func aHiddenElementsDividerIsNotDrawn() {
+        var config = MenuBarConfig.make(.minimum)
+        config.set(.disk) { $0.enabled = true }
+        config.set(.mode) { $0.enabled = true; $0.showName = true }
+        config.addDivider(.chevron, after: .disk)
+        config.addDivider(.slash, after: .icon)
+        var switchedOff = config
+        switchedOff.set(.disk) { $0.enabled = false }
+        #expect(MenuBarComposer.strip(switchedOff, .sample).contains(.divider(.chevron)), "an element merely off still draws its divider")
+        let drawn = config.hiding([.disk, .cpu])
+        let pieces = MenuBarComposer.strip(drawn, .sample)
+        #expect(!pieces.contains(.divider(.chevron)), "the divider after «Диск» goes with it")
+        #expect(drawn.dividers.map(\.style) == [.slash], "the others stay")
+        #expect(config.dividers.count == 2, "the saved config keeps it")
+    }
+
     @Test func theDiskElementKeepsItsPlace() throws {
         let (modes, _, dir) = try store()
         defer { try? FileManager.default.removeItem(at: dir) }

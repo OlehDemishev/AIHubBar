@@ -125,10 +125,21 @@ struct BotMenuConfig: Codable, Equatable, Sendable {
         if items.contains(item.id) { items.removeAll { $0 == item.id } } else { items.append(item.id) }
     }
 
-    /// Moves an item up (`by` < 0) or down among the chosen ones.
-    mutating func move(_ item: BotMenuItem, by offset: Int) {
-        guard let index = items.firstIndex(of: item.id) else { return }
-        let target = min(max(index + offset, 0), items.count - 1)
+    /// Moves an item up (`by` < 0) or down among the chosen ones. Items not `shown` (a hidden quick command,
+    /// `Availability.macTools`) are stepped over and keep their places, so each click moves past a visible one.
+    mutating func move(_ item: BotMenuItem, by offset: Int, shown: (String) -> Bool = { _ in true }) {
+        guard let index = items.firstIndex(of: item.id), offset != 0 else { return }
+        let step = offset < 0 ? -1 : 1
+        var target = index
+        var left = abs(offset)
+        var probe = index + step
+        while left > 0, items.indices.contains(probe) {
+            if shown(items[probe]) {
+                target = probe
+                left -= 1
+            }
+            probe += step
+        }
         items.insert(items.remove(at: index), at: target)
     }
 }

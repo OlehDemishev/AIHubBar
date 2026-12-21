@@ -12,13 +12,10 @@ extension TelegramBotController {
         BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: offeredCommands)
     }
 
-    /// A ▶️ press of a keyboard sent before «Быстрые команды» was hidden.
+    /// A ▶️ press of a keyboard sent before «Быстрые команды» was hidden, from any profile's menu: every quick command
+    /// button starts with ▶️ and no screen's does.
     func isWithdrawnCommand(_ text: String) -> Bool {
-        guard commandsWithdrawn() else { return false }
-        if case .command? = BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: settings.quickCommands).item(forText: text) {
-            return true
-        }
-        return false
+        commandsWithdrawn() && text.trimmingCharacters(in: .whitespaces).hasPrefix("▶️ ")
     }
 
     /// An old quick command button: says the module is off, runs nothing, and 🏠 brings the menu without it.

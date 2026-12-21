@@ -19,11 +19,14 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
     var drawn: MenuBarConfig { hiding(MenuBarElement.Kind.withdrawn) }
 
     /// The same, for the elements given (the menu bar item and «Строка меню» pass `ProfileStore.withdrawnElements`).
+    /// The dividers placed after them go too, as in «Строка меню»'s chips: this copy is only drawn, the saved config
+    /// keeps them.
     func hiding(_ hidden: Set<MenuBarElement.Kind>) -> MenuBarConfig {
         var config = self
         for index in config.elements.indices where hidden.contains(config.elements[index].kind) {
             config.elements[index].enabled = false
         }
+        config.dividers.removeAll { $0.after.map(hidden.contains) == true }
         return config
     }
 

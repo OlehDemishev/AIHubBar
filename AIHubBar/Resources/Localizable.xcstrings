@@ -158294,6 +158294,82 @@
         }
       }
     },
+    "Поиск по проектам и сессиям — из любой программы, сочетанием в Настройках → «Клавиши».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث في المشاريع والجلسات من أي تطبيق باستخدام الاختصار في الإعدادات ← «الاختصارات»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach Projekten und Sitzungen aus jeder App, mit dem Kurzbefehl unter Einstellungen → „Kurzbefehle“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search projects and sessions from any app, with the shortcut in Settings → “Shortcuts”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca proyectos y sesiones desde cualquier app con el atajo de Ajustes → «Atajos»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherchez projets et sessions depuis n’importe quelle app, avec le raccourci de Réglages → « Raccourcis »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari proyek dan sesi dari aplikasi apa pun dengan pintasan di Pengaturan → “Pintasan”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca progetti e sessioni da qualsiasi app, con la scorciatoia in Impostazioni → «Scorciatoie»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトとセッションの検索は、設定 →「ショートカット」のショートカットでどのアプリからでも使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트와 세션 검색은 설정 → «단축키»의 단축키로 어느 앱에서든 할 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukaj projektów i sesji z dowolnej aplikacji skrótem z Ustawień → „Skróty”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque projetos e sessões em qualquer app, com o atalho em Ajustes → “Atalhos”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук проєктів і сесій — з будь-якої програми, сполученням клавіш у Налаштуваннях → «Клавіші»."
+          }
+        }
+      }
+    },
     "Поиск по проектам, сессиям и командам — из любой программы, сочетанием в Настройках → «Клавиши».": {
       "localizations": {
         "ar": {

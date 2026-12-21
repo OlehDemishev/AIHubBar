@@ -271,16 +271,19 @@ struct TelegramMenuSection: View {
     private func row(_ item: BotMenuItem) -> some View {
         let title = BotMenu.title(item, commands: bot.offeredCommands)
         let chosen = config.contains(item)
+        // A hidden quick command's entry (`Availability.macTools`) is stepped over, not swapped with.
+        let listed = Set(items.map(\.id))
+        let shown: (String) -> Bool = { listed.contains($0) }
         return HStack {
             Toggle(title, isOn: Binding(get: { chosen }, set: { _ in edit { $0.toggle(item) } }))
                 .disabled(item == .screen(.home))
             Spacer()
             if chosen, item != .screen(.home) {
-                Button { edit { $0.move(item, by: -1) } } label: { Image(systemName: "chevron.up") }
+                Button { edit { $0.move(item, by: -1, shown: shown) } } label: { Image(systemName: "chevron.up") }
                     .buttonStyle(.borderless)
                     .help("Выше")
                     .accessibilityLabel(String(localized: "Выше: \(title)"))
-                Button { edit { $0.move(item, by: 1) } } label: { Image(systemName: "chevron.down") }
+                Button { edit { $0.move(item, by: 1, shown: shown) } } label: { Image(systemName: "chevron.down") }
                     .buttonStyle(.borderless)
                     .help("Ниже")
                     .accessibilityLabel(String(localized: "Ниже: \(title)"))

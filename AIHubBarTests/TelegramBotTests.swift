@@ -138,6 +138,21 @@ struct TelegramBotTests {
         #expect(config.items.first == "cmd:\(deploy.id)")
     }
 
+    /// A hidden quick command's entry (`Availability.macTools`) is stepped over and keeps its place.
+    @Test func aMoveStepsOverHiddenEntries() {
+        var config = BotMenuConfig(items: ["screen:home", "screen:sessions", "cmd:hidden", "screen:limits"], columns: 2)
+        let shown: (String) -> Bool = { !$0.hasPrefix("cmd:") }
+        config.move(.screen(.limits), by: -1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:limits", "screen:sessions", "cmd:hidden"])
+        config.move(.screen(.sessions), by: -1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:limits", "cmd:hidden"])
+        config.move(.screen(.limits), by: 1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:limits", "cmd:hidden"], "nothing visible below: stays")
+        config.items = ["screen:sessions", "cmd:hidden", "screen:limits"]
+        config.move(.screen(.sessions), by: 1, shown: shown)
+        #expect(config.items == ["cmd:hidden", "screen:limits", "screen:sessions"], "past the visible one")
+    }
+
     @Test func profilesCanHaveTheirOwnMenu() {
         var settings = TelegramBotSettings()
         #expect(settings.menu(for: "work") == BotMenuConfig())

@@ -85,8 +85,12 @@ extension TelegramBotController {
     }
 
     var miniAppState: MiniAppState {
-        let free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage
+        // «Диск» hidden (`freeSpaceWithdrawn`): not read, not sent.
+        var free: Int64?
+        if !freeSpaceWithdrawn() {
+            free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage
+        }
         return MiniAppState(
             mac: macName, freeBytes: free, keepAwake: keepAwakeState(),
             sessions: sessions.items.filter { $0.state == .waiting || $0.state == .running }.map { item in
