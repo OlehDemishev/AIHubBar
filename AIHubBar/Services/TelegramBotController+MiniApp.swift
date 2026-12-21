@@ -50,6 +50,8 @@ extension TelegramBotController {
             let text = (try? String(contentsOf: run.logURL, encoding: .utf8)) ?? ""
             return MiniAppReply(ok: true, log: MiniAppReply.logLines(StreamJSON.entries(fromLog: text)))
         case let .command(id):
+            // A button of an app opened before «Быстрые команды» was hidden.
+            guard !commandsWithdrawn() else { return .failure(String(localized: "Модуль «Быстрые команды» выключен")) }
             guard !usesSharedBot || settings.telegramBot.commandsOverShared == true else {
                 return .failure(String(localized: "Быстрые команды через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Быстрые команды через общий бот»."))
             }
@@ -116,7 +118,7 @@ extension TelegramBotController {
                 .map { MiniAppState.Run(id: $0.id, project: $0.project, task: $0.task, state: $0.state.rawValue, paused: $0.isPaused,
                                         startedAt: $0.startedAt, pr: $0.pullRequestURL) },
             tasksAllowed: tasksAllowed,
-            commands: settings.quickCommands.map { MiniAppState.Command(id: $0.id, title: $0.title, confirm: $0.confirm) },
+            commands: offeredCommands.map { MiniAppState.Command(id: $0.id, title: $0.title, confirm: $0.confirm) },
             commandsAllowed: !usesSharedBot || settings.telegramBot.commandsOverShared == true,
             events: BotEvent.allCases.map { MiniAppState.Event(id: $0.rawValue, title: $0.title, on: isOn($0)) },
             quiet: settings.telegramBot.quietHours, quietPresets: QuietHours.presets,

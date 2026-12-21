@@ -32,6 +32,11 @@ final class TelegramBotController {
     var limitServices: () -> [ServiceUsage] = { [] }
     /// Runs a quick command and returns how it went (`QuickToolsController.runForBot`).
     var runCommand: (QuickCommand) async -> (ok: Bool, text: String) = { _ in (false, "") }
+    /// «Быстрые команды» hidden for everyone (`Availability.macTools`): the bot offers none and runs none; the menu
+    /// config keeps their buttons.
+    var commandsWithdrawn: () -> Bool = { ModuleKind.quickCommands.isWithdrawn }
+    /// «Диск» hidden for everyone (`Availability.macTools`): the Mac's screen says no free space.
+    var freeSpaceWithdrawn: () -> Bool = { MenuBarElement.Kind.disk.isWithdrawn }
 
     /// The shared bot's connection; used while `usesSharedBot`.
     let relay = TelegramRelay()

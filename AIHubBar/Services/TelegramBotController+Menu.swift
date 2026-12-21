@@ -4,9 +4,27 @@ import Foundation
 extension TelegramBotController {
     // MARK: - The menu and quick commands
 
+    /// The quick commands the bot offers: none while «Быстрые команды» is hidden (`commandsWithdrawn`).
+    var offeredCommands: [QuickCommand] { commandsWithdrawn() ? [] : settings.quickCommands }
+
     /// The menu at the bottom for the current profile.
     var currentMenu: BotMenu {
-        BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: settings.quickCommands)
+        BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: offeredCommands)
+    }
+
+    /// A ▶️ press of a keyboard sent before «Быстрые команды» was hidden.
+    func isWithdrawnCommand(_ text: String) -> Bool {
+        guard commandsWithdrawn() else { return false }
+        if case .command? = BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: settings.quickCommands).item(forText: text) {
+            return true
+        }
+        return false
+    }
+
+    /// An old quick command button: says the module is off, runs nothing, and 🏠 brings the menu without it.
+    func refuseCommand() async {
+        _ = await send(BotMessage(html: "🔒 " + RunMessage.escape(String(localized: "Модуль «Быстрые команды» выключен"))))
+        await show(.home, tapID: nil)
     }
 
     /// The menu the bot's ⚙️ edits: the current profile's own, if it has one, else the common one.
@@ -22,7 +40,7 @@ extension TelegramBotController {
 
     var menuScreen: BotMessage {
         let profile = editedProfile.flatMap { _ in currentProfile()?.name }
-        return BotScreens.menuSetup(settings.telegramBot.menu(for: editedProfile), commands: settings.quickCommands, profile: profile)
+        return BotScreens.menuSetup(settings.telegramBot.menu(for: editedProfile), commands: offeredCommands, profile: profile)
     }
 
     /// The profile changed: if its menu differs from the one in the chat, 🏠 brings the new one.
@@ -55,6 +73,7 @@ extension TelegramBotController {
     /// A quick command from the menu: over the shared bot only with its switch on, and then always asked first (§7);
     /// otherwise asked first when the command says so.
     func askOrRun(_ id: String) async {
+        guard !commandsWithdrawn() else { return await refuseCommand() }
         guard let command = settings.quickCommands.first(where: { $0.id == id }) else { return }
         if usesSharedBot, settings.telegramBot.commandsOverShared != true {
             _ = await send(BotMessage(html: "🔒 " + RunMessage.escape(String(localized: "Быстрые команды через общий бот выключены. На Mac: Настройки → Модули → Telegram → «Быстрые команды через общий бот»."))))
@@ -68,6 +87,7 @@ extension TelegramBotController {
     }
 
     func run(commandID id: String) async {
+        guard !commandsWithdrawn() else { return await refuseCommand() }
         guard let command = settings.quickCommands.first(where: { $0.id == id }) else { return }
         if usesSharedBot, settings.telegramBot.commandsOverShared != true { return }
         AppLog.action("Telegram: quick command started", says: String(localized: "Telegram: быстрая команда запущена"))

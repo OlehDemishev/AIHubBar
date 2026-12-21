@@ -223,7 +223,7 @@ struct TelegramMenuSection: View {
                 }
             }
             .disabled(isProfileWithoutOwnMenu)
-            if bot.usesSharedBot {
+            if bot.usesSharedBot, !bot.commandsWithdrawn() {
                 Toggle("Быстрые команды через общий бот", systemImage: "lock.open", isOn: Binding(
                     get: { settings.telegramBot.commandsOverShared == true },
                     set: { settings.telegramBot.commandsOverShared = $0 }
@@ -246,7 +246,10 @@ struct TelegramMenuSection: View {
         } header: {
             Text("Меню в боте")
         } footer: {
-            Footnote(text: String(localized: "Кнопки внизу чата: разделы бота и ваши быстрые команды (Модули → «Быстрые команды»). 🏠 есть всегда. Команда из меню выполняется на этом Mac, итог приходит в чат; «Спрашивать перед запуском» спрашивает и там. Удобно 6–9 кнопок."))
+            // «Быстрые команды» hidden (`Availability.macTools`): the menu has the bot's screens alone.
+            Footnote(text: bot.commandsWithdrawn()
+                     ? String(localized: "Кнопки внизу чата — разделы бота. 🏠 есть всегда.")
+                     : String(localized: "Кнопки внизу чата: разделы бота и ваши быстрые команды (Модули → «Быстрые команды»). 🏠 есть всегда. Команда из меню выполняется на этом Mac, итог приходит в чат; «Спрашивать перед запуском» спрашивает и там. Удобно 6–9 кнопок."))
         }
     }
 
@@ -260,13 +263,13 @@ struct TelegramMenuSection: View {
 
     /// The chosen ones in their order, then the rest.
     private var items: [BotMenuItem] {
-        let all = BotScreen.menuScreens.map(BotMenuItem.screen) + settings.quickCommands.map { BotMenuItem.command($0.id) }
+        let all = BotScreen.menuScreens.map(BotMenuItem.screen) + bot.offeredCommands.map { BotMenuItem.command($0.id) }
         let chosen = config.items.compactMap(BotMenuItem.init(id:)).filter(all.contains)
         return (chosen.contains(.screen(.home)) ? [] : [.screen(.home)]) + chosen + all.filter { !chosen.contains($0) && $0 != .screen(.home) }
     }
 
     private func row(_ item: BotMenuItem) -> some View {
-        let title = BotMenu.title(item, commands: settings.quickCommands)
+        let title = BotMenu.title(item, commands: bot.offeredCommands)
         let chosen = config.contains(item)
         return HStack {
             Toggle(title, isOn: Binding(get: { chosen }, set: { _ in edit { $0.toggle(item) } }))

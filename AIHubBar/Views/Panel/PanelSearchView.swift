@@ -26,6 +26,11 @@ enum PanelSearch {
 
     static let limit = 12
 
+    /// The quick commands search finds: while the module works, so never while it is hidden (`Availability.macTools`).
+    @MainActor static func quickCommands(_ commands: [QuickCommand], modes: ProfileStore) -> [Item] {
+        modes.isOn(.quickCommands) ? commands.map { Item(id: $0.id, name: $0.title, detail: "") } : []
+    }
+
     static func results(_ query: String, sessions: [Item], projects: [Item], quickCommands: [Item], prompts: [Item] = []) -> [Result] {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return [] }
@@ -71,7 +76,9 @@ struct PanelSearchField: View {
         HStack(spacing: isBar ? 10 : 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Design.Base.secondary.color)
-            TextField(placeholder ?? String(localized: "Найти проект, сессию, команду…"), text: $query)
+            // Quick commands hidden (`Availability.macTools`): nothing of them is promised.
+            TextField(placeholder ?? (Availability.macTools ? String(localized: "Найти проект, сессию, команду…")
+                                                            : String(localized: "Найти проект или сессию…")), text: $query)
                 .textFieldStyle(.plain)
                 .focused(focused)
                 .onSubmit(onSubmit)
@@ -245,8 +252,7 @@ struct QuickSearchWindow: View {
         let projectItems = folders.isActive
             ? folders.projects.map { PanelSearch.Item(id: $0.path, name: $0.name, detail: "") }
             : store.projects.map { PanelSearch.Item(id: $0.path, name: $0.name, detail: $0.branch ?? "") }
-        let quick = modes.isOn(.quickCommands)
-            ? settings.quickCommands.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: "") } : []
+        let quick = PanelSearch.quickCommands(settings.quickCommands, modes: modes)
         // Prompts run in a git project: not offered where the profile's projects are folders.
         let prompts = folders.isActive ? [] : settings.savedPrompts.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: $0.text) }
         return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick, prompts: prompts)

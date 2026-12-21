@@ -2,12 +2,15 @@ import Foundation
 import Testing
 @testable import AIHubBar
 
-/// The Mac's general utilities are hidden for everyone (`Availability.macTools`, Oleh 2026-12-17): «Ресурсы Mac»,
-/// «Не спать», «Быстрые переключатели», «Раскладка», «История буфера», «Заметки». Their data stays; one line brings
-/// them back; of «Не спать» only `whileClaudeWorks` (a switch in «Сессии») and `whileSeen` live on.
+/// What is not AI is hidden for everyone (`Availability.macTools`): the Mac's general utilities «Ресурсы Mac», «Не
+/// спать», «Быстрые переключатели», «Раскладка», «История буфера», «Заметки» (Oleh, 2026-12-17), then «Быстрые
+/// команды» and the menu bar's «Диск» (2026-12-21). Their data stays; one line brings them back; of «Не спать» only
+/// `whileClaudeWorks` (a switch in «Сессии») and `whileSeen` live on.
 @MainActor
 struct MacToolsTests {
     static let tools: [ModuleKind] = [.resources, .keepAwake, .toggles, .layout, .clipboard, .notes]
+    /// Every hidden module: the utilities and «Быстрые команды».
+    static let hidden: [ModuleKind] = tools + [.quickCommands]
 
     private func store(_ profile: String = Self.utilitiesProfile) throws -> (ProfileStore, AppSettings, URL) {
         let name = "aihubbar-mactools-\(UUID().uuidString)"
@@ -40,11 +43,17 @@ struct MacToolsTests {
             #expect(Availability.macTools == Availability.Released.macTools, "beta \(on)")
         }
         #expect(!Availability.Released.macTools, "hidden in this build")
-        #expect(Set(ModuleDefinition.all.filter(\.isMacTool).map(\.kind)) == Set(Self.tools))
+        #expect(Set(ModuleDefinition.all.filter(\.isMacTool).map(\.kind)) == Set(Self.hidden))
         for kind in ModuleKind.allCases {
-            #expect(kind.isWithdrawn(macTools: false) == Self.tools.contains(kind), "\(kind)")
+            #expect(kind.isWithdrawn(macTools: false) == Self.hidden.contains(kind), "\(kind)")
             #expect(!kind.isWithdrawn(macTools: true), "\(kind)")
         }
+        // The menu bar: a hidden module's elements, and «Диск», which belongs to no module.
+        for kind in MenuBarElement.Kind.allCases {
+            let hidden = kind == .disk || kind.module.map(Self.hidden.contains) == true
+            #expect(kind.isWithdrawn(macTools: false) == hidden && !kind.isWithdrawn(macTools: true), "\(kind)")
+        }
+        #expect(MenuBarElement.Kind.withdrawn.contains(.disk) == !Availability.macTools)
     }
 
     @Test func hiddenModulesAreOffForBetaTestersToo() throws {
@@ -53,13 +62,15 @@ struct MacToolsTests {
         modes.showsMacTools = false
         for beta in [false, true] {
             settings.betaUpdates = beta
-            for kind in Self.tools {
+            for kind in Self.hidden {
                 #expect(!modes.isOn(kind) && modes.isSilenced(kind) && modes.isWithdrawn(kind), "\(kind), beta \(beta)")
                 #expect(!ModuleSwitch.isOffered(kind, settings: settings, modes: modes) && !ModuleSwitch.canSwitch(kind, modes: modes))
             }
-            #expect(modes.isOn(.quickCommands) && modes.isOn(.limits) && modes.isOn(.sessions))
+            #expect(modes.isOn(.limits) && modes.isOn(.sessions))
         }
-        #expect(SettingsPane(rawValue: "module.resources") == nil && SettingsPane(rawValue: "module.quickCommands") != nil)
+        #expect(SettingsPane(rawValue: "module.resources") == nil && SettingsPane(rawValue: "module.quickCommands") == nil)
+        #expect(SettingsPane(rawValue: "module.limits") != nil)
+        #expect(!SettingsPane.menuBar.keywords.contains(MenuBarElement.Kind.disk.title), "«Диск» is not searched for")
     }
 
     @Test func aNotInstalledToolIsSilencedToo() throws {
@@ -110,9 +121,19 @@ struct MacToolsTests {
         let (modes, _, dir) = try store()
         defer { try? FileManager.default.removeItem(at: dir) }
         modes.showsMacTools = false
-        #expect(modes.panelModules == [.limits, .sessions, .quickCommands], "limits and sessions come back on top")
+        #expect(modes.panelModules == [.limits, .sessions], "limits and sessions come back on top")
         modes.setOn(.limits, false)
-        #expect(modes.panelModules == [.sessions, .quickCommands], "switched off stays off")
+        #expect(modes.panelModules == [.sessions], "switched off stays off")
+    }
+
+    @Test func aQuickCommandsProfileStillOpensAPanel() throws {
+        let (modes, _, dir) = try store(#"{"id": "m1", "name": "Кнопки", "calendar": "off", "showProjects": false, "modules": [{"kind": "limits", "shown": false}, {"kind": "sessions", "shown": false}, {"kind": "quickCommands", "shown": true, "commands": ["a"]}]}"#)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        modes.showsMacTools = false
+        #expect(modes.panelModules == [.limits, .sessions], "nothing but a hidden module: limits and sessions")
+        #expect(modes.current?.module(.quickCommands)?.commands == ["a"], "its own choice is kept")
+        modes.showsMacTools = true
+        #expect(modes.panelModules == [.quickCommands], "the line flipped: as it was")
     }
 
     @Test func anOrdinaryProfileIsLeftAsItIs() throws {
@@ -130,7 +151,9 @@ struct MacToolsTests {
         #expect(ProfileTemplate.loadAll(language: .ru).filter { $0.id != "utilities" }.allSatisfy { $0.isOffered(macTools: false) })
         var draft = AssistantDraft(firstLaunch: false, menuBar: .make(.limits), reminderHours: [24])
         draft.choose(utilities, macTools: false)
-        #expect(draft.extraModules == [.quickCommands], "an old link to the template takes nothing hidden")
+        #expect(draft.extraModules.isEmpty, "an old link to the template takes nothing hidden")
+        draft.choose(utilities, macTools: true)
+        #expect(draft.extraModules == [.resources, .keepAwake, .quickCommands, .toggles])
         let developer = try #require(ProfileTemplate.loadAll(language: .ru).first { $0.id == "developer" })
         draft.choose(developer, macTools: false)
         #expect(!draft.extraModules.contains(.keepAwake))
@@ -309,7 +332,46 @@ struct MacToolsTests {
         config.set(.cpu) { $0.enabled = true }
         #expect(config.drawn.element(.cpu).enabled == Availability.macTools)
         #expect(config.drawn.element(.keepAwake).enabled == (Availability.macTools && config.element(.keepAwake).enabled))
-        #expect(config.element(.cpu).enabled, "only drawn so")
+        #expect(config.drawn.element(.disk).enabled == Availability.macTools, "«Диск» as well")
+        #expect(config.element(.cpu).enabled && config.element(.disk).enabled, "only drawn so")
+        let menuBarItem = config.hiding([.disk])
+        #expect(!menuBarItem.element(.disk).enabled && menuBarItem.element(.session).enabled == config.element(.session).enabled)
+        var data = MenuBarData.sample
+        data.diskFreeBytes = 1_000_000_000
+        #expect(!MenuBarComposer.accessibilityText(menuBarItem, data).contains("свободно"), "nor in the tooltip")
+    }
+
+    @Test func theDiskElementKeepsItsPlace() throws {
+        let (modes, _, dir) = try store()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        modes.showsMacTools = false
+        var config = MenuBarConfig.make(.limits)
+        config.set(.disk) { $0.enabled = true; $0.diskBelowGB = 7 }
+        config.addDivider(.bar, after: .disk)
+        let before = config
+        let hidden = modes.withdrawnElements
+        #expect(hidden.contains(.disk) && hidden.contains(.cpu) && !hidden.contains(.session) && !hidden.contains(.icon))
+        let chips = config.arranged(hiding: hidden)
+        #expect(!chips.contains(.element(.disk)))
+        #expect(!chips.contains { if case let .divider(d) = $0 { d.after == .disk } else { false } }, "its divider hides with it")
+
+        // Reordered: «Диск» stays where it was, switched on, with its threshold and divider.
+        var order = chips
+        order.swapAt(0, 1)
+        config.arrange(order)
+        #expect(config.elements.firstIndex { $0.kind == .disk } == before.elements.firstIndex { $0.kind == .disk })
+        #expect(config.element(.disk).enabled && config.element(.disk).diskBelowGB == 7)
+        #expect(config.dividers.contains { $0.after == .disk })
+
+        // A ready-made set leaves it as it was; the saved config round-trips.
+        config.takeElements(of: .minimum, keeping: hidden)
+        #expect(config.element(.disk).enabled && config.element(.disk).diskBelowGB == 7)
+        let decoded = try JSONDecoder().decode(MenuBarConfig.self, from: JSONEncoder().encode(config))
+        #expect(decoded.element(.disk) == config.element(.disk))
+
+        modes.showsMacTools = true
+        #expect(modes.withdrawnElements.isEmpty, "the line flipped: back")
+        #expect(config.arranged(hiding: modes.withdrawnElements).contains(.element(.disk)))
     }
 
     @Test func settingsSayWhatThePanelShows() throws {
@@ -318,7 +380,53 @@ struct MacToolsTests {
         modes.showsMacTools = false
         let shown = try #require(modes.current).moduleList.filter(\.shown).map(\.kind)
         #expect(modes.panelModules(shown: shown) == modes.panelModules)
-        #expect(modes.panelModules(shown: shown) == [.limits, .sessions, .quickCommands], "not «Панель пуста»")
+        #expect(modes.panelModules(shown: shown) == [.limits, .sessions], "not «Панель пуста»")
+    }
+
+    // MARK: Quick commands
+
+    @Test func hiddenQuickCommandsRegisterNoHotKeys() {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "aihubbar-mactools-keys-\(UUID().uuidString)")!)
+        settings.quickCommands = [QuickCommand(id: "a", title: "A", kind: .script, value: "true",
+                                               hotKey: KeyCombo(keyCode: 40, modifiers: UInt32(0x1000 | 0x0800)))]
+        var registered: [[String]] = []
+        let hotKeys = CommandHotKeys(settings: settings, isInstalled: { true }) { keys in
+            registered.append(keys.map(\.command))
+            return []
+        }
+        #expect(!hotKeys.isWithdrawn() == Availability.macTools, "hidden by default, whoever made it")
+        hotKeys.isWithdrawn = { true }
+        hotKeys.refresh()
+        #expect(registered.last == [] && hotKeys.registered.isEmpty && hotKeys.problems.isEmpty, "installed and on, yet no key")
+        hotKeys.isWithdrawn = { false }
+        hotKeys.refresh()
+        #expect(registered.last == ["a"] && settings.quickCommands.first?.hotKey != nil, "the line flipped: its key is back")
+    }
+
+    @Test func searchFindsNoHiddenQuickCommands() throws {
+        let (modes, _, dir) = try store()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let commands = [QuickCommand(id: "q", title: "Загрузки", kind: .open, value: "~/Downloads")]
+        modes.showsMacTools = false
+        let hidden = PanelSearch.quickCommands(commands, modes: modes)
+        #expect(hidden.isEmpty)
+        #expect(PanelSearch.results("загр", sessions: [], projects: [], quickCommands: hidden).isEmpty)
+        modes.showsMacTools = true
+        #expect(PanelSearch.quickCommands(commands, modes: modes).map(\.id) == ["q"])
+    }
+
+    @Test func anOldShortcutRunsNoQuickCommand() {
+        #expect(RunQuickCommandIntent.isDiscoverable == Availability.macTools)
+        #expect(RunQuickCommandIntent.refusal(withdrawn: true) == "Модуль «Быстрые команды» выключен")
+        #expect(RunQuickCommandIntent.refusal(withdrawn: false) == nil)
+    }
+
+    @Test func commandResultsKeepAPage() {
+        // Results of a profile's commands («Готово: …») are AI's: their frequency is set in «Проекты» too.
+        #expect(NotificationKind.of(.projects) == [.pullRequests, .commands])
+        #expect(NotificationKind.commands.module == nil, "nobody's: «Проекты» switched off doesn't silence them")
+        #expect(ModuleKind.allCases.contains { !$0.isWithdrawn(macTools: false) && NotificationKind.of($0).contains(.commands) })
+        #expect(NotificationKind.commands.title.contains("быстрые") == Availability.macTools)
     }
 
     // MARK: Lumen

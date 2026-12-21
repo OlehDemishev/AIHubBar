@@ -14,9 +14,18 @@ struct MenuBarConfig: Codable, Equatable, Hashable, Sendable {
         return config
     }
 
-    /// For drawing only (previews, Help, the welcome window): without a hidden module's elements
-    /// (`Availability.macTools`). What is saved keeps them.
-    var drawn: MenuBarConfig { without(ModuleKind.allCases.filter(\.isWithdrawn)) }
+    /// For drawing only (previews, Help, the welcome window): without the elements hidden for everyone, a hidden
+    /// module's or «Диск» (`Availability.macTools`). What is saved keeps them.
+    var drawn: MenuBarConfig { hiding(MenuBarElement.Kind.withdrawn) }
+
+    /// The same, for the elements given (the menu bar item and «Строка меню» pass `ProfileStore.withdrawnElements`).
+    func hiding(_ hidden: Set<MenuBarElement.Kind>) -> MenuBarConfig {
+        var config = self
+        for index in config.elements.indices where hidden.contains(config.elements[index].kind) {
+            config.elements[index].enabled = false
+        }
+        return config
+    }
 
     /// Modules switched off with their main switch (SPEC-settings §1) draw nothing: their elements, from the module
     /// registry, are off.

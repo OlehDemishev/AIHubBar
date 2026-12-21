@@ -11,8 +11,8 @@ enum ModuleSwitch {
         return !kind.isBuiltIn || modes.installedModules.contains(kind)
     }
 
-    /// Offered in Settings at all: a module in beta testing needs beta builds; the Mac's utilities, while hidden, are
-    /// offered to nobody (`Availability.macTools`).
+    /// Offered in Settings at all: a module in beta testing needs beta builds; the hidden ones (the Mac's utilities
+    /// and «Быстрые команды», `Availability.macTools`) are offered to nobody.
     static func isOffered(_ kind: ModuleKind, settings: AppSettings, modes: ProfileStore) -> Bool {
         (!kind.isBeta || settings.betaUpdates) && !modes.isWithdrawn(kind)
     }

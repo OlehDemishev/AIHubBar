@@ -34121,6 +34121,82 @@
         }
       }
     },
+    "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تطبيق «الاختصارات» إجراءات AI Hub Bar: حدود Claude، البحث، «من ينتظر الرد» و«مهمة Claude في الخلفية»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der App „Kurzbefehle“ gibt es Aktionen von AI Hub Bar: Claude-Limits, Suche, „Wer wartet auf Antwort“ und „Claude-Aufgabe im Hintergrund“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Shortcuts app has AI Hub Bar’s actions: Claude limits, search, “Who is waiting” and “Claude task in the background”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app Atajos tiene acciones de AI Hub Bar: límites de Claude, búsqueda, «Quién espera respuesta» y «Tarea de Claude en segundo plano»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Raccourcis propose les actions d’AI Hub Bar : limites de Claude, recherche, « Qui attend une réponse » et « Tâche Claude en arrière-plan »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi Pintasan memiliki tindakan AI Hub Bar: batas Claude, pencarian, “Siapa yang menunggu jawaban”, dan “Tugas Claude di latar belakang”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Comandi Rapidi ha le azioni di AI Hub Bar: limiti di Claude, ricerca, «Chi attende una risposta» e «Attività di Claude in background»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「ショートカット」アプリに AI Hub Bar のアクションがあります：Claude の上限、検索、「応答待ちのセッション」、「Claude のバックグラウンドタスク」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단축어 앱에 AI Hub Bar 동작이 있습니다: Claude 한도, 검색, «응답을 기다리는 세션», «Claude 백그라운드 작업»."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji Skróty są czynności AI Hub Bar: limity Claude, wyszukiwanie, „Kto czeka na odpowiedź” i „Zadanie Claude w tle”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app Atalhos tem ações do AI Hub Bar: limites do Claude, busca, “Quem espera resposta” e “Tarefa do Claude em segundo plano”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У застосунку «Швидкі команди» є дії AI Hub Bar: ліміти Claude, пошук, «Хто чекає відповіді» та «Завдання Claude у фоні»."
+          }
+        }
+      }
+    },
     "В профилях": {
       "localizations": {
         "ar": {
@@ -87658,6 +87734,82 @@
         }
       }
     },
+    "Кнопки внизу чата — разделы бота. 🏠 есть всегда.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أزرار أسفل الدردشة هي أقسام البوت. 🏠 موجود دائمًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasten unten im Chat: die Bereiche des Bots. 🏠 ist immer da."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buttons at the bottom of the chat: the bot’s sections. 🏠 is always there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botones al pie del chat: las secciones del bot. 🏠 siempre está."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boutons en bas du chat : les sections du bot. 🏠 est toujours là."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tombol di bawah chat: bagian-bagian bot. 🏠 selalu ada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsanti in fondo alla chat: le sezioni del bot. 🏠 c’è sempre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャット下部のボタン:ボットのセクション。🏠 は常にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅 아래 버튼: 봇의 섹션. 🏠은 항상 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przyciski na dole czatu: sekcje bota. 🏠 jest zawsze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botões no pé do chat: as seções do bot. 🏠 está sempre lá."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки внизу чату — розділи бота. 🏠 є завжди."
+          }
+        }
+      }
+    },
     "Кнопки внизу чата: разделы бота и ваши быстрые команды (Модули → «Быстрые команды»). 🏠 есть всегда. Команда из меню выполняется на этом Mac, итог приходит в чат; «Спрашивать перед запуском» спрашивает и там. Удобно 6–9 кнопок.": {
       "localizations": {
         "ar": {
@@ -91008,6 +91160,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Команди профілю «%1$@» · %2$@"
+          }
+        }
+      }
+    },
+    "Команды: отчёты, проверки": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأوامر: التقارير والفحوص"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehle: Berichte, Prüfungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commands: reports, checks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandos: informes, comprobaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes : rapports, vérifications"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perintah: laporan, pemeriksaan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandi: report, controlli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンド: レポート、チェック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "명령: 보고서, 점검"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polecenia: raporty, sprawdzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandos: relatórios, verificações"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команди: звіти, перевірки"
           }
         }
       }
@@ -101441,6 +101669,82 @@
         }
       }
     },
+    "Модуль «Быстрые команды» выключен": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وحدة «الأوامر السريعة» متوقفة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modul „Schnellbefehle“ ist aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The “Quick Commands” module is off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El módulo «Comandos rápidos» está desactivado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le module « Commandes rapides » est désactivé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modul “Perintah cepat” mati"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modulo «Comandi rapidi» è disattivato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モジュール「クイックコマンド」はオフです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«빠른 명령» 모듈이 꺼져 있습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moduł „Szybkie polecenia” jest wyłączony"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O módulo “Comandos rápidos” está desativado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модуль «Швидкі команди» вимкнено"
+          }
+        }
+      }
+    },
     "Модуль «Версии» сохраняет тексты и карточку проекта-папки перед каждым запуском AI и пока вы пишете — в папке приложения, не в проекте. Как часто и сколько хранить — Настройки → «Модули» → «Версии».": {
       "localizations": {
         "ar": {
@@ -108607,6 +108911,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайти за змістом з AI"
+          }
+        }
+      }
+    },
+    "Найти проект или сессию…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن مشروع أو جلسة…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt oder Sitzung suchen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a project or session…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar proyecto o sesión…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher un projet ou une session…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari proyek atau sesi…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca progetto o sessione…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトやセッションを検索…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 또는 세션 찾기…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znajdź projekt lub sesję…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar projeto ou sessão…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти проєкт або сесію…"
           }
         }
       }
@@ -135450,6 +135830,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вікно пошуку: проєкти, команди, сесії"
+          }
+        }
+      }
+    },
+    "Окно поиска: проекты, сессии": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافذة البحث: المشاريع والجلسات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchfenster: Projekte, Sitzungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search window: projects, sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventana de búsqueda: proyectos, sesiones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenêtre de recherche : projets, sessions"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela pencarian: proyek, sesi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finestra di ricerca: progetti, sessioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索ウインドウ：プロジェクト、セッション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검색 창: 프로젝트, 세션"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okno wyszukiwania: projekty, sesje"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janela de busca: projetos, sessões"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікно пошуку: проєкти, сесії"
           }
         }
       }
@@ -289882,6 +290338,82 @@
         }
       }
     },
+    "Поле сверху панели ищет проекты, сессии и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبحث الحقل أعلى اللوحة في المشاريع والجلسات وموجّهاتك الخاصة. ولفتحه من لوحة المفاتيح — الاختصار في «الاختصارات»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Feld oben im Panel durchsucht Projekte, Sitzungen und eigene Prompts. Per Tastatur öffnen — Tastenkürzel unter „Kurzbefehle“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The field at the top of the panel searches projects, sessions and your own prompts. To open it from the keyboard, set a shortcut in “Shortcuts”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El campo de arriba del panel busca proyectos, sesiones y tus propios prompts. Para abrirlo con el teclado, el atajo está en «Atajos»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le champ en haut du panneau cherche projets, sessions et vos propres prompts. Pour l’ouvrir au clavier, un raccourci dans « Raccourcis »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom di atas panel mencari proyek, sesi, dan prompt Anda sendiri. Untuk membukanya dari keyboard — pintasan di “Pintasan”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il campo in cima al pannello cerca progetti, sessioni e i tuoi prompt. Per aprirlo da tastiera, la scorciatoia è in «Scorciatoie»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パネル上部の欄で、プロジェクト、セッション、マイプロンプトを検索できます。キーボードで開くショートカットは「ショートカット」で設定します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패널 위쪽 입력란에서 프로젝트, 세션, 직접 만든 프롬프트를 검색합니다. 키보드로 열려면 «단축키»에서 단축키를 지정하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pole u góry panelu szuka projektów, sesji i własnych promptów. Otwieranie z klawiatury — skrót w sekcji „Skróty”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O campo no topo do painel busca projetos, sessões e seus próprios prompts. Para abrir pelo teclado, o atalho fica em “Atalhos”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поле вгорі панелі шукає проєкти, сесії й власні промпти. Відкрити з клавіатури — сполучення клавіш у розділі «Клавіші»."
+          }
+        }
+      }
+    },
     "Сессия в %@ начата.": {
       "localizations": {
         "en": {
@@ -293602,82 +294134,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Mulai sesi di proyek” — setelah Anda bilang “ya”. “Buka proyek di Finder” atau “di Terminal” — langsung."
-          }
-        }
-      }
-    },
-    "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Shortcuts app has AI Hub Bar’s actions: Claude limits, a quick command, search, “Who is waiting” and “Claude task in the background”."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "У застосунку «Швидкі команди» є дії AI Hub Bar: ліміти Claude, швидка команда, пошук, «Хто чекає відповіді» та «Завдання Claude у фоні»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In der App „Kurzbefehle“ gibt es Aktionen von AI Hub Bar: Claude-Limits, ein Schnellbefehl, Suche, „Wer wartet auf Antwort“ und „Claude-Aufgabe im Hintergrund“."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’app Raccourcis propose les actions d’AI Hub Bar : limites de Claude, commande rapide, recherche, « Qui attend une réponse » et « Tâche Claude en arrière-plan »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La app Atajos tiene acciones de AI Hub Bar: límites de Claude, comando rápido, búsqueda, «Quién espera respuesta» y «Tarea de Claude en segundo plano»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’app Comandi Rapidi ha le azioni di AI Hub Bar: limiti di Claude, comando rapido, ricerca, «Chi attende una risposta» e «Attività di Claude in background»."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O app Atalhos tem ações do AI Hub Bar: limites do Claude, comando rápido, busca, “Quem espera resposta” e “Tarefa do Claude em segundo plano”."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W aplikacji Skróty są czynności AI Hub Bar: limity Claude, szybkie polecenie, wyszukiwanie, „Kto czeka na odpowiedź” i „Zadanie Claude w tle”."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「ショートカット」アプリに AI Hub Bar のアクションがあります：Claude の上限、クイックコマンド、検索、「応答待ちのセッション」、「Claude のバックグラウンドタスク」。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "단축어 앱에 AI Hub Bar 동작이 있습니다: Claude 한도, 빠른 명령, 검색, «응답을 기다리는 세션», «Claude 백그라운드 작업»."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في تطبيق «الاختصارات» إجراءات AI Hub Bar: حدود Claude، أمر سريع، البحث، «من ينتظر الرد» و«مهمة Claude في الخلفية»."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikasi Pintasan memiliki tindakan AI Hub Bar: batas Claude, perintah cepat, pencarian, “Siapa yang menunggu jawaban”, dan “Tugas Claude di latar belakang”."
           }
         }
       }

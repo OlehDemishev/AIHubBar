@@ -136,6 +136,12 @@ extension TelegramBotController {
                 AppLog.info("Telegram: an old command skipped")
                 return
             }
+            // Before a waiting task can take it as its text.
+            if isWithdrawnCommand(text) {
+                if let messageID { await delete(messageID) }
+                await refuseCommand()
+                return
+            }
             if await takeTaskText(text) { return }
             switch currentMenu.item(forText: text) {
             case let .screen(screen)?:
@@ -296,7 +302,9 @@ extension TelegramBotController {
             await sendRequestDetails(id)
             return
         case let .menuToggle(item):
-            editMenu { $0.toggle(item) }
+            // An old ⚙️ «Меню» with a hidden quick command (`commandsWithdrawn`): its place in the menu is kept.
+            let hidden = if case .command = item { commandsWithdrawn() } else { false }
+            if !hidden { editMenu { $0.toggle(item) } }
             screen = menuScreen
         case let .menuColumns(columns):
             editMenu { $0.columns = columns }

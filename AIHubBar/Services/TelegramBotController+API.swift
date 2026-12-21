@@ -14,8 +14,11 @@ extension TelegramBotController {
     }
 
     var macScreen: BotMessage {
-        let free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage
+        var free: Int64?
+        if !freeSpaceWithdrawn() {
+            free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage
+        }
         return BotScreens.mac(freeBytes: free, keepAwake: keepAwakeState())
     }
 

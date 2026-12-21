@@ -20,8 +20,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         (String(localized: "Ещё"), [.alerts, .commandLine]),
     ].map { ($0.0, $0.1.filter(\.isShown)) }
 
-    /// «Раскладка» and «Утилиты Mac» go with the Mac's utilities (`Availability.macTools`); quick commands, the one
-    /// module of «Утилиты Mac» that stays, are then told about in «Панель».
+    /// «Раскладка» and «Утилиты Mac» go with what is not AI (`Availability.macTools`), quick commands included.
     var isShown: Bool { (self != .layout && self != .utilities) || Availability.macTools }
 
     static var shown: [HelpTopic] { allCases.filter(\.isShown) }
@@ -202,14 +201,18 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
             ])]
         case .panel:
             [HelpSection(facts: [
-                HelpFact(String(localized: "Поиск"), String(localized: "Поле сверху панели ищет проекты, сессии, команды и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах»."), symbol: "magnifyingglass"),
+                // Quick commands and «Не спать» are hidden with `Availability.macTools`: not named.
+                HelpFact(String(localized: "Поиск"), Availability.macTools
+                         ? String(localized: "Поле сверху панели ищет проекты, сессии, команды и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах».")
+                         : String(localized: "Поле сверху панели ищет проекты, сессии и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах»."),
+                         symbol: "magnifyingglass"),
                 HelpFact(String(localized: "Команды и Siri"), Availability.macTools
                          ? String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Не спать», «Кто ждёт ответа» и «Задача Claude в фоне».")
-                         : String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, быстрая команда, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».")),
+                         : String(localized: "В приложении «Команды» есть действия AI Hub Bar: лимиты Claude, поиск, «Кто ждёт ответа» и «Задача Claude в фоне».")),
                 HelpFact(String(localized: "Свернуть блок"), String(localized: "Клик по заголовку блока сворачивает его; панель это запоминает."), symbol: "chevron.down"),
                 HelpFact(String(localized: "Ещё"), String(localized: "Строка «Свернуть» внизу панели оставляет лимиты, сессии и проекты; «Ещё» возвращает остальные блоки.")),
                 HelpFact(String(localized: "Внешний вид"), String(localized: "Тема, стеклянный фон, размер текста, ширина и плотность — Настройки → «Внешний вид»."), symbol: "paintbrush"),
-            ] + (HelpTopic.utilities.isShown ? [] : [ModuleKind.quickCommands].map { HelpFact($0.title, $0.summary, symbol: $0.symbol) }))]
+            ])]
         case .modules:
             [HelpSection(facts: [
                 HelpFact(String(localized: "Выключатель"), String(localized: "Выключенный модуль не работает в фоне, не виден в панели и строке меню и не присылает уведомлений. Его настройки и место в профилях сохраняются."), symbol: "switch.2"),

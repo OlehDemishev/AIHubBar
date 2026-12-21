@@ -11,6 +11,7 @@ extension ModuleDefinition {
         title: String(localized: "Быстрые команды"),
         summary: String(localized: "Свои кнопки: скрипт в фоне или в Терминале, ярлык из «Команд» macOS, ссылка, файл, папка или приложение."),
         tagline: String(localized: "Скрипты, ярлыки, ссылки, файлы"),
+        isMacTool: true,
         notifications: [.commands],
         keywords: [String(localized: "Команды")]
     )

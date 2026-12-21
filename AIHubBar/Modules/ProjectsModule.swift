@@ -15,7 +15,9 @@ extension ModuleDefinition {
         places: [.panel, .menuBar, .notifications, .telegram],
         menuBarKinds: [.projectsAlert],
         primaryMenuBarKinds: [.projectsAlert],
-        notifications: [.pullRequests],
+        // Command results too: the profile's commands run in its projects, and «Быстрые команды», their other page,
+        // may be hidden (`Availability.macTools`).
+        notifications: [.pullRequests, .commands],
         notificationSwitch: .pullRequestAlerts,
         telegram: .pullRequests,
         bringIn: .profilePage,
