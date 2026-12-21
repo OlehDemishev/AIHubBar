@@ -366,6 +366,12 @@ final class MobileAppState: Mobile.HubHandler {
     var computer = (id: "", name: "Mac")
     /// Where a phone's actions are written: «Журнал» (`AppLog`); tests read them here.
     var journal: (String) -> Void = { AppLog.info($0) }
+    /// The person's own «Журнал» (the main window, `ActionJournal`): what another device did to a session here — a
+    /// message typed into it, its answer stopped, a rename, a file written — with who, which session and when, never
+    /// the text (SPEC-remote-sessions «Security», stage 4). The text log alone is not where a person looks.
+    var noted: (_ words: String, _ session: String, _ project: String, _ from: String) -> Void = { words, session, project, from in
+        ActionJournal.record(.other, keys: [ActionJournal.sessionKey(session)], project: project, detail: words, origin: .phone(from))
+    }
     /// Whether «Не спать» holds this Mac awake now (`hub.keep_awake`); nil — not known.
     var keepsAwake: () -> Bool? = { nil }
     /// Lumen's side (README «The companion»); nil — the hub has none.
@@ -700,6 +706,7 @@ final class MobileAppState: Mobile.HubHandler {
             return await files(request.session, answer: .filesWrite, writing: true) { folder, session in
                 let version = try SessionFolderFiles.write(request, in: folder)
                 journal(Mobile.Journal.fileWritten(request.path, session: request.session, project: session.displayProject, from: from))
+                noted(String(localized: "Файл изменён с другого устройства: \(Mobile.cut(request.path, 100))"), request.session, session.displayProject, from)
                 return Mobile.filesWritten(session: request.session, path: request.path, version: version)
             }
         case let .runFetchBranch(id):
@@ -778,6 +785,8 @@ final class MobileAppState: Mobile.HubHandler {
         let project = hosted.sessions[id]?.project ?? "?"
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
         journal(Mobile.Journal.intoSession(id, project: project, interrupt: interrupt, from: from))
+        noted(interrupt ? String(localized: "Ответ в сессии остановлен с другого устройства")
+                        : String(localized: "Сообщение в сессию с другого устройства"), id, project, from)
         return Mobile.reply(ok: true)
     }
 
@@ -790,6 +799,7 @@ final class MobileAppState: Mobile.HubHandler {
         let project = (sessions.items + sessions.hiddenItems).first { $0.id == id }?.session.displayProject ?? "?"
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
         journal(Mobile.Journal.managed(what, id, project: project, from: from))
+        noted(Mobile.Journal.managedWords(what), id, project, from)
         return Mobile.reply(ok: true)
     }
 

@@ -243,6 +243,9 @@ struct SessionFolderFilesTests {
         #expect(written.0 == .filesWrite && written.1["version"]?.string == SessionFolderFiles.version(of: Data("# привет\n".utf8)))
         #expect(project.text("README.md") == "# привет\n")
         #expect(mac.lines == ["Mobile: file README.md written in session s1 (Ambo) from «iPhone Олега»"])
+        // «Журнал» on this computer has it too: who, which session, which file — not the text.
+        #expect(mac.noted.count == 1 && mac.noted[0].session == "s1" && mac.noted[0].from == "iPhone Олега")
+        #expect(mac.noted[0].words.contains("README.md") && !mac.noted[0].words.contains("привет"))
 
         let again = try #require(await answer(.filesWrite(edit), on: mac))
         #expect(again.0 == .reply && again.1["error"]?.object?["code"]?.string == "changed")

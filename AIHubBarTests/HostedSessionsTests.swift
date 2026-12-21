@@ -243,6 +243,10 @@ struct HostedSessionsTests {
             "Mobile: answer stopped in session \(id) (Ambo) from «iPhone Олега»",
         ])
         #expect(!mac.lines.joined().contains("секретный"))
+        // The person's own «Журнал» has both, with the session and who, and no text either.
+        #expect(mac.noted.map(\.session) == [id, id] && mac.noted.map(\.from) == ["iPhone Олега", "iPhone Олега"])
+        #expect(mac.noted.map(\.project) == ["Ambo", "Ambo"] && Set(mac.noted.map(\.words)).count == 2)
+        #expect(!mac.noted.map(\.words).joined().contains("секретный"))
     }
 
     /// «Открыть» from a notification, the notch or the panel: a session AI Hub Bar runs opens its conversation, not
@@ -276,6 +280,102 @@ struct LinkedSessionWriteTests {
         let bytes = Mobile.message("reply", body: body, re: String(repeating: "c", count: 32), at: 1_764_420_000)
         guard case .known(let message) = try Mobile.parseMessage(bytes) else { throw CancellationError() }
         return message
+    }
+
+    /// «Стоп» on another computer's session shows while it answers: the view that reads the row is redrawn when that
+    /// computer's next state comes (it stayed as drawn before — seen live from the Air, 2026-12-21).
+    @Test func aViewThatReadsARowIsRedrawnWhenAStateComes() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "links-\(UUID().uuidString)")!)
+        let sessions = SessionStore(directory: folder.appending(path: "sessions"), approvalsDirectory: folder.appending(path: "approvals"))
+        let links = MobileLinks(
+            phones: MobilePhones(store: Mobile.PairingStore(folder: folder.appending(path: "pairings"), machine: "MAC-A")),
+            sessions: sessions, remote: RemoteMachines(settings: settings, sessions: sessions),
+            store: Mobile.LinkStore(folder: folder.appending(path: "links"), machine: "MAC-A"),
+            cache: Mobile.LinkStateCache(folder: folder.appending(path: "states")))
+        let pairing = String(repeating: "a", count: 32)
+        let reads: [() -> Void] = [{ _ = links.sessionRow("s", on: pairing) }, { _ = links.logRev(session: "s", on: pairing) }]
+        for read in reads {
+            nonisolated(unsafe) var redrawn = false
+            withObservationTracking(read) { redrawn = true }
+            links.lastStates[pairing] = MobileLinkClient.HubState(rev: Int64.random(in: 1...1_000_000))
+            #expect(redrawn)
+        }
+    }
+
+    /// A stopped answer: Claude runs no `Stop` hook for it, so the app ends the row's «работает» itself — unless the
+    /// next message from Claude's queue is being answered already.
+    @Test func aStoppedAnswerNoLongerSaysItWorks() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "row-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let row = HostedRow(directory: folder, id: "s1")
+        func write(_ record: [String: Any]) throws {
+            try JSONSerialization.data(withJSONObject: record).write(to: folder.appending(path: "s1.json"))
+        }
+        func read() throws -> [String: Any] {
+            try #require(JSONSerialization.jsonObject(with: Data(contentsOf: folder.appending(path: "s1.json"))) as? [String: Any])
+        }
+        let asked: [String: Any] = ["session_id": "s1", "agent": "claude", "entrypoint": "sdk-cli", "state": "running",
+                                    "event": "UserPromptSubmit", "prompt_at": "2026-12-21T17:14:31+01:00", "last_tool": "Bash"]
+        #expect(!row.answerStopped(prompt: nil))  // no row yet
+
+        try write(asked)
+        #expect(row.promptStamp() == "2026-12-21T17:14:31+01:00")
+        #expect(row.answerStopped(prompt: row.promptStamp()))
+        let stopped = try read()
+        #expect(stopped["state"] as? String == "done" && stopped["event"] as? String == "Stop" && stopped["last_tool"] == nil)
+        // Claude's own row: the agent and where it was started stay as its hook wrote them.
+        #expect(stopped["agent"] as? String == "claude" && stopped["entrypoint"] as? String == "sdk-cli")
+
+        // The next message is being answered already: its «работает» stays.
+        try write(asked.merging(["prompt_at": "2026-12-21T17:14:40+01:00"]) { $1 })
+        #expect(!row.answerStopped(prompt: "2026-12-21T17:14:31+01:00"))
+        #expect(try read()["state"] as? String == "running")
+        // Its own hook ended the answer first: nothing to do.
+        try write(asked.merging(["state": "done", "event": "Stop"]) { $1 })
+        #expect(!row.answerStopped(prompt: "2026-12-21T17:14:31+01:00"))
+    }
+
+    private static func rowState(_ file: URL) -> String? {
+        guard let data = try? Data(contentsOf: file), let row = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return row["state"] as? String
+    }
+
+    /// The same through the process: «Стоп», then Claude's `result` line.
+    @Test func stoppingAnAnswerEndsItsRow() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "hosted-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let script = folder.appending(path: "claude")
+        try """
+        #!/usr/bin/python3 -I
+        import json, sys
+        for line in sys.stdin:
+            message = json.loads(line)
+            if message.get("type") == "control_request" and message["request"].get("subtype") == "interrupt":
+                print(json.dumps({"type": "result", "subtype": "error_during_execution"}), flush=True)
+        """.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let hosted = HostedSessions()
+        hosted.claudePath = { script.path }
+        hosted.approvalsDirectory = folder.appending(path: "approvals")
+        hosted.directory = folder.appending(path: "hosted")
+        hosted.sessionsDirectory = folder.appending(path: "sessions")
+        try FileManager.default.createDirectory(at: hosted.sessionsDirectory, withIntermediateDirectories: true)
+
+        let id = try hosted.start(folder: folder.path, project: "Ambo", text: "напиши длинный текст")
+        defer { hosted.end(id) }
+        // What Claude's `UserPromptSubmit` hook leaves.
+        let file = hosted.sessionsDirectory.appending(path: "\(id).json")
+        let asked: [String: Any] = ["session_id": id, "agent": "claude", "state": "running", "event": "UserPromptSubmit",
+                                    "prompt_at": "2026-12-21T17:14:31+01:00"]
+        try JSONSerialization.data(withJSONObject: asked).write(to: file)
+        #expect(hosted.interrupt(id))
+        for _ in 0..<100 where Self.rowState(file) != "done" { try? await Task.sleep(for: .milliseconds(50)) }
+        #expect(Self.rowState(file) == "done")
+        #expect(hosted.sessions[id]?.answering == false)
     }
 
     @Test func aRowSaysWhetherItIsWritableAndAnswering() throws {

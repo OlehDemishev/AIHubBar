@@ -76,6 +76,15 @@ extension Mobile {
             "Mobile: session \(plain(id)) (\(plain(project))) \(what) from \(phone(name))"
         }
 
+        /// The same for the person's «Журнал», in their language.
+        static func managedWords(_ what: String) -> String {
+            switch what {
+            case "renamed": String(localized: "Сессия переименована с другого устройства")
+            case "hidden": String(localized: "Сессия скрыта с другого устройства")
+            default: String(localized: "Сессия завершена с другого устройства")
+            }
+        }
+
         /// `files.write`: which file of which session (never the text).
         static func fileWritten(_ path: String, session id: String, project: String, from name: String) -> String {
             "Mobile: file \(cut(path, 200)) written in session \(plain(id)) (\(plain(project))) from \(phone(name))"

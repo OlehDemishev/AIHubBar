@@ -195,7 +195,8 @@ final class MobileLinks {
     @ObservationIgnored private var states: [String: MobileLinkClient.HubState] = [:]
     @ObservationIgnored private let cache: Mobile.LinkStateCache
     /// The last state of each link that came, live or from the cache, with its time.
-    private(set) var lastStates: [String: MobileLinkClient.HubState] = [:]
+    /// Set only by `refresh()`; a test sets it to see which reads a view is redrawn for.
+    var lastStates: [String: MobileLinkClient.HubState] = [:]
     @ObservationIgnored private var announced: Set<String> = []
     /// MCP's side (`LinkTaskFiles`): what was written for it last, the requests being sent, the watch.
     @ObservationIgnored private var writtenForMCP: [LinkTaskFiles.Computer]?
@@ -575,13 +576,17 @@ final class MobileLinks {
 
     /// A session's `log_rev` as that computer's last state gave it.
     func logRev(session: String, on pairing: String) -> Int64? {
-        states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
+        _ = lastStates[pairing]?.rev
+        return states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
     }
 
     /// A session there as that computer's last state gave it: whether its hub runs it itself (`writable`) and whether it
     /// is answering now.
     func sessionRow(_ session: String, on pairing: String) -> (writable: Bool, running: Bool)? {
-        Self.sessionRow(states[pairing]?.collections["sessions"]?[session])
+        // `states` is not observed; `lastStates` is, and changes with every state that comes. Without this read a view
+        // that shows the row («Стоп» while it answers) stayed as it was drawn until something else redrew it.
+        _ = lastStates[pairing]?.rev
+        return Self.sessionRow(states[pairing]?.collections["sessions"]?[session])
     }
 
     nonisolated static func sessionRow(_ row: Mobile.JSON?) -> (writable: Bool, running: Bool)? {
