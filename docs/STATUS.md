@@ -5,7 +5,7 @@
 **Updated:** 2026-12-21
 
 **Now:**
-- «Быстрые команды» and the menu bar's «Диск» switched off for everyone under the same `Availability.Released.macTools` («оставляем только AI», Oleh 2026-12-21; merged #1161, 2026-12-21, with the Telegram bot's «Мак» screen hidden too; not in a build; left: the mini app still draws an empty «Диск» tile — a relay web client change)
+- «Быстрые команды» and the menu bar's «Диск» switched off for everyone under the same `Availability.Released.macTools` («оставляем только AI», Oleh 2026-12-21; merged #1161, 2026-12-21, with the Telegram bot's «Мак» screen hidden too; not in a build; the mini app draws by what the Mac sends — no «Диск» tile or empty «🖥» block for such a Mac — branch `fix/miniapp-without-mac-block`, the relay to deploy after merge)
 - the Mac's general utilities (resources, keep awake, toggles, layout, clipboard, notes) switched off for everyone behind `Availability.Released.macTools`; «Не спать» keeps «Пока работает Claude» (a switch in «Сессии») and the rule for a Mac others see (branch `feat/disable-mac-tools`, cross-checked by Gemini, findings fixed; merged #1159, 2026-12-17; not released yet)
 - Gemini limits: the panel says when Gemini CLI's exact quota can't be read (#1155) and now points to Antigravity's quota, since Google refuses Gemini CLI's sign-in for personal accounts (merged #1157, 2026-12-10); not released yet. Oleh's AI Pro now shows through Antigravity's quota (turned on 2026-12-10; numbers refresh while `agy` is open)
 - Lumen crashed the app on a Mac without a working microphone (0.17.0–0.17.1, «Откликаться на имя» on): fixed (#1145), out in 0.17.2 (2026-12-09), seen live on the Mac mini
@@ -104,6 +104,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-21 — the mini app without the Mac's hidden block (branch `fix/miniapp-without-mac-block`)
+
+Done: the Telegram mini app (relay's `src/app.html`) draws by what the Mac's state carries, so it fits both a Mac on 0.17.2 and one with «Не спать», «Диск» and «Быстрые команды» hidden (#1159, #1161). «Главная»: the «💾 Свободно» tile only when the state has `freeBytes`; without it three tiles stay, and an odd last tile («🚀 Фоновые задачи») takes the whole row, so the grid has no hole. «Ещё»: the «🖥 Mac» block only with at least one of its rows («☕ Не спать» when `keepAwake` comes, «💾 Свободно» when `freeBytes` comes); the quick commands section already drew nothing for an empty list (no heading, no lock hint). A sent free space of 0 now shows «0 GB» instead of «—». The demo (`?demo=1`) still shows everything. `hub.js`, `index.js`, `texts.js` name none of these (their «commands» are the bot's slash commands).
+Checked: `node --test` in `relay/telegram` — 27/27, five new in `test/app.test.js` (the page's script run in `node:vm` with a stub DOM: an old Mac's state, a new one's, the block with one row, the odd tile rule, the demo); the new tests fail on main's `app.html` (3 of 5). The page opened from the file in the browser pane with the demo state stripped of `freeBytes`, `keepAwake` and commands: three tiles, the last one full width; «Ещё» starts with «🔔».
+Left: the relay must be deployed (`cd relay/telegram && npm run deploy`, Cloudflare sign-in) for the mini app to change; not seen inside Telegram.
 
 ## 2026-12-21 — «Быстрые команды» and «Диск» switched off (branch `feat/ai-only-quick-commands-disk`)
 
