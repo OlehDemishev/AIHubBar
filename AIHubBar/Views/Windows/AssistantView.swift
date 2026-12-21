@@ -161,7 +161,10 @@ struct AssistantView: View {
     private func finishStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Панель открывается по значку ✦ в строке меню.", systemImage: "menubar.arrow.up.rectangle")
-            Label("Поиск по проектам, сессиям и командам — из любой программы, сочетанием в Настройках → «Клавиши».", systemImage: "magnifyingglass")
+            // Quick commands hidden (`Availability.macTools`): not promised.
+            Label(Availability.macTools ? String(localized: "Поиск по проектам, сессиям и командам — из любой программы, сочетанием в Настройках → «Клавиши».")
+                                        : String(localized: "Поиск по проектам и сессиям — из любой программы, сочетанием в Настройках → «Клавиши»."),
+                  systemImage: "magnifyingglass")
             Label("Модули, профили и внешний вид меняются в Настройках в любой момент.", systemImage: "gearshape")
             if !draft.wrappedValue.detailed {
                 Button("Настроить подробнее…") { withAnimation(.snappy) { draft.wrappedValue.showAllSteps() } }
@@ -415,9 +418,9 @@ struct AssistantView: View {
                 get: { draft.wrappedValue.menuBar.preset },
                 set: { preset in
                     var config = draft.wrappedValue.menuBar
-                    // A hidden module's elements (`Availability.macTools`) stay as they were, as in «Строка меню».
-                    let hidden = Set(MenuBarElement.Kind.allCases.filter { $0.module?.isWithdrawn == true })
-                    if preset != .custom { config.takeElements(of: preset, keeping: hidden) }
+                    // A hidden module's elements and «Диск» (`Availability.macTools`) stay as they were, as in
+                    // «Строка меню».
+                    if preset != .custom { config.takeElements(of: preset, keeping: MenuBarElement.Kind.withdrawn) }
                     config.preset = preset
                     draft.wrappedValue.menuBar = config
                 }

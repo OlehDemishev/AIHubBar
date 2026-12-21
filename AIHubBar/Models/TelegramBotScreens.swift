@@ -2,7 +2,8 @@ import Foundation
 
 /// The screens' texts and buttons.
 enum BotScreens {
-    static func home(_ state: BotHomeState, now: Date) -> BotMessage {
+    /// `mac`: the «Мак» screen is offered (`TelegramBotController.macScreenWithdrawn`).
+    static func home(_ state: BotHomeState, now: Date, mac: Bool = true) -> BotMessage {
         var lines = ["🏠 <b>AI Hub Bar</b> · " + RunMessage.escape(state.macName)]
         var limits: [String] = []
         if let session = state.session {
@@ -18,7 +19,7 @@ enum BotScreens {
         lines.append("🚀 " + String(localized: "Фоновые задачи: \(state.runs)"))
         return BotMessage(html: lines.joined(separator: "\n"), buttons: [
             [button("🤖", String(localized: "Сессии"), .show(.sessions)), button("🚀", String(localized: "Задача"), .show(.task))],
-            [button("⏳", String(localized: "Лимиты"), .show(.limits)), button("💻", String(localized: "Мак"), .show(.mac))],
+            [button("⏳", String(localized: "Лимиты"), .show(.limits))] + (mac ? [button("💻", String(localized: "Мак"), .show(.mac))] : []),
             [button("🔄", String(localized: "Обновить"), .show(.home)), button("❓", String(localized: "Команды"), .show(.help))],
         ])
     }
@@ -345,11 +346,13 @@ enum BotScreens {
 
     /// ⚙️ «Меню»: a switch per screen and quick command (🏠 always stays), the buttons in a row. `profile` — the
     /// current profile's name when it has a menu of its own.
-    static func menuSetup(_ config: BotMenuConfig, commands: [QuickCommand], profile: String?) -> BotMessage {
+    /// `screens`: the screens offered (without «Мак» while it is hidden).
+    static func menuSetup(_ config: BotMenuConfig, commands: [QuickCommand], profile: String?,
+                          screens: [BotScreen] = BotScreen.menuScreens) -> BotMessage {
         var lines = ["⚙️ <b>" + RunMessage.escape(String(localized: "Меню внизу чата")) + "</b>"]
         if let profile { lines.append(RunMessage.escape(String(localized: "Своё меню профиля «\(profile)»."))) }
         lines.append(RunMessage.escape(String(localized: "Нажмите, чтобы добавить или убрать кнопку; порядок — в Настройках на Mac.")))
-        let candidates = BotScreen.menuScreens.filter { $0 != .home }.map(BotMenuItem.screen) + commands.map { BotMenuItem.command($0.id) }
+        let candidates = screens.filter { $0 != .home }.map(BotMenuItem.screen) + commands.map { BotMenuItem.command($0.id) }
         var rows = candidates.map { item in
             [BotMessage.Button(title: (config.contains(item) ? "✅ " : "☐ ") + BotMenu.title(item, commands: commands), route: .menuToggle(item))]
         }

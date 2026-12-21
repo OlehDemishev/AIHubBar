@@ -158,10 +158,12 @@ struct DividerGlyph: View {
     }
 }
 
-/// The elements by module; only working modules (SPEC-settings §5).
+/// The elements by module; only working modules (SPEC-settings §5), and no element hidden for everyone
+/// (`Availability.macTools`: «Диск»).
 struct ElementPalette: View {
     let config: MenuBarConfig
     let modules: [ModuleKind]
+    var hidden: Set<MenuBarElement.Kind> = []
     let toggle: (MenuBarElement.Kind) -> Void
 
     var body: some View {
@@ -195,7 +197,7 @@ struct ElementPalette: View {
     }
 
     private var groups: [(title: String, symbol: String, kinds: [MenuBarElement.Kind])] {
-        var result: [(String, String, [MenuBarElement.Kind])] = [(String(localized: "Общее"), "sparkle", [.icon, .mode, .disk])]
+        var result: [(String, String, [MenuBarElement.Kind])] = [(String(localized: "Общее"), "sparkle", [.icon, .mode, .disk].filter { !hidden.contains($0) })]
         for module in ModuleKind.allCases where modules.contains(module) {
             let kinds = MenuBarElement.Kind.allCases.filter { $0.module == module }
             if !kinds.isEmpty { result.append((module.title, module.symbol, kinds)) }

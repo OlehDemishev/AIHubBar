@@ -35,7 +35,7 @@ struct AIHubBarApp: App {
                 .interfaceScale(app.settings.panelTextSize.scale)
         } label: {
             MenuBarLabel(state: MenuBarState(config: (app.notchIsland.takesMenuBarSummary ? app.modes.menuBar.iconOnly : app.modes.menuBar)
-                                                .without(app.modes.silencedModules),
+                                                .without(app.modes.silencedModules).hiding(app.modes.withdrawnElements),
                                              data: app.menuBarData))
                 .appEnvironment(app)
         }

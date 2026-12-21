@@ -191,9 +191,9 @@ final class ProfileStore {
         didApply?()
     }
 
-    /// The current profile's shown, working modules in panel order. A profile that showed the Mac's utilities, now
-    /// hidden (`isWithdrawn`), and is left with neither limits nor sessions gets those two on top: a panel of
-    /// «Утилиты Mac» would otherwise be next to empty. Only shown so; the profile itself is not changed.
+    /// The current profile's shown, working modules in panel order. A profile that showed modules now hidden
+    /// (`isWithdrawn`: the Mac's utilities, «Быстрые команды») and is left with neither limits nor sessions gets those
+    /// two on top: a panel of «Утилиты Mac» would otherwise be empty. Only shown so; the profile itself is not changed.
     var panelModules: [ModuleKind] { panelModules(shown: current?.panelModules ?? []) }
 
     /// The same rule for any profile's shown modules: what its panel shows (Settings says it too).
@@ -203,11 +203,18 @@ final class ProfileStore {
         return [ModuleKind.limits, .sessions].filter(isOn) + working
     }
 
-    /// Whether the Mac's general utilities show (`Availability.macTools`). Tests of those modules' logic set it.
+    /// Whether what is not AI shows (`Availability.macTools`). Tests of those modules' logic set it.
     var showsMacTools = Availability.macTools
 
-    /// Hidden for everyone: one of the Mac's utilities while they are off. It stays installed and in the profiles.
+    /// Hidden for everyone: one of the Mac's utilities or «Быстрые команды» while they are off. It stays installed and
+    /// in the profiles.
     func isWithdrawn(_ kind: ModuleKind) -> Bool { kind.isWithdrawn(macTools: showsMacTools) }
+
+    /// A menu bar element hidden for everyone: a hidden module's, or «Диск». It keeps its place and options.
+    func isWithdrawn(element: MenuBarElement.Kind) -> Bool { element.isWithdrawn(macTools: showsMacTools) }
+
+    /// The menu bar elements hidden for everyone now.
+    var withdrawnElements: Set<MenuBarElement.Kind> { Set(MenuBarElement.Kind.allCases.filter { isWithdrawn(element: $0) }) }
 
     /// Installed and not switched off: the module works (SPEC-settings §1). A hidden one never does.
     func isOn(_ kind: ModuleKind) -> Bool {

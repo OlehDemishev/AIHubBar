@@ -1050,7 +1050,8 @@ final class AppContainer {
         data.modelWeeks = Dictionary((usage.snapshot?.otherWindows ?? []).map { ($0.key, $0.utilization) }) { first, _ in first }
         data.sessionResetsAt = main?.firstLimit?.resetsAt
         if case let .runsOutAt(date) = main?.forecast { data.forecastRunsOut = date }
-        if modes.menuBar.element(.disk).enabled {
+        // «Диск» hidden (`Availability.macTools`): the free space is not read for it.
+        if modes.menuBar.element(.disk).enabled, !modes.isWithdrawn(element: .disk) {
             data.diskFreeBytes = monitor.snapshot?.diskFree ?? DiskSpace.freeBytes()
         }
         data.deadline = calendar.nearest().map { CalendarText.menuBar($0) }

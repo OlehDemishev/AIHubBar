@@ -348,7 +348,9 @@ enum NotificationKind: String, CaseIterable, Identifiable, Sendable {
         case .pullRequests: String(localized: "PR и CI")
         case .calendar: String(localized: "Календарь: дедлайны и публикации")
         case .resources: String(localized: "Ресурсы Mac: процессор, память, диск, батарея")
-        case .commands: String(localized: "Команды: отчёты, проверки, быстрые команды")
+        // Quick commands hidden (`Availability.macTools`): not named.
+        case .commands: Availability.macTools ? String(localized: "Команды: отчёты, проверки, быстрые команды")
+                                              : String(localized: "Команды: отчёты, проверки")
         case .skills: String(localized: "Скиллы: новые и изменённые вне каталога, новые версии")
         }
     }

@@ -164,6 +164,7 @@ struct CommandHotKeysTests {
             calls.append(keys.map { "\($0.command) \($0.combo.title)" })
             return taken.intersection(keys.map(\.command))
         }
+        hotKeys.isWithdrawn = { false } // as with `Availability.macTools` on; `MacToolsTests` checks them hidden
         settings.quickCommands = [QuickCommand(id: "a", title: "A", kind: .script, value: "a", hotKey: controlOptionK)]
 
         // Not installed: nothing registered.

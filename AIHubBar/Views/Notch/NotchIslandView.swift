@@ -307,7 +307,9 @@ private struct NotchCard: View {
                 Spacer()
                 Button("Поиск и запуск…") { QuickSearch.show() }
                     .buttonStyle(.borderless)
-                    .help("Окно поиска: проекты, команды, сессии")
+                    // Quick commands hidden (`Availability.macTools`): not named.
+                    .help(Availability.macTools ? String(localized: "Окно поиска: проекты, команды, сессии")
+                                                : String(localized: "Окно поиска: проекты, сессии"))
             }
             .font(.caption)
             .foregroundStyle(.secondary)

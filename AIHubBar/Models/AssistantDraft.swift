@@ -119,8 +119,8 @@ struct AssistantDraft: Equatable, Sendable {
 
     var hasProjects: Bool { mode.source != .none }
 
-    /// The modules the assistant offers; the modules in beta testing stay in Settings, the Mac's utilities while
-    /// hidden go nowhere (`Availability.macTools`).
+    /// The modules the assistant offers; the modules in beta testing stay in Settings, the hidden ones (the Mac's
+    /// utilities and «Быстрые команды», `Availability.macTools`) go nowhere.
     /// «Остров у чёлки» only on a Mac with a notch; «Компаньон» on every Mac (SPEC-companion §8).
     @MainActor static var offeredModules: [ModuleKind] {
         ([.limits, .sessions, .skills, .projects, .upcoming, .resources, .keepAwake, .quickCommands, .toggles, .clipboard, .notes, .versions]

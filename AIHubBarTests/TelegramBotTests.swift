@@ -138,6 +138,32 @@ struct TelegramBotTests {
         #expect(config.items.first == "cmd:\(deploy.id)")
     }
 
+    /// The hidden «Мак» (`Availability.macTools`): neither on 🏠 nor in ⚙️ «Меню»; a move in Settings steps over it.
+    @Test func theHiddenMacScreenIsSteppedOver() {
+        let home = BotScreens.home(BotHomeState(macName: "Mac", working: 0, waiting: 0, runs: 0), now: .now, mac: false)
+        #expect(home.buttons.flatMap { $0 }.map(\.route) == [.show(.sessions), .show(.task), .show(.limits), .show(.home), .show(.help)])
+        let setup = BotScreens.menuSetup(BotMenuConfig(), commands: [], profile: nil, screens: BotScreen.menuScreens.filter { $0 != .mac })
+        #expect(!setup.buttons.joined().contains { $0.route == .menuToggle(.screen(.mac)) })
+        var config = BotMenuConfig()
+        config.move(.screen(.settings), by: -1, shown: { $0 != "screen:mac" })
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:task", "screen:settings", "screen:limits", "screen:mac", "screen:help"])
+    }
+
+    /// A hidden quick command's entry (`Availability.macTools`) is stepped over and keeps its place.
+    @Test func aMoveStepsOverHiddenEntries() {
+        var config = BotMenuConfig(items: ["screen:home", "screen:sessions", "cmd:hidden", "screen:limits"], columns: 2)
+        let shown: (String) -> Bool = { !$0.hasPrefix("cmd:") }
+        config.move(.screen(.limits), by: -1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:limits", "screen:sessions", "cmd:hidden"])
+        config.move(.screen(.sessions), by: -1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:limits", "cmd:hidden"])
+        config.move(.screen(.limits), by: 1, shown: shown)
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:limits", "cmd:hidden"], "nothing visible below: stays")
+        config.items = ["screen:sessions", "cmd:hidden", "screen:limits"]
+        config.move(.screen(.sessions), by: 1, shown: shown)
+        #expect(config.items == ["cmd:hidden", "screen:limits", "screen:sessions"], "past the visible one")
+    }
+
     @Test func profilesCanHaveTheirOwnMenu() {
         var settings = TelegramBotSettings()
         #expect(settings.menu(for: "work") == BotMenuConfig())

@@ -57,12 +57,19 @@ struct ShowLimitsIntent: AppIntent {
 struct RunQuickCommandIntent: AppIntent {
     static let title: LocalizedStringResource = "Быстрая команда AI Hub Bar"
     static let description = IntentDescription("Запускает кнопку из «Быстрых команд» по названию.")
+    /// Not offered in Shortcuts while «Быстрые команды» is hidden (`Availability.macTools`); a shortcut made before
+    /// still runs, says the module is off and runs nothing. (The metadata wants a plain reference: hidden exactly
+    /// while the flag is off.)
+    static var isDiscoverable: Bool { Availability.macTools }
 
     @Parameter(title: "Название")
     var name: String
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let refusal = Self.refusal(withdrawn: ModuleKind.quickCommands.isWithdrawn) {
+            return .result(dialog: IntentDialog(stringLiteral: refusal))
+        }
         let commands = IntentBridge.settings?.quickCommands ?? []
         guard let command = Self.command(named: name, in: commands), let tools = IntentBridge.quickTools else {
             return .result(dialog: IntentDialog(stringLiteral: String(localized: "Нет быстрой команды «\(name)»")))
@@ -80,6 +87,11 @@ extension RunQuickCommandIntent {
     /// must not pick the first of two.
     static func command(named name: String, in commands: [QuickCommand]) -> QuickCommand? {
         IntentMatch.pick(name, in: commands, title: \.title)
+    }
+
+    /// What a shortcut made before hears while «Быстрые команды» is hidden; nil while it shows.
+    static func refusal(withdrawn: Bool) -> String? {
+        withdrawn ? String(localized: "Модуль «Быстрые команды» выключен") : nil
     }
 }
 

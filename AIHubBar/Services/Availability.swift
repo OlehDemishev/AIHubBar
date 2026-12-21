@@ -15,10 +15,12 @@ enum Availability {
         /// The Windows app (`desktop/`): an unsigned pre-release that lags behind the Mac. The Mac app offers nothing
         /// of it today; anything that comes to offer it is gated by `windowsApp`.
         static let windowsApp = false
-        /// The Mac's general utilities: «Ресурсы Mac», «Не спать», «Быстрые переключатели», «Раскладка», «История
-        /// буфера», «Заметки» (`ModuleDefinition.isMacTool`). Off for everyone, beta testers too (Oleh, 2026-12-17):
-        /// their code, settings and places in the profiles stay; `true` brings them all back, except the «Не спать»
-        /// control in Control Center, which goes back into `AIHubBarWidgetBundle` by hand.
+        /// Everything that is not AI: the Mac's general utilities «Ресурсы Mac», «Не спать», «Быстрые переключатели»,
+        /// «Раскладка», «История буфера», «Заметки» (Oleh, 2026-12-17), and «Быстрые команды» with the menu bar's
+        /// «Диск» (Oleh, 2026-12-21: «оставляем только AI функционал») — `ModuleDefinition.isMacTool`,
+        /// `MenuBarElement.Kind.isWithdrawn`. Off for everyone, beta testers too: their code, settings and places in
+        /// the profiles stay; `true` brings them all back, except the «Не спать» control in Control Center, which goes
+        /// back into `AIHubBarWidgetBundle` by hand.
         static let macTools = false
     }
 
@@ -29,8 +31,9 @@ enum Availability {
     @MainActor static var pro: Bool { Beta.shared.shows(Released.pro) }
     /// Mentions that offer the Windows app.
     @MainActor static var windowsApp: Bool { Beta.shared.shows(Released.windowsApp) }
-    /// The Mac's general utilities. Unlike the flags above it ignores «Бета-версии»: they are taken out of the app, not
-    /// waiting for a release, and Oleh tests with betas on. So it reads `Released` alone, from any actor.
+    /// The Mac's general utilities, «Быстрые команды» and «Диск». Unlike the flags above it ignores «Бета-версии»: they
+    /// are taken out of the app, not waiting for a release, and Oleh tests with betas on. So it reads `Released` alone,
+    /// from any actor.
     static var macTools: Bool { Released.macTools }
 
     /// Whether a feature shows: released, or the person tests betas.

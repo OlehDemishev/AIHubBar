@@ -36,7 +36,7 @@ struct MenuBarSettings: View {
                 Text("Разделители — сколько угодно раз")
             }
             Section {
-                ElementPalette(config: modes.menuBar, modules: modes.activeModules) { kind in
+                ElementPalette(config: modes.menuBar, modules: modes.activeModules, hidden: hidden) { kind in
                     edit { config in config.set(kind) { $0.enabled.toggle() } }
                     if modes.menuBar.element(kind).enabled { selection = .element(kind) }
                 }
@@ -88,6 +88,7 @@ struct MenuBarSettings: View {
 
     private var preview: some View {
         let config = (island.takesMenuBarSummary ? modes.menuBar.iconOnly : modes.menuBar).without(modes.silencedModules)
+            .hiding(modes.withdrawnElements)
         let width = MenuBarRenderer.width(config, data)
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -146,10 +147,9 @@ struct MenuBarSettings: View {
 
     // MARK: Order
 
-    /// A hidden module's elements (`Availability.macTools`): they keep their places and options, out of sight.
-    private var hidden: Set<MenuBarElement.Kind> {
-        Set(MenuBarElement.Kind.allCases.filter { $0.module.map(modes.isWithdrawn) == true })
-    }
+    /// A hidden module's elements and «Диск» (`Availability.macTools`): they keep their places and options, out of
+    /// sight.
+    private var hidden: Set<MenuBarElement.Kind> { modes.withdrawnElements }
 
     /// The switched-on elements and the dividers after each, in menu bar order.
     private var tokens: [OrderToken] {

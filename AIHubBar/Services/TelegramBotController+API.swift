@@ -10,12 +10,15 @@ extension TelegramBotController {
         return BotScreens.home(BotHomeState(
             macName: macName, session: usage.snapshot?.session, week: usage.snapshot?.week,
             working: activity.runningSessions, waiting: sessions.waitingCount, runs: runs.running.count
-        ), now: .now)
+        ), now: .now, mac: !macScreenWithdrawn())
     }
 
     var macScreen: BotMessage {
-        let free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage
+        var free: Int64?
+        if !freeSpaceWithdrawn() {
+            free = (try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage
+        }
         return BotScreens.mac(freeBytes: free, keepAwake: keepAwakeState())
     }
 

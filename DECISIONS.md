@@ -2,6 +2,33 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-21 — «Быстрые команды» and the menu bar's «Диск» are switched off too
+
+Oleh: «Убирай, оставляем только AI функционал и все что с ним связанно». Two more things go under the same switch,
+for everyone, beta testers too: the module «Быстрые команды» (the person's own buttons for scripts, Shortcuts, links
+and files) and the menu bar element «Диск» (free space when low), which belongs to no module. The switch keeps its
+name, `Availability.Released.macTools`; it now means «what is not AI». `ModuleDefinition.isMacTool` marks
+«Быстрые команды»; `MenuBarElement.Kind.isWithdrawn` covers a hidden module's elements and «Диск».
+
+- **What stays, as AI:** a profile's commands (`Profile.commands`, «Своя задача»), «Быстрый запрос», Lumen's
+  «Запускать быстрые команды» (macOS Shortcuts by name) — none of them is the hidden module.
+- **Nothing saved is touched**, as on 2026-12-17: the command library with its hot keys, each profile's choice of
+  commands, the bot's menu with their buttons, the «Диск» element with its threshold, place and dividers. Reordering
+  the chips and the ready-made sets leave «Диск» where it was.
+- **Nothing runs:** no hot key is registered (the guard is in `CommandHotKeys` itself), search finds no command,
+  `RunQuickCommandIntent` is not offered in Shortcuts and a shortcut made before answers that the module is off.
+  In Telegram the menus, ⚙️ «Меню» and the mini app offer no ▶️; an old ▶️ button, an old «Запустить» or a mini app
+  opened before answer that the module is off and run nothing; 🏠 then brings the menu without them. The free space
+  is not read for the menu bar, and the bot's «Мак» screen drops its «Свободно» line. «Свободно» on this Mac's card
+  in «Компьютеры» stays: it is about reaching the Mac, not the menu bar.
+- **Command results** («Готово: …» of a profile's commands) are AI's: their frequency, set until now only on the
+  hidden page, is now on «Проекты» too.
+- **A profile left with hidden modules alone** shows limits and sessions, the 2026-12-17 rule unchanged.
+- **The «Мак» screen in Telegram** would show its title and «Главная» only, so it is hidden too (Oleh: «Скрыть»):
+  not offered in any menu or on 🏠, an old button brings 🏠, the saved menu keeps its place.
+- README, the site, docs/GUIDE.md and the overview PDFs still describe quick commands and «Диск»; they change with
+  the release.
+
 ## 2026-12-17 — The Mac's general utilities are switched off
 
 Oleh asked to cut out, or for now switch off, the app's general macOS functions, approved the list and said «Начни

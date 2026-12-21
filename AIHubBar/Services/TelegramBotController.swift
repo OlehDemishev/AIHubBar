@@ -32,6 +32,14 @@ final class TelegramBotController {
     var limitServices: () -> [ServiceUsage] = { [] }
     /// Runs a quick command and returns how it went (`QuickToolsController.runForBot`).
     var runCommand: (QuickCommand) async -> (ok: Bool, text: String) = { _ in (false, "") }
+    /// «Быстрые команды» hidden for everyone (`Availability.macTools`): the bot offers none and runs none; the menu
+    /// config keeps their buttons.
+    var commandsWithdrawn: () -> Bool = { ModuleKind.quickCommands.isWithdrawn }
+    /// «Диск» hidden for everyone (`Availability.macTools`): the Mac's screen says no free space.
+    var freeSpaceWithdrawn: () -> Bool = { MenuBarElement.Kind.disk.isWithdrawn }
+    /// The «Мак» screen hidden (`Availability.macTools`, Oleh 2026-12-21: «Скрыть»): with «Не спать» and «Свободно»
+    /// hidden it has nothing to show. Not offered; an old button brings 🏠. The menu config keeps its place.
+    var macScreenWithdrawn: () -> Bool = { !Availability.macTools }
 
     /// The shared bot's connection; used while `usesSharedBot`.
     let relay = TelegramRelay()

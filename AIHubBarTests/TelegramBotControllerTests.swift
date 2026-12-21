@@ -57,6 +57,9 @@ struct TelegramBotControllerTests {
                 ranCommands.append(command.id)
                 return (true, "готово")
             }
+            // Quick commands' own logic, as with `Availability.macTools` on; `MacToolsTests` checks them hidden.
+            controller.commandsWithdrawn = { false }
+            controller.macScreenWithdrawn = { false }
         }
 
         var methods: [String] { calls.map(\.method) }
@@ -242,6 +245,90 @@ struct TelegramBotControllerTests {
         bot.controller.keepAwakeState = { false }
         let shown = await bot.controller.reply(to: .keepAwake(true))
         #expect(shown.ok && awake == [true])
+    }
+
+    /// «Быстрые команды» hidden (`Availability.macTools`): no ▶️ in the menus or the mini app; an old button, a
+    /// confirmation or a mini app opened before says the module is off and runs nothing; the saved menu keeps it.
+    @Test func hiddenQuickCommandsRunNothing() async {
+        let bot = Bot()
+        let (command, text) = bot.addMenuCommand()
+        let menu = bot.settings.telegramBot.menu(for: nil)
+        #expect(bot.controller.currentMenu.entries.contains { $0.item == .command(command.id) })
+        bot.controller.commandsWithdrawn = { true }
+        #expect(!bot.controller.currentMenu.entries.contains { $0.item == .command(command.id) })
+        #expect(!bot.controller.menuScreen.buttons.joined().contains { $0.route == .menuToggle(.command(command.id)) })
+        #expect(bot.controller.miniAppState.commands.isEmpty)
+
+        await bot.controller.handle(message(text), afterGap: false)
+        await bot.controller.handle(press(.runCommand(command.id)), afterGap: false)
+        await settle()
+        #expect(bot.ranCommands.isEmpty)
+        #expect(bot.sent.filter { $0.contains("Модуль «Быстрые команды» выключен") }.count == 2)
+        await bot.controller.handle(press(.menuToggle(.command(command.id))), afterGap: false)
+        let reply = await bot.controller.reply(to: .command(id: command.id))
+        #expect(!reply.ok && reply.error == "Модуль «Быстрые команды» выключен" && bot.ranCommands.isEmpty)
+        #expect(bot.settings.telegramBot.menu(for: nil) == menu && bot.settings.quickCommands == [command], "kept")
+
+        bot.controller.commandsWithdrawn = { false }
+        #expect(bot.controller.currentMenu.entries.contains { $0.item == .command(command.id) }, "the line flipped: back")
+    }
+
+    /// The «Мак» screen hidden (`Availability.macTools`): not offered anywhere; an old button brings 🏠 with the menu as
+    /// it is now; the saved menu keeps it.
+    @Test func theHiddenMacScreenIsNotOffered() async {
+        let bot = Bot()
+        let saved = bot.settings.telegramBot.menu(for: nil)
+        #expect(saved.items.contains("screen:mac"))
+        bot.controller.macScreenWithdrawn = { true }
+        #expect(!bot.controller.currentMenu.entries.contains { $0.item == .screen(.mac) })
+        #expect(!bot.controller.menuScreen.buttons.joined().contains { $0.route == .menuToggle(.screen(.mac)) })
+        #expect(!bot.controller.homeScreen.buttons.joined().contains { $0.route == .show(.mac) })
+        #expect(!bot.controller.offeredScreens.contains(.mac))
+
+        // An old keyboard's «💻 Мак», the old «🧹 Мак», an old inline «Мак» or «Не спать», an old ⚙️ toggle.
+        for text in ["💻 Мак", "🧹 Мак"] {
+            let before = bot.sent.count
+            await bot.controller.handle(message(text), afterGap: false)
+            #expect(bot.sent.count == before + 1 && bot.sent.last?.contains("🏠") == true, "\(text): 🏠, not an empty screen")
+        }
+        for route: BotRoute in [.show(.mac), .keepAwake(true)] {
+            let before = bot.sent.count
+            await bot.controller.handle(press(route), afterGap: false)
+            #expect(bot.sent.count == before + 1 && bot.sent.last?.contains("🏠") == true && bot.sent.last?.contains("💾") != true)
+        }
+        await bot.controller.handle(press(.menuToggle(.screen(.mac))), afterGap: false)
+        #expect(bot.settings.telegramBot.menu(for: nil) == saved, "the saved menu is untouched")
+
+        bot.controller.macScreenWithdrawn = { false }
+        #expect(bot.controller.currentMenu.entries.contains { $0.item == .screen(.mac) }, "the line flipped: back")
+        #expect(bot.controller.homeScreen.buttons.joined().contains { $0.route == .show(.mac) })
+    }
+
+    /// A ▶️ button of another profile's menu, sent before: refused too, and never a task's text.
+    @Test func aHiddenCommandFromAnotherMenuIsNoTask() async throws {
+        let bot = Bot()
+        let command = bot.addCommand()
+        let project = try bot.project()
+        bot.controller.projectList = { [project] }
+        bot.controller.commandsWithdrawn = { true }
+        #expect(!bot.settings.telegramBot.menu(for: nil).contains(.command(command.id)), "not in this menu")
+        await bot.controller.handle(press(.taskProject(BotRoute.projectKey(project.path))), afterGap: false)
+        await bot.controller.handle(message("▶️ \(command.title)"), afterGap: false)
+        await settle()
+        #expect(bot.controller.taskDraft?.text == nil && bot.ranCommands.isEmpty)
+        #expect(bot.sent.contains { $0.contains("Модуль «Быстрые команды» выключен") })
+    }
+
+    /// «Диск» hidden (`Availability.macTools`): the Mac's screen and the mini app say no free space.
+    @Test func theMacScreenWithoutFreeSpace() {
+        let bot = Bot()
+        bot.controller.freeSpaceWithdrawn = { false }
+        #expect(bot.controller.macScreen.html.contains("💾"))
+        #expect(bot.controller.miniAppState.freeBytes != nil)
+        bot.controller.freeSpaceWithdrawn = { true }
+        #expect(!bot.controller.macScreen.html.contains("💾"))
+        #expect(bot.controller.miniAppState.freeBytes == nil)
+        #expect(bot.controller.macScreen.buttons.count == 1, "with «Не спать» off too: the way back alone")
     }
 
     /// The commands that ran another program's reports and cleanup are gone: the bot says it doesn't know them.

@@ -132,7 +132,7 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
             [String(localized: "Тема"), String(localized: "Фон панели"), String(localized: "Масштаб интерфейса"),
              String(localized: "Ширина"), String(localized: "Плотность строк")]
         case .menuBar:
-            MenuBarElement.Kind.allCases.filter { $0.module?.isWithdrawn != true }.map(\.title)
+            MenuBarElement.Kind.allCases.filter { !$0.isWithdrawn }.map(\.title)
         case .account:
             ["Apple", "Google", String(localized: "Войти"), String(localized: "Ваши устройства")]
         case .shortcuts:

@@ -117,7 +117,8 @@ enum HotKeyProblem: Equatable, Sendable {
 }
 
 /// The quick command shortcuts (SPEC-profiles §4.3): registered while «Быстрые команды» is installed and on, one
-/// per command; a press runs the command the way its panel button does.
+/// per command; a press runs the command the way its panel button does. None while the module is hidden
+/// (`Availability.macTools`), whoever asks.
 @MainActor
 @Observable
 final class CommandHotKeys {
@@ -136,6 +137,8 @@ final class CommandHotKeys {
     private(set) var problems: [String: HotKeyProblem] = [:]
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let isInstalled: () -> Bool
+    /// «Быстрые команды» hidden for everyone (`Availability.macTools`): no key is registered and a press runs nothing.
+    @ObservationIgnored var isWithdrawn: () -> Bool = { ModuleKind.quickCommands.isWithdrawn }
     /// Whether «Быстрый запрос» is on, so its key is kept from commands.
     @ObservationIgnored var quickPromptOn: () -> Bool = { false }
     @ObservationIgnored private let register: ([(command: String, combo: KeyCombo)]) -> Set<String>
@@ -152,7 +155,7 @@ final class CommandHotKeys {
     /// Registers now and again whenever the library, the module or the app's own keys change.
     func start(run: @escaping (QuickCommand) -> Void) {
         GlobalHotKey.commandAction = { [weak self] id in
-            guard let command = self?.settings.quickCommands.first(where: { $0.id == id }) else { return }
+            guard let self, !self.isWithdrawn(), let command = self.settings.quickCommands.first(where: { $0.id == id }) else { return }
             AppLog.info("Quick command «\(command.title)» from its hot key")
             run(command)
         }
@@ -167,7 +170,8 @@ final class CommandHotKeys {
 
     /// Reads everything the keys depend on, so `follow()` sees each change; registers again only when the keys change.
     func refresh() {
-        let plan = Self.plan(commands: isInstalled() ? settings.quickCommands : [], reserved: Self.reserved(settings, quickPrompt: quickPromptOn()))
+        let plan = Self.plan(commands: isInstalled() && !isWithdrawn() ? settings.quickCommands : [],
+                             reserved: Self.reserved(settings, quickPrompt: quickPromptOn()))
         if plan.keys != last {
             failed = register(plan.keys.map { ($0.command, $0.combo) })
             last = plan.keys

@@ -242,9 +242,9 @@ private struct PanelScene: View {
 
 /// Module tiles switching with the ready-made sets.
 private struct ModulesScene: View {
-    // Without the Mac's utilities (`Availability.macTools`): modules that stay, and no «Утилиты Mac» set.
+    // Without what is not AI (`Availability.macTools`): modules that stay, and no «Утилиты Mac» set.
     private let kinds: [ModuleKind] = Availability.macTools ? [.limits, .sessions, .projects, .resources, .keepAwake, .notch]
-                                                            : [.limits, .sessions, .projects, .quickCommands, .companion, .notch]
+                                                            : [.limits, .sessions, .projects, .upcoming, .companion, .notch]
     private let frames: [ModuleCatalog.Preset] = Availability.macTools ? [.everything, .ai, .mac, .everything] : [.everything, .ai, .everything, .ai]
 
     var body: some View {

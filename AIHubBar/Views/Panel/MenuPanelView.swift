@@ -276,8 +276,7 @@ struct MenuPanelView: View {
         let projectItems = !modes.panelModules.contains(.projects) ? [] : folders.isActive
             ? folders.projects.map { PanelSearch.Item(id: $0.path, name: $0.name, detail: "") }
             : store.projects.map { PanelSearch.Item(id: $0.id, name: $0.name, detail: $0.branch ?? "") }
-        let quick = modes.isOn(.quickCommands)
-            ? settings.quickCommands.map { PanelSearch.Item(id: $0.id, name: $0.title, detail: "") } : []
+        let quick = PanelSearch.quickCommands(settings.quickCommands, modes: modes)
         return PanelSearch.results(query, sessions: sessionItems, projects: projectItems, quickCommands: quick)
     }
 
