@@ -59,6 +59,7 @@ struct TelegramBotControllerTests {
             }
             // Quick commands' own logic, as with `Availability.macTools` on; `MacToolsTests` checks them hidden.
             controller.commandsWithdrawn = { false }
+            controller.macScreenWithdrawn = { false }
         }
 
         var methods: [String] { calls.map(\.method) }
@@ -270,6 +271,37 @@ struct TelegramBotControllerTests {
 
         bot.controller.commandsWithdrawn = { false }
         #expect(bot.controller.currentMenu.entries.contains { $0.item == .command(command.id) }, "the line flipped: back")
+    }
+
+    /// The «Мак» screen hidden (`Availability.macTools`): not offered anywhere; an old button brings 🏠 with the menu as
+    /// it is now; the saved menu keeps it.
+    @Test func theHiddenMacScreenIsNotOffered() async {
+        let bot = Bot()
+        let saved = bot.settings.telegramBot.menu(for: nil)
+        #expect(saved.items.contains("screen:mac"))
+        bot.controller.macScreenWithdrawn = { true }
+        #expect(!bot.controller.currentMenu.entries.contains { $0.item == .screen(.mac) })
+        #expect(!bot.controller.menuScreen.buttons.joined().contains { $0.route == .menuToggle(.screen(.mac)) })
+        #expect(!bot.controller.homeScreen.buttons.joined().contains { $0.route == .show(.mac) })
+        #expect(!bot.controller.offeredScreens.contains(.mac))
+
+        // An old keyboard's «💻 Мак», the old «🧹 Мак», an old inline «Мак» or «Не спать», an old ⚙️ toggle.
+        for text in ["💻 Мак", "🧹 Мак"] {
+            let before = bot.sent.count
+            await bot.controller.handle(message(text), afterGap: false)
+            #expect(bot.sent.count == before + 1 && bot.sent.last?.contains("🏠") == true, "\(text): 🏠, not an empty screen")
+        }
+        for route: BotRoute in [.show(.mac), .keepAwake(true)] {
+            let before = bot.sent.count
+            await bot.controller.handle(press(route), afterGap: false)
+            #expect(bot.sent.count == before + 1 && bot.sent.last?.contains("🏠") == true && bot.sent.last?.contains("💾") != true)
+        }
+        await bot.controller.handle(press(.menuToggle(.screen(.mac))), afterGap: false)
+        #expect(bot.settings.telegramBot.menu(for: nil) == saved, "the saved menu is untouched")
+
+        bot.controller.macScreenWithdrawn = { false }
+        #expect(bot.controller.currentMenu.entries.contains { $0.item == .screen(.mac) }, "the line flipped: back")
+        #expect(bot.controller.homeScreen.buttons.joined().contains { $0.route == .show(.mac) })
     }
 
     /// A ▶️ button of another profile's menu, sent before: refused too, and never a task's text.

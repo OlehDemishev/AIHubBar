@@ -29625,6 +29625,82 @@
         }
       }
     },
+    "Бот с меню: лимиты, сессии, задачи": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بوت بقائمة: الحدود والجلسات والمهام"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bot mit Menü: Limits, Sitzungen, Aufgaben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bot with a menu: limits, sessions, tasks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bot con menú: límites, sesiones, tareas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bot avec menu : limites, sessions, tâches"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bot dengan menu: batas, sesi, tugas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bot con menu: limiti, sessioni, attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー付きボット:上限、セッション、タスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴가 있는 봇: 한도, 세션, 작업"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bot z menu: limity, sesje, zadania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bot com menu: limites, sessões, tarefas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бот з меню: ліміти, сесії, завдання"
+          }
+        }
+      }
+    },
     "Бот с меню: лимиты, сессии, Mac": {
       "localizations": {
         "en": {

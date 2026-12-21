@@ -10,7 +10,7 @@ extension TelegramBotController {
         return BotScreens.home(BotHomeState(
             macName: macName, session: usage.snapshot?.session, week: usage.snapshot?.week,
             working: activity.runningSessions, waiting: sessions.waitingCount, runs: runs.running.count
-        ), now: .now)
+        ), now: .now, mac: !macScreenWithdrawn())
     }
 
     var macScreen: BotMessage {

@@ -24,8 +24,8 @@ name, `Availability.Released.macTools`; it now means «what is not AI». `Module
 - **Command results** («Готово: …» of a profile's commands) are AI's: their frequency, set until now only on the
   hidden page, is now on «Проекты» too.
 - **A profile left with hidden modules alone** shows limits and sessions, the 2026-12-17 rule unchanged.
-- **The «Мак» screen in Telegram** now shows its title and «Главная» only (both «Не спать» and «Свободно» are
-  hidden); it stays in the bot's menu for now — whether to drop it is Oleh's call.
+- **The «Мак» screen in Telegram** would show its title and «Главная» only, so it is hidden too (Oleh: «Скрыть»):
+  not offered in any menu or on 🏠, an old button brings 🏠, the saved menu keeps its place.
 - README, the site, docs/GUIDE.md and the overview PDFs still describe quick commands and «Диск»; they change with
   the release.
 

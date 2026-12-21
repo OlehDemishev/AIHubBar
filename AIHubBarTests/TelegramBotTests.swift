@@ -138,6 +138,17 @@ struct TelegramBotTests {
         #expect(config.items.first == "cmd:\(deploy.id)")
     }
 
+    /// The hidden «Мак» (`Availability.macTools`): neither on 🏠 nor in ⚙️ «Меню»; a move in Settings steps over it.
+    @Test func theHiddenMacScreenIsSteppedOver() {
+        let home = BotScreens.home(BotHomeState(macName: "Mac", working: 0, waiting: 0, runs: 0), now: .now, mac: false)
+        #expect(home.buttons.flatMap { $0 }.map(\.route) == [.show(.sessions), .show(.task), .show(.limits), .show(.home), .show(.help)])
+        let setup = BotScreens.menuSetup(BotMenuConfig(), commands: [], profile: nil, screens: BotScreen.menuScreens.filter { $0 != .mac })
+        #expect(!setup.buttons.joined().contains { $0.route == .menuToggle(.screen(.mac)) })
+        var config = BotMenuConfig()
+        config.move(.screen(.settings), by: -1, shown: { $0 != "screen:mac" })
+        #expect(config.items == ["screen:home", "screen:sessions", "screen:task", "screen:settings", "screen:limits", "screen:mac", "screen:help"])
+    }
+
     /// A hidden quick command's entry (`Availability.macTools`) is stepped over and keeps its place.
     @Test func aMoveStepsOverHiddenEntries() {
         var config = BotMenuConfig(items: ["screen:home", "screen:sessions", "cmd:hidden", "screen:limits"], columns: 2)

@@ -7,9 +7,20 @@ extension TelegramBotController {
     /// The quick commands the bot offers: none while «Быстрые команды» is hidden (`commandsWithdrawn`).
     var offeredCommands: [QuickCommand] { commandsWithdrawn() ? [] : settings.quickCommands }
 
-    /// The menu at the bottom for the current profile.
+    /// The screens the bot offers: «Мак» not while it is hidden (`macScreenWithdrawn`).
+    var offeredScreens: [BotScreen] { BotScreen.menuScreens.filter { $0 != .mac || !macScreenWithdrawn() } }
+
+    /// The menu at the bottom for the current profile; a hidden «Мак» is left out of this copy, the saved config keeps it.
     var currentMenu: BotMenu {
-        BotMenu(settings.telegramBot.menu(for: currentProfile()?.id), commands: offeredCommands)
+        var config = settings.telegramBot.menu(for: currentProfile()?.id)
+        if macScreenWithdrawn() { config.items.removeAll { $0 == BotMenuItem.screen(.mac).id } }
+        return BotMenu(config, commands: offeredCommands)
+    }
+
+    /// A «Мак» press of a keyboard sent before the screen was hidden (also the old «🧹 Мак»).
+    func isWithdrawnMacButton(_ text: String) -> Bool {
+        let text = text.trimmingCharacters(in: .whitespaces)
+        return macScreenWithdrawn() && (text == BotMenu.title(.mac) || text == "🧹 " + String(localized: "Мак"))
     }
 
     /// A ▶️ press of a keyboard sent before «Быстрые команды» was hidden, from any profile's menu: every quick command
@@ -37,7 +48,8 @@ extension TelegramBotController {
 
     var menuScreen: BotMessage {
         let profile = editedProfile.flatMap { _ in currentProfile()?.name }
-        return BotScreens.menuSetup(settings.telegramBot.menu(for: editedProfile), commands: offeredCommands, profile: profile)
+        return BotScreens.menuSetup(settings.telegramBot.menu(for: editedProfile), commands: offeredCommands, profile: profile,
+                                    screens: offeredScreens)
     }
 
     /// The profile changed: if its menu differs from the one in the chat, 🏠 brings the new one.

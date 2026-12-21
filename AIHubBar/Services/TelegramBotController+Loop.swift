@@ -142,6 +142,11 @@ extension TelegramBotController {
                 await refuseCommand()
                 return
             }
+            // An old «Мак» button while that screen is hidden: 🏠 with the menu as it is now.
+            if isWithdrawnMacButton(text) {
+                await show(.home, tapID: messageID)
+                return
+            }
             if await takeTaskText(text) { return }
             switch currentMenu.item(forText: text) {
             case let .screen(screen)?:
@@ -201,6 +206,8 @@ extension TelegramBotController {
     @discardableResult
     func show(_ screen: BotScreen, tapID: Int?) async -> Bool {
         var message: BotMessage
+        // The «Мак» screen hidden (`macScreenWithdrawn`): 🏠 instead of an empty screen.
+        let screen = screen == .mac && macScreenWithdrawn() ? .home : screen
         switch screen {
         case .home:
             message = homeScreen
@@ -229,6 +236,15 @@ extension TelegramBotController {
     }
 
     func press(_ route: BotRoute, messageID: Int?) async {
+        // An old inline «Мак» or «Не спать» button while the «Мак» screen is hidden: 🏠 with the new menu.
+        if macScreenWithdrawn() {
+            switch route {
+            case .show(.mac), .keepAwake:
+                await show(.home, tapID: messageID)
+                return
+            default: break
+            }
+        }
         let screen: BotMessage
         switch route {
         case .show(.home): screen = homeScreen
@@ -303,7 +319,11 @@ extension TelegramBotController {
             return
         case let .menuToggle(item):
             // An old ⚙️ «Меню» with a hidden quick command (`commandsWithdrawn`): its place in the menu is kept.
-            let hidden = if case .command = item { commandsWithdrawn() } else { false }
+            let hidden = switch item {
+            case .command: commandsWithdrawn()
+            case .screen(.mac): macScreenWithdrawn()
+            case .screen: false
+            }
             if !hidden { editMenu { $0.toggle(item) } }
             screen = menuScreen
         case let .menuColumns(columns):

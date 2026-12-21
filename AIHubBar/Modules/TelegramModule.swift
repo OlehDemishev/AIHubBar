@@ -11,7 +11,8 @@ extension ModuleDefinition {
         symbol: "paperplane",
         title: "Telegram",
         summary: String(localized: "Свой бот в Telegram с меню: лимиты, сессии и фоновые задачи. Отвечает только вашему чату и только с одного Mac."),
-        tagline: String(localized: "Бот с меню: лимиты, сессии, Mac"),
+        // The «Мак» screen goes with `Availability.macTools`.
+        tagline: Availability.macTools ? String(localized: "Бот с меню: лимиты, сессии, Mac") : String(localized: "Бот с меню: лимиты, сессии, задачи"),
         isPanelBlock: false,
         places: [],
         keywords: ["Telegram", String(localized: "Бот"), "@BotFather", "/report"]
@@ -263,7 +264,7 @@ struct TelegramMenuSection: View {
 
     /// The chosen ones in their order, then the rest.
     private var items: [BotMenuItem] {
-        let all = BotScreen.menuScreens.map(BotMenuItem.screen) + bot.offeredCommands.map { BotMenuItem.command($0.id) }
+        let all = bot.offeredScreens.map(BotMenuItem.screen) + bot.offeredCommands.map { BotMenuItem.command($0.id) }
         let chosen = config.items.compactMap(BotMenuItem.init(id:)).filter(all.contains)
         return (chosen.contains(.screen(.home)) ? [] : [.screen(.home)]) + chosen + all.filter { !chosen.contains($0) && $0 != .screen(.home) }
     }
@@ -271,7 +272,7 @@ struct TelegramMenuSection: View {
     private func row(_ item: BotMenuItem) -> some View {
         let title = BotMenu.title(item, commands: bot.offeredCommands)
         let chosen = config.contains(item)
-        // A hidden quick command's entry (`Availability.macTools`) is stepped over, not swapped with.
+        // A hidden quick command's or «Мак»'s entry (`Availability.macTools`) is stepped over, not swapped with.
         let listed = Set(items.map(\.id))
         let shown: (String) -> Bool = { listed.contains($0) }
         return HStack {
