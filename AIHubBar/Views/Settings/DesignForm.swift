@@ -114,7 +114,7 @@ private struct DesignRowFrame: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     func designRowFrame() -> some View { modifier(DesignRowFrame()) }
 }
 
@@ -235,6 +235,96 @@ struct DesignStatus: View {
         HStack(spacing: 6) {
             Circle().fill(state.tint.color).frame(width: 7 * scale, height: 7 * scale).accessibilityHidden(true)
             Text(verbatim: text).scaledFont(size: 13, weight: .semibold).foregroundStyle(state.chipText.color)
+        }
+    }
+}
+
+// MARK: - The system's `Form` drawn in D
+
+/// A `Form` of Settings drawn as a D page: every `Section` a `DesignGroup`-like card with its header in small
+/// capitals and its footer under it, every row 46 pt tall with a hairline over it. The pages keep their `Section`s,
+/// `Toggle`s and `Picker`s. Taking a form apart needs macOS 15; on macOS 14 the form stays the system's grouped one.
+@available(macOS 15.0, *)
+struct DesignFormStyle: FormStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        DesignPage {
+            ForEach(sections: configuration.content) { section in
+                let shape = RoundedRectangle(cornerRadius: Design.Radius.large, style: .continuous)
+                VStack(alignment: .leading, spacing: 8) {
+                    if !section.header.isEmpty {
+                        HStack(spacing: 8) { section.header }
+                            .sectionCaption()
+                            .padding(.horizontal, 4)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    if !section.content.isEmpty {
+                        VStack(spacing: 0) {
+                            ForEach(section.content) { row in
+                                row.frame(maxWidth: .infinity, alignment: .leading).designRowFrame()
+                            }
+                        }
+                        .padding(.top, -1)
+                        .clipShape(shape)
+                        .background(shape.fill(Design.Base.text.color.opacity(0.03)))
+                        .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.07)).allowsHitTesting(false))
+                        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.05), .clear], startPoint: .top, endPoint: .center)).allowsHitTesting(false))
+                    }
+                    if !section.footer.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) { section.footer }
+                            .scaledFont(size: 11.5)
+                            .foregroundStyle(Design.Base.secondary.color)
+                            .padding(.horizontal, 4)
+                    }
+                }
+            }
+        }
+        .toggleStyle(DesignRowToggleStyle())
+        .labeledContentStyle(DesignLabeledContentStyle())
+        .labelStyle(.titleOnly)
+    }
+}
+
+/// A switch in a row: its name on the left — anything after the first line a quiet note — the switch on the right.
+@available(macOS 15.0, *)
+struct DesignRowToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            Group(subviews: configuration.label) { lines in
+                VStack(alignment: .leading, spacing: 3) {
+                    lines.first
+                    ForEach(lines.dropFirst()) { note in
+                        note.scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            // A spacer, not a frame: in a row shared with fields the name keeps its own width.
+            Spacer(minLength: 0)
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(Design.Base.action.color)
+        }
+    }
+}
+
+/// A named value or control in a row: the name on the left, the rest on the right.
+struct DesignLabeledContentStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.label
+            Spacer(minLength: 0)
+            configuration.content
+        }
+    }
+}
+
+extension View {
+    /// A Settings form: D's groups and rows, the system's grouped form before macOS 15.
+    @ViewBuilder func settingsFormStyle() -> some View {
+        if #available(macOS 15.0, *) {
+            formStyle(DesignFormStyle())
+        } else {
+            formStyle(.grouped)
         }
     }
 }

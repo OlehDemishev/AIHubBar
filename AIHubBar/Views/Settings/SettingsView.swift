@@ -159,9 +159,10 @@ struct SettingsView: View {
                     focus = .pages
                     return .handled
                 }
-                .onExitCommand {
+                .onKeyPress(.escape) {
                     query = ""
                     focus = .pages
+                    return .handled
                 }
             if query.isEmpty { KeyCap(key: "⌘F") }
         }

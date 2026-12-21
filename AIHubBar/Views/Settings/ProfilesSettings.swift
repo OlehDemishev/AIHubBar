@@ -273,7 +273,7 @@ private struct ProfileEditor: View {
                 }
             }
         }
-        .formStyle(.grouped)
+        .settingsFormStyle()
         .onChange(of: mode) { if stored != mode { modes.update(mode) } }
         // The store changes the profile too («Панель», an import, normalizing on save): take its version, so the next
         // edit here doesn't write the old copy back (SPEC-refactor §2.3).

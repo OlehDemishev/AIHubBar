@@ -7,7 +7,7 @@ struct SettingsPage<Content: View>: View {
 
     var body: some View {
         Form { content }
-            .formStyle(.grouped)
+            .settingsFormStyle()
     }
 }
 
@@ -113,6 +113,8 @@ struct Footnote: View {
                 }
                 .buttonStyle(.link)
                 .scaledFont(size: 11.5)
+                // Said outright: a footer's grey would take the link's colour too.
+                .foregroundStyle(Design.Base.action.color)
             }
         }
     }

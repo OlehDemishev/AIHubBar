@@ -280,7 +280,7 @@ struct ModulePage: View {
                 }
             }
         }
-        .formStyle(.grouped)
+        .settingsFormStyle()
     }
 
     private var note: String? {
