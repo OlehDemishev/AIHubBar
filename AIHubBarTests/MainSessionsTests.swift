@@ -26,6 +26,19 @@ struct MainSessionsTests {
         #expect(MainState.of(try item(state: "error", updated: now), now: now) == .error)
     }
 
+    /// «работает · 57 мин», not «57 мин назад» (read on the Air as if it had stopped then); one that stopped says when.
+    @Test func theStateLineSaysHowLongOrWhen() {
+        let now = Date(timeIntervalSince1970: 1_764_420_000)
+        let started = now.addingTimeInterval(-57 * 60), stopped = now.addingTimeInterval(-6 * 60)
+        #expect(MainState.time(.running, started: started, stopped: stopped, now: now) == String(localized: "\(57) мин"))
+        #expect(MainState.time(.waiting, started: now.addingTimeInterval(-3 * 3600 - 5), stopped: nil, now: now) == String(localized: "\(3) ч"))
+        #expect(MainState.time(.running, started: now.addingTimeInterval(-20), stopped: nil, now: now) == nil)
+        #expect(MainState.time(.running, started: nil, stopped: stopped, now: now) == nil)
+        #expect(MainState.time(.done, started: started, stopped: stopped, now: now) == RelativeTime.ago(stopped, now: now))
+        #expect(MainState.time(.stuck, started: started, stopped: stopped, now: now) == RelativeTime.ago(stopped, now: now))
+        #expect(MainState.time(.ended, started: started, stopped: nil, now: now) == RelativeTime.ago(started, now: now))
+    }
+
     /// Working with no tool call for ten minutes looks stuck, as the panel says.
     @Test func quietSessionLooksStuck() throws {
         let now = Date(timeIntervalSince1970: 1_764_420_000)

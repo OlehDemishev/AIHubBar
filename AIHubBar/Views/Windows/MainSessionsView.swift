@@ -18,6 +18,20 @@ enum MainState {
         }
     }
 
+    /// The time beside the state. A session that works shows how long it has been going («работает · 57 мин»): «57 мин
+    /// назад» there read as if it had stopped then. One that stopped shows when it did, not when it began.
+    static func time(_ state: Design.State, started: Date?, stopped: Date?, now: Date) -> String? {
+        guard state == .running || state == .waiting else { return (stopped ?? started).map { RelativeTime.ago($0, now: now) } }
+        guard let started else { return nil }
+        let seconds = now.timeIntervalSince(started)
+        switch seconds {
+        case ..<60: return nil
+        case ..<3600: return String(localized: "\(Int(seconds / 60)) мин")
+        case ..<86_400: return String(localized: "\(Int(seconds / 3600)) ч")
+        default: return String(localized: "\(Int(seconds / 86_400)) дн")
+        }
+    }
+
     static func of(_ run: BackgroundRun) -> Design.State {
         switch run.state {
         case .running: .running
@@ -658,7 +672,9 @@ private struct SessionInspector: View {
     @ViewBuilder private func sessionDetail(_ item: SessionStore.Item, row: MainSessionsView.Row) -> some View {
         let state = MainState.of(item, now: now)
         VStack(alignment: .leading, spacing: 8) {
-            stateLine(MainState.title(state) + (item.session.startedAt.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state,
+            stateLine(MainState.title(state) + (MainState.time(state, started: item.session.startedAt,
+                                                             stopped: item.session.updatedAt == .distantPast ? nil : item.session.updatedAt,
+                                                             now: now).map { " · " + $0 } ?? ""), state,
                       live: state == .running || state == .waiting)
             HStack(alignment: .firstTextBaseline) {
                 title(item.session.displayProject)
@@ -786,7 +802,8 @@ private struct SessionInspector: View {
     @ViewBuilder private func runDetail(project: String, task: String, summary: String?, state: Design.State, started: Date?, finished: Date?,
                                         branch: String?, row: MainSessionsView.Row, failure: String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            stateLine(MainState.title(state) + (started.map { " · " + RelativeTime.ago($0, now: now) } ?? ""), state, live: state == .running)
+            stateLine(MainState.title(state) + (MainState.time(state, started: started, stopped: finished, now: now).map { " · " + $0 } ?? ""),
+                      state, live: state == .running)
             title(project)
             meta([String(localized: "фоновая задача"), branch ?? "", row.computer])
         }

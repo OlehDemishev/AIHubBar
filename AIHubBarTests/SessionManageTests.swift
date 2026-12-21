@@ -163,6 +163,8 @@ struct SessionManageTests {
             "Mobile: session s1 (Ambo) hidden from «iPhone Олега»",
         ])
         #expect(!mac.lines.joined().contains("секретное"))
+        #expect(mac.noted.map(\.session) == ["s1", "s1"] && Set(mac.noted.map(\.words)).count == 2)
+        #expect(!mac.noted.map(\.words).joined().contains("секретное"))
     }
 
     @Test func aTerminalSessionIsNotEndedAndAnUnknownOneIsNotFound() async throws {
