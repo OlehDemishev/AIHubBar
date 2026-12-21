@@ -104,6 +104,42 @@ struct HostedRow {
         }
     }
 
+    /// A stopped answer of a Claude Code session (`HostedSessions.interrupt`): Claude runs no `Stop` hook for it, so the
+    /// row its `UserPromptSubmit` hook left would say «работает» until the next message — here, on the phone and on
+    /// other computers, where «Стоп» stayed and the files' editor kept waiting. Only a row that still says `running`
+    /// with the prompt it had when the stop was asked (`prompt`, its `prompt_at`) is touched: a message that was
+    /// waiting in Claude's queue may have started the next answer already. True when the row was changed.
+    @discardableResult
+    func answerStopped(prompt: String?, now: Date = .now) -> Bool {
+        let lock = open(directory.appending(path: ".lock").path, O_WRONLY | O_CREAT, 0o644)
+        if lock >= 0 { flock(lock, LOCK_EX) }
+        defer {
+            if lock >= 0 {
+                flock(lock, LOCK_UN)
+                close(lock)
+            }
+        }
+        let url = directory.appending(path: "\(id).json")
+        guard var record = (try? Data(contentsOf: url)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }),
+              Self.stop(&record, prompt: prompt, stamp: Self.stamp(now)),
+              let data = try? JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .withoutEscapingSlashes]) else { return false }
+        return (try? data.write(to: url, options: .atomic)) != nil
+    }
+
+    /// The prompt a row answers now (`prompt_at`), to tell at the answer's end whether it is still the same one.
+    func promptStamp() -> String? {
+        let url = directory.appending(path: "\(id).json")
+        let record = (try? Data(contentsOf: url)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        return record?["prompt_at"] as? String
+    }
+
+    static func stop(_ record: inout [String: Any], prompt: String?, stamp: String) -> Bool {
+        guard record["state"] as? String == "running", record["prompt_at"] as? String == prompt else { return false }
+        record["updated_at"] = stamp
+        apply(.turnEnded(failed: false), to: &record, stamp: stamp)
+        return true
+    }
+
     /// The hook's `now()`: local time with its offset, to the second.
     static func stamp(_ date: Date) -> String {
         let format = ISO8601DateFormatter()

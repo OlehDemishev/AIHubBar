@@ -56,6 +56,8 @@ final class HostedSessions {
         /// Claude's `request_id` → the approval card's id and the tool's input.
         var asked: [String: (approval: String, tool: String, input: Data)] = [:]
         var interrupts = 0
+        /// A stop was asked and its answer has not ended yet: the row's `prompt_at` then (`HostedRow.answerStopped`).
+        var stopped: String??
     }
 
     @ObservationIgnored private var running: [String: Running] = [:]
@@ -186,6 +188,7 @@ final class HostedSessions {
         }
         guard var session = running[id] else { return false }
         session.interrupts += 1
+        session.stopped = .some(row(id).promptStamp())
         running[id] = session
         return write(HostedStream.interrupt(requestID: "aihubbar-interrupt-\(session.interrupts)"), to: session.input)
     }
@@ -298,6 +301,11 @@ final class HostedSessions {
             }
         case .turnEnded:
             sessions[id]?.answering = false
+            if let prompt = session.stopped {
+                session.stopped = nil
+                running[id] = session
+                row(id).answerStopped(prompt: prompt)
+            }
         case .other:
             break
         }

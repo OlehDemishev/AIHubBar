@@ -164,7 +164,7 @@ struct SessionConversationView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Переписка").sectionCaption()
+                Text(showsFiles ? "Файлы" : "Переписка").sectionCaption()
                 Text(verbatim: target.session.displayProject)
                     .scaledFont(size: 17, weight: .semibold).tracking(-0.2).lineLimit(1)
                 Text(verbatim: [target.session.machine?.name, target.session.worktreeName, target.session.agent.title].compactMap { $0 }

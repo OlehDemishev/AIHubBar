@@ -16,6 +16,8 @@ struct MobileJournalTests {
         let state: MobileAppState
         let folder: URL
         var lines: [String] = []
+        /// What went into the person's own «Журнал» (`MobileAppState.noted`).
+        var noted: [(words: String, session: String, project: String, from: String)] = []
 
         init() {
             let name = "mobile-journal-\(UUID().uuidString)"
@@ -37,6 +39,7 @@ struct MobileJournalTests {
                     speedFileURL: folder.appending(path: "speeds.json"), speedKey: { nil }, get: { _, _ in Data() }),
                 hosted: hosted)
             state.journal = { [unowned self] in lines.append($0) }
+            state.noted = { [unowned self] in noted.append(($0, $1, $2, $3)) }
         }
 
         static let phone = Mobile.PairingRecord(
