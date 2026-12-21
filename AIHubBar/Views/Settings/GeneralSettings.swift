@@ -11,87 +11,78 @@ struct GeneralSettings: View {
 
     var body: some View {
         @Bindable var settings = settings
-        SettingsPage {
-            Section {
-                Toggle("Запускать при входе в систему", systemImage: "power", isOn: Binding(
+        // Design D (the mock-up D-Settings): groups of rows with quiet controls instead of the system's form.
+        DesignPage {
+            DesignGroup {
+                DesignSwitchRow("Запускать при входе в систему", note: loginItem.state.message.map { Text(verbatim: $0) }, isOn: Binding(
                     get: { loginItem.state.isOn },
                     set: { loginItem.setEnabled($0) }
                 ))
-                if let message = loginItem.state.message {
-                    Text(message).scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
-                }
                 if loginItem.state == .requiresApproval {
-                    Button("Открыть «Объекты входа»") { loginItem.openSystemSettings() }
+                    DesignFreeRow {
+                        Button("Открыть «Объекты входа»") { loginItem.openSystemSettings() }
+                    }
                 }
                 if let error = loginItem.lastError {
-                    Text("Ошибка: \(error)").scaledFont(.callout).foregroundStyle(.failure)
+                    DesignFreeRow {
+                        Text("Ошибка: \(error)").scaledFont(size: 12.5).foregroundStyle(.failure)
+                    }
                 }
                 LanguagePicker()
             }
 
             if MainWindowFeature.isOn {
-                Section {
-                    Picker("Значок в Dock", systemImage: "dock.rectangle", selection: $settings.dockIcon) {
-                        ForEach(DockIcon.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .onChange(of: settings.dockIcon) { DockPresence.update() }
-                } header: {
-                    Text("Пульт")
-                } footer: {
-                    Footnote(text: String(localized: "Пульт — большое окно AI Hub Bar. Открывается кнопкой в панели, двойным щелчком по AI Hub Bar в «Программах», через Spotlight или Launchpad, щелчком по значку в Dock и своей клавишей на вкладке «Клавиши»."))
-                }
-            }
-
-            Section {
-                IconRow("Уведомления", systemImage: "bell") {
-                    HStack(spacing: 8) {
-                        Text(notificationsText)
-                            .foregroundStyle(notifications.state == .allowed ? .success : .attention)
-                        if notifications.state == .notAsked {
-                            Button("Разрешить") { notifications.request() }
-                        } else if notifications.state == .allowed {
-                            Button("Проверить") { Notifier.postTest() }
-                        } else {
-                            Button("Открыть настройки") { NotificationPermission.openSystemSettings() }
+                DesignGroup("Пульт", footer: String(localized: "Пульт — большое окно AI Hub Bar. Открывается кнопкой в панели, двойным щелчком по AI Hub Bar в «Программах», через Spotlight или Launchpad, щелчком по значку в Dock и своей клавишей на вкладке «Клавиши».")) {
+                    DesignRow("Значок в Dock") {
+                        DesignSelect("Значок в Dock", value: settings.dockIcon.title, selection: $settings.dockIcon) {
+                            ForEach(DockIcon.allCases, id: \.self) { Text($0.title).tag($0) }
                         }
+                        .onChange(of: settings.dockIcon) { DockPresence.update() }
                     }
                 }
-            } footer: {
-                Footnote(text: String(localized: "Нужны для «Claude ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту."))
             }
 
-            Section {
-                LabeledContent {
+            DesignGroup(footer: String(localized: "Нужны для «Claude ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту.")) {
+                DesignRow("Уведомления") {
+                    DesignStatus(text: notificationsText, state: notifications.state == .allowed ? .done : .waiting)
+                    if notifications.state == .notAsked {
+                        Button("Разрешить") { notifications.request() }
+                    } else if notifications.state == .allowed {
+                        Button("Проверить") { Notifier.postTest() }
+                    } else {
+                        Button("Открыть настройки") { NotificationPermission.openSystemSettings() }
+                    }
+                }
+            }
+
+            DesignGroup("Telegram") {
+                DesignRow("Бот, чат и меню — модуль «Telegram»") {
                     Button("Открыть") { SettingsRoute.open(module: .telegram) }
                         .help("Токен бота, чат и какой Mac отвечает — на странице модуля «Telegram»")
-                } label: {
-                    Label("Бот, чат и меню — модуль «Telegram»", systemImage: "paperplane")
                 }
-            } header: {
-                Text("Telegram")
             }
 
-            Section {
+            DesignGroup("Перенос и обмен", footer: String(localized: "Один файл .aihubbar: все профили, внешний вид, строка меню, пороги. Без ключей, токенов и журналов. Двойной клик по такому файлу открывает импорт. Папки проектов — на вкладке «Профили».")) {
                 ImportConfirmation()
-                HStack {
+                DesignFreeRow {
                     Button("Экспорт настроек…") { SettingsFiles.save(modes.exportBundle(), suggestedName: "AI Hub Bar") }
                     Button("Импорт…") { SettingsFiles.chooseImport(into: modes) }
                 }
-            } header: {
-                Text("Перенос и обмен")
-            } footer: {
-                Footnote(text: String(localized: "Один файл .aihubbar: все профили, внешний вид, строка меню, пороги. Без ключей, токенов и журналов. Двойной клик по такому файлу открывает импорт. Папки проектов — на вкладке «Профили»."))
             }
 
             FeedbackSection()
 
             SupportSection()
 
-            Section {
-                IconRow("Версия", systemImage: "info.circle", value: Self.version)
+            DesignGroup("Обновления") {
+                DesignRow("Версия") {
+                    Text(verbatim: Self.version).scaledFont(size: 13).monospacedDigit().foregroundStyle(Design.Base.secondary.color)
+                        .textSelection(.enabled)
+                    Button("Проверить сейчас") { Updates.checkNow() }
+                }
                 UpdatesRow()
                 BetaRow()
-                IconRow("Журнал", systemImage: "doc.text") {
+                DesignRow("Журнал") {
                     Button("Показать в Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([AppLog.fileURL])
                     }
@@ -146,23 +137,23 @@ struct LanguagePicker: View {
     }
 
     var body: some View {
-        Picker("Язык интерфейса", systemImage: "globe", selection: $choice) {
-            Text("Как в системе").tag("")
-            ForEach(languages, id: \.self) { code in
-                Text(verbatim: InterfaceLanguage.title(code)).tag(code)
+        DesignRow("Язык интерфейса") {
+            DesignSelect("Язык интерфейса", value: choice.isEmpty ? String(localized: "Как в системе") : InterfaceLanguage.title(choice), selection: $choice) {
+                Text("Как в системе").tag("")
+                ForEach(languages, id: \.self) { code in
+                    Text(verbatim: InterfaceLanguage.title(code)).tag(code)
+                }
             }
-        }
-        .onChange(of: choice) {
-            if choice.isEmpty {
-                UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-            } else {
-                UserDefaults.standard.set([choice], forKey: "AppleLanguages")
+            .onChange(of: choice) {
+                if choice.isEmpty {
+                    UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+                } else {
+                    UserDefaults.standard.set([choice], forKey: "AppleLanguages")
+                }
             }
         }
         if needsRelaunch {
-            HStack {
-                Text("Язык сменится после перезапуска.").scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
-                Spacer()
+            DesignRow("Язык сменится после перезапуска.") {
                 Button("Перезапустить") { Relaunch.now() }
             }
         }
@@ -185,16 +176,12 @@ struct FeedbackSection: View {
     @AppStorage(CrashReports.askKey) private var asksAfterCrash = true
 
     var body: some View {
-        Section {
-            IconRow("Обратная связь", systemImage: "envelope") {
-                HStack {
-                    Button("Предложить идею…") { Feedback.suggestIdea() }
-                    Button("Сообщить о проблеме…") { Feedback.reportProblem() }
-                }
+        DesignGroup("Обратная связь", footer: String(localized: "Откроется форма на GitHub, версия и macOS в ней уже заполнены. Сама программа ничего не отправляет: перед отправкой видно всё, что уходит. Нужен аккаунт GitHub.")) {
+            DesignFreeRow {
+                Button("Предложить идею…") { Feedback.suggestIdea() }
+                Button("Сообщить о проблеме…") { Feedback.reportProblem() }
             }
-            Toggle("После сбоя предлагать отправить отчёт", systemImage: "exclamationmark.bubble", isOn: $asksAfterCrash)
-        } footer: {
-            Footnote(text: String(localized: "Откроется форма на GitHub, версия и macOS в ней уже заполнены. Сама программа ничего не отправляет: перед отправкой видно всё, что уходит. Нужен аккаунт GitHub."))
+            DesignSwitchRow("После сбоя предлагать отправить отчёт", isOn: $asksAfterCrash)
         }
     }
 }
@@ -202,28 +189,21 @@ struct FeedbackSection: View {
 /// A quiet link to site/support.html; the app never asks for a donation by itself.
 struct SupportSection: View {
     var body: some View {
-        Section {
-            IconRow("Поддержать проект", systemImage: "heart") {
+        DesignGroup(footer: String(localized: "AI Hub Bar бесплатный. Откроется страница на сайте со способами поддержки.")) {
+            DesignRow("Поддержать проект") {
                 Button("Открыть") { Feedback.supportProject() }
             }
-        } footer: {
-            Footnote(text: String(localized: "AI Hub Bar бесплатный. Откроется страница на сайте со способами поддержки."))
         }
     }
 }
 
-/// «Проверить обновления» and the daily check (Sparkle, scripts/release.sh).
+/// The daily check for updates (Sparkle, scripts/release.sh); «Проверить сейчас» is beside the version.
 struct UpdatesRow: View {
     @State private var automatic = Updates.checksAutomatically
 
     var body: some View {
-        IconRow("Обновления", systemImage: "arrow.down.circle") {
-            HStack {
-                Toggle("Проверять раз в день", systemImage: "clock.arrow.circlepath", isOn: $automatic)
-                    .onChange(of: automatic) { Updates.checksAutomatically = automatic }
-                Button("Проверить сейчас") { Updates.checkNow() }
-            }
-        }
+        DesignSwitchRow("Проверять раз в день", isOn: $automatic)
+            .onChange(of: automatic) { Updates.checksAutomatically = automatic }
     }
 }
 
@@ -233,14 +213,12 @@ struct BetaRow: View {
 
     var body: some View {
         @Bindable var settings = settings
-        Toggle(isOn: $settings.betaUpdates) {
-            Text("Бета-версии")
-            let testing = ModuleKind.allCases.filter(\.isBeta).map(\.title)
-            if testing.isEmpty {
-                Text("Новые сборки раньше всех. Может работать с ошибками; выключите — останетесь на этой версии до следующего обычного выпуска.")
-            } else {
-                Text("Новые сборки раньше всех и функции на испытании: \(testing.joined(separator: ", ")). Может работать с ошибками; выключите — останетесь на этой версии до следующего обычного выпуска.")
-            }
-        }
+        let testing = ModuleKind.allCases.filter(\.isBeta).map(\.title)
+        DesignSwitchRow(
+            "Бета-версии",
+            note: testing.isEmpty
+                ? Text("Новые сборки раньше всех. Может работать с ошибками; выключите — останетесь на этой версии до следующего обычного выпуска.")
+                : Text("Новые сборки раньше всех и функции на испытании: \(testing.joined(separator: ", ")). Может работать с ошибками; выключите — останетесь на этой версии до следующего обычного выпуска."),
+            isOn: $settings.betaUpdates)
     }
 }

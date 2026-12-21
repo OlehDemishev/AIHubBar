@@ -15,6 +15,8 @@ struct SettingsView: View {
     @Environment(ProfileStore.self) private var modes
     @AppStorage(StorageKey.settingsPage) private var pane: SettingsPane = .general
     @State private var query = ""
+    @FocusState private var focus: Focus?
+    @Environment(\.panelTextScale) private var scale
 
     init() {
         SettingsRoute.migrate()
@@ -24,45 +26,73 @@ struct SettingsView: View {
     var body: some View {
         // The sidebar is the only way between pages and the window has no button to bring it back: always shown.
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            List(selection: Binding(get: { selected }, set: { if let new = $0 { select(new) } })) {
-                if query.isEmpty {
-                    ForEach(sidebar, id: \.self) { pane in
-                        PaneRow(pane: pane, isOff: !isOn(pane), isQuiet: pane == .modes && modes.modes.count < 2)
-                    }
-                    // Design D: every AI on a row of its own, with whether it is set up.
-                    Section("Сервисы AI") {
-                        ForEach(SettingsPane.services, id: \.self) { pane in
-                            PaneRow(pane: pane, isSetUp: isSetUp(pane))
-                        }
-                    }
-                } else {
-                    ForEach(SettingsPane.areas.filter { $0.matches(query) }, id: \.self) { pane in
-                        PaneRow(pane: pane)
-                    }
-                    let modules = foundModules
-                    if !modules.isEmpty {
-                        Section("Модули") {
-                            ForEach(modules, id: \.self) { pane in
-                                PaneRow(pane: pane, isOff: !isOn(pane))
+            // Design D (the mock-up D-Settings): the sidebar's own rows on its glass — the chosen one on a quiet
+            // ground instead of the system accent — under a search field.
+            VStack(spacing: 0) {
+                searchField
+                    .padding(.horizontal, 12)
+                    .padding(.top, 2)
+                    .padding(.bottom, 10)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 1) {
+                            if query.isEmpty {
+                                ForEach(sidebar, id: \.self) { pane in
+                                    row(pane, isOff: !isOn(pane), isQuiet: pane == .modes && modes.modes.count < 2)
+                                }
+                                // Every AI on a row of its own, with whether it is set up.
+                                caption("Сервисы AI")
+                                ForEach(SettingsPane.services, id: \.self) { pane in
+                                    row(pane, isSetUp: isSetUp(pane))
+                                }
+                            } else {
+                                ForEach(SettingsPane.areas.filter { $0.matches(query) }, id: \.self) { pane in
+                                    row(pane)
+                                }
+                                let modules = foundModules
+                                if !modules.isEmpty {
+                                    caption("Модули")
+                                    ForEach(modules, id: \.self) { pane in
+                                        row(pane, isOff: !isOn(pane))
+                                    }
+                                }
+                                let services = SettingsPane.services.filter { $0.matches(query) }
+                                if !services.isEmpty {
+                                    caption("Сервисы AI")
+                                    ForEach(services, id: \.self) { pane in
+                                        row(pane, isSetUp: isSetUp(pane))
+                                    }
+                                }
+                                if nothingFound {
+                                    Text("Ничего не найдено")
+                                        .scaledFont(size: 13)
+                                        .foregroundStyle(Design.Base.secondary.color)
+                                        .padding(.horizontal, 10)
+                                        .padding(.top, 6)
+                                }
                             }
                         }
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 12)
                     }
-                    let services = SettingsPane.services.filter { $0.matches(query) }
-                    if !services.isEmpty {
-                        Section("Сервисы AI") {
-                            ForEach(services, id: \.self) { pane in
-                                PaneRow(pane: pane, isSetUp: isSetUp(pane))
-                            }
-                        }
-                    }
-                    if nothingFound {
-                        Text("Ничего не найдено")
-                            .foregroundStyle(Design.Base.secondary.color)
-                            .selectionDisabled()
+                    .onChange(of: pane) { proxy.scrollTo(selected) }
+                }
+                // Takes the keyboard like the list it replaces: ↑ and ↓ walk the pages.
+                .focusable(interactions: .edit)
+                .focused($focus, equals: .pages)
+                .focusEffectDisabled()
+                .onMoveCommand { direction in
+                    switch direction {
+                    case .up: step(-1)
+                    case .down: step(1)
+                    default: break
                     }
                 }
             }
-            .searchable(text: $query, placement: .sidebar, prompt: Text("Поиск"))
+            .defaultFocus($focus, .pages)
+            .background {
+                Button("") { focus = .search }.keyboardShortcut("f", modifiers: .command).hidden()
+            }
             // The column width alone is not kept on macOS 27: the sidebar came up 144 pt wide and cut the names to
             // «Внешний…», «Строка ме…». The content's own minimum holds it.
             .frame(minWidth: 230)
@@ -93,6 +123,71 @@ struct SettingsView: View {
         .task { if services.agents.isEmpty { await services.scan() } }
         .preferredColorScheme(settings.panelTheme.colorScheme)
         .debugSnapshot("settings")
+    }
+
+    private enum Focus { case search, pages }
+
+    /// The rows on screen, top to bottom: what ↑ and ↓ walk and what Return in the search opens.
+    private var shownRows: [SettingsPane] {
+        query.isEmpty ? sidebar + SettingsPane.services
+            : SettingsPane.areas.filter { $0.matches(query) } + foundModules + SettingsPane.services.filter { $0.matches(query) }
+    }
+
+    private func step(_ by: Int) {
+        let rows = shownRows
+        guard !rows.isEmpty else { return }
+        guard let index = rows.firstIndex(of: selected) else { return select(by > 0 ? rows[0] : rows[rows.count - 1]) }
+        select(rows[min(max(index + by, 0), rows.count - 1)])
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .scaledFont(size: 12, weight: .medium)
+                .foregroundStyle(Design.Base.secondary.color)
+                .accessibilityHidden(true)
+            TextField("Поиск", text: $query)
+                .textFieldStyle(.plain)
+                .scaledFont(size: 13)
+                .focused($focus, equals: .search)
+                // Return opens the first page found; ↓ goes down into the rows; Esc starts over.
+                .onSubmit {
+                    if let first = shownRows.first { select(first) }
+                    focus = .pages
+                }
+                .onKeyPress(.downArrow) {
+                    focus = .pages
+                    return .handled
+                }
+                .onKeyPress(.escape) {
+                    query = ""
+                    focus = .pages
+                    return .handled
+                }
+            if query.isEmpty { KeyCap(key: "⌘F") }
+        }
+        .padding(.horizontal, 9)
+        .frame(height: 30 * scale)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.08)))
+        .contentShape(Rectangle())
+        .onTapGesture { focus = .search }
+    }
+
+    private func caption(_ title: LocalizedStringKey) -> some View {
+        Text(title).sectionCaption()
+            .padding(.horizontal, 10)
+            .padding(.top, 16)
+            .padding(.bottom, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func row(_ pane: SettingsPane, isSetUp: Bool? = nil, isOff: Bool = false, isQuiet: Bool = false) -> some View {
+        PaneRow(pane: pane, isSetUp: isSetUp, isOff: isOff, isQuiet: isQuiet, isSelected: pane == selected) {
+            select(pane)
+            focus = .pages
+        }
+        .id(pane)
     }
 
     /// The sidebar without a search: the app's areas, then «Сервисы AI» one by one. The modules' pages and

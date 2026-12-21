@@ -70,7 +70,7 @@ struct MenuBarSettings: View {
                 Footnote(text: String(localized: "«Минимум» — значок, проблемы и ожидающие ответа. «Лимиты» — ещё сессия и неделя. «Всё» — всё, что есть. Набор меняет элементы, разделители остаются. «Капсулы» рисуют группы между «Новыми группами» на общей подложке. Строка меню у каждого профиля своя."))
             }
         }
-        .formStyle(.grouped)
+        .settingsFormStyle()
         .confirmationDialog("Заменить свой порядок элементов?", isPresented: Binding(
             get: { replacing != nil },
             set: { if !$0 { replacing = nil } }

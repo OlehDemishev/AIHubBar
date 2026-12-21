@@ -153,42 +153,70 @@ enum SettingsPane: Hashable, Sendable, RawRepresentable {
     }
 }
 
-/// A pane's icon: a white symbol on a coloured rounded tile.
+/// A pane's icon: a white symbol on a coloured rounded tile, light catching its top edge (design D).
 struct PaneIcon: View {
     let pane: SettingsPane
     var size: CGFloat = 20
 
     var body: some View {
         IconTile(symbol: pane.symbol, tint: pane.tint, size: size)
+            .overlay {
+                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .clear, .black.opacity(0.18)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            }
     }
 }
 
-/// A row of the Settings sidebar; services carry a status dot — green when something of the service works here; a
-/// module switched off is pale.
+/// A row of the Settings sidebar (design D): the chosen one on a quiet ground with its name in semibold, the others
+/// lit under the pointer. Services carry a status dot — green when something of the service works here; a module
+/// switched off is pale.
 struct PaneRow: View {
     let pane: SettingsPane
     var isSetUp: Bool?
     var isOff = false
     /// Pale without being a module that is off: «Профили» while there is one profile.
     var isQuiet = false
+    var isSelected = false
+    let open: () -> Void
+    @Environment(\.panelTextScale) private var scale
+    @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 9) {
-            PaneIcon(pane: pane, size: 20)
-            Text(pane.title)
-                .scaledFont(size: 13.5)
-            if case let .service(service) = pane, service.isBeta { BetaBadge() }
-            if let isSetUp {
-                Spacer(minLength: 4)
-                Circle()
-                    .fill(isSetUp ? Design.State.done.tint.color : Design.Base.secondary.color.opacity(0.35))
-                    .frame(width: 7, height: 7)
-                    .help(Self.status(isSetUp))
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        Button(action: open) {
+            HStack(spacing: 10) {
+                PaneIcon(pane: pane, size: 20)
+                Text(pane.title)
+                    .scaledFont(size: 13, weight: isSelected ? .semibold : .regular)
+                    .foregroundStyle(Design.Base.text.color.opacity(isSelected ? 1 : 0.82))
+                    .lineLimit(1)
+                if case let .service(service) = pane, service.isBeta { BetaBadge() }
+                if let isSetUp {
+                    Spacer(minLength: 4)
+                    Circle()
+                        .fill(isSetUp ? Design.State.done.tint.color : Design.Base.secondary.color.opacity(0.35))
+                        .frame(width: 7, height: 7)
+                        .help(Self.status(isSetUp))
+                }
             }
+            .opacity(isOff || isQuiet ? 0.45 : 1)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 30 * scale, alignment: .leading)
+            .background {
+                if isSelected {
+                    shape.fill(Design.Base.text.color.opacity(0.09))
+                        // Light on the chosen row's top edge.
+                        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.07), .clear], startPoint: .top, endPoint: .center)))
+                } else if isHovered {
+                    shape.fill(Design.Base.text.color.opacity(0.045))
+                }
+            }
+            .contentShape(shape)
         }
-        .padding(.vertical, 1)
-        .opacity(isOff || isQuiet ? 0.45 : 1)
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityValue(isOff ? String(localized: "выключен") : isSetUp.map(Self.status) ?? "")
     }
 

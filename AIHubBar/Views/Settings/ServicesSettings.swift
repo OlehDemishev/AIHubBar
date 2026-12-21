@@ -106,7 +106,7 @@ struct ServicePage: View {
                 SpendSection()
             }
         }
-        .formStyle(.grouped)
+        .settingsFormStyle()
     }
 }
 
