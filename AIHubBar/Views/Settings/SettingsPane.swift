@@ -159,11 +159,46 @@ struct PaneIcon: View {
     var size: CGFloat = 20
 
     var body: some View {
-        IconTile(symbol: pane.symbol, tint: pane.tint, size: size)
-            .overlay {
-                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .clear, .black.opacity(0.18)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+        IconTile(symbol: pane.symbol, tint: pane.tint, size: size).litEdge(size: size)
+    }
+}
+
+extension View {
+    /// Light on the top edge of an icon tile of `size`, shade on its bottom one (design D).
+    func litEdge(size: CGFloat) -> some View {
+        overlay {
+            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .clear, .black.opacity(0.18)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+        }
+    }
+
+    /// The ground of a row of a D sidebar: the chosen one on a quiet shade with light on its top edge — no system
+    /// accent — the others lit under the pointer.
+    func sidebarRowGround(isSelected: Bool, isHovered: Bool) -> some View {
+        modifier(SidebarRowGround(isSelected: isSelected, isHovered: isHovered))
+    }
+}
+
+private struct SidebarRowGround: ViewModifier {
+    let isSelected: Bool
+    let isHovered: Bool
+    @Environment(\.panelTextScale) private var scale
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        content
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 30 * scale, alignment: .leading)
+            .background {
+                if isSelected {
+                    shape.fill(Design.Base.text.color.opacity(0.09))
+                        // Light on the chosen row's top edge.
+                        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.07), .clear], startPoint: .top, endPoint: .center)))
+                } else if isHovered {
+                    shape.fill(Design.Base.text.color.opacity(0.045))
+                }
             }
+            .contentShape(shape)
     }
 }
 
@@ -178,11 +213,9 @@ struct PaneRow: View {
     var isQuiet = false
     var isSelected = false
     let open: () -> Void
-    @Environment(\.panelTextScale) private var scale
     @State private var isHovered = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         Button(action: open) {
             HStack(spacing: 10) {
                 PaneIcon(pane: pane, size: 20)
@@ -200,18 +233,7 @@ struct PaneRow: View {
                 }
             }
             .opacity(isOff || isQuiet ? 0.45 : 1)
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 30 * scale, alignment: .leading)
-            .background {
-                if isSelected {
-                    shape.fill(Design.Base.text.color.opacity(0.09))
-                        // Light on the chosen row's top edge.
-                        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.07), .clear], startPoint: .top, endPoint: .center)))
-                } else if isHovered {
-                    shape.fill(Design.Base.text.color.opacity(0.045))
-                }
-            }
-            .contentShape(shape)
+            .sidebarRowGround(isSelected: isSelected, isHovered: isHovered)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }

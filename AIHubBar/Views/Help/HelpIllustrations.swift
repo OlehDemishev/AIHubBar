@@ -5,9 +5,13 @@ import SwiftUI
 struct HelpIllustration: View {
     let topic: HelpTopic
     @State private var replay = 0
+    @State private var isReplayHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // Design D: the card of a group — a shade over the ground, a hairline edge, light on its top — with the
+        // topic's colour as a glow from above, not as the card's own colour.
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         ZStack(alignment: .bottomTrailing) {
             stage
                 .id(replay)
@@ -18,20 +22,28 @@ struct HelpIllustration: View {
                 Button { replay += 1 } label: {
                     Label("Ещё раз", systemImage: "arrow.counterclockwise")
                         .labelStyle(.iconOnly)
-                        .padding(7)
-                        .background(.regularMaterial, in: Circle())
+                        .scaledFont(size: 12, weight: .semibold)
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .frame(width: 28, height: 28)
+                        .background(Circle().fill(Design.Base.text.color.opacity(isReplayHovered ? 0.12 : 0.07)))
+                        .overlay(Circle().strokeBorder(Design.Base.text.color.opacity(0.09)))
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .onHover { isReplayHovered = $0 }
                 .help("Показать ещё раз")
                 .padding(10)
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(LinearGradient(colors: [topic.tint.opacity(0.16), topic.tint.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        )
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(topic.tint.opacity(0.18), lineWidth: 0.5))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background {
+            ZStack {
+                shape.fill(Design.Base.text.color.opacity(0.03))
+                RadialGradient(colors: [topic.tint.opacity(0.18), topic.tint.opacity(0.03)], center: .top, startRadius: 0, endRadius: 460)
+            }
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.07)))
+        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.06), .clear], startPoint: .top, endPoint: .center)))
         .accessibilityHidden(true)
     }
 
