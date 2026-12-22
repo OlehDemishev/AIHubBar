@@ -63,10 +63,12 @@ extension Mobile {
     }
 
     /// The pause after the relay answered a socket's upgrade with 5xx or 429: `first`, doubling up to `cap` while it
-    /// stays down, back to `first` once any socket opens on it. A relay that came back is found within `cap`.
+    /// stays down, back to `first` once any socket opens on it. A relay that came back is found within `cap`. A socket
+    /// waiting out the pause looks again every `recheck`, and goes on as soon as another socket opened.
     struct RelayDownPause: Sendable {
         var first: Duration
         var cap: Duration
+        var recheck: Duration = .seconds(30)
     }
 
     /// 2 min doubling to 15 min: a day's outage costs each socket about four tries an hour instead of 120, and the
@@ -94,37 +96,48 @@ extension Mobile {
 
         /// A socket's upgrade on `url` was answered `status`: until when the relay is left out. A pause still running
         /// (another socket was refused a moment ago) is kept as it is; otherwise the next one is twice the last, at most
-        /// `cap`, and no shorter than `Retry-After`.
+        /// `cap`, and no shorter than `Retry-After` (capped too). A pause that ended more than `cap` ago is forgotten:
+        /// a single 5xx days later starts at `first`.
         @discardableResult
-        func down(_ url: String, status: Int, retryAfter: Duration?, pause: RelayDownPause) -> ContinuousClock.Instant {
-            let now = ContinuousClock.now
+        func down(
+            _ url: String, status: Int, retryAfter: Duration?, pause: RelayDownPause, now: ContinuousClock.Instant = .now
+        ) -> ContinuousClock.Instant {
             let made: (until: ContinuousClock.Instant, wait: Duration)? = entries.withLock { entries in
                 if let entry = entries[url], entry.until > now { return nil }
-                let next = entries[url].map { min($0.pause * 2, pause.cap) } ?? pause.first
+                let last = entries[url].flatMap { now - $0.until <= pause.cap ? $0 : nil }
+                let next = last.map { min($0.pause * 2, pause.cap) } ?? pause.first
                 let wait = min(max(next, retryAfter ?? .zero), pause.cap)
                 entries[url] = Entry(until: now + wait, pause: next)
                 return (now + wait, wait)
             }
-            guard let made else { return pausedUntil(url) ?? now }
+            guard let made else { return entries.withLock { $0[url]?.until } ?? now }
             AppLog.info("Mobile: the relay answers \(status), next try in \(Mobile.minutes(made.wait))")
             return made.until
         }
 
-        /// A socket opened on `url`, or its upgrade had another answer: the relay is up, the pause starts over.
+        /// A socket opened on `url`: the relay is up, the pause starts over, and the sockets waiting go on.
         func up(_ url: String) {
             let was = entries.withLock { $0.removeValue(forKey: url) }
             if was != nil { AppLog.info("Mobile: the relay answers again") }
         }
 
         /// What a socket on `url` that ended tells: until when the relay is left out when its upgrade was answered
-        /// with 5xx or 429; nil otherwise (any other answer clears a pause). Call it after `closeCode(of:)`.
+        /// with 5xx or 429; nil otherwise. Another refusal (one socket's 401 / 404) leaves a pause as it is: only a
+        /// socket that opens clears it. `Retry-After` counts with 429 and 503. Call it after `closeCode(of:)`.
+        @discardableResult
         func ended(_ task: URLSessionWebSocketTask, url: String, pause: RelayDownPause) -> ContinuousClock.Instant? {
-            guard let refusal = Mobile.upgradeRefusal(of: task) else { return nil }
-            guard Mobile.isRelayDown(status: refusal.status) else {
-                up(url)
-                return nil
+            guard let refusal = Mobile.upgradeRefusal(of: task), Mobile.isRelayDown(status: refusal.status) else { return nil }
+            let retryAfter = refusal.status == 429 || refusal.status == 503 ? refusal.retryAfter : nil
+            return down(url, status: refusal.status, retryAfter: retryAfter, pause: pause)
+        }
+
+        /// Waits while the relay at `url` is left out, looking again every `pause.recheck`: a socket that opened
+        /// meanwhile (`up`) ends the wait early. Ends on cancellation too.
+        func waitWhileDown(_ url: String, pause: RelayDownPause) async {
+            while !Task.isCancelled, let until = pausedUntil(url) {
+                let left = until - ContinuousClock.now
+                try? await Task.sleep(for: min(left, pause.recheck))
             }
-            return down(url, status: refusal.status, retryAfter: refusal.status == 429 ? refusal.retryAfter : nil, pause: pause)
         }
     }
 
@@ -726,8 +739,8 @@ actor MobileRelay: MobileRelayRoute {
     private func keepOpen(_ relay: String) async {
         var pause: Double = 1
         while !Task.isCancelled, lines[relay] != nil {
-            if let until = outage.pausedUntil(url) {
-                try? await Task.sleep(until: until, clock: .continuous)
+            if outage.pausedUntil(url) != nil {
+                await outage.waitWhileDown(url, pause: downPause)
                 continue
             }
             var opened = false

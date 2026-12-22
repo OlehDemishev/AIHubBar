@@ -623,8 +623,9 @@ struct MobileLinkTests {
         // The hub's app quits: the link goes to the relay, which is down.
         server.stop()
         try await waitFor { relay.upgrades > 0 }
-        try await Task.sleep(for: .seconds(3))
-        #expect(relay.upgrades == 1, "the relay is left out after 500, not tried after 1 s and 2 s")
+        // Without the pause the relay was asked again about every 4 s (the LAN, then the relay, 1 s, 2 s, 4 s apart).
+        try await Task.sleep(for: .seconds(9))
+        #expect(relay.upgrades == 1, "the relay is left out after 500, not tried again with the usual backoff")
         #expect(outage.pausedUntil(fixture.info.relay) != nil)
 
         // The LAN is still tried: the hub's app starts again and the link is back.

@@ -115,8 +115,8 @@ actor MobileLinkClient {
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
     /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
     private var reverseAgreed: Set<String> = []
-    /// Links whose relay socket was refused for Pro (4402) or whose relay is down (5xx / 429): the relay route is left
-    /// out until then.
+    /// Links whose relay socket was refused for Pro (4402): the relay route is left out until then. A relay that is
+    /// down (5xx / 429) is left out through `outage` instead.
     private var relayPausedUntil: [String: ContinuousClock.Instant] = [:]
 
     init(
@@ -486,11 +486,10 @@ actor MobileLinkClient {
         if socket.isRelay, await Mobile.refusedForPro(socket.task), sessions[pairing] != nil {
             relayPausedUntil[pairing] = ContinuousClock.now + proPause
             AppLog.info("Links: the relay refused \(name) (Pro), next try in \(Mobile.minutes(proPause))")
-        } else if socket.isRelay, !greeted, let relay = sessions[pairing]?.record.relay,
-                  let until = outage.ended(socket.task, url: relay, pause: downPause) {
+        } else if socket.isRelay, !greeted, let relay = sessions[pairing]?.record.relay {
             // 5xx / 429 to the upgrade: the relay itself is down (its free plan's daily limit, till 01:00). It is left
-            // out for the pause, logged once by `outage`; the LAN is tried as before.
-            relayPausedUntil[pairing] = until
+            // out while `outage` says so (logged once there, checked before each try); the LAN is tried as before.
+            outage.ended(socket.task, url: relay, pause: downPause)
         }
     }
 

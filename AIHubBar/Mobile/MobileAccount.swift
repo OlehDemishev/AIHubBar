@@ -261,8 +261,8 @@ final class MobileAccount {
             while !Task.isCancelled {
                 guard let self, let saved = self.saved else { return }
                 let auth = await self.relayAuth(nil)
-                if let auth, let until = self.outage.pausedUntil(auth.url) {
-                    try? await Task.sleep(until: until, clock: .continuous)
+                if let auth, self.outage.pausedUntil(auth.url) != nil {
+                    await self.outage.waitWhileDown(auth.url, pause: self.downPause)
                     continue
                 }
                 var lasted: TimeInterval = 0
