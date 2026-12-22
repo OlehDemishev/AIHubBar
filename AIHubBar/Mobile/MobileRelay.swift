@@ -35,9 +35,19 @@ extension Mobile {
     /// the relay's Durable Objects requests, and a refused pairing would otherwise be tried every 30 s for ever.
     static let relayProPause: Duration = .seconds(10 * 60)
 
-    /// Whether a socket was closed by the relay with 4402 (read before this side cancels the task).
-    static func refusedForPro(_ task: URLSessionWebSocketTask) -> Bool {
-        task.closeCode.rawValue == Int(CloseCode.proRequired.rawValue)
+    /// The close code of a socket whose `receive()` just ended. `receive()` may throw a moment before URLSession sets
+    /// `closeCode` (not seen with the tests' local server, not ruled out either), so while it is still `.invalid` it is
+    /// asked again for up to about 1 s, stopping on cancellation. Call it before this side cancels the task.
+    static func closeCode(of task: URLSessionWebSocketTask) async -> URLSessionWebSocketTask.CloseCode {
+        for _ in 0..<20 where task.closeCode == .invalid && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return task.closeCode
+    }
+
+    /// Whether a socket was closed by the relay with 4402 (asked before this side cancels the task).
+    static func refusedForPro(_ task: URLSessionWebSocketTask) async -> Bool {
+        await closeCode(of: task).rawValue == Int(CloseCode.proRequired.rawValue)
     }
 
     /// «N min» for a log line.
@@ -636,7 +646,7 @@ actor MobileRelay: MobileRelayRoute {
                 let start = Date.now
                 opened = await receive(socket)
                 lasted = Date.now.timeIntervalSince(start)
-                refused = Mobile.refusedForPro(task)
+                refused = await Mobile.refusedForPro(task)
                 lines[relay]?.opened = false
                 lines[relay]?.phoneOnline = false
                 if lines[relay]?.socket === socket { lines[relay]?.socket = nil }

@@ -471,7 +471,9 @@ actor MobileLinkClient {
         if sockets[pairing] === socket { sockets[pairing] = nil }
         if states[pairing] != nil { update(pairing) { $0.online = false; $0.route = nil } }
         // 4402: the relay won't carry this link until a device has Pro (README «Pro»); the LAN is tried as before.
-        if socket.isRelay, Mobile.refusedForPro(socket.task) {
+        // Asked before the socket is closed here (`keepConnected` closes it only after this returns); the link may be
+        // forgotten meanwhile, and then it must not start paused if it is added again.
+        if socket.isRelay, await Mobile.refusedForPro(socket.task), sessions[pairing] != nil {
             relayPausedUntil[pairing] = ContinuousClock.now + proPause
             AppLog.info("Links: the relay refused \(name) (Pro), next try in \(Mobile.minutes(proPause))")
         }
