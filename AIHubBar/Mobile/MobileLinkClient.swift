@@ -103,6 +103,10 @@ actor MobileLinkClient {
     private let pairWait: Duration
     /// How long a link leaves the relay out after the relay closed its socket with 4402 (Pro); the LAN goes on.
     private let proPause: Duration
+    /// How long the relay is left out after it answered a socket's upgrade with 5xx or 429; shared with every socket
+    /// to it (`Mobile.RelayOutage`). The LAN goes on.
+    private let downPause: Mobile.RelayDownPause
+    private let outage: Mobile.RelayOutage
 
     private var sessions: [String: Mobile.LinkSession] = [:]
     private(set) var states: [String: HubState] = [:]
@@ -111,7 +115,8 @@ actor MobileLinkClient {
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
     /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
     private var reverseAgreed: Set<String> = []
-    /// Links whose relay socket was refused for Pro (4402): the relay route is left out until then.
+    /// Links whose relay socket was refused for Pro (4402): the relay route is left out until then. A relay that is
+    /// down (5xx / 429) is left out through `outage` instead.
     private var relayPausedUntil: [String: ContinuousClock.Instant] = [:]
 
     init(
@@ -122,6 +127,7 @@ actor MobileLinkClient {
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
         lanWait: Double = 3, lanRetry: Double = 20, pingEvery: Double = 15, pingWait: Double = 5,
         pairWait: Duration = .seconds(Mobile.codeLifetime), proPause: Duration = Mobile.relayProPause,
+        downPause: Mobile.RelayDownPause = Mobile.relayDownPause, outage: Mobile.RelayOutage = .shared,
         events: @escaping @Sendable (Event) -> Void = { _ in }
     ) {
         self.store = store
@@ -136,6 +142,8 @@ actor MobileLinkClient {
         self.pingWait = pingWait
         self.pairWait = pairWait
         self.proPause = proPause
+        self.downPause = downPause
+        self.outage = outage
         self.events = events
         let loaded = store.loadAll()
         for record in loaded.records {
@@ -356,6 +364,7 @@ actor MobileLinkClient {
                 candidate.close()
             }
             if socket == nil, relayPausedUntil[pairing].map({ ContinuousClock.now >= $0 }) ?? true,
+               outage.pausedUntil(record.relay) == nil,
                let auth = await relayAuth(), auth.url == record.relay,
                let task = http.socket(auth, relay: record.relayID) {
                 socket = LinkSocket(task: task, isRelay: true)
@@ -450,6 +459,7 @@ actor MobileLinkClient {
                 // The relay's presence notice comes first: the socket is open.
                 update(pairing) { $0.route = .relay }
                 AppLog.info("Links: \(name) reached through the relay")
+                if let relay = sessions[pairing]?.record.relay { outage.up(relay) }
                 greet()
             }
             if let notice = Mobile.relayNotice(bytes) {
@@ -476,6 +486,10 @@ actor MobileLinkClient {
         if socket.isRelay, await Mobile.refusedForPro(socket.task), sessions[pairing] != nil {
             relayPausedUntil[pairing] = ContinuousClock.now + proPause
             AppLog.info("Links: the relay refused \(name) (Pro), next try in \(Mobile.minutes(proPause))")
+        } else if socket.isRelay, !greeted, let relay = sessions[pairing]?.record.relay {
+            // 5xx / 429 to the upgrade: the relay itself is down (its free plan's daily limit, till 01:00). It is left
+            // out while `outage` says so (logged once there, checked before each try); the LAN is tried as before.
+            outage.ended(socket.task, url: relay, pause: downPause)
         }
     }
 

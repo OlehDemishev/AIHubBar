@@ -44,11 +44,23 @@ final class MobileAccount {
     /// the look that asks for the next one runs inside the previous one and still has the relay to call.
     @ObservationIgnored private var laterTurn = 0
     @ObservationIgnored private var laterTries = 0
+    /// This Mac's sign-in on the relay (`MobilePhones.relayAuthForLinks`), registered again in place of a stale one.
+    @ObservationIgnored private let relayAuth: @MainActor (_ replacing: Mobile.RelayAuth?) async -> Mobile.RelayAuth?
+    /// The pause after the relay answered the socket's upgrade with 5xx or 429, shared with every socket to it.
+    @ObservationIgnored private let downPause: Mobile.RelayDownPause
+    @ObservationIgnored private let outage: Mobile.RelayOutage
 
-    init(phones: MobilePhones, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), defaults: UserDefaults = .standard) {
+    init(
+        phones: MobilePhones, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), defaults: UserDefaults = .standard,
+        downPause: Mobile.RelayDownPause = Mobile.relayDownPause, outage: Mobile.RelayOutage = .shared,
+        relayAuth: (@MainActor (_ replacing: Mobile.RelayAuth?) async -> Mobile.RelayAuth?)? = nil
+    ) {
         self.phones = phones
         self.http = http
         self.defaults = defaults
+        self.downPause = downPause
+        self.outage = outage
+        self.relayAuth = relayAuth ?? { [phones] stale in await phones.relayAuthForLinks(replacing: stale) }
         if let text = defaults.string(forKey: Self.key),
            let read = Mobile.RelayKeychain.decoded(Saved.self, from: text), Mobile.isAccountID(read.account),
            read.relay == Mobile.RelaySetting.url {
@@ -72,10 +84,10 @@ final class MobileAccount {
         problem = nil
         Task {
             defer { activity = .none }
-            guard var auth = await phones.relayAuthForLinks() else { return fail(Self.unreachable) }
+            guard var auth = await relayAuth(nil) else { return fail(Self.unreachable) }
             // A provider's token the relay refuses and a device it forgot both answer 401: the device is checked first.
             if await http.checkDevice(auth) == .unknown {
-                guard let again = await phones.relayAuthForLinks(replacing: auth) else { return fail(Self.unreachable) }
+                guard let again = await relayAuth(auth) else { return fail(Self.unreachable) }
                 auth = again
             }
             let nonce = Mobile.signInNonce(device: auth.device)
@@ -240,15 +252,22 @@ final class MobileAccount {
 
     // MARK: The socket
 
-    /// The account's socket while signed in: notices only. It reconnects with a growing pause.
+    /// The account's socket while signed in: notices only. It reconnects with a growing pause; while the relay is down
+    /// (5xx / 429 to the upgrade, here or on any other socket to it) only after `downPause`, with no refresh.
     private func listen() {
         listening?.cancel()
         listening = Task { [weak self] in
             var pause: Double = 2
             while !Task.isCancelled {
                 guard let self, let saved = self.saved else { return }
+                let auth = await self.relayAuth(nil)
+                if let auth, self.outage.pausedUntil(auth.url) != nil {
+                    await self.outage.waitWhileDown(auth.url, pause: self.downPause)
+                    continue
+                }
                 var lasted: TimeInterval = 0
-                if let auth = await self.phones.relayAuthForLinks(), let task = self.http.accountSocket(auth, account: saved.account) {
+                var down = false
+                if let auth, let task = self.http.accountSocket(auth, account: saved.account) {
                     task.resume()
                     let start = Date.now
                     // An idle socket dies quietly (a router, sleep): without a ping this Mac would wait on it for ever
@@ -262,7 +281,10 @@ final class MobileAccount {
                             return task.cancel(with: .goingAway, reason: nil)
                         }
                     }
-                    if await Self.answersPing(task) { AppLog.info("Account: listening for knocks") }
+                    if await Self.answersPing(task) {
+                        AppLog.info("Account: listening for knocks")
+                        self.outage.up(auth.url)
+                    }
                     while !Task.isCancelled, let message = try? await task.receive() {
                         guard case .string(let text) = message else { continue }
                         switch Mobile.accountNotice(Array(text.utf8)) {
@@ -273,17 +295,31 @@ final class MobileAccount {
                     }
                     pings.cancel()
                     lasted = Date.now.timeIntervalSince(start)
-                    AppLog.info("Account: the socket closed (\(task.closeCode.rawValue)) after \(Int(lasted)) s")
+                    let code = await Mobile.closeCode(of: task)
+                    let refusal = Mobile.upgradeRefusal(of: task)
+                    AppLog.info("Account: the socket closed (\(code.rawValue)\(refusal.map { ", HTTP \($0.status)" } ?? "")) after \(Int(lasted)) s")
+                    down = self.outage.ended(task, url: auth.url, pause: self.downPause) != nil
                     // 4000: this Mac was removed or the account deleted; any other end may be the same.
-                    let removed = task.closeCode.rawValue == 4000
+                    let removed = code.rawValue == 4000
                     task.cancel(with: .normalClosure, reason: nil)
-                    if removed || lasted < 10 { await self.refresh() }
+                    // The relay down: the refresh would be refused too; the loop's top waits out the pause.
+                    if !down, removed || lasted < 10 { await self.refresh() }
                 }
                 guard !Task.isCancelled else { return }
+                if down {
+                    pause = 2
+                    continue
+                }
                 pause = lasted >= 10 ? 2 : min(pause * 2, 300)
                 try? await Task.sleep(for: .seconds(pause))
             }
         }
+    }
+
+    /// The socket closed and not opened again; the sign-in is kept (tests).
+    func stopListening() {
+        listening?.cancel()
+        listening = nil
     }
 
     private static let pingEvery: Double = 25
@@ -326,9 +362,9 @@ final class MobileAccount {
     /// the relay could not be reached.
     private func call<Value: Sendable>(_ body: @MainActor (Mobile.RelayAuth) async -> (Int, Value)) async
         -> (status: Int, value: Value)? {
-        guard let auth = await phones.relayAuthForLinks() else { return nil }
+        guard let auth = await relayAuth(nil) else { return nil }
         var answer = await body(auth)
-        if answer.0 == 401, let again = await phones.relayAuthForLinks(replacing: auth) {
+        if answer.0 == 401, let again = await relayAuth(auth) {
             answer = await body(again)
         }
         return answer.0 == 0 ? nil : (answer.0, answer.1)

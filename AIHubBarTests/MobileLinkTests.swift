@@ -591,6 +591,57 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The relay is down (500 to everything: its free plan's daily limit): the link leaves the relay out for the pause,
+    /// and the LAN is tried as before.
+    @Test func aLinkWhoseRelayIsDownKeepsTryingTheLAN() async throws {
+        let relay = try RefusingRelay(status: 500)
+        let relayPort = try await relay.start()
+        defer { relay.stop() }
+        var fixture = MobileHubTests.Fixture()
+        fixture.info.relay = "http://127.0.0.1:\(relayPort)"
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let auth = Mobile.RelayAuth(url: fixture.info.relay, device: "1111222233334444", token: "token")
+        let outage = Mobile.RelayOutage()
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { auth },
+            now: { clock.now }, lanWait: 0.4, lanRetry: 0.3, pairWait: .seconds(20),
+            downPause: .init(first: .seconds(600), cap: .seconds(600)), outage: outage)
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // The hub's app quits: the link goes to the relay, which is down.
+        server.stop()
+        try await waitFor { relay.upgrades > 0 }
+        // Without the pause the relay was asked again about every 4 s (the LAN, then the relay, 1 s, 2 s, 4 s apart).
+        try await Task.sleep(for: .seconds(9))
+        #expect(relay.upgrades == 1, "the relay is left out after 500, not tried again with the usual backoff")
+        #expect(outage.pausedUntil(fixture.info.relay) != nil)
+
+        // The LAN is still tried: the hub's app starts again and the link is back.
+        let again = try MobileLANServer(hub: hub, port: port, loopbackOnly: true)
+        _ = try await again.start()
+        defer { again.stop() }
+        for _ in 0..<150 where await client.states[record.pairing]?.online != true {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(await client.states[record.pairing]?.online == true)
+        #expect(await client.states[record.pairing]?.route == .lan)
+        #expect(relay.upgrades == 1)
+        #expect(relay.calls.isEmpty)
+        await client.stop()
+    }
+
     /// The hub's app quits and the socket to it stays open on this side (seen 2026-12-06 on the Air: «Established»
     /// minutes after the Mac mini's app was gone), so nothing is ever read from it again. A ping without an answer has
     /// the socket closed and the link opened again.
@@ -709,6 +760,90 @@ final class QuietRelay: @unchecked Sendable {
     private func receive(on connection: NWConnection) {
         connection.receiveMessage { [weak self] _, _, _, error in
             if error == nil { self?.receive(on: connection) }
+        }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { connections }.forEach { $0.cancel() }
+    }
+}
+
+/// A relay that answers every request, a socket's upgrade too, with a plain HTTP `status` (500: Cloudflare's free
+/// plan once the day's Durable Objects requests are spent; 429 with `retryAfter`; 404 for an ordinary refusal). Each
+/// connection carries one request; their paths are kept, upgrades told apart.
+final class RefusingRelay: @unchecked Sendable {
+    struct Request: Sendable {
+        let path: String
+        let upgrade: Bool
+    }
+
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "refusing-relay")
+    private let lock = NSLock()
+    private var connections: [NWConnection] = []
+    private var heard: [Request] = []
+    private let status: Int
+    private let retryAfter: Int?
+
+    var requests: [Request] { lock.withLock { heard } }
+    /// Sockets' upgrades asked for.
+    var upgrades: Int { requests.filter(\.upgrade).count }
+    /// Plain HTTP calls (a repair's, a refresh's).
+    var calls: [String] { requests.filter { !$0.upgrade }.map(\.path) }
+
+    init(status: Int, retryAfter: Int? = nil) throws {
+        self.status = status
+        self.retryAfter = retryAfter
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] connection in
+            guard let self else { return }
+            lock.withLock { connections.append(connection) }
+            connection.start(queue: queue)
+            read(connection, Data())
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            let done = NSLock()
+            nonisolated(unsafe) var answered = false
+            listener.stateUpdateHandler = { [listener] state in
+                let first = done.withLock { () -> Bool in
+                    if answered { return false }
+                    switch state {
+                    case .ready, .failed: answered = true; return true
+                    default: return false
+                    }
+                }
+                guard first else { return }
+                if case .failed(let error) = state { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: listener.port?.rawValue ?? 0) }
+            }
+            listener.start(queue: queue)
+        }
+    }
+
+    /// The request's head, then the answer; the connection closes after it.
+    private func read(_ connection: NWConnection, _ head: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self] data, _, done, error in
+            guard let self else { return }
+            let head = head + (data ?? Data())
+            guard let end = head.range(of: Data("\r\n\r\n".utf8)) else {
+                if done || error != nil { connection.cancel() } else { read(connection, head) }
+                return
+            }
+            let text = String(decoding: head[..<end.lowerBound], as: UTF8.self)
+            let path = text.split(separator: " ").dropFirst().first.map(String.init) ?? ""
+            let upgrade = text.lowercased().contains("upgrade: websocket")
+            lock.withLock { heard.append(Request(path: path, upgrade: upgrade)) }
+            var answer = "HTTP/1.1 \(status) Refused\r\nContent-Length: 0\r\nConnection: close\r\n"
+            if let retryAfter { answer += "Retry-After: \(retryAfter)\r\n" }
+            connection.send(content: Data((answer + "\r\n").utf8), isComplete: true, completion: .contentProcessed { _ in
+                connection.cancel()
+            })
         }
     }
 
