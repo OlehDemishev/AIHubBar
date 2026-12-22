@@ -76,9 +76,9 @@ struct HelpView: View {
                 Button("") { focus = .search }.keyboardShortcut("f", modifiers: .command).hidden()
             }
             // The content's own minimum holds the column (see `SettingsView`); it grows with the interface scale, so
-            // «Другие компьютеры» with its badge is not cut at 130 %.
-            .frame(minWidth: 230 * scale)
-            .navigationSplitViewColumnWidth(min: 230 * scale, ideal: 250 * scale, max: 320 * scale)
+            // «Другие компьютеры» in semibold with its badge is not cut — 264 pt at 100 %.
+            .frame(minWidth: 264 * scale)
+            .navigationSplitViewColumnWidth(min: 264 * scale, ideal: 264 * scale, max: 340 * scale)
             .onChange(of: query) {
                 // The first match opens as you type, so search reads like «go to».
                 if !current.matches(query), let first = shownRows.first { topic = first }
