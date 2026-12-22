@@ -476,6 +476,125 @@ struct MobileRelayTests {
         await relay.stop()
     }
 
+    // MARK: The relay down (5xx / 429)
+
+    private static let pairingA = Mobile.RelayTarget(
+        relay: String(repeating: "ab", count: 16), pairing: String(repeating: "cd", count: 16), phone: "fedcba9876543210")
+    private static let pairingB = Mobile.RelayTarget(
+        relay: String(repeating: "12", count: 16), pairing: String(repeating: "34", count: 16), phone: "0123012301230123")
+
+    /// A hub signed in on a local server standing for a relay that refuses everything with one status.
+    private func hub(on server: RefusingRelay, downPause: Mobile.RelayDownPause, outage: Mobile.RelayOutage) async throws
+        -> (relay: MobileRelay, url: String) {
+        let url = "http://127.0.0.1:\(try await server.start())"
+        let keychain = Mobile.RelayKeychain(account: "test", memory: .init())
+        await keychain.save(Mobile.RelayAuth(url: url, device: "0123456789abcdef", token: "token-1"))
+        let relay = MobileRelay(
+            url: url, device: "0123456789abcdef", keychain: keychain, removals: Mobile.RelayRemovals(file: nil),
+            proPause: .seconds(600), downPause: downPause, outage: outage)
+        return (relay, url)
+    }
+
+    /// Cloudflare's free plan answers 500 to everything once the day's Durable Objects requests are spent (till 01:00;
+    /// 2026-12-22: about 130 such answers per 10 min per Mac). No repair, and the next try only after the pause.
+    @Test func aSocketTheRelayAnswers500ToIsTriedAgainOnlyAfterThePause() async throws {
+        let server = try RefusingRelay(status: 500)
+        defer { server.stop() }
+        let outage = Mobile.RelayOutage()
+        let (relay, url) = try await hub(on: server, downPause: .init(first: .seconds(4), cap: .seconds(4)), outage: outage)
+        Task { _ = await relay.connect(Self.pairingA) }
+        await until { server.upgrades >= 1 }
+        try await Task.sleep(for: .milliseconds(2500))
+        #expect(server.upgrades == 1, "no socket after 1 s and 2 s")
+        #expect(server.calls.isEmpty, "no repair: its calls would be refused too")
+        #expect(outage.pausedUntil(url) != nil)
+        for _ in 0..<60 where server.upgrades < 2 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.upgrades == 2, "one more try once the pause is over")
+        #expect(server.calls.isEmpty)
+        await relay.stop()
+    }
+
+    /// 429 with `Retry-After`: no try before it, even when the pause would be shorter; no repair either.
+    @Test func aSocketTheRelayAnswers429ToWaitsForRetryAfter() async throws {
+        let server = try RefusingRelay(status: 429, retryAfter: 4)
+        defer { server.stop() }
+        let (relay, _) = try await hub(
+            on: server, downPause: .init(first: .seconds(1), cap: .seconds(30)), outage: Mobile.RelayOutage())
+        Task { _ = await relay.connect(Self.pairingA) }
+        await until { server.upgrades >= 1 }
+        try await Task.sleep(for: .milliseconds(2500))
+        #expect(server.upgrades == 1, "Retry-After (4 s) wins over the 1 s pause")
+        #expect(server.calls.isEmpty, "no repair")
+        for _ in 0..<60 where server.upgrades < 2 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.upgrades == 2)
+        await relay.stop()
+    }
+
+    /// Any other refusal (404: the relay let the pairing go) is the relay working: repaired and tried again soon.
+    @Test func aSocketTheRelayAnswers404ToIsRepairedAndTriedAgainSoon() async throws {
+        let server = try RefusingRelay(status: 404)
+        defer { server.stop() }
+        let outage = Mobile.RelayOutage()
+        let (relay, url) = try await hub(on: server, downPause: .init(first: .seconds(600), cap: .seconds(600)), outage: outage)
+        Task { _ = await relay.connect(Self.pairingA) }
+        for _ in 0..<60 where server.upgrades < 2 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.upgrades >= 2, "the usual backoff, not the pause")
+        #expect(server.calls.contains("/v1/devices/me") && server.calls.contains("/v1/pairings"), "repaired")
+        #expect(outage.pausedUntil(url) == nil)
+        await relay.stop()
+    }
+
+    /// All pairings of one relay are down together: one refused try pauses the others, which don't ask on their own.
+    @Test func otherPairingsWaitOutTheRelaysPause() async throws {
+        let server = try RefusingRelay(status: 500)
+        defer { server.stop() }
+        let (relay, _) = try await hub(
+            on: server, downPause: .init(first: .seconds(600), cap: .seconds(600)), outage: Mobile.RelayOutage())
+        Task { _ = await relay.connect(Self.pairingA) }
+        await until { server.upgrades >= 1 }
+        try await Task.sleep(for: .milliseconds(300))
+        Task { _ = await relay.connect(Self.pairingB) }
+        try await Task.sleep(for: .milliseconds(2500))
+        #expect(server.upgrades == 1, "the second pairing waits for the pause too")
+        #expect(server.calls.isEmpty)
+        await relay.stop()
+    }
+
+    /// The pause doubles while the relay stays down, up to the cap, honours a longer `Retry-After` within the cap, and
+    /// starts over once the relay answers again.
+    @Test func theRelaysPauseDoublesUpToTheCap() async throws {
+        let outage = Mobile.RelayOutage(), url = "https://relay.test"
+        let pause = Mobile.RelayDownPause(first: .milliseconds(100), cap: .milliseconds(400))
+        func next(_ retryAfter: Duration? = nil) async throws -> Duration {
+            let start = ContinuousClock.now
+            let until = outage.down(url, status: 500, retryAfter: retryAfter, pause: pause)
+            try await Task.sleep(until: until, clock: .continuous) // the pause is over before the next answer
+            return until - start
+        }
+        func about(_ wait: Duration, _ ms: Int) -> Bool {
+            wait >= .milliseconds(ms) && wait < .milliseconds(ms + 50)
+        }
+        #expect(about(try await next(), 100))
+        #expect(about(try await next(), 200))
+        #expect(about(try await next(), 400))
+        #expect(about(try await next(), 400), "at most the cap")
+        #expect(about(try await next(.seconds(60)), 400), "Retry-After within the cap")
+        outage.up(url)
+        #expect(about(try await next(), 100), "back to the first pause")
+        #expect(about(try await next(.milliseconds(300)), 300), "a longer Retry-After is waited for")
+        // A pause still running is kept as it is: the second socket refused in the same moment doesn't double it.
+        let long = Mobile.RelayDownPause(first: .seconds(60), cap: .seconds(600))
+        let first = outage.down("https://other.test", status: 500, retryAfter: nil, pause: long)
+        #expect(outage.down("https://other.test", status: 503, retryAfter: nil, pause: long) == first)
+        #expect(outage.pausedUntil("https://other.test") == first)
+    }
+
     @Test func removalsForAnEarlierRelayGoWithItsToken() async throws {
         let old = "relay-\(UUID().uuidString.lowercased()).test", new = "relay-\(UUID().uuidString.lowercased()).test"
         let oldRoutes = MockRelay.Routes(), newRoutes = MockRelay.Routes()

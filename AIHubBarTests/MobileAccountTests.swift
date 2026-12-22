@@ -173,6 +173,38 @@ struct MobileAccountTests {
         task.cancel(with: .goingAway, reason: nil)
     }
 
+    /// The relay is down (500 to everything: its free plan's daily limit): the account's socket waits out the pause
+    /// shared with every socket to the relay, with no refresh after the refused try (both were tried every few seconds).
+    @Test @MainActor func theAccountsSocketWaitsWhileTheRelayIsDown() async throws {
+        let server = try RefusingRelay(status: 500)
+        defer { server.stop() }
+        let url = "http://127.0.0.1:\(try await server.start())"
+        let folder = FileManager.default.temporaryDirectory.appending(path: "account-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let suite = "account-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let account = String(repeating: "a", count: 22)
+        let saved = MobileAccount.Saved(relay: try #require(Mobile.RelaySetting.url), account: account, email: nil)
+        defaults.set(Mobile.RelayKeychain.encoded(saved), forKey: MobileAccount.key)
+        let auth = Mobile.RelayAuth(url: url, device: "0123456789abcdef", token: "token-1")
+        let outage = Mobile.RelayOutage()
+        let model = MobileAccount(
+            phones: MobilePhones(store: Mobile.PairingStore(folder: folder, machine: "MAC-A")), defaults: defaults,
+            downPause: .init(first: .seconds(600), cap: .seconds(600)), outage: outage, relayAuth: { _ in auth })
+        #expect(model.isSignedIn)
+        model.start()
+        defer { model.stopListening() }
+        for _ in 0..<100 where outage.pausedUntil(url) == nil {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(outage.pausedUntil(url) != nil)
+        // Earlier: the next try after 4 s, and a refresh right after each refused one.
+        try await Task.sleep(for: .seconds(5))
+        #expect(server.upgrades == 1)
+        #expect(server.calls.filter { $0 == "/v1/accounts/\(account)" }.count <= 1, "only the launch's refresh")
+    }
+
     /// The sign-in window answers on its own queue: an answer that belongs to the main actor stops the app there.
     @Test @MainActor func signInWindowAnswersOffTheMainQueue() async throws {
         let link = try #require(URL(string: "aihubbar://signin/apple?state=st4te&id_token=aaa.bbb.ccc"))

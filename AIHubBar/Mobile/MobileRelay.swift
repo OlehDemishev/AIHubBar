@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 // The relay (protocol README «Relay», «Push»): from any network the hub and its phones talk through it. It moves
 // sealed frames and never opens them. This is the hub's side: its device registration, each pairing registered after
@@ -37,12 +38,94 @@ extension Mobile {
 
     /// The close code of a socket whose `receive()` just ended. `receive()` may throw a moment before URLSession sets
     /// `closeCode` (not seen with the tests' local server, not ruled out either), so while it is still `.invalid` it is
-    /// asked again for up to about 1 s, stopping on cancellation. Call it before this side cancels the task.
+    /// asked again for up to about 1 s, stopping on cancellation. Call it before this side cancels the task. An upgrade
+    /// answered with an HTTP status ends the wait at once: that socket never opened, it has no close code.
     static func closeCode(of task: URLSessionWebSocketTask) async -> URLSessionWebSocketTask.CloseCode {
-        for _ in 0..<20 where task.closeCode == .invalid && !Task.isCancelled {
+        for _ in 0..<20 where task.closeCode == .invalid && upgradeRefusal(of: task) == nil && !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(50))
         }
         return task.closeCode
+    }
+
+    /// The HTTP status a socket's upgrade was answered with when it did not open, with `Retry-After` in seconds if
+    /// given; nil when it opened (101) or no answer came (no network). URLSession has the response in place by the
+    /// time `receive()` throws (-1011, seen with a local server); `closeCode(of:)` waits a moment for it anyway.
+    static func upgradeRefusal(of task: URLSessionWebSocketTask) -> (status: Int, retryAfter: Duration?)? {
+        guard let http = task.response as? HTTPURLResponse, http.statusCode != 101 else { return nil }
+        let seconds = http.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        return (http.statusCode, seconds.flatMap { $0 >= 0 ? .seconds($0) : nil })
+    }
+
+    /// Statuses that mean the relay itself is down or over its limits, not that this socket is wrong: Cloudflare's
+    /// free plan answers 500 to everything once the day's 100,000 Durable Objects requests are spent (till 01:00).
+    static func isRelayDown(status: Int) -> Bool {
+        status == 429 || (500...599).contains(status)
+    }
+
+    /// The pause after the relay answered a socket's upgrade with 5xx or 429: `first`, doubling up to `cap` while it
+    /// stays down, back to `first` once any socket opens on it. A relay that came back is found within `cap`.
+    struct RelayDownPause: Sendable {
+        var first: Duration
+        var cap: Duration
+    }
+
+    /// 2 min doubling to 15 min: a day's outage costs each socket about four tries an hour instead of 120, and the
+    /// relay is found again at most 15 min after its limit resets.
+    static let relayDownPause = RelayDownPause(first: .seconds(2 * 60), cap: .seconds(15 * 60))
+
+    /// Which relays are down (5xx / 429 to a socket's upgrade) and until when, for every socket of this app at once:
+    /// the hub's pairings, the links to other computers and the account's socket all go to the same relay and are
+    /// down together, so one refused try pauses them all, and the pause is logged once.
+    final class RelayOutage: Sendable {
+        private struct Entry {
+            var until: ContinuousClock.Instant
+            var pause: Duration
+        }
+
+        static let shared = RelayOutage()
+
+        private let entries = OSAllocatedUnfairLock<[String: Entry]>(initialState: [:])
+
+        /// Until when the relay at `url` is left out; nil when it is not.
+        func pausedUntil(_ url: String) -> ContinuousClock.Instant? {
+            let now = ContinuousClock.now
+            return entries.withLock { $0[url].map(\.until).flatMap { $0 > now ? $0 : nil } }
+        }
+
+        /// A socket's upgrade on `url` was answered `status`: until when the relay is left out. A pause still running
+        /// (another socket was refused a moment ago) is kept as it is; otherwise the next one is twice the last, at most
+        /// `cap`, and no shorter than `Retry-After`.
+        @discardableResult
+        func down(_ url: String, status: Int, retryAfter: Duration?, pause: RelayDownPause) -> ContinuousClock.Instant {
+            let now = ContinuousClock.now
+            let made: (until: ContinuousClock.Instant, wait: Duration)? = entries.withLock { entries in
+                if let entry = entries[url], entry.until > now { return nil }
+                let next = entries[url].map { min($0.pause * 2, pause.cap) } ?? pause.first
+                let wait = min(max(next, retryAfter ?? .zero), pause.cap)
+                entries[url] = Entry(until: now + wait, pause: next)
+                return (now + wait, wait)
+            }
+            guard let made else { return pausedUntil(url) ?? now }
+            AppLog.info("Mobile: the relay answers \(status), next try in \(Mobile.minutes(made.wait))")
+            return made.until
+        }
+
+        /// A socket opened on `url`, or its upgrade had another answer: the relay is up, the pause starts over.
+        func up(_ url: String) {
+            let was = entries.withLock { $0.removeValue(forKey: url) }
+            if was != nil { AppLog.info("Mobile: the relay answers again") }
+        }
+
+        /// What a socket on `url` that ended tells: until when the relay is left out when its upgrade was answered
+        /// with 5xx or 429; nil otherwise (any other answer clears a pause). Call it after `closeCode(of:)`.
+        func ended(_ task: URLSessionWebSocketTask, url: String, pause: RelayDownPause) -> ContinuousClock.Instant? {
+            guard let refusal = Mobile.upgradeRefusal(of: task) else { return nil }
+            guard Mobile.isRelayDown(status: refusal.status) else {
+                up(url)
+                return nil
+            }
+            return down(url, status: refusal.status, retryAfter: refusal.status == 429 ? refusal.retryAfter : nil, pause: pause)
+        }
     }
 
     /// Whether a socket was closed by the relay with 4402 (asked before this side cancels the task).
@@ -373,11 +456,15 @@ actor MobileRelay: MobileRelayRoute {
     private let removalPause: Duration
     /// The pause after the relay refused a pairing's socket for Pro (4402).
     private let proPause: Duration
+    /// The pause after the relay answered a socket's upgrade with 5xx or 429, shared with every socket on it.
+    private let downPause: Mobile.RelayDownPause
+    private let outage: Mobile.RelayOutage
 
     init(
         url: String, device: String, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), keychain: Mobile.RelayKeychain = .standard,
         removals: Mobile.RelayRemovals = .standard, removalPause: Duration = .seconds(30),
-        proPause: Duration = Mobile.relayProPause,
+        proPause: Duration = Mobile.relayProPause, downPause: Mobile.RelayDownPause = Mobile.relayDownPause,
+        outage: Mobile.RelayOutage = .shared,
         problems: @escaping @Sendable (Mobile.RelayProblem) -> Void = { _ in },
         newDevice: @escaping @Sendable (String) async -> Void = { _ in }
     ) {
@@ -389,6 +476,8 @@ actor MobileRelay: MobileRelayRoute {
         self.removals = removals.load()
         self.removalPause = removalPause
         self.proPause = proPause
+        self.downPause = downPause
+        self.outage = outage
         self.problems = problems
         self.newDevice = newDevice
     }
@@ -632,12 +721,18 @@ actor MobileRelay: MobileRelayRoute {
     }
 
     /// One pairing's socket for as long as the pairing is kept: 1 s, doubling, at most 30 s between tries; after the
-    /// relay's 4402 (beyond the free tier without Pro) `proPause`, with no repair.
+    /// relay's 4402 (beyond the free tier without Pro) `proPause`, with no repair; while the relay is down (5xx / 429
+    /// to the upgrade, here or on any other socket to it) nothing until `downPause` is over, with no repair either.
     private func keepOpen(_ relay: String) async {
         var pause: Double = 1
         while !Task.isCancelled, lines[relay] != nil {
+            if let until = outage.pausedUntil(url) {
+                try? await Task.sleep(until: until, clock: .continuous)
+                continue
+            }
             var opened = false
             var refused = false
+            var down = false
             var lasted: TimeInterval = 0
             if await ensureDevice(), let auth, let task = http.socket(auth, relay: relay) {
                 let socket = MobileRelayLine(relay: relay, task: task)
@@ -646,7 +741,8 @@ actor MobileRelay: MobileRelayRoute {
                 let start = Date.now
                 opened = await receive(socket)
                 lasted = Date.now.timeIntervalSince(start)
-                refused = await Mobile.refusedForPro(task)
+                refused = await Mobile.closeCode(of: task).rawValue == Int(Mobile.CloseCode.proRequired.rawValue)
+                down = !opened && outage.ended(task, url: url, pause: downPause) != nil
                 lines[relay]?.opened = false
                 lines[relay]?.phoneOnline = false
                 if lines[relay]?.socket === socket { lines[relay]?.socket = nil }
@@ -659,6 +755,12 @@ actor MobileRelay: MobileRelayRoute {
                 AppLog.info("Mobile: the relay refused a pairing's socket (Pro), next try in \(Mobile.minutes(proPause))")
                 guard !Task.isCancelled, lines[relay] != nil else { return }
                 try? await Task.sleep(for: proPause)
+                pause = 1
+                continue
+            }
+            // The relay is down or over its limits: the device and the pairing are fine, so no repair (its calls would
+            // only be refused too); the loop's top waits out the pause, then the usual backoff starts over.
+            if down {
                 pause = 1
                 continue
             }
@@ -688,6 +790,7 @@ actor MobileRelay: MobileRelayRoute {
             if !opened {
                 opened = true
                 lines[socket.relay]?.opened = true
+                outage.up(url)
             }
             guard case .string(let text) = message else {
                 continue // the relay sends text only
