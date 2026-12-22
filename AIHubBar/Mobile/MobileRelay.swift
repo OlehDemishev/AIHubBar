@@ -30,6 +30,21 @@ extension Mobile {
         }
     }
 
+    /// How long the relay is left out after it closed a pairing's socket with 4402 (`CloseCode.proRequired`): the
+    /// phone's link waits the same (AIHubBar-mobile `protocol/ts/src/phone.ts`, `relayPausedUntil`). Every try costs
+    /// the relay's Durable Objects requests, and a refused pairing would otherwise be tried every 30 s for ever.
+    static let relayProPause: Duration = .seconds(10 * 60)
+
+    /// Whether a socket was closed by the relay with 4402 (read before this side cancels the task).
+    static func refusedForPro(_ task: URLSessionWebSocketTask) -> Bool {
+        task.closeCode.rawValue == Int(CloseCode.proRequired.rawValue)
+    }
+
+    /// «N min» for a log line.
+    static func minutes(_ pause: Duration) -> String {
+        "\(max(1, Int((Double(pause.components.seconds) / 60).rounded()))) min"
+    }
+
     /// What a code and `pair.accept` carry when there is no relay (both need one): `.invalid` never resolves.
     static let noRelayURL = "https://relay.invalid"
 
@@ -346,10 +361,13 @@ actor MobileRelay: MobileRelayRoute {
     private var retrying: Task<Void, Never>?
     /// The first pause before removals are tried again; doubled up to an hour.
     private let removalPause: Duration
+    /// The pause after the relay refused a pairing's socket for Pro (4402).
+    private let proPause: Duration
 
     init(
         url: String, device: String, http: Mobile.RelayHTTP = Mobile.RelayHTTP(), keychain: Mobile.RelayKeychain = .standard,
         removals: Mobile.RelayRemovals = .standard, removalPause: Duration = .seconds(30),
+        proPause: Duration = Mobile.relayProPause,
         problems: @escaping @Sendable (Mobile.RelayProblem) -> Void = { _ in },
         newDevice: @escaping @Sendable (String) async -> Void = { _ in }
     ) {
@@ -360,6 +378,7 @@ actor MobileRelay: MobileRelayRoute {
         removalStore = removals
         self.removals = removals.load()
         self.removalPause = removalPause
+        self.proPause = proPause
         self.problems = problems
         self.newDevice = newDevice
     }
@@ -602,11 +621,13 @@ actor MobileRelay: MobileRelayRoute {
         full = [:]
     }
 
-    /// One pairing's socket for as long as the pairing is kept: 1 s, doubling, at most 30 s between tries.
+    /// One pairing's socket for as long as the pairing is kept: 1 s, doubling, at most 30 s between tries; after the
+    /// relay's 4402 (beyond the free tier without Pro) `proPause`, with no repair.
     private func keepOpen(_ relay: String) async {
         var pause: Double = 1
         while !Task.isCancelled, lines[relay] != nil {
             var opened = false
+            var refused = false
             var lasted: TimeInterval = 0
             if await ensureDevice(), let auth, let task = http.socket(auth, relay: relay) {
                 let socket = MobileRelayLine(relay: relay, task: task)
@@ -615,11 +636,21 @@ actor MobileRelay: MobileRelayRoute {
                 let start = Date.now
                 opened = await receive(socket)
                 lasted = Date.now.timeIntervalSince(start)
+                refused = Mobile.refusedForPro(task)
                 lines[relay]?.opened = false
                 lines[relay]?.phoneOnline = false
                 if lines[relay]?.socket === socket { lines[relay]?.socket = nil }
                 task.cancel(with: .normalClosure, reason: nil)
                 await hub?.closed(socket)
+            }
+            // The relay won't carry this pairing until a device has Pro: the device and the pairing are fine, so no
+            // repair, and the next try only after a long pause (ended early when the line goes).
+            if refused {
+                AppLog.info("Mobile: the relay refused a pairing's socket (Pro), next try in \(Mobile.minutes(proPause))")
+                guard !Task.isCancelled, lines[relay] != nil else { return }
+                try? await Task.sleep(for: proPause)
+                pause = 1
+                continue
             }
             // A socket closed soon after it opened (4005: another copy of this hub opened the same pairing) keeps the
             // pause growing, so two copies don't replace each other in a tight loop.

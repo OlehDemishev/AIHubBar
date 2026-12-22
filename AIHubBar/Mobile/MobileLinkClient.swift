@@ -101,6 +101,8 @@ actor MobileLinkClient {
     private let pingEvery: Double
     private let pingWait: Double
     private let pairWait: Duration
+    /// How long a link leaves the relay out after the relay closed its socket with 4402 (Pro); the LAN goes on.
+    private let proPause: Duration
 
     private var sessions: [String: Mobile.LinkSession] = [:]
     private(set) var states: [String: HubState] = [:]
@@ -109,6 +111,8 @@ actor MobileLinkClient {
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
     /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
     private var reverseAgreed: Set<String> = []
+    /// Links whose relay socket was refused for Pro (4402): the relay route is left out until then.
+    private var relayPausedUntil: [String: ContinuousClock.Instant] = [:]
 
     init(
         store: Mobile.LinkStore, http: Mobile.RelayHTTP = Mobile.RelayHTTP(),
@@ -117,7 +121,7 @@ actor MobileLinkClient {
         relayAuth: @escaping @Sendable () async -> Mobile.RelayAuth?,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
         lanWait: Double = 3, lanRetry: Double = 20, pingEvery: Double = 15, pingWait: Double = 5,
-        pairWait: Duration = .seconds(Mobile.codeLifetime),
+        pairWait: Duration = .seconds(Mobile.codeLifetime), proPause: Duration = Mobile.relayProPause,
         events: @escaping @Sendable (Event) -> Void = { _ in }
     ) {
         self.store = store
@@ -131,6 +135,7 @@ actor MobileLinkClient {
         self.pingEvery = pingEvery
         self.pingWait = pingWait
         self.pairWait = pairWait
+        self.proPause = proPause
         self.events = events
         let loaded = store.loadAll()
         for record in loaded.records {
@@ -314,6 +319,7 @@ actor MobileLinkClient {
         lines[pairing] = nil
         sessions[pairing] = nil
         states[pairing] = nil
+        relayPausedUntil[pairing] = nil
         reverseAgreed.remove(pairing)
         store.remove(pairing)
         let socket = sockets.removeValue(forKey: pairing)
@@ -349,7 +355,8 @@ actor MobileLinkClient {
                 }
                 candidate.close()
             }
-            if socket == nil, let auth = await relayAuth(), auth.url == record.relay,
+            if socket == nil, relayPausedUntil[pairing].map({ ContinuousClock.now >= $0 }) ?? true,
+               let auth = await relayAuth(), auth.url == record.relay,
                let task = http.socket(auth, relay: record.relayID) {
                 socket = LinkSocket(task: task, isRelay: true)
             }
@@ -463,6 +470,11 @@ actor MobileLinkClient {
         }
         if sockets[pairing] === socket { sockets[pairing] = nil }
         if states[pairing] != nil { update(pairing) { $0.online = false; $0.route = nil } }
+        // 4402: the relay won't carry this link until a device has Pro (README «Pro»); the LAN is tried as before.
+        if socket.isRelay, Mobile.refusedForPro(socket.task) {
+            relayPausedUntil[pairing] = ContinuousClock.now + proPause
+            AppLog.info("Links: the relay refused \(name) (Pro), next try in \(Mobile.minutes(proPause))")
+        }
     }
 
     private var cachedMe: Mobile.ControllerInfo?

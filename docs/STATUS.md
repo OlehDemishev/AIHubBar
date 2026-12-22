@@ -5,6 +5,7 @@
 **Updated:** 2026-12-21
 
 **Now:**
+- the relay's 4402 («needs Pro») on the Mac: the hub's pairing sockets and the link client's relay route wait 10 min instead of retrying every 30 s with repairs (branch `fix/relay-pause-after-pro-refusal`, not pushed yet)
 - 1.0 design D, the second pass: all of Settings in D — the sidebar, «Основные» by the mock-up D-Settings (the sample, Oleh 2026-12-21: «Подходит») and every other page through one form style (merged #1167, 2026-12-21, on Oleh's «Вливай»; not in a build; left to see: the switches' blue in a key window, Esc in the sidebar search, macOS 14)
 - «Быстрые команды» and the menu bar's «Диск» switched off for everyone under the same `Availability.Released.macTools` («оставляем только AI», Oleh 2026-12-21; merged #1161, 2026-12-21, with the Telegram bot's «Мак» screen hidden too; not in a build; the mini app draws by what the Mac sends — no «Диск» tile or empty «🖥» block for such a Mac — merged #1163 and the relay deployed 2026-12-21 on Oleh's «Вливай и выкладывай»; not seen inside Telegram)
 - the Mac's general utilities (resources, keep awake, toggles, layout, clipboard, notes) switched off for everyone behind `Availability.Released.macTools`; «Не спать» keeps «Пока работает Claude» (a switch in «Сессии») and the rule for a Mac others see (branch `feat/disable-mac-tools`, cross-checked by Gemini, findings fixed; merged #1159, 2026-12-17; not released yet)
@@ -105,6 +106,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-22 — Pause relay sockets after the relay refuses a pairing for Pro (branch `fix/relay-pause-after-pro-refusal`)
+
+Done: the relay closes a pairing's socket with 4402 when the pairing is beyond the free tier without Pro or trial; the Mac never handled it, so `MobileRelay.keepOpen` reconnected every 30 s for ever and, since the socket never "opened", ran `repair` (device check + pairing registration) once a minute, and `MobileLinkClient` retried its relay route about every 36 s. Now `Mobile.CloseCode.proRequired = 4402`; after it the hub's socket waits `Mobile.relayProPause` (10 min, the phone's value in AIHubBar-mobile `protocol/ts/src/phone.ts`) with no repair, the pause ends early when the line is removed or stopped, one INFO log line per refusal; the link client leaves its relay route out for the same pause and keeps trying the LAN. Ordinary failures keep the 1 s → 30 s backoff; the rendezvous poll is unchanged.
+Checked: `scripts/check.sh` green on the Mac mini: strings, the Telegram relay's 27 tests, the Mac tests (1655: 1653 passed, 2 skipped, 0 failed), strings against the code. New tests: `MobileRelayTests.aSocketRefusedForProIsTriedAgainOnlyAfterThePause`, `aSocketClosedOtherwiseIsTriedAgainSoon`, `aSocketThatDidNotOpenIsStillRepaired`, `MobileLinkTests.aLinkRefusedForProOnTheRelayKeepsTryingTheLAN` (a local WebSocket server, `QuietRelay`, now closes with a given code). Not seen live against the deployed relay.
+Left: the cause of the Cloudflare overage (Durable Objects limit exceeded 2026-12-21) is inferred from the code and the Mac mini's log, not confirmed by Cloudflare's per-object metrics. The relay could also answer HTTP 402 before accepting the socket (AIHubBar-mobile `relay/`, the other repo), which would save the socket's own requests. `MobileLinkClient.pair` through the relay still retries its socket every 2 s until the code expires if the relay answers 4402 there. Not pushed, no PR yet.
 
 ## 2026-12-21 — 1.0 design D: the rest of Settings (branch `claude/design-d-next-screen-0a90f4`)
 

@@ -416,6 +416,66 @@ struct MobileRelayTests {
         await relay.stop()
     }
 
+    // MARK: Refused for Pro (4402)
+
+    /// A hub signed in on a local WebSocket server standing for the relay, keeping one pairing's socket.
+    private func keeping(on server: QuietRelay, proPause: Duration) async throws -> MobileRelay {
+        let url = "http://127.0.0.1:\(try await server.start())"
+        let keychain = Mobile.RelayKeychain(account: "test", memory: .init())
+        await keychain.save(Mobile.RelayAuth(url: url, device: "0123456789abcdef", token: "token-1"))
+        let relay = MobileRelay(
+            url: url, device: "0123456789abcdef", keychain: keychain, removals: Mobile.RelayRemovals(file: nil),
+            proPause: proPause)
+        let target = Mobile.RelayTarget(
+            relay: String(repeating: "ab", count: 16), pairing: String(repeating: "cd", count: 16), phone: "fedcba9876543210")
+        Task { _ = await relay.connect(target) }
+        return relay
+    }
+
+    /// The relay closes the socket with 4402 (beyond the free tier, no Pro; burned the relay's free requests on
+    /// 2026-12-21 when retried every 30 s with a repair every minute): no repair, the next try after the pause.
+    @Test func aSocketRefusedForProIsTriedAgainOnlyAfterThePause() async throws {
+        let server = try QuietRelay(closing: Mobile.CloseCode.proRequired.rawValue)
+        defer { server.stop() }
+        let relay = try await keeping(on: server, proPause: .seconds(4))
+        await until { server.opened >= 1 }
+        #expect(server.opened == 1)
+        try await Task.sleep(for: .milliseconds(2500))
+        #expect(server.accepted == 1, "no socket after 1 s and 2 s, and no repair (it would come over HTTP)")
+        for _ in 0..<80 where server.opened < 2 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.opened == 2, "one more try once the pause is over")
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(server.accepted == 2)
+        await relay.stop()
+    }
+
+    /// Any other close of a socket that opened keeps the usual pause: 1 s, then 2 s.
+    @Test func aSocketClosedOtherwiseIsTriedAgainSoon() async throws {
+        let server = try QuietRelay(closing: 1000, greeting: #"{"relay":"presence","side":"phone","online":false}"#)
+        defer { server.stop() }
+        let relay = try await keeping(on: server, proPause: .seconds(600))
+        for _ in 0..<80 where server.opened < 3 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.opened >= 3, "the usual backoff, not the Pro pause")
+        await relay.stop()
+    }
+
+    /// A socket that didn't open for another reason is still repaired (its HTTP calls reach the server too, which is
+    /// what the Pro test counts on to see that no repair came).
+    @Test func aSocketThatDidNotOpenIsStillRepaired() async throws {
+        let server = try QuietRelay(closing: 1000)
+        defer { server.stop() }
+        let relay = try await keeping(on: server, proPause: .seconds(600))
+        for _ in 0..<50 where server.accepted < 2 {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(server.opened == 1 && server.accepted >= 2, "the repair's call came")
+        await relay.stop()
+    }
+
     @Test func removalsForAnEarlierRelayGoWithItsToken() async throws {
         let old = "relay-\(UUID().uuidString.lowercased()).test", new = "relay-\(UUID().uuidString.lowercased()).test"
         let oldRoutes = MockRelay.Routes(), newRoutes = MockRelay.Routes()

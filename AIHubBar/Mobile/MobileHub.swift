@@ -27,6 +27,9 @@ extension Mobile {
         case notText = 4002
         case pairingRefused = 4003
         case unknownPairing = 4004
+        /// From the relay, not the hub (README «Pro»): the pairing is beyond the free tier and neither device has Pro
+        /// or its free days. Trying again soon can't help: the relay is left out for `Mobile.relayProPause`.
+        case proRequired = 4402
     }
 
     /// Who this hub is: its relay device id (16 hex), the computer's id, its long-term key pair.

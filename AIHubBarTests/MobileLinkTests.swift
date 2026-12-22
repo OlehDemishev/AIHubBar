@@ -545,6 +545,52 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    /// The relay closes the link's socket with 4402 (beyond the free tier, no Pro): the relay is left out for the pause,
+    /// not asked again every few seconds, and the LAN is tried as before.
+    @Test func aLinkRefusedForProOnTheRelayKeepsTryingTheLAN() async throws {
+        let relay = try QuietRelay(closing: Mobile.CloseCode.proRequired.rawValue)
+        let relayPort = try await relay.start()
+        defer { relay.stop() }
+        var fixture = MobileHubTests.Fixture()
+        fixture.info.relay = "http://127.0.0.1:\(relayPort)"
+        defer { fixture.cleanUp() }
+        let hub = fixture.hub()
+        let server = try MobileLANServer(hub: hub, port: 0, loopbackOnly: true)
+        let port = try await server.start()
+        let url = try await hub.newCode(lan: ["127.0.0.1:\(port)"])
+
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let me = me, clock = fixture.clock
+        let auth = Mobile.RelayAuth(url: fixture.info.relay, device: "1111222233334444", token: "token")
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { auth },
+            now: { clock.now }, lanWait: 0.4, lanRetry: 0.3, pairWait: .seconds(20))
+        let linking = Task { try await client.pair(url: url, reverse: nil) { _ in } }
+        try await waitFor { fixture.events.all.contains { if case .pending(.some) = $0 { true } else { false } } }
+        await hub.decide(true)
+        let record = try await linking.value
+        try await waitFor { await client.states[record.pairing]?.route == .lan }
+
+        // The hub's app quits: the link goes to the relay, which refuses it for Pro.
+        server.stop()
+        try await waitFor { relay.opened > 0 }
+        try await Task.sleep(for: .seconds(3))
+        #expect(relay.accepted == 1, "the relay is left out after 4402, not tried after 1 s and 2 s")
+
+        // The LAN is still tried: the hub's app starts again and the link is back.
+        let again = try MobileLANServer(hub: hub, port: port, loopbackOnly: true)
+        _ = try await again.start()
+        defer { again.stop() }
+        for _ in 0..<150 where await client.states[record.pairing]?.online != true {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(await client.states[record.pairing]?.online == true)
+        #expect(await client.states[record.pairing]?.route == .lan)
+        #expect(relay.accepted == 1)
+        await client.stop()
+    }
+
     /// The hub's app quits and the socket to it stays open on this side (seen 2026-12-06 on the Air: «Established»
     /// minutes after the Mac mini's app was gone), so nothing is ever read from it again. A ping without an answer has
     /// the socket closed and the link opened again.
@@ -589,17 +635,26 @@ struct MobileLinkTests {
     }
 }
 
-/// A relay that takes a pairing's socket and says nothing: the hub is not there.
+/// A relay that takes a pairing's socket and says nothing: the hub is not there. With `closing`, it closes each socket
+/// with that code as soon as it is open (4402: the relay's «needs Pro»), after `greeting` if there is one.
 final class QuietRelay: @unchecked Sendable {
     private let listener: NWListener
     private let queue = DispatchQueue(label: "quiet-relay")
     private let lock = NSLock()
     private var connections: [NWConnection] = []
     private var count = 0
+    private var acceptedCount = 0
+    private let closing: UInt16?
+    private let greeting: String?
 
+    /// WebSockets opened.
     var opened: Int { lock.withLock { count } }
+    /// Every connection that came, a plain HTTP call too (it never opens as a WebSocket).
+    var accepted: Int { lock.withLock { acceptedCount } }
 
-    init() throws {
+    init(closing: UInt16? = nil, greeting: String? = nil) throws {
+        self.closing = closing
+        self.greeting = greeting
         let parameters = NWParameters.tcp
         let websocket = NWProtocolWebSocket.Options()
         websocket.autoReplyPing = true
@@ -614,9 +669,20 @@ final class QuietRelay: @unchecked Sendable {
     func start() async throws -> UInt16 {
         listener.newConnectionHandler = { [weak self] connection in
             guard let self else { return }
-            lock.withLock { connections.append(connection) }
+            lock.withLock { connections.append(connection); acceptedCount += 1 }
+            let closing = closing, greeting = greeting
             connection.stateUpdateHandler = { [weak self] state in
-                if case .ready = state { self?.lock.withLock { self?.count += 1 } }
+                guard case .ready = state else { return }
+                self?.lock.withLock { self?.count += 1 }
+                guard let closing else { return }
+                if let greeting {
+                    let text = NWConnection.ContentContext(identifier: "text", metadata: [NWProtocolWebSocket.Metadata(opcode: .text)])
+                    connection.send(content: Data(greeting.utf8), contentContext: text, isComplete: true, completion: .contentProcessed { _ in })
+                }
+                let metadata = NWProtocolWebSocket.Metadata(opcode: .close)
+                metadata.closeCode = closing == 1000 ? .protocolCode(.normalClosure) : .privateCode(closing)
+                let context = NWConnection.ContentContext(identifier: "close", metadata: [metadata])
+                connection.send(content: nil, contentContext: context, isComplete: true, completion: .contentProcessed { _ in })
             }
             connection.start(queue: queue)
             receive(on: connection)
