@@ -217,17 +217,44 @@ actor MobileLinkClient {
         // Through the relay: the request into the hub's mailbox, then the link's socket until `pair.accept` waits there.
         guard let auth = await relayAuth() else { throw .unreachable }
         guard auth.url == code.relay else { throw .otherRelay }
+        // A relay left out (5xx / 429 on any socket to it) for longer than the code is waited for can't bring the
+        // answer: said now, before the person there is asked to press for nothing.
+        if let until = outage.pausedUntil(code.relay), until >= deadline { throw .unreachable }
         let status = await http.postRendezvous(auth, rendezvous: request.rendezvous, sealed: request.sealed)
         guard (200..<300).contains(status) else { throw status == 0 ? .unreachable : .failed }
         digits(request.digits)
-        while ContinuousClock.now < deadline {
+        while !Task.isCancelled, ContinuousClock.now < deadline {
+            // The relay is down: no socket until its pause is over, looked at again every `recheck` (another socket may
+            // open sooner, or be refused again and lengthen it past the deadline).
+            if let until = outage.pausedUntil(code.relay) {
+                guard until < deadline else { throw .unreachable }
+                try? await Task.sleep(for: min(until - ContinuousClock.now, downPause.recheck))
+                continue
+            }
+            var retry = ContinuousClock.now
             if let task = http.socket(auth, relay: request.relayID) {
                 let socket = LinkSocket(task: task, isRelay: true)
                 let answer = await Self.answer(on: socket, session: &session, hash: request.hash, until: deadline)
+                retry = ContinuousClock.now
+                // Why the relay ended it, asked before the socket is closed here; not once the time ran out.
+                let ended = answer == nil && retry < deadline
+                let refused = ended ? await Mobile.refusedForPro(task) : false
                 socket.close()
                 if answer != nil { return try finish(answer, request: request, code: code, session: session, asked: reverse == true) }
+                if refused {
+                    // 4402: the relay won't carry this link until a device has Pro. Its pause (10 min) outlives a code
+                    // (5 min), so the answer can't come this way: an end now, not a silent wait for the timeout.
+                    guard ContinuousClock.now + proPause < deadline else {
+                        AppLog.info("Links: the relay refused \(code.name) (Pro), pairing through it ended")
+                        throw .unreachable
+                    }
+                    AppLog.info("Links: the relay refused \(code.name) (Pro), next try in \(Mobile.minutes(proPause))")
+                    try? await Task.sleep(for: proPause)
+                    continue
+                }
+                if ended, outage.ended(task, url: code.relay, pause: downPause) != nil { continue }
             }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(until: retry + .seconds(2))
         }
         throw .timeout
     }
