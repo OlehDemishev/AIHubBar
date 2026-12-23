@@ -88,18 +88,48 @@ actor TokenScanner {
     private func readNewLines(_ url: URL, size: UInt64) {
         var offset = offsets[url.path] ?? 0
         if size < offset { offset = 0 } // rewritten file
-        guard size > offset, let handle = try? FileHandle(forReadingFrom: url) else { return }
-        defer { try? handle.close() }
-        try? handle.seek(toOffset: offset)
-        guard let data = try? handle.readToEnd(), !data.isEmpty else { return }
-        // Only complete lines; a half-written last line is read next time.
-        guard let lastNewline = data.lastIndex(of: 0x0A) else { return }
-        var start = data.startIndex
-        while start <= lastNewline, let end = data[start...lastNewline].firstIndex(of: 0x0A) {
-            if end > start, let (id, record) = TokenLog.parse(data: data[start..<end]) { records[id] = record }
-            start = end + 1
+        guard size > offset else { return }
+        let end = WholeLines.read(url, from: offset) { lines in
+            var start = lines.startIndex
+            while let end = lines[start...].firstIndex(of: 0x0A) {
+                if end > start, let (id, record) = TokenLog.parse(data: lines[start..<end]) { records[id] = record }
+                start = end + 1
+            }
         }
-        offsets[url.path] = offset + UInt64(lastNewline - data.startIndex + 1)
+        if let end { offsets[url.path] = end }
+    }
+}
+
+/// Reads the agents' logs a piece at a time: they reach hundreds of megabytes each, gigabytes together.
+enum WholeLines {
+    /// Hands over the whole lines after a byte offset, about `chunk` bytes at a time, and returns the offset after the
+    /// last of them; nil when the file can't be opened. A half-written last line is left for the next time.
+    /// `FileHandle` and `JSONSerialization` return autoreleased objects, and nothing drains them during a long scan on
+    /// a Swift concurrency thread: without a pool for each piece every byte read stays in memory until the scan ends.
+    static func read(_ url: URL, from start: UInt64, chunk: Int = 1 << 20, body: (Data) -> Void) -> UInt64? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard (try? handle.seek(toOffset: start)) != nil else { return start }
+        var offset = start
+        var pending = Data()
+        var more = true
+        while more {
+            autoreleasepool {
+                guard let added = try? handle.read(upToCount: chunk), !added.isEmpty else {
+                    more = false
+                    return
+                }
+                guard let newline = added.lastIndex(of: 0x0A) else {
+                    pending.append(added)
+                    return
+                }
+                pending.append(added[...newline])
+                body(pending)
+                offset += UInt64(pending.count)
+                pending = Data(added[(newline + 1)...])
+            }
+        }
+        return offset
     }
 }
 
