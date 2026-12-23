@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Network
 import Testing
@@ -642,6 +643,154 @@ struct MobileLinkTests {
         await client.stop()
     }
 
+    // MARK: Pairing through the relay
+
+    /// A pairing with a hub that has no LAN address, through `relay`; how it ended comes from `outcome`.
+    private struct RelayPairing {
+        let fixture: MobileHubTests.Fixture
+        let hub: MobileHub
+        let secret: [UInt8]
+        let url: String
+        let folder: URL
+        let client: MobileLinkClient
+        let outcome: Task<Result<Mobile.LinkRecord, MobileLinkClient.Failure>, Never>
+
+        func cleanUp() {
+            outcome.cancel()
+            fixture.cleanUp()
+            try? FileManager.default.removeItem(at: folder)
+        }
+    }
+
+    private func pairing(
+        through relay: MailboxRelay, wait: Duration = .seconds(20), proPause: Duration = .seconds(600),
+        downPause: Mobile.RelayDownPause = .init(first: .seconds(600), cap: .seconds(600)),
+        outage: Mobile.RelayOutage = .init(), recorded: Bool = false
+    ) async throws -> RelayPairing {
+        let url = "http://127.0.0.1:\(try await relay.start())"
+        if recorded { outage.down(url, status: 500, retryAfter: nil, pause: downPause) }
+        var fixture = MobileHubTests.Fixture()
+        fixture.info.relay = url
+        let hub = fixture.hub()
+        let code = try await hub.newCode(lan: [])
+        let folder = FileManager.default.temporaryDirectory.appending(path: "mobile-links-\(UUID().uuidString)")
+        let me = me, clock = fixture.clock
+        let auth = Mobile.RelayAuth(url: url, device: "1111222233334444", token: "token")
+        let client = MobileLinkClient(
+            store: Mobile.LinkStore(folder: folder, machine: "MAC-B"), me: { me }, relayAuth: { auth },
+            now: { clock.now }, pairWait: wait, proPause: proPause, downPause: downPause, outage: outage)
+        let outcome = Task { () async -> Result<Mobile.LinkRecord, MobileLinkClient.Failure> in
+            do throws(MobileLinkClient.Failure) {
+                return .success(try await client.pair(url: code, reverse: nil) { _ in })
+            } catch {
+                return .failure(error)
+            }
+        }
+        return RelayPairing(
+            fixture: fixture, hub: hub, secret: try Mobile.parsePairingURL(code).secret, url: url, folder: folder,
+            client: client, outcome: outcome)
+    }
+
+    /// 4402 with a pause longer than the code is waited for (as in the app: 10 min against 5): the pairing ends at once
+    /// with a reason, on one socket.
+    @Test func aPairingRefusedForProEndsWhenThePauseOutlivesTheCode() async throws {
+        let relay = try MailboxRelay { _ in .close(Mobile.CloseCode.proRequired.rawValue) }
+        defer { relay.stop() }
+        let started = ContinuousClock.now
+        let pairing = try await pairing(through: relay, wait: .seconds(8))
+        defer { pairing.cleanUp() }
+        #expect(await pairing.outcome.value.failure == .unreachable)
+        #expect(ContinuousClock.now - started < .seconds(6), "not a silent wait for the timeout")
+        #expect(relay.upgrades == 1)
+    }
+
+    /// 4402 with a pause that fits: the next socket only after it, not after 2 s.
+    @Test func aPairingRefusedForProWaitsAPauseThatFits() async throws {
+        let relay = try MailboxRelay { _ in .close(Mobile.CloseCode.proRequired.rawValue) }
+        defer { relay.stop() }
+        let pairing = try await pairing(through: relay, proPause: .seconds(5))
+        defer { pairing.cleanUp() }
+        try await waitFor { relay.upgrades == 1 }
+        try await Task.sleep(for: .milliseconds(3500))
+        #expect(relay.upgrades == 1, "no socket after 2 s")
+        try await waitFor { relay.upgrades == 2 }
+    }
+
+    /// 500 to the upgrade: the outage is recorded for every socket, the next try comes after its pause.
+    @Test func aPairingWhoseRelayIsDownWaitsAndRecordsTheOutage() async throws {
+        let relay = try MailboxRelay { _ in .status(500) }
+        defer { relay.stop() }
+        let outage = Mobile.RelayOutage()
+        let pairing = try await pairing(
+            through: relay, downPause: .init(first: .seconds(5), cap: .seconds(5)), outage: outage)
+        defer { pairing.cleanUp() }
+        try await waitFor { outage.pausedUntil(pairing.url) != nil }
+        try await Task.sleep(for: .milliseconds(3500))
+        #expect(relay.upgrades == 1, "no socket after 2 s")
+        try await waitFor { relay.upgrades == 2 }
+    }
+
+    /// An outage another socket recorded holds the pairing's socket back too, and it goes on once that socket opened.
+    @Test func aPairingWaitsOutAnOutageAnotherSocketRecorded() async throws {
+        let relay = try MailboxRelay { _ in .status(404) }
+        defer { relay.stop() }
+        let outage = Mobile.RelayOutage()
+        let pairing = try await pairing(
+            through: relay, downPause: .init(first: .seconds(15), cap: .seconds(15), recheck: .milliseconds(100)),
+            outage: outage, recorded: true)
+        defer { pairing.cleanUp() }
+        try await waitFor { relay.sealed != nil }
+        try await Task.sleep(for: .seconds(1))
+        #expect(relay.upgrades == 0)
+        outage.up(pairing.url)
+        try await waitFor { relay.upgrades == 1 }
+    }
+
+    /// An outage that outlives the code: said at once, with no request for the person there to press on.
+    @Test func aPairingEndsWhenARecordedOutageOutlivesTheCode() async throws {
+        let relay = try MailboxRelay { _ in .status(404) }
+        defer { relay.stop() }
+        let pairing = try await pairing(through: relay, wait: .seconds(4), recorded: true)
+        defer { pairing.cleanUp() }
+        #expect(await pairing.outcome.value.failure == .unreachable)
+        #expect(relay.upgrades == 0 && relay.sealed == nil)
+    }
+
+    /// A pairing that was cancelled (another code was pasted) opens no more sockets.
+    @Test func aCancelledPairingLeavesTheRelayAlone() async throws {
+        let relay = try MailboxRelay { _ in .status(404) }
+        defer { relay.stop() }
+        let pairing = try await pairing(through: relay, wait: .seconds(6))
+        defer { pairing.cleanUp() }
+        try await waitFor { relay.upgrades == 1 }
+        pairing.outcome.cancel()
+        try await Task.sleep(for: .seconds(1))
+        #expect(relay.upgrades <= 2)
+    }
+
+    /// The usual pairing: 404 until the press there, tried every 2 s, then the hub's `pair.accept` from the mailbox.
+    @Test func aPairingThroughTheRelayIsLinkedAfterThePress() async throws {
+        let accept = Box<String?>(nil)
+        let relay = try MailboxRelay { _ in accept.value.map { .text($0) } ?? .status(404) }
+        defer { relay.stop() }
+        let outage = Mobile.RelayOutage()
+        let pairing = try await pairing(through: relay, outage: outage)
+        defer { pairing.cleanUp() }
+        try await waitFor { relay.upgrades == 2 }
+        #expect(outage.pausedUntil(pairing.url) == nil)
+        let sealed = try #require(relay.sealed)
+        let socket = MobileHubTests.FakeConnection()
+        let request = JSONOut.object([("rv", .string(Mobile.rendezvous(secret: pairing.secret))), ("sealed", .string(sealed))])
+        await pairing.hub.received(request.bytes, from: socket)
+        await pairing.hub.decide(true)
+        let frame: String = try #require(socket.sent.last)
+        accept.value = frame
+        let record = try await pairing.outcome.value.get()
+        #expect(record.hub.name == "Mac mini" && record.relay == pairing.url)
+        #expect(await pairing.client.links.map(\.pairing) == [record.pairing])
+        await pairing.client.stop()
+    }
+
     /// The hub's app quits and the socket to it stays open on this side (seen 2026-12-06 on the Air: «Established»
     /// minutes after the Mac mini's app was gone), so nothing is ever read from it again. A ping without an answer has
     /// the socket closed and the link opened again.
@@ -845,6 +994,112 @@ final class RefusingRelay: @unchecked Sendable {
                 connection.cancel()
             })
         }
+    }
+
+    func stop() {
+        listener.cancel()
+        lock.withLock { connections }.forEach { $0.cancel() }
+    }
+}
+
+private extension Result {
+    var failure: Failure? { if case .failure(let error) = self { error } else { nil } }
+}
+
+/// A relay for a pairing: takes the request into its mailbox (201) and answers each socket's upgrade as `answer` says
+/// for its number (from 1) — an HTTP status, or an open socket that is closed with a code or given one text.
+final class MailboxRelay: @unchecked Sendable {
+    enum Answer: Sendable {
+        case status(Int), close(UInt16), text(String)
+    }
+
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "mailbox-relay")
+    private let lock = NSLock()
+    private var connections: [NWConnection] = []
+    private var count = 0
+    private var posted: String?
+    private let answer: @Sendable (Int) -> Answer
+
+    /// Sockets' upgrades asked for.
+    var upgrades: Int { lock.withLock { count } }
+    /// The sealed request in the mailbox.
+    var sealed: String? { lock.withLock { posted } }
+
+    init(answer: @escaping @Sendable (Int) -> Answer) throws {
+        self.answer = answer
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        listener = try NWListener(using: parameters)
+    }
+
+    func start() async throws -> UInt16 {
+        listener.newConnectionHandler = { [weak self] connection in
+            guard let self else { return }
+            lock.withLock { connections.append(connection) }
+            connection.start(queue: queue)
+            read(connection, Data())
+        }
+        let states = AsyncStream<NWListener.State> { continuation in
+            listener.stateUpdateHandler = { continuation.yield($0) }
+        }
+        listener.start(queue: queue)
+        for await state in states {
+            if case .failed(let error) = state { throw error }
+            if case .ready = state { break }
+        }
+        return listener.port?.rawValue ?? 0
+    }
+
+    private func read(_ connection: NWConnection, _ data: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { [weak self] more, _, done, error in
+            guard let self else { return }
+            let data = data + (more ?? Data())
+            if !respond(connection, data) {
+                if done || error != nil { connection.cancel() } else { read(connection, data) }
+            }
+        }
+    }
+
+    /// Whether the request was whole and answered.
+    private func respond(_ connection: NWConnection, _ data: Data) -> Bool {
+        guard let end = data.range(of: Data("\r\n\r\n".utf8)) else { return false }
+        var headers: [String: String] = [:]
+        for line in String(decoding: data[..<end.lowerBound], as: UTF8.self).components(separatedBy: "\r\n").dropFirst() {
+            guard let colon = line.firstIndex(of: ":") else { continue }
+            headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        }
+        guard let key = headers["sec-websocket-key"] else {
+            let body = data[end.upperBound...]
+            guard body.count >= Int(headers["content-length"] ?? "") ?? 0 else { return false }
+            let sealed = (try? Mobile.parseJSON(Array(body)))?.object?["sealed"]?.string
+            lock.withLock { posted = sealed ?? posted }
+            refuse(connection, 201)
+            return true
+        }
+        let number = lock.withLock { count += 1; return count }
+        let frame: Data
+        switch answer(number) {
+        case .status(let status):
+            refuse(connection, status)
+            return true
+        case .close(let code):
+            frame = Data([0x88, 2, UInt8(code >> 8), UInt8(code & 0xFF)])
+        case .text(let text):
+            let bytes = Data(text.utf8)
+            let length = bytes.count < 126 ? [UInt8(bytes.count)] : [126, UInt8(bytes.count >> 8), UInt8(bytes.count & 0xFF)]
+            frame = Data([0x81] + length) + bytes
+        }
+        let proof = Data(Insecure.SHA1.hash(data: Data((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8))).base64EncodedString()
+        let head = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+            + "Sec-WebSocket-Accept: \(proof)\r\nSec-WebSocket-Protocol: aihb.v1\r\n\r\n"
+        connection.send(content: Data(head.utf8) + frame, completion: .contentProcessed { _ in })
+        return true
+    }
+
+    private func refuse(_ connection: NWConnection, _ status: Int) {
+        let answer = "HTTP/1.1 \(status) Answer\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        connection.send(content: Data(answer.utf8), isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
     }
 
     func stop() {
