@@ -19,6 +19,8 @@ struct ReadinessList: View {
                     if let action = item.action {
                         Button(action.title) { perform(action) }
                             .controlSize(.small)
+                            // Its name whole: the text beside it wraps instead.
+                            .fixedSize()
                     }
                 }
                 .padding(10)
