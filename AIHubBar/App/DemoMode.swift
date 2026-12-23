@@ -52,6 +52,14 @@ enum DemoMode {
         return ProcessInfo.processInfo.environment[stateVariable]
     }
 
+    /// The assistant as on a first launch, opened at one of its steps (`AIHUBBAR_DEMO_ASSISTANT=folder` with
+    /// `AIHUBBAR_DEMO_OPEN=assistant`), for pictures of every step. The copy only.
+    static let assistantVariable = "AIHUBBAR_DEMO_ASSISTANT"
+    static var assistantStep: AssistantDraft.Step? {
+        guard isActive else { return nil }
+        return ProcessInfo.processInfo.environment[assistantVariable].flatMap(AssistantDraft.Step.init(rawValue:))
+    }
+
     /// A profile, so the panel has its blocks and the assistant stays closed: the «Developer (GitHub)» template, or
     /// «Соцсети и маркетинг» over the sample campaigns in the scene `content`.
     @MainActor
