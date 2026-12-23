@@ -82,6 +82,7 @@ struct WelcomePanelMap: View {
             ForEach(Spot.allCases) { spot in
                 Text(spot.note)
                     .font(.callout)
+                    .foregroundStyle(Design.Base.text.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .anchorPreference(key: SpotAnchors.self, value: .bounds) { [.note(spot): $0] }
                     .opacity(shown ? 1 : 0)
@@ -110,9 +111,9 @@ struct WelcomePanelMap: View {
         return ZStack {
             curve
                 .trim(from: 0, to: shown ? 1 : 0)
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 1.25, lineCap: .round))
+                .stroke(Design.Base.action.color, style: StrokeStyle(lineWidth: 1.25, lineCap: .round))
             ArrowHead(tip: end, pointsRight: rightward)
-                .fill(Color.accentColor)
+                .fill(Design.Base.action.color)
                 .opacity(shown ? 1 : 0)
         }
         .animation(entrance(spot, afterNote: true), value: shown)
@@ -124,7 +125,7 @@ struct WelcomePanelMap: View {
         MenuBarItemImage(config: menuBar.drawn, data: .sample)
             .padding(.horizontal, 8)
             .frame(height: 24)
-            .background(RoundedRectangle(cornerRadius: 5).fill(.quaternary))
+            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Design.Base.text.color.opacity(0.08)))
             .anchorPreference(key: SpotAnchors.self, value: .bounds) { [.target(.menuBar): $0] }
     }
 
@@ -148,14 +149,17 @@ struct WelcomePanelMap: View {
         .font(.caption)
         .padding(8)
         .frame(width: 216, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.background).shadow(color: .black.opacity(0.15), radius: 8, y: 3))
+        .foregroundStyle(Design.Base.text.color)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Design.Base.card.color).shadow(color: .black.opacity(0.22), radius: 16, y: 6))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.08)))
     }
 
     private func card(@ViewBuilder _ content: () -> some View) -> some View {
         content()
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Design.Base.text.color.opacity(0.04)))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
     }
 
     private var limits: some View {
@@ -163,16 +167,16 @@ struct WelcomePanelMap: View {
             // As in the panel: the main limit is a big number over a bar with the pace, the week is smaller under it.
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Сессия").foregroundStyle(.secondary).lineLimit(1)
+                    Text("Сессия").foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                     Spacer(minLength: 6)
-                    Text(UsageText.pace(12)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                    Text(UsageText.pace(12)).foregroundStyle(Design.Base.secondary.color).monospacedDigit().lineLimit(1)
                 }
                 Text(UsageText.percent(34)).font(.title3.weight(.semibold)).monospacedDigit()
                 SampleLimitBar(value: 34, height: 5)
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Неделя").foregroundStyle(.secondary).lineLimit(1)
+                    Text("Неделя").foregroundStyle(Design.Base.secondary.color).lineLimit(1)
                     Spacer(minLength: 6)
                     Text(UsageText.percent(58)).fontWeight(.medium).monospacedDigit()
                 }
@@ -180,7 +184,7 @@ struct WelcomePanelMap: View {
             }
             Text("при текущем темпе хватит до ~\("16:40")")
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -193,7 +197,7 @@ struct WelcomePanelMap: View {
                 Spacer(minLength: 6)
                 Text(state).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.8)
             }
-            Text(verbatim: detail).font(.caption2.monospaced()).foregroundStyle(.secondary).padding(.leading, 13)
+            Text(verbatim: detail).font(.caption2.monospaced()).foregroundStyle(Design.Base.secondary.color).padding(.leading, 13)
         }
     }
 
@@ -202,10 +206,10 @@ struct WelcomePanelMap: View {
             Text("Разрешить")
                 .foregroundStyle(.white)
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(Capsule().fill(Color.accentColor))
+                .background(Capsule().fill(Design.Base.action.color))
             Text("Отклонить")
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(Capsule().fill(Color.primary.opacity(0.1)))
+                .background(Capsule().fill(Design.Base.text.color.opacity(0.1)))
         }
         .font(.caption2.weight(.medium))
         .lineLimit(1)
@@ -222,7 +226,7 @@ struct WelcomePanelMap: View {
         HStack(spacing: 0) {
             ForEach(Self.moduleSymbols, id: \.self) { symbol in
                 Image(systemName: symbol)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Design.Base.secondary.color)
                     .frame(maxWidth: .infinity)
             }
         }
