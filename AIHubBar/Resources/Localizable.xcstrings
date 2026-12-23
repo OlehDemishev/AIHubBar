@@ -294909,7 +294909,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Mac-Dienstprogramme sind entfernt – in AI Hub Bar geht es jetzt nur noch um KI: Es gibt die Module „Mac-Ressourcen“, „Wach bleiben“, „Schnellschalter“, „Tastaturlayout“, „Zwischenablage-Verlauf“, „Notizen“ und „Schnellbefehle“ nicht mehr, ebenso „Festplatte“ in der Menüleiste. Ihre Notizen, Befehle und die Einstellungen dieser Module wurden nicht gelöscht."
+            "value": "Die Mac-Dienstprogramme sind entfernt – in AI Hub Bar geht es jetzt nur noch um KI: Es gibt die Module „Mac-Ressourcen“, „Wach bleiben“, „Schnellschalter“, „Tastaturlayout“, „Zwischenablage-Verlauf“, „Notizen“ und „Schnellbefehle“ nicht mehr, ebenso wenig „Festplatte“ in der Menüleiste. Ihre Notizen, Befehle und die Einstellungen dieser Module wurden nicht gelöscht."
           }
         },
         "en": {
@@ -294927,7 +294927,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les utilitaires du Mac ont été retirés — AI Hub Bar ne s’occupe plus que d’IA : plus de modules « Ressources du Mac », « Rester éveillé », « Bascules rapides », « Disposition du clavier », « Historique du presse-papiers », « Notes » ni « Commandes rapides », plus de « Disque » dans la barre des menus. Vos notes, vos commandes et les réglages de ces modules ne sont pas supprimés."
+            "value": "Les utilitaires du Mac ont été retirés — AI Hub Bar ne s’occupe plus que d’IA : les modules « Ressources du Mac », « Rester éveillé », « Bascules rapides », « Disposition du clavier », « Historique du presse-papiers », « Notes » et « Commandes rapides » ont disparu, ainsi que « Disque » dans la barre des menus. Vos notes, vos commandes et les réglages de ces modules ne sont pas supprimés."
           }
         },
         "id": {
@@ -294957,7 +294957,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Narzędzia Maca zostały usunięte — AI Hub Bar dotyczy teraz tylko AI: nie ma już modułów „Zasoby Maca”, „Bez usypiania”, „Szybkie przełączniki”, „Układ klawiatury”, „Historia schowka”, „Notatki” i „Szybkie polecenia” ani „Dysku” na pasku menu. Twoje notatki, polecenia i ustawienia tych modułów nie zostały usunięte."
+            "value": "Narzędzia Maca zostały usunięte — AI Hub Bar dotyczy teraz tylko AI: nie ma już modułów „Zasoby Maca”, „Bez usypiania”, „Szybkie przełączniki”, „Układ klawiatury”, „Historia schowka”, „Notatki” i „Szybkie polecenia” ani elementu „Dysk” na pasku menu. Twoje notatki, polecenia i ustawienia tych modułów nie zostały usunięte."
           }
         },
         "pt-BR": {
@@ -294969,7 +294969,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Утиліти Mac прибрано — AI Hub Bar тепер лише про AI: немає модулів «Ресурси Mac», «Не спати», «Швидкі перемикачі», «Розкладка», «Історія буфера», «Нотатки» та «Швидкі команди», немає «Диска» в рядку меню. Ваші нотатки, команди й налаштування цих модулів не видалено."
+            "value": "Утиліти Mac прибрано — AI Hub Bar тепер лише про AI: немає модулів «Ресурси Mac», «Не спати», «Швидкі перемикачі», «Розкладка», «Історія буфера», «Нотатки» та «Швидкі команди», немає елемента «Диск» у рядку меню. Ваші нотатки, команди й налаштування цих модулів не видалено."
           }
         }
       }
@@ -294997,7 +294997,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El Mac puede seguir sin dormirse mientras Claude trabaja: Ajustes → «Sesiones de agentes» → «Mientras Claude trabaje (sesión o tarea en segundo plano)»."
+            "value": "El Mac aún puede mantenerse despierto mientras Claude trabaja: Ajustes → «Sesiones de agentes» → «Mientras Claude trabaje (sesión o tarea en segundo plano)»."
           }
         },
         "fr": {
@@ -295033,7 +295033,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac nadal może nie zasypiać, gdy Claude pracuje: Ustawienia → „Sesje agentów” → „Gdy Claude pracuje (sesja lub zadanie w tle)”."
+            "value": "Nadal można nie usypiać Maca, gdy Claude pracuje: Ustawienia → „Sesje agentów” → „Gdy Claude pracuje (sesja lub zadanie w tle)”."
           }
         },
         "pt-BR": {
@@ -295055,7 +295055,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإعدادات و«المساعدة» ومساعد التشغيل الأول بمظهر جديد. الصفحات والإعدادات في أماكنها؛ وفي الشريط الجانبي للإعدادات حقل بحث (⌘F)."
+            "value": "الإعدادات و«المساعدة» ومساعد التشغيل الأول بمظهر جديد. الصفحات والإعدادات باقية في أماكنها؛ وفي الشريط الجانبي للإعدادات حقل بحث (⌘F)."
           }
         },
         "de": {
@@ -295079,7 +295079,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les Réglages, l’« Aide » et l’assistant de premier lancement ont une nouvelle apparence. Les pages et les réglages sont à leur place ; la barre latérale des Réglages a un champ de recherche (⌘F)."
+            "value": "Les Réglages, l’« Aide » et l’assistant de premier lancement ont une nouvelle apparence. Les pages et les réglages restent à leur place ; la barre latérale des Réglages a un champ de recherche (⌘F)."
           }
         },
         "id": {
@@ -295091,7 +295091,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impostazioni, «Aiuto» e l’assistente del primo avvio hanno un nuovo aspetto. Pagine e impostazioni sono al loro posto; la barra laterale delle Impostazioni ha un campo di ricerca (⌘F)."
+            "value": "Impostazioni, «Aiuto» e l’assistente del primo avvio hanno un nuovo aspetto. Pagine e impostazioni restano al loro posto; la barra laterale delle Impostazioni ha un campo di ricerca (⌘F)."
           }
         },
         "ja": {
@@ -295109,7 +295109,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ustawienia, „Pomoc” i asystent pierwszego uruchomienia mają nowy wygląd. Strony i ustawienia są na swoich miejscach; pasek boczny Ustawień ma pole wyszukiwania (⌘F)."
+            "value": "Ustawienia, „Pomoc” i asystent pierwszego uruchomienia mają nowy wygląd. Strony i ustawienia pozostały na swoich miejscach; pasek boczny Ustawień ma pole wyszukiwania (⌘F)."
           }
         },
         "pt-BR": {
@@ -295161,7 +295161,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini: bila kuota persis tidak bisa dibaca, batasnya kini menjelaskan alasannya dan apa yang perlu dilakukan. Untuk akun Google pribadi, hanya Antigravity yang memberikannya."
+            "value": "Gemini: bila kuota yang tepat tidak bisa dibaca, batasnya kini menjelaskan alasannya dan apa yang perlu dilakukan. Untuk akun Google pribadi, hanya Antigravity yang memberikannya."
           }
         },
         "it": {
@@ -295173,19 +295173,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini：正確なクォータを読み取れないとき、制限の表示に理由と対処方法が出るようになりました。個人の Google アカウントでは Antigravity だけが提供します。"
+            "value": "Gemini：正確なクォータを読み取れないとき、上限の表示に理由と対処方法が出るようになりました。個人の Google アカウントでクォータを提供するのは Antigravity だけです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini: 정확한 할당량을 읽을 수 없으면 이제 한도에 이유와 해야 할 일이 표시됩니다. 개인 Google 계정에서는 Antigravity만 제공합니다."
+            "value": "Gemini: 정확한 할당량을 읽을 수 없으면 이제 한도에 이유와 해야 할 일이 표시됩니다. 개인 Google 계정의 할당량은 Antigravity만 제공합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemini: gdy nie da się odczytać dokładnego limitu, przy limicie jest teraz napisane dlaczego i co zrobić. Dla osobistego konta Google podaje go tylko Antigravity."
+            "value": "Gemini: gdy nie da się odczytać dokładnego limitu, przy limicie jest teraz napisane, dlaczego i co zrobić. Dla prywatnego konta Google podaje go tylko Antigravity."
           }
         },
         "pt-BR": {

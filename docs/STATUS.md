@@ -5,6 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
+- «Что нового» 0.18: its 12 translations read by a second reader and corrected in 10 languages (branch `fix/whats-new-0.18-translations`, PR #1183 open, 2026-12-23; not merged, the card not seen in the app in these languages)
 - **0.18.0-beta.1 published 2026-12-23** for those with «Бета-версии» on (build 2881, from main eaafed0b, tag `v0.18.0-beta.1`, GitHub pre-release; published by the orchestrator session on Oleh's «да»; «latest» is still 0.17.2): Settings, «Справка» and the first-launch assistant in design D, the Mac utilities, «Быстрые команды» and «Диск» off for everyone, Gemini notes, relay pauses, the launch memory fix; both Macs on it since 2026-12-23 15:49–15:50; GitHub had no Mac runner for «Mac tests» on the merged head — the local `scripts/check.sh` was green twice (before the push and in `release.sh`)
 - the memory peak at launch: fixed (#1181, landed with #1180, in 0.18.0-beta.1) and seen in the running app on the Mac mini — 41 s after the start footprint 61 MB, peak 71 MB by the orchestrator session, 54 MB and peak 93 MB some minutes later (before: 861 MB and 3677 MB); left: a conversation's file is still read whole when it is opened (`SessionTranscript.Reader`, 1148 MB for a 420 MB journal) — a PR of its own; the card's 12 translations to be read by someone other than their author before 0.18.0 for everyone; Gemini's cross-checks of #1172, #1174–#1177, #1179–#1181 owed (quota)
 - 1.0 design D on the Mac, merged 2026-12-23 on Oleh's word (merges by the orchestrator session): the first-launch assistant (#1174), the rows of «Готовность» and the scenes of «Справка» (#1175), the last four places of Settings (#1177); on the Mac mini in a build, not on the Air (the Mac mini runs the unpublished 0.17.3-beta.3, build 2871, from main f6844ffb, since 2026-12-23 14:37, put there by the orchestrator session on Oleh's «Да, ставь»; the MacBook Air still runs 0.17.3-beta.2, build 2851); seen live in an isolated copy only; the Gemini cross-check of #1172, #1174–#1177 owed until its quota resets
@@ -113,6 +114,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-23 — «Что нового» 0.18: the translations read a second time (branch `fix/whats-new-0.18-translations`)
+
+Done: the card's four lines read in all 12 languages against the Russian, the release notes and the app's own names in the catalog. 14 texts corrected in 10 languages, values only: meaning that could be read wrongly (French «plus de modules», Polish «może nie zasypiać», Spanish «puede seguir sin dormirse»; what Antigravity gives, in Japanese and Korean), «Диск» in its exact form in Polish and Ukrainian, the app's own words for the limit (Japanese), the exact quota (Indonesian) and a personal account (Polish), German and Polish grammar, «stayed where they were» in French, Italian, Polish and Arabic. English and Brazilian Portuguese needed nothing. All the quoted names have a key in the catalog and match it.
+Checked: `scripts/check.sh` in full, green; the diff of the catalog is these 14 values.
+Left: not merged; read by an agent, not by native speakers; the card not seen in the app in these languages. French has ordinary spaces inside « » and before «:», as the whole catalog does, so a mark can end up alone at a line's edge.
 
 
 ## 2026-12-23 — The launch no longer takes 3.7 GB of memory (branch `fix/startup-memory-peak`)
