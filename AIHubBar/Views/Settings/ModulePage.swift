@@ -211,7 +211,7 @@ struct ModulePlaces: View {
     }
 }
 
-/// One place: a capsule with its symbol, tinted while on.
+/// One place: a capsule with its symbol, darker and checked while on.
 private struct PlaceChip: View {
     let place: ModulePlace
     @Binding var isOn: Bool
@@ -220,15 +220,11 @@ private struct PlaceChip: View {
 
     var body: some View {
         Button { isOn.toggle() } label: {
-            Label(place.title, systemImage: isOn ? "checkmark" : place.symbol)
-                .scaledFont(size: 13, weight: isOn ? .medium : .regular)
+            DesignChipLabel(title: place.title, isOn: isOn)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .foregroundStyle(isOn ? Color.accentColor : .primary)
-                .background(Capsule().fill(isOn ? Color.accentColor.opacity(0.15) : Design.Base.secondary.color.opacity(0.08)))
-                .overlay(Capsule().strokeBorder(isOn ? Color.accentColor.opacity(0.5) : Design.Base.secondary.color.opacity(0.25), lineWidth: 0.5))
+                .designChip(on: isOn)
                 .opacity(isEnabled ? 1 : 0.45)
-                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help(help)

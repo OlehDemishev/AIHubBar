@@ -44,6 +44,14 @@ enum DemoMode {
         ProcessInfo.processInfo.environment[windowVariable].flatMap(WindowID.init(rawValue:))
     }
 
+    /// A state of Settings to show for pictures (`AIHUBBAR_DEMO_STATE`), the copy only: `import` — a settings file
+    /// waiting for its confirmation; `remote-checks` — «Добавить компьютер» on its checks, with sample results.
+    static let stateVariable = "AIHUBBAR_DEMO_STATE"
+    static var shownState: String? {
+        guard isActive else { return nil }
+        return ProcessInfo.processInfo.environment[stateVariable]
+    }
+
     /// A profile, so the panel has its blocks and the assistant stays closed: the «Developer (GitHub)» template, or
     /// «Соцсети и маркетинг» over the sample campaigns in the scene `content`.
     @MainActor
@@ -86,6 +94,13 @@ enum DemoMode {
         }
         if scene == .content { DemoContent.show(in: app) }
         if scene == .companion { DemoCompanion.show(in: app) }
+        if shownState == "import" {
+            // The copy's own profiles as a file of its own home, waiting to be imported.
+            let file = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Sample.aihubbar")
+            if (try? ProfileStore.encode(app.modes.exportBundle()).write(to: file, options: .atomic)) != nil {
+                app.modes.prepareImport(from: file)
+            }
+        }
         if let window = windowToOpen { app.requests.openWindow(window) }
         AppLog.info("Demo: scene «\(scene.rawValue)», \(data.sessions.count) sessions, \(data.runs.count) runs, \(data.hubLimits.count) other services")
     }

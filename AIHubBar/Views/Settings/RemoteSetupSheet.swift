@@ -12,29 +12,41 @@ struct RemoteSetupSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        // Design D, as the assistant: the page's ground, groups of rows, quiet buttons and one main one.
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Text("Добавить компьютер").scaledFont(.title2, weight: .semibold)
                 BetaBadge()
             }
+            .padding(.horizontal, Self.inset)
+            .padding(.top, 20)
+            .padding(.bottom, 14)
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     switch model.phase {
                     case .choose: choose
                     case .checks: checks
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Self.inset)
+                .padding(.bottom, 16)
             }
             .frame(minHeight: 300, maxHeight: 460)
-            Divider()
+            Rectangle().fill(Design.Base.text.color.opacity(0.08)).frame(height: 1)
             buttons
+                .padding(.horizontal, Self.inset)
+                .padding(.vertical, 14)
         }
-        .padding(20)
+        .foregroundStyle(Design.Base.text.color)
+        .buttonStyle(QuietButtonStyle())
         .frame(width: 560)
+        .background(Design.Base.background.color)
         .onAppear { model.appear() }
         .onDisappear { model.disappear() }
     }
+
+    private static let inset: CGFloat = 24
 
     // MARK: - Which computer
 
@@ -44,8 +56,8 @@ struct RemoteSetupSheet: View {
         Text("Выберите компьютер, сессии которого показывать в панели: другой Mac, сервер или виртуальную машину на Linux.")
             .fixedSize(horizontal: false, vertical: true)
 
-        VStack(alignment: .leading, spacing: 4) {
-            Text("В этой сети").scaledFont(.headline)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("В этой сети").sectionCaption().padding(.horizontal, 4)
             if model.discovery.found.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -59,46 +71,50 @@ struct RemoteSetupSheet: View {
                 if let problem = model.discovery.problem {
                     Text(verbatim: problem).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 }
-            }
-            ForEach(model.discovery.found) { found in
-                candidate(title: found.name, detail: found.host, selected: found.host.map { $0 == model.address } ?? false) {
-                    model.pick(found)
-                }
-            }
-        }
-
-        if !model.configHosts.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "~/.ssh/config").scaledFont(.headline)
-                ForEach(model.configHosts, id: \.self) { host in
-                    candidate(title: host, detail: nil, selected: model.address == host && model.user.isEmpty) {
-                        model.pick(configHost: host)
+            } else {
+                DesignGroup {
+                    ForEach(model.discovery.found) { found in
+                        candidate(title: found.name, detail: found.host, selected: found.host.map { $0 == model.address } ?? false) {
+                            model.pick(found)
+                        }
                     }
                 }
             }
         }
 
-        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
-            GridRow {
-                Text("Адрес")
-                TextField("Адрес", text: $model.address, prompt: Text(verbatim: "MacBook-Air.local"))
-                    .labelsHidden()
-                    .autocorrectionDisabled()
-            }
-            GridRow {
-                Text("Пользователь там")
-                TextField("Пользователь там", text: $model.user, prompt: Text("из ~/.ssh/config"))
-                    .labelsHidden()
-                    .autocorrectionDisabled()
-            }
-            GridRow {
-                Text("Название в панели")
-                TextField("Название в панели", text: $model.name, prompt: Text(verbatim: model.address))
-                    .labelsHidden()
+        if !model.configHosts.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                // A file's name: as written, not in capitals.
+                Text(verbatim: "~/.ssh/config")
+                    .scaledFont(size: 11, weight: .semibold)
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .padding(.horizontal, 4)
+                DesignGroup {
+                    ForEach(model.configHosts, id: \.self) { host in
+                        candidate(title: host, detail: nil, selected: model.address == host && model.user.isEmpty) {
+                            model.pick(configHost: host)
+                        }
+                    }
+                }
             }
         }
-        .textFieldStyle(.roundedBorder)
-        Footnote(text: String(localized: "Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы»."))
+
+        DesignGroup(footer: String(localized: "Пользователь — имя учётной записи на том компьютере; на Mac его видно в Системных настройках → «Пользователи и группы».")) {
+            DesignRow("Адрес") {
+                TextField("Адрес", text: $model.address, prompt: Text(verbatim: "MacBook-Air.local"))
+                    .autocorrectionDisabled()
+                    .sheetField()
+            }
+            DesignRow("Пользователь там") {
+                TextField("Пользователь там", text: $model.user, prompt: Text("из ~/.ssh/config"))
+                    .autocorrectionDisabled()
+                    .sheetField()
+            }
+            DesignRow("Название в панели") {
+                TextField("Название в панели", text: $model.name, prompt: Text(verbatim: model.address))
+                    .sheetField()
+            }
+        }
 
         if !model.address.isEmpty, !model.canCheck {
             Text("В адресе могут быть буквы, цифры, точка и дефис, без пробелов: host или user@host.")
@@ -113,20 +129,24 @@ struct RemoteSetupSheet: View {
 
     private func candidate(title: String, detail: String?, selected: Bool, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
-            HStack(spacing: 8) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? Color.accentColor : .secondary)
-                Image(systemName: "desktopcomputer").foregroundStyle(Design.Base.secondary.color)
+            HStack(spacing: 10) {
+                Image(systemName: "desktopcomputer").foregroundStyle(Design.Base.secondary.color).frame(width: 20)
                 Text(verbatim: title)
                 if let detail {
-                    Text(verbatim: detail).foregroundStyle(Design.Base.secondary.color).scaledFont(.callout)
+                    Text(verbatim: detail).foregroundStyle(Design.Base.secondary.color).scaledFont(size: 12)
                 }
-                Spacer()
+                Spacer(minLength: 8)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .scaledFont(size: 16)
+                    .foregroundStyle(selected ? Design.Base.text.color : Design.Base.secondary.color.opacity(0.45))
+                    .accessibilityHidden(true)
             }
+            .designRowFrame()
+            .background(Design.Base.text.color.opacity(selected ? 0.06 : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.vertical, 2)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var remoteLoginHelp: some View {
@@ -155,18 +175,20 @@ struct RemoteSetupSheet: View {
                 Text(verbatim: model.target).foregroundStyle(Design.Base.secondary.color)
             }
         }
-        VStack(alignment: .leading, spacing: 10) {
+        DesignGroup {
             ForEach(RemoteSetupModel.Row.allCases, id: \.self) { row in
                 checkRow(row)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .designRowFrame()
             }
         }
         switch model.help {
         case .none:
             EmptyView()
         case .remoteLogin:
-            GroupBox { remoteLoginHelp.frame(maxWidth: .infinity, alignment: .leading) }
+            helpCard { remoteLoginHelp }
         case .python:
-            GroupBox {
+            helpCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("На том Mac выполните в Терминале команду ниже (или нажмите «Установить» в окне, которое могло там появиться), дождитесь конца установки и проверьте снова:")
                         .fixedSize(horizontal: false, vertical: true)
@@ -175,15 +197,14 @@ struct RemoteSetupSheet: View {
                     CopyableCommand(text: "sudo apt install python3")
                 }
                 .scaledFont(.callout)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         case let .hostKey(command):
-            GroupBox { CopyableCommand(text: command).frame(maxWidth: .infinity, alignment: .leading) }
+            helpCard { CopyableCommand(text: command) }
         case .fingerprint:
             // Shown in the login row itself, above its button.
             EmptyView()
         case .reinstallClaude:
-            GroupBox {
+            helpCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Выполните на том компьютере в Терминале одну из команд — установщиком Claude Code или через npm, как он был установлен, — и проверьте снова:")
                         .fixedSize(horizontal: false, vertical: true)
@@ -191,14 +212,23 @@ struct RemoteSetupSheet: View {
                     CopyableCommand(text: "npm install -g @anthropic-ai/claude-code")
                 }
                 .scaledFont(.callout)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
+    /// What to do about a failed check: a card on the sheet's ground, as the cards of «Справка».
+    private func helpCard(@ViewBuilder _ content: () -> some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return content()
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(shape.fill(Design.Base.text.color.opacity(0.03)))
+            .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.07)))
+    }
+
     /// The key of a computer met for the first time: what to compare before the password is typed.
     private func fingerprintBox(_ key: SSHHostKey) -> some View {
-        GroupBox {
+        helpCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Сначала убедитесь, что отвечает именно тот компьютер. Отпечаток его ключа:")
                     .fixedSize(horizontal: false, vertical: true)
@@ -214,7 +244,6 @@ struct RemoteSetupSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .scaledFont(.callout)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -224,11 +253,11 @@ struct RemoteSetupSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             icon(state).frame(width: 18)
             VStack(alignment: .leading, spacing: 4) {
-                Text(row.title).foregroundStyle(state == .waiting ? .secondary : .primary)
+                Text(row.title).foregroundStyle(state == .waiting ? Design.Base.secondary.color : Design.Base.text.color)
                 if let detail = Self.detail(state) {
                     Text(verbatim: detail)
                         .scaledFont(.callout)
-                        .foregroundStyle(Self.isProblem(state) ? .primary : .secondary)
+                        .foregroundStyle(Self.isProblem(state) ? Design.Base.text.color : Design.Base.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 }
@@ -238,12 +267,11 @@ struct RemoteSetupSheet: View {
                 if row == .login, model.offersLogin {
                     Group {
                         if model.hostKey == nil {
-                            Button("Открыть Терминал и войти") { model.openTerminal() }
+                            PrimaryBarButton(title: "Открыть Терминал и войти", keys: []) { model.openTerminal() }
                         } else {
-                            Button("Отпечаток совпадает — открыть Терминал и войти") { model.openTerminal() }
+                            PrimaryBarButton(title: "Отпечаток совпадает — открыть Терминал и войти", keys: []) { model.openTerminal() }
                         }
                     }
-                    .buttonStyle(.borderedProminent)
                     .padding(.top, 2)
                 }
                 if row == .login, model.waitingForTerminal {
@@ -258,7 +286,7 @@ struct RemoteSetupSheet: View {
     @ViewBuilder
     private func icon(_ state: RemoteSetupModel.State) -> some View {
         switch state {
-        case .waiting: Image(systemName: "circle.dotted").foregroundStyle(.tertiary)
+        case .waiting: Image(systemName: "circle.dotted").foregroundStyle(Design.Base.secondary.color.opacity(0.5))
         case .running: ProgressView().controlSize(.small)
         case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
         case .notice: Image(systemName: "info.circle.fill").foregroundStyle(.activity)
@@ -291,9 +319,10 @@ struct RemoteSetupSheet: View {
                 Button("Отмена") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Проверить") { model.check() }
+                PrimaryBarButton(title: "Проверить", keys: ["↩"]) { model.check() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.canCheck)
+                    .opacity(model.canCheck ? 1 : 0.45)
             case .checks:
                 Button("Назад") { model.back() }
                     .disabled(model.isConnected)
@@ -304,7 +333,7 @@ struct RemoteSetupSheet: View {
                     Button("Закрыть") { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 } else {
-                    Button("Готово") { dismiss() }
+                    PrimaryBarButton(title: "Готово", keys: ["↩"]) { dismiss() }
                         .keyboardShortcut(.defaultAction)
                 }
             }
@@ -329,9 +358,20 @@ private struct CopyableCommand: View {
                 NSPasteboard.general.setString(text, forType: .string)
                 copied = true
             }
-            .controlSize(.small)
+            .buttonStyle(QuietButtonStyle())
         }
         .padding(8)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.08)))
+    }
+}
+
+private extension View {
+    /// A field on the right of its row: no box of its own, the row is its frame, as the name's field in the assistant.
+    func sheetField() -> some View {
+        labelsHidden()
+            .textFieldStyle(.plain)
+            .multilineTextAlignment(.trailing)
+            .frame(width: 250)
     }
 }

@@ -74,7 +74,7 @@ struct OrderChip: View {
             .padding(.horizontal, isDivider ? 7 : 10)
             .padding(.vertical, 5)
             .background(Capsule().fill(fill))
-            .overlay(Capsule().strokeBorder(targeted || isSelected ? Color.accentColor : Design.Base.secondary.color.opacity(isDivider ? 0.35 : 0), style: StrokeStyle(lineWidth: 1, dash: isDivider && !targeted && !isSelected ? [3, 2] : [])))
+            .overlay(Capsule().strokeBorder(edge, style: StrokeStyle(lineWidth: 1, dash: isDivider && !targeted && !isSelected ? [3, 2] : [])))
             .contentShape(Capsule())
             .onTapGesture(perform: onTap)
             .focusable()
@@ -94,10 +94,18 @@ struct OrderChip: View {
 
     private var isDivider: Bool { if case .divider = token { true } else { false } }
 
+    /// The chosen chip is the darker one with a firm edge, as a chosen row in the assistant; only the place a
+    /// dragged chip would land takes the action colour.
     private var fill: Color {
-        if targeted { return Color.accentColor.opacity(0.3) }
-        if isSelected { return Color.accentColor.opacity(0.18) }
-        return isDivider ? .clear : Design.Base.secondary.color.opacity(0.14)
+        if targeted { return Design.Base.action.color.opacity(0.2) }
+        if isSelected { return Design.Base.text.color.opacity(0.14) }
+        return isDivider ? .clear : Design.Base.text.color.opacity(0.06)
+    }
+
+    private var edge: Color {
+        if targeted { return Design.Base.action.color }
+        if isSelected { return Design.Base.text.color.opacity(0.55) }
+        return isDivider ? Design.Base.secondary.color.opacity(0.35) : Design.Base.text.color.opacity(0.09)
     }
 
     @ViewBuilder private var label: some View {
@@ -105,6 +113,7 @@ struct OrderChip: View {
         case let .element(kind):
             Label(kind.shortTitle, systemImage: kind.symbol)
                 .scaledFont(size: 13)
+                .foregroundStyle(Design.Base.text.color)
         case let .divider(divider):
             DividerGlyph(style: divider.style)
                 .frame(minWidth: 14)
@@ -134,6 +143,7 @@ struct DividerPalette: View {
                         .scaledFont(size: 13)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
+                        .foregroundStyle(Design.Base.text.color)
                         .background(Capsule().strokeBorder(Design.Base.secondary.color.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
                         .contentShape(Capsule())
                 }
@@ -177,13 +187,10 @@ struct ElementPalette: View {
                         ForEach(group.kinds, id: \.self) { kind in
                             let on = config.element(kind).enabled
                             Button { toggle(kind) } label: {
-                                Label(kind.shortTitle, systemImage: on ? "checkmark" : kind.symbol)
-                                    .scaledFont(size: 13, weight: on ? .medium : .regular)
+                                DesignChipLabel(title: kind.shortTitle, isOn: on)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
-                                    .foregroundStyle(on ? Color.accentColor : .primary)
-                                    .background(Capsule().fill(on ? Color.accentColor.opacity(0.15) : Design.Base.secondary.color.opacity(0.1)))
-                                    .contentShape(Capsule())
+                                    .designChip(on: on)
                             }
                             .buttonStyle(.plain)
                             .draggable(DragPayload.element(kind).text) { Label(kind.shortTitle, systemImage: kind.symbol).padding(6) }

@@ -361,21 +361,25 @@ struct ImportConfirmation: View {
 
     var body: some View {
         if let pending = modes.pendingImport {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Импорт «\(pending.url.lastPathComponent)»").scaledFont(.headline)
+            // Design D: a quiet band with a hairline under it, one main button; no accent ground.
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Импорт «\(pending.url.lastPathComponent)»").scaledFont(.headline).foregroundStyle(Design.Base.text.color)
                 Text(Self.summary(pending.bundle)).scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
-                HStack {
+                HStack(spacing: 8) {
                     if pending.bundle.format == SettingsBundle.settingsFormat {
                         Button("Заменить все настройки") { modes.importBundle(pending.bundle, style: .replace) }
                     }
-                    Button("Добавить профили") { modes.importBundle(pending.bundle, style: .add) }
-                        .buttonStyle(.borderedProminent)
+                    PrimaryBarButton(title: "Добавить профили", keys: []) { modes.importBundle(pending.bundle, style: .add) }
                     Button("Отмена") { modes.cancelImport() }
                 }
+                .buttonStyle(QuietButtonStyle())
+                .padding(.top, 2)
             }
-            .padding(12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.accentColor.opacity(0.1))
+            .background(Design.Base.text.color.opacity(0.05))
+            .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.text.color.opacity(0.08)).frame(height: 1) }
         } else if let message = modes.lastMessage {
             Text(message).scaledFont(.callout).foregroundStyle(Design.Base.secondary.color).padding(.horizontal, 12).padding(.vertical, 6)
         }
@@ -461,17 +465,54 @@ struct CommandEditor: View {
     let onDelete: () -> Void
     @Environment(AIServiceStore.self) private var services
 
+    @State private var isOpen = false
+
+    /// Design D (macOS 15, where the form is drawn in D): the command's name is a row that opens the rest as rows of
+    /// the same group, each field with its name on the left. On macOS 14 the system's disclosure group stays.
     var body: some View {
-        DisclosureGroup(command.title) {
-            TextField("Название", text: $command.title)
-            TextField("Файл результата", text: $command.output, prompt: Text("хуки.md"))
+        if #available(macOS 15.0, *) {
+            Button { isOpen.toggle() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .scaledFont(size: 10, weight: .semibold)
+                        .foregroundStyle(Design.Base.secondary.color)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                        .accessibilityHidden(true)
+                    Text(verbatim: command.title).fontWeight(isOpen ? .semibold : .regular)
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(Design.Base.text.color)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .animation(.easeOut(duration: 0.15), value: isOpen)
+            if isOpen { fields }
+        } else {
+            DisclosureGroup(command.title) { fields }
+        }
+    }
+
+    /// A field as a row of its own says what it is: its name on the left, as the profile's «Название» above.
+    @ViewBuilder private func named(_ title: LocalizedStringKey, @ViewBuilder field: () -> some View) -> some View {
+        if #available(macOS 15.0, *) {
+            LabeledContent(title) { field().labelsHidden().multilineTextAlignment(.trailing) }
+        } else {
+            field()
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
+            named("Название") { TextField("Название", text: $command.title) }
+            named("Файл результата") { TextField("Файл результата", text: $command.output, prompt: Text("хуки.md")) }
             Picker("На чём", systemImage: "doc", selection: $command.input) {
                 ForEach(CommandTemplate.Input.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            TextField("Спросить перед запуском", text: Binding(
-                get: { command.asks ?? "" },
-                set: { command.asks = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
-            ), prompt: Text("пусто — запускать сразу; «Язык», «Тон»…"))
+            named("Спросить перед запуском") {
+                TextField("Спросить перед запуском", text: Binding(
+                    get: { command.asks ?? "" },
+                    set: { command.asks = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+                ), prompt: Text("пусто — запускать сразу; «Язык», «Тон»…"))
+            }
             Picker("Сервис", systemImage: "sparkles", selection: $command.service) {
                 Text("Сервис профиля").tag(String?.none)
                 ForEach(services.available, id: \.id) { Text($0.title).tag(String?.some($0.id)) }
@@ -480,9 +521,12 @@ struct CommandEditor: View {
                 Text("Задача").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
                 TextEditor(text: $command.task)
                     .scaledFont(.body)
+                    .scrollContentBackground(.hidden)
+                    .padding(6)
                     .frame(minHeight: 70)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.04)))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.08)))
             }
             ConfirmedButton(title: "Удалить команду", message: command.title, action: onDelete) { Text("Удалить команду") }
-        }
     }
 }
