@@ -44,6 +44,16 @@ enum DemoMode {
         ProcessInfo.processInfo.environment[windowVariable].flatMap(WindowID.init(rawValue:))
     }
 
+    /// A state of Settings to show for pictures (`AIHUBBAR_DEMO_STATE`), the copy only, so that a picture needs no
+    /// press (a locked screen takes none): `import` — a settings file waiting for its confirmation; `remote-choose`
+    /// and `remote-checks` — «Добавить компьютер» open on its first step or on its checks with sample results;
+    /// `command` — a profile's last command opened, its page scrolled to the end.
+    static let stateVariable = "AIHUBBAR_DEMO_STATE"
+    static var shownState: String? {
+        guard isActive else { return nil }
+        return ProcessInfo.processInfo.environment[stateVariable]
+    }
+
     /// The assistant as on a first launch, opened at one of its steps (`AIHUBBAR_DEMO_ASSISTANT=folder` with
     /// `AIHUBBAR_DEMO_OPEN=assistant`), for pictures of every step. The copy only.
     static let assistantVariable = "AIHUBBAR_DEMO_ASSISTANT"
@@ -94,6 +104,13 @@ enum DemoMode {
         }
         if scene == .content { DemoContent.show(in: app) }
         if scene == .companion { DemoCompanion.show(in: app) }
+        if shownState == "import" {
+            // The copy's own profiles as a file of its own home, waiting to be imported.
+            let file = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Sample.aihubbar")
+            if (try? ProfileStore.encode(app.modes.exportBundle()).write(to: file, options: .atomic)) != nil {
+                app.modes.prepareImport(from: file)
+            }
+        }
         if let window = windowToOpen { app.requests.openWindow(window) }
         AppLog.info("Demo: scene «\(scene.rawValue)», \(data.sessions.count) sessions, \(data.runs.count) runs, \(data.hubLimits.count) other services")
     }

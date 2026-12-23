@@ -376,12 +376,15 @@ struct AssistantView: View {
     private func commandsStep(_ draft: Binding<AssistantDraft>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             intro(String(localized: "Команды появятся у каждого проекта. «Своя задача» есть всегда. Тексты можно поправить сейчас или позже в Настройках."))
+                // Whole in every language: the form under it takes what is left, not a line of this text.
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Self.inset)
                 .padding(.top, 4)
+                .padding(.bottom, 6)
             Form {
                 Section {
                     ForEach(draft.mode.commands) { $command in
-                        CommandEditor(command: $command) { let id = command.id; draft.wrappedValue.mode.commands.removeAll { $0.id == id } }
+                        CommandEditor(command: $command, startsOpen: DemoMode.shownState == "command" && command.id == draft.wrappedValue.mode.commands.last?.id) { let id = command.id; draft.wrappedValue.mode.commands.removeAll { $0.id == id } }
                     }
                     Button("Добавить команду") {
                         draft.wrappedValue.mode.commands.append(CommandTemplate(title: String(localized: "Новая команда"), task: "", output: String(localized: "результат-<время>.md")))
@@ -391,6 +394,7 @@ struct AssistantView: View {
             .settingsFormStyle()
             // The form's own side margin is 32 pt; the assistant's is narrower.
             .padding(.horizontal, Self.inset - 32)
+            .clipped()
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }

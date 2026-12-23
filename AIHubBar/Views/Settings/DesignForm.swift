@@ -20,6 +20,8 @@ struct DesignPage<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(QuietButtonStyle())
+        // The demo copy's picture of a page's end; nil is the system's own start, the top.
+        .defaultScrollAnchor(DemoMode.shownState == "command" ? .bottom : nil)
     }
 }
 
@@ -222,6 +224,34 @@ private extension View {
             .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.09)))
             .contentShape(shape)
             .animation(.easeOut(duration: 0.15), value: lit)
+    }
+}
+
+/// What a chip that is on or off says (an element of the menu bar, a module's place): its name, with a check mark
+/// in front while on. The page's label style hides symbols, so the mark is drawn here.
+struct DesignChipLabel: View {
+    let title: String
+    let isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if isOn {
+                Image(systemName: "checkmark").scaledFont(size: 10, weight: .bold).accessibilityHidden(true)
+            }
+            Text(verbatim: title)
+        }
+        .scaledFont(size: 13, weight: isOn ? .medium : .regular)
+    }
+}
+
+extension View {
+    /// The ground of such a chip: quiet, darker with a firmer edge while on. No accent colour: what is on is said by
+    /// the mark and the shade, as a chosen row in the assistant.
+    func designChip(on: Bool) -> some View {
+        foregroundStyle(Design.Base.text.color)
+            .background(Capsule().fill(Design.Base.text.color.opacity(on ? 0.13 : 0.04)))
+            .overlay(Capsule().strokeBorder(Design.Base.text.color.opacity(on ? 0.26 : 0.09)))
+            .contentShape(Capsule())
     }
 }
 

@@ -83,6 +83,19 @@ final class RemoteSetupModel {
             user = parts.count == 2 ? parts[0] : ""
             name = editing.name
         }
+        if DemoMode.shownState == "remote-checks" { showSample() }
+    }
+
+    /// The demo copy's picture of the checks: a computer met for the first time, waiting for the login.
+    private func showSample() {
+        let key = SSHHostKey(line: "", kind: "ed25519", fingerprint: "SHA256:u1Yq0mXb7cJ4sT9eKfWn2RzLp8HdVaGo3iNxEyC5tQk")
+        address = "MacBook-Air.local"
+        name = "MacBook Air"
+        phase = .checks
+        states = [.reach: .ok(""), .login: .action("")]
+        hostKey = key
+        help = .fingerprint(key)
+        offersLogin = true
     }
 
     /// What `ssh` is given.
@@ -107,7 +120,8 @@ final class RemoteSetupModel {
         if name.isEmpty || configHosts.contains(name) { name = host }
     }
 
-    func appear() { discovery.start() }
+    /// The demo copy looks for nothing in the network.
+    func appear() { if !DemoMode.isActive { discovery.start() } }
 
     func disappear() {
         discovery.stop()
@@ -117,7 +131,7 @@ final class RemoteSetupModel {
     func back() {
         task?.cancel()
         phase = .choose
-        discovery.start()
+        if !DemoMode.isActive { discovery.start() }
     }
 
     func check() {

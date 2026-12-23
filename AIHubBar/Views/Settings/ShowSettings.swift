@@ -114,7 +114,7 @@ struct ShowSettings: View {
                     move(kind, onto: kinds[index + offset])
                 }
                 .padding(.horizontal, 12)
-                .background(targeted == kind ? Color.accentColor.opacity(0.15) : .clear)
+                .background(targeted == kind ? Design.Base.action.color.opacity(0.14) : .clear)
                 if draggable {
                     row
                         .draggable(kind.rawValue) {
@@ -283,7 +283,8 @@ private struct ShowRow: View {
                 Text(kind == .projects ? String(localized: "Нужен источник проектов") : String(localized: "Включить в профиле"))
                     .scaledFont(size: 12)
             }
-            .buttonStyle(.link)
+            .buttonStyle(.plain)
+            .foregroundStyle(Design.Base.action.color)
             .help(action.title)
         } else if !draggable {
             Text(kind.tagline)
@@ -328,6 +329,7 @@ private struct ShowRow: View {
             .toggleStyle(.switch)
             .labelsHidden()
             .controlSize(.small)
+            .tint(Design.Base.action.color)
             .help(help)
     }
 
