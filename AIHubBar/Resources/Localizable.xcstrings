@@ -125067,158 +125067,6 @@
         }
       }
     },
-    "«Журнал» в «Пульте»: всё, что сделано через AI Hub Bar, одной лентой — сессии, задачи, запросы разрешений и кто на них ответил. Рядом с выбранной записью её цепочка: с чего началось и чем закончилось.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«السجل» في لوحة التحكم: كل ما تم عبر AI Hub Bar في قائمة واحدة — الجلسات والمهام وطلبات الإذن ومن أجاب عنها. بجانب السجل المحدد تسلسله: كيف بدأ وكيف انتهى."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Protokoll“ in der Konsole: alles, was über AI Hub Bar getan wurde, in einer Liste – Sitzungen, Aufgaben, Berechtigungsanfragen und wer sie beantwortet hat. Neben dem gewählten Eintrag steht sein Verlauf: womit es begann und wie es endete."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Log” in the Console: everything done through AI Hub Bar in one feed — sessions, tasks, permission requests and who answered them. Beside the chosen record is its thread: how it began and how it ended."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Registro» en la Consola: todo lo hecho a través de AI Hub Bar en una sola lista: sesiones, tareas, solicitudes de permiso y quién las respondió. Junto a la entrada elegida, su hilo: cómo empezó y cómo terminó."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Journal » dans la Console : tout ce qui a été fait via AI Hub Bar dans un seul fil — sessions, tâches, demandes d’autorisation et qui y a répondu. À côté de l’entrée choisie, son fil : comment cela a commencé et comment cela s’est terminé."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Log” di Konsol: semua yang dilakukan lewat AI Hub Bar dalam satu daftar — sesi, tugas, permintaan izin, dan siapa yang menjawabnya. Di samping catatan yang dipilih ada alurnya: bagaimana dimulai dan bagaimana berakhir."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Registro» nella Console: tutto ciò che è stato fatto tramite AI Hub Bar in un unico elenco: sessioni, attività, richieste di autorizzazione e chi ha risposto. Accanto alla voce scelta, il suo filo: com’è iniziato e com’è finito."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コンソールの「ログ」：AI Hub Bar を通じて行われたすべてを 1 つの一覧に — セッション、タスク、許可の要求とその回答者。選んだ記録の横に、その経緯（始まりと結果）が表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "콘솔의 “로그”: AI Hub Bar를 통해 한 모든 일을 하나의 목록으로 — 세션, 작업, 권한 요청과 누가 답했는지. 선택한 기록 옆에 그 흐름(어떻게 시작되고 어떻게 끝났는지)이 표시됩니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Dziennik” w Konsoli: wszystko, co zrobiono przez AI Hub Bar, na jednej liście — sesje, zadania, prośby o uprawnienia i kto na nie odpowiedział. Obok wybranego wpisu jego wątek: od czego się zaczęło i jak się skończyło."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Registro” no Console: tudo o que foi feito pelo AI Hub Bar em uma só lista — sessões, tarefas, pedidos de permissão e quem respondeu. Ao lado do item escolhido, o fio dele: como começou e como terminou."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Журнал» у «Пульті»: усе, що зроблено через AI Hub Bar, однією стрічкою — сесії, задачі, запити дозволів і хто на них відповів. Поруч із вибраним записом його ланцюжок: з чого почалося і чим закінчилося."
-          }
-        }
-      }
-    },
-    "«Связать через интернет…» в «Компьютерах»: сессии и запросы другого компьютера видны здесь без SSH и общей сети.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«الربط عبر الإنترنت…» في أجهزة الكمبيوتر: تظهر هنا جلسات وطلبات كمبيوتر آخر بدون SSH وبدون شبكة مشتركة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Über das Internet verbinden …“ in „Computer“: Sitzungen und Anfragen eines anderen Computers erscheinen hier ohne SSH und ohne gemeinsames Netzwerk."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Link over the Internet…” in Computers: another computer’s sessions and requests show here with no SSH and no shared network."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Enlazar por internet…» en Ordenadores: las sesiones y solicitudes de otro ordenador se ven aquí sin SSH ni red compartida."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Relier par Internet… » dans Ordinateurs : les sessions et les demandes d’un autre ordinateur s’affichent ici sans SSH ni réseau commun."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Tautkan lewat Internet…” di Komputer: sesi dan permintaan komputer lain tampil di sini tanpa SSH dan tanpa jaringan bersama."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Collega via Internet…» in Computer: le sessioni e le richieste di un altro computer si vedono qui senza SSH né rete condivisa."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「コンピュータ」の「インターネット経由でリンク…」：別のコンピュータのセッションと要求が、SSH も共有ネットワークもなしでここに表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "컴퓨터의 “인터넷으로 연결…”: 다른 컴퓨터의 세션과 요청이 SSH나 공유 네트워크 없이 여기에 표시됩니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Połącz przez internet…” w Komputerach: sesje i prośby innego komputera widać tutaj bez SSH i wspólnej sieci."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Conectar pela internet…” em Computadores: as sessões e os pedidos de outro computador aparecem aqui sem SSH e sem rede compartilhada."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Зв’язати через інтернет…» у «Комп’ютерах»: сесії та запити іншого комп’ютера видно тут без SSH і спільної мережі."
-          }
-        }
-      }
-    },
     "«Спокойно» — %@ ходит, только когда что-то происходит: его позвали, лимит на исходе, вы много печатаете. «Живо» — ещё и сам время от времени прогуливается по низу экрана. Окна и курсор он не трогает.": {
       "localizations": {
         "en": {
@@ -125291,82 +125139,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Tenang” — %@ berjalan hanya saat ada sesuatu: ia dipanggil, batas hampir habis, Anda banyak mengetik. “Lincah” — sesekali ia juga berjalan-jalan sendiri di sepanjang bagian bawah layar. Ia tidak menyentuh jendela maupun penunjuk Anda."
-          }
-        }
-      }
-    },
-    "Безопасность: отпечаток ключа нового компьютера показывается до входа, а задачу от агента для другого компьютера вы видите до её запуска.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأمان: تظهر بصمة مفتاح الكمبيوتر الجديد قبل تسجيل الدخول، وترى مهمة الوكيل الموجهة إلى كمبيوتر آخر قبل أن تبدأ."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicherheit: Der Schlüssel-Fingerabdruck eines neuen Computers wird vor der Anmeldung angezeigt, und die Aufgabe eines Agenten für einen anderen Computer sehen Sie, bevor sie startet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Security: a new computer’s key fingerprint is shown before the login, and you see an agent’s task for another computer before it starts."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguridad: la huella de la clave de un ordenador nuevo se muestra antes de iniciar sesión, y la tarea de un agente para otro ordenador la ve antes de que empiece."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sécurité : l’empreinte de la clé d’un nouvel ordinateur s’affiche avant la connexion, et vous voyez la tâche d’un agent pour un autre ordinateur avant son lancement."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keamanan: sidik jari kunci komputer baru ditampilkan sebelum masuk, dan tugas dari agen untuk komputer lain Anda lihat sebelum dimulai."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicurezza: l’impronta della chiave di un nuovo computer viene mostrata prima dell’accesso, e l’attività di un agente per un altro computer la vedi prima che parta."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セキュリティ：新しいコンピュータの鍵のフィンガープリントがログイン前に表示され、エージェントが別のコンピュータに送るタスクは開始前に確認できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보안: 새 컴퓨터의 키 지문이 로그인 전에 표시되고, 에이전트가 다른 컴퓨터로 보내는 작업은 시작 전에 볼 수 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezpieczeństwo: odcisk klucza nowego komputera jest pokazywany przed logowaniem, a zadanie od agenta dla innego komputera widzisz przed jego uruchomieniem."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segurança: a impressão digital da chave de um computador novo aparece antes do login, e você vê a tarefa de um agente para outro computador antes de ela começar."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Безпека: відбиток ключа нового комп’ютера показується до входу, а задачу від агента для іншого комп’ютера ви бачите до її запуску."
           }
         }
       }
@@ -130197,82 +129969,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bosan"
-          }
-        }
-      }
-    },
-    "Служебные имена приложения теперь «AI Hub Bar»: настройки, профили и ключи перенесены сами. macOS может ещё раз спросить разрешения, выданные раньше.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأسماء الداخلية للتطبيق أصبحت «AI Hub Bar»: نُقلت الإعدادات والملفات الشخصية والمفاتيح تلقائيًا. قد يطلب macOS مرة أخرى أذونات منحتها من قبل."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die internen Namen der App lauten jetzt „AI Hub Bar“: Einstellungen, Profile und Schlüssel wurden automatisch übernommen. macOS fragt möglicherweise noch einmal nach Berechtigungen, die Sie bereits erteilt haben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app’s internal names are now “AI Hub Bar”: settings, profiles and keys were carried over by themselves. macOS may ask once more for permissions you gave before."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los nombres internos de la app ahora son «AI Hub Bar»: los ajustes, perfiles y claves se han trasladado solos. macOS puede volver a pedir permisos que ya había concedido."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les noms internes de l’app sont désormais « AI Hub Bar » : réglages, profils et clés ont été repris automatiquement. macOS peut redemander des autorisations déjà accordées."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nama internal aplikasi kini “AI Hub Bar”: pengaturan, profil, dan kunci dipindahkan secara otomatis. macOS mungkin meminta lagi izin yang pernah Anda berikan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I nomi interni dell’app ora sono «AI Hub Bar»: impostazioni, profili e chiavi sono stati trasferiti automaticamente. macOS potrebbe chiedere di nuovo autorizzazioni già concesse."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アプリの内部名が「AI Hub Bar」になりました：設定、プロファイル、キーは自動的に引き継がれています。以前に許可した権限を macOS がもう一度確認することがあります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱의 내부 이름이 이제 “AI Hub Bar”입니다: 설정, 프로필, 키는 자동으로 옮겨졌습니다. 이전에 허용한 권한을 macOS가 다시 물을 수 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wewnętrzne nazwy aplikacji to teraz „AI Hub Bar”: ustawienia, profile i klucze zostały przeniesione automatycznie. macOS może ponownie poprosić o uprawnienia nadane wcześniej."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os nomes internos do app agora são “AI Hub Bar”: ajustes, perfis e chaves foram transferidos automaticamente. O macOS pode pedir de novo permissões que você já concedeu."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Службові імена застосунку тепер «AI Hub Bar»: налаштування, профілі та ключі перенесено автоматично. macOS може ще раз запитати дозволи, надані раніше."
           }
         }
       }
@@ -295198,6 +294894,310 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suasana hati berasal dari apa yang terjadi: memanggil saat ada permintaan, menunggu bersama sesi, bekerja, senang saat sesuatu selesai, lapar di ujung batas dan makan setelah diatur ulang, berkeringat saat konteks penuh. Tanpa pekerjaan dan tanpa Anda selama 10 menit, ia tertidur."
+          }
+        }
+      }
+    },
+    "Утилиты Mac убраны — AI Hub Bar теперь только про AI: нет модулей «Ресурсы Mac», «Не спать», «Быстрые переключатели», «Раскладка», «История буфера», «Заметки» и «Быстрые команды», нет «Диска» в строке меню. Ваши заметки, команды и настройки этих модулей не удалены.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُزيلت أدوات الـMac — أصبح AI Hub Bar للذكاء الاصطناعي فقط: لم تعد هناك وحدات «موارد الـMac» و«البقاء مستيقظًا» و«مفاتيح تبديل سريعة» و«تخطيط لوحة المفاتيح» و«سجل الحافظة» و«الملاحظات» و«أوامر سريعة»، ولا «القرص» في شريط القائمة. ملاحظاتك وأوامرك وإعدادات هذه الوحدات لم تُحذف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mac-Dienstprogramme sind entfernt – in AI Hub Bar geht es jetzt nur noch um KI: Es gibt die Module „Mac-Ressourcen“, „Wach bleiben“, „Schnellschalter“, „Tastaturlayout“, „Zwischenablage-Verlauf“, „Notizen“ und „Schnellbefehle“ nicht mehr, ebenso „Festplatte“ in der Menüleiste. Ihre Notizen, Befehle und die Einstellungen dieser Module wurden nicht gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Mac utilities are gone — AI Hub Bar is now about AI only: no “Mac Resources”, “Keep Awake”, “Quick Toggles”, “Keyboard Layout”, “Clipboard History”, “Notes” or “Quick Commands” modules, and no “Disk” in the menu bar. Your notes, commands and these modules’ settings are not deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las utilidades del Mac se han retirado: AI Hub Bar ahora trata solo de IA. Ya no están los módulos «Recursos del Mac», «No dormir», «Conmutadores rápidos», «Distribución del teclado», «Historial del portapapeles», «Notas» ni «Comandos rápidos», ni «Disco» en la barra de menús. Tus notas, tus comandos y los ajustes de esos módulos no se han borrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les utilitaires du Mac ont été retirés — AI Hub Bar ne s’occupe plus que d’IA : plus de modules « Ressources du Mac », « Rester éveillé », « Bascules rapides », « Disposition du clavier », « Historique du presse-papiers », « Notes » ni « Commandes rapides », plus de « Disque » dans la barre des menus. Vos notes, vos commandes et les réglages de ces modules ne sont pas supprimés."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilitas Mac dihapus — AI Hub Bar kini hanya tentang AI: modul “Sumber daya Mac”, “Tetap terjaga”, “Sakelar cepat”, “Tata letak keyboard”, “Riwayat papan klip”, “Catatan”, dan “Perintah cepat” tidak ada lagi, begitu juga “Disk” di bar menu. Catatan, perintah, dan pengaturan modul-modul itu tidak dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le utilità del Mac sono state rimosse: AI Hub Bar ora si occupa solo di IA. Non ci sono più i moduli «Risorse del Mac», «Resta sveglio», «Interruttori rapidi», «Layout tastiera», «Cronologia appunti», «Note» e «Comandi rapidi», né «Disco» nella barra dei menu. Le tue note, i tuoi comandi e le impostazioni di questi moduli non sono stati eliminati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac のユーティリティを削除しました。AI Hub Bar は AI 専用になり、「Mac のリソース」「スリープしない」「クイックスイッチ」「キーボード配列」「クリップボード履歴」「メモ」「クイックコマンド」の各モジュールと、メニューバーの「ディスク」はなくなりました。メモ、コマンド、これらのモジュールの設定は削除されていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 유틸리티가 제거되었습니다. AI Hub Bar는 이제 AI 전용입니다. ‘Mac 리소스’, ‘잠자기 방지’, ‘빠른 스위치’, ‘키보드 배열’, ‘클립보드 기록’, ‘메모’, ‘빠른 명령’ 모듈과 메뉴 막대의 ‘디스크’가 없어졌습니다. 메모, 명령, 이 모듈들의 설정은 삭제되지 않았습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narzędzia Maca zostały usunięte — AI Hub Bar dotyczy teraz tylko AI: nie ma już modułów „Zasoby Maca”, „Bez usypiania”, „Szybkie przełączniki”, „Układ klawiatury”, „Historia schowka”, „Notatki” i „Szybkie polecenia” ani „Dysku” na pasku menu. Twoje notatki, polecenia i ustawienia tych modułów nie zostały usunięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os utilitários do Mac foram removidos — o AI Hub Bar agora trata só de IA: não há mais os módulos “Recursos do Mac”, “Não dormir”, “Alternadores rápidos”, “Layout do teclado”, “Histórico da área de transferência”, “Notas” e “Comandos rápidos”, nem o “Disco” na barra de menus. Suas notas, seus comandos e os ajustes desses módulos não foram apagados."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утиліти Mac прибрано — AI Hub Bar тепер лише про AI: немає модулів «Ресурси Mac», «Не спати», «Швидкі перемикачі», «Розкладка», «Історія буфера», «Нотатки» та «Швидкі команди», немає «Диска» в рядку меню. Ваші нотатки, команди й налаштування цих модулів не видалено."
+          }
+        }
+      }
+    },
+    "Mac по-прежнему может не засыпать, пока работает Claude: Настройки → «Сессии агентов» → «Пока работает Claude (сессия или фоновая задача)».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زال بإمكان الـMac البقاء مستيقظًا أثناء عمل Claude: الإعدادات ← «جلسات الوكلاء» ← «أثناء عمل Claude (جلسة أو مهمة خلفية)»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mac kann weiterhin wach bleiben, solange Claude arbeitet: Einstellungen → „Agentensitzungen“ → „Solange Claude arbeitet (Sitzung oder Hintergrundaufgabe)“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Mac can still stay awake while Claude works: Settings → “Agent sessions” → “While Claude works (a session or a background task)”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac puede seguir sin dormirse mientras Claude trabaja: Ajustes → «Sesiones de agentes» → «Mientras Claude trabaje (sesión o tarea en segundo plano)»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac peut toujours rester éveillé tant que Claude travaille : Réglages → « Sessions des agents » → « Tant que Claude travaille (session ou tâche en arrière-plan) »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac tetap bisa terjaga selama Claude bekerja: Pengaturan → “Sesi agen” → “Selama Claude bekerja (sesi atau tugas latar belakang)”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Mac può ancora restare sveglio finché Claude lavora: Impostazioni → «Sessioni degli agenti» → «Finché Claude lavora (sessione o attività in background)»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude の作業中に Mac をスリープさせない設定は引き続き使えます：設定 →「エージェントのセッション」→「Claude の作業中（セッションまたはバックグラウンドタスク）」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude가 작업하는 동안 Mac이 잠들지 않게 하는 설정은 그대로 있습니다: 설정 → ‘에이전트 세션’ → ‘Claude 작업 중(세션 또는 백그라운드 작업)’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac nadal może nie zasypiać, gdy Claude pracuje: Ustawienia → „Sesje agentów” → „Gdy Claude pracuje (sesja lub zadanie w tle)”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Mac ainda pode ficar acordado enquanto o Claude trabalha: Ajustes → “Sessões de agentes” → “Enquanto o Claude trabalha (sessão ou tarefa em segundo plano)”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac, як і раніше, може не засинати, поки працює Claude: Налаштування → «Сесії агентів» → «Поки працює Claude (сесія або фонове завдання)»."
+          }
+        }
+      }
+    },
+    "Настройки, «Справка» и помощник первого запуска — в новом оформлении. Страницы и настройки на прежних местах; в боковой панели Настроек есть поиск (⌘F).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإعدادات و«المساعدة» ومساعد التشغيل الأول بمظهر جديد. الصفحات والإعدادات في أماكنها؛ وفي الشريط الجانبي للإعدادات حقل بحث (⌘F)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen, „Hilfe“ und der Assistent für den ersten Start haben ein neues Aussehen. Seiten und Einstellungen sind an ihrem Platz geblieben; die Seitenleiste der Einstellungen hat eine Suche (⌘F)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings, “Help” and the first-launch assistant have a new look. The pages and settings are where they were; the Settings sidebar has a search field (⌘F)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes, «Ayuda» y el asistente del primer inicio tienen un aspecto nuevo. Las páginas y los ajustes siguen en su sitio; la barra lateral de Ajustes tiene un campo de búsqueda (⌘F)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Réglages, l’« Aide » et l’assistant de premier lancement ont une nouvelle apparence. Les pages et les réglages sont à leur place ; la barre latérale des Réglages a un champ de recherche (⌘F)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan, “Bantuan”, dan asisten peluncuran pertama punya tampilan baru. Halaman dan pengaturan tetap di tempatnya; bar samping Pengaturan punya kolom pencarian (⌘F)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni, «Aiuto» e l’assistente del primo avvio hanno un nuovo aspetto. Pagine e impostazioni sono al loro posto; la barra laterale delle Impostazioni ha un campo di ricerca (⌘F)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定、「ヘルプ」、初回起動のアシスタントが新しいデザインになりました。ページと設定の場所は変わりません。設定のサイドバーに検索欄（⌘F）があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정, ‘도움말’, 첫 실행 도우미가 새 디자인으로 바뀌었습니다. 페이지와 설정은 제자리에 있으며, 설정 사이드바에 검색 필드(⌘F)가 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ustawienia, „Pomoc” i asystent pierwszego uruchomienia mają nowy wygląd. Strony i ustawienia są na swoich miejscach; pasek boczny Ustawień ma pole wyszukiwania (⌘F)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Ajustes, a “Ajuda” e o assistente da primeira abertura têm um novo visual. As páginas e os ajustes continuam no lugar; a barra lateral dos Ajustes tem um campo de busca (⌘F)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування, «Довідка» та помічник першого запуску — в новому оформленні. Сторінки й налаштування на звичних місцях; у бічній панелі Налаштувань є пошук (⌘F)."
+          }
+        }
+      }
+    },
+    "Gemini: если точную квоту прочитать нельзя, у лимита теперь написано почему и что сделать. Для личного аккаунта Google её отдаёт только Antigravity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: عندما تتعذر قراءة الحصة الدقيقة، يوضّح الحد الآن السبب وما يجب فعله. للحساب الشخصي في Google يوفّرها Antigravity فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: Lässt sich das genaue Kontingent nicht lesen, steht beim Limit jetzt, warum und was zu tun ist. Für ein privates Google-Konto liefert es nur noch Antigravity."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: when the exact quota can’t be read, the limit now says why and what to do. For a personal Google account only Antigravity provides it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: cuando no se puede leer la cuota exacta, el límite ahora dice por qué y qué hacer. Para una cuenta personal de Google solo la da Antigravity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini : quand le quota exact ne peut pas être lu, la limite indique désormais pourquoi et quoi faire. Pour un compte Google personnel, seul Antigravity le fournit."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: bila kuota persis tidak bisa dibaca, batasnya kini menjelaskan alasannya dan apa yang perlu dilakukan. Untuk akun Google pribadi, hanya Antigravity yang memberikannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: quando la quota esatta non si può leggere, il limite ora dice perché e cosa fare. Per un account Google personale la fornisce solo Antigravity."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini：正確なクォータを読み取れないとき、制限の表示に理由と対処方法が出るようになりました。個人の Google アカウントでは Antigravity だけが提供します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: 정확한 할당량을 읽을 수 없으면 이제 한도에 이유와 해야 할 일이 표시됩니다. 개인 Google 계정에서는 Antigravity만 제공합니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: gdy nie da się odczytać dokładnego limitu, przy limicie jest teraz napisane dlaczego i co zrobić. Dla osobistego konta Google podaje go tylko Antigravity."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: quando a cota exata não pode ser lida, o limite agora diz por quê e o que fazer. Para uma conta pessoal do Google, só o Antigravity a fornece."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini: якщо точну квоту прочитати не вдається, біля ліміту тепер написано чому і що зробити. Для особистого акаунта Google її надає лише Antigravity."
           }
         }
       }

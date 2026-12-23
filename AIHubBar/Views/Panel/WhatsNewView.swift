@@ -6,13 +6,13 @@ import SwiftUI
 /// `docs/release-notes/` and goes to the release page and Sparkle's window (scripts/release.sh).
 enum WhatsNew {
     /// Changes with a release that has something to say; a release without news keeps the old value and shows nothing.
-    static let version = "0.17"
+    static let version = "0.18"
 
     static var items: [String] {
-        [String(localized: "«Журнал» в «Пульте»: всё, что сделано через AI Hub Bar, одной лентой — сессии, задачи, запросы разрешений и кто на них ответил. Рядом с выбранной записью её цепочка: с чего началось и чем закончилось."),
-         String(localized: "«Связать через интернет…» в «Компьютерах»: сессии и запросы другого компьютера видны здесь без SSH и общей сети."),
-         String(localized: "Безопасность: отпечаток ключа нового компьютера показывается до входа, а задачу от агента для другого компьютера вы видите до её запуска."),
-         String(localized: "Служебные имена приложения теперь «AI Hub Bar»: настройки, профили и ключи перенесены сами. macOS может ещё раз спросить разрешения, выданные раньше.")]
+        [String(localized: "Утилиты Mac убраны — AI Hub Bar теперь только про AI: нет модулей «Ресурсы Mac», «Не спать», «Быстрые переключатели», «Раскладка», «История буфера», «Заметки» и «Быстрые команды», нет «Диска» в строке меню. Ваши заметки, команды и настройки этих модулей не удалены."),
+         String(localized: "Mac по-прежнему может не засыпать, пока работает Claude: Настройки → «Сессии агентов» → «Пока работает Claude (сессия или фоновая задача)»."),
+         String(localized: "Настройки, «Справка» и помощник первого запуска — в новом оформлении. Страницы и настройки на прежних местах; в боковой панели Настроек есть поиск (⌘F)."),
+         String(localized: "Gemini: если точную квоту прочитать нельзя, у лимита теперь написано почему и что сделать. Для личного аккаунта Google её отдаёт только Antigravity.")]
     }
 
     /// Shown to whoever already had a profile and has not seen this version's card. A new person has nothing to compare
