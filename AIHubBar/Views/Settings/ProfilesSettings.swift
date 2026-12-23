@@ -253,7 +253,7 @@ private struct ProfileEditor: View {
             if mode.source.isFolders {
                 Section {
                     ForEach($mode.commands) { $command in
-                        CommandEditor(command: $command) { let id = command.id; mode.commands.removeAll { $0.id == id } }
+                        CommandEditor(command: $command, startsOpen: DemoMode.shownState == "command" && command.id == mode.commands.last?.id) { let id = command.id; mode.commands.removeAll { $0.id == id } }
                     }
                     Button("Добавить команду") {
                         mode.commands.append(CommandTemplate(title: String(localized: "Новая команда"), task: "", output: String(localized: "результат-<время>.md")))
@@ -463,6 +463,8 @@ private enum SourceKind: CaseIterable, Hashable {
 /// One command of a folder mode, folded into a line until opened.
 struct CommandEditor: View {
     @Binding var command: CommandTemplate
+    /// The demo copy's picture of an opened command.
+    var startsOpen = false
     let onDelete: () -> Void
     @Environment(AIServiceStore.self) private var services
 
@@ -472,24 +474,37 @@ struct CommandEditor: View {
     /// the same group, each field with its name on the left. On macOS 14 the system's disclosure group stays.
     var body: some View {
         if #available(macOS 15.0, *) {
-            Button { isOpen.toggle() } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .scaledFont(size: 10, weight: .semibold)
-                        .foregroundStyle(Design.Base.secondary.color)
-                        .rotationEffect(.degrees(isOpen ? 90 : 0))
-                        .accessibilityHidden(true)
-                    Text(verbatim: command.title).fontWeight(isOpen ? .semibold : .regular)
-                    Spacer(minLength: 0)
-                }
-                .foregroundStyle(Design.Base.text.color)
-                .contentShape(Rectangle())
+            // The system's disclosure with nothing inside: its triangle and its «expanded» / «collapsed» for VoiceOver
+            // stay the system's; what it opens are the rows below. A click on the name opens it too.
+            DisclosureGroup(isExpanded: $isOpen) { EmptyView() } label: {
+                Text(verbatim: command.title)
+                    .fontWeight(isOpen ? .semibold : .regular)
+                    .foregroundStyle(Design.Base.text.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { isOpen.toggle() }
             }
-            .buttonStyle(.plain)
-            .animation(.easeOut(duration: 0.15), value: isOpen)
+            .onAppear { if startsOpen { isOpen = true } }
             if isOpen { fields }
         } else {
             DisclosureGroup(command.title) { fields }
+        }
+    }
+
+    /// «Спросить перед запуском»: its hint is a sentence, so on macOS 15 the field has the row's whole width under
+    /// its name, as «Задача».
+    @ViewBuilder private var asks: some View {
+        let field = TextField("Спросить перед запуском", text: Binding(
+            get: { command.asks ?? "" },
+            set: { command.asks = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+        ), prompt: Text("пусто — запускать сразу; «Язык», «Тон»…"))
+        if #available(macOS 15.0, *) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Спросить перед запуском").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                field.labelsHidden()
+            }
+        } else {
+            field
         }
     }
 
@@ -508,12 +523,7 @@ struct CommandEditor: View {
             Picker("На чём", systemImage: "doc", selection: $command.input) {
                 ForEach(CommandTemplate.Input.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            named("Спросить перед запуском") {
-                TextField("Спросить перед запуском", text: Binding(
-                    get: { command.asks ?? "" },
-                    set: { command.asks = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
-                ), prompt: Text("пусто — запускать сразу; «Язык», «Тон»…"))
-            }
+            asks
             Picker("Сервис", systemImage: "sparkles", selection: $command.service) {
                 Text("Сервис профиля").tag(String?.none)
                 ForEach(services.available, id: \.id) { Text($0.title).tag(String?.some($0.id)) }

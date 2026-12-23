@@ -6,6 +6,7 @@ import SwiftUI
 struct RemoteSetupSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: RemoteSetupModel
+    @Environment(\.panelTextScale) private var scale
 
     init(model: RemoteSetupModel) {
         _model = State(initialValue: model)
@@ -40,7 +41,8 @@ struct RemoteSetupSheet: View {
         }
         .foregroundStyle(Design.Base.text.color)
         .buttonStyle(QuietButtonStyle())
-        .frame(width: 560)
+        // Wider with larger text, so the long button of the login keeps its name whole.
+        .frame(width: 560 * scale)
         .background(Design.Base.background.color)
         .onAppear { model.appear() }
         .onDisappear { model.disappear() }

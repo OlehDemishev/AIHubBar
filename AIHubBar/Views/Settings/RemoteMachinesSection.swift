@@ -58,6 +58,7 @@ struct RemoteMachinesSection: View {
                     Button("Окно «Компьютеры»…") { openWindow(.computers) }
                 }
             }
+                .onAppear { if DemoMode.shownState?.hasPrefix("remote") == true, wizard == nil { wizard = WizardTarget() } }
                 .sheet(item: $wizard) { target in
                     RemoteSetupSheet(model: RemoteSetupModel(settings: settings, remote: remote, editing: target.editing))
                 }

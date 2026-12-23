@@ -20,6 +20,8 @@ struct DesignPage<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(QuietButtonStyle())
+        // The demo copy's picture of a page's end; nil is the system's own start, the top.
+        .defaultScrollAnchor(DemoMode.shownState == "command" ? .bottom : nil)
     }
 }
 

@@ -44,8 +44,10 @@ enum DemoMode {
         ProcessInfo.processInfo.environment[windowVariable].flatMap(WindowID.init(rawValue:))
     }
 
-    /// A state of Settings to show for pictures (`AIHUBBAR_DEMO_STATE`), the copy only: `import` — a settings file
-    /// waiting for its confirmation; `remote-checks` — «Добавить компьютер» on its checks, with sample results.
+    /// A state of Settings to show for pictures (`AIHUBBAR_DEMO_STATE`), the copy only, so that a picture needs no
+    /// press (a locked screen takes none): `import` — a settings file waiting for its confirmation; `remote-choose`
+    /// and `remote-checks` — «Добавить компьютер» open on its first step or on its checks with sample results;
+    /// `command` — a profile's last command opened, its page scrolled to the end.
     static let stateVariable = "AIHUBBAR_DEMO_STATE"
     static var shownState: String? {
         guard isActive else { return nil }
