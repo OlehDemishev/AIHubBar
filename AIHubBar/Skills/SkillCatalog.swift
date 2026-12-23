@@ -1023,17 +1023,9 @@ enum SkillUsage {
     /// The uses in a log from a byte offset on, the built-in skills it names (when `builtins`), and the offset after
     /// the last whole line.
     static func read(_ url: URL, from start: Int, extract: (String) -> String?, builtins: Bool = false) -> ([(String, String)], Set<String>, Int) {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return ([], [], start) }
-        defer { try? handle.close() }
-        try? handle.seek(toOffset: UInt64(start))
         var uses: [(String, String)] = []
         var named: Set<String> = []
-        var offset = start
-        var pending = Data()
-        while let chunk = try? handle.read(upToCount: 4 * 1024 * 1024), !chunk.isEmpty {
-            pending.append(chunk)
-            guard let lastBreak = pending.lastIndex(of: 0x0A) else { continue }
-            let whole = pending[pending.startIndex...lastBreak]
+        let end = WholeLines.read(url, from: UInt64(start), chunk: 4 * 1024 * 1024) { whole in
             if builtins, whole.range(of: bundledMarker) != nil {
                 for line in whole.split(separator: 0x0A) where line.range(of: bundledMarker) != nil {
                     named.formUnion(claudeBuiltins(String(decoding: line, as: UTF8.self)))
@@ -1045,10 +1037,8 @@ enum SkillUsage {
                     if let name = extract(text), let at = timestamp(text) { uses.append((name, at)) }
                 }
             }
-            offset += whole.count
-            pending = Data(pending[pending.index(after: lastBreak)...])
         }
-        return (uses, named, offset)
+        return (uses, named, end.map(Int.init) ?? start)
     }
 }
 
