@@ -124,18 +124,77 @@ struct SessionTranscriptTests {
         try handle.write(contentsOf: Data(second.prefix(20).utf8))
         let read3 = reader.read()
         #expect(!read3)
+        #expect(reader.rev == Int64(first.utf8.count + 20), "log_rev is the file's size, the half-written record included")
         try handle.write(contentsOf: Data(second.dropFirst(20).utf8))
         try handle.close()
         let read4 = reader.read()
         #expect(read4)
         #expect(reader.lines.map(\.text) == ["one", "two"])
         #expect(reader.lines.map(\.n) == [0, 1])
+        #expect(reader.rev == Int64(first.utf8.count + second.utf8.count))
 
         // Rewritten shorter: read again from the start.
         try Data(#"{"type":"user","message":{"content":"new"}}"#.utf8 + [0x0A]).write(to: url)
         let read5 = reader.read()
         #expect(read5)
         #expect(reader.lines.map(\.text) == ["new"])
+        #expect(reader.rev == Self.size(url))
+    }
+
+    /// A file of several pieces gives the lines its whole text gives: records fall across pieces, one is longer than a piece.
+    @Test func readerInPiecesGivesTheSameLines() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("transcript-\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: url) }
+        func said(_ text: String) -> String { #"{"type":"user","message":{"content":"\#(text)"}}"# }
+        let long = said(String(repeating: "длинно ", count: 200_000)) // 2.6 MB
+        let whole = ([claude, long] + (0..<400).map { said("\($0) " + String(repeating: "ж", count: 3_000)) } + [claude, ""]).joined(separator: "\n")
+        let half = #"{"type":"user","mess"#
+        try Data((whole + half).utf8).write(to: url)
+
+        let expected = SessionTranscript.lines(fromJSONL: whole)
+        let cache = SessionTranscriptCache()
+        let read = await cache.lines(of: url)
+        #expect(read.lines == expected)
+        #expect(read.rev == Self.size(url))
+        let entries = try #require(await cache.entries(of: url, known: 0))
+        #expect(entries.count == expected.count)
+        #expect(entries.entries == SessionTranscript.entries(expected))
+        #expect(await cache.entries(of: url, known: entries.count) == nil)
+    }
+
+    /// Opening a conversation goes through its whole journal, hundreds of megabytes for a long one: only its texts may
+    /// take memory, not the file.
+    @Test func readerDoesNotHoldTheFile() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("transcript-\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let megabytes = 384
+        let start = #"{"type":"api-request-blob","data":""#, end = "\"}\n"
+        let block = Data((start + String(repeating: "x", count: (1 << 20) - start.utf8.count - end.utf8.count) + end).utf8)
+        try Data().write(to: url)
+        let handle = try FileHandle(forWritingTo: url)
+        for _ in 0..<megabytes { try handle.write(contentsOf: block) }
+        try handle.write(contentsOf: Data((#"{"type":"user","message":{"content":"last"}}"# + "\n").utf8))
+        try handle.close()
+
+        // Sampled while it reads, as in `scannerDoesNotKeepWhatItRead`.
+        let before = TokenUsageTests.footprint()
+        let sampler = Task.detached {
+            var most = before
+            while !Task.isCancelled {
+                most = max(most, TokenUsageTests.footprint())
+                try? await Task.sleep(for: .milliseconds(5))
+            }
+            return most
+        }
+        let read = await SessionTranscriptCache().lines(of: url)
+        sampler.cancel()
+        let grown = (await sampler.value - before) >> 20
+        #expect(read.lines.map(\.text) == ["last"])
+        #expect(grown < megabytes / 2, "reading held \(grown) MB of a \(megabytes) MB journal")
+    }
+
+    private static func size(_ url: URL) -> Int64 {
+        ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? NSNumber)?.int64Value ?? -1
     }
 
     @Test func onlyALocalSessionsOwnJSONLFileIsRead() throws {

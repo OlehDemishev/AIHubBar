@@ -5,6 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
+- a conversation's file is read in pieces when it is opened: peak 1149 → 66 MB on the largest journal, 420 MB (branch `fix/conversation-file-in-pieces`, PR #1184 open, 2026-12-23; not merged, not in a build)
 - «Что нового» 0.18: its 12 translations read by a second reader and corrected in 10 languages (branch `fix/whats-new-0.18-translations`, PR #1183 open, 2026-12-23; not merged, the card not seen in the app in these languages)
 - **0.18.0-beta.1 published 2026-12-23** for those with «Бета-версии» on (build 2881, from main eaafed0b, tag `v0.18.0-beta.1`, GitHub pre-release; published by the orchestrator session on Oleh's «да»; «latest» is still 0.17.2): Settings, «Справка» and the first-launch assistant in design D, the Mac utilities, «Быстрые команды» and «Диск» off for everyone, Gemini notes, relay pauses, the launch memory fix; both Macs on it since 2026-12-23 15:49–15:50; GitHub had no Mac runner for «Mac tests» on the merged head — the local `scripts/check.sh` was green twice (before the push and in `release.sh`)
 - the memory peak at launch: fixed (#1181, landed with #1180, in 0.18.0-beta.1) and seen in the running app on the Mac mini — 41 s after the start footprint 61 MB, peak 71 MB by the orchestrator session, 54 MB and peak 93 MB some minutes later (before: 861 MB and 3677 MB); left: a conversation's file is still read whole when it is opened (`SessionTranscript.Reader`, 1148 MB for a 420 MB journal) — a PR of its own; the card's 12 translations to be read by someone other than their author before 0.18.0 for everyone; Gemini's cross-checks of #1172, #1174–#1177, #1179–#1181 owed (quota)
@@ -114,6 +115,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-23 — Opening a conversation no longer takes the whole file into memory (branch `fix/conversation-file-in-pieces`)
+
+Done: `SessionTranscript.Reader` (the inspector, the conversation sheet, `session.log` for a phone or another computer) read a session's journal whole. Now it goes through `WholeLines`, about 1 MB at a time with a pool for each piece. The rest is as it was: the same lines, `log_rev` is still the file's size with a half-written last line included, only the new part of a grown file is read, a file that got shorter starts over. A half-written last line is no longer kept in memory: it is read again once the file grows.
+Checked: `scripts/check.sh` green (1674 tests). New tests: a 384 MB journal is read without holding it (fails on the old code: «held 1150 MB»), a file of several pieces gives the same lines and texts as before; the growing and rewritten file test also checks `log_rev`. Both versions of the reader in a command-line harness on the Mac mini's real journals, read only, the digest of all lines and `rev` the same: 420 MB — peak 1149 MB before, 66 MB after; 150 MB — 424 MB before, 30 MB after. Held a second after the read: 526 → 66 MB and 205 → 30 MB. The kept lines are small (6 MB of text of the 420 MB journal, 11 MB of live allocations in all); what the old code left was freed buffers of the whole file that the allocator keeps. So the cache of 8 files stays as it is, and paging needs no redesign.
+Left: not merged; not seen in the running app — after an update open the longest conversation and look at `footprint`.
 
 ## 2026-12-23 — «Что нового» 0.18: the translations read a second time (branch `fix/whats-new-0.18-translations`)
 
