@@ -365,12 +365,13 @@ struct ImportConfirmation: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Импорт «\(pending.url.lastPathComponent)»").scaledFont(.headline).foregroundStyle(Design.Base.text.color)
                 Text(Self.summary(pending.bundle)).scaledFont(.callout).foregroundStyle(Design.Base.secondary.color)
-                HStack(spacing: 8) {
+                // Names whole: in the assistant's narrow column the buttons go to a second line instead.
+                FlowLayout(spacing: 8) {
                     if pending.bundle.format == SettingsBundle.settingsFormat {
-                        Button("Заменить все настройки") { modes.importBundle(pending.bundle, style: .replace) }
+                        Button("Заменить все настройки") { modes.importBundle(pending.bundle, style: .replace) }.fixedSize()
                     }
-                    PrimaryBarButton(title: "Добавить профили", keys: []) { modes.importBundle(pending.bundle, style: .add) }
-                    Button("Отмена") { modes.cancelImport() }
+                    PrimaryBarButton(title: "Добавить профили", keys: []) { modes.importBundle(pending.bundle, style: .add) }.fixedSize()
+                    Button("Отмена") { modes.cancelImport() }.fixedSize()
                 }
                 .buttonStyle(QuietButtonStyle())
                 .padding(.top, 2)
