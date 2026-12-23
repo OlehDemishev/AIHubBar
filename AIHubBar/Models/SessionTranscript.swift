@@ -223,36 +223,41 @@ enum SessionTranscript {
     struct Reader: Sendable {
         let url: URL
         private(set) var lines: [Line] = []
+        /// Where the whole lines read so far end; a half-written last one is read again once it is finished.
         private var offset: UInt64 = 0
+        /// The file's size when it was last read, a half-written last line included.
+        private var seen: UInt64 = 0
         /// How far the file was read, in bytes: the conversation's `log_rev` (it grows when the file does).
-        var rev: Int64 { Int64(offset) }
-        /// The start of a record not finished yet when the file was last read.
-        private var carry = Data()
+        var rev: Int64 { Int64(seen) }
 
         init(url: URL) { self.url = url }
 
-        /// Reads what was added; true when there are new lines.
+        /// Reads what was added; true when there are new lines. The file goes through memory in pieces, and only the
+        /// texts of its lines stay: a journal of hundreds of megabytes has a few megabytes of them.
         @discardableResult mutating func read() -> Bool {
             guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
-            defer { try? handle.close() }
             let size = (try? handle.seekToEnd()) ?? 0
-            if size < offset {
+            try? handle.close()
+            if size < seen {
                 lines = []
                 offset = 0
-                carry = Data()
+                seen = 0
             }
-            guard size > offset else { return false }
-            try? handle.seek(toOffset: offset)
-            guard let added = try? handle.read(upToCount: Int(size - offset)), !added.isEmpty else { return false }
-            offset += UInt64(added.count)
-            var data = carry + added
+            guard size > seen else { return false }
+            var lines = self.lines
+            self.lines = [] // so that adding to it doesn't copy it
             let before = lines.count
-            while let newline = data.firstIndex(of: 0x0A) {
-                let record = data[data.startIndex..<newline]
-                data = data[data.index(after: newline)...]
-                SessionTranscript.append(record: Substring(String(decoding: record, as: UTF8.self)), to: &lines)
+            let end = WholeLines.read(url, from: offset) { whole in
+                var start = whole.startIndex
+                while let newline = whole[start...].firstIndex(of: 0x0A) {
+                    SessionTranscript.append(record: Substring(String(decoding: whole[start..<newline], as: UTF8.self)), to: &lines)
+                    start = newline + 1
+                }
             }
-            carry = Data(data)
+            self.lines = lines
+            guard let end else { return false }
+            offset = end
+            seen = max(size, end) // it may have grown while it was read
             return lines.count != before
         }
     }

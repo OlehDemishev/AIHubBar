@@ -254,7 +254,7 @@ struct TokenUsageTests {
     }
 
     /// The memory this process holds now, in bytes.
-    private static func footprint() -> Int {
+    static func footprint() -> Int {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
         _ = withUnsafeMutablePointer(to: &info) {
