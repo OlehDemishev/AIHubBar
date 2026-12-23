@@ -114,6 +114,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-23 — 1.0 design D: the first-launch assistant, main merged in (branch `design-d-first-launch`)
+
+Done: `origin/main` (69c5dfcf, with #1175) merged into the branch so #1174 can be merged. `ReadinessView.swift`: the rows of #1175 as they are in main (they already keep the button's name whole, so nothing of this branch's is left in that file); this journal keeps both entries.
+Checked: `scripts/check.sh` green after the merge (Mac tests, the string catalog: 3900 keys, 0 problems). Seen live on the isolated demo copy, dark, 100 %: the assistant's first step draws as in the «after» picture, now with «Готовность» as one D group (`build/design-d-first-launch/merged-dark-01-welcome.png` in the main checkout).
+Left: the merge is the orchestrator's, on Oleh's word. After the merge only step 1 was looked at; the other steps' code did not change in the merge. What was not seen in the sample's entry below still stands.
+
 ## 2026-12-23 — 1.0 design D: the rows of «Готовность» and the scenes of «Справка» (branch `design-d-readiness-scenes`)
 
 Done: what was left inside the screens Oleh accepted. `ReadinessList`: one D group in place of four separate grey boxes — a card with a hairline edge, a row per thing to check with a hairline between, the state's mark, the name, a 12 pt grey line, a quiet button that keeps its name whole; «Проверить снова» and «Подробнее» are quiet buttons (seen in «Справка» → «Начало» and on the assistant's first step). `HelpIllustrations`: the scenes inside the pictures no longer use the system's materials and accent — pieces of the panel and notifications are D cards (`scenePanel`), rows and tiles a quiet shade with a hairline (`sceneCard`), captions a chip (`sceneChip`); the accent is the design's action colour, greens / oranges / reds / blues the design's state colours, greys the design's secondary; the fake menu bar a quiet strip with a hairline. Left as they were on purpose: the black island of «Остров у чёлки» and its colours on black, the terminal's window, Telegram's blue, the calendar's teal. No texts changed, nothing about what the scenes show or how they move.
