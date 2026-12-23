@@ -5,6 +5,7 @@
 **Updated:** 2026-12-23
 
 **Now:**
+- the memory peak at launch (branch `fix/startup-memory-peak`): the token scan no longer holds the week's journals; the PR waits for Oleh
 - 1.0 design D on the Mac, merged 2026-12-23 on Oleh's word (merges by the orchestrator session): the first-launch assistant (#1174), the rows of «Готовность» and the scenes of «Справка» (#1175), the last four places of Settings (#1177); on the Mac mini in a build, not on the Air (the Mac mini runs the unpublished 0.17.3-beta.3, build 2871, from main f6844ffb, since 2026-12-23 14:37, put there by the orchestrator session on Oleh's «Да, ставь»; the MacBook Air still runs 0.17.3-beta.2, build 2851); seen live in an isolated copy only; the Gemini cross-check of #1172, #1174–#1177 owed until its quota resets
 - a button cut on a profile's page («Изменить в «Что показывать»…» in the row «Панель», cut at 130 % and at 100 % too): the button keeps its name whole and goes under the blocks when they do not fit beside it (branch `fix/profile-panel-button-130`, PR #1179 open, 2026-12-23; not merged, not in the build on the Mac mini, pictures in `build/profile-panel-button-130/` in the main checkout)
 - the relay down (HTTP 5xx / 429, Cloudflare's daily Durable Objects limit) on the Mac: every socket to it waits a shared pause of 2 min doubling to 15 min, no repair (merged #1172, 2026-12-22, by the orchestrator session; pairing through the relay honours the same pauses since #1176, merged 2026-12-23; both on the Mac mini in the unpublished 0.17.3-beta.3 (2871) since 2026-12-23, not on the Air, which still runs 0.17.3-beta.2 (2851, unpublished, with #1170 only); the Gemini cross-check to repeat after its quota resets; the counts after the limit's reset at 01:00 to be read)
@@ -114,6 +115,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-23 — The launch no longer takes 3.7 GB of memory (branch `fix/startup-memory-peak`)
+
+Done: the first token breakdown after launch (`TokenScanner`) read each session journal of the last 8 days whole, and what `FileHandle` returned was autoreleased with nothing draining it until the scan ended, so all the week's journals (3.1 GB on the Mac mini) stayed in memory at once. Now the journals are read about 1 MB at a time with a pool for each piece (`WholeLines` in `TokenUsage.swift`). The skill catalog's log reader had the same fault on its first pass over the logs and uses the same reader. The code is old: the size of the journals made it show, not the last build.
+Checked: `scripts/check.sh` green. Both versions of the scan in a command-line harness on the Mac mini's real `~/.claude/projects`, read only: peak 3652 MB before, 62–64 MB after, the same 18 839 messages and token sums, about the same time (14–16 s); the skill reader over all the journals: 5130 MB before, 56 MB after, the same 77 uses. New tests: a 384 MB journal is scanned without holding it (fails on the old code: «held 384 MB»), whole lines for any size of a piece.
+Left: not merged; not seen in the running app — after an update look at `footprint` a minute after launch. A conversation opened in the app or from the phone (`SessionTranscript.Reader`) still reads its file whole: 1148 MB for the largest journal (420 MB), 425 MB for one of 149 MB.
 
 ## 2026-12-23 — The «Панель» button on a profile's page keeps its name whole (branch `fix/profile-panel-button-130`)
 

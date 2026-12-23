@@ -221,6 +221,74 @@ struct TokenUsageTests {
         #expect(second.count == 2)
     }
 
+    /// The first scan after launch goes through every journal of the week, gigabytes of them: what was read must not
+    /// stay in memory until the scan ends.
+    @Test func scannerDoesNotKeepWhatItRead() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "aihubbar-tokens-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let megabytes = 384
+        let block = Data((String(repeating: "x", count: (1 << 20) - 1) + "\n").utf8)
+        let file = dir.appending(path: "big.jsonl")
+        try Data().write(to: file)
+        let handle = try FileHandle(forWritingTo: file)
+        for _ in 0..<megabytes { try handle.write(contentsOf: block) }
+        try handle.write(contentsOf: Data((line(id: "last", time: Date.now.ISO8601Format()) + "\n").utf8))
+        try handle.close()
+
+        // The process's own peak won't do: tests that run beside this one may have raised it already.
+        let before = Self.footprint()
+        let sampler = Task.detached {
+            var most = before
+            while !Task.isCancelled {
+                most = max(most, Self.footprint())
+                try? await Task.sleep(for: .milliseconds(5))
+            }
+            return most
+        }
+        let records = await TokenScanner().scan(directory: dir, since: .distantPast)
+        sampler.cancel()
+        let grown = (await sampler.value - before) >> 20
+        #expect(records.count == 1)
+        #expect(grown < megabytes / 2, "the scan held \(grown) MB of a \(megabytes) MB journal")
+    }
+
+    /// The memory this process holds now, in bytes.
+    private static func footprint() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        _ = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return Int(info.phys_footprint)
+    }
+
+    /// Any size of a piece gives the same lines: breaks and Cyrillic letters fall across pieces, a line is longer than one.
+    @Test(arguments: [1, 2, 3, 7, 64, 1 << 20]) func wholeLinesAcrossPieces(chunk: Int) throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "aihubbar-lines-\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let whole = "первая\n\nдлинная строка — \(String(repeating: "ж", count: 50))\nthird\n"
+        try Data((whole + "полов").utf8).write(to: file)
+
+        var read = Data()
+        let end = try #require(WholeLines.read(file, from: 0, chunk: chunk) { piece in
+            #expect(piece.last == 0x0A)
+            read.append(piece)
+        })
+        #expect(String(data: read, encoding: .utf8) == whole)
+        #expect(end == UInt64(whole.utf8.count), "the half-written line is left for the next time")
+
+        // The file grew: the line left before is read whole.
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data("ина\n".utf8))
+        try handle.close()
+        read = Data()
+        #expect(WholeLines.read(file, from: end, chunk: chunk) { read.append($0) } == end + UInt64("половина\n".utf8.count))
+        #expect(String(data: read, encoding: .utf8) == "половина\n")
+        #expect(WholeLines.read(file.appending(path: "none"), from: 0) { _ in } == nil)
+    }
+
     @Test func breakdownShares() throws {
         let now = Date.now
         func record(_ cwd: String, _ session: String, output: Int) -> TokenRecord {
