@@ -302,16 +302,23 @@ private struct ProfileEditor: View {
     /// The profile's blocks are edited in Settings → «Что показывать» (SPEC-settings §3); here only what it shows and a way there.
     private var panelSection: some View {
         let shown = modes.panelModules(shown: mode.moduleList.filter(\.shown).map(\.kind))
+        let blocks = Label(shown.isEmpty ? String(localized: "Панель пуста") : shown.map(\.title).joined(separator: " · "),
+                           systemImage: "rectangle.stack")
+        // Its name whole at every text size and in every language: it never shrinks, the row gives way instead.
+        let edit = Button("Изменить в «Что показывать»…") {
+            UserDefaults.standard.set(mode.id, forKey: StorageKey.panelProfile)
+            SettingsRoute.open(.show)
+        }
+        .fixedSize()
         return Section {
-            LabeledContent {
-                Button("Изменить в «Что показывать»…") {
-                    UserDefaults.standard.set(mode.id, forKey: StorageKey.panelProfile)
-                    SettingsRoute.open(.show)
+            // Side by side while the blocks fit on one line beside the whole button; otherwise the button goes under them.
+            ViewThatFits(in: .horizontal) {
+                LabeledContent { edit } label: { blocks.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 8) {
+                    blocks.lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    edit
                 }
-            } label: {
-                Label(shown.isEmpty ? String(localized: "Панель пуста") : shown.map(\.title).joined(separator: " · "),
-                      systemImage: "rectangle.stack")
-                    .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         } header: {
             Text("Панель")
