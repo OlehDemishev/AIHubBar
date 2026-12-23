@@ -7,33 +7,42 @@ struct ReadinessList: View {
     var perform: (ReadinessItem.Action) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Design D: one card with a hairline edge, a row per thing to check, as a group of Settings.
+        let shape = RoundedRectangle(cornerRadius: Design.Radius.large, style: .continuous)
+        VStack(spacing: 0) {
             ForEach(items) { item in
-                HStack(alignment: .top, spacing: 10) {
-                    icon(item.state).scaledFont(.title3).frame(width: 24)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).fontWeight(.medium)
-                        Text(item.detail).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 12) {
+                    icon(item.state).scaledFont(size: 15).frame(width: 20).padding(.top, 1)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.title).foregroundStyle(Design.Base.text.color)
+                        Text(item.detail)
+                            .scaledFont(size: 12)
+                            .foregroundStyle(Design.Base.secondary.color)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     if let action = item.action {
                         Button(action.title) { perform(action) }
-                            .controlSize(.small)
+                            .buttonStyle(QuietButtonStyle())
                             // Its name whole: the text beside it wraps instead.
                             .fixedSize()
                     }
                 }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.04)))
+                .designRowFrame()
             }
         }
+        .padding(.top, -1)
+        .clipShape(shape)
+        .background(shape.fill(Design.Base.text.color.opacity(0.03)))
+        .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.07)))
+        .overlay(shape.strokeBorder(LinearGradient(colors: [Design.Base.text.color.opacity(0.05), .clear], startPoint: .top, endPoint: .center)))
     }
 
     private func icon(_ state: ReadinessItem.State) -> some View {
         let (name, color): (String, Color) = switch state {
         case .done: ("checkmark.circle.fill", .success)
         case .todo: ("exclamationmark.circle.fill", .attention)
-        case .optional: ("circle.dashed", .secondary)
+        case .optional: ("circle.dashed", Design.Base.secondary.color)
         }
         return Image(systemName: name).foregroundStyle(color)
     }
@@ -58,20 +67,20 @@ struct ReadinessSection: View {
             if collapsesWhenReady, Readiness.isReady(items), !expanded {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.success)
-                    Text("Всё готово")
+                    Text("Всё готово").foregroundStyle(Design.Base.text.color)
                     Button("Подробнее") { expanded = true }
-                        .buttonStyle(.link)
+                        .buttonStyle(QuietButtonStyle())
                 }
             } else {
                 ReadinessList(items: items, perform: perform)
                 if hooks.isError, let message = hooks.message {
                     Label(message, systemImage: "exclamationmark.triangle")
-                        .scaledFont(.caption)
+                        .scaledFont(size: 12)
                         .foregroundStyle(.attention)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Проверить снова", action: refresh)
-                    .controlSize(.small)
+                    .buttonStyle(QuietButtonStyle())
                     .disabled(services.isScanning)
             }
         }

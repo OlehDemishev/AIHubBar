@@ -15,6 +15,7 @@ struct HelpIllustration: View {
         ZStack(alignment: .bottomTrailing) {
             stage
                 .id(replay)
+                .foregroundStyle(Design.Base.text.color)
                 .frame(maxWidth: .infinity)
                 .frame(height: 210)
                 .clipped()
@@ -107,8 +108,8 @@ private struct FakeMenuBar<Content: View>: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 30)
-        .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .background(Design.Base.text.color.opacity(0.05))
+        .overlay(alignment: .bottom) { Rectangle().fill(Design.Base.text.color.opacity(0.08)).frame(height: 1) }
     }
 }
 
@@ -124,12 +125,11 @@ private struct MiniCard: View {
             Image(systemName: symbol).foregroundStyle(tint).frame(width: 16)
             Text(title).font(.system(size: 11.5, weight: .semibold)).lineLimit(1)
             Spacer(minLength: 4)
-            if let trailing { Text(verbatim: trailing).font(.system(size: 10.5)).foregroundStyle(.secondary) }
+            if let trailing { Text(verbatim: trailing).font(.system(size: 10.5)).foregroundStyle(Design.Base.secondary.color) }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.background.opacity(0.9)))
-        .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
+        .sceneCard(radius: 8)
     }
 }
 
@@ -142,7 +142,7 @@ private struct SceneCaption: View {
             .font(.system(size: 12, weight: .medium))
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Capsule().fill(.regularMaterial))
+            .sceneChip()
             .contentTransition(.opacity)
             .id(text)
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -164,7 +164,7 @@ private struct StartScene: View {
                     Image(systemName: "sparkle")
                         .font(.system(size: 14, weight: .semibold))
                         .padding(5)
-                        .background(Circle().fill(Color.accentColor.opacity(phase >= 1 ? 0.25 : 0)))
+                        .background(Circle().fill(Design.Base.action.color.opacity(phase >= 1 ? 0.25 : 0)))
                         .scaleEffect(phase == 1 ? 1.2 : 1)
                 }
                 HStack {
@@ -177,7 +177,7 @@ private struct StartScene: View {
                         }
                         .padding(8)
                         .frame(width: 230)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.regularMaterial))
+                        .scenePanel(radius: 12)
                         .transition(.scale(scale: 0.6, anchor: .topTrailing).combined(with: .opacity))
                     }
                 }
@@ -246,7 +246,7 @@ private struct PanelScene: View {
             }
             .padding(10)
             .frame(width: 250)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+            .scenePanel(radius: 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -269,14 +269,14 @@ private struct ModulesScene: View {
                             HStack {
                                 PaneIcon(pane: .module(kind), size: 26)
                                 Spacer()
-                                Capsule().fill(on ? Color.accentColor : Color.secondary.opacity(0.35))
+                                Capsule().fill(on ? Design.Base.action.color : Design.Base.secondary.color.opacity(0.35))
                                     .frame(width: 22, height: 13)
                                     .overlay(alignment: on ? .trailing : .leading) { Circle().fill(.white).padding(2) }
                             }
                             Text(kind.title).font(.system(size: 10, weight: .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .padding(8)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.background.opacity(0.9)))
+                        .sceneCard(radius: 10)
                         .opacity(on ? 1 : 0.4)
                     }
                 }
@@ -302,18 +302,18 @@ private struct LimitsScene: View {
                         .frame(width: 96)
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+                .scenePanel(radius: 12)
                 .frame(width: 300)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if phase == 3 {
                     HStack(spacing: 8) {
-                        Image(systemName: "bell.badge.fill").foregroundStyle(.orange)
+                        Image(systemName: "bell.badge.fill").foregroundStyle(.attention)
                         Text("Сессия").font(.system(size: 11.5, weight: .semibold))
                         Text(verbatim: "86 %").font(.system(size: 11.5)).monospacedDigit()
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.regularMaterial))
+                    .scenePanel(radius: 10)
                     .padding(14)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
@@ -323,10 +323,10 @@ private struct LimitsScene: View {
 
     private func limit(_ value: Double, _ title: String, main: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
+            Text(title).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Design.Base.secondary.color).lineLimit(1)
             Text(verbatim: "\(Int(value)) %")
                 .font(.system(size: main ? 26 : 16, weight: .semibold)).monospacedDigit()
-                .foregroundStyle(UsageLevel(value) == .low ? Color.primary : UsageLevel(value).color)
+                .foregroundStyle(UsageLevel(value) == .low ? Design.Base.text.color : UsageLevel(value).color)
                 .contentTransition(.numericText(value: value))
             SampleLimitBar(value: value, height: main ? 7 : 4)
         }
@@ -342,12 +342,12 @@ private struct ComputersScene: View {
             HStack(spacing: 18) {
                 computer(String(localized: "Этот Mac"), symbol: "macmini", busy: false)
                 ZStack {
-                    Capsule().fill(Color.secondary.opacity(0.18)).frame(width: 110, height: 3)
+                    Capsule().fill(Design.Base.secondary.color.opacity(0.18)).frame(width: 110, height: 3)
                     Label(phase == 3 ? String(localized: "итог") : String(localized: "задача"), systemImage: phase == 3 ? "checkmark.circle.fill" : "paperplane.fill")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(phase == 3 ? Color.green : Color.accentColor)
+                        .foregroundStyle(phase == 3 ? Color.success : Design.Base.action.color)
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Capsule().fill(.regularMaterial))
+                        .sceneChip()
                         .offset(x: phase == 0 ? -40 : phase == 1 || phase == 2 ? 40 : -40)
                         .opacity(phase == 2 ? 0 : 1)
                 }
@@ -355,14 +355,14 @@ private struct ComputersScene: View {
                 computer("MacBook Air", symbol: "laptopcomputer", busy: phase == 2)
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+            .scenePanel(radius: 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
     private func computer(_ name: String, symbol: String, busy: Bool) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(Design.Base.secondary.color)
                 .overlay(alignment: .topTrailing) {
                     if busy {
                         Image(systemName: "moon.zzz.fill").font(.system(size: 12)).foregroundStyle(.teal).offset(x: 8, y: -6)
@@ -387,7 +387,7 @@ private struct SessionsScene: View {
             }
             .padding(10)
             .frame(width: 330)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+            .scenePanel(radius: 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -401,21 +401,21 @@ private struct SessionsScene: View {
                     .frame(width: 16)
                 Text(verbatim: name).font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Text(state == .done ? "✓" : String(localized: "\(12) мин")).font(.system(size: 10.5)).foregroundStyle(.secondary)
+                Text(state == .done ? "✓" : String(localized: "\(12) мин")).font(.system(size: 10.5)).foregroundStyle(Design.Base.secondary.color)
             }
             if asks {
                 HStack(spacing: 6) {
                     Spacer()
                     Text("Отклонить").font(.system(size: 11)).padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                        .background(Capsule().fill(Design.Base.secondary.color.opacity(0.15)))
                     Text("Разрешить").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Capsule().fill(Color.accentColor))
+                        .background(Capsule().fill(Design.Base.action.color))
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(state == .waiting ? Color.orange.opacity(0.14) : Color.clear))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(state == .waiting ? Design.State.waiting.chip.color : Color.clear))
     }
 
     private func symbol(_ state: State) -> String {
@@ -429,9 +429,9 @@ private struct SessionsScene: View {
     private func color(_ state: State) -> Color {
         switch state {
         // The panel's own colours (SessionsView): running is blue there.
-        case .running: .blue
-        case .waiting: .orange
-        case .done: .secondary
+        case .running: .activity
+        case .waiting: .attention
+        case .done: Design.Base.secondary.color
         }
     }
 }
@@ -446,8 +446,8 @@ private struct ServicesScene: View {
                         PaneIcon(pane: .service(service), size: 44)
                             .overlay(alignment: .bottomTrailing) {
                                 if phase > index {
-                                    Circle().fill(.green).frame(width: 11, height: 11)
-                                        .overlay(Circle().stroke(.background, lineWidth: 2))
+                                    Circle().fill(.success).frame(width: 11, height: 11)
+                                        .overlay(Circle().stroke(Design.Base.background.color, lineWidth: 2))
                                         .offset(x: 3, y: 3)
                                         .transition(.scale)
                                 }
@@ -465,7 +465,7 @@ private struct ServicesScene: View {
 
 /// Projects with their health; one opens to show the branch and its PR.
 private struct ProjectsScene: View {
-    private let projects: [(String, Color)] = [("my-app", .green), ("api", .orange), ("site", .green), ("docs", .red)]
+    private let projects: [(String, Color)] = [("my-app", .success), ("api", .attention), ("site", .success), ("docs", .failure)]
 
     var body: some View {
         HelpLoop(count: 3, interval: 1.6) { phase in
@@ -476,13 +476,13 @@ private struct ProjectsScene: View {
                             Circle().fill(project.1).frame(width: 8, height: 8)
                             Text(verbatim: project.0).font(.system(size: 12, weight: .semibold))
                             Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(Design.Base.secondary.color.opacity(0.6))
                                 .rotationEffect(.degrees(index == 1 && phase >= 1 ? 90 : 0))
                         }
                         if index == 1, phase >= 1 {
                             HStack(spacing: 6) {
                                 chip("arrow.triangle.branch", "feat/help")
-                                chip("checkmark.seal.fill", "PR #206", tint: .green)
+                                chip("checkmark.seal.fill", "PR #206", tint: .success)
                                 chip("doc", "3")
                             }
                             .transition(.opacity.combined(with: .move(edge: .top)))
@@ -490,22 +490,22 @@ private struct ProjectsScene: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.background.opacity(0.9)))
+                    .sceneCard(radius: 8)
                 }
             }
             .padding(10)
             .frame(width: 300)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+            .scenePanel(radius: 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
-    private func chip(_ symbol: String, _ text: String, tint: Color = .secondary) -> some View {
+    private func chip(_ symbol: String, _ text: String, tint: Color = Design.Base.secondary.color) -> some View {
         Label { Text(verbatim: text) } icon: { Image(systemName: symbol).foregroundStyle(tint) }
             .font(.system(size: 10.5))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(Capsule().fill(Color.secondary.opacity(0.12)))
+            .background(Capsule().fill(Design.Base.secondary.color.opacity(0.12)))
     }
 }
 
@@ -523,9 +523,11 @@ private struct CalendarScene: View {
                 HStack(spacing: 6) {
                     ForEach(0..<7, id: \.self) { day in
                         VStack(spacing: 6) {
-                            Text(verbatim: days[day]).font(.system(size: 10.5, weight: .medium)).foregroundStyle(.secondary)
+                            Text(verbatim: days[day]).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Design.Base.secondary.color)
                             ZStack(alignment: .top) {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.background.opacity(0.9)).frame(width: 46, height: 64)
+                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.05))
+                                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
+                                    .frame(width: 46, height: 64)
                                 if day == (phase == 0 ? 2 : 4) {
                                     RoundedRectangle(cornerRadius: 5).fill(Color.teal.opacity(0.85)).frame(width: 38, height: 16)
                                         .overlay(Image(systemName: "film").font(.system(size: 9)).foregroundStyle(.white))
@@ -542,7 +544,7 @@ private struct CalendarScene: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(.regularMaterial))
+                .sceneChip()
                 .opacity(phase == 2 ? 1 : 0)
                 .scaleEffect(phase == 2 ? 1 : 0.8)
             }
@@ -578,7 +580,7 @@ private struct NotchScene: View {
                                     Text(verbatim: "my-app · Bash").foregroundStyle(.white)
                                     Spacer()
                                     Text("Разрешить").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
-                                        .padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(Color.accentColor))
+                                        .padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(Design.Base.action.color))
                                 }
                             } else {
                                 bar(34, String(localized: "Сессия"))
@@ -630,7 +632,7 @@ private struct CompanionScene: View {
                 .frame(width: 250, height: 96, alignment: .bottomTrailing)
                 Image(systemName: phase == 1 ? "eye" : ModuleKind.companion.symbol)
                     .font(.system(size: 34))
-                    .foregroundStyle(phase == 1 || phase == 4 ? Color.orange : Color.accentColor)
+                    .foregroundStyle(phase == 1 || phase == 4 ? Color.attention : Design.Base.action.color)
                     .frame(width: 48, height: 48)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -640,9 +642,9 @@ private struct CompanionScene: View {
     private func line(_ text: String, mine: Bool) -> some View {
         Text(text)
             .font(.system(size: 12))
-            .foregroundStyle(mine ? Color.white : Color.primary)
+            .foregroundStyle(mine ? Color.white : Design.Base.text.color)
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 10).fill(mine ? Color.accentColor : Color.primary.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(mine ? Design.Base.action.color : Design.Base.text.color.opacity(0.08)))
             .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
             .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
@@ -659,19 +661,19 @@ private struct LayoutScene: View {
                 HStack(spacing: 0) {
                     Text(verbatim: fixed ? "привет" : String(typed.prefix(phase)))
                         .font(.system(size: 26, weight: .medium, design: .rounded))
-                        .foregroundStyle(fixed ? Color.accentColor : .primary)
+                        .foregroundStyle(fixed ? Design.Base.action.color : Design.Base.text.color)
                         .contentTransition(.interpolate)
-                    Rectangle().fill(Color.accentColor).frame(width: 2, height: 30).opacity(phase % 2 == 0 ? 1 : 0.3)
+                    Rectangle().fill(Design.Base.action.color).frame(width: 2, height: 30).opacity(phase % 2 == 0 ? 1 : 0.3)
                 }
                 .padding(.horizontal, 18)
                 .frame(width: 280, height: 56, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.background.opacity(0.9)))
+                .sceneCard(radius: 12)
                 Text(verbatim: fixed ? "RU" : "EN")
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .overlay(RoundedRectangle(cornerRadius: 5).stroke(lineWidth: 1.5))
-                    .foregroundStyle(fixed ? Color.orange : .secondary)
+                    .foregroundStyle(fixed ? Color.attention : Design.Base.secondary.color)
                     .scaleEffect(fixed ? 1.15 : 1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -692,17 +694,17 @@ private struct UtilitiesScene: View {
                         let on = phase > index
                         Image(systemName: symbol)
                             .font(.system(size: 20))
-                            .foregroundStyle(on ? .white : .secondary)
+                            .foregroundStyle(on ? .white : Design.Base.secondary.color)
                             .frame(width: 52, height: 52)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(on ? Color.orange : Color.secondary.opacity(0.15)))
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(on ? Color.attention : Design.Base.secondary.color.opacity(0.15)))
                             .scaleEffect(phase == index + 1 ? 1.1 : 1)
                     }
                 }
                 HStack(spacing: 8) {
-                    Image(systemName: "cpu").foregroundStyle(.orange)
+                    Image(systemName: "cpu").foregroundStyle(.attention)
                     GeometryReader { geometry in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.secondary.opacity(0.2))
+                            Capsule().fill(Design.Base.secondary.color.opacity(0.2))
                             Capsule().fill(UsageLevel(cpu[phase]).color).frame(width: geometry.size.width * cpu[phase] / 100)
                         }
                     }
@@ -726,12 +728,12 @@ private struct AlertsScene: View {
                             .background(RoundedRectangle(cornerRadius: 7).fill(.orange.gradient)).foregroundStyle(.white)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: "AI Hub Bar").font(.system(size: 11.5, weight: .semibold))
-                            Text(NotificationKind.waiting.title).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
+                            Text(NotificationKind.waiting.title).font(.system(size: 11)).foregroundStyle(Design.Base.secondary.color).lineLimit(2)
                         }
                     }
                     .padding(10)
                     .frame(width: 280, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.regularMaterial))
+                    .scenePanel(radius: 14)
                     .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(16)
@@ -778,5 +780,29 @@ private struct TerminalScene: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.85)))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+// MARK: - The scenes' surfaces (design D)
+
+private extension View {
+    /// A piece of the panel or a notification in a scene: a card of the design with a hairline edge, lifted a little.
+    func scenePanel(radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(shape.fill(Design.Base.card.color).shadow(color: .black.opacity(0.16), radius: 10, y: 4))
+            .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.08)))
+    }
+
+    /// A row or a tile: a quiet shade with a hairline edge, as a control of the design.
+    func sceneCard(radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(shape.fill(Design.Base.text.color.opacity(0.05)))
+            .overlay(shape.strokeBorder(Design.Base.text.color.opacity(0.06)))
+    }
+
+    /// A caption or a small label over the picture.
+    func sceneChip() -> some View {
+        background(Capsule().fill(Design.Base.card.color))
+            .overlay(Capsule().strokeBorder(Design.Base.text.color.opacity(0.1)))
     }
 }
