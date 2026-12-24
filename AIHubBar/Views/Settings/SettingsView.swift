@@ -122,6 +122,7 @@ struct SettingsView: View {
                minHeight: Self.minSize.height, idealHeight: Self.size.height, maxHeight: .infinity)
         .task { if services.agents.isEmpty { await services.scan() } }
         .preferredColorScheme(settings.panelTheme.colorScheme)
+        .companionCostNotice(modes.asksCompanionCost, answer: { modes.answerCompanionCost($0) })
         .debugSnapshot("settings")
     }
 
@@ -237,7 +238,7 @@ struct SettingsView: View {
 
     private var mainSwitch: Binding<Bool>? {
         guard case let .module(kind) = pane, ModuleSwitch.canSwitch(kind, modes: modes) else { return nil }
-        return Binding(get: { modes.isOn(kind) }, set: { modes.setOn(kind, $0) })
+        return Binding(get: { modes.isOn(kind) }, set: { modes.switchByHand(kind, $0) })
     }
 
     private func select(_ new: SettingsPane) {

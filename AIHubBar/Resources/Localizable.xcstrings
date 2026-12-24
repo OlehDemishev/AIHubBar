@@ -40550,6 +40550,82 @@
         }
       }
     },
+    "Включить компаньона?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفعيل الرفيق؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begleiter einschalten?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn On the Companion?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Activar el compañero?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le compagnon ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktifkan pendamping?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivare il compagno?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンをオンにしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언을 켤까요?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włączyć towarzysza?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar o companheiro?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнути компаньйона?"
+          }
+        }
+      }
+    },
     "Включить модули набора и выключить остальные": {
       "localizations": {
         "ar": {
@@ -125595,6 +125671,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setelah menjawab dengan suara, %@ masih mendengarkan pertanyaan berikutnya beberapa detik — tanpa nama dan tanpa tombol. “Terima kasih”, “cukup” atau “berhenti” mengakhiri percakapan, begitu juga Esc atau klik di luar."
+          }
+        }
+      }
+    },
+    "Ответы компаньона тратят лимиты подписки Claude. Если отвечает или говорит сервис по вашему ключу API, он берёт оплату по своему тарифу, в том числе за поиск. Настроение и события бесплатны.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستهلك إجابات الرفيق حدود اشتراكك في Claude. وإذا أجابت أو تحدثت خدمة بمفتاح API الخاص بك فإنها تحاسب وفق تعرفتها، بما في ذلك البحث. المزاج والأحداث مجانية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antworten des Begleiters verbrauchen die Limits Ihres Claude-Abos. Antwortet oder spricht ein Dienst mit Ihrem API-Schlüssel, berechnet er seinen Tarif, auch für die Suche. Stimmungen und Ereignisse sind kostenlos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The companion’s answers use your Claude subscription’s limits. If a service on your API key answers or speaks, it charges its own rates, including for search. Moods and events are free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las respuestas del compañero gastan los límites de tu suscripción de Claude. Si responde o habla un servicio con tu clave API, cobra según su tarifa, también por la búsqueda. Los estados de ánimo y los eventos son gratis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réponses du compagnon consomment les limites de votre abonnement Claude. Si un service répond ou parle avec votre clé API, il facture à son tarif, recherche comprise. Les humeurs et les événements sont gratuits."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jawaban pendamping memakai batas langganan Claude Anda. Jika layanan dengan kunci API Anda yang menjawab atau berbicara, layanan itu menagih sesuai tarifnya, termasuk untuk pencarian. Suasana hati dan peristiwa gratis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le risposte del compagno consumano i limiti del tuo abbonamento Claude. Se risponde o parla un servizio con la tua chiave API, si paga secondo la sua tariffa, anche per la ricerca. Umori ed eventi sono gratuiti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパニオンの回答には Claude サブスクリプションの利用上限が使われます。あなたの API キーでサービスが回答や読み上げをする場合は、検索も含めてそのサービスの料金がかかります。気分とイベントは無料です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴패니언의 답변은 Claude 구독 한도를 사용합니다. 사용자의 API 키로 서비스가 답하거나 말하면 검색을 포함해 해당 서비스 요금이 청구됩니다. 기분과 이벤트는 무료입니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedzi towarzysza zużywają limity subskrypcji Claude. Jeśli odpowiada lub mówi usługa z Twoim kluczem API, pobiera opłaty według swojego cennika, także za wyszukiwanie. Nastroje i zdarzenia są bezpłatne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As respostas do companheiro gastam os limites da sua assinatura do Claude. Se um serviço com a sua chave de API responde ou fala, ele cobra pela própria tarifa, inclusive pela busca. Humores e eventos são gratuitos."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповіді компаньйона витрачають ліміти підписки Claude. Якщо відповідає або говорить сервіс за вашим ключем API, він бере оплату за своїм тарифом, зокрема за пошук. Настрій і події безкоштовні."
           }
         }
       }

@@ -111,6 +111,8 @@ enum DemoMode {
                 app.modes.prepareImport(from: file)
             }
         }
+        // «Компаньон» switched on as at its switch, for pictures of the cost notice.
+        if shownState == "companion-notice" { app.modes.switchByHand(.companion, true) }
         if let window = windowToOpen { app.requests.openWindow(window) }
         AppLog.info("Demo: scene «\(scene.rawValue)», \(data.sessions.count) sessions, \(data.runs.count) runs, \(data.hubLimits.count) other services")
     }

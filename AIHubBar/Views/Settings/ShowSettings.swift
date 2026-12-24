@@ -162,7 +162,7 @@ struct ShowSettings: View {
     private func apply(_ preset: ModuleCatalog.Preset) {
         for kind in listed where ModuleSwitch.canSwitch(kind, modes: modes) || !kind.isBuiltIn {
             let on = preset.includes(kind)
-            if modes.isOn(kind) != on { modes.setOn(kind, on) }
+            if modes.isOn(kind) != on { modes.switchByHand(kind, on) }
         }
     }
 
@@ -317,7 +317,7 @@ private struct ShowRow: View {
             }
             .frame(width: Self.column)
         } else {
-            toggle(String(localized: "Включён"), isOn: Binding(get: { isOn }, set: { modes.setOn(kind, $0) }),
+            toggle(String(localized: "Включён"), isOn: Binding(get: { isOn }, set: { modes.switchByHand(kind, $0) }),
                    help: isOn ? String(localized: "Выключить модуль: перестанет работать, место в профилях сохранится") : String(localized: "Включить модуль"))
                 .disabled(!canSwitch)
                 .frame(width: Self.column * 2)
