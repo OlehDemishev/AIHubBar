@@ -52,7 +52,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- Lumen's beta badge and cost notice: look at the pictures in `build/lumen-beta-cost-notice/` in the main checkout and at the notice's text, then merge or not
+- Lumen's beta badge and cost notice: the notice is shorter after your «Сделай короче» — look at the new pictures in `build/lumen-beta-cost-notice/` in the main checkout, then merge or not
 - 0.18.0-beta.1 is on both Macs: use it, look at the new Settings, «Справка» and the first-launch assistant; 0.18.0 for everyone goes out only on your separate yes. The kept previous builds (`~/AIHubBar-2841-previous.zip`, `~/AIHubBar-2851-previous.zip`) were deleted on both Macs on 2026-12-23 on Oleh's «Удали прежние сборки»
 - security pass before 1.0 (merged #1137, relay deployed 2026-12-09): in the bot a second Mac is now added only on «Добавить» in the chat — try it once. Decide: phone tasks without a switch (`tasks_allowed` always true), and whether Lumen's «Журнал» keeps task texts. Write a rotation plan for the bot's three secrets, turn on 2FA on Cloudflare and Telegram, alerts in Cloudflare. After the next build: a LAN knock is a notification now, not a window
 - 0.17.1 (on both Macs once Sparkle offers it): your reports and cleanup stay in `~/Projects/_daily-report` (its own bot, `/report`, `/clean`, launchd) — the app no longer runs them; Settings → «Профили» → your profile → «Правила для Claude» should be on with `~/Projects/CLAUDE.md` (seen so on an isolated copy with your profile)
@@ -117,6 +117,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-24 — Lumen's cost notice made shorter (branch `claude/lumen-beta-cost-notice-5739b9`)
+
+Done: Oleh on the picture: «Сделай короче». The notice is now three short sentences: «Ответы компаньона тратят лимиты подписки Claude. Если отвечает или говорит сервис по вашему ключу API, он берёт оплату по своему тарифу, в том числе за поиск. Настроение и события бесплатны.» The words Oleh read had «Если отвечает … за голос и поиск»; changed to «отвечает или говорит … за поиск», because the voice is chosen apart from who answers and OpenAI's and Gemini's are billed under Claude Code too. No longer said: the name heard by mistake and the free macOS, Piper and Supertonic voices. All 12 translations, the old text out of the catalog, DECISIONS.md and SPEC-companion §5.3 brought in line; the 0.18.0 notes do not quote it and stay true. Title, badge, buttons and behaviour unchanged.
+Checked: `scripts/check.sh` in full, green. No test checks the words. The notice seen on the isolated demo copy, Russian, dark and light: `build/lumen-beta-cost-notice/notice-<dark|light>-ru.png` in the main checkout (the assistant's picture, with the old words, is removed).
+Left: not merged, Oleh has not said to. The new words not seen in the assistant or in the other 11 languages on screen; those are read by no one but the agent.
 
 ## 2026-12-24 — Lumen stays in beta and says what it costs (branch `claude/lumen-beta-cost-notice-5739b9`)
 

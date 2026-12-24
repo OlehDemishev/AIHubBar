@@ -13,6 +13,9 @@ Oleh: «Давай Lumen оставим в Бете, и при включени�
 - **When it doesn't:** it is already on (every earlier install included), at launch, and for «Спрятать» / «Показать»,
   which switch nothing.
 - **No answer is remembered:** off and on again asks again. No spending cap.
+- **Short** (Oleh on the picture: «Сделай короче»): three sentences. The name heard by mistake and the free voices are
+  not said. «или говорит» is there because the voice is chosen apart from who answers: OpenAI's and Gemini's voices
+  are billed under Claude Code too.
 
 ## 2026-12-21 — «Быстрые команды» and the menu bar's «Диск» are switched off too
 

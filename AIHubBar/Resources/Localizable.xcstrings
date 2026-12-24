@@ -125675,78 +125675,78 @@
         }
       }
     },
-    "Ответы на ваши вопросы тратят лимиты подписки Claude, а если отвечает сервис по вашему ключу API — оплачиваются по его тарифу. Отдельно могут стоить голоса OpenAI и Gemini и поиск в интернете через API, а с «Откликаться на имя» вопрос может уйти и после случайно услышанного имени. Настроение и события в пузыре бесплатны, как и голоса macOS, Piper и Supertonic.": {
+    "Ответы компаньона тратят лимиты подписки Claude. Если отвечает или говорит сервис по вашему ключу API, он берёт оплату по своему тарифу, в том числе за поиск. Настроение и события бесплатны.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تستهلك الإجابات عن أسئلتك حدود اشتراكك في Claude، وإذا أجابت خدمة بمفتاح API الخاص بك فتُحتسب وفق تعرفتها. وقد تُحتسب أصوات OpenAI وGemini والبحث في الإنترنت عبر API بشكل منفصل، ومع تفعيل «الاستجابة للاسم» قد يُرسَل سؤال أيضًا بعد سماع الاسم خطأً. أما المزاج والأحداث في الفقاعة فمجانية، وكذلك أصوات macOS وPiper وSupertonic."
+            "value": "تستهلك إجابات الرفيق حدود اشتراكك في Claude. وإذا أجابت أو تحدثت خدمة بمفتاح API الخاص بك فإنها تحاسب وفق تعرفتها، بما في ذلك البحث. المزاج والأحداث مجانية."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antworten auf Ihre Fragen verbrauchen die Limits Ihres Claude-Abos; antwortet ein Dienst mit Ihrem API-Schlüssel, werden sie nach dessen Tarif berechnet. Die Stimmen von OpenAI und Gemini und die Internetsuche über eine API können extra kosten, und mit „Auf den Namen reagieren“ kann auch nach einem versehentlich gehörten Namen eine Frage gesendet werden. Stimmungen und Ereignisse in der Sprechblase sind kostenlos, ebenso die Stimmen von macOS, Piper und Supertonic."
+            "value": "Die Antworten des Begleiters verbrauchen die Limits Ihres Claude-Abos. Antwortet oder spricht ein Dienst mit Ihrem API-Schlüssel, berechnet er seinen Tarif, auch für die Suche. Stimmungen und Ereignisse sind kostenlos."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answers to your questions use your Claude subscription’s limits, or, when a service answers with your API key, are billed at its rates. OpenAI and Gemini voices and web search through an API may cost extra, and with “Answer to the Name” on, a question can also be sent after the name is heard by mistake. Moods and events in the bubble are free, and so are the macOS, Piper and Supertonic voices."
+            "value": "The companion’s answers use your Claude subscription’s limits. If a service on your API key answers or speaks, it charges its own rates, including for search. Moods and events are free."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las respuestas a tus preguntas gastan los límites de tu suscripción de Claude o, si responde un servicio con tu clave API, se cobran según su tarifa. Las voces de OpenAI y Gemini y la búsqueda en internet mediante una API pueden costar aparte, y con «Responder al nombre» también puede enviarse una pregunta tras oír el nombre por error. Los estados de ánimo y los eventos en el bocadillo son gratis, igual que las voces de macOS, Piper y Supertonic."
+            "value": "Las respuestas del compañero gastan los límites de tu suscripción de Claude. Si responde o habla un servicio con tu clave API, cobra según su tarifa, también por la búsqueda. Los estados de ánimo y los eventos son gratis."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les réponses à vos questions consomment les limites de votre abonnement Claude, ou, si c’est un service avec votre clé API qui répond, sont facturées à son tarif. Les voix d’OpenAI et de Gemini et la recherche sur Internet via une API peuvent coûter en plus, et avec « Répondre au nom », une question peut aussi partir après un nom entendu par erreur. Les humeurs et les événements dans la bulle sont gratuits, tout comme les voix de macOS, Piper et Supertonic."
+            "value": "Les réponses du compagnon consomment les limites de votre abonnement Claude. Si un service répond ou parle avec votre clé API, il facture à son tarif, recherche comprise. Les humeurs et les événements sont gratuits."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jawaban atas pertanyaan Anda memakai batas langganan Claude Anda, atau, jika layanan menjawab dengan kunci API Anda, ditagih sesuai tarifnya. Suara OpenAI dan Gemini serta pencarian web lewat API bisa dikenai biaya terpisah, dan dengan “Tanggapi nama” aktif, pertanyaan juga bisa terkirim setelah nama salah terdengar. Suasana hati dan peristiwa di gelembung gratis, begitu pula suara macOS, Piper, dan Supertonic."
+            "value": "Jawaban pendamping memakai batas langganan Claude Anda. Jika layanan dengan kunci API Anda yang menjawab atau berbicara, layanan itu menagih sesuai tarifnya, termasuk untuk pencarian. Suasana hati dan peristiwa gratis."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le risposte alle tue domande consumano i limiti del tuo abbonamento Claude o, se risponde un servizio con la tua chiave API, si pagano secondo la sua tariffa. Le voci di OpenAI e Gemini e la ricerca su internet tramite API possono costare a parte, e con «Rispondi al nome» una domanda può partire anche dopo un nome sentito per sbaglio. Gli umori e gli eventi nel fumetto sono gratuiti, come le voci di macOS, Piper e Supertonic."
+            "value": "Le risposte del compagno consumano i limiti del tuo abbonamento Claude. Se risponde o parla un servizio con la tua chiave API, si paga secondo la sua tariffa, anche per la ricerca. Umori ed eventi sono gratuiti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "質問への回答には Claude サブスクリプションの利用上限が使われ、あなたの API キーでサービスが回答する場合はそのサービスの料金がかかります。OpenAI と Gemini の声や API 経由のウェブ検索には別途料金がかかることがあり、「名前に反応する」がオンだと、名前を聞き間違えた後にも質問が送られることがあります。気分や吹き出しのイベント表示は無料で、macOS、Piper、Supertonic の声も無料です。"
+            "value": "コンパニオンの回答には Claude サブスクリプションの利用上限が使われます。あなたの API キーでサービスが回答や読み上げをする場合は、検索も含めてそのサービスの料金がかかります。気分とイベントは無料です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "질문에 대한 답변은 Claude 구독 한도를 사용하며, 사용자의 API 키로 서비스가 답변하면 해당 서비스 요금이 청구됩니다. OpenAI·Gemini 음성과 API를 통한 웹 검색에는 별도 요금이 들 수 있고, ‘이름에 반응하기’를 켜면 이름을 잘못 들은 뒤에도 질문이 전송될 수 있습니다. 기분과 말풍선의 이벤트는 무료이며, macOS·Piper·Supertonic 음성도 무료입니다."
+            "value": "컴패니언의 답변은 Claude 구독 한도를 사용합니다. 사용자의 API 키로 서비스가 답하거나 말하면 검색을 포함해 해당 서비스 요금이 청구됩니다. 기분과 이벤트는 무료입니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpowiedzi na Twoje pytania zużywają limity subskrypcji Claude, a gdy odpowiada usługa z Twoim kluczem API — są płatne według jej cennika. Głosy OpenAI i Gemini oraz wyszukiwanie w internecie przez API mogą kosztować osobno, a przy włączonym „Reaguj na imię” pytanie może zostać wysłane także po omyłkowo usłyszanym imieniu. Nastroje i zdarzenia w dymku są bezpłatne, tak jak głosy macOS, Piper i Supertonic."
+            "value": "Odpowiedzi towarzysza zużywają limity subskrypcji Claude. Jeśli odpowiada lub mówi usługa z Twoim kluczem API, pobiera opłaty według swojego cennika, także za wyszukiwanie. Nastroje i zdarzenia są bezpłatne."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As respostas às suas perguntas gastam os limites da sua assinatura do Claude ou, se quem responde é um serviço com a sua chave de API, são cobradas pela tarifa dele. As vozes da OpenAI e do Gemini e a busca na internet por uma API podem custar à parte, e com “Responder ao nome” uma pergunta também pode ser enviada depois de o nome ser ouvido por engano. Os humores e os eventos no balão são gratuitos, assim como as vozes do macOS, Piper e Supertonic."
+            "value": "As respostas do companheiro gastam os limites da sua assinatura do Claude. Se um serviço com a sua chave de API responde ou fala, ele cobra pela própria tarifa, inclusive pela busca. Humores e eventos são gratuitos."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відповіді на ваші запитання витрачають ліміти підписки Claude, а якщо відповідає сервіс за вашим ключем API — оплачуються за його тарифом. Окремо можуть коштувати голоси OpenAI та Gemini і пошук в інтернеті через API, а з «Відгукуватися на ім’я» запитання може піти й після випадково почутого імені. Настрій і події в бульбашці безкоштовні, як і голоси macOS, Piper та Supertonic."
+            "value": "Відповіді компаньйона витрачають ліміти підписки Claude. Якщо відповідає або говорить сервіс за вашим ключем API, він бере оплату за своїм тарифом, зокрема за пошук. Настрій і події безкоштовні."
           }
         }
       }
