@@ -273,7 +273,10 @@ struct PaneHeader: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 // Design D: a large title with tight tracking, what is on the page under it.
-                Text(pane.title).scaledFont(size: 26, weight: .semibold).tracking(-0.5)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(pane.title).scaledFont(size: 26, weight: .semibold).tracking(-0.5)
+                    if case let .module(kind) = pane, kind.isBeta || kind.hasBetaMark { BetaBadge() }
+                }
                 Text(pane.subtitle)
                     .scaledFont(size: 13)
                     .foregroundStyle(Design.Base.secondary.color)

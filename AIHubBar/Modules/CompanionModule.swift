@@ -10,6 +10,9 @@ extension ModuleDefinition {
         title: String(localized: "Компаньон"),
         summary: String(localized: "Люмен — маленький персонаж на рабочем столе: по его настроению видно, что делают агенты и лимиты; клик — что случилось, двойной клик — «Быстрый запрос»."),
         tagline: String(localized: "Люмен на рабочем столе"),
+        // Stays in beta into 1.0, and says what it costs when switched on (Oleh, 2026-12-24). Not `isBeta`: people
+        // already have it.
+        hasBetaMark: true,
         isPanelBlock: false,
         places: [],
         keywords: [String(localized: "Люмен"), String(localized: "Сбросить место")]

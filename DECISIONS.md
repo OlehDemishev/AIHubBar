@@ -2,6 +2,18 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-24 — Lumen stays in beta and says what it costs when switched on
+
+Oleh: «Давай Lumen оставим в Бете, и при включении предупредим о расходах». Read as a visible «бета» badge
+(`hasBetaMark`, not `isBeta`: it hides nothing, people on 0.17.2 already have it) and a notice at the switch.
+
+- **When it asks:** each time a person's press would take «Компаньон» from off to on — its page's switch, its row in
+  «Что показывать», the set «Всё», the assistant (its row, or «Готово» with a template's own tick on a Mac that doesn't
+  have it), and a settings file that would switch it on. «Включить» or «Отмена»; «Отмена» leaves it off.
+- **When it doesn't:** it is already on (every earlier install included), at launch, and for «Спрятать» / «Показать»,
+  which switch nothing.
+- **No answer is remembered:** off and on again asks again. No spending cap.
+
 ## 2026-12-21 — «Быстрые команды» and the menu bar's «Диск» are switched off too
 
 Oleh: «Убирай, оставляем только AI функционал и все что с ним связанно». Two more things go under the same switch,

@@ -249,6 +249,29 @@ final class ProfileStore {
         if let current { apply(current) }
     }
 
+    // MARK: - «Компаньон»'s cost notice (Oleh, 2026-12-24)
+
+    /// «Компаньон» was switched on by hand, or came with a settings file, and waits for a yes to what it costs
+    /// (`CompanionCostNotice`). Until then it stays off.
+    private(set) var asksCompanionCost = false
+
+    /// The main switch as a person presses it: «Компаньон» that does not work yet is not switched on before its cost
+    /// notice is answered. `setOn` is for what is not a person's press.
+    func switchByHand(_ kind: ModuleKind, _ on: Bool) {
+        if kind == .companion {
+            asksCompanionCost = on && !isOn(kind)
+            if asksCompanionCost { return }
+        }
+        setOn(kind, on)
+    }
+
+    /// «Включить» or «Отмена» under the cost notice.
+    func answerCompanionCost(_ agreed: Bool) {
+        guard asksCompanionCost else { return }
+        asksCompanionCost = false
+        if agreed { setOn(.companion, true) }
+    }
+
     /// The menu bar shown now: the current profile's, else the one kept in the settings (no profile yet).
     var menuBar: MenuBarConfig { current?.menuBar ?? settings.menuBarConfig }
 
@@ -485,6 +508,7 @@ final class ProfileStore {
     /// `.replace`: all settings and modes from the file. `.add`: only its modes, as new ones (fresh ids,
     /// unique names); the current settings stay.
     func importBundle(_ bundle: SettingsBundle, style: ImportStyle) {
+        let hadCompanion = isOn(.companion)
         var bundle = bundle
         bundle.modes = bundle.modes.map(trusted)
         switch style {
@@ -534,6 +558,13 @@ final class ProfileStore {
             }
             saveState()
             lastMessage = String(localized: "Добавлено профилей: \(bundle.modes.count).")
+        }
+        // A file that would switch «Компаньон» on asks first, as its switch does.
+        if !hadCompanion, isOn(.companion) {
+            switchedOff = ModuleKind.allCases.filter { switchedOff.contains($0) || $0 == .companion }
+            saveState()
+            if let current { apply(current) }
+            asksCompanionCost = true
         }
         pendingImport = nil
         AppLog.info("Settings import (\(style == .replace ? "replace" : "add")): \(bundle.modes.count) mode(s)")

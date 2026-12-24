@@ -192,6 +192,9 @@ microphone and speech recognition permissions, and nothing listens before that.
 
 ### 5.3 Privacy and cost
 
+- **Beta, and the cost said at the switch** (Oleh, 2026-12-24): the module carries «бета», and switching it on asks
+  first, «Включить» or «Отмена», naming what costs (answers on the subscription or the API key, OpenAI's and Gemini's
+  voices, an API's web search, a name heard by mistake) and what is free — DECISIONS.md.
 - Listening for the name is on the device; only the phrase after the name, the summary of §5.2 and the conversation so
   far go to the chosen AI service — said once, in plain words, when the voice is switched on.
 - Every answer counts in «Экономика AI» like the app's other model calls, under «Компаньон».

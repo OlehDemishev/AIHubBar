@@ -166,7 +166,7 @@ struct BetaMarkTests {
     }
 
     @Test func theBadgeAloneHidesNothing() {
-        #expect(ModuleKind.allCases.filter(\.hasBetaMark) == [.versions])
+        #expect(ModuleKind.allCases.filter(\.hasBetaMark) == [.versions, .companion])
         #expect(ModuleKind.allCases.filter(\.isBeta).isEmpty, "a badge is not the beta gate")
     }
 

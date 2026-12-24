@@ -11,6 +11,15 @@ struct AssistantView: View {
     @Environment(\.openSettingsPage) private var openSettings
     @State private var draft: AssistantDraft?
     @State private var folderError: String?
+    /// The cost notice of «Компаньон» asked by the assistant itself.
+    @State private var companionAsk: CompanionAsk?
+
+    /// Where it was asked from: its row of «Модули», or «Готово» with a template's own tick.
+    private enum CompanionAsk { case tick, finish }
+
+    /// «Включить» at «Готово»: the assistant finishes once the sheet is gone — a window with a sheet on it does not
+    /// close (seen live 2026-12-24).
+    @State private var finishesAfterNotice = false
 
     private static let templates = ProfileTemplate.loadAll().filter { $0.isOffered() }
     static let icons = [
@@ -51,6 +60,13 @@ struct AssistantView: View {
             }
         }
         .frame(width: 900, height: 620)
+        // One notice for both askers: the assistant's own tick, and a settings file imported here.
+        .companionCostNotice(companionAsk != nil || modes.asksCompanionCost, answer: answerCompanionCost) {
+            guard finishesAfterNotice, let draft else { return }
+            finishesAfterNotice = false
+            // One turn later: at the closing itself the window still holds the sheet.
+            Task { @MainActor in finish(draft) }
+        }
         .alert("Не удалось создать папку", isPresented: Binding(get: { folderError != nil }, set: { if !$0 { folderError = nil } })) {
             Button("OK") {}
         } message: {
@@ -110,7 +126,20 @@ struct AssistantView: View {
         .overlay(alignment: .top) { Rectangle().fill(Design.Base.text.color.opacity(0.07)).frame(height: 1) }
     }
 
+    private func answerCompanionCost(_ agreed: Bool) {
+        guard let asked = companionAsk else { return modes.answerCompanionCost(agreed) }
+        companionAsk = nil
+        guard var answered = draft else { return }
+        answered.answerCompanionCost(agreed)
+        draft = answered
+        finishesAfterNotice = asked == .finish && agreed
+    }
+
     private func finish(_ draft: AssistantDraft) {
+        guard !draft.mustAskCompanionCost(installed: modes.installedModules.contains(.companion)) else {
+            companionAsk = .finish
+            return
+        }
         // The panel blocks and the menu bar chosen here belong to the new profile (SPEC-profiles §6).
         // A first profile starts calm: limits and sessions in sight, the rest under the panel's «Ещё» row.
         if draft.firstLaunch {
@@ -140,6 +169,8 @@ struct AssistantView: View {
         settings.calendarReminderHours = draft.reminderHours
         modes.addFromAssistant(profile)
         for kind in draft.extraModules where !kind.isPanelBlock { modes.install(kind) }
+        // A «Включить» under the cost notice is kept even where a ready set once left the switch off.
+        if draft.agreedToCompanionCost, draft.extraModules.contains(.companion) { modes.setOn(.companion, true) }
         dismissWindow(.assistant)
     }
 
@@ -432,7 +463,12 @@ struct AssistantView: View {
                     AssistantRow(title: kind.title, note: kind.summary, symbol: kind.symbol) {
                         Toggle(kind.title, isOn: Binding(
                             get: { draft.wrappedValue.hasModule(kind) },
-                            set: { on in withAnimation(.snappy) { draft.wrappedValue.setModule(kind, on) } }
+                            set: { on in
+                                withAnimation(.snappy) { draft.wrappedValue.setModule(kind, on) }
+                                if kind == .companion, draft.wrappedValue.mustAskCompanionCost(installed: modes.installedModules.contains(kind)) {
+                                    companionAsk = .tick
+                                }
+                            }
                         ))
                         .assistantSwitch()
                     }

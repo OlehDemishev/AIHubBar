@@ -169,6 +169,20 @@ struct AssistantDraft: Equatable, Sendable {
         }
     }
 
+    /// «Компаньон»'s cost notice was answered with «Включить» (Oleh, 2026-12-24).
+    var agreedToCompanionCost = false
+
+    /// Whether the assistant is about to switch «Компаньон» on without that yes: it is ticked — by hand or by a
+    /// template — and the profiles don't have it yet (`installed`: they do, and the assistant leaves it as it is).
+    func mustAskCompanionCost(installed: Bool) -> Bool {
+        extraModules.contains(.companion) && !agreedToCompanionCost && !installed
+    }
+
+    /// «Включить» or «Отмена» under the notice: «Отмена» unticks it.
+    mutating func answerCompanionCost(_ agreed: Bool) {
+        if agreed { agreedToCompanionCost = true } else { setModule(.companion, false) }
+    }
+
     var index: Int { steps.firstIndex(of: step) ?? 0 }
     var isFirst: Bool { index == 0 }
     var isLast: Bool { step == steps.last }
