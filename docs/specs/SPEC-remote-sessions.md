@@ -127,7 +127,9 @@ the iPhone's hotspot.
 
 1. **Sessions in AI Hub Bar** as above — the app owns the process in stream-json mode and shows its own conversation
     view; a terminal session stays read-only plus «Продолжить…» / «Продолжить здесь». (Not chosen: the app's own
-   terminal mirrored as text.) **Oleh: stream-json.**
+   terminal mirrored as text.) **Oleh: stream-json.** Changed 2026-12-24 («давай сделаем,
+   чтобы можно было писать одновременно»): writing into a session open elsewhere is in
+   [SPEC-session-window](SPEC-session-window.md).
 2. **How much of a conversation goes to another device**: **Oleh: the whole conversation at once**, nothing cut (not
    chosen: the last 200 lines and pages).
 3. **Who may type into a session from another device** without a click on that computer: **Oleh: always, for paired

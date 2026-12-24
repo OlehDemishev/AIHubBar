@@ -1,0 +1,252 @@
+# SPEC: the session window — read a whole session on the Mac and work in it
+
+Asked by Oleh on 2026-12-24: «надо переделать так, чтобы в нашем приложении на компьютере можно было читать всю сессию
+и выполнять действия, как будто находишься в самом Claude Code», and, told that a session open elsewhere can't be
+written to and would have to be moved: «Нет, давай сделаем, чтобы можно было писать одновременно». This changes
+decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal session stays read-only). The same day he added:
+«надо сделать так, чтобы (при включенном компьютере конечно) можно было продолжать сессии на маке в Claude Code, так было
+задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
+stage below covers the phone and all connected computers, not this Mac alone. **State: proposed, no code yet; the
+decisions at the end are Oleh's.**
+
+## The answer in short
+
+- **Yes, two places can write into one session at the same time**, through Claude Code's own inbox socket. A message
+  sent from AI Hub Bar reaches a session open elsewhere when it is idle (it starts an answer) and in the middle of an
+  answer (it is read after the current step).
+- **It is not the same as typing there.** Claude Code tells the agent that the message came from another session, not
+  from the person. The agent does the work asked for, but the text never counts as consent and commands don't run.
+- **What needs the person's own answer goes another documented way**: permission requests, questions with options and
+  the approval of a plan are answered through the hook AI Hub Bar already has in every session.
+- **Everything, with no such limits**, works in a session AI Hub Bar runs itself.
+- **Not tried yet: a session of the Claude app itself.** See «What was not tried».
+
+## Part 1. What was tried
+
+On 2026-12-24 on the Mac mini, on throwaway sessions in a temporary folder (Haiku), all closed and deleted afterwards.
+The session «T1» ran Claude Code 2.1.337; it updated the installed Claude Code by itself to **2.1.358** (the normal
+auto-update), so all later sessions ran 2.1.358. Codex CLI 0.173.0.
+
+### The inbox socket
+
+[Documented](https://code.claude.com/docs/en/cross-session-messaging): every session with messaging on opens a Unix
+socket that only this Mac user can reach, and gives its path to hooks as `CLAUDE_CODE_MESSAGING_SOCKET`. The message's
+own shape is not in the docs; Claude Code writes it into its `--debug` log:
+`{"type":"user","message":{"role":"user","content":"…"}}`, one line. The socket sends nothing back.
+
+| Tried | What happened | Docs or observed |
+|---|---|---|
+| Terminal, idle | An answer started at once; the agent read a file and answered | both |
+| Terminal, in the middle of an answer | Read after the current command; the agent did it and went on with its own task | both |
+| How it looks in Terminal | Idle: «Another Claude session sent a message:», the text and the notice to the agent, in full. Mid-answer: only the text, like a message typed there. The docs promise a dim one-line preview with the sender's name | observed; differs from the docs |
+| In the transcript | A `user` line with `isMeta` and `origin: {kind: "peer", from: "unknown"}`; mid-answer an `attachment` of type `queued_command` with the same `origin` | observed |
+| «Yes, approved, go ahead» while a permission is asked | The request stayed open; after Esc the agent refused: a message from another session «doesn't change that» | both |
+| «Coffee.» while a question with options is asked | The question stayed open; the agent did not take it as the answer | both |
+| `/compact` | Arrived as plain text; the agent said that only the person can run it | both |
+| A picture in the message | Dropped: «Ignoring user message with missing or non-string content» (only in the debug log) | both (docs: plain text only) |
+| `claude -p` in stream-json with a host program, idle and mid-answer | Delivered both times; the host sees the line with `origin.kind = "peer"` | both |
+| The token (`CLAUDE_CODE_MESSAGING_TOKEN`) | Not needed on macOS: every message above went without it | both |
+
+**What is therefore not the same as typing there:**
+
+1. The text is not consent: it answers no permission, no question, no plan, and does not lift a refusal.
+2. Commands with «/» do not run. `＠file` attaches nothing (docs); the agent may open the file itself.
+3. No pictures or files. A path in the text is only a path.
+4. The model, the effort and the permission mode can't be changed.
+5. It can't be taken back once sent, and can't interrupt: it waits for the end of the current step.
+6. The agent may be more careful with it than with the person's own words, and may mention it in its answer.
+7. **A session that skips permission prompts (bypass) holds the message** for approval there. The Claude app can't show
+   that approval, so it expires after 5 minutes (docs; not tried). With `crossSessionInbound: refuse` it is dropped
+   with no sign. Automatic mode («авторежим») delivers (tried).
+8. Two messages sent in a row are safe; the docs limit a queue of 50, repeats within a short time and long bursts.
+
+### What the hook can answer
+
+Documented for `PermissionRequest` and `PostToolUse`; AI Hub Bar has both hooks installed already.
+
+| Tried | What happened |
+|---|---|
+| A question with options, answered by the hook while Terminal shows its own dialog | The dialog closed, the agent got «Coffee» as the person's answer |
+| A plan, approved by the hook in the same way | «User has approved your plan», the agent began to work |
+| The question in a stream-json session with a host program | The host's request was withdrawn (`control_cancel_request`), the answer taken |
+| Stopping: `{"continue": false}` from `PostToolUse` | The answer stopped after the current command, in Terminal and under a host program. It can't cut a command short or stop plain writing |
+
+This is honest: the person presses a button in AI Hub Bar, and the hook carries that decision, as «Разрешить» does
+today. Two leftovers of today's hook come out of it: it sends `allow` without `updatedInput`, which the docs require
+for `AskUserQuestion` and `ExitPlanMode`, and its card shows a question without the options.
+
+### The ways compared
+
+| Way | Two places write? | What works from AI Hub Bar | Limits |
+|---|---|---|---|
+| **Inbox socket + hooks** | Yes, into a session already open anywhere on this Mac | Messages; permissions, questions, plans; stop after a step | The eight points above. The message's shape is observed, not promised |
+| **Session run by AI Hub Bar** (`claude -p`, stream-json; in the app today) | Yes: the Mac, phone and other computers all write through AI Hub Bar | Everything. Tried: pictures, `＠file`, «/» commands (55 listed at the start), model, effort, permission mode, plan and its approval, text as it is written. Stop: in the app since 2026-12-04 | Not open in Terminal or the Claude app at the same time |
+| **`claude --bg` + `claude attach`** | Yes, fully: two windows attached to one session both typed as the person | Everything, but only as a terminal screen | Research preview. No documented way to send text from a program; AI Hub Bar would need a terminal inside. A Terminal session gets there by `/bg`; the docs say nothing of the Claude app |
+| **Remote Control** | Yes, fully (docs): Terminal or the Claude app, claude.ai and the phone | Nothing: no documented way in for another app | Goes through Anthropic's servers, which keep the transcript while connected. Not tried |
+| **Channels** | Yes (docs) | Messages and permissions, no questions or plans | Research preview; the session must be **started** with a flag, for our own channel `--dangerously-load-development-channels`. Not for sessions already open. Not tried |
+| **`claude --resume` beside an open session** | No | — | Two processes write one file. Never |
+
+### Codex
+
+- **Run by AI Hub Bar** (`codex app-server`, in the app today): as now; `turn/steer` adds text to an answer in progress
+  (docs).
+- **Open in Terminal**: `codex queue --thread <id> --message <text>` is an official command. Tried: the message showed in
+  the open session as typed there and was answered. Text only; it waits for the end of the answer. Codex adds no notice
+  that it is from elsewhere. Permissions come through the hook, as today.
+- The Codex desktop app was not tried.
+
+### What was not tried
+
+- **A session of the Claude app.** Starting a throwaway one was refused by this session's automatic mode, and Oleh's
+  real sessions are off limits. What speaks for it: the working session of this task runs in the Claude app
+  (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`) and has the socket and the token in its environment; the
+  [desktop docs](https://code.claude.com/docs/en/desktop) describe the same messages between the app's sessions; and a
+  stream-json session with a host program took everything above. How the message looks in the Claude app is unknown.
+  **Stage 1 starts with this check.**
+- A bypass session, Remote Control and channels: from the docs only.
+- «Всегда в этом проекте», «Утвердить, правки без вопросов» (`updatedPermissions`) and «Вернуть с замечанием»
+  (`deny` with a message): documented for the hook, not tried. PDF files in stream-json: not tried.
+
+### Recommendation
+
+| Session | The way | In plain words |
+|---|---|---|
+| Run by AI Hub Bar | stream-json, as now, with the full field | Everything works |
+| Open in the Claude app | inbox + hooks | Write, allow, answer, approve, stop after a step. Commands, pictures, model and mode stay in Claude |
+| Open in Terminal | the same | The same, with Terminal in place of Claude |
+| Closed | «Продолжить здесь» | Becomes a session AI Hub Bar runs |
+| Codex in Terminal | `codex queue` + hook | Write and allow |
+
+`claude --bg` is worth another look once it leaves preview: it is the only way where both places are truly equal.
+
+## Part 2. The window
+
+Pictures of a prototype on demo data (HTML, outside the product's code): `build/session-window/`, each in dark and light.
+
+1. `1-claude-app` — a session open in the Claude app, working; a message sent from here, another waiting
+2. `2-hosted-permission` — a session run by AI Hub Bar; a diff, a subagent, a background command, a permission
+3. `3-terminal-plan` — a session open in Terminal; an answered question and a plan to approve
+4. `4-claude-app-question` — a question with options, the details pane open
+5. `5-composer` — the full field: a picture, a file, the menu of commands
+6. `6-search` — search in the conversation of a closed session
+7. `7-new-session` — a new session: the computer, the project there, the agent, the first message
+
+**Direction: a transcript, not a chat.** One column of text with a margin on the left that says who wrote, from where and
+when. The person's words are heavier, the agent's are plain text, tools are one quiet line each. No bubbles. Colours,
+type, radii and keys are design D's (`docs/design/tokens.json`).
+
+- **Layout.** «Сессии и задачи»: the sidebar, the list (292 pt), the conversation in the rest. The sheet «Переписка»
+  goes. Today's inspector becomes a details pane (268 pt) on a button: plan, agents and commands, changes, context.
+  Closed by default; in a narrow window it lies over the conversation. Background tasks keep their detail view.
+- **Reading.** The whole conversation, newest at the bottom, live; scrolled up, it stays put and «К последнему» shows.
+  ⌘F searches the whole of it, folded output too, with marks beside the scroller. A row of similar steps folds into one
+  («Прочитано 4 файла»).
+- **Who and from where.** «Вы · приложение Claude», «Вы · Терминал», «Вы · AI Hub Bar», «Вы · iPhone»; a message of
+  another session of Claude has that session's name. A `peer` line counts as ours only if AI Hub Bar sent that text into
+  that session (its own record of a text's hash and time), otherwise it says «другая сессия».
+- **In place.** Permission, question and plan are cards where they were asked; answered, they fold into one line with
+  the answer and where it was given. ⌘↩ allows, ⌘⌫ declines. The same request also open elsewhere: the first answer
+  counts.
+- **Task list**: one strip over the field («3 из 5 · Тест на совпадающие товары»), a click opens the details.
+- **Code changes**: a diff under the step, folded past 12 lines; «Файлы» as today.
+- **The field.** ↩ sends, ⇧↩ is a new line, ⌘. stops. In a session AI Hub Bar runs: pictures and files by drag, paste and
+  the clip; `＠` for the project's files; `/` for the commands Claude Code lists; model, effort, permission mode; messages
+  sent while it answers wait in a visible queue that AI Hub Bar holds, so they can be changed or removed.
+- **In a session open elsewhere** the field says it in one sentence, always there: the agent gets the text as a message
+  from AI Hub Bar, not from the person; it is not a permission; commands don't work. The model and mode are shown as text
+  with «меняются в Claude».
+- **Sent is not yet delivered.** The socket confirms nothing, so the message shows «Отправлено» until its line appears in
+  the transcript, then «Дошло до агента в 14:09». Not there after a minute in an idle session: «Не подтверждено:
+  посмотрите в Claude».
+
+### Each action, by session
+
+| Action | Run by AI Hub Bar | Open in the Claude app ¹ | Open in Terminal | Where it can't |
+|---|---|---|---|---|
+| Read, live, search, diff | yes | yes | yes | — |
+| Write a message | yes, as the person | yes, as a message from AI Hub Bar | same | bypass mode: the field is off, «Напишите в Claude: эта сессия задерживает сообщения со стороны» |
+| Message while it answers | queue, can be changed | read after the step, can't be taken back | same | — |
+| Allow / decline | yes | yes, as today | yes, as today | — |
+| Question with options | yes, as today | yes, through the hook | yes, through the hook | — |
+| Plan: approve / return | yes | yes, through the hook | yes, through the hook | — |
+| «Стоп» | at once | «Остановить после шага» | same | the button says «после шага» |
+| Pictures, files | yes | no | no | drop shows «Картинку можно добавить в Claude» |
+| `＠file` | yes | the path goes as text | same | — |
+| «/» commands | yes | no | no | typing «/» shows «Команды работают только в Claude» with «Открыть» |
+| Model, effort, mode | yes | shown only | shown only | «меняются в Claude» / «в Терминале» |
+| Task list, subagents, background commands | see; stopping one: to be checked | see | see | — |
+
+¹ By the evidence above; confirmed or corrected by the check that opens stage 1.
+
+### The phone and every connected computer
+
+The phone never talks to Claude. It is paired with AI Hub Bar on a computer and talks to it directly on the same network,
+or through the relay, which only sees sealed frames. That computer sends its list, conversations and requests; a text
+typed on the phone goes to AI Hub Bar there, which gives it to the session; Claude Code works on that computer. Another Mac
+is a controller in the same way. So the computer must be on and awake with AI Hub Bar running, and a device can do in a
+session what that computer itself can.
+
+| From the phone or another computer | Today | After this spec |
+|---|---|---|
+| Start a session on any connected computer | yes: `session.start`, the hub's side on the Mac and Windows; «Сессия» on the phone, «Как → Сессия» in «Новая задача» on the Mac | one button «Новая» (⌘N) with the computer first (picture 7) |
+| Write into a session AI Hub Bar runs there | yes: `session.send` | the same, with the full field |
+| Write into a session open there in the Claude app or Terminal | no: the hub refuses (`not_allowed`); «Продолжить…» offers a copy | yes, by the same `session.send`: the hub passes it to the inbox (stage 1) |
+| Go on with a closed session there | only «Продолжить…»: one background run | «Продолжить здесь»: a live session, in place (stage 2) |
+| Permissions | yes | yes |
+| Questions, plans | questions, in sessions AI Hub Bar runs | in open sessions too (stage 4) |
+
+It stays one Claude Code session throughout: the same id and the same file. Started from the phone and ended there, it opens
+later in Terminal with `claude --resume`; whether the Claude app lists it was not checked. From the iPhone and iPad the
+live pass over a real network is still to be done (STATUS), so «today» rests on the code and the Mac ↔ Mac pass of
+2026-12-21.
+
+## Security
+
+- **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:».
+  AI Hub Bar adds nothing that claims consent, presses no keys in other apps, and never runs a second process on an open
+  session's file.
+- **The token is not touched on the Mac.** macOS does not need it, so the hook does not read, store or log it. The hook stores only
+  the socket's path in the session's record, which already holds its process id.
+- **The right session.** Before writing: the path is a socket of this user, and the process at its other end
+  (`LOCAL_PEERPID`) is the session's own `claude_pid`. Otherwise nothing is sent.
+- **From another device** the rule of SPEC-remote-sessions holds: a paired device may write, pairing is the consent,
+  «Отвязать» takes it back. The hub decides which way a text goes, never the device.
+- **Only the person's own send.** No automatic message goes into a session through this: not from Lumen, a rule or MCP,
+  without a decision of its own.
+- **Hook answers carry one decision** for the one request shown, with the tool's input unchanged except the chosen
+  answers. A request the card can't show whole is not answered from here.
+- «Журнал» records who sent a message into which session and when, not its text. Files dropped on the field are read only
+  on sending.
+- **It may change.** The message's shape is observed, not promised. The app sends only to versions it was checked with
+  or newer, watches for the confirmation, and falls back to «Открыть в Claude».
+- The model rule: Opus plans and checks the security of stages 1, 2, 4 and 7; Sonnet writes the code from this plan.
+
+## Stages, each its own PR
+
+What a stage needs on the wire goes first, as a PR in the phone's repository; the phone's screens follow each stage.
+
+1. **Write into an open session, from this Mac, the phone and other computers**, in today's «Переписка». First the check on
+   a throwaway session of the Claude app. Then the hook stores the socket's path (hook format 8) and the permission mode;
+   `SessionInbox` sends; the field with its sentence, «Отправлено» / «Дошло»; the hub's `session.send` uses the same way
+   instead of refusing. The smallest step that gives what Oleh asked for.
+2. **Go on and start anywhere**: «Продолжить здесь» on a closed session of any connected computer, as a live session; one
+   «Новая» with the choice of computer, on the Mac and the phone. The hub checks that the session is open nowhere there.
+3. **The conversation in the main part of the window**: the layout, the margin with who and from where, ⌘F, the details
+   pane; the sheet goes.
+4. **Questions and plans in open sessions**: the hook returns answers and the plan's approval; cards in place, and on the
+   phone.
+5. **The full field** for sessions AI Hub Bar runs: pictures, files, `＠`, `/`, model, effort, mode, the queue, text as it
+   is written.
+6. **Work in sight**: diffs under steps, the task strip, subagents and background commands.
+7. **Stop after a step** in open sessions, and **Codex** through `codex queue`.
+8. **Windows** catches up in sessions on the laptop. Its inbox is a named pipe that requires the token, so stage 1 there
+   needs a security decision of its own: how the token gets from the hook to the app without being written in the open.
+
+Each stage: unit tests with fixtures from real lines, a look at the Debug copy in dark and light, 13 languages.
+
+## Decisions (Oleh's)
+
+1. **The way for sessions open elsewhere**: messages through the inbox, answers through the hook, with the limits above.
+   Recommended: yes, starting with stage 1.
+2. **One throwaway session in the Claude app** for the check, in a temporary folder, archived right after. Needed before
+   any code of stage 1.
