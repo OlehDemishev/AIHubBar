@@ -72,7 +72,8 @@ extension Mobile {
 
     // MARK: Items
 
-    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false) -> JSONOut {
+    static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false,
+                        inbox: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -94,7 +95,8 @@ extension Mobile {
         ]
         // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
-        if writable { fields.append(("writable", .bool(true))) }
+        // `inbox`: open elsewhere on this Mac, `session.send` goes in as a message from AI Hub Bar; no «Стоп», no end.
+        if writable { fields.append(("writable", .bool(true))) } else if inbox { fields.append(("inbox", .bool(true))) }
         if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
         return .object(fields)
     }
@@ -112,6 +114,7 @@ extension Mobile {
             fields.append(("text", .string(line.text)))
             if let tool = line.tool { fields.append(("tool", .string(String(tool.prefix(64))))) }
             if line.cont { fields.append(("cont", .bool(true))) }
+            if line.via == .hub { fields.append(("via", .string("hub"))) }
             return .object(fields)
         }
         var page: [JSONOut] = []
@@ -491,12 +494,15 @@ final class MobileAppState: Mobile.HubHandler {
             (try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
                 .volumeAvailableCapacityForImportantUsage
         }
+        // For `inbox`: a hidden session of the same process counts too.
+        let known = items + sessions.hiddenItems
         return [
             "computers": computers,
             "sessions": items.map {
-                ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
-                                       logRev: SessionTranscript.logRev(of: $0.session),
-                                       writable: $0.session.machine == nil && hosted.isHosted($0.id)))
+                let runsHere = $0.session.machine == nil && hosted.isHosted($0.id)
+                return ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
+                                              logRev: SessionTranscript.logRev(of: $0.session), writable: runsHere,
+                                              inbox: !runsHere && SessionInbox.takes($0, among: known)))
             },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
@@ -666,6 +672,10 @@ final class MobileAppState: Mobile.HubHandler {
         case let .sessionLog(id, before, after):
             return await sessionLog(id, before: before, after: after)
         case let .sessionSend(id, text):
+            if !hosted.isHosted(id), let item = sessions.items.first(where: { $0.id == id }),
+               SessionInbox.takes(item, among: sessions.items + sessions.hiddenItems) {
+                return (.reply, await intoOpenSession(item, text: text, from: from))
+            }
             return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
@@ -775,8 +785,21 @@ final class MobileAppState: Mobile.HubHandler {
         }
     }
 
-    /// `session.send` / `session.interrupt`: only into a session the hub runs itself; a terminal session goes on through
-    /// `session.continue` (`not_allowed`). «Журнал» says who and which session, never the text.
+    /// `session.send` into a session open elsewhere on this Mac (`SessionInbox`). «Журнал» as for one the hub runs.
+    private func intoOpenSession(_ item: SessionStore.Item, text: String, from: String) async -> Mobile.JSONOut {
+        // Only spaces: taken, as a session the hub runs takes it, with nothing to write.
+        guard SessionInbox.message(text) != nil else { return Mobile.reply(ok: true) }
+        guard await hosted.write(text, into: item.id, in: sessions, fromThisMac: false) else {
+            return Mobile.reply(ok: false, error: "failed")
+        }
+        let project = item.session.displayProject
+        journal(Mobile.Journal.intoSession(item.id, project: project, interrupt: false, from: from))
+        noted(String(localized: "Сообщение в сессию с другого устройства"), item.id, project, from)
+        return Mobile.reply(ok: true)
+    }
+
+    /// `session.send` / `session.interrupt` into a session the hub runs itself; any other is `not_allowed` (one open
+    /// elsewhere takes `session.send` only, above). «Журнал» says who and which session, never the text.
     private func intoSession(_ id: String, from: String, interrupt: Bool = false, _ act: () -> Bool) -> Mobile.JSONOut {
         guard hosted.isHosted(id) else {
             // Its row can lag behind a session just started; a terminal session (or another computer's) is not typed into.

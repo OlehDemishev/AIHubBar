@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# AI Hub Bar hook, format 7. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
+# AI Hub Bar hook, format 8. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
 # Copilot CLI / Codex CLI) session state in
 # ~/Library/Application Support/AI Hub Bar/sessions/<session_id>.json for the menu bar app.
 # Always exits 0 and prints nothing, except on PermissionRequest when the person answered «Разрешить» or
@@ -185,6 +185,13 @@ def apply(record, data):
     record["event"] = event
 
 
+def messaging_socket():
+    """Where Claude Code takes messages from other processes (`SessionInbox`): only an absolute path that fits a
+    Unix socket's address. The token beside it in the environment is never read."""
+    path = os.environ.get("CLAUDE_CODE_MESSAGING_SOCKET") if agent() == "claude" else None
+    return path if path and os.path.isabs(path) and len(os.fsencode(path)) <= 103 else None
+
+
 def action_of(data):
     """What a tool call did, for «what Claude is doing now»: (tool, target)."""
     tool = str(data.get("tool_name") or "")
@@ -305,6 +312,10 @@ def main():
                 last = datetime.datetime.fromisoformat(record.get("updated_at", ""))
                 age = (datetime.datetime.now(last.tzinfo) - last).total_seconds()
                 same = action_of(data) == (record.get("last_tool"), record.get("last_target"))
+                # The socket or the permission mode may be new (the app was updated, the mode was switched): write them.
+                mode = data.get("permission_mode")
+                same = (same and record.get("messaging_socket") == messaging_socket()
+                        and (agent() != "claude" or not isinstance(mode, str) or record.get("permission_mode") == mode[:40]))
                 if same and age < 60:
                     return
             except Exception:
@@ -324,6 +335,15 @@ def main():
             record["term_program"] = os.environ.get("TERM_PROGRAM")
             record["entrypoint"] = os.environ.get("CLAUDE_CODE_ENTRYPOINT") if agent() == "claude" else agent()
         record["agent"] = agent()
+        if agent() == "claude":
+            # From this event's environment alone: a session resumed by an older Claude Code keeps no old path.
+            socket = messaging_socket()
+            if socket:
+                record["messaging_socket"] = socket
+            else:
+                record.pop("messaging_socket", None)
+            if isinstance(data.get("permission_mode"), str):
+                record["permission_mode"] = data["permission_mode"][:40]
         apply(record, data)
 
         tmp = path + ".tmp"

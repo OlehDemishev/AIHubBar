@@ -74,6 +74,10 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
     var tty: String?
     var termProgram: String?
     var entrypoint: String?
+    /// Claude Code's socket for messages from other processes (`SessionInbox`); nil when it has none.
+    var messagingSocket: String?
+    /// Claude Code's permission mode as its latest event had it (`default`, `bypassPermissions`, …).
+    var permissionMode: String?
     /// The last tool call (PostToolUse): «what Claude is doing now».
     var lastTool: String?
     var lastTarget: String?
@@ -106,6 +110,8 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         case transcriptPath = "transcript_path"
         case claudePID = "claude_pid"
         case termProgram = "term_program"
+        case messagingSocket = "messaging_socket"
+        case permissionMode = "permission_mode"
     }
 
     init(from decoder: Decoder) throws {
@@ -126,6 +132,8 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         tty = try? c.decodeIfPresent(String.self, forKey: .tty)
         termProgram = try? c.decodeIfPresent(String.self, forKey: .termProgram)
         entrypoint = try? c.decodeIfPresent(String.self, forKey: .entrypoint)
+        messagingSocket = try? c.decodeIfPresent(String.self, forKey: .messagingSocket)
+        permissionMode = try? c.decodeIfPresent(String.self, forKey: .permissionMode)
         lastTool = try? c.decodeIfPresent(String.self, forKey: .lastTool)
         lastTarget = try? c.decodeIfPresent(String.self, forKey: .lastTarget)
         lastToolAt = c.isoDate(.lastToolAt)

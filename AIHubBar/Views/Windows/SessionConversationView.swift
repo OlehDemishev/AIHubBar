@@ -105,7 +105,8 @@ final class ConversationFeed {
 }
 
 /// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
-/// stage 1). Under it, for a session AI Hub Bar runs itself, the field to write into it (stage 2).
+/// stage 1). Under it the field to write into it: a session AI Hub Bar runs itself (stage 2), or a Claude Code session
+/// open elsewhere (SPEC-session-window stage 1).
 struct SessionConversationView: View {
     let target: ConversationTarget
     @Environment(\.dismiss) private var dismiss
@@ -158,7 +159,7 @@ struct SessionConversationView: View {
                 }
                 .id(request.id)
             }
-            ConversationComposer(target: target)
+            ConversationComposer(target: target, feed: feed)
     }
 
     private var header: some View {
@@ -242,6 +243,7 @@ struct ConversationRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     Text("Вы").sectionCaption()
+                    if entry.via == .hub { Text(verbatim: "· AI Hub Bar").sectionCaption() }
                     if let at = entry.at { Text(verbatim: at.formatted(date: .omitted, time: .shortened)).sectionCaption() }
                 }
                 Text(verbatim: entry.text).scaledFont(size: 13.5).fixedSize(horizontal: false, vertical: true)
@@ -310,30 +312,102 @@ struct ConversationRow: View {
     }
 }
 
+/// Messages sent into a session open elsewhere that its conversation doesn't show yet: the socket answers nothing, so
+/// the transcript is the only sign the agent has read one.
+struct PendingMessages: Equatable {
+    struct Message: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+        /// The conversation's last entry when it was sent: only a later one can be this message.
+        let after: Int
+        let sentAt: Date
+    }
+
+    /// How long a session that isn't answering may take to show one before that is said.
+    static let patience: TimeInterval = 30
+
+    private(set) var messages: [Message] = []
+    /// Entries already taken as one of them: the same text sent twice waits for two.
+    private var seen: Set<Int> = []
+
+    mutating func sent(_ text: String, after: Int, at: Date = .now) {
+        messages.append(Message(text: SessionInbox.cleaned(text), after: after, sentAt: at))
+    }
+
+    mutating func update(_ entries: [SessionTranscript.Entry]) {
+        messages.removeAll { message in
+            guard let entry = entries.first(where: {
+                $0.id > message.after && $0.via == .hub && !seen.contains($0.id) && SessionInbox.cleaned($0.text) == message.text
+            }) else { return false }
+            seen.insert(entry.id)
+            return true
+        }
+    }
+
+    static func unseen(_ message: Message, running: Bool, now: Date) -> Bool {
+        !running && now.timeIntervalSince(message.sentAt) >= patience
+    }
+
+}
+
 /// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
-/// field and «Стоп»; a Claude Code or Codex session of this Mac no longer open anywhere can go on here («Продолжить здесь»); one
-/// open in a terminal goes on there.
+/// field and «Стоп»; a Claude Code session open elsewhere (`inbox`) gets the field, and what is sent waits until the
+/// conversation shows it; a Claude Code or Codex session of this Mac no longer open anywhere can go on here («Продолжить
+/// здесь»); any other one open in a terminal goes on there.
 struct ConversationComposer: View {
     let target: ConversationTarget
+    let feed: ConversationFeed
     @Environment(HostedSessions.self) private var hosted
     @Environment(SessionStore.self) private var sessions
     @Environment(MobileLinks.self) private var links
     @State private var text = ""
     @State private var problem: String?
     @State private var sending = false
+    @State private var pending = PendingMessages()
 
     private var session: Session { target.session }
 
-    /// Whether the field shows, and whether the session answers now («Стоп»).
-    private var writable: (on: Bool, answering: Bool) {
+    /// How the session is written into from here.
+    private enum Writing: Equatable {
+        case none
+        /// AI Hub Bar runs it; `answering` — «Стоп» shows.
+        case hosted(answering: Bool)
+        /// Open elsewhere (`SessionInbox`).
+        case inbox
+    }
+
+    private var writing: Writing {
         switch target.source {
         case .file:
-            guard let info = hosted.sessions[session.id] else { return (false, false) }
-            return (true, info.answering)
+            if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
+            guard let item = sessions.items.first(where: { $0.id == session.id }),
+                  SessionInbox.takes(item, among: sessions.items + sessions.hiddenItems) else { return .none }
+            return .inbox
         case .link(let pairing):
-            guard let row = links.sessionRow(session.id, on: pairing), row.writable else { return (false, false) }
-            return (true, row.running)
+            guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
+            if row.writable { return .hosted(answering: row.running) }
+            return row.inbox ? .inbox : .none
         }
+    }
+
+    /// Whether the session open elsewhere is in the middle of an answer; one waiting for a permission is too, and reads
+    /// the message after it.
+    private var running: Bool {
+        guard let state = sessions.items.first(where: { $0.id == session.id })?.state else { return false }
+        return state == .running || state == .waiting
+    }
+
+    /// Where the session is open, and what the agent does with a message from here.
+    private var inboxNote: String {
+        let current = sessions.items.first { $0.id == session.id }?.session ?? session
+        // The terminal first: one started from the Claude app's own shell inherits its entrypoint.
+        if current.tty != nil {
+            return String(localized: "Сессия открыта в Терминале. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
+        }
+        if current.entrypoint == "claude-desktop" {
+            return String(localized: "Сессия открыта в приложении Claude. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
+        }
+        return String(localized: "Сессия открыта в другом месте. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
     }
 
     private var resumable: Bool {
@@ -342,12 +416,44 @@ struct ConversationComposer: View {
     }
 
     var body: some View {
-        let state = writable
-        if state.on {
+        VStack(spacing: 0) {
+            // Outside the field's own block: a session that closed before reading still says so.
+            if !pending.messages.isEmpty { waiting }
+            bottom
+        }
+        .onChange(of: feed.entries) { pending.update(feed.entries) }
+    }
+
+    private var waiting: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            VStack(alignment: .leading, spacing: 4) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                ForEach(pending.messages) { message in
+                    let unseen = PendingMessages.unseen(message, running: running, now: context.date)
+                    Text(verbatim: unseen ? String(localized: "Не видно, что агент это прочёл. Проверьте там, где сессия открыта.")
+                        : running ? String(localized: "Отправлено: агент прочтёт после текущего шага") : String(localized: "Отправлено"))
+                        .scaledFont(size: 12)
+                        .foregroundStyle(unseen ? Color.failure : Design.Base.secondary.color)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 4)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private var bottom: some View {
+        let state = writing
+        if state != .none {
             VStack(alignment: .leading, spacing: 0) {
                 Rectangle().fill(Design.Base.separator.color).frame(height: 1)
                 if let problem {
                     Text(verbatim: problem).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
+                if state == .inbox {
+                    Text(verbatim: inboxNote).scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
                 HStack(alignment: .bottom, spacing: 10) {
@@ -356,13 +462,15 @@ struct ConversationComposer: View {
                         .scaledFont(size: 13.5)
                         .lineLimit(1...8)
                         .onSubmit(send)
-                    if state.answering {
+                    if state == .hosted(answering: true) {
                         Button("Стоп", action: stop)
                             .help("Остановить ответ; сессия останется")
                     }
                     Button("Отправить", action: send)
                         .keyboardShortcut(.return, modifiers: .command)
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
+                        // Into an open session only once the conversation is read: what was there before is not this message.
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending
+                                  || (state == .inbox && !feed.loaded))
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
@@ -385,19 +493,42 @@ struct ConversationComposer: View {
 
     private func send() {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty, !sending else { return }
+        let state = writing
+        guard !message.isEmpty, !sending, state != .none, state != .inbox || feed.loaded else { return }
+        // Read before sending: the agent may have written it down by the time the send returns.
+        let last = feed.entries.last?.id ?? -1
         switch target.source {
-        case .file:
+        case .file where state != .inbox:
             guard hosted.send(session.id, message) else { return }
             text = ""
+        case .file:
+            sending = true
+            Task {
+                if await hosted.write(message, into: session.id, in: sessions) {
+                    problem = nil
+                    waitFor(message, after: last)
+                } else {
+                    problem = String(localized: "Сообщение не отправлено: сессия там закрылась или не отвечает.")
+                }
+                sending = false
+            }
         case .link(let pairing):
             sending = true
             Task {
                 problem = await links.intoSession(session.id, text: message, on: pairing)
-                if problem == nil { text = "" }
+                if problem == nil {
+                    if state == .inbox { waitFor(message, after: last) } else { text = "" }
+                }
                 sending = false
             }
         }
+    }
+
+    private func waitFor(_ message: String, after: Int) {
+        // What was typed while it went stays.
+        if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
+        pending.sent(message, after: after)
+        pending.update(feed.entries)
     }
 
     private func stop() {

@@ -19,6 +19,12 @@ enum SessionTranscript {
         case note
     }
 
+    /// Who put a person's message in, when not the person at the session.
+    enum Via: String, Sendable {
+        /// AI Hub Bar, into a session open elsewhere (`SessionInbox`).
+        case hub
+    }
+
     struct Line: Equatable, Sendable, Identifiable {
         var n: Int
         var kind: Kind
@@ -27,6 +33,7 @@ enum SessionTranscript {
         var tool: String?
         /// Goes on from the line before: one text longer than `maxText`.
         var cont = false
+        var via: Via?
         var id: Int { n }
     }
 
@@ -35,6 +42,7 @@ enum SessionTranscript {
         var kind: Kind
         var text: String
         var tool: String?
+        var via: Via?
     }
 
     /// The wire's limit for one line's text.
@@ -55,7 +63,7 @@ enum SessionTranscript {
             var chunks = chunked(part.text)
             if chunks.isEmpty { chunks = [""] }
             for (index, chunk) in chunks.enumerated() {
-                lines.append(Line(n: lines.count, kind: part.kind, at: at, text: chunk, tool: part.tool, cont: index > 0))
+                lines.append(Line(n: lines.count, kind: part.kind, at: at, text: chunk, tool: part.tool, cont: index > 0, via: part.via))
             }
         }
     }
@@ -72,7 +80,10 @@ enum SessionTranscript {
 
     private static func claudeParts(_ record: [String: Any]) -> [Part] {
         // A subagent's own conversation and the text Claude Code adds for itself are not the person's conversation.
-        if record["isSidechain"] as? Bool == true || record["isMeta"] as? Bool == true { return [] }
+        if record["isSidechain"] as? Bool == true { return [] }
+        // Except what AI Hub Bar sent in: Claude Code files it as another process's message.
+        if let part = hubMessage(record) { return [part] }
+        if record["isMeta"] as? Bool == true { return [] }
         let message = record["message"] as? [String: Any]
         switch record["type"] as? String {
         case "user":
@@ -104,6 +115,36 @@ enum SessionTranscript {
         default:
             return []
         }
+    }
+
+    /// A message AI Hub Bar sent into the open session (`SessionInbox`): read while idle it is a `user` record with the
+    /// text wrapped in Claude Code's words about it; read mid-answer, a `queued_command` attachment with the bare text.
+    /// Another process's messages stay hidden.
+    private static func hubMessage(_ record: [String: Any]) -> Part? {
+        func isPeer(_ holder: [String: Any]) -> Bool { (holder["origin"] as? [String: Any])?["kind"] as? String == "peer" }
+        var text: String
+        switch record["type"] as? String {
+        case "user":
+            guard isPeer(record), let content = (record["message"] as? [String: Any])?["content"] as? String else { return nil }
+            text = content
+            let head = "Another Claude session sent a message:\n"
+            if text.hasPrefix(head) {
+                text.removeFirst(head.count)
+                // From the end: the person's own words can be the same.
+                if let tail = text.range(of: "\n\nThis came from another Claude session", options: .backwards) {
+                    text = String(text[..<tail.lowerBound])
+                }
+            }
+        case "attachment":
+            guard let attachment = record["attachment"] as? [String: Any], attachment["type"] as? String == "queued_command",
+                  isPeer(attachment), let prompt = attachment["prompt"] as? String else { return nil }
+            text = prompt
+        default:
+            return nil
+        }
+        guard text.hasPrefix(SessionInbox.prefix) else { return nil }
+        let rest = text.dropFirst(SessionInbox.prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
+        return rest.isEmpty ? nil : Part(kind: .user, text: rest, via: .hub)
     }
 
     /// The person's text, or what a slash command stands for; nil for text Claude Code adds around commands.
@@ -270,6 +311,7 @@ enum SessionTranscript {
         var at: Date?
         var text: String
         var tool: String?
+        var via: Via?
     }
 
     static func entries(_ lines: some Sequence<Line>) -> [Entry] {
@@ -278,7 +320,7 @@ enum SessionTranscript {
             if line.cont, !entries.isEmpty, entries[entries.count - 1].kind == line.kind {
                 entries[entries.count - 1].text += line.text
             } else {
-                entries.append(Entry(id: line.n, kind: line.kind, at: line.at, text: line.text, tool: line.tool))
+                entries.append(Entry(id: line.n, kind: line.kind, at: line.at, text: line.text, tool: line.tool, via: line.via))
             }
         }
         return entries

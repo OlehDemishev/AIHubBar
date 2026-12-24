@@ -87,7 +87,8 @@ extension Mobile {
                   let text = line["text"]?.string else { return nil }
             return SessionTranscript.Line(
                 n: Int(n), kind: kind, at: line["at"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
-                text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false)
+                text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false,
+                via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)))
         }
         return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
     }
@@ -580,18 +581,18 @@ final class MobileLinks {
         return states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
     }
 
-    /// A session there as that computer's last state gave it: whether its hub runs it itself (`writable`) and whether it
-    /// is answering now.
-    func sessionRow(_ session: String, on pairing: String) -> (writable: Bool, running: Bool)? {
+    /// A session there as that computer's last state gave it: whether its hub runs it itself (`writable`), whether it
+    /// is answering now, and whether one open elsewhere there takes a message (`inbox`).
+    func sessionRow(_ session: String, on pairing: String) -> (writable: Bool, running: Bool, inbox: Bool)? {
         // `states` is not observed; `lastStates` is, and changes with every state that comes. Without this read a view
         // that shows the row («Стоп» while it answers) stayed as it was drawn until something else redrew it.
         _ = lastStates[pairing]?.rev
         return Self.sessionRow(states[pairing]?.collections["sessions"]?[session])
     }
 
-    nonisolated static func sessionRow(_ row: Mobile.JSON?) -> (writable: Bool, running: Bool)? {
+    nonisolated static func sessionRow(_ row: Mobile.JSON?) -> (writable: Bool, running: Bool, inbox: Bool)? {
         guard let row = row?.object else { return nil }
-        return (row["writable"]?.bool == true, row["state"]?.string == "running")
+        return (row["writable"]?.bool == true, row["state"]?.string == "running", row["inbox"]?.bool == true)
     }
 
     /// The hub's answer to `session.send` / `session.interrupt`: nil when it took it, else why not, in words.
@@ -606,8 +607,8 @@ final class MobileLinks {
         }
     }
 
-    /// `session.send` (a text) or `session.interrupt` (nil) into a session that computer runs itself: nil once it took it,
-    /// else why not, in words.
+    /// `session.send` (a text) into a session that computer runs itself or has open (`inbox`), or `session.interrupt`
+    /// (nil) into one it runs: nil once it took it, else why not, in words.
     func intoSession(_ session: String, text: String?, on pairing: String) async -> String? {
         guard let client, let record = records[pairing] else { return String(localized: "Тот компьютер не ответил.") }
         var body: [(String, Mobile.JSONOut)] = [("session", .string(session))]
