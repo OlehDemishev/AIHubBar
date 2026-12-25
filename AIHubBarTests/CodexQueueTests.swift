@@ -31,6 +31,8 @@ struct CodexQueueTests {
         #expect(CodexQueue.isInteractive(["codex", "resume", thread]))
         #expect(!CodexQueue.isInteractive(["codex", "exec", "fix it"]))
         #expect(!CodexQueue.isInteractive(["codex", "-c", "a=b", "app-server", "--listen", "stdio://"]))
+        // A command line that couldn't be read.
+        #expect(!CodexQueue.isInteractive([]))
 
         var buffer = withUnsafeBytes(of: Int32(2)) { Array($0) }
         buffer += Array("/opt/codex".utf8) + [0, 0, 0] + Array("codex".utf8) + [0] + Array("exec".utf8) + [0] + Array("HOME=/u".utf8) + [0]
@@ -57,9 +59,10 @@ struct CodexQueueTests {
     }
 
     private func session(_ id: String? = nil, state: Session.State = .done, tty: String? = "/dev/ttys001",
-                         updated: Date = .now) throws -> SessionStore.Item {
+                         updated: Date = .now, rollout: URL? = nil) throws -> SessionStore.Item {
         var more: [String: Any] = ["agent": "codex"]
         if let tty { more["tty"] = tty }
+        if let rollout { more["transcript_path"] = rollout.path }
         return try openSession(id ?? thread, socket: nil, state: state, updated: updated, more: more)
     }
 
@@ -88,7 +91,7 @@ struct CodexQueueTests {
     }
 
     /// A stand-in for `codex`: `queue` writes its arguments down and answers as Codex does (or with `failing`), and
-    /// `app-server` takes the queued message back.
+    /// `app-server` takes the queued message back, after as many refusals as the file `fails` counts.
     private func fakeCodex(in folder: URL, failing: String? = nil) throws -> URL {
         let script = folder.appending(path: "codex")
         let answer = failing.map { "echo \"\($0)\" >&2; exit 1" } ?? "echo \"Queued message \(message) for thread $3.\""
@@ -103,7 +106,15 @@ struct CodexQueueTests {
         while read -r line; do
           case "$line" in
             *'"method":"initialize"'*) echo '{"id":1,"result":{}}' ;;
-            *'thread/queue/delete'*) printf '%s\\n' "$line" >> "$here/delete.txt"; echo '{"id":2,"result":{"deleted":true}}' ;;
+            *'thread/queue/delete'*)
+              printf '%s\\n' "$line" >> "$here/delete.txt"
+              left=$(cat "$here/fails" 2>/dev/null || echo 0)
+              if [ "$left" -gt 0 ]; then
+                echo $((left - 1)) > "$here/fails"
+                echo '{"id":2,"error":{"code":-32603,"message":"database is locked"}}'
+              else
+                echo '{"id":2,"result":{"deleted":true}}'
+              fi ;;
           esac
         done
         """.write(to: script, atomically: true, encoding: .utf8)
@@ -118,7 +129,110 @@ struct CodexQueueTests {
         hosted.codexHome = folder
         hosted.codexPath = { codex.path }
         hosted.queueWatchInterval = .milliseconds(20)
+        hosted.queueRetryInterval = .milliseconds(20)
         return hosted
+    }
+
+    private func turn(_ approval: String = "never", sandbox: String = "read-only") -> String {
+        #"{"timestamp":"2026-12-25T06:47:16.751Z","type":"turn_context","payload":{"cwd":"/p","approval_policy":"\#(approval)","sandbox_policy":{"type":"\#(sandbox)"},"model":"gpt-6-luna"}}"#
+    }
+
+    private func applied(_ approval: String, profile: String) -> String {
+        #"{"timestamp":"2026-12-25T06:47:16.751Z","ordinal":10,"type":"event_msg","payload":{"type":"thread_settings_applied","thread_id":"\#(thread)","thread_settings":{"approval_policy":"\#(approval)","permission_profile":\#(profile)}}}"#
+    }
+
+    private let readOnly = #"{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"}]},"network":"restricted"}"#
+
+    private func rollout(in folder: URL, _ lines: [String]) throws -> URL {
+        let url = folder.appending(path: "rollout-\(UUID().uuidString).jsonl")
+        try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: url)
+        return url
+    }
+
+    private func add(_ line: String, to url: URL) throws {
+        let file = try FileHandle(forWritingTo: url)
+        defer { try? file.close() }
+        try file.seekToEnd()
+        try file.write(contentsOf: Data((line + "\n").utf8))
+    }
+
+    @Test func theModeIsTheNewestRecords() throws {
+        func mode(_ line: String) -> CodexAccess? { CodexAccess.mode(Data(line.utf8)) }
+        #expect(mode(turn("never", sandbox: "danger-full-access")) == .free)
+        #expect(mode(turn("never", sandbox: "read-only")) == .limited)
+        #expect(mode(turn("never", sandbox: "workspace-write")) == .limited)
+        #expect(mode(turn("on-request", sandbox: "danger-full-access")) == .limited)
+        #expect(mode(applied("never", profile: #"{"type":"disabled"}"#)) == .free)
+        #expect(mode(applied("never", profile: readOnly)) == .limited)
+        #expect(mode(#"{"type":"turn_context","payload":{"cwd":"/p"}}"#) == .unknown)
+        #expect(mode(#"{"type":"turn_context","payload":{"approval_policy":"never"}}"#) == .unknown)
+        // Said in the conversation, not a record.
+        #expect(mode(#"{"type":"response_item","payload":{"type":"message","content":"turn_context thread_settings_applied"}}"#) == nil)
+
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // A long answer after the record: found from the end, over many pieces.
+        let long = #"{"type":"response_item","payload":{"text":"\#(String(repeating: "я", count: 3000))"}}"#
+        let url = try rollout(in: folder, [turn("never", sandbox: "danger-full-access"), turn(), long, long])
+        #expect(CodexAccess.read(url, piece: 100)?.access == .limited)
+        #expect(try CodexAccess.read(rollout(in: folder, [long]))?.access == nil)
+        #expect(CodexAccess.read(folder.appending(path: "nothing.jsonl")) == nil)
+    }
+
+    @Test func aChangeOfModeInTheSessionIsSeen() async throws {
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = try rollout(in: folder, [turn()])
+        let hosted = HostedSessions()
+        let session = try self.session(rollout: url).session
+        #expect(hosted.codexAccess(of: session) == .limited)
+        try add(applied("never", profile: #"{"type":"disabled"}"#), to: url)
+        #expect(hosted.codexAccess(of: session) == .free)
+        // What follows says nothing of the mode: it stays.
+        try add(#"{"type":"event_msg","payload":{"type":"token_count"}}"#, to: url)
+        #expect(hosted.codexAccess(of: session) == .free)
+        #expect(await hosted.codexAccessNow(of: session) == .free)
+        try add(turn("on-request", sandbox: "workspace-write"), to: url)
+        #expect(hosted.codexAccess(of: session) == .limited)
+        #expect(await hosted.codexAccessNow(of: session) == .limited)
+        #expect(try hosted.codexAccess(of: self.session().session) == .unknown)
+    }
+
+    @Test func aDeviceIsNotLetIntoASessionThatAsksNothing() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let codex = try fakeCodex(in: folder)
+        mac.hosted.codexHome = folder
+        mac.hosted.codexPath = { codex.path }
+        mac.hosted.codexHolds = { _, _ in true }
+        let queued = folder.appending(path: "queue.txt")
+        func inbox() throws -> Bool {
+            let row = try #require(mac.state.collections()["sessions"]?.first)
+            return try Mobile.parseJSON(row.value.bytes).object?["inbox"] == .bool(true)
+        }
+
+        // A mode that can't be read, then one that asks for nothing.
+        for url in [nil, try rollout(in: folder, [turn("never", sandbox: "danger-full-access")])] {
+            mac.sessions.showDemo(items: [try session(rollout: url)], approvals: [:])
+            #expect(try !inbox())
+            #expect(await mac.send(.sessionSend(session: thread, text: "x")) == false)
+            #expect(await mac.hosted.write("x", into: thread, in: mac.sessions, fromThisMac: false) != nil)
+        }
+        #expect(!FileManager.default.fileExists(atPath: queued.path) && mac.noted.isEmpty)
+        // The person at this Mac writes into it all the same.
+        #expect(await mac.hosted.write("x", into: thread, in: mac.sessions) == nil)
+        #expect(FileManager.default.fileExists(atPath: queued.path))
+
+        // The mode changes between the row and the message.
+        let url = try rollout(in: folder, [turn()])
+        mac.sessions.showDemo(items: [try session(rollout: url)], approvals: [:])
+        #expect(try inbox())
+        try FileManager.default.removeItem(at: queued)
+        try add(turn("never", sandbox: "danger-full-access"), to: url)
+        #expect(await mac.send(.sessionSend(session: thread, text: "x")) == false)
+        #expect(!FileManager.default.fileExists(atPath: queued.path))
     }
 
     private func temporary() throws -> URL {
@@ -172,6 +286,66 @@ struct CodexQueueTests {
         #expect(asked.contains(#""queuedSubmissionId":"\#(message)""#) && asked.contains(#""threadId":"\#(thread)""#))
     }
 
+    @Test func aQueueThatCantBeReadIsStillWatched() async throws {
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hosted = try hosted(folder, codex: fakeCodex(in: folder))
+        var open = true
+        hosted.codexHolds = { _, _ in open }
+        let database = folder.appending(path: "queue_1.sqlite")
+        try Data("not a database, as one that can't be read just now".utf8).write(to: database)
+        #expect(CodexQueue.queued(message, home: folder) == .unknown)
+
+        try await hosted.queue("привет", into: thread, pid: getpid())
+        try await Task.sleep(for: .milliseconds(200))
+        try FileManager.default.removeItem(at: database)
+        try queue(in: folder)
+        #expect(CodexQueue.queued(message, home: folder) == .waiting)
+        #expect(CodexQueue.queued(thread, home: folder) == .gone)
+        open = false
+        await until { !hosted.withdrawn.isEmpty }
+        #expect(hosted.withdrawn == [thread: ["привет"]] && hosted.stuck.isEmpty)
+    }
+
+    @Test func aMessageNotTakenBackAtOnceIsTriedAgain() async throws {
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hosted = try hosted(folder, codex: fakeCodex(in: folder))
+        hosted.codexHolds = { _, _ in false }
+        try queue(in: folder)
+        try Data("2\n".utf8).write(to: folder.appending(path: "fails"))
+
+        try await hosted.queue("привет", into: thread, pid: getpid())
+        await until { !hosted.withdrawn.isEmpty }
+        let asked = try String(contentsOf: folder.appending(path: "delete.txt"), encoding: .utf8)
+        #expect(asked.split(separator: "\n").count == 3)
+        #expect(hosted.withdrawn == [thread: ["привет"]] && hosted.stuck.isEmpty)
+    }
+
+    @Test func aMessageThatCantBeTakenBackIsSaidToStay() async throws {
+        let folder = try temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hosted = try hosted(folder, codex: fakeCodex(in: folder))
+        hosted.codexHolds = { _, _ in false }
+        try queue(in: folder)
+        try Data("100\n".utf8).write(to: folder.appending(path: "fails"))
+
+        try await hosted.queue("привет", into: thread, pid: getpid())
+        await until { !hosted.stuck.isEmpty }
+        #expect(hosted.stuck == [thread: [message]] && hosted.withdrawn.isEmpty)
+        let asked = try String(contentsOf: folder.appending(path: "delete.txt"), encoding: .utf8)
+        #expect(asked.split(separator: "\n").count == HostedSessions.queueDeleteAttempts)
+        // Gone later (the session was opened again): the line goes too.
+        try FileManager.default.removeItem(at: folder.appending(path: "queue_1.sqlite"))
+        let empty = Process()
+        empty.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
+        empty.arguments = [folder.appending(path: "queue_1.sqlite").path, "CREATE TABLE queued_items (id TEXT PRIMARY KEY);"]
+        try empty.run()
+        empty.waitUntilExit()
+        await until { hosted.stuck[thread]?.isEmpty != false }
+        #expect(hosted.stuck[thread]?.isEmpty != false)
+    }
+
     @Test func aRefusalIsSaidInWords() async throws {
         let folder = try temporary()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -194,7 +368,7 @@ struct CodexQueueTests {
         mac.hosted.codexHome = folder
         mac.hosted.codexPath = { codex.path }
         mac.hosted.codexHolds = { _, _ in true }
-        mac.sessions.showDemo(items: [try session()], approvals: [:])
+        mac.sessions.showDemo(items: [try session(rollout: rollout(in: folder, [turn()]))], approvals: [:])
         let row = try #require(mac.state.collections()["sessions"]?.first)
         #expect(try Mobile.parseJSON(row.value.bytes).object?["inbox"] == .bool(true))
 

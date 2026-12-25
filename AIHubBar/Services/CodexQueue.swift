@@ -4,7 +4,8 @@ import Foundation
 /// Writing into a Codex session open in Terminal on this Mac, through Codex's own `codex queue`
 /// (docs/specs/SPEC-session-window.md, «Codex»; checked on codex-cli 0.173.0). The command succeeds for a closed session
 /// too, and the message then waits for whoever opens the session next. So AI Hub Bar asks first who holds the thread,
-/// and takes the message back when the session is closed before reading it. The text is never logged.
+/// and takes the message back when the session is closed before reading it; one it can't take back it says so about.
+/// The text is never logged.
 enum CodexQueue {
     enum Failure: LocalizedError, Equatable {
         /// The session's process no longer has the thread open.
@@ -82,8 +83,9 @@ enum CodexQueue {
     }
 
     /// `codex exec` and `review` end with their answer, the servers belong to another app: none reads the queue later.
+    /// A command line that couldn't be read says nothing, so it is a no.
     static func isInteractive(_ arguments: [String]) -> Bool {
-        !arguments.dropFirst().contains { ["exec", "review", "app-server", "mcp-server", "exec-server"].contains($0) }
+        !arguments.isEmpty && !arguments.dropFirst().contains { ["exec", "review", "app-server", "mcp-server", "exec-server"].contains($0) }
     }
 
     private static func hasOpen(pid: Int32, device: dev_t, inode: ino_t) -> Bool {
@@ -131,21 +133,36 @@ enum CodexQueue {
 
     // MARK: A message not read yet
 
+    enum Queued: Equatable {
+        case waiting, gone
+        /// The queue couldn't be read this time: not the same as the message being gone.
+        case unknown
+    }
+
     /// Whether the message still waits in Codex's queue (`queue_<N>.sqlite`); read only.
-    static func isWaiting(_ message: String, home: URL) -> Bool {
+    static func queued(_ message: String, home: URL) -> Queued {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: home.path)) ?? []
         let newest = names.compactMap { name -> (Int, String)? in
             guard name.hasPrefix("queue_"), name.hasSuffix(".sqlite"),
                   let number = Int(name.dropFirst("queue_".count).dropLast(".sqlite".count)) else { return nil }
             return (number, name)
         }.max { $0.0 < $1.0 }
-        guard let newest else { return false }
-        return !SQLiteReader.rows(home.appending(path: newest.1), "SELECT 1 FROM queued_items WHERE id = ?", [.text(message)]).isEmpty
+        guard let newest, let rows = SQLiteReader.knownRows(home.appending(path: newest.1),
+                                                           "SELECT 1 FROM queued_items WHERE id = ?", [.text(message)])
+        else { return .unknown }
+        return rows.isEmpty ? .gone : .waiting
     }
 
-    /// Takes a queued message back through `codex app-server` (`thread/queue/delete`); true when it was still there.
+    enum Deletion: Equatable {
+        case deleted
+        /// Codex read it, or someone else took it out.
+        case notThere
+        case failed
+    }
+
+    /// Takes a queued message back through `codex app-server` (`thread/queue/delete`).
     @MainActor
-    static func delete(_ message: String, thread: String, executable: String, home: URL, errorURL: URL) async -> Bool {
+    static func delete(_ message: String, thread: String, executable: String, home: URL, errorURL: URL) async -> Deletion {
         var environment = ProcessRunner.environment()
         environment["CODEX_HOME"] = home.path
         do {
@@ -159,10 +176,13 @@ enum CodexQueue {
             let result = try await connection.call(timeout: timeout) {
                 CodexAppServer.queueDelete($0, thread: thread, message: message)
             }
-            return (try? JSONSerialization.jsonObject(with: result) as? [String: Any])?["deleted"] as? Bool == true
+            guard let deleted = (try? JSONSerialization.jsonObject(with: result) as? [String: Any])?["deleted"] as? Bool else {
+                return .failed
+            }
+            return deleted ? .deleted : .notThere
         } catch {
             AppLog.error("Codex queue: a message was not taken back: \(error.localizedDescription)")
-            return false
+            return .failed
         }
     }
 }
@@ -177,6 +197,12 @@ extension HostedSessions {
         codexHolds ?? { [codexHome] in CodexQueue.holds(pid: $0, thread: $1, home: codexHome) }
     }
 
+    /// What the hub marks `inbox` for a device: `takesMessage`, and not a Codex session that would do anything it is told
+    /// without asking, or whose mode can't be read (`CodexAccess`).
+    func takesFromDevice(_ item: SessionStore.Item, among items: [SessionStore.Item]) -> Bool {
+        takesMessage(item, among: items) && (item.session.agent != .codex || codexAccess(of: item.session) == .limited)
+    }
+
     /// Into a Codex session open in Terminal (`takesMessage` said yes).
     func queue(_ text: String, into id: String, pid: Int32) async throws(CodexQueue.Failure) {
         guard let executable = codexPath() else { throw .noCodex }
@@ -189,19 +215,42 @@ extension HostedSessions {
         Task { @MainActor [weak self] in await self?.watch(message, text: cleaned, thread: id, pid: pid, executable: executable) }
     }
 
+    /// Until Codex reads the message; a session closed first has it taken back, tried a few times.
     private func watch(_ message: String, text: String, thread: String, pid: Int32, executable: String) async {
         let home = codexHome
-        while await Task.detached(priority: .utility, operation: { CodexQueue.isWaiting(message, home: home) }).value {
-            if !holdsThread(pid, thread) {
-                let errors = directory.appending(path: "codex-queue.stderr.log")
-                guard await CodexQueue.delete(message, thread: thread, executable: executable, home: home, errorURL: errors) else { return }
+        func queued() async -> CodexQueue.Queued {
+            await Task.detached(priority: .utility) { CodexQueue.queued(message, home: home) }.value
+        }
+        while true {
+            if await queued() == .gone { return }
+            if !holdsThread(pid, thread) { break }
+            try? await Task.sleep(for: queueWatchInterval)
+        }
+        let errors = directory.appending(path: "codex-queue.stderr.log")
+        for attempt in 1...Self.queueDeleteAttempts {
+            switch await CodexQueue.delete(message, thread: thread, executable: executable, home: home, errorURL: errors) {
+            case .deleted:
                 withdrawn[thread, default: []].insert(text)
                 AppLog.info("Codex session \(thread) closed before reading a queued message: taken back")
                 ActionJournal.record(.other, keys: [ActionJournal.sessionKey(thread)],
                                      detail: String(localized: "Сообщение убрано из очереди Codex: сессию закрыли раньше"), origin: .mac)
                 return
+            case .notThere:
+                return
+            case .failed:
+                guard attempt < Self.queueDeleteAttempts else { break }
+                try? await Task.sleep(for: queueRetryInterval)
+                if await queued() == .gone { return }
             }
-            try? await Task.sleep(for: queueWatchInterval)
         }
+        stuck[thread, default: []].insert(message)
+        AppLog.error("Codex session \(thread): a queued message was not taken back and stays in Codex's queue")
+        ActionJournal.record(.other, keys: [ActionJournal.sessionKey(thread)],
+                             detail: String(localized: "Сообщение осталось в очереди Codex: убрать его не удалось"), origin: .mac)
+        // The line stays while the message does.
+        while await queued() != .gone {
+            try? await Task.sleep(for: queueWatchInterval * 10)
+        }
+        stuck[thread]?.remove(message)
     }
 }

@@ -54,6 +54,16 @@ enum SQLiteReader {
         return query("file:\(path)?mode=ro", sql, bindings) ?? query("file:\(path)?mode=ro&immutable=1", sql, bindings) ?? []
     }
 
+    /// As `rows`, for a reader that must not take «can't read it now» for «no rows»: nil when it can't tell. The immutable
+    /// reading misses what is still in the `-wal`, so it is used only when there is nothing there.
+    static func knownRows(_ database: URL, _ sql: String, _ bindings: [Value] = []) -> [[Value?]]? {
+        guard FileManager.default.fileExists(atPath: database.path) else { return nil }
+        let path = database.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? database.path
+        if let rows = query("file:\(path)?mode=ro", sql, bindings) { return rows }
+        let log = (try? FileManager.default.attributesOfItem(atPath: database.path + "-wal"))?[.size] as? Int
+        return (log ?? 0) == 0 ? query("file:\(path)?mode=ro&immutable=1", sql, bindings) : nil
+    }
+
     /// Nil when the database can't be opened or read.
     private static func query(_ uri: String, _ sql: String, _ bindings: [Value]) -> [[Value?]]? {
         var db: OpaquePointer?

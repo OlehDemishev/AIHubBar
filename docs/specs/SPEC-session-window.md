@@ -130,14 +130,19 @@ phone and a second Mac over a real link.
 **How AI Hub Bar does it** (`CodexQueue`, the same field and the same `session.send` as for Claude Code):
 
 - A session takes a message when it is this Mac's, not over, has a Terminal (`tty`), the process of its hook's record
-  keeps its thread's lock open and is an interactive Codex (not `exec`, `review` or a server), and that process has no
-  newer record.
+  keeps its thread's lock open and is an interactive Codex (not `exec`, `review` or a server; a command line that can't
+  be read counts as not), and that process has no newer record. A device needs one thing more, the session's mode
+  («Security»).
 - The text goes as `From AI Hub Bar: …`, one `--message=` argument, at most 16 000 characters, no control characters but
   the line break and the tab; `CODEX_HOME` is the folder whose lock was checked; 15 seconds to answer. The mark is how a
   person in Terminal sees where it came from, and how the conversation and the phone tell that it arrived (`via: "hub"`).
 - While the message waits, AI Hub Bar looks every 3 seconds: a session closed before reading it has the message taken
   back, the field says so and «Журнал» records it.
-- Left: AI Hub Bar quit while a message still waits, and Codex closed after that, leaves it in the queue for the next
+- The look has three answers: waiting, gone, or can't tell (the database is busy or unreadable; the immutable reading,
+  which misses what is in the `-wal`, is used only when there is none). «Can't tell» keeps watching. A message that
+  isn't taken back is tried 4 times, 5 seconds apart; if it still is there, a red line under the conversation and a
+  record in «Журнал» say that it stays in Codex's queue and will run when the session is opened again.
+- Left: the line about a message that stayed is not kept over a restart of AI Hub Bar. AI Hub Bar quit while a message still waits, and Codex closed after that, leaves it in the queue for the next
   opening. After `/new` and before the first message there, the text goes to the earlier conversation in the background
   of that window. A session whose hooks were never trusted in Codex (`/hooks`) is not in the list, so nothing can be
   written into it.
@@ -273,8 +278,15 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
 
 ## Security
 
-- **Codex takes a queued message as the person's own**, under the permissions of that session: a session started with
-  no sandbox and no approvals does what the message asks without asking. A paired device may write, as everywhere.
+- **Codex takes a queued message as the person's own**, under the permissions of that session. So a paired device (the
+  phone, another Mac) may not write into a session that asks nothing and has no sandbox: `approval_policy: never`
+  together with `sandbox_policy.type: danger-full-access` (in `thread_settings_applied`: a `disabled` or unrestricted
+  `permission_profile`), or into one whose mode can't be read. The mode is the newest `turn_context` or
+  `thread_settings_applied` of the session's file, read from its end. It decides the row's `inbox` and is read anew at
+  `session.send`. From this Mac's window such a session takes a message, and the line under the field says it does what
+  it is asked without asking. A mode changed while a message already waits is not looked at again.
+  Tried on codex-cli 0.173.0: `thread/settings/update` writes `thread_settings_applied` at once, with no answer in
+  between; the change through Terminal's own `/permissions` was not tried.
 - **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:»
   (into Codex too, whose own queue adds no mark).
   AI Hub Bar adds nothing that claims consent, presses no keys in other apps, and never runs a second process on an open

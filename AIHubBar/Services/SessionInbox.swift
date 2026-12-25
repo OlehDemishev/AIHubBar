@@ -153,6 +153,11 @@ extension HostedSessions {
         guard let item = store.items.first(where: { $0.id == id }), takesMessage(item, among: known),
               let pid = item.session.claudePID else { return closed }
         if item.session.agent == .codex {
+            // A device's request is checked again against the file as it is now, not as the row saw it.
+            if !fromThisMac, await codexAccessNow(of: item.session) != .limited {
+                AppLog.info("Message from a device into Codex session \(id) refused: it asks for nothing, or its mode can't be read")
+                return closed
+            }
             do {
                 try await queue(text, into: id, pid: pid)
             } catch {

@@ -198632,6 +198632,234 @@
         }
       }
     },
+    "Эта сессия выполняет просьбы без вопросов: у Codex нет ни подтверждений, ни песочницы. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الجلسة تنفّذ الطلبات دون أن تسأل: ليس لدى Codex موافقات ولا بيئة معزولة. يصل النص موسومًا بعبارة «From AI Hub Bar»، ويقرؤه Codex بعد أن ينهي ردّه. لا يمكن الكتابة إليها من الهاتف أو من أجهزة Mac أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sitzung führt Bitten ohne Rückfrage aus: Codex hat weder Bestätigungen noch eine Sandbox. Der Text kommt mit dem Hinweis „From AI Hub Bar“ an, und Codex liest ihn, sobald die Antwort fertig ist. Vom Telefon und von anderen Macs aus kann man nicht in diese Sitzung schreiben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session does what it is asked without asking back: Codex has no approvals and no sandbox. The text arrives marked “From AI Hub Bar”, and Codex reads it when it finishes its answer. Phones and other Macs can’t write into it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta sesión hace lo que se le pide sin preguntar: Codex no tiene confirmaciones ni entorno aislado. El texto llega marcado como «From AI Hub Bar» y Codex lo lee al terminar su respuesta. No se puede escribir en ella desde el teléfono ni desde otros Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette session exécute les demandes sans rien demander : Codex n’a ni confirmations ni bac à sable. Le texte arrive avec la mention « From AI Hub Bar », et Codex le lit une fois sa réponse terminée. Impossible d’y écrire depuis un téléphone ou un autre Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi ini menjalankan permintaan tanpa bertanya: Codex tidak punya persetujuan maupun sandbox. Teks tiba dengan tanda “From AI Hub Bar”, dan Codex membacanya setelah selesai menjawab. Ponsel dan Mac lain tidak bisa menulis ke sesi ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa sessione esegue le richieste senza chiedere: Codex non ha né conferme né sandbox. Il testo arriva contrassegnato «From AI Hub Bar» e Codex lo legge quando finisce la risposta. Da telefono e da altri Mac non si può scrivere in questa sessione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションは確認なしで依頼を実行します。Codexには承認もサンドボックスもありません。テキストは「From AI Hub Bar」という印付きで届き、Codexは回答を終えてから読みます。スマートフォンや他のMacからは書き込めません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 세션은 묻지 않고 요청을 실행합니다. Codex에 승인 절차도 샌드박스도 없습니다. 텍스트는 ‘From AI Hub Bar’ 표시와 함께 전달되며, Codex가 답변을 마친 뒤 읽습니다. 휴대폰이나 다른 Mac에서는 이 세션에 쓸 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta sesja wykonuje prośby bez pytania: Codex nie ma ani potwierdzeń, ani piaskownicy. Tekst przyjdzie z dopiskiem „From AI Hub Bar”, a Codex przeczyta go po zakończeniu odpowiedzi. Z telefonu i innych Maców nie można do niej pisać."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta sessão faz o que é pedido sem perguntar: o Codex não tem confirmações nem sandbox. O texto chega marcado com “From AI Hub Bar”, e o Codex o lê quando termina a resposta. Não é possível escrever nela pelo telefone nem por outros Macs."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця сесія виконує прохання без запитань: у Codex немає ні підтверджень, ні пісочниці. Текст прийде з позначкою «From AI Hub Bar», і Codex прочитає його, коли закінчить відповідь. З телефона й інших Mac писати в неї не можна."
+          }
+        }
+      }
+    },
+    "Сообщение осталось в очереди Codex: убрать его не удалось": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بقيت رسالة في قائمة انتظار Codex: تعذّرت إزالتها"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Nachricht ist in der Codex-Warteschlange geblieben: Sie ließ sich nicht entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A message stayed in Codex’s queue: it couldn’t be removed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mensaje se ha quedado en la cola de Codex: no se ha podido quitar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un message est resté dans la file de Codex : impossible de le retirer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebuah pesan tertinggal di antrean Codex: tidak bisa dihapus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un messaggio è rimasto nella coda di Codex: non è stato possibile toglierlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージがCodexのキューに残りました。取り除けませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지가 Codex 대기열에 남았습니다. 제거하지 못했습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość została w kolejce Codex: nie udało się jej usunąć"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma mensagem ficou na fila do Codex: não foi possível removê-la"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення залишилося в черзі Codex: прибрати його не вдалося"
+          }
+        }
+      }
+    },
+    "Codex закрыли, а убрать сообщение из очереди не удалось: оно выполнится, когда сессию откроют снова.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُغلق Codex وتعذّرت إزالة الرسالة من قائمة الانتظار: ستُنفَّذ عند فتح الجلسة من جديد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex wurde geschlossen, und die Nachricht ließ sich nicht aus der Warteschlange entfernen: Sie wird ausgeführt, sobald die Sitzung wieder geöffnet wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex was closed and the message couldn’t be removed from the queue: it will run when the session is opened again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex se cerró y no se pudo quitar el mensaje de la cola: se ejecutará cuando se vuelva a abrir la sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex a été fermé et le message n’a pas pu être retiré de la file : il sera exécuté à la réouverture de la session."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ditutup dan pesan tidak bisa dihapus dari antrean: pesan akan dijalankan saat sesi dibuka lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex è stato chiuso e non è stato possibile togliere il messaggio dalla coda: verrà eseguito alla riapertura della sessione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexが閉じられ、メッセージをキューから取り除けませんでした。セッションを再び開くと実行されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex가 닫혔고 메시지를 대기열에서 제거하지 못했습니다. 세션을 다시 열면 실행됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex zamknięto, a wiadomości nie udało się usunąć z kolejki: wykona się, gdy sesja zostanie znów otwarta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex foi fechado e não foi possível tirar a mensagem da fila: ela será executada quando a sessão for aberta de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex закрили, а прибрати повідомлення з черги не вдалося: воно виконається, коли сесію відкриють знову."
+          }
+        }
+      }
+    },
     "Сессия открыта в Терминале. Codex получит текст с пометкой «From AI Hub Bar» и прочтёт, когда закончит ответ. Разрешение текстом не дать, и команды со «/» не сработают.": {
       "localizations": {
         "ar": {

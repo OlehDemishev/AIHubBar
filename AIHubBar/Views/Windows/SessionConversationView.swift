@@ -405,6 +405,10 @@ struct ConversationComposer: View {
     private var inboxNote: String {
         // Codex takes messages in Terminal only.
         if session.agent == .codex {
+            let now = sessions.items.first { $0.id == session.id }?.session ?? session
+            if case .file = target.source, hosted.codexAccess(of: now) == .free {
+                return String(localized: "Эта сессия выполняет просьбы без вопросов: у Codex нет ни подтверждений, ни песочницы. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.")
+            }
             return String(localized: "Сессия открыта в Терминале. Codex получит текст с пометкой «From AI Hub Bar» и прочтёт, когда закончит ответ. Разрешение текстом не дать, и команды со «/» не сработают.")
         }
         let current = sessions.items.first { $0.id == session.id }?.session ?? session
@@ -436,6 +440,7 @@ struct ConversationComposer: View {
         VStack(spacing: 0) {
             // Outside the field's own block: a session that closed before reading still says so.
             if !pending.messages.isEmpty { waiting }
+            if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
         .onChange(of: feed.entries) { pending.update(feed.entries) }
@@ -461,6 +466,17 @@ struct ConversationComposer: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var leftInQueue: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            Text(verbatim: String(localized: "Codex закрыли, а убрать сообщение из очереди не удалось: оно выполнится, когда сессию откроют снова."))
+                .scaledFont(size: 12).foregroundStyle(Color.failure)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var bottom: some View {

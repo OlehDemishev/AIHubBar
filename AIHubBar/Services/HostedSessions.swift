@@ -61,6 +61,12 @@ final class HostedSessions {
     @ObservationIgnored var queueWatchInterval: Duration = .seconds(3)
     /// Messages taken back from Codex's queue, by session: it closed before reading them.
     var withdrawn: [String: Set<String>] = [:]
+    /// Queued messages that couldn't be taken back from a closed session, by session: each runs when it is opened again.
+    var stuck: [String: Set<String>] = [:]
+    static let queueDeleteAttempts = 4
+    @ObservationIgnored var queueRetryInterval: Duration = .seconds(5)
+    /// The mode read from a Codex session's file, by path (`codexAccess`).
+    @ObservationIgnored var codexModes: [String: CodexAccess.Known] = [:]
     /// Where a Codex session's row goes (`HostedRow`).
     @ObservationIgnored var sessionsDirectory = SessionFiles.sessionsDirectory
     @ObservationIgnored var approvalsDirectory = ApprovalFiles.directory
