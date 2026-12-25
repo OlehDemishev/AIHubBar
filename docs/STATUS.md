@@ -5,7 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- Gemini CLI's requests of the day counted from its new `.jsonl` session files (Mac and Windows; the count was always 0), and `agy --hub` of the Gemini app no longer taken for an open Antigravity (branch `fix/gemini-count-and-agy-hub`; not merged, not in a build)
+- Gemini CLI's requests of the day counted from its new `.jsonl` session files (Mac and Windows; the count was always 0), and `agy --hub` of the Gemini app no longer taken for an open Antigravity (branch `fix/gemini-count-and-agy-hub`, merged #1193, 2026-12-25; not in a build)
 - writing into a Claude Code session open elsewhere (SPEC-session-window stage 1, agreed 2026-12-25): the Mac's side — from «Переписка», and `session.send` from paired devices into an open session — merged #1189, 2026-12-25, on Oleh's «Вливай оба»; not in a build, not seen in the running app; the phone's field merged as AIHubBar-mobile#98 and its vectors here as #1191, the same day, on Oleh's second «Вливай оба»; stage 2 (go on with a closed session and start one on any connected computer) in work on `feat/session-resume` since Oleh's «Начинай 2й этап»
 - the session window (docs/specs/SPEC-session-window.md): how to write into a session open elsewhere tried on throwaway sessions, the design with 14 pictures in `build/session-window/`, eight stages that cover the phone and every connected computer (Oleh 2026-12-24) (branch `claude/session-window-da2efd`, 2026-12-24; merged #1188, 2026-12-25)
 - Lumen stays in beta into 1.0: the «бета» badge and a notice about costs when it is switched on (branch `claude/lumen-beta-cost-notice-5739b9`, merged #1186, 2026-12-24, on Oleh's «Вливай»; not in a build)
