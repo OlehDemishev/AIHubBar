@@ -19,9 +19,11 @@ enum SessionInbox {
     }
 
     /// Whether this session of `items` takes a message. Sessions AI Hub Bar runs are the caller's to leave out.
-    /// `holdsThread`: whether a Codex session's process still has its thread open (`CodexQueue.holds`).
+    /// `holdsThread`: whether a Codex session's process still has its thread open (`CodexQueue.holds`). `inService`:
+    /// the answer for a Codex session its background service holds (`HostedSessions.takesThroughService`), else nil.
     static func takes(_ item: SessionStore.Item, among items: [SessionStore.Item],
-                      holdsThread: (Int32, String) -> Bool = { CodexQueue.holds(pid: $0, thread: $1) }) -> Bool {
+                      holdsThread: (Int32, String) -> Bool = { CodexQueue.holds(pid: $0, thread: $1) },
+                      inService: (Session) -> Bool? = { _ in nil }) -> Bool {
         let session = item.session
         guard session.machine == nil, item.state != .ended, let pid = session.claudePID, pid > 0 else { return false }
         switch session.agent {
@@ -29,6 +31,8 @@ enum SessionInbox {
             // In `bypassPermissions` Claude Code holds such a message for approval, which the Claude app can't show.
             guard session.messagingSocket != nil, session.permissionMode != "bypassPermissions" else { return false }
         case .codex:
+            // The service holds it for every window, so one process stands for many sessions.
+            if let answer = inService(session) { return answer }
             // Terminal's only: the Codex app and `codex exec` were not tried or don't read the queue.
             guard session.tty != nil, holdsThread(pid, session.id) else { return false }
         default:
@@ -123,7 +127,7 @@ enum SessionInbox {
     }
 
     /// `connect` that can't hang: without blocking, then at most `patience` for it to finish.
-    private static func connected(_ descriptor: Int32, to address: inout sockaddr_un) -> Bool {
+    static func connected(_ descriptor: Int32, to address: inout sockaddr_un) -> Bool {
         let flags = fcntl(descriptor, F_GETFL)
         guard flags >= 0, fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) == 0 else { return false }
         let result = withUnsafePointer(to: &address) {
@@ -150,6 +154,8 @@ extension HostedSessions {
         let closed = String(localized: "Сообщение не отправлено: сессия там закрылась или не отвечает.")
         if isHosted(id) { return send(id, text) ? nil : closed }
         let known = store.items + store.hiddenItems
+        // Which window shows a Codex thread is asked anew: the last word may be a poll old.
+        if store.items.contains(where: { $0.id == id && $0.session.agent == .codex }) { await askCodexIfOlder(than: 5) }
         guard let item = store.items.first(where: { $0.id == id }), takesMessage(item, among: known),
               let pid = item.session.claudePID else { return closed }
         if item.session.agent == .codex {
@@ -158,11 +164,15 @@ extension HostedSessions {
                 AppLog.info("Message from a device into Codex session \(id) refused: it has no sandbox, or its mode can't be read")
                 return closed
             }
-            do {
-                try await queue(text, into: id, pid: pid)
-            } catch {
-                AppLog.error("Message into open Codex session \(id) not sent: \(error)")
-                return error.localizedDescription
+            if takesThroughService(item.session) == true {
+                if let problem = await hold(text, for: item, fromDevice: !fromThisMac) { return problem }
+            } else {
+                do {
+                    try await queue(text, into: id, pid: pid)
+                } catch {
+                    AppLog.error("Message into open Codex session \(id) not sent: \(error)")
+                    return error.localizedDescription
+                }
             }
         } else {
             guard let path = item.session.messagingSocket else { return closed }
@@ -171,7 +181,8 @@ extension HostedSessions {
                 return closed
             }
         }
-        AppLog.info("Message sent into open session \(id)")
+        // A message held for Codex is logged when it goes.
+        if item.session.agent != .codex { AppLog.info("Message sent into open session \(id)") }
         if fromThisMac {
             ActionJournal.record(.other, keys: [ActionJournal.sessionKey(id)], project: item.session.displayProject,
                                  detail: String(localized: "Сообщение в открытую сессию"), origin: .mac)

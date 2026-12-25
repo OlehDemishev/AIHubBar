@@ -66,6 +66,12 @@ final class SessionStore {
         didSet { UserDefaults.standard.set(Array(contextNotified.suffix(200)), forKey: "contextNotified") }
     }
 
+    /// Which window shows a Codex thread, where Codex's background service holds it: the service outlives the windows, so
+    /// a row's recorded process says nothing about them.
+    var codexWindows = CodexWindows()
+    /// How often the service is asked while a Codex row is open.
+    static let codexPoll: TimeInterval = 10
+
     /// Sessions that went quiet or keep repeating a command (`StuckWatch`).
     private var stuck = StuckWatch()
     /// The «мог застрять» alerts of sessions still working: the phone's `stuck` push.
@@ -100,12 +106,25 @@ final class SessionStore {
 
     func reload() {
         guard !isDemo else { return }
-        let directory = directory
+        let directory = directory, windows = codexWindows
         Task {
-            let (loaded, finished, requests) = await Task.detached(priority: .utility) {
-                (SessionStore.loadItems(from: directory, now: .now), SessionStore.loadResumable(from: directory, now: .now),
+            var look = windows.look
+            var (loaded, finished, requests) = await Task.detached(priority: .utility) { [look] in
+                (SessionStore.loadItems(from: directory, now: .now, codex: look), SessionStore.loadResumable(from: directory, now: .now),
                  ApprovalFiles.requests())
             }.value
+            // Asked before the list is shown where the last word can't tell: else a closed window's session shows open for a
+            // moment — the first list after a launch, or a hook of an answer the service finishes with no window.
+            if loaded.contains(where: windows.cantTell) {
+                await windows.refresh()
+                look = windows.look
+                loaded = await Task.detached(priority: .utility) { [look] in
+                    SessionStore.loadItems(from: directory, now: .now, codex: look)
+                }.value
+            }
+            if loaded.contains(where: Self.needsCodex) {
+                Task { if await windows.refreshIfDue(Self.codexPoll) { reload() } }
+            }
             loadedClosed = finished
             // Read after the wait: a snapshot that came meanwhile is not lost to an older one.
             // A session of this Mac is asked for by this Mac only, whatever another computer reports.
@@ -361,7 +380,12 @@ final class SessionStore {
 
     // MARK: - Loading (off the main actor)
 
-    nonisolated static func loadItems(from directory: URL, now: Date) -> [Item] {
+    /// An open Codex session of this Mac: the service is asked while there is one.
+    nonisolated static func needsCodex(_ item: Item) -> Bool {
+        item.session.agent == .codex && item.session.machine == nil && item.state != .ended
+    }
+
+    nonisolated static func loadItems(from directory: URL, now: Date, codex: CodexLook = CodexLook()) -> [Item] {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         let decoder = JSONDecoder()
         let entries: [(session: Session, state: Session.State)] = files
@@ -369,7 +393,7 @@ final class SessionStore {
             .compactMap { url in
                 guard let data = try? Data(contentsOf: url),
                       let session = try? decoder.decode(Session.self, from: data) else { return nil }
-                let alive = session.claudePID.map(isClaudeProcessAlive)
+                let alive = codex.alive(session, process: session.claudePID.map(isClaudeProcessAlive))
                 guard SessionRules.isVisible(session, isAlive: alive, now: now) else { return nil }
                 return (session, SessionRules.effectiveState(session, isAlive: alive))
             }

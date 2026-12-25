@@ -22,12 +22,18 @@ enum LocalServers {
         var port: Int
     }
 
+    /// A Codex window listens on a loopback port for its own tools (codex-cli 0.180.0, `CodexDaemon`): it is not a
+    /// server of the project, and stopping it would close the person's session. So no `codex` is ever listed or stopped.
+    static func servers(_ listeners: [Listener], without isCodex: (Int32) -> Bool) -> [Listener] {
+        listeners.filter { !isCodex($0.pid) }
+    }
+
     /// Every listening process of the person with a working folder.
     static func scan() async -> [LocalServer] {
         guard let listening = try? await ProcessRunner.run(
             "/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"], timeout: .seconds(10)
         ) else { return [] }
-        let listeners = parseListeners(listening.stdoutText)
+        let listeners = servers(parseListeners(listening.stdoutText), without: CodexProcesses.isCodex)
         guard !listeners.isEmpty else { return [] }
         let pids = Set(listeners.map(\.pid)).sorted().map(String.init).joined(separator: ",")
         // lsof exits 1 when some PIDs have gone away; whatever it printed is still valid.
@@ -89,7 +95,7 @@ enum LocalServers {
     /// that has passed to another program is left alone.
     @discardableResult
     static func stop(_ server: LocalServer) async -> Bool {
-        guard server.pid > 0, await scan().contains(server) else { return false }
+        guard server.pid > 0, !CodexProcesses.isCodex(server.pid), await scan().contains(server) else { return false }
         let done = kill(server.pid, SIGTERM) == 0
         AppLog.action("Local server \(server.command) :\(server.port) (pid \(server.pid)) asked to quit: \(done)", says: String(localized: "Локальному серверу \(server.command) отправлена команда завершиться"))
         return done

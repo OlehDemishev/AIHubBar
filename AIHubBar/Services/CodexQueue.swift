@@ -2,10 +2,11 @@ import Darwin
 import Foundation
 
 /// Writing into a Codex session open in Terminal on this Mac, through Codex's own `codex queue`
-/// (docs/specs/SPEC-session-window.md, «Codex»; checked on codex-cli 0.173.0). The command succeeds for a closed session
-/// too, and the message then waits for whoever opens the session next. So AI Hub Bar asks first who holds the thread,
-/// and takes the message back when the session is closed before reading it; one it can't take back it says so about.
-/// The text is never logged.
+/// (docs/specs/SPEC-session-window.md, «Codex»; checked on codex-cli 0.173.0 and 0.180.0). The command succeeds for a
+/// closed session too, and the message then waits for whoever opens the session next — or, where Codex's background
+/// service holds the thread, runs with no window at all. So AI Hub Bar asks first who shows the thread (`CodexDaemon`;
+/// without the service, who holds its lock), and takes the message back when the session is closed before reading it;
+/// one it can't take back it says so about. The text is never logged.
 enum CodexQueue {
     enum Failure: LocalizedError, Equatable {
         /// The session's process no longer has the thread open.
@@ -88,16 +89,9 @@ enum CodexQueue {
         !arguments.isEmpty && !arguments.dropFirst().contains { ["exec", "review", "app-server", "mcp-server", "exec-server"].contains($0) }
     }
 
-    private static func hasOpen(pid: Int32, device: dev_t, inode: ino_t) -> Bool {
-        let stride = MemoryLayout<proc_fdinfo>.stride
-        let needed = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
-        guard needed > 0 else { return false }
-        // Room for what it opens in between.
-        var files = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(needed) / stride + 16)
-        let used = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &files, Int32(files.count * stride))
-        guard used > 0 else { return false }
+    static func hasOpen(pid: Int32, device: dev_t, inode: ino_t) -> Bool {
         let size = Int32(MemoryLayout<vnode_fdinfowithpath>.size)
-        return files.prefix(Int(used) / stride).contains { file in
+        return CodexProcesses.openFiles(of: pid).contains { file in
             guard file.proc_fdtype == UInt32(PROX_FDTYPE_VNODE) else { return false }
             var info = vnode_fdinfowithpath()
             guard proc_pidfdinfo(pid, file.proc_fd, PROC_PIDFDVNODEPATHINFO, &info, size) == size else { return false }
@@ -190,7 +184,26 @@ enum CodexQueue {
 extension HostedSessions {
     /// `SessionInbox.takes` with this Mac's Codex: what the window shows a field for and the hub marks `inbox`.
     func takesMessage(_ item: SessionStore.Item, among items: [SessionStore.Item]) -> Bool {
-        SessionInbox.takes(item, among: items, holdsThread: holdsThread)
+        SessionInbox.takes(item, among: items, holdsThread: holdsThread, inService: { takesThroughService($0) })
+    }
+
+    /// For a session Codex's background service holds: a window shows its thread and no other, and the word about it is
+    /// fresh. Nil — not such a session, and its lock says (`holdsThread`).
+    func takesThroughService(_ session: Session, now: Date = .now) -> Bool? {
+        guard session.agent == .codex else { return nil }
+        if let state = codexWindows.state, let window = state.threads[session.id]?.window, codexWindows.isWindowAlive(window.pid) {
+            switch state.reading(session.id) {
+            case .idle, .busy: return now.timeIntervalSince(state.taken) < Self.serviceWordLasts
+            case .shared, .unreadable, .closed: return false
+            }
+        }
+        if let pid = session.claudePID, codexWindows.isService(pid) { return false }
+        return nil
+    }
+
+    func askCodexIfOlder(than seconds: TimeInterval) async {
+        if let state = codexWindows.state, Date.now.timeIntervalSince(state.taken) < seconds { return }
+        await codexWindows.refresh()
     }
 
     var holdsThread: (Int32, String) -> Bool {
@@ -210,25 +223,27 @@ extension HostedSessions {
         guard !cleaned.isEmpty else { throw .refused }
         let message = try await CodexQueue.send(SessionInbox.prefix + cleaned, thread: id, executable: executable, home: codexHome)
         withdrawn[id]?.remove(cleaned)
+        AppLog.info("Message sent into open session \(id)")
         guard let message else { return }
         // Closed by now or later, before it reads the message: taken back, so it doesn't run when the session is opened again.
-        Task { @MainActor [weak self] in await self?.watch(message, text: cleaned, thread: id, pid: pid, executable: executable) }
+        let home = codexHome, errors = directory.appending(path: "codex-queue.stderr.log")
+        Task { @MainActor [weak self] in
+            await self?.watch(message, text: cleaned, thread: id, isOpen: { self?.holdsThread(pid, id) == true }) {
+                await CodexQueue.delete(message, thread: id, executable: executable, home: home, errorURL: errors)
+            }
+        }
     }
 
-    /// Until Codex reads the message; a session closed first has it taken back, tried a few times.
-    private func watch(_ message: String, text: String, thread: String, pid: Int32, executable: String) async {
-        let home = codexHome
-        func queued() async -> CodexQueue.Queued {
-            await Task.detached(priority: .utility) { CodexQueue.queued(message, home: home) }.value
-        }
+    /// Until Codex reads the message; a session closed first has it taken back (`delete`), tried a few times.
+    func watch(_ message: String, text: String, thread: String, isOpen: @MainActor () async -> Bool,
+               delete: @MainActor () async -> CodexQueue.Deletion) async {
         while true {
-            if await queued() == .gone { return }
-            if !holdsThread(pid, thread) { break }
+            if await queuedState(message) == .gone { return }
+            if await !isOpen() { break }
             try? await Task.sleep(for: queueWatchInterval)
         }
-        let errors = directory.appending(path: "codex-queue.stderr.log")
         for attempt in 1...Self.queueDeleteAttempts {
-            switch await CodexQueue.delete(message, thread: thread, executable: executable, home: home, errorURL: errors) {
+            switch await delete() {
             case .deleted:
                 withdrawn[thread, default: []].insert(text)
                 AppLog.info("Codex session \(thread) closed before reading a queued message: taken back")
@@ -240,7 +255,7 @@ extension HostedSessions {
             case .failed:
                 guard attempt < Self.queueDeleteAttempts else { break }
                 try? await Task.sleep(for: queueRetryInterval)
-                if await queued() == .gone { return }
+                if await queuedState(message) == .gone { return }
             }
         }
         stuck[thread, default: []].insert(message)
@@ -248,9 +263,15 @@ extension HostedSessions {
         ActionJournal.record(.other, keys: [ActionJournal.sessionKey(thread)],
                              detail: String(localized: "Сообщение осталось в очереди Codex: убрать его не удалось"), origin: .mac)
         // The line stays while the message does.
-        while await queued() != .gone {
+        while await queuedState(message) != .gone {
             try? await Task.sleep(for: queueWatchInterval * 10)
         }
         stuck[thread]?.remove(message)
+    }
+
+    /// `CodexQueue.queued`, read away from the main actor.
+    func queuedState(_ message: String) async -> CodexQueue.Queued {
+        let home = codexHome
+        return await Task.detached(priority: .utility) { CodexQueue.queued(message, home: home) }.value
     }
 }

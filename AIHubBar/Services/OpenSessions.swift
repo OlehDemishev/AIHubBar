@@ -66,11 +66,15 @@ enum OpenSessions {
 
     /// Whether session `id` is open somewhere; nil when nothing is known of it (no record) — never taken for closed.
     static func isOpen(_ id: String, records: URL, registries: [URL]? = nil, now: Date = .now,
-                       isAlive: (Int32) -> Bool = OpenSessions.isAlive) -> Bool? {
+                       isAlive: (Int32) -> Bool = OpenSessions.isAlive,
+                       isCodexService: (Int32) -> Bool = { CodexDaemon.isService(pid: $0) },
+                       codexHeld: (String) -> Bool = { CodexProcesses.anyoneHolds($0) }) -> Bool? {
         guard let session = record(id, in: records) else { return nil }
         if session.agent == .claudeCode,
            !holders(of: id, in: registries ?? Self.registries(for: session), isAlive: isAlive).isEmpty { return true }
         if session.state == .ended { return false }
+        // Codex's background service outlives the windows: the thread is open while a process keeps its lock.
+        if session.agent == .codex, let pid = session.claudePID, isAlive(pid), isCodexService(pid) { return codexHeld(id) }
         if let pid = session.claudePID { return isAlive(pid) }
         return now.timeIntervalSince(session.updatedAt) < SessionRules.staleAfter
     }

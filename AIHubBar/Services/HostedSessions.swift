@@ -65,6 +65,21 @@ final class HostedSessions {
     var stuck: [String: Set<String>] = [:]
     static let queueDeleteAttempts = 4
     @ObservationIgnored var queueRetryInterval: Duration = .seconds(5)
+    /// Which window shows a Codex thread, where Codex's background service holds it (`CodexDaemon`); the app gives the
+    /// one `SessionStore` asks.
+    @ObservationIgnored var codexWindows = CodexWindows()
+    /// Messages for a Codex window that wait here until Codex is free, by session, in order (`CodexHeld`).
+    var held: [String: [CodexHeld]] = [:]
+    /// Those that never went, with the reason, until the person takes them away.
+    var returned: [String: [CodexHeld]] = [:]
+    @ObservationIgnored var heldPumps: [String: Task<Void, Never>] = [:]
+    /// Who waits to hear whether a message went: the first of an idle session.
+    @ObservationIgnored var heldAnswers: [UUID: CheckedContinuation<String?, Never>] = [:]
+    /// How long the service's word about a window stands for the field and the phone's `inbox`.
+    static let serviceWordLasts: TimeInterval = 60
+    /// How long a message handed to an idle Codex is waited to leave its queue.
+    static let settleLooks = 12
+    @ObservationIgnored var settleInterval: Duration = .milliseconds(250)
     /// The mode read from a Codex session's file, by path (`codexAccess`).
     @ObservationIgnored var codexModes: [String: CodexAccess.Known] = [:]
     /// Where a Codex session's row goes (`HostedRow`).
@@ -311,6 +326,7 @@ final class HostedSessions {
 
     /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped.
     func restore() {
+        restoreHeld()
         let kept = (try? JSONDecoder().decode([Kept].self, from: Data(contentsOf: listURL))) ?? []
         var waiting = false
         for session in kept where sessions[session.id] == nil {
