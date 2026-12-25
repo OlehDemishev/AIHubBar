@@ -352,8 +352,8 @@ struct PendingMessages: Equatable {
 
 /// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
 /// field and «Стоп»; a Claude Code session open elsewhere (`inbox`) gets the field, and what is sent waits until the
-/// conversation shows it; a Claude Code or Codex session of this Mac no longer open anywhere can go on here («Продолжить
-/// здесь»); any other one open in a terminal goes on there.
+/// conversation shows it; a closed Claude Code or Codex session of this Mac or of a linked one goes on with what is
+/// written here («Продолжить здесь»); any other one open in a terminal goes on there.
 struct ConversationComposer: View {
     let target: ConversationTarget
     let feed: ConversationFeed
@@ -364,6 +364,10 @@ struct ConversationComposer: View {
     @State private var problem: String?
     @State private var sending = false
     @State private var pending = PendingMessages()
+    /// A closed session is being gone on with: until it takes messages (or 20 s).
+    @State private var goingOn = false
+    /// What a linked computer asked before going on (its limit).
+    @State private var limitQuestion: String?
 
     private var session: Session { target.session }
 
@@ -410,9 +414,18 @@ struct ConversationComposer: View {
         return String(localized: "Сессия открыта в другом месте. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
     }
 
+    /// Closed, and it can go on: this Mac's by `HostedSessions.resume`, which checks again; a linked computer's when its
+    /// row says so.
     private var resumable: Bool {
-        guard case .file = target.source, [.claudeCode, .codex].contains(session.agent), !hosted.isHosted(session.id) else { return false }
-        return sessions.items.first { $0.id == session.id }?.state == .ended
+        guard [.claudeCode, .codex].contains(session.agent) else { return false }
+        switch target.source {
+        case .file:
+            guard session.machine == nil, !hosted.holds(session.id) else { return false }
+            if let item = sessions.items.first(where: { $0.id == session.id }) { return item.state == .ended }
+            return sessions.closedItems.contains { $0.id == session.id }
+        case .link(let pairing):
+            return links.sessionRow(session.id, on: pairing)?.resumable == true
+        }
     }
 
     var body: some View {
@@ -475,19 +488,52 @@ struct ConversationComposer: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             }
-        } else if resumable {
-            VStack(spacing: 0) {
-                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-                HStack(spacing: 10) {
-                    Text(problem ?? String(localized: "Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства."))
-                        .scaledFont(size: 12)
-                        .foregroundStyle(problem == nil ? Design.Base.secondary.color : Color.failure)
-                    Spacer()
-                    Button("Продолжить здесь", action: resume)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+        } else if goingOn || resumable {
+            closed
+        }
+    }
+
+    /// The field of a closed session: what is written goes in as it starts again.
+    private var closed: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            if let problem {
+                Text(verbatim: problem).scaledFont(size: 12).foregroundStyle(Color.failure)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20).padding(.top, 8)
             }
+            Text("Сессия закрыта. Напишите, что дальше, и она продолжится на «\(session.machine?.name ?? ThisMac.name)»; писать в неё можно будет с любого устройства.")
+                .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.top, 8)
+            if let limitQuestion {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(verbatim: limitQuestion).scaledFont(size: 12, weight: .semibold)
+                        .foregroundStyle(Design.State.waiting.chipText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        Button("Продолжить сейчас") { goOn(whenLimit: "force") }
+                        Button("Отмена") { self.limitQuestion = nil }
+                    }
+                }
+                .padding(.horizontal, 20).padding(.top, 8)
+            }
+            HStack(alignment: .bottom, spacing: 10) {
+                TextField("Написать в сессию", text: $text, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .scaledFont(size: 13.5)
+                    .lineLimit(1...8)
+                    .onSubmit { goOn() }
+                    .disabled(goingOn || limitQuestion != nil)
+                if goingOn {
+                    ProgressView().controlSize(.small).accessibilityLabel(Text("Сессия запускается"))
+                }
+                Button("Продолжить здесь") { goOn() }
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(goingOn || limitQuestion != nil || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
         }
     }
 
@@ -540,14 +586,36 @@ struct ConversationComposer: View {
         }
     }
 
-    private func resume() {
+    private func goOn(whenLimit: String? = nil) {
+        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty, !goingOn else { return }
+        goingOn = true
+        problem = nil
+        limitQuestion = nil
         let session = session
         Task {
-            do {
-                try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: nil, resume: session.id)
-                problem = nil
-            } catch {
-                problem = error.localizedDescription
+            defer { goingOn = false }
+            switch target.source {
+            case .file:
+                do {
+                    try await hosted.resume(session, text: message)
+                    text = ""
+                } catch {
+                    problem = error.localizedDescription
+                }
+            case .link(let pairing):
+                switch await links.resumeSession(on: pairing, session: session, text: message, whenLimit: whenLimit) {
+                case .started:
+                    text = ""
+                    // Its next state says the session takes messages.
+                    for _ in 0..<200 where writing == .none {
+                        try? await Task.sleep(for: .milliseconds(100))
+                    }
+                case let .question(_, question):
+                    limitQuestion = question
+                case let .failed(why):
+                    problem = why
+                }
             }
         }
     }

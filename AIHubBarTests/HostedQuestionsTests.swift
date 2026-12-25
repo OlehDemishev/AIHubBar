@@ -114,6 +114,7 @@ struct HostedQuestionsTests {
         let claude = try askingClaude(in: folder)
         let approvals = folder.appending(path: "approvals")
         let hosted = HostedSessions()
+        hosted.sessionsDirectory = FileManager.default.temporaryDirectory.appending(path: "hosted-rows-\(UUID().uuidString)")
         hosted.claudePath = { claude.path }
         hosted.approvalsDirectory = approvals
         hosted.directory = folder.appending(path: "hosted")

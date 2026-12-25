@@ -16,6 +16,8 @@ struct LinkedComputerView: View {
     @State private var picked: String?
     @State private var logRun: Mobile.LinkedRun?
     @State private var continuing: Session?
+    /// A closed session's conversation, where it goes on.
+    @State private var conversation: ConversationTarget?
     @State private var showsAllDone = false
     @State private var now = Date()
     @FocusState private var searchFocused: Bool
@@ -72,6 +74,7 @@ struct LinkedComputerView: View {
         }
         .sheet(item: $logRun) { run in LinkedRunLogView(run: run, pairing: link.id, computer: link.name) }
         .sheet(item: $continuing) { session in ContinueLinkedSessionSheet(session: session, pairing: link.id, computer: link.name) }
+        .sheet(item: $conversation) { SessionConversationView(target: $0) }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
@@ -272,7 +275,12 @@ struct LinkedComputerView: View {
             Text(verbatim: [entry.context.map { String(localized: "контекст \(Int(($0 * 100).rounded())) %") },
                             RelativeTime.ago(session.updatedAt, now: now)].compactMap { $0 }.joined(separator: " · "))
                 .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
-            if Self.continuable(session) {
+            if links.sessionRow(session.id, on: link.id)?.resumable == true {
+                // Closed there: it goes on live, from its conversation.
+                Button("Продолжить") { conversation = ConversationTarget(session: session, source: .link(pairing: link.id)) }
+                    .buttonStyle(.bordered).controlSize(.small).disabled(!live)
+                    .help(String(localized: "Открыть переписку и продолжить эту сессию там"))
+            } else if Self.continuable(session) {
                 Button("Продолжить…") { continuing = session }
                     .buttonStyle(.bordered).controlSize(.small).disabled(!live)
                     .help(String(localized: "Дать этой сессии следующую задачу: она пойдёт там в фоне"))

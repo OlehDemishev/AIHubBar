@@ -88,7 +88,7 @@ enum SessionPick: Hashable {
 
 /// «Сессии и задачи» in variant D (chosen 2026-11-30): a search bar, the list in three parts — waiting for you,
 /// working, done — the chosen item on the right, and its actions with their keys at the bottom. ↑ ↓ move through
-/// the list, ⌘K finds, ⌘N starts a new task.
+/// the list, ⌘K finds, ⌘N starts a new session.
 struct MainSessionsView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(RunStore.self) private var runs
@@ -107,6 +107,8 @@ struct MainSessionsView: View {
     @State private var conversation: ConversationTarget?
     /// A session's menu waiting on a title, a confirmation or a refusal.
     @State private var manageAsk: SessionManageAsk?
+    /// «Новая сессия» is open.
+    @State private var startsNew = false
     @FocusState private var searchFocused: Bool
     @FocusState private var listFocused: Bool
     /// «2 мин назад» moves on: the body reads this, and a task steps it every 30 seconds. The list itself is built in
@@ -151,7 +153,9 @@ struct MainSessionsView: View {
         var working: [Row] = []
         var done: [Row] = []
         var doneToday = 0
-        var all: [Row] { waiting + working + done }
+        /// Closed sessions of this Mac and of the linked ones that can go on.
+        var closed: [Row] = []
+        var all: [Row] { waiting + working + done + closed }
     }
 
     private func parts(now: Date) -> Parts {
@@ -199,7 +203,24 @@ struct MainSessionsView: View {
         }
         parts.working.sort { Self.updated($0) > Self.updated($1) }
         parts.done.sort { Self.updated($0) > Self.updated($1) }
+        let listed = Set(sessions.items.map(\.id)).union(runIDs).union(remoteRunIDs).union(asking)
+        parts.closed = Self.closed(local: sessions.closedItems,
+                                   linked: links.links.filter { !$0.viaSSH }.flatMap { links.closed(on: $0.id) }, listed: listed)
+            .filter { matches($0.session.displayProject, $0.session.task, $0.session.worktreeName) }
+            .map { item in
+                let machine = item.session.machine
+                return Row(pick: .session(item.id), kind: .session(item), computer: machine?.name ?? thisMac, colorIndex: colorIndex(machine?.id))
+            }
         return parts
+    }
+
+    /// «Можно продолжить»: this Mac's closed sessions and the linked computers', those already in the list left out,
+    /// newest first.
+    static func closed(local: [SessionStore.Item], linked: [RemoteSnapshot.Entry], listed: Set<String>) -> [SessionStore.Item] {
+        let all = local + linked.map { SessionStore.Item(session: $0.session, state: .ended) }
+        var seen = listed
+        return Array(all.sorted { $0.session.updatedAt > $1.session.updatedAt }.filter { seen.insert($0.id).inserted }
+            .prefix(SessionRules.closedCount))
     }
 
     static func updated(_ row: Row) -> Date {
@@ -222,7 +243,7 @@ struct MainSessionsView: View {
                     BarStat(title: "Ждут вас", value: "\(parts.waiting.count)", tint: parts.waiting.isEmpty ? nil : Design.State.waiting.tint.color)
                     BarStat(title: "Работают", value: "\(parts.working.count)")
                     BarStat(title: "Готово сегодня", value: "\(parts.doneToday)")
-                    PrimaryBarButton(title: "Новая задача", keys: ["⌘", "N"]) { quickPrompt.show() }
+                    PrimaryBarButton(title: "Новая", keys: ["⌘", "N"]) { startsNew = true }
                         .keyboardShortcut("n", modifiers: .command)
                         .padding(.leading, 4)
                 }
@@ -235,6 +256,7 @@ struct MainSessionsView: View {
                 }
                 .sidePaneRow()
                 .sheet(item: $conversation) { SessionConversationView(target: $0) }
+                .sheet(isPresented: $startsNew) { NewSessionView() }
                 .onChange(of: MainRoute.shared.conversation, initial: true) { openAsked() }
                 .onChange(of: sessions.items.contains { $0.id == MainRoute.shared.conversation }) { openAsked() }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
@@ -268,6 +290,10 @@ struct MainSessionsView: View {
                 if !parts.done.isEmpty {
                     ListSectionTitle(title: String(localized: "Готово · \(parts.done.count)"))
                     ForEach(parts.done) { rowView($0, chosen: chosen, now: now) }
+                }
+                if !parts.closed.isEmpty {
+                    ListSectionTitle(title: String(localized: "Можно продолжить · \(parts.closed.count)"))
+                    ForEach(parts.closed) { rowView($0, chosen: chosen, now: now) }
                 }
                 if !sessions.hiddenItems.isEmpty {
                     Button("Показать скрытые · \(sessions.hiddenItems.count)") { sessions.showHidden() }
@@ -319,14 +345,23 @@ struct MainSessionsView: View {
     /// The one picked; else what waits for you, else the first working one, else the newest.
     private func chosenRow(in parts: Parts) -> Row? {
         if let picked, let row = parts.all.first(where: { $0.pick == picked }) { return row }
-        return parts.waiting.first ?? parts.working.first ?? parts.done.first
+        return parts.waiting.first ?? parts.working.first ?? parts.done.first ?? parts.closed.first
     }
 
     // MARK: The action bar
 
+    /// Whether a closed session can go on from its conversation (`ConversationComposer` offers it by the same rule).
+    private func goesOn(_ target: ConversationTarget) -> Bool {
+        switch target.source {
+        case .file: target.session.machine == nil && [.claudeCode, .codex].contains(target.session.agent)
+        case .link(let pairing): links.sessionRow(target.session.id, on: pairing)?.resumable == true
+        }
+    }
+
     /// A conversation asked from outside the window (`MainRoute`), once its session is in the list.
     private func openAsked() {
-        guard let id = MainRoute.shared.conversation, let item = sessions.items.first(where: { $0.id == id }),
+        guard let id = MainRoute.shared.conversation,
+              let item = sessions.items.first(where: { $0.id == id }) ?? sessions.closedItems.first(where: { $0.id == id }),
               let target = ConversationTarget.of(item.session, links: links) else { return }
         MainRoute.shared.conversation = nil
         conversation = target
@@ -373,19 +408,22 @@ struct MainSessionsView: View {
             }
             return list
         case .session(let item):
+            let target = ConversationTarget.of(item.session, links: links)
+            // A closed one goes on from its conversation; an open one is worked in where it is open.
+            let goesOn = item.state == .ended && target.map(goesOn) == true
             var list = [BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
-                                  shortcut: KeyboardShortcut("t", modifiers: .command), isMain: true) { SessionActions.show(item.session) }]
+                                  shortcut: KeyboardShortcut("t", modifiers: .command), isMain: !goesOn) { SessionActions.show(item.session) }]
             if item.session.machine == nil {
                 list.insert(BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
                                       shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
                 }, at: 0)
             }
-            if let target = ConversationTarget.of(item.session, links: links) {
-                list.insert(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
-                                      shortcut: KeyboardShortcut("l", modifiers: .command)) {
+            if let target {
+                list.insert(BarAction(id: "conversation", title: goesOn ? String(localized: "Продолжить") : String(localized: "Переписка"),
+                                      keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command), isMain: goesOn) {
                     conversation = target
-                }, at: list.count - 1)
+                }, at: goesOn ? list.count : list.count - 1)
             }
             return list
         case .run(let run):

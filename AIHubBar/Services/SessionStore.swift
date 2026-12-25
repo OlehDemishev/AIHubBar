@@ -20,8 +20,13 @@ final class SessionStore {
     }
 
     private(set) var items: [Item] = []
-    /// Finished sessions that can be continued, newest first (`SessionRules.isResumable`).
-    private(set) var resumable: [Session] = []
+    /// This Mac's closed Claude Code sessions that left the list (`SessionRules.isResumable`), newest first, at most
+    /// `closedCount`: the person's titles on them, hidden ones left out.
+    private(set) var closedItems: [Item] = []
+    /// The first of them, as the panel offers to continue them.
+    var resumable: [Session] { closedItems.prefix(SessionRules.resumableCount).map(\.session) }
+    /// All of them as loaded, hidden ones too.
+    private var loadedClosed: [Session] = []
     /// Open permission requests, by session id (`ApprovalFiles`). Set from outside only by the tests.
     var approvals: [String: ApprovalRequest] = [:]
     /// Set by the app: whether permissions may be answered from AI Hub Bar («Отвечать из уведомлений»).
@@ -101,7 +106,7 @@ final class SessionStore {
                 (SessionStore.loadItems(from: directory, now: .now), SessionStore.loadResumable(from: directory, now: .now),
                  ApprovalFiles.requests())
             }.value
-            if finished != resumable { resumable = finished }
+            loadedClosed = finished
             // Read after the wait: a snapshot that came meanwhile is not lost to an older one.
             // A session of this Mac is asked for by this Mac only, whatever another computer reports.
             let here = Set(loaded.map(\.id))
@@ -183,14 +188,30 @@ final class SessionStore {
             shown.append(item)
         }
         if cameBack { marks.save(to: marksURL) }
+        // Closed ones past the list: titled and hidden the same way.
+        let listed = Set(all.map(\.id))
+        var closed: [Item] = []
+        for var session in loadedClosed where !listed.contains(session.id) {
+            session.title = marks.titles[session.id]
+            let item = Item(session: session, state: .ended)
+            if marks.hidden[session.id] != nil {
+                hidden.append(item)
+            } else if closed.count < SessionRules.closedCount {
+                closed.append(item)
+            }
+        }
+        if closed != closedItems { closedItems = closed }
         if hidden != hiddenItems { hiddenItems = hidden }
         return shown
     }
 
     /// This Mac's session, shown or hidden.
     private func local(_ id: String) -> Item? {
-        (loadedAll.isEmpty ? items + hiddenItems : loadedAll).first { $0.id == id && $0.session.machine == nil }
+        ((loadedAll.isEmpty ? items : loadedAll) + hiddenItems + closedItems).first { $0.id == id && $0.session.machine == nil }
     }
+
+    /// The sessions whose marks are kept.
+    private var known: Set<String> { Set(loadedAll.map(\.id) + loadedClosed.map(\.id)) }
 
     func isLocal(_ id: String) -> Bool { local(id) != nil }
 
@@ -200,7 +221,7 @@ final class SessionStore {
         guard let item = local(id) else { return false }
         let title = SessionMarks.title(text)
         marks.titles[id] = title
-        marks.keepOnly(Set(loadedAll.map(\.id)))
+        marks.keepOnly(known)
         marks.save(to: marksURL)
         AppLog.action("Session \(id) renamed", says: title.map { String(localized: "Сессия «\(item.session.displayProject)» названа «\($0)»") }
             ?? String(localized: "У сессии «\(item.session.displayProject)» убрано своё название"))
@@ -213,10 +234,13 @@ final class SessionStore {
     func hide(_ id: String) -> Bool {
         guard let item = local(id) else { return false }
         marks.hidden[id] = .now
-        marks.keepOnly(Set(loadedAll.map(\.id)))
+        marks.keepOnly(known)
         marks.save(to: marksURL)
         AppLog.action("Session \(id) hidden", says: String(localized: "Сессия «\(item.session.displayProject)» скрыта"))
-        if !isDemo { items.removeAll { $0.id == id } }
+        if !isDemo {
+            items.removeAll { $0.id == id }
+            closedItems.removeAll { $0.id == id }
+        }
         reload()
         return true
     }
@@ -255,6 +279,8 @@ final class SessionStore {
         AppLog.action("Session \(id) conversation deleted", says: String(localized: "Переписка сессии «\(item.session.displayProject)» удалена в Корзину"))
         items.removeAll { $0.id == id }
         hiddenItems.removeAll { $0.id == id }
+        closedItems.removeAll { $0.id == id }
+        loadedClosed.removeAll { $0.id == id }
         reload()
     }
 
@@ -366,7 +392,7 @@ final class SessionStore {
                 return SessionRules.isResumable(session, isAlive: session.claudePID.map(isClaudeProcessAlive), now: now, folderExists: exists)
                     ? session : nil
             }
-        return Array(sessions.sorted { $0.updatedAt > $1.updatedAt }.prefix(SessionRules.resumableCount))
+        return sessions.sorted { $0.updatedAt > $1.updatedAt }
     }
 
     /// True when `pid` has a child process that started after `date` and is still there: the agent is waiting for a

@@ -73,7 +73,7 @@ extension Mobile {
     // MARK: Items
 
     static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false,
-                        inbox: Bool = false) -> JSONOut {
+                        inbox: Bool = false, resumable: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -96,7 +96,10 @@ extension Mobile {
         // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
         // `inbox`: open elsewhere on this Mac, `session.send` goes in as a message from AI Hub Bar; no «Стоп», no end.
-        if writable { fields.append(("writable", .bool(true))) } else if inbox { fields.append(("inbox", .bool(true))) }
+        // `resumable`: closed, and `session.resume` goes on with it there.
+        if writable { fields.append(("writable", .bool(true))) }
+        else if inbox { fields.append(("inbox", .bool(true))) }
+        else if resumable { fields.append(("resumable", .bool(true))) }
         if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
         return .object(fields)
     }
@@ -496,13 +499,17 @@ final class MobileAppState: Mobile.HubHandler {
         }
         // For `inbox`: a hidden session of the same process counts too.
         let known = items + sessions.hiddenItems
+        // Closed ones too: what a device goes on with once they left the list.
+        let listed = Set(items.map(\.id))
+        let rows = items + sessions.closedItems.filter { !listed.contains($0.id) }
         return [
             "computers": computers,
-            "sessions": items.map {
+            "sessions": rows.map {
                 let runsHere = $0.session.machine == nil && hosted.isHosted($0.id)
                 return ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
                                               logRev: SessionTranscript.logRev(of: $0.session), writable: runsHere,
-                                              inbox: !runsHere && SessionInbox.takes($0, among: known)))
+                                              inbox: !runsHere && SessionInbox.takes($0, among: known),
+                                              resumable: isResumable($0)))
             },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
@@ -516,6 +523,20 @@ final class MobileAppState: Mobile.HubHandler {
                 ("companion", companion?.row().map(Mobile.companionRow) ?? .null),
             ]))],
         ]
+    }
+
+    /// Whether a device may be offered to go on with it; whether it is open anywhere is asked when it does.
+    private func isResumable(_ item: SessionStore.Item) -> Bool {
+        let session = item.session
+        var isFolder: ObjCBool = false
+        return session.machine == nil && [.claudeCode, .codex].contains(session.agent) && item.state == .ended
+            && !hosted.holds(item.id) && !session.cwd.isEmpty && SessionFolderFiles.isSessionFolder(session.cwd)
+            && FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder) && isFolder.boolValue
+    }
+
+    /// A session by its id: the list's, else a closed one that left it.
+    private func listed(_ id: String) -> SessionStore.Item? {
+        sessions.items.first { $0.id == id } ?? sessions.closedItems.first { $0.id == id }
     }
 
     func state(for pairing: Mobile.PairingRecord) async -> Mobile.JSONOut {
@@ -686,11 +707,13 @@ final class MobileAppState: Mobile.HubHandler {
         case let .sessionEnd(id):
             guard hosted.isHosted(id) else {
                 // A terminal session ends in its terminal; another computer's on that computer.
-                return (.reply, Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found"))
+                return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
             }
             return (.reply, manage(id, "ended", from: from) { hosted.end(id); return true })
         case let .sessionStart(request):
             return (.reply, await startSession(request, from: from))
+        case let .sessionResume(request):
+            return (.reply, await resumeSession(request, from: from))
         case let .sessionDiff(id, path):
             return await files(id, answer: .sessionDiff) { folder, session in
                 if let path {
@@ -803,7 +826,7 @@ final class MobileAppState: Mobile.HubHandler {
     private func intoSession(_ id: String, from: String, interrupt: Bool = false, _ act: () -> Bool) -> Mobile.JSONOut {
         guard hosted.isHosted(id) else {
             // Its row can lag behind a session just started; a terminal session (or another computer's) is not typed into.
-            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+            return Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found")
         }
         let project = hosted.sessions[id]?.project ?? "?"
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
@@ -817,9 +840,9 @@ final class MobileAppState: Mobile.HubHandler {
     /// is managed there (`not_allowed`). «Журнал» says who and which session, never the title.
     private func manage(_ id: String, _ what: String, from: String, _ act: () -> Bool) -> Mobile.JSONOut {
         guard sessions.isLocal(id) else {
-            return Mobile.reply(ok: false, error: sessions.items.contains { $0.id == id } ? "not_allowed" : "not_found")
+            return Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found")
         }
-        let project = (sessions.items + sessions.hiddenItems).first { $0.id == id }?.session.displayProject ?? "?"
+        let project = (sessions.items + sessions.hiddenItems + sessions.closedItems).first { $0.id == id }?.session.displayProject ?? "?"
         guard act() else { return Mobile.reply(ok: false, error: "failed") }
         journal(Mobile.Journal.managed(what, id, project: project, from: from))
         noted(Mobile.Journal.managedWords(what), id, project, from)
@@ -830,7 +853,7 @@ final class MobileAppState: Mobile.HubHandler {
     /// (`not_allowed`); a write never while its agent answers (`busy`). A refusal is a `reply` with its code.
     private func files(_ id: String, answer: Mobile.MessageType, writing: Bool = false,
                        _ act: (String, Session) async throws -> Mobile.JSONOut) async -> (Mobile.MessageType, Mobile.JSONOut) {
-        guard let item = (sessions.items + sessions.hiddenItems).first(where: { $0.id == id }) else {
+        guard let item = (sessions.items + sessions.hiddenItems + sessions.closedItems).first(where: { $0.id == id }) else {
             return (.reply, Mobile.reply(ok: false, error: "not_found"))
         }
         // Not another computer's session, and not one started in the home folder or above it (all the person's files).
@@ -863,7 +886,7 @@ final class MobileAppState: Mobile.HubHandler {
         case .codex: agent = .codex
         default: return Mobile.reply(ok: false, error: "not_allowed")
         }
-        if request.whenLimit != "force", let limit = limitHold(codex: agent == .codex) {
+        if request.whenLimit != "force", let limit = launcher.limitHold(codex: agent == .codex) {
             journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
             return question("limit", limit.text)
         }
@@ -879,11 +902,42 @@ final class MobileAppState: Mobile.HubHandler {
         }
     }
 
+    /// `session.resume`: a closed session of this Mac goes on as one the hub runs, with the message
+    /// (`HostedSessions.resume`, which refuses unless it is known to be closed). The limit question is `session.start`'s.
+    private func resumeSession(_ request: Mobile.SessionResume, from: String) async -> Mobile.JSONOut {
+        let id = request.session
+        guard let item = listed(id) else { return Mobile.reply(ok: false, error: "not_found") }
+        guard item.session.machine == nil else { return Mobile.reply(ok: false, error: "not_allowed") }
+        if hosted.isHosted(id) { return intoSession(id, from: from) { hosted.send(id, request.text) } }
+        guard [.claudeCode, .codex].contains(item.session.agent), !item.session.cwd.isEmpty,
+              SessionFolderFiles.isSessionFolder(item.session.cwd) else { return Mobile.reply(ok: false, error: "not_allowed") }
+        let open = HostedSessions.Refusal.open
+        guard item.state == .ended else { return Mobile.reply(ok: false, error: "busy", text: open.localizedDescription) }
+        let project = item.session.displayProject
+        if request.whenLimit != "force", let limit = launcher.limitHold(codex: item.session.agent == .codex) {
+            journal(Mobile.Journal.task(.asked("limit"), project: project, from: from))
+            return question("limit", limit.text)
+        }
+        do {
+            try await ActionJournal.$origin.withValue(.phone(from)) {
+                _ = try await hosted.resume(item.session, text: request.text)
+            }
+            journal(Mobile.Journal.sessionResumed(id, project: project, from: from))
+            return Mobile.reply(ok: true, id: id)
+        } catch let refusal as HostedSessions.Refusal {
+            journal(Mobile.Journal.task(.failed, project: project, from: from))
+            return Mobile.reply(ok: false, error: refusal == .open ? "busy" : "not_found", text: refusal.localizedDescription)
+        } catch {
+            journal(Mobile.Journal.task(.failed, project: project, from: from))
+            return Mobile.reply(ok: false, error: "failed", text: error.localizedDescription)
+        }
+    }
+
     /// A page of a local session's conversation, read from the file its hooks named. Another computer's session is read
     /// on that computer, an agent whose file isn't known answers `not_allowed`.
     private func sessionLog(_ id: String, before: Int64?, after: Int64?) async -> (Mobile.MessageType, Mobile.JSONOut) {
         let shown = Set(workers.map(\.id))
-        guard let item = sessions.items.first(where: { $0.id == id && ($0.session.machine.map { shown.contains($0.id) } ?? true) }) else {
+        guard let item = listed(id), item.session.machine.map({ shown.contains($0.id) }) ?? true else {
             return (.reply, Mobile.reply(ok: false, error: "not_found"))
         }
         guard let url = SessionTranscript.file(of: item.session) else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
@@ -1002,7 +1056,7 @@ final class MobileAppState: Mobile.HubHandler {
     /// `session.continue` (protocol README «Continuing a session»): one of this Mac's sessions goes on with a new
     /// instruction as a background run tied to it. An open session is never typed into: asked first, then a copy.
     private func continueSession(_ request: Mobile.SessionContinue, from: String) async -> Mobile.JSONOut {
-        guard let item = sessions.items.first(where: { $0.id == request.session }) else { return Mobile.reply(ok: false, error: "not_found") }
+        guard let item = listed(request.session) else { return Mobile.reply(ok: false, error: "not_found") }
         // Workers' sessions go on there; that is not done through this Mac yet.
         guard item.session.machine == nil else { return Mobile.reply(ok: false, error: "not_allowed", text: String(localized: "Это сессия другого компьютера: продолжите её там.")) }
         let codex: Bool
@@ -1012,11 +1066,13 @@ final class MobileAppState: Mobile.HubHandler {
         default: return Mobile.reply(ok: false, error: "not_allowed")
         }
         let project = item.session.displayProject
+        // A session that is `done` can still be open: a second process would write into its file.
+        var open = item.state == .running || item.state == .waiting || item.state == .unknown || hosted.holds(request.session)
+        if !open { open = await hosted.isOpen(request.session) == true }
         if runs.running.contains(where: { $0.continues == request.session || $0.id == request.session }) {
             journal(Mobile.Journal.task(.failed, project: project, from: from))
             return Mobile.reply(ok: false, error: "busy")
         }
-        let open = item.state == .running || item.state == .waiting || item.state == .unknown
         if open, request.ifOpen != "fork" {
             journal(Mobile.Journal.task(.asked("session_open"), project: project, from: from))
             return question("session_open", String(localized: "Сессия открыта на \(computer.name). Продолжить копией?"))
@@ -1031,7 +1087,7 @@ final class MobileAppState: Mobile.HubHandler {
         guard SessionFolderFiles.isSessionFolder(folder) else { return Mobile.reply(ok: false, error: "not_allowed") }
         let codexPath = codex ? services.agents[.codex]?.path : nil
         if codex, codexPath == nil { return Mobile.reply(ok: false, error: "not_found") }
-        if request.whenLimit != "force", let limit = limitHold(codex: codex) {
+        if request.whenLimit != "force", let limit = launcher.limitHold(codex: codex) {
             guard request.whenLimit == "after_reset" else {
                 journal(Mobile.Journal.task(.asked("limit"), project: project, from: from))
                 return question("limit", limit.text)
@@ -1048,6 +1104,10 @@ final class MobileAppState: Mobile.HubHandler {
         let projectPath = projects.projects.filter { folder == $0.path || folder.hasPrefix($0.path + "/") }
             .max { $0.path.count < $1.path.count }?.path ?? folder
         let branch = CodexExec.isWorktree(folder: folder) ? await Self.currentBranch(folder) : nil
+        // Gone on with while the branch was read (`session.resume`): in place it would be a second process.
+        if !open, hosted.holds(request.session) || runs.running.contains(where: { $0.continues == request.session }) {
+            return Mobile.reply(ok: false, error: "busy")
+        }
         do {
             let run = try ActionJournal.$origin.withValue(.phone(from)) {
                 try runs.launch(
@@ -1078,18 +1138,6 @@ final class MobileAppState: Mobile.HubHandler {
             AppLog.info("Continuing session \(item.session) after the limit's reset, asked by \(item.from)")
             _ = await self.continueSession(item.request, from: item.from)
         }
-    }
-
-    /// The launcher's limit guard in its words, with its reset: the session window (Claude) or Codex's nearly used up.
-    private func limitHold(codex: Bool) -> (text: String, resetsAt: Date?)? {
-        if codex {
-            guard let window = launcher.codexLimits().first(where: { ($0.percent ?? 0) > LaunchController.backgroundLimitGuard }) else { return nil }
-            let reset = window.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
-            return (String(localized: "\(AgentKind.codex.title): \(window.title) использовано на \(UsageText.percent(window.percent ?? 0))\(reset). Фоновая задача может упереться в лимит."), window.resetsAt)
-        }
-        guard let session = usage.snapshot?.session, session.utilization > LaunchController.backgroundLimitGuard else { return nil }
-        let reset = session.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
-        return (String(localized: "Сессия использована на \(UsageText.percent(session.utilization))\(reset). Фоновая задача может упереться в лимит."), session.resetsAt)
     }
 
     nonisolated private static func currentBranch(_ folder: String) async -> String? {
