@@ -137,9 +137,12 @@ struct CodexDaemonTests {
                 if !found.noParentKey { thread["parentThreadId"] = found.parent ?? NSNull() as Any }
                 return ["thread": thread]
             case "mcpServerStatus/list":
-                guard let found = threads[id] else { return nil }
-                var servers: [[String: Any]] = [["name": "node_repl"]]
-                if let url = found.url { servers.append(["name": "codex_tui", "httpUrl": url, "runtimeStatus": "connected"]) }
+                // Only ever asked by name; a server the thread hasn't is an empty list, not an error.
+                guard let found = threads[id], let name = params["serverName"] as? String else { return nil }
+                var servers: [[String: Any]] = []
+                if name == "codex_tui", let url = found.url {
+                    servers.append(["name": name, "httpUrl": url, "runtimeStatus": "connected"])
+                }
                 return ["data": servers, "nextCursor": NSNull()]
             case "thread/queue/delete": return deleted.map { ["deleted": $0] }
             default: return nil
@@ -196,6 +199,8 @@ struct CodexDaemonTests {
         let asked = daemon.asked
         #expect(Set(asked.map(\.method)) == ["initialize", "initialized", "thread/loaded/list", "thread/read", "mcpServerStatus/list"])
         #expect(asked.filter { $0.method == "thread/read" }.allSatisfy { $0.params["includeTurns"] as? Bool == false })
+        let servers = asked.filter { $0.method == "mcpServerStatus/list" }
+        #expect(!servers.isEmpty && servers.allSatisfy { $0.params["serverName"] as? String == "codex_tui" })
     }
 
     @Test func aWindowWithTwoThreadsTakesNothing() throws {

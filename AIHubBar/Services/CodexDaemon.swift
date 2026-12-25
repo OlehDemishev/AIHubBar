@@ -77,17 +77,16 @@ enum CodexDaemon {
             }
 
             let mine = ids.filter { activity[$0] != nil }
-            let servers = try client.calls(mine.map { (.servers, ["threadId": $0, "detail": "toolsAndAuthOnly"]) })
+            // Only the window's server, by name: asked for all of them, the service reads its settings again and may connect
+            // to the thread's other servers (750 ms and 398 KB a thread on 0.180.0, 2 ms by name).
+            let servers = try client.calls(mine.map {
+                (.servers, ["threadId": $0, "serverName": windowServer, "detail": "toolsAndAuthOnly"])
+            })
             var windows: [String: CodexWindow?] = [:]
-            for (id, first) in zip(mine, servers) {
-                var page = first
-                var tool: [String: Any]?
-                for _ in 0..<10 {
-                    guard let data = page["data"] as? [[String: Any]] else { throw Failure.unexpected }
-                    tool = data.first { $0["name"] as? String == windowServer }
-                    guard tool == nil, let next = page["nextCursor"] as? String else { break }
-                    page = try client.call(.servers, ["threadId": id, "detail": "toolsAndAuthOnly", "cursor": next])
-                }
+            for (id, answer) in zip(mine, servers) {
+                guard let data = answer["data"] as? [[String: Any]] else { throw Failure.unexpected }
+                // The name is still looked at: a service that doesn't know the parameter answers with them all.
+                let tool = data.first { $0["name"] as? String == windowServer }
                 // No window's tool server: a thread of another client of the service.
                 guard let tool else { continue }
                 var found: CodexWindow?

@@ -298,6 +298,8 @@ lock no longer names a window, and the hooks of such a session would record the 
   server `codex_tui` of `mcpServerStatus/list`. The window is the one process of this user named `codex`, with a
   terminal, that listens on that loopback port. AI Hub Bar does not connect to the port. Subagents' threads are not
   counted; two threads naming one window is a no.
+  Only that server is asked for (`serverName`): asked for all of a thread's servers, the service reads its settings again
+  and may connect to them (750 ms and 398 KB a thread on 0.180.0, 2 ms and 7 KB by name).
 - **The service is only asked.** AI Hub Bar connects to `app-server-control/app-server-control.sock` in Codex's folder
   only when the socket is there and is this user's, checks the other end's user, and never starts, updates or stops
   the service. The methods: `initialize`, `thread/loaded/list`, `thread/read` without turns, `mcpServerStatus/list`,
