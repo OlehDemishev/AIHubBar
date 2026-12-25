@@ -540,7 +540,7 @@ fn session_writes_the_window_before_handing_on() {
 #[test]
 fn valid_messages() {
     let v = vectors();
-    for item in cases(&v, &["messages", "valid"], 84) {
+    for item in cases(&v, &["messages", "valid"], 86) {
         let bytes = serde_json::to_vec(item).unwrap();
         let Envelope::Known(message) = parse_message(&bytes).unwrap() else { panic!("{} read as unknown", s(&item["t"])) };
         assert_eq!(message.t.as_str(), s(&item["t"]));

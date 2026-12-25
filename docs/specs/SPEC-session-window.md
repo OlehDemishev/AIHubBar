@@ -7,7 +7,8 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 «надо сделать так, чтобы (при включенном компьютере конечно) можно было продолжать сессии на маке в Claude Code, так было
 задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
-2026-12-25 («Начинай этап 1») and in work; the later stages are proposed.**
+2026-12-25 («Начинай этап 1»): the Mac's side merged (#1189), the phone's field written the same day in
+AIHubBar-mobile («Начинай телефон»); the later stages are proposed.**
 
 ## The answer in short
 
@@ -186,7 +187,7 @@ session what that computer itself can.
 |---|---|---|
 | Start a session on any connected computer | yes: `session.start`, the hub's side on the Mac and Windows; «Сессия» on the phone, «Как → Сессия» in «Новая задача» on the Mac | one button «Новая» (⌘N) with the computer first (picture 7) |
 | Write into a session AI Hub Bar runs there | yes: `session.send` | the same, with the full field |
-| Write into a session open there in the Claude app or Terminal | no: the hub refuses (`not_allowed`); «Продолжить…» offers a copy | yes, by the same `session.send`: the hub passes it to the inbox (stage 1) |
+| Write into a session open there in the Claude app or Terminal | since stage 1, by the same `session.send`: the hub passes it to the inbox. A phone's app from before it still offers «Продолжить…» with a copy | the same |
 | Go on with a closed session there | only «Продолжить…»: one background run | «Продолжить здесь»: a live session, in place (stage 2) |
 | Permissions | yes | yes |
 | Questions, plans | questions, in sessions AI Hub Bar runs | in open sessions too (stage 4) |

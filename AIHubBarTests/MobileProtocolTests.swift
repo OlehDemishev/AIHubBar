@@ -448,7 +448,7 @@ struct MobileProtocolTests {
 
     @Test func validMessages() throws {
         let cases = try #require(at("messages", "valid").array)
-        #expect(cases.count == 84)
+        #expect(cases.count == 86)
         for item in cases {
             let fields = try #require(item.object)
             let bytes = try JSONSerialization.data(withJSONObject: foundation(item))
