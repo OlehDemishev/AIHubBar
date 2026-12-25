@@ -147,6 +147,23 @@ phone and a second Mac over a real link.
   of that window. A session whose hooks were never trusted in Codex (`/hooks`) is not in the list, so nothing can be
   written into it.
 
+### Antigravity
+
+Tried 2026-12-25 with `agy` 1.6.4, Oleh's sign-in, on throwaway conversations.
+
+| Way | What happens |
+|---|---|
+| `agy acp` (Agent Client Protocol, JSON-RPC over stdio) | **Works.** `session/new`, `session/load` with the history replayed, model, thinking level and mode; `session/request_permission` before a command with allow / deny: refused, the command did not run; allowed, it did. A new process goes on with a closed conversation, one begun in Terminal too, and Terminal goes on with one begun here |
+| `agy -p --conversation <id>` into a conversation open in Terminal | **Harmful.** The answer goes to the second process, the window shows nothing, and the message was gone from the conversation once the window wrote its next turn |
+| `agy server` with `agy --server` windows | Meant for several windows on one conversation, but there is no command to send from outside (`--server` is interactive only). **Starting it resumes every conversation a restart had interrupted**, whatever its age: three of another project, ten days and older, started working by themselves. AI Hub Bar never starts it, nor `agy remote-control` (the same mode by agy's changelog) |
+
+- **Is it open elsewhere**: `~/.gemini/antigravity-cli/presence/<id>.lock` is held by the process that has the
+  conversation open; an unheld or missing file means closed. AI Hub Bar has to look before it goes on with one.
+- **So**: Antigravity as an agent AI Hub Bar runs itself — new sessions and going on with closed ones, with permissions —
+  is possible through `agy acp`. Writing into a conversation open in Terminal is not.
+- **Not tried**: a second prompt during a turn, stopping, pictures, questions (`ask_question`), the phone, Windows, and
+  what `session/load` does while a window has the conversation.
+
 ### What was not tried
 
 - A bypass session, Remote Control and channels: from the docs only.
@@ -397,11 +414,9 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 
 - **Codex**: writing into a session open in Terminal through `codex queue` (taken out of stage 7), and a live check of
   going on with a closed one. Built 2026-12-25, see «Codex».
-- **Antigravity**: a trial on a throwaway session before any code. By its own help, agy 1.6.3 goes on with a conversation
-  by id (`--conversation`) and takes messages as stream-json (`--print --input-format stream-json --output-format
-  stream-json`); not tried. The question that decides it: can it ask for a permission through AI Hub Bar, or does print
-  mode refuse or skip. No way to write into an open conversation is known. Gemini CLI has `--resume` and `--acp`, but
-  Google refuses its sign-in for personal accounts.
+- **Antigravity**: tried 2026-12-25, see «Antigravity» in Part 1. Next, if Oleh agrees: Antigravity among the agents of
+  «New» and of «Can continue», through `agy acp`. Gemini CLI has `--resume` and `--acp`, but Google refuses its sign-in
+  for personal accounts.
 
 Each stage: unit tests with fixtures from real lines, a look at the Debug copy in dark and light, 13 languages.
 
