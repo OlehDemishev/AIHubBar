@@ -113,16 +113,29 @@ struct AntigravityStatusLine {
         return id
     }
 
-    /// Whether an `agy` process is running (`pgrep -x agy`).
+    /// Whether an `agy` with the terminal UI is running: `pgrep -x agy`, then the arguments of what it found.
     static func isAgyOpen() -> Bool {
+        let pids = output("/usr/bin/pgrep", ["-x", "agy"]).split(separator: "\n").joined(separator: ",")
+        return !pids.isEmpty && hasTerminalUI(output("/bin/ps", ["-ww", "-o", "args=", "-p", pids]))
+    }
+
+    /// `ps -o args=` lines of `agy` processes. `agy --hub` serves a web page instead of the terminal UI and so has no
+    /// status line; the Gemini app keeps one running in the background (agy 1.6.3, 2026-12-25).
+    static func hasTerminalUI(_ psOutput: String) -> Bool {
+        psOutput.split(separator: "\n").contains { !$0.split(separator: " ").contains("--hub") }
+    }
+
+    private static func output(_ executable: String, _ arguments: [String]) -> String {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-        process.arguments = ["-x", "agy"]
-        process.standardOutput = FileHandle.nullDevice
+        let pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return false }
+        guard (try? process.run()) != nil else { return "" }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        return process.terminationStatus == 0
+        return String(decoding: data, as: UTF8.self)
     }
 
     /// The limit for the panel: the windows whose reset is still ahead, the plan as a note, and the time of the data

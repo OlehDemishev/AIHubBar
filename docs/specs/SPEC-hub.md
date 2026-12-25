@@ -35,7 +35,7 @@
 
 ### 2.3 Gemini CLI
 - Квота: внутренний API Google по входу из `~/.gemini/oauth_creds.json` (`access_token`, `refresh_token`, `expiry_date`): `POST https://cloudcode-pa.googleapis.com/v1internal/loadCodeAssist`, затем `…/retrieveUserQuota` → `remainingAmount`, `remainingFraction`. Нужен ID проекта Google Cloud. Время сброса и разбивка по моделям не описаны. Обновлять токен самим — значит трогать чужой вход: только с явного согласия.
-- Запасной путь без сети: считать запросы за сегодня по журналам (`~/.gemini/tmp/**/chats/session-*.json`, путь менялся между версиями) и делить на дневной лимит тарифа: 1 000 (Google-аккаунт), 1 500 (AI Pro), 2 000 (AI Ultra / Enterprise), 250 (бесплатный ключ API, только Flash). Сброс — полночь по Тихоокеанскому времени.
+- Запасной путь без сети: считать запросы за сегодня по журналам (`~/.gemini/tmp/**/chats/session-*.json` и, в новых версиях, `.jsonl`, путь менялся между версиями) и делить на дневной лимит тарифа: 1 000 (Google-аккаунт), 1 500 (AI Pro), 2 000 (AI Ultra / Enterprise), 250 (бесплатный ключ API, только Flash). Сброс — полночь по Тихоокеанскому времени.
 - `/stats model` работает только в интерактивной сессии.
 
 ### 2.4 Copilot

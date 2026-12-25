@@ -90,10 +90,49 @@ struct HubLimitsTests {
         {"messages":[{"type":"user","timestamp":"2026-10-30T08:00:00Z"},{"type":"gemini","timestamp":"2026-10-30T08:00:05Z"},\
         {"type":"user","timestamp":"2026-10-30T09:00:00Z"},{"type":"user","timestamp":"2026-10-29T09:00:00Z"}]}
         """
-        #expect(HubParse.geminiUserTurns(data(session), since: start) == 2)
+        var seen: Set<String> = []
+        #expect(HubParse.geminiUserTurns(data(session), since: start, seen: &seen) == 2)
         let window = HubParse.geminiRequests(today: 250, dailyLimit: 1000, now: start.addingTimeInterval(3600))
         #expect(window.percent == 25)
         #expect(window.resetsAt == ISODate.parse("2026-10-31T07:00:00Z"))
+    }
+
+    /// Session files as Gemini CLI 0.73.0 writes them: a line per record, a message again when it changes.
+    @Test func geminiCountsSessionLines() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: "gemini-lines-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let chats = home.appending(path: ".gemini/tmp/ambo/chats")
+        try FileManager.default.createDirectory(at: chats, withIntermediateDirectories: true)
+        let now = try #require(ISODate.parse("2026-12-25T12:00:00Z"))
+        func keep(_ name: String, _ text: String, at date: Date) throws {
+            let url = chats.appending(path: name)
+            try data(text).write(to: url)
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        }
+        #expect(HubFetch.geminiTodayRequests(home: home, now: now) == 0)
+
+        // Midnight in California is 08:00 UTC.
+        try keep("session-2026-12-25T07-50-aaaa.jsonl", """
+        {"sessionId":"aaaa","projectHash":"h","startTime":"2026-12-25T07:50:00.000Z","kind":"main"}
+        {"id":"u1","timestamp":"2026-12-25T07:59:00.000Z","type":"user","content":"yesterday there"}
+        {"id":"u2","timestamp":"2026-12-25T09:00:00.000Z","type":"user","content":"one"}
+        {"$set":{"lastUpdated":"2026-12-25T09:00:00.000Z"}}
+        {"id":"g1","timestamp":"2026-12-25T09:00:05.000Z","type":"gemini","content":"answer"}
+        {"id":"i1","timestamp":"2026-12-25T09:00:06.000Z","type":"info","content":"note"}
+        {"id":"u2","timestamp":"2026-12-25T09:00:00.000Z","type":"user","content":"one, changed"}
+        {"$set":{"messages":[{"id":"u2","timestamp":"2026-12-25T09:00:00.000Z","type":"user"},{"id":"u3","timestamp":"2026-12-25T10:00:00.000Z","type":"user"}]}}
+        {"id":"u4","timestamp":"2026-12-25T11:00:00.0
+        """, at: now)
+        #expect(HubFetch.geminiTodayRequests(home: home, now: now) == 2, "u2 and u3; the last line is cut")
+
+        // The older format next to it, with a message that is in the new file too.
+        try keep("session-old.json", #"{"messages":[{"id":"u3","type":"user","timestamp":"2026-12-25T10:00:00Z"},{"id":"u5","type":"user","timestamp":"2026-12-25T11:00:00Z"}]}"#, at: now)
+        #expect(HubFetch.geminiTodayRequests(home: home, now: now) == 3)
+
+        // Not a session, and a session not written since midnight there.
+        try keep("logs.jsonl", #"{"id":"u6","type":"user","timestamp":"2026-12-25T11:00:00Z"}"#, at: now)
+        try keep("session-before.jsonl", #"{"id":"u7","type":"user","timestamp":"2026-12-25T11:00:00Z"}"#, at: now.addingTimeInterval(-5 * 3600))
+        #expect(HubFetch.geminiTodayRequests(home: home, now: now) == 3)
     }
 
     @Test func geminiSignInStates() throws {
@@ -172,6 +211,15 @@ struct HubLimitsTests {
         try data(pending).write(to: line.statusURL)
         #expect(line.waitingConversation(isOpen: { true }) == "1e48")
         #expect(line.waitingConversation(isOpen: { false }) == nil, "agy was closed in the middle of the question")
+    }
+
+    /// The Gemini app's own `agy --hub` runs all the time and is no open Antigravity.
+    @Test func antigravityHubIsNotATerminal() {
+        let hub = "/Users/me/Applications/Gemini.app/Contents/Helpers/agy --hub --hub-port=61166 --app_data_dir=antigravity\n"
+        #expect(!AntigravityStatusLine.hasTerminalUI(hub))
+        #expect(!AntigravityStatusLine.hasTerminalUI(""), "closed between the two looks")
+        #expect(AntigravityStatusLine.hasTerminalUI("agy\n"))
+        #expect(AntigravityStatusLine.hasTerminalUI(hub + "/opt/homebrew/bin/agy --model gemini-3-pro\n"))
     }
 
     /// The notification of a wait: once per question, without the panel being opened.
