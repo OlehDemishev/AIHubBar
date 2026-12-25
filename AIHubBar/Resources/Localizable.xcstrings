@@ -113019,6 +113019,82 @@
         }
       }
     },
+    "Не видно, что агент это прочёл. Проверьте там, где сессия открыта.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sign that the agent has read this. Check where the session is open."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не видно, що агент це прочитав. Перевірте там, де відкрито сесію."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist nicht zu sehen, dass der Agent das gelesen hat. Sehen Sie dort nach, wo die Sitzung geöffnet ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’indique que l’agent l’a lu. Vérifiez là où la session est ouverte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ve que el agente lo haya leído. Compruébelo donde está abierta la sesión."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non risulta che l’agente l’abbia letto. Controlla dove è aperta la sessione."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada indica que o agente tenha lido. Verifique onde a sessão está aberta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie widać, żeby agent to przeczytał. Sprawdź tam, gdzie sesja jest otwarta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが読んだ形跡がありません。セッションを開いている場所で確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 읽은 것으로 보이지 않습니다. 세션이 열려 있는 곳에서 확인하세요."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يظهر أن الوكيل قرأ هذا. تحقّق حيث الجلسة مفتوحة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum terlihat bahwa agen membacanya. Periksa di tempat sesi terbuka."
+          }
+        }
+      }
+    },
     "Не выбрана модель — Настройки → «Сервисы AI» → «Проверить»": {
       "localizations": {
         "ar": {
@@ -126055,6 +126131,82 @@
         }
       }
     },
+    "Отправлено: агент прочтёт после текущего шага": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: the agent will read it after the current step"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслано: агент прочитає після поточного кроку"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesendet: Der Agent liest es nach dem aktuellen Schritt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé : l’agent le lira après l’étape en cours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado: el agente lo leerá después del paso actual"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato: l’agente lo leggerà dopo il passaggio in corso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado: o agente vai ler depois da etapa atual"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano: agent przeczyta po bieżącym kroku"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信しました。エージェントは現在のステップの後に読みます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보냈습니다. 에이전트가 현재 단계 후에 읽습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسلت: سيقرأها الوكيل بعد الخطوة الحالية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkirim: agen akan membacanya setelah langkah saat ini"
+          }
+        }
+      }
+    },
     "Отслеживание %@: %@": {
       "localizations": {
         "ar": {
@@ -129209,6 +129361,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сесію розпочато на %@, проєкт %@"
+          }
+        }
+      }
+    },
+    "Сессия открыта в Терминале. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is open in Terminal. The agent will get the text as a message from AI Hub Bar: it will do what is asked, but this does not count as permission, and “/” commands will not work."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесію відкрито в Терміналі. Агент отримає текст як повідомлення від AI Hub Bar: виконає прохання, але дозволом воно не вважається, і команди з «/» не спрацюють."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist im Terminal geöffnet. Der Agent erhält den Text als Nachricht von AI Hub Bar: Er führt die Bitte aus, aber sie gilt nicht als Erlaubnis, und Befehle mit „/“ funktionieren nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est ouverte dans Terminal. L’agent recevra le texte comme un message d’AI Hub Bar : il fera ce qui est demandé, mais cela ne vaut pas autorisation, et les commandes « / » ne fonctionneront pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está abierta en Terminal. El agente recibirá el texto como un mensaje de AI Hub Bar: hará lo que se le pide, pero no cuenta como permiso y los comandos con «/» no funcionarán."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è aperta nel Terminale. L’agente riceverà il testo come messaggio di AI Hub Bar: farà quanto richiesto, ma non vale come autorizzazione e i comandi con «/» non funzioneranno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está aberta no Terminal. O agente receberá o texto como uma mensagem do AI Hub Bar: fará o que for pedido, mas isso não conta como permissão, e comandos com “/” não funcionarão."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest otwarta w Terminalu. Agent dostanie tekst jako wiadomość od AI Hub Bar: spełni prośbę, ale nie liczy się ona jako zgoda, a polecenia z „/” nie zadziałają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションはターミナルで開いています。エージェントはこのテキストを AI Hub Bar からのメッセージとして受け取ります。依頼は実行しますが、許可とはみなされず、「/」コマンドは使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 터미널에서 열려 있습니다. 에이전트는 이 텍스트를 AI Hub Bar의 메시지로 받습니다. 요청은 수행하지만 권한 승인으로 간주되지 않으며 “/” 명령은 작동하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مفتوحة في «الطرفية». سيتلقى الوكيل النص كرسالة من AI Hub Bar: سينفذ الطلب، لكنه لا يُعدّ إذنًا، ولن تعمل أوامر «/»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi terbuka di Terminal. Agen akan menerima teks ini sebagai pesan dari AI Hub Bar: permintaannya akan dikerjakan, tetapi tidak dianggap sebagai izin, dan perintah “/” tidak akan berfungsi."
+          }
+        }
+      }
+    },
+    "Сессия открыта в другом месте. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is open somewhere else. The agent will get the text as a message from AI Hub Bar: it will do what is asked, but this does not count as permission, and “/” commands will not work."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесію відкрито в іншому місці. Агент отримає текст як повідомлення від AI Hub Bar: виконає прохання, але дозволом воно не вважається, і команди з «/» не спрацюють."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist an anderer Stelle geöffnet. Der Agent erhält den Text als Nachricht von AI Hub Bar: Er führt die Bitte aus, aber sie gilt nicht als Erlaubnis, und Befehle mit „/“ funktionieren nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est ouverte ailleurs. L’agent recevra le texte comme un message d’AI Hub Bar : il fera ce qui est demandé, mais cela ne vaut pas autorisation, et les commandes « / » ne fonctionneront pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está abierta en otro lugar. El agente recibirá el texto como un mensaje de AI Hub Bar: hará lo que se le pide, pero no cuenta como permiso y los comandos con «/» no funcionarán."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è aperta altrove. L’agente riceverà il testo come messaggio di AI Hub Bar: farà quanto richiesto, ma non vale come autorizzazione e i comandi con «/» non funzioneranno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está aberta em outro lugar. O agente receberá o texto como uma mensagem do AI Hub Bar: fará o que for pedido, mas isso não conta como permissão, e comandos com “/” não funcionarão."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest otwarta gdzie indziej. Agent dostanie tekst jako wiadomość od AI Hub Bar: spełni prośbę, ale nie liczy się ona jako zgoda, a polecenia z „/” nie zadziałają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションは別の場所で開いています。エージェントはこのテキストを AI Hub Bar からのメッセージとして受け取ります。依頼は実行しますが、許可とはみなされず、「/」コマンドは使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 다른 곳에서 열려 있습니다. 에이전트는 이 텍스트를 AI Hub Bar의 메시지로 받습니다. 요청은 수행하지만 권한 승인으로 간주되지 않으며 “/” 명령은 작동하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مفتوحة في مكان آخر. سيتلقى الوكيل النص كرسالة من AI Hub Bar: سينفذ الطلب، لكنه لا يُعدّ إذنًا، ولن تعمل أوامر «/»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi terbuka di tempat lain. Agen akan menerima teks ini sebagai pesan dari AI Hub Bar: permintaannya akan dikerjakan, tetapi tidak dianggap sebagai izin, dan perintah “/” tidak akan berfungsi."
+          }
+        }
+      }
+    },
+    "Сессия открыта в приложении Claude. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is open in the Claude app. The agent will get the text as a message from AI Hub Bar: it will do what is asked, but this does not count as permission, and “/” commands will not work."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесію відкрито в застосунку Claude. Агент отримає текст як повідомлення від AI Hub Bar: виконає прохання, але дозволом воно не вважається, і команди з «/» не спрацюють."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist in der Claude-App geöffnet. Der Agent erhält den Text als Nachricht von AI Hub Bar: Er führt die Bitte aus, aber sie gilt nicht als Erlaubnis, und Befehle mit „/“ funktionieren nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est ouverte dans l’app Claude. L’agent recevra le texte comme un message d’AI Hub Bar : il fera ce qui est demandé, mais cela ne vaut pas autorisation, et les commandes « / » ne fonctionneront pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está abierta en la app de Claude. El agente recibirá el texto como un mensaje de AI Hub Bar: hará lo que se le pide, pero no cuenta como permiso y los comandos con «/» no funcionarán."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è aperta nell’app Claude. L’agente riceverà il testo come messaggio di AI Hub Bar: farà quanto richiesto, ma non vale come autorizzazione e i comandi con «/» non funzioneranno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está aberta no app Claude. O agente receberá o texto como uma mensagem do AI Hub Bar: fará o que for pedido, mas isso não conta como permissão, e comandos com “/” não funcionarão."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest otwarta w aplikacji Claude. Agent dostanie tekst jako wiadomość od AI Hub Bar: spełni prośbę, ale nie liczy się ona jako zgoda, a polecenia z „/” nie zadziałają."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションは Claude アプリで開いています。エージェントはこのテキストを AI Hub Bar からのメッセージとして受け取ります。依頼は実行しますが、許可とはみなされず、「/」コマンドは使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 Claude 앱에서 열려 있습니다. 에이전트는 이 텍스트를 AI Hub Bar의 메시지로 받습니다. 요청은 수행하지만 권한 승인으로 간주되지 않으며 “/” 명령은 작동하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مفتوحة في تطبيق Claude. سيتلقى الوكيل النص كرسالة من AI Hub Bar: سينفذ الطلب، لكنه لا يُعدّ إذنًا، ولن تعمل أوامر «/»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi terbuka di aplikasi Claude. Agen akan menerima teks ini sebagai pesan dari AI Hub Bar: permintaannya akan dikerjakan, tetapi tidak dianggap sebagai izin, dan perintah “/” tidak akan berfungsi."
           }
         }
       }
@@ -197036,6 +197416,82 @@
         }
       }
     },
+    "Сообщение в открытую сессию": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message into an open session"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення у відкриту сесію"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht in eine offene Sitzung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message dans une session ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje a una sesión abierta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio in una sessione aperta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem para uma sessão aberta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość do otwartej sesji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いているセッションへのメッセージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열린 세션에 보낸 메시지"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رسالة إلى جلسة مفتوحة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan ke sesi terbuka"
+          }
+        }
+      }
+    },
     "Сообщение в сессию с другого устройства": {
       "localizations": {
         "ar": {
@@ -197108,6 +197564,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повідомлення в сесію з іншого пристрою"
+          }
+        }
+      }
+    },
+    "Сообщение не отправлено: сессия там закрылась или не отвечает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message not sent: the session there has closed or is not responding."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надіслано: сесія там закрилася або не відповідає."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht nicht gesendet: Die Sitzung dort wurde geschlossen oder antwortet nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message non envoyé : la session s’est fermée là-bas ou ne répond pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje no enviado: la sesión se ha cerrado allí o no responde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio non inviato: la sessione lì si è chiusa o non risponde."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem não enviada: a sessão foi fechada lá ou não responde."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość niewysłana: sesja tam została zamknięta lub nie odpowiada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。そのセッションは閉じたか、応答していません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 보내지 못했습니다. 그곳의 세션이 닫혔거나 응답하지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل الرسالة: أُغلقت الجلسة هناك أو أنها لا تستجيب."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak terkirim: sesi di sana sudah ditutup atau tidak merespons."
           }
         }
       }

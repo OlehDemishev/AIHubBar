@@ -116,11 +116,11 @@ struct HookScriptTests {
         }
 
         @discardableResult
-        func send(_ event: [String: Any]) async throws -> ProcessResult {
+        func send(_ event: [String: Any], environment: [String: String] = [:], arguments: [String] = []) async throws -> ProcessResult {
             let input = try JSONSerialization.data(withJSONObject: event)
             return try await ProcessRunner.run(
-                script.path, ["--projects-dir", "/Users/me/Projects", "--sessions-dir", sessions.path],
-                input: input, environment: ["TERM_PROGRAM": "Apple_Terminal"], timeout: .seconds(10)
+                script.path, ["--projects-dir", "/Users/me/Projects", "--sessions-dir", sessions.path] + arguments,
+                input: input, environment: environment.merging(["TERM_PROGRAM": "Apple_Terminal"]) { $1 }, timeout: .seconds(10)
             )
         }
 
@@ -192,6 +192,48 @@ struct HookScriptTests {
         // A tag the person writes about stays: no hyphen in its name, or not at the start.
         #expect(Session.withoutSystemText("<div> не закрыт, почему?") == "<div> не закрыт, почему?")
         #expect(Session.withoutSystemText("Что делает <my-tag>?") == "Что делает <my-tag>?")
+    }
+
+    @Test func theSocketForMessagesIsKeptAndItsTokenNever() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.dir) }
+        let token = "throwaway-token-0123456789"
+        func environment(_ socket: String) -> [String: String] {
+            ["CLAUDE_CODE_MESSAGING_SOCKET": socket, "CLAUDE_CODE_MESSAGING_TOKEN": token]
+        }
+        let file = h.sessions.appending(path: "abc-123.json")
+
+        try await h.send(event("UserPromptSubmit", ["prompt": "x", "permission_mode": "default"]), environment: environment("/tmp/cc/1.sock"))
+        var s = try h.session("abc-123")
+        #expect(s.messagingSocket == "/tmp/cc/1.sock" && s.permissionMode == "default")
+        #expect(try !String(contentsOf: file, encoding: .utf8).contains(token))
+        // An event without a mode keeps the last one.
+        try await h.send(event("Stop"), environment: environment("/tmp/cc/1.sock"))
+        #expect(try h.session("abc-123").permissionMode == "default")
+
+        // Resumed by a Claude Code that has none, or with a path that can't be a socket's: nothing old is kept.
+        for socket in ["", "relative/1.sock", "/" + String(repeating: "a", count: 103)] {
+            try await h.send(event("Stop"), environment: environment("/tmp/cc/1.sock"))
+            try await h.send(event("Stop"), environment: socket.isEmpty ? [:] : environment(socket))
+            #expect(try h.session("abc-123").messagingSocket == nil, "\(socket)")
+        }
+
+        // A running session within the minute, the same action again: its socket and a switched mode are written.
+        let tool = event("PostToolUse", ["tool_name": "Bash", "tool_input": ["command": "ls"], "permission_mode": "default"])
+        try await h.send(tool)
+        #expect(try h.session("abc-123").messagingSocket == nil)
+        try await h.send(tool, environment: environment("/tmp/cc/2.sock"))
+        #expect(try h.session("abc-123").messagingSocket == "/tmp/cc/2.sock")
+        try await h.send(tool.merging(["permission_mode": "bypassPermissions"]) { $1 }, environment: environment("/tmp/cc/2.sock"))
+        s = try h.session("abc-123")
+        #expect(s.permissionMode == "bypassPermissions" && s.state == .running)
+
+        for agent in ["codex", "copilot"] {
+            try await h.send(event("UserPromptSubmit", ["prompt": "x", "session_id": agent, "permission_mode": "default"]),
+                             environment: environment("/tmp/cc/1.sock"), arguments: ["--agent", agent])
+            s = try h.session(agent)
+            #expect(s.messagingSocket == nil && s.permissionMode == nil)
+        }
     }
 
     private func event(_ name: String, _ extra: [String: Any] = [:]) -> [String: Any] {

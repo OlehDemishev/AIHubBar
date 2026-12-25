@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// The row (`sessions/<id>.json`) of a Codex session AI Hub Bar runs itself, written here as the hook writes a
-/// terminal session's (`HookScript`, format 7: the same keys, the same `.lock`): `codex app-server` runs with its hooks
+/// terminal session's (`HookScript`, format 8: the same keys, the same `.lock`): `codex app-server` runs with its hooks
 /// off (`CodexAppServer`), so nothing else writes it. The panel, the main window, the phone and other computers read it
 /// as any session's.
 struct HostedRow {

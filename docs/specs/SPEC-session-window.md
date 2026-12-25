@@ -6,8 +6,8 @@ written to and would have to be moved: «Нет, давай сделаем, чт
 decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal session stays read-only). The same day he added:
 «надо сделать так, чтобы (при включенном компьютере конечно) можно было продолжать сессии на маке в Claude Code, так было
 задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
-stage below covers the phone and all connected computers, not this Mac alone. **State: proposed, no code yet; the
-decisions at the end are Oleh's.**
+stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
+2026-12-25 («Начинай этап 1») and in work; the later stages are proposed.**
 
 ## The answer in short
 
@@ -19,7 +19,7 @@ decisions at the end are Oleh's.**
 - **What needs the person's own answer goes another documented way**: permission requests, questions with options and
   the approval of a plan are answered through the hook AI Hub Bar already has in every session.
 - **Everything, with no such limits**, works in a session AI Hub Bar runs itself.
-- **Not tried yet: a session of the Claude app itself.** See «What was not tried».
+- **A session of the Claude app itself** was tried on 2026-12-25 and works the same way.
 
 ## Part 1. What was tried
 
@@ -45,6 +45,8 @@ own shape is not in the docs; Claude Code writes it into its `--debug` log:
 | `/compact` | Arrived as plain text; the agent said that only the person can run it | both |
 | A picture in the message | Dropped: «Ignoring user message with missing or non-string content» (only in the debug log) | both (docs: plain text only) |
 | `claude -p` in stream-json with a host program, idle and mid-answer | Delivered both times; the host sees the line with `origin.kind = "peer"` | both |
+| **A session of the Claude app** (2026-12-25, 2.1.358, Haiku, archived right after), idle | Answered at once | observed |
+| The same, in the middle of an answer | Read at the next step, done in the same answer | observed |
 | The token (`CLAUDE_CODE_MESSAGING_TOKEN`) | Not needed on macOS: every message above went without it | both |
 
 **What is therefore not the same as typing there:**
@@ -97,12 +99,6 @@ for `AskUserQuestion` and `ExitPlanMode`, and its card shows a question without 
 
 ### What was not tried
 
-- **A session of the Claude app.** Starting a throwaway one was refused by this session's automatic mode, and Oleh's
-  real sessions are off limits. What speaks for it: the working session of this task runs in the Claude app
-  (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`) and has the socket and the token in its environment; the
-  [desktop docs](https://code.claude.com/docs/en/desktop) describe the same messages between the app's sessions; and a
-  stream-json session with a host program took everything above. How the message looks in the Claude app is unknown.
-  **Stage 1 starts with this check.**
 - A bypass session, Remote Control and channels: from the docs only.
 - «Всегда в этом проекте», «Утвердить, правки без вопросов» (`updatedPermissions`) and «Вернуть с замечанием»
   (`deny` with a message): documented for the hook, not tried. PDF files in stream-json: not tried.
@@ -176,7 +172,7 @@ type, radii and keys are design D's (`docs/design/tokens.json`).
 | Model, effort, mode | yes | shown only | shown only | «меняются в Claude» / «в Терминале» |
 | Task list, subagents, background commands | see; stopping one: to be checked | see | see | — |
 
-¹ By the evidence above; confirmed or corrected by the check that opens stage 1.
+¹ Writing was checked in the Claude app itself on 2026-12-25; the hook answers were checked in Terminal and under a host program.
 
 ### The phone and every connected computer
 
@@ -200,6 +196,16 @@ later in Terminal with `claude --resume`; whether the Claude app lists it was no
 live pass over a real network is still to be done (STATUS), so «today» rests on the code and the Mac ↔ Mac pass of
 2026-12-21.
 
+### What stage 1 adds to the wire
+
+Two optional fields; a device that doesn't know them behaves as before, so the Mac's side can go first.
+
+- A row of `sessions` may say `inbox: true`: the session is open elsewhere on that computer and takes messages. `session.send`
+  goes in as a message from AI Hub Bar; `reply {ok}` means the session's process took it, not that the agent has read
+  it. `session.interrupt` and `session.end` stay `not_allowed`. Never together with `writable`.
+- A line of `session.log` may say `via: "hub"`: the person's message that came in this way. It appears once the agent has
+  read it, so a client shows its own «Отправлено» until then.
+
 ## Security
 
 - **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:».
@@ -217,16 +223,18 @@ live pass over a real network is still to be done (STATUS), so «today» rests o
   answers. A request the card can't show whole is not answered from here.
 - «Журнал» records who sent a message into which session and when, not its text. Files dropped on the field are read only
   on sending.
-- **It may change.** The message's shape is observed, not promised. The app sends only to versions it was checked with
-  or newer, watches for the confirmation, and falls back to «Открыть в Claude».
+- **It may change.** The message's shape is observed, not promised. The app watches the conversation for the message and
+  says when the agent did not visibly read it.
+- **Sessions without permission prompts (bypass) are left out** of stage 1: Claude Code holds the message for an approval
+  that the Claude app can't show.
 - The model rule: Opus plans and checks the security of stages 1, 2, 4 and 7; Sonnet writes the code from this plan.
 
 ## Stages, each its own PR
 
 What a stage needs on the wire goes first, as a PR in the phone's repository; the phone's screens follow each stage.
 
-1. **Write into an open session, from this Mac, the phone and other computers**, in today's «Переписка». First the check on
-   a throwaway session of the Claude app. Then the hook stores the socket's path (hook format 8) and the permission mode;
+1. **Write into an open session, from this Mac, the phone and other computers**, in today's «Переписка». The check on a
+   throwaway session of the Claude app: done 2026-12-25. The hook stores the socket's path (hook format 8) and the permission mode;
    `SessionInbox` sends; the field with its sentence, «Отправлено» / «Дошло»; the hub's `session.send` uses the same way
    instead of refusing. The smallest step that gives what Oleh asked for.
 2. **Go on and start anywhere**: «Продолжить здесь» on a closed session of any connected computer, as a live session; one
@@ -247,6 +255,5 @@ Each stage: unit tests with fixtures from real lines, a look at the Debug copy i
 ## Decisions (Oleh's)
 
 1. **The way for sessions open elsewhere**: messages through the inbox, answers through the hook, with the limits above.
-   Recommended: yes, starting with stage 1.
-2. **One throwaway session in the Claude app** for the check, in a temporary folder, archived right after. Needed before
-   any code of stage 1.
+   **Oleh, 2026-12-25: yes, stage 1.**
+2. **One throwaway session in the Claude app** for the check: done 2026-12-25 as stage 1's first step.

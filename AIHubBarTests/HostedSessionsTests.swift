@@ -380,9 +380,9 @@ struct LinkedSessionWriteTests {
 
     @Test func aRowSaysWhetherItIsWritableAndAnswering() throws {
         let row = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("running")), ("writable", .bool(true))]).bytes)
-        #expect(MobileLinks.sessionRow(row)! == (true, true))
+        #expect(MobileLinks.sessionRow(row)! == (true, true, false))
         let terminal = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("done"))]).bytes)
-        #expect(MobileLinks.sessionRow(terminal)! == (false, false))
+        #expect(MobileLinks.sessionRow(terminal)! == (false, false, false))
         #expect(MobileLinks.sessionRow(nil) == nil)
     }
 
