@@ -6,6 +6,8 @@ import Observation
 struct CodexWindow: Equatable, Sendable {
     let pid: Int32
     let tty: String
+    /// The program the terminal is in (`TERM_PROGRAM`), as a hook records it for a window without the service.
+    var program: String?
 }
 
 /// What Codex's background service said at `taken` (`CodexDaemon.state`).
@@ -62,6 +64,17 @@ struct CodexLook: Sendable {
               state.taken > session.updatedAt else { return alive }
         if state.threads[session.id] != nil { return false }
         return state.loaded.contains(session.id) ? alive : false
+    }
+
+    /// The row with its window's terminal. The hooks of a session the service holds run in the service: no `tty`, and
+    /// the program is the one the service happened to be started from, so a click would open the wrong app.
+    func placed(_ session: Session) -> Session {
+        guard session.agent == .codex, session.machine == nil, let pid = session.claudePID, isService(pid) else { return session }
+        var placed = session
+        let window = state?.threads[session.id]?.window.flatMap { isWindowAlive($0.pid) ? $0 : nil }
+        placed.tty = window?.tty
+        placed.termProgram = window?.program
+        return placed
     }
 }
 
@@ -128,10 +141,11 @@ enum CodexProcesses {
     /// The window listening on a loopback port: exactly one `codex` of this user with a terminal.
     static func window(host: String, port: Int, among pids: [Int32]? = nil,
                        isCodex: (Int32) -> Bool = CodexProcesses.isCodex,
-                       terminal: (Int32) -> String? = CodexProcesses.terminal(of:)) -> CodexWindow? {
+                       terminal: (Int32) -> String? = CodexProcesses.terminal(of:),
+                       program: (Int32) -> String? = { CodexQueue.environment("TERM_PROGRAM", of: $0) }) -> CodexWindow? {
         let found = (pids ?? ofThisUser()).filter { isCodex($0) && listens($0, host: host, port: port) }
         guard found.count == 1, let tty = terminal(found[0]) else { return nil }
-        return CodexWindow(pid: found[0], tty: tty)
+        return CodexWindow(pid: found[0], tty: tty, program: program(found[0]))
     }
 
     static func ofThisUser() -> [Int32] {

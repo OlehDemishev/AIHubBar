@@ -36,8 +36,11 @@ struct CodexQueueTests {
 
         var buffer = withUnsafeBytes(of: Int32(2)) { Array($0) }
         buffer += Array("/opt/codex".utf8) + [0, 0, 0] + Array("codex".utf8) + [0] + Array("exec".utf8) + [0] + Array("HOME=/u".utf8) + [0]
+            + Array("TERM_PROGRAM=Apple_Terminal".utf8) + [0]
         #expect(CodexQueue.parsedArguments(buffer) == ["codex", "exec"])
         #expect(CodexQueue.parsedArguments([1, 0]).isEmpty)
+        #expect(CodexQueue.parsedEnvironment("TERM_PROGRAM", buffer) == "Apple_Terminal")
+        #expect(CodexQueue.parsedEnvironment("TERM", buffer) == nil && CodexQueue.parsedEnvironment("HOME", [1, 0]) == nil)
         #expect(!CodexQueue.arguments(of: getpid()).isEmpty)
     }
 

@@ -380,6 +380,12 @@ final class SessionStore {
 
     // MARK: - Loading (off the main actor)
 
+    /// This Mac's session as its file is now, for a click on a notification or a widget: with the window Codex's service
+    /// names for it, as in the list.
+    func sessionNow(_ id: String) -> Session? {
+        Self.loadItems(from: directory, now: .now, codex: codexWindows.look).first { $0.id == id }?.session
+    }
+
     /// An open Codex session of this Mac: the service is asked while there is one.
     nonisolated static func needsCodex(_ item: Item) -> Bool {
         item.session.agent == .codex && item.session.machine == nil && item.state != .ended
@@ -395,7 +401,7 @@ final class SessionStore {
                       let session = try? decoder.decode(Session.self, from: data) else { return nil }
                 let alive = codex.alive(session, process: session.claudePID.map(isClaudeProcessAlive))
                 guard SessionRules.isVisible(session, isAlive: alive, now: now) else { return nil }
-                return (session, SessionRules.effectiveState(session, isAlive: alive))
+                return (codex.placed(session), SessionRules.effectiveState(session, isAlive: alive))
             }
         return SessionRules.sorted(entries).map { entry in
             let context = entry.state == .ended ? nil : entry.session.transcriptPath
