@@ -407,7 +407,7 @@ struct ConversationComposer: View {
         if session.agent == .codex {
             let now = sessions.items.first { $0.id == session.id }?.session ?? session
             if case .file = target.source, hosted.codexAccess(of: now) == .free {
-                return String(localized: "Эта сессия выполняет просьбы без вопросов: у Codex нет ни подтверждений, ни песочницы. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.")
+                return String(localized: "Эта сессия выполняет почти всё без вопросов: песочницы у Codex нет. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.")
             }
             return String(localized: "Сессия открыта в Терминале. Codex получит текст с пометкой «From AI Hub Bar» и прочтёт, когда закончит ответ. Разрешение текстом не дать, и команды со «/» не сработают.")
         }

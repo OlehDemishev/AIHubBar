@@ -279,12 +279,17 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
 ## Security
 
 - **Codex takes a queued message as the person's own**, under the permissions of that session. So a paired device (the
-  phone, another Mac) may not write into a session that asks nothing and has no sandbox: `approval_policy: never`
-  together with `sandbox_policy.type: danger-full-access` (in `thread_settings_applied`: a `disabled` or unrestricted
-  `permission_profile`), or into one whose mode can't be read. The mode is the newest `turn_context` or
+  phone, another Mac) may not write into a session with no sandbox unless its `approval_policy` is `untrusted`, or into
+  one whose mode can't be read. Without a sandbox Codex 0.173.0 runs a command not marked dangerous with no question
+  under `on-request` and the granular policy too (`render_decision_for_unmatched_command` in `core/src/exec_policy.rs`).
+  A device may write when the policy is `untrusted`, or the sandbox is known to hold: `sandbox_policy.type` `read-only`
+  or `workspace-write`, and a `permission_profile`, if there, `managed` with a `restricted` file system that does not
+  give write access to the root. `danger-full-access`, `external-sandbox`, a `disabled`, `unrestricted` or external
+  profile are no sandbox; where the two fields disagree the freer counts; neither field, or a value not known, is «can't
+  be read». The mode is the newest `turn_context` or
   `thread_settings_applied` of the session's file, read from its end. It decides the row's `inbox` and is read anew at
-  `session.send`. From this Mac's window such a session takes a message, and the line under the field says it does what
-  it is asked without asking. A mode changed while a message already waits is not looked at again.
+  `session.send`. From this Mac's window such a session takes a message, and the line under the field says it does
+  almost everything without asking. A mode changed while a message already waits is not looked at again.
   Tried on codex-cli 0.173.0: `thread/settings/update` writes `thread_settings_applied` at once, with no answer in
   between; the change through Terminal's own `/permissions` was not tried.
 - **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:»

@@ -161,9 +161,29 @@ struct CodexQueueTests {
         #expect(mode(turn("never", sandbox: "danger-full-access")) == .free)
         #expect(mode(turn("never", sandbox: "read-only")) == .limited)
         #expect(mode(turn("never", sandbox: "workspace-write")) == .limited)
-        #expect(mode(turn("on-request", sandbox: "danger-full-access")) == .limited)
+        // With no sandbox only `untrusted` asks; anything else runs commands without a question.
+        #expect(mode(turn("on-request", sandbox: "danger-full-access")) == .free)
+        #expect(mode(turn("untrusted", sandbox: "danger-full-access")) == .limited)
+        #expect(mode(turn("on-request", sandbox: "workspace-write")) == .limited)
+        #expect(mode(turn("never", sandbox: "external-sandbox")) == .free)
+        #expect(mode(turn("on-request", sandbox: "something-new")) == .unknown)
+        let granular = #"{"type":"turn_context","payload":{"approval_policy":{"granular":{"sandbox_approval":true,"rules":true}},"sandbox_policy":{"type":"danger-full-access"}}}"#
+        #expect(mode(granular) == .free)
         #expect(mode(applied("never", profile: #"{"type":"disabled"}"#)) == .free)
+        #expect(mode(applied("on-request", profile: #"{"type":"external","network":"restricted"}"#)) == .free)
+        #expect(mode(applied("on-request", profile: #"{"type":"managed","file_system":{"type":"unrestricted"}}"#)) == .free)
+        #expect(mode(applied("on-request", profile: #"{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"write"}]}}"#)) == .free)
+        #expect(mode(applied("on-request", profile: #"{"type":"managed","file_system":{"type":"new-kind"}}"#)) == .unknown)
+        #expect(mode(applied("on-request", profile: #"{"type":"new-kind"}"#)) == .unknown)
         #expect(mode(applied("never", profile: readOnly)) == .limited)
+        // The two fields disagree: the freer one counts.
+        func both(_ sandbox: String, _ profile: String) -> String {
+            #"{"type":"turn_context","payload":{"approval_policy":"on-request","sandbox_policy":{"type":"\#(sandbox)"},"permission_profile":\#(profile)}}"#
+        }
+        #expect(mode(both("read-only", readOnly)) == .limited)
+        #expect(mode(both("read-only", #"{"type":"disabled"}"#)) == .free)
+        #expect(mode(both("danger-full-access", readOnly)) == .free)
+        #expect(mode(both("read-only", #"{"type":"new-kind"}"#)) == .unknown)
         #expect(mode(#"{"type":"turn_context","payload":{"cwd":"/p"}}"#) == .unknown)
         #expect(mode(#"{"type":"turn_context","payload":{"approval_policy":"never"}}"#) == .unknown)
         // Said in the conversation, not a record.

@@ -155,7 +155,7 @@ extension HostedSessions {
         if item.session.agent == .codex {
             // A device's request is checked again against the file as it is now, not as the row saw it.
             if !fromThisMac, await codexAccessNow(of: item.session) != .limited {
-                AppLog.info("Message from a device into Codex session \(id) refused: it asks for nothing, or its mode can't be read")
+                AppLog.info("Message from a device into Codex session \(id) refused: it has no sandbox, or its mode can't be read")
                 return closed
             }
             do {

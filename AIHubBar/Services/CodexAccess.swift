@@ -2,11 +2,15 @@ import Foundation
 
 /// What a Codex session may do without asking, from the newest record of its mode in its rollout file
 /// (docs/specs/SPEC-session-window.md, «Security»). Codex takes a queued message as the person's own, so a device is not
-/// let into a session that asks nothing and has no sandbox, or whose mode can't be read.
+/// let into a session with no sandbox that runs commands without asking, or whose mode can't be read.
+///
+/// With no sandbox of its own Codex asks only under `untrusted`: under `on-request` and the granular policy a command not
+/// marked dangerous runs without a question (`render_decision_for_unmatched_command` in codex-cli 0.173.0's
+/// `core/src/exec_policy.rs`).
 enum CodexAccess: Equatable, Sendable {
-    /// It asks before some things, or a sandbox holds it.
+    /// It asks before anything not known to be safe (`untrusted`), or its own sandbox holds it.
     case limited
-    /// `approval_policy: never` with no sandbox.
+    /// No sandbox of its own, and not `untrusted`.
     case free
     case unknown
 
@@ -34,13 +38,37 @@ enum CodexAccess: Equatable, Sendable {
             return nil
         }
         guard let approval = settings["approval_policy"], !(approval is NSNull) else { return .unknown }
-        guard approval as? String == "never" else { return .limited }
-        let sandbox = (settings["sandbox_policy"] as? [String: Any])?["type"] as? String
-        let profile = settings["permission_profile"] as? [String: Any]
-        guard sandbox != nil || profile != nil else { return .unknown }
-        let open = sandbox == "danger-full-access" || profile?["type"] as? String == "disabled"
-            || (profile?["file_system"] as? [String: Any])?["type"] as? String == "unrestricted"
-        return open ? .free : .limited
+        if approval as? String == "untrusted" { return .limited }
+        // Two fields may say it: the freer one counts, and one that isn't understood leaves it unknown.
+        let said = [settings["sandbox_policy"].map(sandbox(policy:)), settings["permission_profile"].map(sandbox(profile:))]
+            .compactMap { $0 }
+        if said.contains(.free) { return .free }
+        return !said.isEmpty && said.allSatisfy { $0 == .limited } ? .limited : .unknown
+    }
+
+    /// `sandbox_policy`: the sandbox alone, whatever is asked.
+    private static func sandbox(policy: Any) -> CodexAccess {
+        switch (policy as? [String: Any])?["type"] as? String {
+        case "read-only", "workspace-write": .limited
+        case "danger-full-access", "external-sandbox": .free
+        default: .unknown
+        }
+    }
+
+    /// `permission_profile`, the same in newer words. «External» is a sandbox Codex is told of and doesn't apply; write
+    /// access to the root leaves nothing held.
+    private static func sandbox(profile: Any) -> CodexAccess {
+        guard let profile = profile as? [String: Any], let type = profile["type"] as? String else { return .unknown }
+        if type == "disabled" || type.hasPrefix("external") { return .free }
+        let files = profile["file_system"] as? [String: Any]
+        let kind = files?["type"] as? String
+        if kind == "unrestricted" || kind?.hasPrefix("external") == true { return .free }
+        guard type == "managed", kind == "restricted" else { return .unknown }
+        let writesEverywhere = (files?["entries"] as? [[String: Any]] ?? []).contains { entry in
+            entry["access"] as? String == "write"
+                && ((entry["path"] as? [String: Any])?["value"] as? [String: Any])?["kind"] as? String == "root"
+        }
+        return writesEverywhere ? .free : .limited
     }
 
     /// Reads the file from its end back to `start` for the newest record: nil `access` when there is none there, and

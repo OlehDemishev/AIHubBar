@@ -198632,78 +198632,78 @@
         }
       }
     },
-    "Эта сессия выполняет просьбы без вопросов: у Codex нет ни подтверждений, ни песочницы. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.": {
+    "Эта сессия выполняет почти всё без вопросов: песочницы у Codex нет. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذه الجلسة تنفّذ الطلبات دون أن تسأل: ليس لدى Codex موافقات ولا بيئة معزولة. يصل النص موسومًا بعبارة «From AI Hub Bar»، ويقرؤه Codex بعد أن ينهي ردّه. لا يمكن الكتابة إليها من الهاتف أو من أجهزة Mac أخرى."
+            "value": "هذه الجلسة تنفّذ كل شيء تقريبًا دون أن تسأل: ليس لدى Codex بيئة معزولة. يصل النص موسومًا بعبارة «From AI Hub Bar»، ويقرؤه Codex بعد أن ينهي ردّه. لا يمكن الكتابة إليها من الهاتف أو من أجهزة Mac أخرى."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Sitzung führt Bitten ohne Rückfrage aus: Codex hat weder Bestätigungen noch eine Sandbox. Der Text kommt mit dem Hinweis „From AI Hub Bar“ an, und Codex liest ihn, sobald die Antwort fertig ist. Vom Telefon und von anderen Macs aus kann man nicht in diese Sitzung schreiben."
+            "value": "Diese Sitzung führt fast alles ohne Rückfrage aus: Codex hat keine Sandbox. Der Text kommt mit dem Hinweis „From AI Hub Bar“ an, und Codex liest ihn, sobald die Antwort fertig ist. Vom Telefon und von anderen Macs aus kann man nicht in diese Sitzung schreiben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This session does what it is asked without asking back: Codex has no approvals and no sandbox. The text arrives marked “From AI Hub Bar”, and Codex reads it when it finishes its answer. Phones and other Macs can’t write into it."
+            "value": "This session does almost everything without asking: Codex has no sandbox. The text arrives marked “From AI Hub Bar”, and Codex reads it when it finishes its answer. Phones and other Macs can’t write into it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta sesión hace lo que se le pide sin preguntar: Codex no tiene confirmaciones ni entorno aislado. El texto llega marcado como «From AI Hub Bar» y Codex lo lee al terminar su respuesta. No se puede escribir en ella desde el teléfono ni desde otros Mac."
+            "value": "Esta sesión hace casi todo sin preguntar: Codex no tiene entorno aislado. El texto llega marcado como «From AI Hub Bar» y Codex lo lee al terminar su respuesta. No se puede escribir en ella desde el teléfono ni desde otros Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette session exécute les demandes sans rien demander : Codex n’a ni confirmations ni bac à sable. Le texte arrive avec la mention « From AI Hub Bar », et Codex le lit une fois sa réponse terminée. Impossible d’y écrire depuis un téléphone ou un autre Mac."
+            "value": "Cette session exécute presque tout sans rien demander : Codex n’a pas de bac à sable. Le texte arrive avec la mention « From AI Hub Bar », et Codex le lit une fois sa réponse terminée. Impossible d’y écrire depuis un téléphone ou un autre Mac."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sesi ini menjalankan permintaan tanpa bertanya: Codex tidak punya persetujuan maupun sandbox. Teks tiba dengan tanda “From AI Hub Bar”, dan Codex membacanya setelah selesai menjawab. Ponsel dan Mac lain tidak bisa menulis ke sesi ini."
+            "value": "Sesi ini menjalankan hampir semuanya tanpa bertanya: Codex tidak punya sandbox. Teks tiba dengan tanda “From AI Hub Bar”, dan Codex membacanya setelah selesai menjawab. Ponsel dan Mac lain tidak bisa menulis ke sesi ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa sessione esegue le richieste senza chiedere: Codex non ha né conferme né sandbox. Il testo arriva contrassegnato «From AI Hub Bar» e Codex lo legge quando finisce la risposta. Da telefono e da altri Mac non si può scrivere in questa sessione."
+            "value": "Questa sessione esegue quasi tutto senza chiedere: Codex non ha una sandbox. Il testo arriva contrassegnato «From AI Hub Bar» e Codex lo legge quando finisce la risposta. Da telefono e da altri Mac non si può scrivere in questa sessione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このセッションは確認なしで依頼を実行します。Codexには承認もサンドボックスもありません。テキストは「From AI Hub Bar」という印付きで届き、Codexは回答を終えてから読みます。スマートフォンや他のMacからは書き込めません。"
+            "value": "このセッションはほとんどのことを確認なしで実行します。Codexにサンドボックスがありません。テキストは「From AI Hub Bar」という印付きで届き、Codexは回答を終えてから読みます。スマートフォンや他のMacからは書き込めません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 세션은 묻지 않고 요청을 실행합니다. Codex에 승인 절차도 샌드박스도 없습니다. 텍스트는 ‘From AI Hub Bar’ 표시와 함께 전달되며, Codex가 답변을 마친 뒤 읽습니다. 휴대폰이나 다른 Mac에서는 이 세션에 쓸 수 없습니다."
+            "value": "이 세션은 거의 모든 작업을 묻지 않고 실행합니다. Codex에 샌드박스가 없습니다. 텍스트는 ‘From AI Hub Bar’ 표시와 함께 전달되며, Codex가 답변을 마친 뒤 읽습니다. 휴대폰이나 다른 Mac에서는 이 세션에 쓸 수 없습니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta sesja wykonuje prośby bez pytania: Codex nie ma ani potwierdzeń, ani piaskownicy. Tekst przyjdzie z dopiskiem „From AI Hub Bar”, a Codex przeczyta go po zakończeniu odpowiedzi. Z telefonu i innych Maców nie można do niej pisać."
+            "value": "Ta sesja wykonuje prawie wszystko bez pytania: Codex nie ma piaskownicy. Tekst przyjdzie z dopiskiem „From AI Hub Bar”, a Codex przeczyta go po zakończeniu odpowiedzi. Z telefonu i innych Maców nie można do niej pisać."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta sessão faz o que é pedido sem perguntar: o Codex não tem confirmações nem sandbox. O texto chega marcado com “From AI Hub Bar”, e o Codex o lê quando termina a resposta. Não é possível escrever nela pelo telefone nem por outros Macs."
+            "value": "Esta sessão faz quase tudo sem perguntar: o Codex não tem sandbox. O texto chega marcado com “From AI Hub Bar”, e o Codex o lê quando termina a resposta. Não é possível escrever nela pelo telefone nem por outros Macs."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ця сесія виконує прохання без запитань: у Codex немає ні підтверджень, ні пісочниці. Текст прийде з позначкою «From AI Hub Bar», і Codex прочитає його, коли закінчить відповідь. З телефона й інших Mac писати в неї не можна."
+            "value": "Ця сесія виконує майже все без запитань: пісочниці в Codex немає. Текст прийде з позначкою «From AI Hub Bar», і Codex прочитає його, коли закінчить відповідь. З телефона й інших Mac писати в неї не можна."
           }
         }
       }

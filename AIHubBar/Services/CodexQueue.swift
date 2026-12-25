@@ -197,7 +197,7 @@ extension HostedSessions {
         codexHolds ?? { [codexHome] in CodexQueue.holds(pid: $0, thread: $1, home: codexHome) }
     }
 
-    /// What the hub marks `inbox` for a device: `takesMessage`, and not a Codex session that would do anything it is told
+    /// What the hub marks `inbox` for a device: `takesMessage`, and not a Codex session with no sandbox that runs commands
     /// without asking, or whose mode can't be read (`CodexAccess`).
     func takesFromDevice(_ item: SessionStore.Item, among items: [SessionStore.Item]) -> Bool {
         takesMessage(item, among: items) && (item.session.agent != .codex || codexAccess(of: item.session) == .limited)
