@@ -53,6 +53,20 @@ final class HostedSessions {
     @ObservationIgnored var claudePath: () -> String = { ClaudeLocator.resolve(configured: "") }
     /// The `codex` binary to run; nil — Codex is not installed.
     @ObservationIgnored var codexPath: () -> String? = { nil }
+    /// Codex's own folder: its thread locks and its queue (`CodexQueue`).
+    @ObservationIgnored var codexHome = CodexQueue.defaultHome
+    /// The tests' own answer to «does this process have the thread open»; nil — `CodexQueue.holds`.
+    @ObservationIgnored var codexHolds: ((Int32, String) -> Bool)?
+    /// How often a queued message not read yet is looked at.
+    @ObservationIgnored var queueWatchInterval: Duration = .seconds(3)
+    /// Messages taken back from Codex's queue, by session: it closed before reading them.
+    var withdrawn: [String: Set<String>] = [:]
+    /// Queued messages that couldn't be taken back from a closed session, by session: each runs when it is opened again.
+    var stuck: [String: Set<String>] = [:]
+    static let queueDeleteAttempts = 4
+    @ObservationIgnored var queueRetryInterval: Duration = .seconds(5)
+    /// The mode read from a Codex session's file, by path (`codexAccess`).
+    @ObservationIgnored var codexModes: [String: CodexAccess.Known] = [:]
     /// Where a Codex session's row goes (`HostedRow`).
     @ObservationIgnored var sessionsDirectory = SessionFiles.sessionsDirectory
     @ObservationIgnored var approvalsDirectory = ApprovalFiles.directory

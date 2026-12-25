@@ -55,8 +55,16 @@ enum CodexAppServer {
         line(["jsonrpc": "2.0", "id": id.json, "error": ["code": -32601, "message": message]])
     }
 
-    static func initialize(_ id: Int, version: String) -> Data {
-        request(id, "initialize", ["clientInfo": ["name": "aihubbar", "title": "AI Hub Bar", "version": version]])
+    /// `experimental`: the queue's methods answer only a client that asks for them.
+    static func initialize(_ id: Int, version: String, experimental: Bool = false) -> Data {
+        var params: [String: Any] = ["clientInfo": ["name": "aihubbar", "title": "AI Hub Bar", "version": version]]
+        if experimental { params["capabilities"] = ["experimentalApi": true] }
+        return request(id, "initialize", params)
+    }
+
+    /// Takes a message `codex queue` left out of the queue (`CodexQueue`): `{deleted: false}` when it is gone already.
+    static func queueDelete(_ id: Int, thread: String, message: String) -> Data {
+        request(id, "thread/queue/delete", ["threadId": thread, "queuedSubmissionId": message])
     }
 
     static func threadStart(_ id: Int, folder: String) -> Data {

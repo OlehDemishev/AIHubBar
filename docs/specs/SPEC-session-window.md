@@ -8,7 +8,8 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
-same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100); the later stages are proposed.**
+same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100). Writing into a Codex session open in Terminal:
+asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; the later stages are proposed.**
 
 ## The answer in short
 
@@ -93,10 +94,58 @@ for `AskUserQuestion` and `ExitPlanMode`, and its card shows a question without 
 
 - **Run by AI Hub Bar** (`codex app-server`, in the app today): as now; `turn/steer` adds text to an answer in progress
   (docs).
-- **Open in Terminal**: `codex queue --thread <id> --message <text>` is an official command. Tried: the message showed in
-  the open session as typed there and was answered. Text only; it waits for the end of the answer. Codex adds no notice
-  that it is from elsewhere. Permissions come through the hook, as today.
+- **Open in Terminal**: `codex queue --thread <id> --message <text>` is an official command. Text only; it waits for
+  the end of the answer. Codex adds no notice that it is from elsewhere. Permissions come through the hook, as today.
 - The Codex desktop app was not tried.
+
+Tried again on 2026-12-25 (codex-cli 0.173.0, throwaway sessions in an empty temporary folder, GPT-6-Luna, low):
+
+| Tried | What the command said | What happened |
+|---|---|---|
+| Open and idle | `Queued message <id> for thread <thread>.` on stdout, exit 0 | Shown in Terminal as typed there, answered within seconds |
+| In the middle of an answer (a command running) | the same | Waited in `~/.codex/queue_1.sqlite`, then ran as the next message |
+| **Closed** (`/quit`) | **the same, exit 0** | **Stayed in the queue with no sign. It ran when the session was opened again** (`codex resume`) |
+| An id that does not exist, and a session with no message yet | `Error: … no rollout found for thread id …`, exit 1 | Nothing queued |
+| Text starting with `-` as `--message <text>` | `error: unexpected argument '-n' found`, exit 2 | Nothing queued. As `--message=<text>` it is taken |
+| Several lines | `Queued message …` | Arrives whole |
+| Text starting with `!` | `Queued message …` | Plain text to the agent: no shell command runs |
+| `/new` in the same Terminal, then queue into the earlier thread | `Queued message …` | The process still holds the earlier thread and answers it in the background (not on the screen) |
+| A `codex` without the command (simulated by an unknown command) | `error: unexpected argument '--thread' found`, exit 2 | — |
+
+Two things Codex does that the way is built on:
+
+- A process keeps `$CODEX_HOME/thread-writer-locks/<thread>.lock` open and locked while it holds a thread. `/quit`
+  removes the file, a killed process leaves it behind: AI Hub Bar asks whether the session's own process has it open,
+  not whether the file is there.
+- A queued message can be taken back: `thread/queue/delete {threadId, queuedSubmissionId}` of `codex app-server`, for a
+  client that asks for `capabilities.experimentalApi`. Answers `{deleted: false}` when it is gone already.
+
+Checked the same day on a Debug copy of its own (its own bundle id and home) with a throwaway session: a message sent
+from the window while the session ran a command reached it after the answer and showed as «Вы · AI Hub Bar»; a terminal
+closed with a message waiting had it taken back, with the line under the conversation and in «Журнал»; «Продолжить
+здесь» then went on with the closed session through `app-server`, with the same id and file. The session's record in that
+copy was written by hand: the link from a trusted Codex hook to the list was not tried, nor a permission card, nor the
+phone and a second Mac over a real link.
+
+**How AI Hub Bar does it** (`CodexQueue`, the same field and the same `session.send` as for Claude Code):
+
+- A session takes a message when it is this Mac's, not over, has a Terminal (`tty`), the process of its hook's record
+  keeps its thread's lock open and is an interactive Codex (not `exec`, `review` or a server; a command line that can't
+  be read counts as not), and that process has no newer record. A device needs one thing more, the session's mode
+  («Security»).
+- The text goes as `From AI Hub Bar: …`, one `--message=` argument, at most 16 000 characters, no control characters but
+  the line break and the tab; `CODEX_HOME` is the folder whose lock was checked; 15 seconds to answer. The mark is how a
+  person in Terminal sees where it came from, and how the conversation and the phone tell that it arrived (`via: "hub"`).
+- While the message waits, AI Hub Bar looks every 3 seconds: a session closed before reading it has the message taken
+  back, the field says so and «Журнал» records it.
+- The look has three answers: waiting, gone, or can't tell (the database is busy or unreadable; the immutable reading,
+  which misses what is in the `-wal`, is used only when there is none). «Can't tell» keeps watching. A message that
+  isn't taken back is tried 4 times, 5 seconds apart; if it still is there, a red line under the conversation and a
+  record in «Журнал» say that it stays in Codex's queue and will run when the session is opened again.
+- Left: the line about a message that stayed is not kept over a restart of AI Hub Bar. AI Hub Bar quit while a message still waits, and Codex closed after that, leaves it in the queue for the next
+  opening. After `/new` and before the first message there, the text goes to the earlier conversation in the background
+  of that window. A session whose hooks were never trusted in Codex (`/hooks`) is not in the list, so nothing can be
+  written into it.
 
 ### What was not tried
 
@@ -112,7 +161,7 @@ for `AskUserQuestion` and `ExitPlanMode`, and its card shows a question without 
 | Open in the Claude app | inbox + hooks | Write, allow, answer, approve, stop after a step. Commands, pictures, model and mode stay in Claude |
 | Open in Terminal | the same | The same, with Terminal in place of Claude |
 | Closed | «Продолжить здесь» | Becomes a session AI Hub Bar runs |
-| Codex in Terminal | `codex queue` + hook | Write and allow |
+| Codex in Terminal | `codex queue` + hook | Write and allow. The message waits for the end of the answer |
 
 `claude --bg` is worth another look once it leaves preview: it is the only way where both places are truly equal.
 
@@ -229,7 +278,22 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
 
 ## Security
 
-- **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:».
+- **Codex takes a queued message as the person's own**, under the permissions of that session. So a paired device (the
+  phone, another Mac) may not write into a session with no sandbox unless its `approval_policy` is `untrusted`, or into
+  one whose mode can't be read. Without a sandbox Codex 0.173.0 runs a command not marked dangerous with no question
+  under `on-request` and the granular policy too (`render_decision_for_unmatched_command` in `core/src/exec_policy.rs`).
+  A device may write when the policy is `untrusted`, or the sandbox is known to hold: `sandbox_policy.type` `read-only`
+  or `workspace-write`, and a `permission_profile`, if there, `managed` with a `restricted` file system that does not
+  give write access to the root. `danger-full-access`, `external-sandbox`, a `disabled`, `unrestricted` or external
+  profile are no sandbox; where the two fields disagree the freer counts; neither field, or a value not known, is «can't
+  be read». The mode is the newest `turn_context` or
+  `thread_settings_applied` of the session's file, read from its end. It decides the row's `inbox` and is read anew at
+  `session.send`. From this Mac's window such a session takes a message, and the line under the field says it does
+  almost everything without asking. A mode changed while a message already waits is not looked at again.
+  Tried on codex-cli 0.173.0: `thread/settings/update` writes `thread_settings_applied` at once, with no answer in
+  between; the change through Terminal's own `/permissions` was not tried.
+- **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:»
+  (into Codex too, whose own queue adds no mark).
   AI Hub Bar adds nothing that claims consent, presses no keys in other apps, and never runs a second process on an open
   session's file.
 - **The token is not touched on the Mac.** macOS does not need it, so the hook does not read, store or log it. The hook stores only
@@ -267,14 +331,14 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 5. **The full field** for sessions AI Hub Bar runs: pictures, files, `＠`, `/`, model, effort, mode, the queue, text as it
    is written.
 6. **Work in sight**: diffs under steps, the task strip, subagents and background commands.
-7. **Stop after a step** in open sessions, and **Codex** through `codex queue`.
+7. **Stop after a step** in open sessions.
 8. **Windows** catches up in sessions on the laptop. Its inbox is a named pipe that requires the token, so stage 1 there
    needs a security decision of its own: how the token gets from the hook to the app without being written in the open.
 
 **Right after 0.18.0** (Oleh, 2026-12-25: later, but in the next plan), before the rest of the list:
 
 - **Codex**: writing into a session open in Terminal through `codex queue` (taken out of stage 7), and a live check of
-  going on with a closed one.
+  going on with a closed one. Built 2026-12-25, see «Codex».
 - **Antigravity**: a trial on a throwaway session before any code. By its own help, agy 1.6.3 goes on with a conversation
   by id (`--conversation`) and takes messages as stream-json (`--print --input-format stream-json --output-format
   stream-json`); not tried. The question that decides it: can it ask for a permission through AI Hub Bar, or does print

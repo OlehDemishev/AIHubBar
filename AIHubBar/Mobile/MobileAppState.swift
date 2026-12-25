@@ -508,7 +508,7 @@ final class MobileAppState: Mobile.HubHandler {
                 let runsHere = $0.session.machine == nil && hosted.isHosted($0.id)
                 return ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
                                               logRev: SessionTranscript.logRev(of: $0.session), writable: runsHere,
-                                              inbox: !runsHere && SessionInbox.takes($0, among: known),
+                                              inbox: !runsHere && hosted.takesFromDevice($0, among: known),
                                               resumable: isResumable($0)))
             },
             "requests": requests.map {
@@ -694,7 +694,7 @@ final class MobileAppState: Mobile.HubHandler {
             return await sessionLog(id, before: before, after: after)
         case let .sessionSend(id, text):
             if !hosted.isHosted(id), let item = sessions.items.first(where: { $0.id == id }),
-               SessionInbox.takes(item, among: sessions.items + sessions.hiddenItems) {
+               hosted.takesFromDevice(item, among: sessions.items + sessions.hiddenItems) {
                 return (.reply, await intoOpenSession(item, text: text, from: from))
             }
             return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
@@ -808,11 +808,11 @@ final class MobileAppState: Mobile.HubHandler {
         }
     }
 
-    /// `session.send` into a session open elsewhere on this Mac (`SessionInbox`). «Журнал» as for one the hub runs.
+    /// `session.send` into a session open elsewhere on this Mac (`SessionInbox`, `CodexQueue`). «Журнал» as for one the hub runs.
     private func intoOpenSession(_ item: SessionStore.Item, text: String, from: String) async -> Mobile.JSONOut {
         // Only spaces: taken, as a session the hub runs takes it, with nothing to write.
         guard SessionInbox.message(text) != nil else { return Mobile.reply(ok: true) }
-        guard await hosted.write(text, into: item.id, in: sessions, fromThisMac: false) else {
+        guard await hosted.write(text, into: item.id, in: sessions, fromThisMac: false) == nil else {
             return Mobile.reply(ok: false, error: "failed")
         }
         let project = item.session.displayProject

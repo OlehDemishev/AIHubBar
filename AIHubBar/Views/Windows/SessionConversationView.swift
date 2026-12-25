@@ -105,8 +105,8 @@ final class ConversationFeed {
 }
 
 /// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
-/// stage 1). Under it the field to write into it: a session AI Hub Bar runs itself (stage 2), or a Claude Code session
-/// open elsewhere (SPEC-session-window stage 1).
+/// stage 1). Under it the field to write into it: a session AI Hub Bar runs itself (stage 2), or a Claude Code or Codex
+/// session open elsewhere (SPEC-session-window stage 1 and «Codex»).
 struct SessionConversationView: View {
     let target: ConversationTarget
     @Environment(\.dismiss) private var dismiss
@@ -351,7 +351,7 @@ struct PendingMessages: Equatable {
 }
 
 /// The bottom of a conversation: a session AI Hub Bar runs — here or on a linked computer (`writable` there) — gets a
-/// field and «Стоп»; a Claude Code session open elsewhere (`inbox`) gets the field, and what is sent waits until the
+/// field and «Стоп»; a Claude Code or Codex session open elsewhere (`inbox`) gets the field, and what is sent waits until the
 /// conversation shows it; a closed Claude Code or Codex session of this Mac or of a linked one goes on with what is
 /// written here («Продолжить здесь»); any other one open in a terminal goes on there.
 struct ConversationComposer: View {
@@ -376,7 +376,7 @@ struct ConversationComposer: View {
         case none
         /// AI Hub Bar runs it; `answering` — «Стоп» shows.
         case hosted(answering: Bool)
-        /// Open elsewhere (`SessionInbox`).
+        /// Open elsewhere (`SessionInbox`, `CodexQueue`).
         case inbox
     }
 
@@ -385,7 +385,7 @@ struct ConversationComposer: View {
         case .file:
             if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
             guard let item = sessions.items.first(where: { $0.id == session.id }),
-                  SessionInbox.takes(item, among: sessions.items + sessions.hiddenItems) else { return .none }
+                  hosted.takesMessage(item, among: sessions.items + sessions.hiddenItems) else { return .none }
             return .inbox
         case .link(let pairing):
             guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
@@ -403,6 +403,14 @@ struct ConversationComposer: View {
 
     /// Where the session is open, and what the agent does with a message from here.
     private var inboxNote: String {
+        // Codex takes messages in Terminal only.
+        if session.agent == .codex {
+            let now = sessions.items.first { $0.id == session.id }?.session ?? session
+            if case .file = target.source, hosted.codexAccess(of: now) == .free {
+                return String(localized: "Эта сессия выполняет почти всё без вопросов: песочницы у Codex нет. Текст придёт с пометкой «From AI Hub Bar», и Codex прочтёт его, когда закончит ответ. С телефона и других Mac писать в неё нельзя.")
+            }
+            return String(localized: "Сессия открыта в Терминале. Codex получит текст с пометкой «From AI Hub Bar» и прочтёт, когда закончит ответ. Разрешение текстом не дать, и команды со «/» не сработают.")
+        }
         let current = sessions.items.first { $0.id == session.id }?.session ?? session
         // The terminal first: one started from the Claude app's own shell inherits its entrypoint.
         if current.tty != nil {
@@ -432,6 +440,7 @@ struct ConversationComposer: View {
         VStack(spacing: 0) {
             // Outside the field's own block: a session that closed before reading still says so.
             if !pending.messages.isEmpty { waiting }
+            if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
         .onChange(of: feed.entries) { pending.update(feed.entries) }
@@ -443,16 +452,31 @@ struct ConversationComposer: View {
                 Rectangle().fill(Design.Base.separator.color).frame(height: 1)
                 ForEach(pending.messages) { message in
                     let unseen = PendingMessages.unseen(message, running: running, now: context.date)
-                    Text(verbatim: unseen ? String(localized: "Не видно, что агент это прочёл. Проверьте там, где сессия открыта.")
-                        : running ? String(localized: "Отправлено: агент прочтёт после текущего шага") : String(localized: "Отправлено"))
+                    let taken = hosted.withdrawn[session.id]?.contains(message.text) == true
+                    Text(verbatim: taken ? String(localized: "Codex закрыли раньше, чем он это прочёл: сообщение убрано из очереди.")
+                        : unseen ? String(localized: "Не видно, что агент это прочёл. Проверьте там, где сессия открыта.")
+                        : !running ? String(localized: "Отправлено")
+                        : session.agent == .codex ? String(localized: "Отправлено: Codex прочтёт, когда закончит ответ")
+                        : String(localized: "Отправлено: агент прочтёт после текущего шага"))
                         .scaledFont(size: 12)
-                        .foregroundStyle(unseen ? Color.failure : Design.Base.secondary.color)
+                        .foregroundStyle(unseen || taken ? Color.failure : Design.Base.secondary.color)
                         .padding(.horizontal, 20)
                         .padding(.top, 4)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var leftInQueue: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            Text(verbatim: String(localized: "Codex закрыли, а убрать сообщение из очереди не удалось: оно выполнится, когда сессию откроют снова."))
+                .scaledFont(size: 12).foregroundStyle(Color.failure)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var bottom: some View {
@@ -550,12 +574,8 @@ struct ConversationComposer: View {
         case .file:
             sending = true
             Task {
-                if await hosted.write(message, into: session.id, in: sessions) {
-                    problem = nil
-                    waitFor(message, after: last)
-                } else {
-                    problem = String(localized: "Сообщение не отправлено: сессия там закрылась или не отвечает.")
-                }
+                problem = await hosted.write(message, into: session.id, in: sessions)
+                if problem == nil { waitFor(message, after: last) }
                 sending = false
             }
         case .link(let pairing):
@@ -600,6 +620,8 @@ struct ConversationComposer: View {
                 do {
                     try await hosted.resume(session, text: message)
                     text = ""
+                    // What waited for the session as it was is over with it.
+                    pending = PendingMessages()
                 } catch {
                     problem = error.localizedDescription
                 }
