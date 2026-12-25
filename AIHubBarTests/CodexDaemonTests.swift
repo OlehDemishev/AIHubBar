@@ -364,6 +364,25 @@ struct CodexDaemonTests {
         #expect(placed(state([thread: shown(window: terminal)]), own) == [own.tty, own.termProgram])
     }
 
+    @Test func aLinkFindsTheWindowAsTheListDoes() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "codex-link-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let records = folder.appending(path: "sessions")
+        try FileManager.default.createDirectory(at: records, withIntermediateDirectories: true)
+        let record: [String: Any] = ["session_id": thread, "cwd": "/p/Ambo", "project": "Ambo", "state": "done", "agent": "codex",
+                                     "claude_pid": 999, "term_program": "claude-desktop", "updated_at": Date.now.ISO8601Format()]
+        try JSONSerialization.data(withJSONObject: record).write(to: records.appending(path: "\(thread).json"))
+        let store = SessionStore(directory: records, approvalsDirectory: folder.appending(path: "approvals"))
+        store.codexWindows.isService = { $0 == 999 }
+        store.codexWindows.isWindowAlive = { _ in true }
+        let answer = state([thread: shown(window: CodexWindow(pid: 501, tty: "/dev/ttys001", program: "Apple_Terminal"))])
+        store.codexWindows.read = { _ in answer }
+        await store.codexWindows.refresh()
+        let session = try #require(store.sessionNow(thread))
+        #expect(session.tty == "/dev/ttys001" && session.isInTerminalApp)
+        #expect(store.sessionNow(other) == nil)
+    }
+
     @Test func aHookAfterTheLastWordIsAskedAboutBeforeItIsShown() async throws {
         let windows = CodexWindows()
         windows.isService = { $0 == 999 }

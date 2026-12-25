@@ -380,6 +380,12 @@ final class SessionStore {
 
     // MARK: - Loading (off the main actor)
 
+    /// This Mac's session as its file is now, for a click on a notification or a widget: with the window Codex's service
+    /// names for it, as in the list.
+    func sessionNow(_ id: String) -> Session? {
+        Self.loadItems(from: directory, now: .now, codex: codexWindows.look).first { $0.id == id }?.session
+    }
+
     /// An open Codex session of this Mac: the service is asked while there is one.
     nonisolated static func needsCodex(_ item: Item) -> Bool {
         item.session.agent == .codex && item.session.machine == nil && item.state != .ended

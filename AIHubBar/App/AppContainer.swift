@@ -701,8 +701,7 @@ final class AppContainer {
             let handle: (NotificationAction.Resolution) -> Void = { resolution in
                 switch resolution {
                 case let .showSession(id):
-                    let items = SessionStore.loadItems(from: SessionFiles.sessionsDirectory, now: .now)
-                    if let session = items.first(where: { $0.id == id })?.session { SessionActions.show(session) }
+                    if let session = sessions.sessionNow(id) { SessionActions.show(session) }
                 case let .decide(requestID, allow):
                     sessions.decide(requestID: requestID, allow: allow)
                 case let .decideAgentTask(id, allow):
@@ -1026,8 +1025,7 @@ final class AppContainer {
                 }
                 AppLog.info("Widget link \(url.absoluteString)")
                 // A session that has ended since the widget drew it: the search lists what runs now.
-                if case let .showSession(id) = resolution,
-                   !SessionStore.loadItems(from: SessionFiles.sessionsDirectory, now: .now).contains(where: { $0.id == id }) {
+                if case let .showSession(id) = resolution, sessions.sessionNow(id) == nil {
                     handle(.openWindow(id: WindowID.search.rawValue))
                 } else {
                     handle(resolution)
