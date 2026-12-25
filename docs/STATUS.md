@@ -5,6 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
+- one build of main on both Macs (cb3bded6, shown as 0.17.2, build 2917; unpublished, newer than 0.18.0-beta.1) and AIHubBar-mobile main 2c5f925 on the iPhone 17 Pro Max, 2026-12-25, on Oleh's «Ставь сборку»: #1184, #1186, #1189, #1193 and #1194 are in it; the iPad mini 6 later
 - Gemini CLI's requests of the day counted from its new `.jsonl` session files (Mac and Windows; the count was always 0), and `agy --hub` of the Gemini app no longer taken for an open Antigravity (branch `fix/gemini-count-and-agy-hub`, merged #1193, 2026-12-25; not in a build)
 - writing into a Claude Code session open elsewhere (SPEC-session-window stage 1, agreed 2026-12-25): the Mac's side — from «Переписка», and `session.send` from paired devices into an open session — merged #1189, 2026-12-25, on Oleh's «Вливай оба»; not in a build, not seen in the running app; the phone's field merged as AIHubBar-mobile#98 and its vectors here as #1191, the same day, on Oleh's second «Вливай оба»; stage 2 (go on with a closed session and start one on any connected computer) merged #1194, the phone's side as AIHubBar-mobile#100, 2026-12-25, on Oleh's «Вливай оба»; not in a build
 - the session window (docs/specs/SPEC-session-window.md): how to write into a session open elsewhere tried on throwaway sessions, the design with 14 pictures in `build/session-window/`, eight stages that cover the phone and every connected computer (Oleh 2026-12-24) (branch `claude/session-window-da2efd`, 2026-12-24; merged #1188, 2026-12-25)
@@ -56,6 +57,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
+- the build of 2026-12-25 is on both Macs and the iPhone — three things to try: write from the iPhone into a session open on the Mac; go on with a closed one («Продолжить»); start one from «Новая» on the other Mac. Then your word on 0.18.0-beta.2 or 0.18.0
 - the session window: with the next builds, look at the field in «Переписка», «Можно продолжить» and «Новая» on both Macs and on the phone
 - Lumen's beta badge and cost notice (merged #1186): in the next build switch Lumen off and on once to see the notice; its 12 translations have no second reader
 - 0.18.0-beta.1 is on both Macs: use it, look at the new Settings, «Справка» and the first-launch assistant; 0.18.0 for everyone goes out only on your separate yes. The kept previous builds (`~/AIHubBar-2841-previous.zip`, `~/AIHubBar-2851-previous.zip`) were deleted on both Macs on 2026-12-23 on Oleh's «Удали прежние сборки»
@@ -122,6 +124,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — One build on both Macs and the iPhone (branch `chore/status-builds-2026-12-25`)
+
+Done: on Oleh's «Ставь сборку», by the orchestrator session. The Mac app built once from main cb3bded6 (0.17.2, build 2917), signed with the Developer ID, not notarized and not published, put on the Mac mini (`~/Applications`) and on the MacBook Air (`/Applications`, over SSH). The iPhone 17 Pro Max has a Release build of AIHubBar-mobile main 2c5f925.
+Checked: GitHub's checks of #1194, Mac and Windows, were all green before its merge. On both Macs the signature is valid, build 2917 runs, each shows the other as connected in this network, a phone or computer connected to each, no new crash report.
+Left: no feature of the build tried live yet: writing into an open session, going on with a closed one, «Новая». The iPad mini 6 was not reachable and Oleh put it off; its signed app is kept in `~/Library/Application Support/AIHubBar-device-build/`. The replaced builds are kept until Oleh has tried the new one: 2881 on the Air in `~/Library/Caches/aihubbar-install.5wKmqA/old`, 2904 of the Mac mini in the orchestrator session's temporary folder.
 
 ## 2026-12-25 — Going on with a closed session and «Новая», stage 2 on the Mac (branch `feat/session-resume`)
 
