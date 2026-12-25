@@ -54,7 +54,7 @@ enum CodexDaemon {
             var cursor: String?
             repeat {
                 let page = try client.call(.loaded, cursor.map { ["cursor": $0] } ?? [:])
-                guard let data = page["data"] as? [String], ids.count + data.count <= 200 else { return nil }
+                guard let data = page["data"] as? [String], ids.count + data.count <= 200 else { throw Failure.unexpected }
                 ids += data
                 cursor = page["nextCursor"] as? String
             } while cursor != nil
@@ -65,7 +65,7 @@ enum CodexDaemon {
             let read = try client.calls(ids.map { (.read, ["threadId": $0, "includeTurns": false]) })
             for (id, answer) in zip(ids, read) {
                 guard let thread = answer["thread"] as? [String: Any],
-                      let status = (thread["status"] as? [String: Any])?["type"] as? String else { return nil }
+                      let status = (thread["status"] as? [String: Any])?["type"] as? String else { throw Failure.unexpected }
                 if status == "notLoaded" { continue }
                 state.loaded.insert(id)
                 switch thread["parentThreadId"] {
@@ -83,7 +83,7 @@ enum CodexDaemon {
                 var page = first
                 var tool: [String: Any]?
                 for _ in 0..<10 {
-                    guard let data = page["data"] as? [[String: Any]] else { return nil }
+                    guard let data = page["data"] as? [[String: Any]] else { throw Failure.unexpected }
                     tool = data.first { $0["name"] as? String == windowServer }
                     guard tool == nil, let next = page["nextCursor"] as? String else { break }
                     page = try client.call(.servers, ["threadId": id, "detail": "toolsAndAuthOnly", "cursor": next])

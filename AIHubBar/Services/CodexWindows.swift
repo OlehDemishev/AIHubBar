@@ -82,6 +82,13 @@ final class CodexWindows {
 
     var look: CodexLook { CodexLook(state: state, isWindowAlive: isWindowAlive, isService: isService) }
 
+    /// An open row of a session the service holds, newer than its word and with no window in it.
+    func cantTell(_ item: SessionStore.Item) -> Bool {
+        guard SessionStore.needsCodex(item), let pid = item.session.claudePID, isService(pid) else { return false }
+        guard let state else { return asked == nil }
+        return state.threads[item.id]?.window == nil && item.session.updatedAt >= state.taken
+    }
+
     /// The service's word as of now; nil — it gave none, and `state` keeps the one before.
     @discardableResult
     func refresh() async -> CodexDaemonState? {

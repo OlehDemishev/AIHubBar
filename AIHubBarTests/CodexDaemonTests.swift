@@ -339,6 +339,29 @@ struct CodexDaemonTests {
         #expect(try alive(state([:]), of: row(pid: getpid()).session) == true)
     }
 
+    @Test func aHookAfterTheLastWordIsAskedAboutBeforeItIsShown() async throws {
+        let windows = CodexWindows()
+        windows.isService = { $0 == 999 }
+        let old = state([:], taken: .now.addingTimeInterval(-30))
+        windows.read = { _ in old }
+        // Before the first word, and for a row newer than it.
+        let fresh = try row(updated: .now)
+        #expect(windows.cantTell(fresh))
+        await windows.refresh()
+        #expect(windows.cantTell(fresh))
+        #expect(try !windows.cantTell(row(updated: .now.addingTimeInterval(-60))))
+        // A window without the service, and one the word already shows a window for.
+        #expect(try !windows.cantTell(row(pid: getpid(), updated: .now)))
+        let shownNow = state([thread: shown()], taken: .now.addingTimeInterval(-30))
+        windows.read = { _ in shownNow }
+        windows.isWindowAlive = { _ in true }
+        let again = CodexWindows()
+        again.isService = windows.isService
+        again.read = windows.read
+        await again.refresh()
+        #expect(!again.cantTell(fresh))
+    }
+
     @Test func rowsOfOneServiceEachTakeForTheirOwnWindow() async throws {
         let hosted = HostedSessions()
         hosted.codexWindows.isWindowAlive = { _ in true }

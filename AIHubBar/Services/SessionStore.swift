@@ -113,8 +113,9 @@ final class SessionStore {
                 (SessionStore.loadItems(from: directory, now: .now, codex: look), SessionStore.loadResumable(from: directory, now: .now),
                  ApprovalFiles.requests())
             }.value
-            // Asked before the first list: else a closed window's session shows open and ends a moment later.
-            if windows.asked == nil, loaded.contains(where: Self.needsCodex) {
+            // Asked before the list is shown where the last word can't tell: else a closed window's session shows open for a
+            // moment — the first list after a launch, or a hook of an answer the service finishes with no window.
+            if loaded.contains(where: windows.cantTell) {
                 await windows.refresh()
                 look = windows.look
                 loaded = await Task.detached(priority: .utility) { [look] in
