@@ -41,7 +41,7 @@
 
 **Next:**
 - the session window in the demo's sample data: not done for 0.18.0
-- right after 0.18.0 (Oleh, 2026-12-25): a trial of Antigravity's sessions on a throwaway one (Codex is in the PR above) (SPEC-session-window, «Right after 0.18.0»)
+- Antigravity's sessions, tried 2026-12-25 (SPEC-session-window, «Antigravity»): starting and going on with them through `agy acp`, permissions included, works; writing into one open in Terminal does not. To build it needs Oleh's word
 - then the session window's stage 3 — the conversation in the main part of the window
 - the Mac mini on the relay again (2026-12-06): its three pairings, refused as «taken» since its relay id changed on 2026-12-05 23:43 (the token was not read from the Keychain at one start; why is not known — to look at if it happens again), were removed on the relay in an AIHubBar-mobile session (AIHubBar-mobile#84, STATUS only) and registered again by the hub at its next start; the link that did not come back after the hub's app restarts is fixed in 0.17.0-beta.27 (#1066, #1072), seen live on both Macs. Left: the way through the relay not tried from another network
 - Lumen acts (docs/specs/SPEC-companion-acts.md, direction agreed 2026-12-06: «нам нужен функционал Джарвиса», «Да, снимай и допиши»): the app's own actions by voice with a spoken «Да», the web and the help, a memory of its own, «Пока вас не было», three smaller things; Oleh's five answers the same day («Остановить все» after «Да», the web and Claude Code's notes on from the start, it asks before it remembers, the screen and the home in the plan); seven stages; stage 1 part 1 — the list of actions, «Да» and «Нет», «Выполнять команды» — in `feat/companion-actions`; part 2 — a session's window, one task stopped, a task on a linked computer, «Без вопроса» — merged (#1067); stage 2 — the app's help, «Журнал»'s week and the web search with a question — merged (#1069), in 0.17.0-beta.27; stage 3 — a memory of its own, «Запомни» and «Забудь», «Память» in Settings, Claude Code's notes read — merged (#1071), not in a build; stage 4 — «Пока вас не было» and the morning, a card with «Рассказать», from the app's records without the model — merged (#1075), not in a build; stage 5 — «Больше не показывать такое» and the two questions asked once, reading aloud (the macOS Service, a dropped text or file, the clipboard), «Звуки» — merged (#1078), in 0.17.0-beta.28; stage 6 — the screen when asked: one picture of the frontmost window for one question, never kept — merged (#1084), in 0.17.0-beta.29; stage 7 — the home through Shortcuts: a shortcut run by its name after a «Да» — merged (#1086), in 0.17.0-beta.30; HomeKit's state not done (the capability to be checked); all seven stages then made; «Продолжить…» by voice left
@@ -132,6 +132,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — Antigravity's sessions: a trial (branch `docs/antigravity-trial`)
+
+Done: `agy` 1.6.4 tried on throwaway conversations; what works and what does harm is in SPEC-session-window, «Antigravity». No code.
+Checked: a command refused and one allowed over `agy acp`; a closed conversation continued from a new process, both ways between Terminal and ACP.
+Left: `agy server`, started for the trial, resumed three interrupted conversations of another project by itself for about 30 s until it was stopped: they only read, that project's files are unchanged, and it used up what was left of Gemini's 5-hour limit. The test conversations are deleted.
 
 ## 2026-12-25 — A click on a Codex session goes to its window (branch `fix/codex-window-click`)
 
