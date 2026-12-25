@@ -5,7 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- Codex 0.180.0 runs a Terminal session in a background service: AI Hub Bar finds its window there, holds a message while Codex is busy, and keeps Codex windows out of «Локальные серверы» (branch `claude/codex-daemon-window`, PR open, not merged)
+- Codex 0.180.0 runs a Terminal session in a background service: AI Hub Bar finds its window there, holds a message while Codex is busy, and keeps Codex windows out of «Локальные серверы» (merged #1208, 2026-12-25; tried live by the orchestrator session on both a free and a busy session); a click on such a session goes to its window (branch `fix/codex-window-click`, PR open); both for 0.18.2-beta.3, on Oleh's «Исправь и бета»
 - writing into a Codex session open in Terminal (`codex queue`, SPEC-session-window «Codex»): merged as #1207, 2026-12-25; not in a build
 - **0.18.1 published 2026-12-25** for everyone (build 2939, tag `v0.18.1`): Antigravity's quota from `agy usage --json` (#1202) and its limits' labels (#1205); it follows 0.18.1-beta.1 (2935) of the same day
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (#1200, 2026-12-25, on Oleh's «Ну, давай уберем»; since 0.18.0)
@@ -133,6 +133,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — A click on a Codex session goes to its window (branch `fix/codex-window-click`)
+
+Done: the row of a session Codex's background service holds takes the `tty` and the `TERM_PROGRAM` of its window's process; before, it had no terminal and the program the service was started from, so a click on its notification, widget or row could open the Claude app. Notes for 0.18.2.
+Checked: writing into a plain `codex` 0.180.0 window by the orchestrator session, in 0.18.2-beta.2 (2951, unpublished) on the Mac mini, with AI Hub Bar's hooks trusted: a free session gets the message at once; a busy one after its answer; «Отменить» gives the text back; a window closed while a message waits gives «Не отправлено» and Codex never runs it. GitHub gave no runner for «Mac tests» of #1208 (and of main that morning); the full `scripts/check.sh` passed on the Mac mini for the same commit. This change: tests, `scripts/check.sh`.
+Left: from a phone and a second Mac; a window in tmux opens the project's folder, as for Claude Code.
 
 ## 2026-12-25 — Codex's background service: the window of a session (branch `claude/codex-daemon-window`)
 

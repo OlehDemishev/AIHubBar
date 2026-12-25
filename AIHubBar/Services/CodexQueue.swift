@@ -101,19 +101,33 @@ enum CodexQueue {
     }
 
     /// The process's command line; empty when it can't be read.
-    static func arguments(of pid: Int32) -> [String] {
+    static func arguments(of pid: Int32) -> [String] { parsedArguments(commandBlock(of: pid)) }
+
+    /// One variable of the process's environment; nil when it has none or can't be read. The rest is not kept.
+    static func environment(_ name: String, of pid: Int32) -> String? { parsedEnvironment(name, commandBlock(of: pid)) }
+
+    private static func commandBlock(of pid: Int32) -> [UInt8] {
         var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
         var size = 0
         guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > 0 else { return [] }
         var buffer = [UInt8](repeating: 0, count: size)
         guard sysctl(&name, 3, &buffer, &size, nil, 0) == 0 else { return [] }
-        return parsedArguments(Array(buffer.prefix(size)))
+        return Array(buffer.prefix(size))
     }
 
-    /// `KERN_PROCARGS2`: the count, the executable's path, zeros, then that many arguments, each ending with a zero.
-    static func parsedArguments(_ buffer: [UInt8]) -> [String] {
+    /// `KERN_PROCARGS2`: the count, the executable's path, zeros, then that many arguments, each ending with a zero, and
+    /// the environment in the same way.
+    static func parsedArguments(_ buffer: [UInt8]) -> [String] { parsed(buffer).arguments }
+
+    static func parsedEnvironment(_ name: String, _ buffer: [UInt8]) -> String? {
+        let start = Array("\(name)=".utf8)
+        return parsed(buffer).rest.split(separator: 0).first { $0.starts(with: start) }
+            .map { String(decoding: $0.dropFirst(start.count), as: UTF8.self) }
+    }
+
+    private static func parsed(_ buffer: [UInt8]) -> (arguments: [String], rest: ArraySlice<UInt8>) {
         let header = MemoryLayout<Int32>.size
-        guard buffer.count > header else { return [] }
+        guard buffer.count > header else { return ([], []) }
         let count = buffer.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) }
         var rest = buffer.dropFirst(header).drop { $0 != 0 }.drop { $0 == 0 }
         var arguments: [String] = []
@@ -122,7 +136,7 @@ enum CodexQueue {
             arguments.append(String(decoding: argument, as: UTF8.self))
             rest = rest.dropFirst(argument.count + 1)
         }
-        return arguments
+        return (arguments, rest)
     }
 
     // MARK: A message not read yet

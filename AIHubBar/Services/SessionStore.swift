@@ -395,7 +395,7 @@ final class SessionStore {
                       let session = try? decoder.decode(Session.self, from: data) else { return nil }
                 let alive = codex.alive(session, process: session.claudePID.map(isClaudeProcessAlive))
                 guard SessionRules.isVisible(session, isAlive: alive, now: now) else { return nil }
-                return (session, SessionRules.effectiveState(session, isAlive: alive))
+                return (codex.placed(session), SessionRules.effectiveState(session, isAlive: alive))
             }
         return SessionRules.sorted(entries).map { entry in
             let context = entry.state == .ended ? nil : entry.session.transcriptPath

@@ -344,6 +344,26 @@ struct CodexDaemonTests {
         #expect(try alive(state([:]), of: row(pid: getpid()).session) == true)
     }
 
+    @Test func aRowOfTheServiceIsShownWhereItsWindowIs() throws {
+        // What a hook run by the service records: no terminal, and the program the service was started from.
+        let session = try openSession(thread, socket: nil, pid: 999, updated: .now,
+                                      more: ["agent": "codex", "tty": NSNull(), "term_program": "claude-desktop"]).session
+        let terminal = CodexWindow(pid: 501, tty: "/dev/ttys001", program: "Apple_Terminal")
+        func placed(_ state: CodexDaemonState?, window: Bool = true, _ session: Session) -> [String?] {
+            let row = CodexLook(state: state, isWindowAlive: { _ in window }, isService: { $0 == 999 }).placed(session)
+            return [row.tty, row.termProgram]
+        }
+        #expect(placed(state([thread: shown(window: terminal)]), session) == ["/dev/ttys001", "Apple_Terminal"])
+        #expect(CodexLook(state: state([thread: shown(window: terminal)]), isWindowAlive: { _ in true }, isService: { _ in true })
+            .placed(session).isInTerminalApp)
+        // No window, or no word yet: not the service's own program.
+        #expect(placed(state([thread: shown(window: terminal)]), window: false, session) == [nil, nil])
+        #expect(placed(nil, session) == [nil, nil])
+        // A window without the service keeps what its hook recorded.
+        let own = try row(pid: getpid()).session
+        #expect(placed(state([thread: shown(window: terminal)]), own) == [own.tty, own.termProgram])
+    }
+
     @Test func aHookAfterTheLastWordIsAskedAboutBeforeItIsShown() async throws {
         let windows = CodexWindows()
         windows.isService = { $0 == 999 }

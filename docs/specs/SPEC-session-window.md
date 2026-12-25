@@ -313,6 +313,8 @@ lock no longer names a window, and the hooks of such a session would record the 
 - **Without the service** the lock is the way, as above.
 - **A row of the service's session** is over once no window shows its thread. A service that does not answer changes
   nothing.
+- **A click on such a row** goes to its window: the row takes the window's `tty` and its `TERM_PROGRAM` (that one variable
+  of the window's process), not the service's, whose own is wherever it was first started from.
 - **A Codex window is not a local server**: it listens on a port, so «Локальные серверы» leaves every `codex` out and
   refuses to stop one.
 
